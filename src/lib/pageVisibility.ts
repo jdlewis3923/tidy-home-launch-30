@@ -40,6 +40,17 @@ export function usePageVisibility() {
 }
 
 /**
+ * What a non-admin sees when a page is switched off. The homepage sends visitors
+ * to the founding offer (the printed hangers and ads land there); every other
+ * off page keeps the coming-soon screen. /founding itself is never a target — it
+ * would be a redirect loop.
+ */
+export function offPageTarget(pathname: string): "/founding" | "coming-soon" {
+  if (pathname === "/" || pathname === "") return "/founding";
+  return "coming-soon";
+}
+
+/**
  * Is this page reachable for the public? Master ON → everything; otherwise the
  * page's own switch. /founding fails OPEN when the switch can't be read, because
  * 15,000 printed hangers point at it; every other page fails closed.

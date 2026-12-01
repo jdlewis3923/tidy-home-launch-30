@@ -207,7 +207,7 @@ const RouteTracker = ({ children }: { children: React.ReactNode }) => {
 // Admin can still log in and flip it back on; everything else shows ComingSoon.
 import { shouldRedirectToFoundingOffer, hasSeenFoundingOfferThisSession, markFoundingOfferShown, doorhangerGateAllows } from "@/lib/doorhanger";
 import { getLandingSource } from "@/lib/landing-source";
-import { usePageVisibility, pageAllowed } from "@/lib/pageVisibility";
+import { usePageVisibility, pageAllowed, offPageTarget } from "@/lib/pageVisibility";
 
 const ALWAYS_OPEN_PREFIXES = ["/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/"];
 
@@ -258,7 +258,13 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
 
 const AdminSiteGate = ({ children }: { children: React.ReactNode }) => {
   const { hasRole: isAdmin, isLoading } = useHasRoleState("admin");
+  const location = useLocation();
   if (isLoading) return <RouteFallback />;
+  // A switched-off homepage sends visitors to the founding offer instead of the
+  // coming-soon screen; the query string (e.g. ?src=magnet) rides along.
+  if (!isAdmin && offPageTarget(location.pathname) === "/founding") {
+    return <Navigate to={"/founding" + location.search} replace />;
+  }
   if (!isAdmin) return <ComingSoon />;
   return <>{children}</>;
 };
