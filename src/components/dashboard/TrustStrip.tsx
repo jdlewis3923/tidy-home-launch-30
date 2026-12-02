@@ -1,5 +1,5 @@
-import { ENTRY_PRICE_COPY, SERVICE_AREA_LINE, trustClaims } from '@/lib/pricing-canon';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { ShieldCheck, Camera, CalendarCheck, BadgeCheck } from 'lucide-react';
 
 /**
  * Above-the-fold trust strip for the /signup builder.
@@ -9,23 +9,23 @@ import { useLanguage } from '@/contexts/LanguageContext';
  * drift from what we actually charge or what we are allowed to say.
  */
 export default function TrustStrip() {
-  const { t } = useLanguage();
-  const claims = trustClaims();
+  const { language } = useLanguage();
+  const es = language === 'es';
+  const claims = [
+    {icon:ShieldCheck,label:es ? 'Pros verificados' : 'Background-checked Pros'},
+    {icon:Camera,label:es ? 'Visitas con fotos' : 'Photo-verified visits'},
+    {icon:CalendarCheck,label:es ? 'Cancela cuando quieras' : 'Cancel anytime'},
+    {icon:BadgeCheck,label:es ? 'Garantía de 48 horas' : '48-hour guarantee'},
+  ];
   return (
     <div
       role="note"
-      aria-label="Service area and trust"
-      className="rounded-xl border border-hairline bg-white/70 px-3.5 py-2 text-center text-[11px] font-medium tracking-tight text-ink-soft backdrop-blur"
+      aria-label={es ? 'Tu membresía' : 'Your membership'}
+      className="grid grid-cols-2 gap-x-3 gap-y-3 border-b border-border pb-5 text-[11px] font-medium text-muted-foreground sm:grid-cols-4"
     >
-      {t(SERVICE_AREA_LINE)}
-      {claims.map((claim) => (
-        <span key={claim}>
-          <span className="mx-1.5 text-ink-faint">·</span>
-          {t(claim)}
-        </span>
+      {claims.map(({icon:Icon,label}) => (
+        <span key={label} className="flex items-center gap-2"><Icon className="h-4 w-4 shrink-0 text-primary" /><span>{label}</span></span>
       ))}
-      <span className="mx-1.5 text-ink-faint">·</span>
-      {t(ENTRY_PRICE_COPY)}
     </div>
   );
 }

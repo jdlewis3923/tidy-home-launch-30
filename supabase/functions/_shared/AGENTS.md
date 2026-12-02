@@ -1,0 +1,2 @@
+- First-visit extras resolve through checkout-addons; embedded subscriptions use add_invoice_items and hosted Checkout uses one-time lines — why: extras never recur or silently disappear.
+- Checkout failures reuse checkout-failure to create deduplicated in-app owner alerts, not direct email or SMS — why: customers get friendly recovery without competing senders.

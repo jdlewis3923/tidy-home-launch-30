@@ -19,7 +19,7 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
   group: ScopeGroup; checked: boolean; onCheck: (v: boolean) => void;
   cleaningSize?: number | null; selectedAddons?: string[]; onAddonsChange?: (keys: string[]) => void;
 }) {
-  const { language } = useLanguage(); const es = language === 'es';
+  const { language, t } = useLanguage(); const es = language === 'es';
   const scope = useServiceScope(); const catalog = useAddonCatalog();
   const ref = useRef<HTMLDivElement>(null); const [unlocked, setUnlocked] = useState(false);
   const scopes = GROUP_SCOPES[group].filter(s => s !== 'cleaning_deep_clean');
@@ -67,7 +67,7 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
         </aside>}
         {onAddonsChange && <section className="space-y-2"><h4 className="font-semibold">{es ? 'Servicios adicionales' : 'Add-ons'}</h4>
           {addons.map(({ a, q }) => <div key={a.addon_key} className="flex items-center justify-between gap-3 border-b border-border py-2 text-sm">
-            <span>{es ? a.display_name_es ?? a.display_name : a.display_name} · ${((q?.cents ?? 0) / 100).toFixed(2)}</span>
+            <span>{es ? a.display_name_es ?? t(a.display_name) : a.display_name} · ${((q?.cents ?? 0) / 100).toFixed(2)}</span>
             <Button size="sm" variant={selectedAddons.includes(a.addon_key) ? 'secondary' : 'outline'} onClick={() => toggle(a.addon_key)}><Plus className="mr-1 h-3 w-3" />{selectedAddons.includes(a.addon_key) ? es ? 'Añadido' : 'Added' : es ? 'Añadir' : 'Add'}</Button>
           </div>)}
         </section>}

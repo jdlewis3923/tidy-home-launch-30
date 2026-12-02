@@ -1,23 +1,26 @@
-/**
- * Route-level Suspense fallback. Calm cream wash + bouncing dots.
- * Used by lazy-loaded routes so users never see a blank flash.
- */
+import tidyLogo from '@/assets/tidy-official-logo.png';
+import { Sparkles } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+
 export default function RouteFallback() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = root.current;
+    return () => {
+      if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const fading = element.cloneNode(true) as HTMLElement;
+      fading.setAttribute('aria-hidden', 'true');
+      fading.classList.add('tidy-route-loader-exit');
+      document.body.appendChild(fading);
+      window.setTimeout(() => fading.remove(), 180);
+    };
+  }, []);
   return (
-    <div className="min-h-screen bg-cream flex items-center justify-center">
-      <div className="flex items-end gap-1.5" aria-label="Loading">
-        <span
-          className="h-2 w-2 rounded-full bg-[hsl(var(--primary))] animate-billing-bounce"
-          style={{ animationDelay: '0ms' }}
-        />
-        <span
-          className="h-2 w-2 rounded-full bg-[hsl(var(--primary))] animate-billing-bounce"
-          style={{ animationDelay: '140ms' }}
-        />
-        <span
-          className="h-2 w-2 rounded-full bg-[hsl(var(--primary))] animate-billing-bounce"
-          style={{ animationDelay: '280ms' }}
-        />
+    <div ref={root} className="tidy-route-loader" role="status" aria-label="Loading Tidy">
+      <div className="tidy-loader-mark">
+        <img src={tidyLogo} alt="Tidy" width={600} height={506} fetchPriority="high" decoding="async" />
+        <Sparkles aria-hidden className="tidy-loader-sparkles" />
+        <div aria-hidden className="tidy-loader-progress"><span /></div>
       </div>
     </div>
   );

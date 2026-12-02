@@ -84,18 +84,8 @@ function stripeSubscriptionCents(state: ConfigState): number {
         perVisitSurcharge * VISITS_PER_MONTH[s.frequency] * 100,
     ).toBe(monthlyPriceCents(s.service, s.size, s.frequency, perVisitSurcharge));
   }
-  for (const a of addons) {
-    const row = addonCatalog.find((r) => r.addon_name === a.addon_name);
-    if (!row) throw new Error(`no catalog price for addon ${a.addon_name}`);
-    subtotalCents += row.price_cents * a.qty;
-  }
-
-  // Then the exclusive FL TaxRate, when collection is on and a coating is in cart.
-  const taxCents =
-    FL_SALES_TAX_COLLECTION_ENABLED && cartTriggersFloridaTax(addons)
-      ? Math.round(subtotalCents * (FLORIDA_TAX.percentage / 100))
-      : 0;
-  return subtotalCents + taxCents;
+  // First-visit extras belong to the initial invoice, never renewal.
+  return subtotalCents;
 }
 
 const st = (over: Partial<ConfigState>): ConfigState => ({ ...defaultState, ...over });

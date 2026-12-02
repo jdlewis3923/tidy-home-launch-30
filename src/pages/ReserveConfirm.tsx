@@ -29,6 +29,8 @@ export default function ReserveConfirm() {
         heardFrom: r.heard_from ?? q.heardFrom ?? '',
         cleaningRange: r.cleaning_verified_at ? null : r.cleaning_selected_size === 'custom' ? 'quote' : r.cleaning_selected_size ? Number(r.cleaning_selected_size) : q.cleaningRange,
         homeSqFt: r.cleaning_measured_sqft ?? q.homeSqFt ?? null,
+        turfSqFt: r.lawn_verified_at ? r.lawn_measured_sqft : q.turfSqFt ?? null,
+        lawnChoice: r.lawn_verified_at ? ({ '1': 'small', '2': 'standard', '3': 'large', custom: 'over' } as Record<string,string>)[r.lawn_verified_size] ?? q.lawnChoice : q.lawnChoice,
         bathrooms: r.cleaning_verified_bathrooms != null ? String(r.cleaning_verified_bathrooms) : r.cleaning_bathrooms != null ? String(r.cleaning_bathrooms) : q.bathrooms,
         firstName: r.first_name, lastName: r.last_name, email: r.email, phone: r.phone, address: r.street, city: r.city || 'Miami', zip: r.zip,
         preferredDay: r.assigned_day ?? r.preferred_day, preferredTime: r.preferred_time, smsConsent: r.sms_consent, outOfCoverage: false,

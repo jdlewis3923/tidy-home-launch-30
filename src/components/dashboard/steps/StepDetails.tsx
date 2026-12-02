@@ -1,4 +1,5 @@
 import { ConfigState, VALID_ZIPS } from '@/lib/dashboard-pricing';
+import { useId } from 'react';
 
 interface Props {
   state: ConfigState;
@@ -10,12 +11,14 @@ function Field({ label, value, onChange, placeholder, type = 'text', required = 
   placeholder?: string; type?: string; required?: boolean;
   helpText?: string; error?: string; autoComplete?: string;
 }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
-      <label className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">
+      <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
         {label} {required && <span className="text-ink-faint">*</span>}
       </label>
       <input
+        id={id}
         type={type}
         value={value}
         autoComplete={autoComplete}

@@ -23,7 +23,7 @@ export default function ProgressBar({ currentStep, totalSteps }: Props) {
         return (
           <div
             key={i}
-            className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-hairline/70"
+            className="relative h-1 flex-1 overflow-hidden rounded-full bg-muted"
           >
             <span
               aria-hidden

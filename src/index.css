@@ -2087,3 +2087,28 @@ body { color-scheme: light; }
 .booking-utility-segments button[aria-checked=true] { background:hsl(var(--booking-navy)); color:hsl(var(--booking-yellow)); }
 .booking-submit { width:100%; min-height:52px; height:auto; padding:16px 24px; border-radius:8px; background:hsl(var(--booking-navy)); color:hsl(var(--primary-foreground)); white-space:normal; letter-spacing:0; }
 .booking-submit:hover { background:hsl(var(--booking-navy)); }
+
+:root {
+  --checkout-loader-surface: var(--booking-navy);
+  --checkout-loader-glow: radial-gradient(ellipse at center, hsl(var(--primary) / .24), hsl(var(--checkout-loader-surface)) 65%);
+}
+.checkout-shell { letter-spacing:0; animation:checkout-enter .22s ease-out; }
+.checkout-shell h1, .checkout-shell h2, .checkout-shell h3 { letter-spacing:0; text-transform:none; }
+.checkout-shell .booking-consent-label { font-size:14px; line-height:1.65; }
+.checkout-bottom-bar { padding-bottom:env(safe-area-inset-bottom); }
+.checkout-bottom-bar [role=group] { flex:1; min-width:0; }
+.tidy-route-loader { position:fixed; inset:0; z-index:100; min-height:100dvh; display:grid; place-items:center; background:var(--checkout-loader-glow); background-color:hsl(var(--checkout-loader-surface)); }
+.tidy-loader-mark { position:relative; width:220px; max-width:60%; }
+.tidy-loader-mark img { display:block; width:100%; height:auto; animation:tidy-loader-breathe 2.4s ease-in-out infinite; }
+.tidy-loader-sparkles { position:absolute; top:17%; right:-3%; width:26px; height:26px; color:hsl(var(--booking-yellow)); animation:tidy-loader-twinkle 1.5s ease-in-out infinite; }
+.tidy-loader-progress { width:160px; height:2px; margin:30px auto 0; overflow:hidden; background:hsl(var(--booking-yellow) / .2); border-radius:2px; }
+.tidy-loader-progress span { display:block; height:100%; width:45%; background:hsl(var(--booking-yellow)); animation:tidy-loader-shimmer 1.2s ease-in-out infinite; }
+.tidy-route-loader-exit { pointer-events:none; animation:tidy-loader-exit .18s ease-out forwards; }
+@keyframes tidy-loader-breathe { 0%,100% { transform:scale(1); } 50% { transform:scale(1.025); } }
+@keyframes tidy-loader-twinkle { 0%,100% { opacity:.35; transform:scale(.9); } 50% { opacity:1; transform:scale(1.06); } }
+@keyframes tidy-loader-shimmer { from { transform:translateX(-110%); } to { transform:translateX(340%); } }
+@keyframes tidy-loader-exit { to { opacity:0; } }
+@keyframes checkout-enter { from { opacity:.6; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) {
+  .tidy-loader-mark img, .tidy-loader-sparkles, .tidy-loader-progress span, .tidy-route-loader-exit, .checkout-shell { animation:none; }
+}

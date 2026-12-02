@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { isServiceAvailable } from '@/lib/service-availability';
 import { ConfigState, ServiceType, Frequency, loadState, saveState, clearState, hasCustomQuote, sizeFor, VALID_ZIPS, calculatePricing } from '@/lib/dashboard-pricing';
 import { supabase } from '@/integrations/supabase/client';
@@ -8,7 +9,6 @@ import { trackBeginCheckout, trackCheckoutStep } from '@/lib/tracking';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 import CalmShell from '@/components/dashboard/CalmShell';
-import ProgressBar from '@/components/dashboard/ProgressBar';
 import StickyPriceBar from '@/components/dashboard/StickyPriceBar';
 import StepZipGate from '@/components/dashboard/StepZipGate';
 import StepServices from '@/components/dashboard/steps/StepServices';
@@ -50,6 +50,19 @@ const STEPS = [
 const STEP_NAMES = [
   'zip_gate', 'services', 'frequency', 'property', 'details', 'add_ons', 'review', 'payment', 'reserve',
 ];
+const STEP_LABELS = ['Your ZIP', 'Services', 'Frequency', 'Your home', 'Your details', 'Add-ons', 'Review', 'Payment', 'Reservation'];
+const STEP_LABELS_ES = ['Tu código postal', 'Servicios', 'Frecuencia', 'Tu hogar', 'Tus datos', 'Adicionales', 'Revisión', 'Pago', 'Reserva'];
+const STEP_COPY_ES = [
+  ['Primero, ¿dónde vives?', 'Confirmamos que estamos en tu zona.'],
+  ['Elige tus servicios', 'Selecciona uno o más servicios. Puedes personalizarlos después.'],
+  ['¿Con qué frecuencia?', 'Cambia cuando quieras. Sin permanencia.'],
+  ['Cuéntanos sobre tu hogar', 'Para asignar el profesional y el precio correctos.'],
+  ['Nos encargamos del resto', 'Nombre, dirección y acceso.'],
+  ['¿Algo extra en tu primera visita?', 'Una sola vez. Agrega solo lo que quieras.'],
+  ['Tu hogar, atendido.', 'Revisa tu plan antes de empezar.'],
+  ['Todo listo.', 'Pago seguro. Cancela cuando quieras.'],
+  [`Reserva uno de los ${FOUNDING_CAP} lugares fundadores.`, ''],
+];
 
 
 
@@ -86,7 +99,7 @@ export default function DashboardPlan() {
   const [checkingSub, setCheckingSub] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const customQuote = hasCustomQuote(state);
 
   // Guard: existing subscribers shouldn't run the acquisition wizard again.
@@ -270,9 +283,8 @@ export default function DashboardPlan() {
   }
 
   return (
-    <CalmShell step={shownStep} totalSteps={shownTotal} microcopy={stepInfo.micro}>
-      <div className="space-y-6">
-        <ProgressBar currentStep={shownStep} totalSteps={shownTotal} />
+    <CalmShell step={shownStep} totalSteps={shownTotal} stepLabel={(language === 'es' ? STEP_LABELS_ES : STEP_LABELS)[step]}>
+      <div className="space-y-7">
 
         {/* Above-the-fold trust strip — visible on every step. */}
         <TrustStrip />
@@ -281,12 +293,11 @@ export default function DashboardPlan() {
 
         <div className="animate-calm-in" key={`heading-${step}`}>
           <h1
-            className={`text-3xl md:text-[34px] font-bold text-ink ${step === 8 || step === 1 ? '' : 'lowercase'}`}
-            style={{ letterSpacing: '-0.025em', lineHeight: 1.05 }}
+            className="text-3xl font-semibold leading-tight text-foreground md:text-[34px]"
           >
-            {t(stepInfo.heading)}
+            {language === 'es' ? STEP_COPY_ES[step]?.[0] : stepInfo.heading.charAt(0).toUpperCase() + stepInfo.heading.slice(1)}
           </h1>
-          {stepInfo.sub && <p className={`mt-2 text-ink-faint ${step === 1 ? 'text-base' : 'text-sm lowercase'}`}>{reserving && step === 6 ? 'your price. reserve it — no card today.' : t(stepInfo.sub)}</p>}
+          {stepInfo.sub && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{reserving && step === 6 ? language === 'es' ? 'Tu precio. Resérvalo sin tarjeta hoy.' : 'Your price. Reserve it — no card today.' : language === 'es' ? STEP_COPY_ES[step]?.[1] : stepInfo.sub.charAt(0).toUpperCase() + stepInfo.sub.slice(1)}</p>}
         </div>
 
         {step >= 1 && step <= 2 && <ExistingAccountInline />}
@@ -329,42 +340,10 @@ export default function DashboardPlan() {
         )}
 
         {/* Navigation — calm, ink-on-cream. ZIP gate (step 0) handles its own submit. */}
-        {step > 0 && step < 7 && (
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={back}
-              className="text-sm font-medium text-ink-faint hover:text-ink transition-colors"
-              style={{ minHeight: 44 }}
-            >
-              ← back
-            </button>
-
-            {step === 5 && (
-              <button
-                type="button"
-                onClick={next}
-                className="text-sm font-medium text-ink-faint hover:text-ink transition-colors"
-                style={{ minHeight: 44 }}
-              >
-                {stepInfo.skip}
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={next}
-              disabled={!canAdvance()}
-              style={{ minHeight: 52 }}
-              className="plan-cta ml-auto group relative flex-1 overflow-hidden rounded-full px-7 py-3.5 text-base font-bold transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-            >
-              <span className="relative inline-flex items-center gap-1.5">
-                {customQuote && step === 6 ? 'get my plan' : reserving && step === 6 ? 'Reserve your spot' : stepInfo.cta}
-                <span className="transition-transform group-hover:translate-x-0.5">›</span>
-              </span>
-            </button>
-          </div>
-        )}
+        {step > 0 && step < 7 && <div className="flex items-center justify-between gap-3">
+          <Button type="button" variant="ghost" onClick={back}>← {language === 'es' ? 'Atrás' : 'Back'}</Button>
+          {step === 5 && <Button type="button" variant="ghost" onClick={next}>{language === 'es' ? 'Sin extras — revisar' : 'No extras — review'}</Button>}
+        </div>}
 
         {/* Back button on payment step (no advance — payment form handles it). */}
         {(step === 7 || step === 8) && (
@@ -392,7 +371,7 @@ export default function DashboardPlan() {
         }}
       />
 
-      <StickyPriceBar state={state} currentStep={step} />
+      {step !== 7 && <StickyPriceBar state={state} currentStep={step} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="min-h-12 rounded-lg bg-gold px-6 font-semibold text-gold-foreground hover:bg-gold/90">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Reservar' : 'Reserve your spot' : language === 'es' ? step === 5 ? 'Revisar' : 'Continuar' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
     </CalmShell>
   );
 }

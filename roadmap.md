@@ -1,7 +1,7 @@
 # Android checkout repair (Dec 2)
-- [ ] Unblock Convert checkout without charging, friendly retry/contact errors and owner alert; publish payment first.
-- [ ] Load the five active lawn add-ons without private pay fields; hide unavailable sections.
-- [ ] Sharp branded loading screen and spacious phone stepper with sticky total/action; verify 390px and publish.
+- [ ] Payment form for this reservation remains blocked: lawn_verified_at/size/measurement are absent; Justin must record an actual turf measurement at /admin/lawn-verification. Fixed obsolete guide RPC; actual 409 now reads lawn_unverified, friendly retry/contact visible at 390px and owner in-app alert read back. No verification fabricated or charge made; first repair publication requested.
+- [x] Five active lawn add-ons load via customer-only projection, private permissions unchanged; hidden when empty. Fixed first-visit extras incorrectly recurring in display/embedded Stripe; exact 45/55/65/85/150 tests.
+- [x] Sharp 600px logo, navy glow/breathing/sparkles/shimmer/fade with reduced-motion support and no artificial delay; spacious bilingual step label/progress and sticky total/action. 390px real claim → details → add-ons → review → payment rejection verified, no overflow/page errors; final publication requested.
 
 # Reservation text repairs (Dec 2)
 - [x] Verified exact owner-phone digest hold (HTTP 200 held_for_digest); ordinary customers bypass it by logic/test. Outbox no longer retries digest holds as carrier failures. Confirmation SMS/email timing now falls back to Dec 7, never Nov 30; 11 tests pass. Two approved texts accepted by Twilio with SIDs and outbox readback; checkout collects at payment confirmation, not after the visit (unchanged). Publish requested.

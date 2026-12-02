@@ -34,6 +34,10 @@ Deno.serve(async (req) => {
     const { data: block, error } = await admin.rpc('cleaning_conversion_block', { r });
     if (error || block) return jsonResponse({ ok: false, error: block ?? 'cleaning_verification_check_failed' }, 409);
   }
+  if (b.action === 'convert' && (r.services ?? []).includes('lawn')) {
+    const { data: block, error } = await admin.rpc('lawn_conversion_block', { r });
+    if (error || block) return jsonResponse({ ok: false, error: block ?? 'lawn_verification_check_failed' }, 409);
+  }
 
   // Conversion dates live in launch_config. A service with no date (car care) is never open.
   // Cleaning/lawn convert on their date; a car part waits for the car date (the database enforces the same).

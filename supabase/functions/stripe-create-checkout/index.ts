@@ -54,6 +54,7 @@ import { stripeMode, stripeModeConflict, stripeSecretKey } from "../_shared/stri
 import { FLORIDA_TAX, cartTriggersFloridaTax, getFloridaTaxRateId } from "../_shared/florida-tax.ts";
 import { resolveDeepCleanLines } from '../_shared/deep-clean-checkout.ts';
 import { checkoutFailure } from '../_shared/checkout-failure.ts';
+import { firstVisitAddonLines } from '../_shared/checkout-addons.ts';
 
 
 const STRIPE_SECRET_KEY = stripeSecretKey();
@@ -390,26 +391,11 @@ Deno.serve(async (req) => {
         }
 
         // ---------- Resolve one-time add-on prices ----------
-        line_items.push(...await resolveDeepCleanLines(supabase, stripe, input.addons, input.services));
-        if (input.addons.length > 0) {
-          const { data: addonRows, error: addonErr } = await supabase
-            .from("stripe_catalog")
-            .select("addon_name, service_type, stripe_price_id, stripe_price_id_test")
-            .eq("is_addon", true)
-            .eq("active", true)
-            .in(
-              "addon_name",
-              input.addons.map((a) => a.addon_name),
-            );
-          if (addonErr) throw new Error(`addon catalog read failed: ${addonErr.message}`);
-
-          for (const a of input.addons) {
-            const row = addonRows?.find((r) => r.addon_name === a.addon_name);
-            if (!row) continue; // unknown add-on — skip silently
-            if (row.service_type === "detailing") carCareIndices.add(line_items.length);
-            line_items.push({ price: priceIdOf(row), quantity: a.qty });
-          }
+        const extraLines = await firstVisitAddonLines(supabase, stripe, input.addons, input.services);
+        if (input.addons.some(a => ['pet_hair_removal', 'interior_protect_condition', 'headlight_restoration', 'clay_bar_ceramic_coat'].includes(a.addon_name))) {
+          for (let i = 0; i < extraLines.length; i++) carCareIndices.add(line_items.length + i);
         }
+        line_items.push(...extraLines);
 
         // ---------- Florida sales tax (see _shared/florida-tax.ts) ----------
         // GATED OFF: Tidy Home Concierge LLC holds no Florida Certificate of

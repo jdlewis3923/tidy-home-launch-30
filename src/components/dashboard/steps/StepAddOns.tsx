@@ -14,7 +14,7 @@ const serviceLabels = { cleaning: 'cleaning', lawn: 'lawn', detailing: 'detailin
 const serviceIcons  = { cleaning: '🏠', lawn: '🌿', detailing: '🚗' };
 
 export default function StepAddOns({ state, onChange }: Props) {
-  const { language } = useLanguage(); const es = language === 'es';
+  const { language, t } = useLanguage(); const es = language === 'es';
   const catalog = useAddonCatalog(); const size = sizeFor(state, 'cleaning');
   const relevant = (catalog.data ?? []).filter(a => a.services.some(service => state.services.includes((service === 'detail' ? 'detailing' : service) as 'cleaning' | 'lawn' | 'detailing')))
     .map(a => ({ a, q: addonQuote(a, typeof size === 'number' ? size : null) })).filter(x => x.q);
@@ -59,7 +59,7 @@ export default function StepAddOns({ state, onChange }: Props) {
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">{es ? addon.display_name_es ?? addon.display_name : addon.display_name}</p>
+                    <p className="text-sm font-semibold text-foreground">{es ? addon.display_name_es ?? t(addon.display_name) : addon.display_name}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{es ? addon.description_es : addon.description_en}</p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 ml-3">

@@ -1,0 +1,1 @@
+- Return only active customer-facing fields, never private pay/time fields — why: bilingual descriptions and size prices work without widening table grants.

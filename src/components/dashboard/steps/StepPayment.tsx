@@ -41,6 +41,7 @@ import { MEMBER_GUIDE_VERSION } from '@/lib/memberGuide';
 import { useAddonCatalog } from '@/hooks/useAddonCatalog';
 import { addonQuote } from '@/lib/deep-clean';
 import { checkoutErrorDetails, checkoutErrorMessage } from '@/lib/checkout-error';
+import { createPortal } from 'react-dom';
 
 interface Props {
   state: ConfigState;
@@ -313,7 +314,7 @@ export default function StepPayment({ state, onChange }: Props) {
             if (!addon && !legacy) return null;
             return (
               <div key={id} className="flex justify-between items-baseline gap-3 text-ink-soft text-xs">
-                <span>+ {addon ? language === 'es' ? addon.display_name_es ?? addon.display_name : addon.display_name : legacy?.name}</span>
+                <span>+ {addon ? language === 'es' ? addon.display_name_es ?? t(addon.display_name) : addon.display_name : legacy?.name}</span>
                 <span className="tabular-nums">${((liveQuotes[id]?.cents ?? 0) / 100 || legacy?.price || 0).toFixed(2)}</span>
               </div>
             );
@@ -351,29 +352,6 @@ export default function StepPayment({ state, onChange }: Props) {
             )}
           </div>
         </div>
-      </div>
-
-      {/* Pre-checkout trust badge row — background-checked / cancel anytime. */}
-      <div
-        className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${reveal(0)}`}
-        style={{ transitionDelay: '220ms' }}
-      >
-        {[
-          { icon: Banknote,    label: 'Background-Checked' },
-          { icon: ShieldCheck, label: 'Photo Verified' },
-          { icon: BadgeCheck,  label: 'Background Checked' },
-          { icon: XIcon,       label: 'Cancel Anytime' },
-        ].map(({ icon: Icon, label }) => (
-          <div
-            key={label}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-hairline bg-white px-2 py-2.5 text-center"
-          >
-            <Icon className="h-3.5 w-3.5 text-ink-soft" strokeWidth={2} />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
-              {label}
-            </span>
-          </div>
-        ))}
       </div>
 
       {/* Payment-security trust strip (encrypted / pci / stripe). */}
@@ -500,12 +478,15 @@ export default function StepPayment({ state, onChange }: Props) {
         />
       ) : (
         /* Calm CTA — navy ink, white text, soft lift */
-        <ConsentContinue disabled={!bookingConfirmed}>
-          <Button type="button" onClick={handlePay} disabled={submitting || customQuote || prepaidPending || preparing || !bookingConfirmed} className="booking-submit">
+        createPortal(<div className="checkout-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-xl"><div className="mx-auto flex max-w-2xl items-center gap-4 px-5 py-4">
+          <div className="shrink-0"><p className="text-[11px] text-muted-foreground">{language === 'es' ? 'Total mensual' : 'Monthly total'}</p><p className="text-lg font-semibold text-foreground">${pricing.ongoing.toFixed(2)}<span className="text-xs font-normal text-muted-foreground">/{language === 'es' ? 'mes' : 'mo'}</span></p></div>
+          <ConsentContinue disabled={!bookingConfirmed}>
+          <Button type="button" onClick={handlePay} disabled={submitting || customQuote || prepaidPending || preparing || !bookingConfirmed} className="booking-submit bg-gold text-gold-foreground hover:bg-gold/90">
             <Lock className="mr-2 h-4 w-4" />
             {submitting || preparing ? (language === 'es' ? 'Preparando pago seguro…' : 'Preparing secure payment…') : customQuote ? (language === 'es' ? 'Se requiere cotización' : 'Custom quote required') : (language === 'es' ? 'Continuar al pago' : 'Continue to payment')}
           </Button>
-        </ConsentContinue>
+          </ConsentContinue>
+        </div></div>, document.body)
       )}
 
       {!customQuote && (

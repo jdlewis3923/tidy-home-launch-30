@@ -473,7 +473,8 @@ export function calculatePricing(state: ConfigState) {
     taxPercentage: taxTriggered ? FLORIDA_TAX.percentage : 0,
     taxAmount,
     firstMonth: total,
-    ongoing: total - (state.addOns.includes('deep_clean') ? state.addonPrices?.deep_clean ?? 0 : 0),
+    // All selected extras are for the first visit, not recurring membership.
+    ongoing: servicesSubtotal + carWashSubtotal,
   };
 }
 
