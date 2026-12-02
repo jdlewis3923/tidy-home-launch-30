@@ -16,6 +16,21 @@ export default function PathToAugustCard() {
       return (data ?? []) as unknown as Row[];
     },
   });
+  // Neighbor notes (5-Around, src=neighbor) reported as their own channel per month.
+  const nn = useQuery({
+    queryKey: ["path-to-august-neighbor"],
+    queryFn: async () => {
+      const [ev, res] = await Promise.all([
+        supabase.from("founding_events").select("session_id, created_at").eq("src", "neighbor"),
+        supabase.from("reservations").select("created_at").eq("src", "neighbor").eq("is_test_row", false),
+      ]);
+      const m = new Map<string, { scans: Set<string>; res: number }>();
+      const get = (t: string) => { const k = `${t.slice(0, 7)}-01`; if (!m.has(k)) m.set(k, { scans: new Set(), res: 0 }); return m.get(k)!; };
+      for (const e of ev.data ?? []) get(e.created_at).scans.add(e.session_id ?? e.created_at);
+      for (const r of res.data ?? []) get(r.created_at).res++;
+      return m;
+    },
+  });
   const cell = (ok: boolean, future: boolean) => (future ? "text-muted-foreground" : ok ? "text-emerald-700 font-semibold" : "text-rose-700 font-semibold");
   return (
     <section className="admin-page-surface rounded-lg border overflow-hidden">
@@ -26,7 +41,7 @@ export default function PathToAugustCard() {
       {q.isLoading ? <p className="p-4 text-sm text-muted-foreground">Loading…</p> : q.error ? <p className="p-4 text-sm text-rose-700">Couldn't load the scorecard: {(q.error as Error).message}</p> : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted-foreground"><th className="px-3 py-2">Month</th><th className="px-3 py-2">Active (plan)</th><th className="px-3 py-2">Profit (plan)</th></tr></thead>
+            <thead><tr className="text-left text-xs text-muted-foreground"><th className="px-3 py-2">Month</th><th className="px-3 py-2">Active (plan)</th><th className="px-3 py-2">Profit (plan)</th><th className="px-3 py-2">Neighbor notes</th></tr></thead>
             <tbody>
               {q.data!.map((r) => {
                 const activeOk = r.actual_active >= r.target_active;
@@ -38,6 +53,7 @@ export default function PathToAugustCard() {
                     <td className="px-3 py-2" title={r.is_future ? "" : `Revenue ${usd(r.revenue_cents)} − Pro pay ${usd(r.pro_pay_cents)} − fixed ${usd(r.fixed_cents)} − other ${usd(r.other_cost_cents)}`}>
                       <span className={cell(profitOk, r.is_future)}>{r.is_future ? "—" : usd(r.actual_profit_cents)}</span> <span className="text-muted-foreground">({usd(r.target_profit_cents)})</span>
                     </td>
+                    <td className="px-3 py-2 text-xs">{r.is_future ? "—" : (() => { const n = nn.data?.get(r.month.slice(0, 10)); return `${n?.scans.size ?? 0} scans · ${n?.res ?? 0} res.`; })()}</td>
                   </tr>
                 );
               })}

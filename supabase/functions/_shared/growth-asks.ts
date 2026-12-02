@@ -17,7 +17,7 @@ import { asksForVisit, promoAllowed, addonTextAllowed, pickAddon, type GrowthAsk
 import { BILLED_MONTHLY, SHINE_MONTHLY } from './pricing-canon.ts';
 
 const DAY = 86_400_000;
-export const NEXTDOOR_URL = 'https://nextdoor.com/pages/jointidy/';
+export const NEXTDOOR_URL = 'https://nextdoor.com/page/tidy-home-services/';
 const RECENT_DAYS = 3; // only react to completions from the last 3 days (no backfill blasts)
 const SVC_NAME: Record<string, [string, string]> = { cleaning: ['house cleaning', 'limpieza de casa'], lawn: ['lawn care', 'cuidado del césped'], detailing: ['car care', 'cuidado del auto'] };
 const norm = (s: string) => (['car', 'car_care', 'shine', 'detailing'].includes(s) ? 'detailing' : s);

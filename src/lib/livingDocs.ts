@@ -326,14 +326,14 @@ function scheduleA(src: DocSources, l: Lang): DocSection[] {
   });
 }
 
-/** 5-Around neighbor hangers — optional, unpaid (pay needs an ICA update first). */
+/** 5-Around neighbor sticky notes — optional, unpaid (pay needs an ICA update first). Scans arrive as src=neighbor. */
 function fiveAroundSection(l: Lang): DocSection {
   const t = T(l);
-  return sec(t("5-Around: neighbor hangers", "5 alrededor: colgadores para vecinos"), list([
-    t("After each visit, leave a Tidy door hanger on the 5 nearest homes.", "Después de cada visita, deja un colgador de Tidy en las 5 casas más cercanas."),
+  return sec(t("5-Around: neighbor sticky notes", "5 alrededor: notas adhesivas para vecinos"), list([
+    t("After each visit, place one Tidy neighbor sticky note on the front door of the 5 nearest homes.", "Después de cada visita, pega una nota adhesiva de Tidy para vecinos en la puerta principal de las 5 casas más cercanas."),
+    t("Front door only. Never on the mailbox.", "Solo en la puerta principal. Nunca en el buzón."),
     t("At most once a month per member home.", "Máximo una vez al mes por casa de miembro."),
     t("Optional. There is no pay for this.", "Opcional. No se paga por esto."),
-    t("Hang it on the door handle only. Never in mailboxes, on gates or on cars.", "Cuélgalo solo en la manija de la puerta. Nunca en buzones, rejas ni autos."),
     t("When you finish the job in the app, tap how many you left (0–5).", "Al terminar el trabajo en la app, toca cuántos dejaste (0–5)."),
   ]));
 }

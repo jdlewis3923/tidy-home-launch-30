@@ -14,7 +14,7 @@ type DayRow = { weekday: number; day: string; capacity: number; load: number; sa
 type Svc = { service: string; label: string; pro_count: number; undeclared_pros: string[]; capacity: number; paid_members: number; open_reservations: number; waitlist: number; reservations_last_7: number; load: number; saturation_pct: number | null; forecast_load: number; forecast_pct: number | null; color: TriggerColor; next_action: string; by_day: DayRow[] };
 type Drop = { id: string; dropped_on: string; zip: string; doors: number; days_since: number; scans: number; scans_top_card: number; scans_bottom_bar: number; reservations: number; scans_per_1000: number | null; reservations_per_1000: number | null };
 type Zip = { zip: string; drops: number; doors: number; scans: number; reservations: number; scans_per_1000: number | null; reservations_per_1000: number | null };
-type Report = { generated_at: string; config: TriggerConfig; services: Svc[]; drops: Drop[]; by_zip: Zip[] };
+type Report = { generated_at: string; config: TriggerConfig; services: Svc[]; drops: Drop[]; by_zip: Zip[]; neighbor_notes?: { scans: number; reservations: number; scans_30d: number; reservations_30d: number } };
 
 const COLOR: Record<TriggerColor, string> = { green: 'bg-emerald-600', yellow: 'bg-yellow-400 text-black', orange: 'bg-orange-500', red: 'bg-red-600' };
 const pct = (n: number | null) => (n === null ? '—' : `${n}%`);
@@ -95,6 +95,10 @@ export default function AdminHiringTriggers() {
           <h3 className="mb-2 mt-4 font-medium">Per ZIP</h3>
           <table className="w-full text-sm"><tbody>{r.by_zip.map((z) => <tr key={z.zip} className="border-t border-border"><td className="p-2">{z.zip}</td><td className="p-2">{z.drops} drops · {z.doors} doors</td><td className="p-2">{num(z.scans_per_1000)} scans / 1,000</td><td className="p-2">{num(z.reservations_per_1000)} reservations / 1,000</td></tr>)}</tbody></table></div>}
           <p className="mt-2 text-xs text-muted-foreground">Counts the 21 days after each drop. Top card = hanger-foot, bottom bar = hanger-front.</p>
+        </section>
+        <section className="mb-8 rounded-lg border border-border bg-card p-4"><h2 className="mb-1 text-lg font-semibold">Neighbor notes</h2>
+          <p className="mb-2 text-xs text-muted-foreground">Pro sticky notes on the 5 nearest homes (src=neighbor). Separate from hangers.</p>
+          <p className="text-sm">{r.neighbor_notes?.scans ?? 0} scans · {r.neighbor_notes?.reservations ?? 0} reservations <span className="text-muted-foreground">(last 30 days: {r.neighbor_notes?.scans_30d ?? 0} / {r.neighbor_notes?.reservations_30d ?? 0})</span></p>
         </section>
         <section className="rounded-lg border border-border bg-card p-4"><h2 className="mb-3 text-lg font-semibold">Capacity settings</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{field('cleaning_homes_per_pro', 'Cleaning homes per Pro')}{field('cleaning_windows_per_day', 'Cleaning windows per day')}{field('lawn_visits_per_day', 'Lawn visits per day')}{field('car_visits_per_day', 'Car visits per day')}</div>

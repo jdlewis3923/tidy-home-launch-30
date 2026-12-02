@@ -42,7 +42,7 @@ async function build() {
     db.from('reservations').select('id, services, status, preferred_day, assigned_day, created_at, zip, src, is_test_row, subscription_id').eq('is_test_row', false),
     db.from('sched_waitlist').select('service, weekday, status').in('status', ['waiting', 'offered']),
     db.from('hanger_drop').select('id, dropped_on, zip, quantity, distributor, notes').order('dropped_on', { ascending: false }),
-    db.from('founding_events').select('session_id, src, zip, created_at').in('src', HANGER_SRC),
+    db.from('founding_events').select('session_id, src, zip, created_at').in('src', [...HANGER_SRC, 'neighbor']),
   ]);
   for (const r of [pros, subs, bookings, res, wl, drops, events]) if (r.error) throw r.error;
 
@@ -144,7 +144,13 @@ async function build() {
     zips.set(d.zip, z);
   }
   const byZip = [...zips.values()].map((z) => ({ ...z, scans_per_1000: round(per1000(z.scans, z.doors) ?? NaN), reservations_per_1000: round(per1000(z.reservations, z.doors) ?? NaN) }));
-  return { generated_at: new Date(now).toISOString(), config: cfg, services, drops: dropRows, by_zip: byZip };
+  // Neighbor sticky notes (5-Around) are their own channel: src=neighbor, never counted as hanger response.
+  const nEv = (events.data ?? []).filter((e) => e.src === 'neighbor');
+  const nRes = (res.data ?? []).filter((x) => x.src === 'neighbor');
+  const since30 = now - 30 * DAY;
+  const nSessions = (rows: typeof nEv) => new Set(rows.map((e) => e.session_id ?? `${e.created_at}`)).size;
+  const neighbor_notes = { scans: nSessions(nEv), reservations: nRes.length, scans_30d: nSessions(nEv.filter((e) => Date.parse(e.created_at) >= since30)), reservations_30d: nRes.filter((x) => Date.parse(x.created_at) >= since30).length };
+  return { generated_at: new Date(now).toISOString(), config: cfg, services, drops: dropRows, by_zip: byZip, neighbor_notes };
 }
 
 async function tick() {

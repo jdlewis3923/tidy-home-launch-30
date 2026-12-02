@@ -533,8 +533,8 @@ export default function ProVisit() {
                 <ListChecks className="h-5 w-5 text-[hsl(var(--pro-blue))]" aria-hidden />
                 <span className="flex-1 text-[14px] font-semibold text-[hsl(var(--pro-ink))]">{es ? 'Marcar cada tarea, extra y salida' : 'Check off every task, add-on and exit item'}</span>
               </Link>
-              <div className="mt-3" role="group" aria-label={es ? 'Colgadores de vecinos dejados' : 'Neighbor hangers left'}>
-                <p className="text-[14px] font-semibold text-[hsl(var(--pro-ink))]">{es ? 'Colgadores en casas vecinas (opcional)' : 'Neighbor hangers left (optional)'}</p>
+              <div className="mt-3" role="group" aria-label={es ? 'Notas para vecinos dejadas' : 'Neighbor notes left'}>
+                <p className="text-[14px] font-semibold text-[hsl(var(--pro-ink))]">{es ? 'Notas para vecinos dejadas (opcional)' : 'Neighbor notes left (optional)'}</p>
                 <div className="mt-2 grid grid-cols-6 gap-1">
                   {[0,1,2,3,4,5].map(n=>(<button key={n} type="button" aria-pressed={hangers===n} onClick={()=>setHangers(hangers===n?null:n)} className={`min-h-[44px] rounded-lg border text-[15px] font-bold ${hangers===n?'bg-[hsl(var(--pro-navy))] text-white':'border-[hsl(var(--pro-navy)/0.2)] text-[hsl(var(--pro-ink))]'}`}>{n}</button>))}
                 </div>

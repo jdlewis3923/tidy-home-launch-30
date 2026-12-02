@@ -444,7 +444,7 @@ export default function Founding() {
                       <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} />
                       <Switch aria-label={t(SVC_LABEL[svc])} checked={selected} onCheckedChange={picked => picked ? addServiceAtPrice(svc) : set({ services: s.services.filter(x => x !== svc) })} />
                       <Button variant="ghost" className="founding-service-detail" onClick={() => selected ? go('sizes') : addServiceAtPrice(svc)}>
-                        <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{line?.service === 'cleaning' && typeof line.size === 'number' ? `${language === 'es' ? cleaningBand(line.size)?.name.replace('Size','Tamaño').replace('Estate','Residencia') : cleaningBand(line.size)?.name} · ` : ''}{svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL[s.cadence[svc]])}</small></span>
+                        <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{line?.service === 'cleaning' && typeof line.size === 'number' ? `${language === 'es' ? cleaningBand(line.size)?.name.replace('Size','Tamaño').replace('Estate','Residencia') : cleaningBand(line.size)?.name} · ` : ''}{svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL[selected ? s.cadence[svc] : 'monthly'])}</small></span>
                         <b>{line?.quote ? t('Custom quote') : `${!selected ? t('from') + ' ' : ''}${money(line?.monthly ?? SIZE_PRICES[svc][1])}${per}`}</b><ChevronRight aria-hidden="true" />
                       </Button>
                     </div>;
