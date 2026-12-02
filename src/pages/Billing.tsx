@@ -31,6 +31,8 @@ import {
 } from "@/lib/stripe-config";
 import { supabase } from "@/integrations/supabase/client";
 import DashboardTopNav from "@/components/dashboard/DashboardTopNav";
+import CheckoutShell from "@/components/dashboard/CheckoutShell";
+import RouteFallback from "@/components/RouteFallback";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -159,10 +161,7 @@ export default function Billing() {
 
   if (data.loading) {
     return (
-      <div className="min-h-screen bg-cream">
-        <DashboardTopNav />
-        <BillingLoader label="loading your billing" />
-      </div>
+      <RouteFallback />
     );
   }
 
@@ -185,22 +184,10 @@ export default function Billing() {
 
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
-      <DashboardTopNav initials={data.initials} />
-
-      <section className="mx-auto max-w-[1100px] px-6 pt-10 pb-16">
-        <div className="animate-calm-in">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-faint">
-            billing
-          </p>
-          <h1 className="mt-2 text-4xl font-black tracking-tight md:text-5xl">
-            <span className="text-ink">payments,</span>{" "}
-            <span className="text-[hsl(var(--primary))]">on autopilot.</span>
-          </h1>
-          <p className="mt-3 text-base text-ink-soft">
-            Your card is charged monthly, on the same date you started. No surprises, ever.
-          </p>
-        </div>
+    <CheckoutShell current={0} labels={null} backTo="/dashboard"
+      title={language === "es" ? "Pagos y plan" : "Billing & plan"}
+      subtitle={language === "es" ? "Tu tarjeta se cobra cada mes en la misma fecha en que empezaste. Pausa o cancela aquí." : "Your card is charged monthly, on the same date you started. Pause or cancel here."}>
+      <section>
 
         {/* Top summary */}
         <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -421,7 +408,7 @@ export default function Billing() {
       </section>
 
       <AlertDialog open={cancelOpen} onOpenChange={setCancelOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="checkout-premium checkout-modal">
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Cancel your Tidy plan?")}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -446,7 +433,7 @@ export default function Billing() {
       </AlertDialog>
 
       <Dialog open={pauseOpen} onOpenChange={setPauseOpen}>
-        <DialogContent>
+        <DialogContent className="checkout-premium checkout-modal">
           <DialogHeader>
             <DialogTitle>{t("Pause your plan")}</DialogTitle>
             <DialogDescription>
@@ -475,14 +462,14 @@ export default function Billing() {
               type="button"
               disabled={busy}
               onClick={() => manage("pause", resumeDateFor(Number(pauseDays)))}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[hsl(var(--primary))] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_-10px_hsl(var(--primary)/0.55)] transition hover:opacity-95 disabled:opacity-70"
+              className="checkout-primary inline-flex items-center justify-center gap-2 transition disabled:opacity-70"
             >
               {t("Pause plan")}
             </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </CheckoutShell>
   );
 }
 
@@ -527,7 +514,7 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-[hsl(var(--hairline))] bg-white p-6 shadow-[0_4px_20px_rgba(15,23,42,0.04)] ${className}`}
+      className={`checkout-card ${className}`}
     >
       {children}
     </div>

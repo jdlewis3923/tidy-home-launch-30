@@ -20,6 +20,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { addonIcon } from '@/lib/addonIcons';
 import { ArrowRight, Check, Gift, Loader2, Plus, Sparkles, User, X } from 'lucide-react';
 import DashboardTopNav from '@/components/dashboard/DashboardTopNav';
+import CheckoutShell from '@/components/dashboard/CheckoutShell';
 import RouteFallback from '@/components/RouteFallback';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -113,7 +114,7 @@ function Card({ children, className = '', id }: { children: React.ReactNode; cla
   return (
     <div
       id={id}
-      className={`rounded-3xl border border-[hsl(var(--hairline))] bg-white p-6 shadow-[0_4px_20px_rgba(15,23,42,0.04)] ${className}`}
+      className={`checkout-card ${className}`}
     >
       {children}
     </div>
@@ -442,18 +443,8 @@ export default function DashboardServices() {
   const noPlan = !sub;
 
   return (
-    <div className="min-h-screen bg-cream">
-      <DashboardTopNav initials={data.initials} />
-
-      <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6">
-        <header className="mb-6">
-          <h1 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
-            {t('Services & add-ons')}
-          </h1>
-          <p className="mt-1 text-sm text-ink-soft">
-            {t('Redeem your free add-on, attach extras to your next visit, or add a service.')}
-          </p>
-        </header>
+    <CheckoutShell current={0} labels={null} backTo="/dashboard" title={t('Services & add-ons')} subtitle={t('Redeem your free add-on, attach extras to your next visit, or add a service.')}>
+      <div className="space-y-5">
 
         {noPlan ? (
           <Card className="text-center">
@@ -463,7 +454,7 @@ export default function DashboardServices() {
             </p>
             <Link
               to="/dashboard/plan"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-ink-soft"
+              className="checkout-primary mt-5 inline-flex items-center justify-center gap-2"
             >
               {t('set up your home')} <ArrowRight className="h-4 w-4" />
             </Link>
@@ -790,7 +781,7 @@ export default function DashboardServices() {
                         type="button"
                         disabled={startingCheckout || !newReady || !addScopeOk}
                         onClick={addService}
-                        className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_-10px_hsl(var(--ink)/0.55)] transition hover:bg-ink-soft disabled:opacity-60"
+                        className="checkout-primary inline-flex items-center justify-center gap-2 transition disabled:opacity-60"
                       >
                         {startingCheckout ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -809,7 +800,7 @@ export default function DashboardServices() {
             </Card>
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </CheckoutShell>
   );
 }

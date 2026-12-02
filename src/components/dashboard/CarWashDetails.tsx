@@ -57,7 +57,7 @@ export default function CarWashDetails() {
   );
 
   return (
-    <section className="rounded-3xl border border-[hsl(var(--hairline))] bg-card p-6 shadow-sm" data-testid="car-wash-details">
+    <section className="checkout-card checkout-transition" data-testid="car-wash-details">
       <h2 className="flex items-center gap-2 text-lg font-bold text-ink"><Car className="h-4 w-4 text-[hsl(var(--primary))]" /> {t("Your car wash")}</h2>
       <p className="mt-2 text-sm text-ink-soft">
         {t("Your car wash is handled by our car care Pro — a different team member from your cleaner. We'll confirm the day with you.")}
@@ -79,7 +79,7 @@ export default function CarWashDetails() {
         <SpigotQuestion value={p.spigot_at_parking} onChange={v => setP({ ...p, spigot_at_parking: v })} />
         <p className="text-xs text-ink-soft">{UTILITY_USE[language === 'es' ? 'es' : 'en'].conditions[0]}</p>
       </div>
-      <Button type="button" onClick={save} disabled={saving || p.spigot_at_parking === null} className="mt-4">
+      <Button type="button" onClick={save} disabled={saving || p.spigot_at_parking === null} className="checkout-primary mt-4">
         {saving && <Loader2 className="h-4 w-4 animate-spin" />} {t("Save car details")}
       </Button>
     </section>

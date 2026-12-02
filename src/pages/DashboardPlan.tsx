@@ -291,7 +291,11 @@ export default function DashboardPlan() {
   const titles = language === 'es' ? ['Elige tu plan', 'Adicionales', 'Tus datos', 'Revisa y confirma', 'Pago seguro', 'Todo listo'] : ['Choose Your Plan', 'First-Visit Add-ons', 'Your Details', 'Review & Confirm', 'Secure Payment', "You're All Set"];
   const subtitles = language === 'es' ? ['Selecciona tus servicios, frecuencia y tamaño.', 'Agrega solo lo que quieras para tu primera visita.', 'Confirma tu dirección, acceso y horario preferido.', 'Revisa tu plan, tus datos y el total.', 'Tu información de pago está protegida.', 'Tu hogar, atendido.'] : ['Select your services, frequency, and size.', 'Add only what you want for your first visit.', 'Confirm your address, access, and preferred schedule.', 'Take a moment to review your plan, details, and total.', 'Your payment information is protected.', 'Your home, handled.'];
   const stage = purchaseStage(step, paymentReady);
-  const frame = (children: ReactNode) => reserving ? <CalmShell step={shownStep} totalSteps={shownTotal} stepLabel={(language === 'es' ? STEP_LABELS_ES : STEP_LABELS)[step]}>{children}</CalmShell> : <CheckoutShell current={stage} title={titles[stage]} subtitle={subtitles[stage]}>{children}</CheckoutShell>;
+  const resLabels = language === 'es' ? ['ZIP', 'Servicios', 'Frecuencia', 'Hogar', 'Precio', 'Reserva'] : ['ZIP', 'Services', 'Frequency', 'Home', 'Price', 'Reserve'];
+  const resTitle = language === 'es' ? STEP_COPY_ES[step]?.[0] ?? '' : stepInfo.heading.charAt(0).toUpperCase() + stepInfo.heading.slice(1);
+  const resSub = step === 6 ? (language === 'es' ? 'Tu precio. Resérvalo sin tarjeta hoy.' : 'Your price. Reserve it — no card today.') : language === 'es' ? STEP_COPY_ES[step]?.[1] ?? '' : stepInfo.sub ? stepInfo.sub.charAt(0).toUpperCase() + stepInfo.sub.slice(1) : '';
+  void shownTotal;
+  const frame = (children: ReactNode) => reserving ? <CheckoutShell current={shownStep} labels={resLabels} title={resTitle} subtitle={resSub}>{children}</CheckoutShell> : <CheckoutShell current={stage} title={titles[stage]} subtitle={subtitles[stage]}>{children}</CheckoutShell>;
   return frame(<>
       <div className="space-y-7">
 
@@ -300,14 +304,7 @@ export default function DashboardPlan() {
 
         
 
-        {reserving && <div className="animate-calm-in" key={`heading-${step}`}>
-          <h1
-            className="text-3xl font-semibold leading-tight text-foreground md:text-[34px]"
-          >
-            {language === 'es' ? STEP_COPY_ES[step]?.[0] : stepInfo.heading.charAt(0).toUpperCase() + stepInfo.heading.slice(1)}
-          </h1>
-          {stepInfo.sub && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{reserving && step === 6 ? language === 'es' ? 'Tu precio. Resérvalo sin tarjeta hoy.' : 'Your price. Reserve it — no card today.' : language === 'es' ? STEP_COPY_ES[step]?.[1] : stepInfo.sub.charAt(0).toUpperCase() + stepInfo.sub.slice(1)}</p>}
-        </div>}
+        
 
         {step >= 1 && step <= 2 && <ExistingAccountInline />}
 

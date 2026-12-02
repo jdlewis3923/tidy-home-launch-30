@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { CUSTOMER_ACCOUNT_ENABLED } from "@/lib/dashboard-config";
 import DashboardTopNav from "@/components/dashboard/DashboardTopNav";
+import CheckoutShell from "@/components/dashboard/CheckoutShell";
 import FoundingBadge from "@/components/dashboard/FoundingBadge";
 import FreeAddonPicker from "@/components/dashboard/FreeAddonPicker";
 import CarWashDetails from "@/components/dashboard/CarWashDetails";
@@ -35,7 +36,7 @@ import {toast} from '@/hooks/use-toast';
 export default function Account() {
   const navigate = useNavigate();
   const data = useDashboardData();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [editing, setEditing] = useState<null | "profile" | "address" | "access" | "notifications">(null);
 
   if (!CUSTOMER_ACCOUNT_ENABLED) return <Navigate to="/" replace />;
@@ -68,22 +69,10 @@ export default function Account() {
     : "—";
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
-      <DashboardTopNav initials={data.initials} />
-
-      <section className="mx-auto max-w-[1100px] px-6 pt-10 pb-16">
-        <div className="animate-calm-in">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-faint">
-            account
-          </p>
-          <h1 className="mt-2 text-4xl font-black tracking-tight md:text-5xl">
-            <span className="text-ink">your details,</span>{" "}
-            <span className="text-[hsl(var(--primary))]">handled.</span>
-          </h1>
-          <p className="mt-3 text-base text-ink-soft">
-            Everything we need to take care of your home, in one place.
-          </p>
-        </div>
+    <CheckoutShell current={0} labels={null} backTo="/dashboard"
+      title={language === "es" ? "Tu cuenta y extras" : "Your account & extras"}
+      subtitle={language === "es" ? "Tus datos, extras gratis y el lavado de auto, en un solo lugar." : "Your details, free add-ons and Car Wash Add-On, in one place."}>
+      <section>
 
         <nav className="mt-6 flex flex-wrap gap-4 border-y border-border py-4" aria-label={t('Account')}>
           {[['Home info','/account#home-info'],['Car','/account#car-info'],['Plan','/dashboard/plan'],['Visits','/dashboard/schedule'],['Billing','/billing']].map(([label,to])=><Link key={label} to={to} className="font-semibold text-primary hover:underline">{t(label)}</Link>)}
@@ -227,7 +216,7 @@ export default function Account() {
           In-app editing is launching soon.
         </p>
       </CalmModal>
-    </div>
+    </CheckoutShell>
   );
 }
 

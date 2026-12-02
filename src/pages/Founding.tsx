@@ -38,6 +38,7 @@ import { usePageOpen } from "@/hooks/usePageOpen";
 import scanImage from "@/assets/founding-how-scan.jpg";
 import calendarImage from "@/assets/founding-how-calendar.jpg";
 import proImage from "@/assets/founding-pro-step.jpg";
+import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -249,7 +250,7 @@ export default function Founding() {
   const on = "border-gold bg-gold/15 text-ink";
   const off = "border-border bg-card text-ink hover:border-primary/50";
   const input = "mt-1 w-full min-h-[44px] rounded-xl border-2 border-border bg-card px-3 text-base text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 focus-visible:border-primary";
-  const primaryBtn = "w-full min-h-[52px] rounded-xl bg-gold px-5 text-base font-extrabold text-navy shadow-lg disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/60";
+  const primaryBtn = "checkout-primary w-full min-h-[52px] rounded-xl bg-gold px-5 text-base font-extrabold text-navy shadow-lg disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/60";
   const featuredReview = useMemo(() => {
     if (!listing) return null;
     const complete = listing.reviews.filter((review) => !/(?:…|\.\.\.)\s*$/.test(review.text.trim()));
@@ -313,15 +314,15 @@ export default function Founding() {
 
       <main className="founding-landing-main">
         <div className="founding-quote-wrap">
-          <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card ${s.step === "price" ? "founding-quote-overview" : ""}`} data-fx-spot>
-            {s.step !== "done" && (
-              <ol className="founding-steps" aria-hidden="true">
-                {(["zip", "services", "sizes", "price", "reserve"] as Step[]).map((st, i, all) => {
-                  const cur = all.indexOf(s.step);
-                  return <li key={st} className={i < cur ? "is-done" : i === cur ? "is-current" : ""} />;
-                })}
-              </ol>
-            )}
+          <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""}`} data-fx-spot>
+            {s.step !== "done" && (() => {
+              const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
+              const es = language === "es";
+              const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reserva"] : ["ZIP", "Services", "Size", "Price", "Reserve"];
+              const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", "Tu precio fundador", "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", "Your founding price", "Reserve your spot"];
+              const cur = Math.max(0, order.indexOf(s.step));
+              return <><CheckoutStepper labels={labels} current={cur} /><CheckoutBand level={2} title={titles[cur]} /></>;
+            })()}
             {s.step !== "done" && s.step !== "price" && <p className="founding-fine mb-3 text-center text-xs text-ink-faint">{t("See your price in 60 seconds. No card. No account.")}</p>}
             {s.step !== "price" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">

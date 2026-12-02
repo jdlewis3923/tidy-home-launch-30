@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
-import { Check, Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Check, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import logo from '@/assets/tidy-official-logo.png';
@@ -7,29 +8,48 @@ import logo from '@/assets/tidy-official-logo.png';
 export const CHECKOUT_LABELS = ['Plan', 'Add-ons', 'Details', 'Review', 'Payment', 'Complete'];
 const LABELS_ES = ['Plan', 'Extras', 'Datos', 'Revisión', 'Pago', 'Listo'];
 
-export default function CheckoutShell({ current, title, subtitle, children }: {
+/** Numbered checkout stepper; reused by the founding flow, reservations and member menus. */
+export function CheckoutStepper({ labels, current }: { labels: string[]; current: number }) {
+  const { language } = useLanguage();
+  const es = language === 'es';
+  return <nav className="checkout-steps" aria-label={es ? 'Progreso' : 'Checkout progress'}>
+    <ol style={{ gridTemplateColumns: `repeat(${labels.length},minmax(0,1fr))` }}>{labels.map((label, index) => <li key={label} className={index < current ? 'is-complete' : index === current ? 'is-current' : ''} aria-current={index === current ? 'step' : undefined}>
+      <span className="checkout-step-circle">{index < current ? <Check aria-label={es ? 'Completado' : 'Completed'} size={16} /> : index + 1}</span>
+      <span className="checkout-step-label">{label}</span>
+      {index < labels.length - 1 && <span className="checkout-step-line" aria-hidden><span /></span>}
+    </li>)}</ol>
+  </nav>;
+}
+
+export function CheckoutBand({ title, subtitle, level = 1 }: { title: string; subtitle?: string; level?: 1 | 2 }) {
+  const H = level === 1 ? 'h1' : 'h2';
+  return <section className="checkout-header-band"><div><H>{title}</H>{subtitle && <p>{subtitle}</p>}</div></section>;
+}
+
+export default function CheckoutShell({ current, title, subtitle, children, labels, backTo }: {
   current: number; title: string; subtitle: string; children: ReactNode;
+  /** Custom step labels; pass null for single-screen member menus (no stepper). */
+  labels?: string[] | null;
+  /** Optional back link shown above the content (member menus). */
+  backTo?: string;
 }) {
   const { language, setLanguage } = useLanguage();
   const es = language === 'es';
-  const labels = es ? LABELS_ES : CHECKOUT_LABELS;
+  const steps = labels === undefined ? (es ? LABELS_ES : CHECKOUT_LABELS) : labels;
   return <div className="checkout-shell checkout-premium">
     <header className="checkout-topbar">
       <div className="checkout-topbar-inner">
-        <a href="/founding" aria-label="Tidy"><img src={logo} alt="Tidy" width={600} height={506} /></a>
+        <a href={backTo ?? '/founding'} aria-label="Tidy"><img src={logo} alt="Tidy" width={600} height={506} /></a>
         <span className="checkout-brand">Home Concierge</span>
         <span className="checkout-secure"><Lock aria-hidden size={13} /><span>{es ? 'Pago seguro' : 'Secure Checkout'}</span></span>
         <Button className="checkout-language" size="sm" variant="ghost" onClick={() => setLanguage(es ? 'en' : 'es')} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>{es ? 'EN' : 'ES'}</Button>
       </div>
     </header>
-    <nav className="checkout-steps" aria-label={es ? 'Progreso del pago' : 'Checkout progress'}>
-      <ol>{labels.map((label, index) => <li key={label} className={index < current ? 'is-complete' : index === current ? 'is-current' : ''} aria-current={index === current ? 'step' : undefined}>
-        <span className="checkout-step-circle">{index < current ? <Check aria-label={es ? 'Completado' : 'Completed'} size={16} /> : index + 1}</span>
-        <span className="checkout-step-label">{label}</span>
-        {index < labels.length - 1 && <span className="checkout-step-line" aria-hidden><span /></span>}
-      </li>)}</ol>
-    </nav>
-    <section className="checkout-header-band"><div><h1>{title}</h1><p>{subtitle}</p></div></section>
-    <main className="checkout-content">{children}</main>
+    {steps && <CheckoutStepper labels={steps} current={current} />}
+    <CheckoutBand title={title} subtitle={subtitle} />
+    <main className={`checkout-content${steps ? '' : ' checkout-content-menu'}`}>
+      {backTo && <Link to={backTo} className="checkout-back-link"><ArrowLeft aria-hidden size={14} />{es ? 'Volver al panel' : 'Back to dashboard'}</Link>}
+      {children}
+    </main>
   </div>;
 }

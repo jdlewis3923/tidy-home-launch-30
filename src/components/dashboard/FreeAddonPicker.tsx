@@ -79,7 +79,7 @@ export default function FreeAddonPicker() {
   const bundleAvail = ents.filter((e) => e.status === "available" && e.type === "bundle_monthly").length;
 
   return (
-    <section className="rounded-3xl border border-[hsl(var(--hairline))] bg-card p-6 shadow-sm" data-testid="free-addon-picker">
+    <section className="checkout-card checkout-transition" data-testid="free-addon-picker">
       <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
         <Gift className="h-4 w-4 text-[hsl(var(--primary))]" /> {t("Your free add-ons")}
       </h2>
@@ -107,7 +107,7 @@ export default function FreeAddonPicker() {
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-ink">{label}</span>
                 <button type="button" onClick={() => setPicking(picking === e.id ? null : e.id)}
-                  className="rounded-xl bg-ink px-3 py-1.5 text-xs font-semibold text-primary-foreground">
+                  className="checkout-chip-primary rounded-xl px-3 py-1.5 text-xs">
                   {picking === e.id ? t("Close") : t("Pick one")}
                 </button>
               </div>
