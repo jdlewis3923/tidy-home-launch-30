@@ -48,4 +48,3 @@
 - Redo locks history; replies lock phone/SID; profile reads guard assignment — why: privacy.
 - Deep Clean uses catalog quotes, one-time invoices, unique capacity/photo/team-pay guarded attachments and server-checked review — why: no duplicate billing or bypass.
 - Visitor links use `openOrFounding`/`usePageOpen`; `/reserve/confirm/` + session claim open checkout; signed-in users reach `MEMBER_OPEN_PREFIXES` while site is off — why: no ComingSoon dead-ends.
-- Hiring triggers (/admin/hiring-triggers) compute in `hiring-triggers` from math in `src/lib/hiringTriggers.ts` (mirrored to `_shared/hiring-triggers.ts`, parity-tested); colours use a 26-day forecast except RED (current saturation), alerts fire once per colour change via `hiring_trigger_state`, digest tier except RED urgent, and RED relies on the existing scheduler waitlist — why: hire before demand outruns Pros without a second booking gate or any Pro/customer contact.
