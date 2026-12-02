@@ -1,3 +1,4 @@
+import CheckoutErrorCard from "@/components/dashboard/CheckoutErrorCard";
 // Tidy — public add-on approval page (/addon/:token).
 //
 // Opened straight from an SMS on a phone with no session, so the token in the
@@ -64,15 +65,18 @@ export default function AddonApproval() {
     });
     setSubmitting(null);
     if (err || !data?.ok) {
-      const code = (data as { error?: string } | null)?.error;
+      // A 402 arrives as an invoke error; read the JSON body from it.
+      let body = data as { error?: string; detail?: string } | null;
+      if (!body && err && (err as { context?: Response }).context) body = await (err as { context: Response }).context.clone().json().catch(() => null);
+      const code = body?.error;
       if (code === "expired") {
         setRequest((r) => (r ? { ...r, status: "expired" } : r));
         return;
       }
       if (code === "payment_failed") {
-        setError(es
-          ? "Tu tarjeta fue rechazada. No cobramos nada. Llámanos al (786) 829-1141."
-          : "Your card was declined. Nothing was charged. Call us at (786) 829-1141.");
+        // Show Stripe's own reason when it is a plain sentence (e.g. "Your card has insufficient funds.").
+        const reason = body?.detail && /^[A-Z][^_]*\.$/.test(body.detail) ? `${body.detail} ` : "";
+        setError(reason + (es ? "No cobramos nada." : "Nothing was charged."));
         return;
       }
       setError(es ? "Algo falló. Intenta de nuevo." : "Something went wrong. Try again.");
@@ -186,7 +190,7 @@ export default function AddonApproval() {
         </div>
       </dl>
 
-      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+      {error && <div className="mt-4 checkout-premium"><CheckoutErrorCard message={error} title={es ? "El pago no se completó" : "Payment didn't go through"} onRetry={() => respond("approve")} retryDisabled={submitting !== null} chatContext={{ kind: 'payment_error', step: 'addon_approval', error }} /></div>}
 
       <div className="mt-6 space-y-3">
         <button
