@@ -76,7 +76,8 @@ describe('Florida sales tax in checkout', () => {
     expect(FL_SALES_TAX_COLLECTION_ENABLED).toBe(false);
     const p = calculatePricing(buildState(['detailing'], ['clayBarCeramic']));
     expect(p.taxAmount).toBe(0);
-    expect(p.ongoing).toBeCloseTo(p.netTotal, 2);
+    // Add-ons are one-time first-visit extras, so the untaxed first charge equals the pre-tax total.
+    expect(p.firstMonth).toBeCloseTo(p.netTotal, 2);
     // The rule itself still identifies the coating cart, for when we register.
     expect(taxPctFor(buildState(['detailing'], ['clayBarCeramic']))).toBe(7);
   });

@@ -84,6 +84,7 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
   { name: 'jobber-reconcile-nightly', schedule: '0 7 * * *', kind: 'sql', purpose: 'Nightly Jobber mirror reconcile.' },
   { name: 'connecteam-visit-reports-10min', schedule: '*/20 11-23,0-2 * * *', kind: 'sql', purpose: 'Reads Connecteam Visit Reports to close visits and create pay lines.' },
   { name: 'pro-pay-statements-friday', schedule: '0 12 * * 5', kind: 'sql', purpose: 'Friday 7 AM Miami Pro pay statement emails.' },
+  { name: 'hiring-triggers-tick', schedule: '45 1,13 * * *', kind: 'http', fn: 'hiring-triggers', purpose: 'Twice-daily hiring capacity forecast and owner-only trigger alerts.' },
   { name: 'connecteam-paperwork-15min', schedule: '5 12-23 * * *', kind: 'http', fn: 'connecteam-paperwork', purpose: 'Connecteam paperwork status, COI expiry and new-hire discovery.' },
 ];
 

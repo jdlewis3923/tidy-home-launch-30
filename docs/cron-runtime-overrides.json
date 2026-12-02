@@ -16,7 +16,7 @@
     "reason": "Scheduled at runtime through the HTTP scheduler (credentials stay out of migrations)."
   },
   "connecteam-visit-reports-10min": {
-    "schedule": "*/10 * * * *",
+    "schedule": "*/20 11-23,0-2 * * *",
     "reason": "Scheduled at runtime through the HTTP scheduler (credentials stay out of migrations)."
   },
   "pro-pay-statements-friday": {
@@ -24,7 +24,7 @@
     "reason": "Scheduled at runtime through the HTTP scheduler (credentials stay out of migrations)."
   },
   "connecteam-paperwork-15min": {
-    "schedule": "*/15 * * * *",
+    "schedule": "5 12-23 * * *",
     "reason": "Scheduled at runtime through the HTTP scheduler (credentials stay out of migrations)."
   },
   "admin-alert-dispatch": {

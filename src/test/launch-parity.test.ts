@@ -42,6 +42,15 @@ describe("launch canon", () => {
       'supabase/functions/_shared/member-guide.ts',
       'supabase/functions/_shared/hire-ready-rules.ts',
       'supabase/functions/hiring-candidate/index.ts',
+      // Document version stamps, audit notes and fixed test fixtures, not launch dates.
+      'src/lib/car-care-ica.ts',
+      'src/lib/consent.ts',
+      'src/lib/livingDocs.ts',
+      'supabase/functions/_shared/contract-template-seed.ts',
+      'supabase/functions/_shared/cron-manifest.ts',
+      'supabase/functions/jobber-sync/index.ts',
+      'supabase/functions/pro-pay/index.ts',
+      'supabase/functions/seed-tidy-docs/index.ts',
     ]);
     expect(hits.split('\n').filter(path => path && !historical.has(path))).toEqual([]);
   });

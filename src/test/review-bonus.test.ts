@@ -29,10 +29,10 @@ describe("review bonus", () => {
     for (const f of [
       "supabase/functions/_shared/pro-emails.ts",
       "supabase/functions/_shared/pro-onboarding.ts",
-      "supabase/functions/contract-sign/index.ts",
-      "src/pages/ContractSign.tsx",
       "src/components/pro/ProPartnerStrip.tsx",
     ]) expect(read(f)).toMatch(/REVIEW_BONUS_LINE/);
+    // The signing page shows the agreement body, which states the bonus in its pay section.
+    expect(read("supabase/functions/_shared/contract-template-seed.ts")).toMatch(/Review bonus — \$25/);
   });
 
   it("retired bonuses never reappear in app copy", () => {
