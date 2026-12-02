@@ -1,3 +1,6 @@
+# Reservation text repairs (Dec 2)
+- [x] Verified exact owner-phone digest hold (HTTP 200 held_for_digest); ordinary customers bypass it by logic/test. Outbox no longer retries digest holds as carrier failures. Confirmation SMS/email timing now falls back to Dec 7, never Nov 30; 11 tests pass. Two approved texts accepted by Twilio with SIDs and outbox readback; checkout collects at payment confirmation, not after the visit (unchanged). Publish requested.
+
 # Funnel audit fixes (Dec 2)
 - [x] Off-page sign-up CTAs → /founding with query; footer hides off pages, TikTok "Coming soon" removed; Member Guide link hidden while off.
 - [x] /neighbor monthly price wording EN/ES; Google reviews 14 at 5.0.

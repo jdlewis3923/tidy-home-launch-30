@@ -35,6 +35,7 @@ import { closedReason, isQuietHours, isSundayET, nextOpenWindow, queueSms } from
 import { vendorFetch } from '../_shared/http.ts';
 import { holdForDigest } from '../_shared/brevo-send.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
+import { ownerSmsHeld } from '../_shared/pro-sms-result.ts';
 
 const REQUIRED_ENV = [
   'SUPABASE_URL',
@@ -313,7 +314,7 @@ Deno.serve(async (req) => {
 
     // ---- Owner phone: two digests a day plus urgent alerts only (Part E) ----
     const ownerPhone = Deno.env.get('JUSTIN_ALERT_PHONE') ?? '+17868291141';
-    if (!admin_channel && to_phone_e164 === ownerPhone) {
+    if (ownerSmsHeld(to_phone_e164, ownerPhone, admin_channel)) {
       await holdForDigest('admin_text', (body ?? tplName).slice(0, 200), triggered_by ?? 'send-twilio-sms');
       await finish('success', 'held_for_digest');
       return jsonResponse({ ok: true, sent: false, held_for_digest: true });

@@ -10,15 +10,27 @@ function firstDate(cfg: LaunchConfig, services: string[]): string | null {
   const ds = (services.length ? services : ['cleaning']).map((s) => cfg[launchScope(s)]?.first_visit_date).filter(Boolean) as string[];
   return ds.sort()[0] ?? null;
 }
-function conversionMonth(cfg: LaunchConfig, services: string[], lang: 'en' | 'es' = 'en'): string {
+export function confirmationWeek(cfg: LaunchConfig, services: string[], now = new Date()): string | null {
+  const today = now.toISOString().slice(0, 10);
   const ds = (services.length ? services : ['cleaning']).map((s) => cfg[launchScope(s)]?.conversion_date).filter(Boolean) as string[];
-  return fmtLaunchDate(ds.sort()[0], lang, 'short');
+  const conversion = ds.sort()[0];
+  if (conversion && conversion >= today) return conversion;
+  const first = firstDate(cfg, services);
+  if (!first) return null;
+  const weekBefore = new Date(`${first}T12:00:00Z`);
+  weekBefore.setUTCDate(weekBefore.getUTCDate() - 7);
+  const date = weekBefore.toISOString().slice(0, 10);
+  return date >= today ? date : null;
+}
+function conversionMonth(cfg: LaunchConfig, services: string[], lang: 'en' | 'es' = 'en'): string {
+  const week = confirmationWeek(cfg, services);
+  return week ? fmtLaunchDate(week, lang, 'short') : '';
 }
 export function nextSteps(cfg: LaunchConfig, services: string[]) {
   const month = conversionMonth(cfg, services);
   return [
     ['Now', 'we hold your spot and your preferred day.'],
-    [month ? `Week of ${month}` : 'When car care opens', 'we confirm your pro, your day and your time window, and you add a card. Nothing charges until your first visit.'],
+    [month ? `Week of ${month}` : firstDate(cfg, services) ? 'Before your first visit' : 'When car care opens', 'we confirm your pro, your day and your time window, and you add a card. Nothing charges until your first visit.'],
     [startsLine(cfg, 'en', services, 'long', true), 'your first visit.'],
   ] as const;
 }
@@ -41,14 +53,17 @@ export function reservationConfirmEmail(r: { first_name: string; services: strin
 
 export function reservationConfirmSms(first: string, cfg: LaunchConfig, services: string[], lang: 'en' | 'es' = 'en') {
   const month = conversionMonth(cfg, services, lang);
-  if (!month) {
+  if (!firstDate(cfg, services)) {
     return lang === 'es'
       ? `Tidy: ${first}, tu lugar está reservado — nada que pagar ahora. ${CAR_OPENS_LINE.es}. Preguntas: (786) 829-1141`
       : `Tidy: ${first}, you're reserved — nothing to pay now. ${CAR_OPENS_LINE.en}. Questions: (786) 829-1141`;
   }
+  const timing = month
+    ? (lang === 'es' ? `la semana del ${month}` : `the week of ${month}`)
+    : (lang === 'es' ? 'antes de tu primera visita' : 'before your first visit');
   return lang === 'es'
-    ? `Tidy: ${first}, tu lugar está reservado. Confirmaremos tu profesional, día y horario la semana del ${month} — nada que pagar ahora. ${startsLine(cfg, 'es', services, 'long', true)}. Preguntas: (786) 829-1141`
-    : `Tidy: ${first}, you're reserved. We'll confirm your pro, day and time the week of ${month} — nothing to pay now. ${startsLine(cfg, 'en', services, 'long', true)}. Questions: (786) 829-1141`;
+    ? `Tidy: ${first}, tu lugar está reservado. Confirmaremos tu profesional, día y horario ${timing} — nada que pagar ahora. ${startsLine(cfg, 'es', services, 'long', true)}. Preguntas: (786) 829-1141`
+    : `Tidy: ${first}, you're reserved. We'll confirm your pro, day and time ${timing} — nothing to pay now. ${startsLine(cfg, 'en', services, 'long', true)}. Questions: (786) 829-1141`;
 }
 
 /**

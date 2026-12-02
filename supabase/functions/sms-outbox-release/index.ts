@@ -16,7 +16,7 @@ import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { isWindowOpen, nextOpenWindow } from '../_shared/sms-window.ts';
 import { vendorFetch } from '../_shared/http.ts';
 import { alertSmsFailure } from '../_shared/sms-failure.ts';
-import { proSmsAccepted } from '../_shared/pro-sms-result.ts';
+import { proSmsAccepted, smsDigestHeld } from '../_shared/pro-sms-result.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -131,6 +131,18 @@ Deno.serve(async (req) => {
       });
       httpStatus = res.status;
       payload = await res.json().catch(() => ({}));
+      if (res.ok && smsDigestHeld(payload)) {
+        // The owner-only sender deliberately routed this into the digest.
+        // Do not retry it as a carrier failure or claim a delivered text.
+        await admin.from('sms_outbox').update({status:'canceled', last_error:'held_for_digest: owner destination; SMS not sent', updated_at:new Date().toISOString()}).eq('id',row.id).eq('status','queued');
+        results.push({id:row.id,status:'held_for_digest'});
+        continue;
+      }
+      if (res.ok && payload.held_for_owner_hours === true) {
+        await admin.from('sms_outbox').update({release_after:nextOpenWindow().toISOString(),updated_at:new Date().toISOString()}).eq('id',row.id).eq('status','queued');
+        results.push({id:row.id,status:'held_for_owner_hours'});
+        continue;
+      }
       if (res.status === 202 && payload.queued === true) {
         // The batch may have crossed 6 PM: retain the original row, no false
         // carrier success or consumed attempt, and resume at the next window.

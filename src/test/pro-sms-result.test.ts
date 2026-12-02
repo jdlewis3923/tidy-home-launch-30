@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { proSmsAccepted } from '../../supabase/functions/_shared/pro-sms-result';
+import { proSmsAccepted, ownerSmsHeld, smsDigestHeld } from '../../supabase/functions/_shared/pro-sms-result';
 
 describe('Required Pro SMS acceptance', () => {
+  it('holds only the exact owner number, never ordinary customer numbers', () => {
+    expect(ownerSmsHeld('+13052404465', '+13052404465')).toBe(true);
+    expect(ownerSmsHeld('+13052404466', '+13052404465')).toBe(false);
+  });
+  it('allows the explicitly approved owner test channel', () => {
+    expect(ownerSmsHeld('+13052404465', '+13052404465', 'test')).toBe(false);
+  });
+  it('recognizes a digest hold without claiming carrier acceptance', () => {
+    expect(smsDigestHeld({ok:true,sent:false,held_for_digest:true})).toBe(true);
+    expect(smsDigestHeld({ok:true,sent:true,message_sid:'SM-test'})).toBe(false);
+  });
   it('requires a sent result and carrier message identifier', () => {
     expect(proSmsAccepted({ok:true,sent:true,message_sid:'SM-test'})).toBe(true);
     expect(proSmsAccepted({ok:true,sent:true,message_sid:null})).toBe(false);
