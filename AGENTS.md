@@ -51,3 +51,5 @@
 - Owner SMS holds cancel outbox retries, never claim delivery; approved test sends use the owner channel — why: digest routing is not a carrier failure.
 - Webhook delivery uses `_shared/webhook-delivery.ts` to count actual callback events, not provider API calls; explicit tests are excluded — why: checkout retries are not failed webhooks.
 - Card-expiry mail rechecks active non-test saved-card facts through `_shared/card-expiry.ts` before provider/lifecycle sends and derives expiry tokens from those facts — why: reservations and blank caller fields cannot trigger expiry warnings.
+- Stripe mode is set only by the server (`STRIPE_MODE`, unset = live); the browser loads the publishable key for the mode the server reports (`VITE_STRIPE_PUBLISHABLE_KEY` test / `VITE_STRIPE_PUBLISHABLE_KEY_LIVE` live) and falls back to hosted Checkout when it lacks one — why: a test-mode page silently declined a real card.
+- Customer "Text us" entries open the in-site chat via `openTidyChat(context)`; payment-error chats always notify the owner — why: help stays on the page with context.

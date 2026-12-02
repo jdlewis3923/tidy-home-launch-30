@@ -25,6 +25,8 @@ Deno.serve(async (req) => {
     const email = payload?.email ? String(payload.email).trim() : null;
     const name = payload?.name ? String(payload.name).trim() : null;
     const lang: "en" | "es" = payload?.lang === "es" ? "es" : "en";
+    // Optional page context from a "Chat with us" button (e.g. payment error, reservation id). Plain text, capped.
+    const context = typeof payload?.context === "string" ? payload.context.replace(/[\r\n]+/g, " ").trim().slice(0, 600) : "";
 
     if (!visitorId || !message) {
       return new Response(
@@ -97,9 +99,12 @@ Deno.serve(async (req) => {
       role: m.sender_type === "customer" ? "user" : "assistant",
       content: m.body,
     }));
+    if (context) history.unshift({ role: "user", content: `[Page context — not typed by the visitor: ${context}]` });
 
     const result = await runSupportAssistant(history, "web", lang);
     const shouldAutoSend = !result.escalate && result.confidence >= 0.7;
+    // Payment failures always reach Justin, even when the assistant answers.
+    const paymentIssue = /kind=payment_error/.test(context);
     const replyToSend = shouldAutoSend
       ? result.reply
       : lang === "es"
@@ -128,11 +133,11 @@ Deno.serve(async (req) => {
     await supabase.from("support_conversations").update(updates).eq("id", convId!);
 
     // Email admin only on escalation OR if no human ever replied yet (kept simple: email every escalation)
-    if (!shouldAutoSend) {
+    if (!shouldAutoSend || paymentIssue) {
       await notifyAdminEmail({
         channel: "web",
         customerLabel: name ? `${name} (${email || visitorId})` : (email || visitorId),
-        inboundBody: message,
+        inboundBody: context ? `${message}\n\n[Context: ${context}]` : message,
         aiDraft: result.reply,
         conversationId: convId!,
         escalated: true,

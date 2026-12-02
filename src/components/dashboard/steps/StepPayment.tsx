@@ -26,7 +26,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { provisionAccount } from '@/lib/account-provisioning';
 import { STRIPE_INTEGRATION_ENABLED } from '@/lib/dashboard-config';
 import { supabase } from '@/integrations/supabase/client';
-import { getStripe, isEmbeddedCheckoutAvailable, stripeModeMismatch } from '@/lib/stripe-client';
+import { getStripe, isEmbeddedCheckoutAvailable, rememberStripeMode, stripeModeMismatch } from '@/lib/stripe-client';
+import CheckoutErrorCard from '@/components/dashboard/CheckoutErrorCard';
 import EmbeddedPaymentForm from '@/components/dashboard/EmbeddedPaymentForm';
 import GuaranteeLine from '@/components/GuaranteeLine';
 import { getLandingSource, getQrPlacement, getQrRoute, getQrZip } from "@/lib/landing-source";
@@ -122,7 +123,7 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
 
   const bookingConfirmed = requiredBookingConsentsComplete([validHeardFrom(state.heardFrom), scopeOk, guideChecked, !showAccessGate || state.washingAllowed === true]);
   const embedded = isEmbeddedCheckoutAvailable();
-  const stripePromise = useMemo(() => (embedded ? getStripe() : null), [embedded]);
+  const [stripePromise, setStripePromise] = useState<ReturnType<typeof getStripe>>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
 
@@ -234,6 +235,8 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
           setSubmitting(false);
           return;
         }
+        rememberStripeMode(data.stripe_mode as string | undefined);
+        setStripePromise(getStripe(data.stripe_mode as string | undefined));
         setClientSecret(data.client_secret as string);
         onPaymentReady?.();
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -337,12 +340,9 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
 
 
       </>}
-      {error && <div id="checkout-payment-error" role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-        {error}<div className="mt-3 flex flex-wrap items-center gap-3">
-          {!clientSecret && <Button type="button" variant="outline" onClick={handlePay} disabled={submitting || preparing || !bookingConfirmed}>{language === 'es' ? 'Intentar de nuevo' : 'Try again'}</Button>}
-          <a href="sms:+17868291141" className="font-semibold underline">{language === 'es' ? 'Escríbenos' : 'Text us'} (786) 829-1141</a>
-        </div>
-      </div>}
+      {error && <CheckoutErrorCard id="checkout-payment-error" message={error}
+        onRetry={clientSecret ? () => setError(null) : handlePay} retryDisabled={submitting || preparing || !bookingConfirmed}
+        chatContext={{ kind: 'payment_error', step: 'payment', reservation_id: state.reservationId ?? undefined, error }} />}
       {preparing && <RouteFallback context="checkout" />}
 
       {/* Embedded Payment Element (mounts after we have a client_secret). */}

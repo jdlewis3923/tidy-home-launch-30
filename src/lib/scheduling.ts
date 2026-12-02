@@ -33,7 +33,7 @@ export const SCHED_ERRORS: Record<string, string> = {
   not_your_service: "That service isn't on your profile.",
   hours_invalid: "Hours must be between 8:00 am and 6:00 pm, at least 4 hours.",
   no_sunday: "Sunday is never a service day.",
-  inside_48h: "That's less than 48 hours away. Text us and we'll sort it.",
+  inside_48h: "That's less than 48 hours away. Chat with us and we'll sort it.",
   no_room: "That day just filled up. Pick another.",
   day_not_offered: "That day isn't available.",
   entry_method_required: "Tell us how we get in.",

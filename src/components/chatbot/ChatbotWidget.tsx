@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { MessageCircle, X, Send, Phone, Loader2 } from "lucide-react";
+import { chatContextLine, type ChatContext } from "@/lib/chatLauncher";
+import { MessageCircle, X, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,9 +48,15 @@ function TypingDots() {
   );
 }
 
-export default function ChatbotWidget() {
+export default function ChatbotWidget({ openRequest }: { openRequest?: { context: ChatContext | null; at: number } | null }) {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
+  const [chatContext, setChatContext] = useState<ChatContext | null>(null);
+  useEffect(() => {
+    if (!openRequest) return;
+    setOpen(true);
+    if (openRequest.context) setChatContext(openRequest.context);
+  }, [openRequest]);
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: t(GREETING_EN) },
   ]);
@@ -133,6 +140,7 @@ export default function ChatbotWidget() {
           email: authedEmail || storedEmail,
           name: storedName,
           lang: language,
+          context: chatContextLine(chatContext) || undefined,
         }),
       });
 
@@ -161,7 +169,7 @@ export default function ChatbotWidget() {
     } finally {
       setSending(false);
     }
-  }, [input, sending, language, t]);
+  }, [input, sending, language, t, chatContext]);
 
   return (
     <>
@@ -191,12 +199,7 @@ export default function ChatbotWidget() {
                 {t("Mon–Sat 8am–6pm ET")}
               </div>
             </div>
-            <a
-              href={`tel:${TIDY_PHONE_TEL}`}
-              className="flex items-center gap-1 rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-medium hover:bg-primary-foreground/25"
-            >
-              <Phone className="h-3 w-3" /> {t("Call")}
-            </a>
+
           </div>
 
           <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -234,14 +237,11 @@ export default function ChatbotWidget() {
 
           </div>
 
-          <div className="flex flex-wrap gap-1.5 border-t bg-muted/30 px-3 pt-2">
-            <a
-              href={`tel:${TIDY_PHONE_TEL}`}
-              className="rounded-full border bg-background px-2.5 py-1 text-xs hover:bg-muted"
-            >
-              {t("Call")} {TIDY_PHONE}
-            </a>
-          </div>
+          {chatContext?.kind === "payment_error" && (
+            <div className="border-t bg-muted/30 px-3 py-2 text-xs text-foreground/80">
+              {language === "es" ? "Vemos que tu pago no se completó. Cuéntanos qué pasó y te ayudamos." : "We can see your payment didn't go through. Tell us what happened and we'll help."}
+            </div>
+          )}
 
           <form
             className="flex items-center gap-2 border-t bg-background p-3"
@@ -273,6 +273,9 @@ export default function ChatbotWidget() {
               <Send className="h-4 w-4" />
             </Button>
           </form>
+          <p className="bg-background px-3 pb-2 text-center text-[11px] text-muted-foreground">
+            {language === "es" ? "¿Prefieres llamar?" : "Prefer to call?"} <a href={`tel:${TIDY_PHONE_TEL}`} className="underline">{TIDY_PHONE}</a>
+          </p>
         </div>
       )}
     </>

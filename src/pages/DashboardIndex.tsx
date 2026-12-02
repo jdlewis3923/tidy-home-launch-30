@@ -1,3 +1,4 @@
+import { openTidyChat } from '@/lib/chatLauncher';
 /**
  * Tidy — Customer command center.
  *
@@ -813,14 +814,12 @@ export default function DashboardIndex() {
         title="Help Center"
         subtitle="We're here. Text, email, or browse common questions."
         onClose={() => setActiveModal(null)}
-        primaryLabel="Text us"
+        primaryLabel="Chat with us"
+        onPrimary={() => { setActiveModal(null); openTidyChat({ kind: 'help', step: 'dashboard' }); }}
       >
         <ul className="space-y-2 text-sm text-ink-soft">
           <li>
-            📱 Text:{' '}
-            <a href="tel:+17868291141" className="font-semibold text-[hsl(var(--primary))] hover:underline">
-              (786) 829-1141
-            </a>
+            💬 <button type="button" onClick={() => { setActiveModal(null); openTidyChat({ kind: 'help', step: 'dashboard' }); }} className="font-semibold text-[hsl(var(--primary))] hover:underline">Chat with us</button>
           </li>
           <li>
             📧 Email:{' '}

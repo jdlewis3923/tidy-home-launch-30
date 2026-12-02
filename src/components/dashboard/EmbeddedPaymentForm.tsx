@@ -24,15 +24,16 @@ function PayInner({ returnUrl, onError, monthlyTotal, intentSecret }: Omit<Props
     }).catch(() => {});
     return () => { active = false; };
   }, [stripe, intentSecret]);
-  const fail = () => { onError?.(es ? 'No se pudo confirmar el pago. Revisa los datos de tu tarjeta e inténtalo de nuevo.' : 'Payment could not be confirmed. Check your card details and try again.'); setSubmitting(false); };
+  // Stripe's own message is customer-safe and localized (e.g. "Your card was declined.", "Your postal code is incomplete.").
+  const fail = (reason?: string | null) => { onError?.(reason?.trim() || (es ? 'No se pudo confirmar el pago. Revisa los datos de tu tarjeta e inténtalo de nuevo.' : 'Payment could not be confirmed. Check your card details and try again.')); setSubmitting(false); };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); if (!stripe || !elements || submitting) return;
     setSubmitting(true);
-    try { const { error } = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl } }); if (error) fail(); } catch { fail(); }
+    try { const { error } = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl } }); if (error) fail(error.type === 'card_error' || error.type === 'validation_error' ? error.message : (error.message ?? null)); } catch (e) { fail(e instanceof Error ? e.message : null); }
   };
   return <form id={id} onSubmit={submit} className="space-y-5">
     <div className="flex items-center gap-2 text-sm font-semibold"><Lock size={16} />{es ? 'Datos de pago' : 'Payment details'}</div>
-    <PaymentElement onReady={() => setReady(true)} onLoadError={fail} options={{ layout: 'tabs' }} />
+    <PaymentElement onReady={() => setReady(true)} onLoadError={(e) => fail(e?.error?.message)} options={{ layout: 'tabs' }} />
     <p className="text-center text-xs text-muted-foreground">{es ? 'Pago cifrado y protegido por Stripe.' : 'Encrypted payment, protected by Stripe.'}</p>
     {createPortal(<div className="checkout-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-xl"><div className="checkout-bottom-inner">
       {monthlyTotal != null && <div className="checkout-bottom-summary"><span>{es ? 'Total mensual' : 'Monthly total'}</span><strong>${monthlyTotal.toFixed(2)}/{es ? 'mes' : 'mo'}</strong></div>}

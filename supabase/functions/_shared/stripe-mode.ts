@@ -32,8 +32,9 @@ export function stripeModeConflict(): string | null {
   const mode = stripeMode();
   const key = stripeSecretKey();
   if (!key) return null;
-  const keyMode = key.startsWith("sk_test_") ? "test" : key.startsWith("sk_live_") ? "live" : null;
-  if (!keyMode) return "STRIPE secret key is not a recognizable sk_test_ / sk_live_ key";
+  // Restricted keys (rk_) are valid secret keys too.
+  const keyMode = /^(sk|rk)_test_/.test(key) ? "test" : /^(sk|rk)_live_/.test(key) ? "live" : null;
+  if (!keyMode) return "STRIPE secret key is not a recognizable sk_/rk_ test or live key";
   if (keyMode !== mode) {
     return `STRIPE_MODE is "${mode}" but the configured secret key is a ${keyMode}-mode key`;
   }

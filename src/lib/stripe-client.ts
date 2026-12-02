@@ -1,46 +1,56 @@
 /**
- * Tidy — Stripe.js singleton loader.
+ * Tidy — Stripe.js loader.
  *
- * Lazily loads Stripe.js on the client only after the user reaches the
- * payment step (avoids a 100kb+ blocking script on landing pages).
- *
- * Returns `null` when VITE_STRIPE_PUBLISHABLE_KEY is missing — callers
- * use this to fall back to legacy redirect Checkout so the app never
- * white-screens before the key is configured.
+ * The server's STRIPE_MODE decides the environment; the browser loads the
+ * publishable key for that same mode (both keys are public and belong to
+ * account acct_1SPZXpD7AxvAjJGv). Lazily loaded only at the payment step.
  */
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
+type Mode = 'test' | 'live';
+const KEYS: Record<Mode, string | undefined> = {
+  test: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined,
+  live: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY_LIVE as string | undefined,
+};
+const MODE_KEY = 'tidy_stripe_mode';
+const cache: Partial<Record<Mode, Promise<Stripe | null>>> = {};
 
-let cached: Promise<Stripe | null> | null = null;
-
-/** 'test' | 'live' | null — read from the publishable key prefix. */
-export function publishableKeyMode(): 'test' | 'live' | null {
-  if (!PUBLISHABLE_KEY) return null;
-  if (PUBLISHABLE_KEY.startsWith('pk_test_')) return 'test';
-  if (PUBLISHABLE_KEY.startsWith('pk_live_')) return 'live';
-  return null;
+function valid(mode: Mode): string | null {
+  const k = KEYS[mode];
+  return k && k.startsWith(`pk_${mode}_`) ? k : null;
 }
 
-/**
- * True when the page's publishable key is in a different Stripe environment
- * than the server. Confirming a live PaymentIntent with pk_test Stripe.js
- * always fails, so the caller must fall back to hosted Checkout instead.
- */
+/** The mode the server last reported (remembered across the 3-D Secure redirect). */
+function rememberedMode(): Mode {
+  try { const m = sessionStorage.getItem(MODE_KEY); if (m === 'test' || m === 'live') return m; } catch { /* ignore */ }
+  return valid('live') ? 'live' : 'test';
+}
+
+export function rememberStripeMode(mode: string | null | undefined) {
+  if (mode !== 'test' && mode !== 'live') return;
+  try { sessionStorage.setItem(MODE_KEY, mode); } catch { /* ignore */ }
+}
+
+/** 'test' | 'live' | null — the mode the browser would use right now. */
+export function publishableKeyMode(): Mode | null {
+  const m = rememberedMode();
+  return valid(m) ? m : null;
+}
+
+/** True when the browser has no publishable key for the server's mode. */
 export function stripeModeMismatch(serverMode: string | null | undefined): boolean {
-  if (!serverMode) return false;
-  const clientMode = publishableKeyMode();
-  if (!clientMode) return true;
-  return clientMode !== serverMode;
+  if (serverMode !== 'test' && serverMode !== 'live') return false;
+  return !valid(serverMode);
 }
 
-export function getStripe(): Promise<Stripe | null> | null {
-  if (!PUBLISHABLE_KEY) return null;
-  if (!cached) cached = loadStripe(PUBLISHABLE_KEY);
-  return cached;
+export function getStripe(mode?: string | null): Promise<Stripe | null> | null {
+  const m: Mode = mode === 'test' || mode === 'live' ? mode : rememberedMode();
+  const key = valid(m);
+  if (!key) return null;
+  if (!cache[m]) cache[m] = loadStripe(key);
+  return cache[m]!;
 }
 
 export function isEmbeddedCheckoutAvailable(): boolean {
-  return publishableKeyMode() !== null;
+  return !!(valid('live') || valid('test'));
 }
-
