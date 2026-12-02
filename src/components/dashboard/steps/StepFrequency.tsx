@@ -106,7 +106,7 @@ export default function StepFrequency({ state, onChange }: Props) {
         coming more often lowers the price per visit — biweekly is 8% less a visit than monthly, weekly is 18% less. you are always billed monthly, and you can change it anytime.
       </p>
       {state.services.includes('cleaning') && <div className="space-y-2">
-        <div className="flex gap-2" role="group" aria-label={language==='es'?'Pago de limpieza':'Cleaning payment period'}>{(['monthly','yearly'] as const).map(period=><Button key={period} variant={(state.billingPeriod??'monthly')===period?'default':'outline'} aria-pressed={(state.billingPeriod??'monthly')===period} onClick={()=>onChange({...state,billingPeriod:period})}>{period==='yearly'?(language==='es'?'Anual · ahorra 10%':'Yearly · save 10%'):(language==='es'?'Mensual':'Monthly')}</Button>)}</div>
+        <div className="flex gap-2" role="group" aria-label={language==='es'?'Pago de limpieza':'Cleaning payment period'}>{(['monthly','yearly'] as const).map(period=><Button key={period} variant={(state.billingPeriod??'monthly')===period?'default':'outline'} aria-pressed={(state.billingPeriod??'monthly')===period} onClick={()=>onChange({...state,billingPeriod:period})}>{period==='yearly'?(language==='es'?'Paga el año, ahorra 10%':'Pay for the year, save 10%'):(language==='es'?'Mensual':'Monthly')}</Button>)}</div>
         {state.billingPeriod==='yearly' && typeof sizeFor(state,'cleaning')==='number' && <p className="font-bold">${(cleaningAnnualCents(sizeFor(state,'cleaning') as CleaningSize,state.frequencies.cleaning??'monthly')/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} {language==='es'?'por año · mismas visitas':'per year · same visits'}</p>}
       </div>}
 

@@ -61,7 +61,10 @@ export default function StepPayment({ state, onChange }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const customQuote = hasCustomQuote(state);
-  const prepaidPending = state.billingPeriod === 'yearly';
+  const yearlyChosen = state.billingPeriod === 'yearly';
+  // Prepaid Year is for cleaning-only new plans (one Stripe subscription cannot mix annual and monthly prices).
+  const yearlyMixed = yearlyChosen && (() => { const t = translate(state); return t.services.some((x) => x.service !== 'cleaning') || t.addons.length > 0 || !!t.car_wash; })();
+  const prepaidPending = yearlyMixed;
   const [guideChecked, setGuideChecked] = useState(false);
 
   // Access gate — car services only. Not a hard block: an unchecked box shows
@@ -140,7 +143,7 @@ export default function StepPayment({ state, onChange }: Props) {
       access_electrical_outlet: state.hasElectricalOutlet ?? undefined,
       access_washing_allowed: state.washingAllowed ?? undefined,
       lang: language,
-      idempotency_key: `cfg:${state.zip}:${services.map(s => `${s.service}:${s.size}:${s.frequency}`).sort().join(',')}:${addons.map(a => a.addon_name + 'x' + a.qty).sort().join(',')}`,
+      idempotency_key: `cfg:${state.billingPeriod ?? 'monthly'}:${state.zip}:${services.map(s => `${s.service}:${s.size}:${s.frequency}`).sort().join(',')}:${addons.map(a => a.addon_name + 'x' + a.qty).sort().join(',')}`,
       gclid: attr.gclid, utm_source: attr.utm_source, utm_medium: attr.utm_medium,
       utm_campaign: attr.utm_campaign, utm_content: attr.utm_content, utm_term: attr.utm_term,
       // Door-hanger split: which side of the print run this signup came through.
@@ -479,7 +482,7 @@ export default function StepPayment({ state, onChange }: Props) {
       )}
 
       {/* 48-hour guarantee — directly above the pay button. */}
-      {prepaidPending && <p role="status" className="text-sm text-muted-foreground">{language === 'es' ? 'El pago anual aún no está disponible. No se realizará ningún cobro.' : 'Yearly payment is not available yet. Nothing will be charged.'}</p>}
+      {prepaidPending && <p role="status" className="text-sm text-muted-foreground">{language === 'es' ? 'Pagar el año está disponible solo para planes de limpieza sin extras. Elige mensual para continuar.' : 'Pay for the year is available for cleaning-only plans without add-ons. Choose monthly to continue.'}</p>}
       {!customQuote && !clientSecret && <GuaranteeLine />}
 
       {/* Embedded Payment Element (mounts after we have a client_secret). */}

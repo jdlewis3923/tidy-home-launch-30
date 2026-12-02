@@ -5713,12 +5713,14 @@ export type Database = {
       member_asks: {
         Row: {
           acted_at: string | null
+          channels: string[]
           created_at: string
           id: string
           is_test_row: boolean
           kind: string
           release_after: string
           seq: number
+          skip_reason: string | null
           status: string
           user_id: string
           visit_id: string | null
@@ -5726,24 +5728,28 @@ export type Database = {
         ComputedFields: never
         Insert: {
           acted_at?: string | null
+          channels?: string[]
           created_at?: string
           id?: string
           is_test_row?: boolean
           kind: string
           release_after: string
           seq?: number
+          skip_reason?: string | null
           status?: string
           user_id: string
           visit_id?: string | null
         }
         Update: {
           acted_at?: string | null
+          channels?: string[]
           created_at?: string
           id?: string
           is_test_row?: boolean
           kind?: string
           release_after?: string
           seq?: number
+          skip_reason?: string | null
           status?: string
           user_id?: string
           visit_id?: string | null
@@ -6467,6 +6473,28 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           updated_by_email?: string | null
+        }
+        Relationships: []
+      }
+      path_targets: {
+        Row: {
+          month: string
+          quit_rule: boolean
+          target_active: number
+          target_profit_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          month: string
+          quit_rule?: boolean
+          target_active: number
+          target_profit_cents: number
+        }
+        Update: {
+          month?: string
+          quit_rule?: boolean
+          target_active?: number
+          target_profit_cents?: number
         }
         Relationships: []
       }
@@ -11277,6 +11305,7 @@ export type Database = {
           jobber_visit_id: string | null
           lifecycle_reason: string | null
           moved_from_date: string | null
+          neighbor_hangers_left: number | null
           not_reached_note: string | null
           notes: string | null
           on_my_way_at: string | null
@@ -11351,6 +11380,7 @@ export type Database = {
           jobber_visit_id?: string | null
           lifecycle_reason?: string | null
           moved_from_date?: string | null
+          neighbor_hangers_left?: number | null
           not_reached_note?: string | null
           notes?: string | null
           on_my_way_at?: string | null
@@ -11424,6 +11454,7 @@ export type Database = {
           jobber_visit_id?: string | null
           lifecycle_reason?: string | null
           moved_from_date?: string | null
+          neighbor_hangers_left?: number | null
           not_reached_note?: string | null
           notes?: string | null
           on_my_way_at?: string | null
@@ -11760,6 +11791,22 @@ export type Database = {
       admin_onboarding_tokens: {
         Args: { _applicant_id: string; _regenerate?: boolean }
         Returns: Json
+      }
+      admin_path_to_august: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          actual_active: number
+          actual_profit_cents: number
+          fixed_cents: number
+          is_future: boolean
+          month: string
+          other_cost_cents: number
+          pro_pay_cents: number
+          quit_rule: boolean
+          revenue_cents: number
+          target_active: number
+          target_profit_cents: number
+        }[]
       }
       admin_pro_partner_status: { Args: { _applicant: string }; Returns: Json }
       admin_pro_push_status: {

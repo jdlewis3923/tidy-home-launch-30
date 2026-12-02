@@ -18,6 +18,6 @@ Deno.serve(async (req) => {
   if (!ask.acted_at) await admin.from('member_asks').update({ acted_at: new Date().toISOString() }).eq('id', id);
   if (ask.kind === 'review') return jsonResponse({ ok: true, kind: 'review', url: GOOGLE_REVIEW_URL });
   const { data: p } = await admin.from('profiles').select('first_name, referral_code').eq('user_id', ask.user_id).maybeSingle();
-  const share = p?.referral_code ? `https://jointidy.co/referral?promo=${encodeURIComponent(p.referral_code)}` : 'https://jointidy.co/refer';
+  const share = p?.referral_code ? `https://jointidy.co/referral?promo=${encodeURIComponent(p.referral_code)}&src=referral` : 'https://jointidy.co/refer?src=referral';
   return jsonResponse({ ok: true, kind: 'referral', share_url: share, first_name: p?.first_name ?? null });
 });

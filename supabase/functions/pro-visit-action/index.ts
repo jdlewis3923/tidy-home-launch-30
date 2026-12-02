@@ -35,7 +35,7 @@ const BodySchema = z.discriminatedUnion('action', [
   z.object({ visit_id: z.string().uuid(), action: z.literal('on_my_way'), eta_minutes: z.number().int().min(5).max(120).optional() }),
   z.object({ visit_id: z.string().uuid(), action: z.literal('check_in'), ...Gps, location_reason: z.string().trim().max(500).optional() }),
   z.object({ visit_id: z.string().uuid(), action: z.literal('team_check_out'), ...Gps, location_reason: z.string().trim().max(500).optional() }),
-  z.object({ visit_id: z.string().uuid(), action: z.literal('complete'), ...Gps, location_reason: z.string().trim().max(500).optional(), not_reached_note: z.string().trim().max(1000).optional() }),
+  z.object({ visit_id: z.string().uuid(), action: z.literal('complete'), ...Gps, location_reason: z.string().trim().max(500).optional(), neighbor_hangers_left: z.number().int().min(0).max(5).optional(), not_reached_note: z.string().trim().max(1000).optional() }),
   z.object({
     visit_id: z.string().uuid(),
     action: z.literal('size_check'),
@@ -309,6 +309,7 @@ Deno.serve(async (req) => {
         check_out_at: now.toISOString(), check_out_lat: lat, check_out_lng: lng,
         check_out_location_reason: 'location_reason' in parsed.data ? parsed.data.location_reason ?? null : null,
         not_reached_note: not_reached_note || null,
+        neighbor_hangers_left: (parsed.data as { neighbor_hangers_left?: number }).neighbor_hangers_left ?? null,
       })
       .eq('id', visit_id).in('status', ['scheduled','on_the_way','in_progress']).select('id,visit_pay_cents').maybeSingle();
     // The DB refuses to close without before/after photos and GPS check-in/out.

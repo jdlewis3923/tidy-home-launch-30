@@ -15,6 +15,7 @@ import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import { applyMemberCredit } from '../_shared/member-credits.ts';
 import { RENEWAL_NOTICE_DAYS, yearlyPriceCents } from '../_shared/prepaid-year.ts';
 import { stripeSecretKey } from '../_shared/stripe-mode.ts';
+import { runGrowthTick } from '../_shared/growth-asks.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -30,6 +31,8 @@ Deno.serve(async (req) => {
     const auth = cronOk ? { ok: true as const, status: 200, error: '' } : await requireServiceOrAdmin(req);
     if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
     const body = await req.json().catch(() => ({}));
+
+    if (body?.growth_dry_run) return jsonResponse({ ok: true, growth: await runGrowthTick(admin, new Date(), true) });
 
     let tick: unknown = null;
     let paymentTick: unknown = null;
@@ -72,6 +75,13 @@ Deno.serve(async (req) => {
           await admin.from('subscriptions').update({ annual_notice_sent_for: renewDate }).eq('id', s.id);
         }
       }
+    }
+
+    // Growth asks (referral / review+Nextdoor / bundle / pre-visit add-on), governed.
+    let growth: unknown = null;
+    if (!body?.dispatch_only) {
+      try { growth = await runGrowthTick(admin, new Date(), !!body?.growth_dry_run); }
+      catch (e) { growth = { error: (e as Error).message }; }
     }
 
     // Retry pending member credits (e.g. Stripe was unreachable at skip time).
@@ -137,7 +147,7 @@ Deno.serve(async (req) => {
     if (failed > 0) {
       await admin.from('integration_logs').insert({ source: 'internal', event: 'member_ops_tick.notification_email_failed', status: 'error', error_message: `${failed} member emails failed` }).then(() => {}, () => {});
     }
-    return jsonResponse({ ok: true, tick, payment_tick: paymentTick, sent, failed, credits_applied: creditsApplied });
+    return jsonResponse({ ok: true, tick, payment_tick: paymentTick, sent, failed, credits_applied: creditsApplied, growth });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error('[member-ops-tick]', msg);

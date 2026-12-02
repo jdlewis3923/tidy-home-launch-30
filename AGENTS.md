@@ -17,7 +17,7 @@
 - Paid-plan lawn adds/corrections go only through `lawn-plan-change` (DB trigger refuses unverified lawn), swapping Stripe by lookup_key — why: nothing billed before verification; size-ups wait for the customer.
 - Pro pay varies by service/size, never cadence — why: discounts come from Tidy's margin.
 - Cleaning uses its own bands/tables in the mirrored pricing canon; lawn/vehicle CanonSize stays three-tier — why: larger homes must not alter lawn/car sizes or member prices.
-- Cleaning quotes may display annual totals before launch, but checkout rejects prepaid collection until the annual refund/renewal lifecycle is verified — why: a displayed savings option must not collect money through monthly-only billing.
+- Prepaid Year (pay for the year, 10% off) is offered at checkout for cleaning-only new plans; mixed plans stay monthly — why: one Stripe subscription cannot mix annual and monthly prices.
 - Both payment entrypoints share the cleaning verification gate; verified quotes hydrate conversion by reservation ID, and size approval is an atomic token RPC — why: embedded checkout cannot bypass measurement, staffing, or customer consent.
 - Cleaning walkthrough slots are admin-created and atomically claimed by the reservation sender; public clients read only open times — why: never invent owner availability or allow double booking.
 - Estate teams are validated before conversion/assignment; Lead inspection and secure-exit checks gate completion, paired Pros record individual GPS, and private pay lines credit transactionally — why: two-person jobs cannot become solo work or lose payouts on failed requests.

@@ -264,7 +264,7 @@ function handbook(svc: Svc): DocDef {
         windowsSection(l, svc), ...scopeSections(src, svc, l),
         ...(svc === "cleaning" ? [deepCleanSection(src, l)] : []),
         sec(t("Add-ons and pay", "Adicionales y pago"), addonTable(svc, l)),
-        redoSection(l), lockoutSection(l), accessSection(l, svc), profileSection(l), kitSection(l, svc), insuranceSection(l),
+        redoSection(l), lockoutSection(l), accessSection(l, svc), fiveAroundSection(l), profileSection(l), kitSection(l, svc), insuranceSection(l),
         sec(t("Friday pay, Tier 2, review bonus", "Pago del viernes, Nivel 2, bono por reseña"), payTableFor(svc, l), payExtras(l, svc)),
         contactSection(l),
       ];
@@ -326,6 +326,18 @@ function scheduleA(src: DocSources, l: Lang): DocSection[] {
   });
 }
 
+/** 5-Around neighbor hangers — optional, unpaid (pay needs an ICA update first). */
+function fiveAroundSection(l: Lang): DocSection {
+  const t = T(l);
+  return sec(t("5-Around: neighbor hangers", "5 alrededor: colgadores para vecinos"), list([
+    t("After each visit, leave a Tidy door hanger on the 5 nearest homes.", "Después de cada visita, deja un colgador de Tidy en las 5 casas más cercanas."),
+    t("At most once a month per member home.", "Máximo una vez al mes por casa de miembro."),
+    t("Optional. There is no pay for this.", "Opcional. No se paga por esto."),
+    t("Hang it on the door handle only. Never in mailboxes, on gates or on cars.", "Cuélgalo solo en la manija de la puerta. Nunca en buzones, rejas ni autos."),
+    t("When you finish the job in the app, tap how many you left (0–5).", "Al terminar el trabajo en la app, toca cuántos dejaste (0–5)."),
+  ]));
+}
+
 export const LIVING_DOCS: DocDef[] = [
   ...(["cleaning", "lawn", "car"] as Svc[]).map(jobDescription),
   ...(["cleaning", "lawn", "car"] as Svc[]).map(paySheet),
@@ -340,7 +352,8 @@ export const LIVING_DOCS: DocDef[] = [
   {
     slug: "route-sop", category: "Operations", title: ["Route ownership SOP", "Procedimiento de propiedad de ruta"],
     build: (_s, l) => { const t = T(l); return [sec(t("Arrival windows", "Ventanas de llegada"), list([t("Cleaning: 8–10 AM, 11 AM–1 PM or 2–4 PM.", "Limpieza: 8–10 AM, 11 AM–1 PM o 2–4 PM."), t("Estate homes take a double window: morning + midday.", "Las casas Estate usan doble ventana: mañana + mediodía.")])),
-      sec(t("Routes", "Rutas"), list([t("Each Pro owns a route per service, ZIP and weekday.", "Cada Pro es dueño de una ruta por servicio, código postal y día."), t("Lawn routes are set by street.", "Las rutas de césped se arman por calle."), t("Friday is the catch-up day for rain-outs, with at least 24 hours' notice.", "El viernes es el día de recuperación por lluvia, con al menos 24 horas de aviso."), t("Capacity rule: when a route reaches 85% of its hours, the next Pro is recruited for it.", "Regla de capacidad: cuando una ruta llega al 85% de sus horas, se recluta al siguiente Pro.")]))]; },
+      sec(t("Routes", "Rutas"), list([t("Each Pro owns a route per service, ZIP and weekday.", "Cada Pro es dueño de una ruta por servicio, código postal y día."), t("Lawn routes are set by street.", "Las rutas de césped se arman por calle."), t("Friday is the catch-up day for rain-outs, with at least 24 hours' notice.", "El viernes es el día de recuperación por lluvia, con al menos 24 horas de aviso."), t("Capacity rule: when a route reaches 85% of its hours, the next Pro is recruited for it.", "Regla de capacidad: cuando una ruta llega al 85% de sus horas, se recluta al siguiente Pro.")])),
+      fiveAroundSection(l)]; },
   },
   {
     slug: "palm-frond", category: "Operations", title: ["Palm frond stipulation", "Estipulación de hojas de palma"],

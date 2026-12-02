@@ -125,16 +125,8 @@ export async function afterVisitComplete(admin: any, visit: Visit, now = new Dat
       .eq('user_id', visit.user_id).not('completed_at', 'is', null).eq('is_redo', false);
     const n = count ?? 0;
     out.member_visit_count = n;
-    if (phone || email) {
-      if (n === 2) out.review_ask = await queueAsk(admin, visit, 'review', 1, soon(now, 2), phone, first, profile, email);
-      if (n === 5) {
-        const { data: firstAsk } = await admin.from('member_asks').select('acted_at').eq('user_id', visit.user_id).eq('kind', 'review').eq('seq', 1).maybeSingle();
-        out.review_ask = firstAsk && !firstAsk.acted_at
-          ? await queueAsk(admin, visit, 'review', 2, soon(now, 2), phone, first, profile, email)
-          : 'skipped_already_acted_or_never_asked';
-      }
-      if (n === 3 && phone) out.referral_ask = await queueAsk(admin, visit, 'referral', 1, eveningET(now), phone, first, profile, null);
-    }
+    // Review / referral / bundle asks now run once a day from member-ops-tick
+    // (_shared/growth-asks.ts) so Jobber and website visits share one governor.
   } catch (e) {
     out.error = (e as Error).message;
     console.error('[member-followups] failed', out.error);

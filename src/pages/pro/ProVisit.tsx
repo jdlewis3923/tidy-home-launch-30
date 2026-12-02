@@ -83,6 +83,7 @@ export default function ProVisit() {
   const [plate, setPlate] = useState("");
   const [reportedPay, setReportedPay] = useState<number | null>(null);
   const [locationReason,setLocationReason] = useState('');
+  const [hangers,setHangers] = useState<number|null>(null);
   const [homeContext,setHomeContext] = useState<{home_notes?:string;rotation?:string;zones?:unknown[];team?:{lead?:string;partner?:string};access_open?:boolean}|null>(null);
   useEffect(()=>{
     let canceled=false;
@@ -215,7 +216,7 @@ export default function ProVisit() {
     if (!visit) return;
     setBusy("complete");
     setActionError(null);
-    const res = await visitAction(visit.id, "complete", {location_reason:locationReason.trim()||undefined});
+    const res = await visitAction(visit.id, "complete", {location_reason:locationReason.trim()||undefined, neighbor_hangers_left: hangers ?? undefined});
     setBusy(null);
     setConfirm(false);
     if (!res.ok) {
@@ -532,6 +533,12 @@ export default function ProVisit() {
                 <ListChecks className="h-5 w-5 text-[hsl(var(--pro-blue))]" aria-hidden />
                 <span className="flex-1 text-[14px] font-semibold text-[hsl(var(--pro-ink))]">{es ? 'Marcar cada tarea, extra y salida' : 'Check off every task, add-on and exit item'}</span>
               </Link>
+              <div className="mt-3" role="group" aria-label={es ? 'Colgadores de vecinos dejados' : 'Neighbor hangers left'}>
+                <p className="text-[14px] font-semibold text-[hsl(var(--pro-ink))]">{es ? 'Colgadores en casas vecinas (opcional)' : 'Neighbor hangers left (optional)'}</p>
+                <div className="mt-2 grid grid-cols-6 gap-1">
+                  {[0,1,2,3,4,5].map(n=>(<button key={n} type="button" aria-pressed={hangers===n} onClick={()=>setHangers(hangers===n?null:n)} className={`min-h-[44px] rounded-lg border text-[15px] font-bold ${hangers===n?'bg-[hsl(var(--pro-navy))] text-white':'border-[hsl(var(--pro-navy)/0.2)] text-[hsl(var(--pro-ink))]'}`}>{n}</button>))}
+                </div>
+              </div>
               <ProButton full variant="secondary" className="mt-3" disabled={!photosOk || busy !== null} onClick={() => setConfirm(true)}>
                 {es ? 'Registrar salida y completar' : 'Check out and complete'}
               </ProButton>
