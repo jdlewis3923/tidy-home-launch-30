@@ -21,7 +21,8 @@ export const TIDY_EMAIL_GOLD = SURFACE_BASE + 'gold-20261018.png';
 const LEGACY_ART_ROW = /<tr data-tidy-hero-art="true">[\s\S]*?<\/p>\s*<\/td><\/tr>/gi;
 const LEGACY_STRIP_ROW = /<tr data-tidy-service-strip="true">[\s\S]*?<\/table><\/td><\/tr>/i;
 
-const PHOTO_BASE = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2F';
+export const PHOTO_BASE = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2F';
+export const isReservationDesigned = (html: string): boolean => html.includes('data-tidy-designed="reservation-v2"') && html.includes(TIDY_LOGO);
 
 export interface TidyEmailArt {
   /** Photographic banner (1200x500, light, Miami). */
@@ -129,6 +130,7 @@ export function emailButton(url: string, label: string): string {
 /** Image fills also work when a phone client strips CSS gradients.
  * No sender can control the surrounding email application's dark chrome. */
 export function protectEmailAppearance(html: string): string {
+  if (isReservationDesigned(html)) return html;
   if (html.includes(TIDY_EMAIL_VERSION)) return html;
   let next = html.replace(/data-tidy-email-version="[^"]*"/g, '').replace(/<html\b/i, `<html ${TIDY_EMAIL_VERSION}`);
   next = next.replace(/<(body|table|td|div|a)\b[^>]*>/gi, (tag, name: string) => {
@@ -177,6 +179,7 @@ export function tidyEmailShell(opts: TidyEmailShellOptions): string {
 }
 
 export function ensureTidyEmailBranding(html: string, subject?: string): string {
+  if (isReservationDesigned(html)) return html;
   if (isTidyEmailCompliant(html) && html.includes(TIDY_EMAIL_VERSION)) return html;
   if (isTidyEmailCompliant(html)) return brandHostedTemplate(html, subject ?? 'Tidy').html;
   return tidyEmailShell({
@@ -189,6 +192,7 @@ export function ensureTidyEmailBranding(html: string, subject?: string): string 
 
 /** Fail-closed definition used by both generated mail and hosted templates. */
 export function isTidyEmailCompliant(html: string): boolean {
+  if (isReservationDesigned(html)) return true;
   // Owner-approved paperwork layout is intentionally navy / white / navy.
   if(html.includes('data-tidy-paperwork="true"'))return html.includes(TIDY_EMAIL_MARKER)&&html.includes(TIDY_LOGO)&&html.includes(TIDY_EMAIL_VERSION)&&html.includes('hello@jointidy.co');
   return html.includes(TIDY_EMAIL_MARKER) &&
@@ -200,6 +204,7 @@ export function isTidyEmailCompliant(html: string): boolean {
 
 /** Dark panels are not allowed in Tidy email — swap them for light surfaces. */
 export function lightenEmailHtml(html: string): string {
+  if (isReservationDesigned(html)) return html;
   const darkToLight: Array<[RegExp, string]> = [
     [/#0f172a/gi, '#f4f8fc'],
     [/#0b1220/gi, '#f6f9fc'],
@@ -224,6 +229,7 @@ export function lightenEmailHtml(html: string): string {
 
 /** Upgrade a provider-hosted template in place without touching its subject or merge fields. */
 export function brandHostedTemplate(html: string, heading: string): { html: string; changed: boolean; mode: 'updated' | 'wrapped' | 'unchanged' } {
+  if (isReservationDesigned(html)) return { html, changed: false, mode: 'unchanged' };
   const art = pickEmailArt(heading);
   if (isTidyEmailCompliant(html)) {
     const revised = html.replace(/<tr data-tidy-hero-photo="true">[\s\S]*?<\/tr>/i, emailHeroArt(art));

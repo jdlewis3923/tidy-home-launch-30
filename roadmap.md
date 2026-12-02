@@ -578,3 +578,8 @@ Replaces v3/v4 hiring prompts and the 13 Oct stage order. Keeps: proof page, spe
 - [x] Today reads non-test mirror visits/open shifts, paperwork/pay and alerts; connection probes plus permanent Jobber reconnect. Jobber/Stripe/Brevo verified; Connecteam rate-limited (429); QuickBooks absent, settings link shown.
 - [x] Removed visit returns HTTP 200 with removed:true for archived test; 11 tests pass. All 27 unique menu destinations and 4 handoffs render; Reviews hook error fixed; browser reports zero errors and phone width 390.
 - [x] Basic security scan found no issues (not deep analysis); latest preview build OK; publish requested in closing step.
+
+## Exact reservation emails (Dec 2)
+- [x] Build approved reservation/convert layout and untouched sender exemption.
+- [x] Generate/upload icons; verify scope and bilingual phone rendering.
+- [x] Send exactly two owner-only tests and deploy; publication requested after final checks.

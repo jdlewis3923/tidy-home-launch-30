@@ -16,6 +16,7 @@ import { groupsFor, verifyScopeAcceptance, scopeEmailHtml } from '../_shared/sco
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { esc, logEmail, reservationConfirmEmail, foundingConfirmEmail, reservationConfirmSms, svcLabel } from '../_shared/reservation-emails.ts';
 import { CLEANING_MONTHLY, cleaningSizeFromRange, cleaningBand, type CleaningSize, type CanonCadence } from '../_shared/pricing-canon.ts';
+import { reservationScopeRows, reservationEmailGifts } from '../_shared/reservation-email-v2.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Any day'] as const;
@@ -70,7 +71,7 @@ async function notify(row: any, isUpdate: boolean, page: string) {
     const scopeHtml = await scopeEmailHtml(admin, groupsFor(row.services ?? []), row.lang === 'es' ? 'es' : 'en', { monthlyLawn }).catch(() => '');
     const cfg = await loadLaunchConfig(admin);
     const em = page === 'founding'
-      ? foundingConfirmEmail(row, cfg, scopeHtml)
+      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []))
       : reservationConfirmEmail(row, cfg, scopeHtml);
     const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'] });
     await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, em.subject, sent, 'reservation-submit');

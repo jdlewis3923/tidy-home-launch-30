@@ -8,13 +8,14 @@ import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { TIDY_SITE } from '../_shared/email-brand.ts';
 import { queueSms, isWindowOpen, nextOpenWindow } from '../_shared/sms-window.ts';
 import { toE164 } from '../_shared/member-followups.ts';
-import { convertEmail, logEmail } from '../_shared/reservation-emails.ts';
+import { convertEmail, foundingConfirmEmail, logEmail } from '../_shared/reservation-emails.ts';
+import { reservationScopeRows, reservationEmailGifts } from '../_shared/reservation-email-v2.ts';
 import { loadLaunchConfig, easternTodayIso } from '../_shared/launch-config.ts';
 import { launchScope } from '../_shared/launch.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const Body = z.object({
-  action: z.enum(['preview', 'convert']), id: z.string().uuid(),
+  action: z.enum(['preview', 'convert', 'preview_design', 'test_design']), id: z.string().uuid(),
   day: z.string().trim().min(3).max(30), window: z.string().trim().min(3).max(40), pro_first_name: z.string().trim().min(1).max(40),
 });
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), (x) => x.toString(16).padStart(2, '0')).join('');
@@ -29,6 +30,29 @@ Deno.serve(async (req) => {
   const b = parsed.data;
   const { data: r } = await admin.from('reservations').select('*').eq('id', b.id).maybeSingle();
   if (!r) return jsonResponse({ ok: false, error: 'not_found' }, 404);
+  // Read-only previews and a narrowly owner-approved email test; never queue SMS or update the reservation.
+  if (b.action === 'preview_design' || b.action === 'test_design') {
+    if (r.id !== 'e49d88b6-e1c3-482f-8d64-47edfd2e8b6d') return jsonResponse({ok:false,error:'owner_test_reservation_required'},403);
+    const cfg = await loadLaunchConfig(admin);
+    const rows = await reservationScopeRows(admin, r.services ?? []);
+    const {data: bl} = await admin.from('sched_blackouts').select('off_date').is('zip',null);
+    const link = r.invite_token ? `${TIDY_SITE}/reserve/confirm/${r.invite_token}` : TIDY_SITE;
+    const emailRow = await reservationEmailGifts(admin,r);
+    const confirm = foundingConfirmEmail(emailRow,cfg,rows);
+    const convert = convertEmail({...r,...emailRow},link,cfg,(bl??[]).map((x:{off_date:string})=>x.off_date),false,rows);
+    if (b.action === 'preview_design') return jsonResponse({ok:true,reservation:confirm,convert});
+    const results=[];
+    for (const [name,msg] of [['reservation',confirm],['convert',convert]] as const) {
+      const label=`reservation-v2-test:${r.id}:${name}`;
+      const {data: prior} = await admin.from('email_send_log').select('brevo_message_id').eq('triggered_by',label).eq('status','sent').limit(1).maybeSingle();
+      if (prior?.brevo_message_id) {results.push({template:name,messageId:prior.brevo_message_id,alreadySent:true});continue;}
+      const sent=await sendBrevoEmail({to:{email:'jdlewis3923@gmail.com',name:'Justin'},marketing:false,subject:msg.subject,htmlContent:msg.html,adminChannel:'test',label,tags:['reservation-v2-test']});
+      await logEmail(admin,`reservation-v2-${name}`,'jdlewis3923@gmail.com',msg.subject,sent,label);
+      results.push({template:name,...sent});
+      if(!sent.sent) return jsonResponse({ok:false,results},502);
+    }
+    return jsonResponse({ok:true,results});
+  }
   if (r.status === 'converted' || r.status === 'canceled') return jsonResponse({ ok: false, error: `already_${r.status}` }, 409);
   if (b.action === 'convert' && (r.services ?? []).includes('cleaning')) {
     const { data: block, error } = await admin.rpc('cleaning_conversion_block', { r });
@@ -57,7 +81,7 @@ Deno.serve(async (req) => {
 
   const t = r.invite_token ?? token();
   const link = `${TIDY_SITE}/reserve/confirm/${t}`;
-  const msg = convertEmail({ first_name: r.first_name, assigned_day: b.day, assigned_window: b.window, assigned_pro_first_name: b.pro_first_name, services: r.services ?? [] }, link, cfg, blackouts, carWaiting);
+  const msg = convertEmail({ ...r, ...await reservationEmailGifts(admin,r), assigned_day: b.day, assigned_window: b.window, assigned_pro_first_name: b.pro_first_name, services: r.services ?? [] }, link, cfg, blackouts, carWaiting, await reservationScopeRows(admin, r.services ?? []));
   if (b.action === 'preview') return jsonResponse({ ok: true, to: r.email, phone: r.phone, subject: msg.subject, html: msg.html, sms: msg.sms, first_visit: msg.first_visit, car_waiting: carWaiting });
 
   const { error: upErr } = await admin.from('reservations').update({ invite_token: t, invited_at: new Date().toISOString(), status: 'invited', assigned_day: b.day, assigned_window: b.window, assigned_pro_first_name: b.pro_first_name }).eq('id', r.id);

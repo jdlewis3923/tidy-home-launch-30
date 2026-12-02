@@ -1,6 +1,7 @@
 // Reservation confirmation + convert-invite copy. Dates come from launch_config (passed in as cfg).
 import { RESERVATION_SERVICE_LABEL, CAR_OPENS_LINE, fmtLaunchDate, firstVisitOn, launchScope, startsLine, type LaunchConfig, type ReservableService } from './launch.ts';
 import { tidyEmailShell, TIDY_SITE } from './email-brand.ts';
+import { reservationV2Html, escapeEmail, type ReservationEmailPlan, type EmailScopeRow } from './reservation-email-v2.ts';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export const svcLabel = (s: string) => RESERVATION_SERVICE_LABEL[s as ReservableService] ?? s;
@@ -71,24 +72,22 @@ export function reservationConfirmSms(first: string, cfg: LaunchConfig, services
  * falls on one is told their real first visit, a week later, on the same weekday.
  * `carWaiting`: the car part waits for its own date and joins the same bill later.
  */
-export function convertEmail(r: { first_name: string; assigned_day: string; assigned_window: string; assigned_pro_first_name: string; services?: string[] }, link: string, cfg: LaunchConfig, blackouts: string[] = [], carWaiting = false) {
-  const services = (r.services ?? []).filter((s) => !carWaiting || launchScope(s) !== 'car');
+export function convertEmail(r: ReservationEmailPlan & { assigned_day: string; assigned_window: string; assigned_pro_first_name: string; services?: string[] }, link: string, cfg: LaunchConfig, blackouts: string[] = [], carWaiting = false, scopeRows: EmailScopeRow[] = []) {
+  const es = r.lang === 'es';
+  const services = (r.services ?? r.lines?.map(l => l.service) ?? []).filter(s => !carWaiting || launchScope(s) !== 'car');
   const startIso = firstDate(cfg, services);
-  const start = fmtLaunchDate(startIso);
-  const naive = startIso ? firstVisitOn(startIso, r.assigned_day) : null;
   const actual = startIso ? firstVisitOn(startIso, r.assigned_day, blackouts) : null;
-  const holiday = naive && actual && naive !== actual
-    ? ` Your first visit is ${(() => { const d = new Date(`${actual}T12:00:00Z`); const o = { timeZone: 'UTC' } as const; return `${d.toLocaleDateString('en-US', { ...o, weekday: 'long' })} ${d.getUTCDate()} ${d.toLocaleDateString('en-US', { ...o, month: 'long' })}`; })()} (no visits on Thanksgiving).`
-    : '';
-  const car = carWaiting ? ` Car care starts later: ${CAR_OPENS_LINE.en}. We'll add it to this same bill when it starts.` : '';
-  const line = `${r.first_name} — your Tidy service starts ${start}. Here's your day and time: ${r.assigned_day}, ${r.assigned_window}, with ${r.assigned_pro_first_name}.${holiday} Confirm and add your card — nothing charges until after your first visit.${car}`;
-  const html = tidyEmailShell({
-    heading: `Your Tidy service starts ${start}`,
-    eyebrow: 'Confirm your visit schedule',
-    bodyHtml: `<p>${esc(line)}</p><p>Your quote is already set — just check it and add a card.</p><p>Questions any time: <a href="mailto:hello@jointidy.co">hello@jointidy.co</a> or (786) 829-1141.</p>`,
-    ctaUrl: link, ctaLabel: 'Confirm & add card',
-  });
-  return { subject: `${r.first_name}, confirm your Tidy day and time`, html, sms: `Tidy: ${line} ${link}`, first_visit: actual };
+  const start = fmtLaunchDate(actual ?? startIso, es ? 'es' : 'en');
+  const heading = es ? `Tu servicio Tidy empieza ${start}` : `Your Tidy service starts ${start}`;
+  const car = carWaiting ? (es ? ` El cuidado del auto empieza después: ${CAR_OPENS_LINE.es}. Lo añadiremos a la misma factura cuando empiece.` : ` Car care starts later: ${CAR_OPENS_LINE.en}. We'll add it to this same bill when it starts.`) : '';
+  // Checkout currently collects the first invoice when the member confirms payment.
+  const payment = es ? 'Revisa tu plan y añade tu tarjeta. El primer cargo se cobra al confirmar el pago.' : 'Review your plan and add your card. Your first charge is collected when you confirm payment.';
+  const line = `${r.first_name} — ${heading}. ${r.assigned_day}, ${r.assigned_window}, ${r.assigned_pro_first_name}. ${payment}${car}`;
+  const dayEs: Record<string,string> = {Monday:'lunes',Tuesday:'martes',Wednesday:'miércoles',Thursday:'jueves',Friday:'viernes',Saturday:'sábado'};
+  const windowEs = r.assigned_window.replace(/morning/gi,'por la mañana').replace(/afternoon/gi,'por la tarde');
+  const visit = `<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#EEF3FA" style="background:#EEF3FA;border-radius:14px"><tr><td bgcolor="#E2EBF7" style="background:#E2EBF7;border-radius:14px 14px 0 0;padding:14px 20px;font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#0B1F3A">${es?'TU VISITA':'YOUR VISIT'}</td></tr><tr><td style="padding:18px 20px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#334155"><b>${escapeEmail(es?(dayEs[r.assigned_day]??r.assigned_day):r.assigned_day)}</b> · ${escapeEmail(es?windowEs:r.assigned_window)}<br>${es?'Tu profesional':'Your Pro'}: <b>${escapeEmail(r.assigned_pro_first_name)}</b></td></tr></table></td></tr>`;
+  const html = reservationV2Html({...r, lines:r.lines?.filter(l=>services.includes(l.service))}, {preview:heading, starts:startsLine(cfg,es?'es':'en',services,'long',true), heading, eyebrow:es?'CONFIRMA TU VISITA':'CONFIRM YOUR VISIT', convert:true, visit, scopeRows, ctaUrl:link, ctaLabel:es?'Confirmar y añadir tarjeta':'Confirm & add card', paragraphs:`<p class="f" style="margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${escapeEmail(payment+car)}</p>`});
+  return {subject:es?`${r.first_name}, confirma tu día y horario Tidy`:`${r.first_name}, confirm your Tidy day and time`,html,sms:`Tidy: ${line} ${link}`,first_visit:actual};
 }
 
 /** Every reservation send is written to the email history. */
@@ -101,39 +100,10 @@ export async function logEmail(admin: any, template: string, to: string, subject
   });
 }
 
-// ── Founding page (/founding) member confirmation — bilingual, its own template ──
-const DAY_ES: Record<string, string> = { Monday: 'lunes', Tuesday: 'martes', Wednesday: 'miércoles', Thursday: 'jueves', Friday: 'viernes', Saturday: 'sábado', 'Any day': 'cualquier día' };
-const SVC_ES: Record<string, string> = { cleaning: 'Limpieza de casa', lawn: 'Cuidado del jardín', detailing: 'Car Care' };
-const CAD: Record<string, [string, string]> = { monthly: ['once a month', 'una vez al mes'], biweekly: ['every 2 weeks', 'cada 2 semanas'], weekly: ['weekly', 'cada semana'] };
-
-export function foundingConfirmEmail(r: {
-  first_name: string; lang: string; founding: boolean; monthly_cents: number; custom_quote: boolean;
-  preferred_day: string; preferred_time: string; zip: string; gift_addons: string[];
-  lines: Array<{ service: string; size: unknown; cadence: string | null; monthly: number }>;
-}, cfg: LaunchConfig, scopeHtml = '') {
-  const es = r.lang === 'es';
-  const rows = r.lines.map((l) => {
-    const name = es ? (SVC_ES[l.service] ?? l.service) : svcLabel(l.service);
-    const cad = l.service === 'detailing' || !l.cadence ? '' : ` · ${(CAD[l.cadence] ?? [l.cadence, l.cadence])[es ? 1 : 0]}`;
-    const price = l.size === 'quote' ? (es ? 'cotización personalizada' : 'custom quote') : `$${Math.round(l.monthly)}/${es ? 'mes' : 'mo'}`;
-    return `<tr><td style="padding:8px 0;border-top:1px solid #e9eff7">${esc(name)}${esc(cad)}</td><td align="right" style="padding:8px 0;border-top:1px solid #e9eff7"><b>${esc(price)}</b></td></tr>`;
-  }).join('');
-  const total = r.custom_quote ? '' : `<tr><td style="padding:10px 0;border-top:2px solid #0f172a"><b>${es ? 'Total mensual' : 'Monthly total'}</b></td><td align="right" style="padding:10px 0;border-top:2px solid #0f172a"><b>$${(r.monthly_cents / 100).toFixed(0)}/${es ? 'mes' : 'mo'}</b></td></tr>`;
-  const day = es ? `${DAY_ES[r.preferred_day] ?? r.preferred_day}, ${r.preferred_time === 'morning' ? 'por la mañana' : 'por la tarde'}` : `${r.preferred_day} ${r.preferred_time === 'morning' ? 'mornings' : 'afternoons'}`;
-  const line = startsLine(cfg, es ? 'es' : 'en', r.lines.map((l) => l.service), 'long', true);
-  const terms = r.founding
-    ? (es ? 'Reservaste con beneficios de miembro fundador.' : 'You reserved with founding-member benefits.')
-    : (es ? `Los hogares fundadores en ${r.zip} ya están completos — reservaste en términos estándar.` : `Founding homes are fully reserved in ${r.zip} — you reserved at standard terms.`);
-  const body = `<p>${es ? 'Hola' : 'Hi'} ${esc(r.first_name)},</p>
-<p><b>${es ? 'Sin cargo hoy.' : 'No charge today.'}</b> ${esc(line)}.</p>
-<p>${es ? 'Te contactaremos aproximadamente una semana antes de tu primera visita para confirmar tu día, tu horario y tu profesional, y para configurar el pago en ese momento.' : "We'll contact you about a week before your first visit to confirm your day, your window and your Pro, and to set up payment then."}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:14px/1.5 Arial,sans-serif;color:#334155">${rows}${total}</table>
-<p>${es ? 'Día preferido' : 'Preferred day'}: ${esc(day)} · ZIP ${esc(r.zip)}</p>
-${r.gift_addons.length ? `<p>${es ? 'Complemento gratis elegido' : 'Free add-on chosen'}: ${esc(r.gift_addons.join(', '))}</p>` : ''}
-<p>${esc(terms)}</p>
-<p style="color:#64748b">${es ? 'Preguntas' : 'Questions'}: (786) 829-1141 · hello@jointidy.co</p>${scopeHtml}`;
-  return {
-    subject: es ? `${r.first_name}, tu lugar está reservado` : `${r.first_name}, you're reserved`,
-    html: tidyEmailShell({ heading: es ? 'Estás reservado. Sin cargo hoy.' : "You're reserved. No charge today.", eyebrow: es ? 'Reserva de miembro fundador' : 'Founding reservation', previewText: `${line}.`, bodyHtml: body, ctaUrl: TIDY_SITE, ctaLabel: es ? 'Visitar Tidy' : 'Visit Tidy' }),
-  };
+// Founding and standard reservation confirmations share Justin's exact approved design.
+export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = []) {
+ const es = r.lang === 'es';
+ const line = startsLine(cfg, es ? 'es' : 'en', (r.lines ?? []).map(l=>l.service), 'long', true);
+ return { subject: es ? `${r.first_name}, tu lugar está reservado` : `${r.first_name}, you're reserved`,
+ html: reservationV2Html(r, {preview:line, starts:line, heading:es?'Tu lugar está reservado.':"You're reserved.", eyebrow:r.founding?(es?'RESERVA FUNDADORA':'FOUNDING RESERVATION'):(es?'RESERVA':'RESERVATION'), scopeRows}) };
 }
