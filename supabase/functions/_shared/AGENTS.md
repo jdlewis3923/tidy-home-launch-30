@@ -1,4 +1,4 @@
 - First-visit extras resolve through checkout-addons; embedded subscriptions use add_invoice_items and hosted Checkout uses one-time lines — why: extras never recur or silently disappear.
 - Checkout failures reuse checkout-failure to create deduplicated in-app owner alerts, not direct email or SMS — why: customers get friendly recovery without competing senders.
 - Embedded checkout reuses an exact unpaid cart before creating a subscription; creation fingerprints stable metadata and a deterministic plan snapshot — why: retry timestamps cannot conflict or duplicate an invoice.
-- Designed reservation emails use a shared scope-backed renderer and bypass appearance transforms only with the approved marker plus official logo — why: preserve owner-approved HTML without exempting unrelated mail.
+- email-brand owns V2 framing for code/hosted/owner mail; only approved paperwork stays unchanged. Hosted migration preserves raw provider tokens and conditions; gallery renders sample-only catalog — why: one visual system without changing recipients, logic or merge semantics.

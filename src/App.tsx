@@ -111,6 +111,7 @@ const AdminDocuments = lazy(() => import("./pages/AdminDocuments.tsx"));
 const AdminLivingDocument = lazy(() => import("./pages/AdminLivingDocument.tsx"));
 const AdminApplicants = lazy(() => import("./pages/AdminApplicants.tsx"));
 const AdminEmailHealth = lazy(() => import("./pages/AdminEmailHealth.tsx"));
+const AdminEmailGallery = lazy(() => import("./pages/AdminEmailGallery.tsx"));
 const AdminSetupCheck = lazy(() => import("./pages/AdminSetupCheck.tsx"));
 const AdminLeads = lazy(() => import("./pages/AdminLeads.tsx"));
 const AdminReviews = lazy(() => import("./pages/AdminReviews.tsx"));
@@ -479,6 +480,7 @@ const App = () => (
                   <Route path="/admin/nextdoor-verify" element={<AdminNextdoorVerify />} />
                   <Route path="/admin/documenso-templates" element={<AdminServiceHandoff />} />
                   <Route path="/admin/email-health" element={<AdminEmailHealth />} />
+                  <Route path="/admin/email-gallery" element={<AdminEmailGallery />} />
                   <Route path="/admin/setup-check" element={<AdminServiceHandoff />} />
                   {/* Leads & Requests — waitlist, support requests, chatbot leads. */}
                   <Route path="/admin/leads" element={<AdminLeads />} />

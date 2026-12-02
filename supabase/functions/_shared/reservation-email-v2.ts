@@ -1,4 +1,4 @@
-import { TIDY_LOGO, PHOTO_BASE, TIDY_SITE } from './email-brand.ts';
+import { tidyEmailV2, PHOTO_BASE, TIDY_SITE } from './email-brand.ts';
 export const RESERVATION_ICON_BASE = PHOTO_BASE + 'icons-v2%2F';
 export const escapeEmail = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ?? c));
 export interface ReservationEmailPlan {
@@ -114,66 +114,13 @@ export function serviceSections(r:ReservationEmailPlan,rows:EmailScopeRow[]){
 export function reservationV2Html(r:ReservationEmailPlan,o:{preview:string;starts:string;heading:string;eyebrow:string;paragraphs?:string;visit?:string;ctaUrl?:string;ctaLabel?:string;scopeRows?:EmailScopeRow[];convert?:boolean}){
  const es=r.lang==='es',t=(en:string,sp:string)=>es?sp:en;
  const total=r.custom_quote||typeof r.monthly_cents!=='number'?'':`<tr><td style="padding:0 20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #D5DFEC;border-bottom:1px solid #D5DFEC"><tr><td class="f" style="padding:14px 0;font:700 14px Montserrat,Arial,sans-serif;color:#0B1F3A">${t('Monthly Total','Total mensual')}</td><td align="right" class="f" style="padding:14px 0;font:800 22px Montserrat,Arial,sans-serif;color:#0B1F3A">$${(r.monthly_cents/100).toLocaleString('en-US',{maximumFractionDigits:2})}/${t('mo','mes')}</td></tr></table></td></tr>`;
- return `<!doctype html>
-<html lang="${es?'es':'en'}" data-tidy-designed="reservation-v2">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
-<title>${escapeEmail(o.heading)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light only}
-body{margin:0;padding:0;background:#F1F4F9}
-.f{font-family:'Montserrat',Arial,Helvetica,sans-serif}
-@media (max-width:620px){
- .w{width:100%!important}
- .stack{display:block!important;width:100%!important;box-sizing:border-box}
- .pad{padding-left:20px!important;padding-right:20px!important}
- .h1{font-size:38px!important}
- .pill{font-size:28px!important}
- .hide-m{display:none!important}
- .icol{display:inline-block!important;width:33%!important;margin-bottom:12px}
- .multi-title{font-size:14px!important;letter-spacing:2px!important;overflow-wrap:break-word}
-}
-</style>
-</head>
-<body style="margin:0;padding:0;background:#F1F4F9">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeEmail(o.preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F1F4F9" style="background:#F1F4F9">
-<tr><td align="center" style="padding:20px 8px">
-<table class="w" role="presentation" width="640" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="width:640px;background:#FFFFFF;border-radius:14px">
-<!-- Header -->
-<tr><td class="pad" style="padding:22px 36px 18px">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-  <td valign="middle" width="80"><a href="https://jointidy.co"><img src="${TIDY_LOGO}" width="72" alt="Tidy" style="display:block;width:72px;height:auto;border:0"></a></td>
-  <td valign="middle" style="padding-left:12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-left:2px solid #0B1F3A;height:30px;padding-left:12px" class="f"><span class="f" style="font:800 19px Montserrat,Arial,sans-serif;color:#0B1F3A">${t('Home Concierge','Servicios para el hogar')}</span></td></tr></table></td>
-  <td valign="top" align="right" class="hide-m"><a href="https://jointidy.co" class="f" style="font:500 12px Montserrat,Arial,sans-serif;color:#64748B;text-decoration:underline">${t('View in browser','Ver en el navegador')}</a></td>
- </tr></table>
-</td></tr>
-<!-- Hero banner: navy panel + photo -->
-<tr><td class="pad" style="padding:0 28px">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:12px;overflow:hidden"><tr>
-  <td width="44%" valign="middle" bgcolor="#0B1F3A" style="background:#0B1F3A;border-radius:12px 0 0 12px;border-right:6px solid #F5C518;padding:26px 24px">
-   <div class="f" style="font:italic 800 28px/1.12 Montserrat,Arial,sans-serif;color:#FFFFFF">${t('More life.','Más vida.')}</div>
-   <div class="f" style="font:italic 800 28px/1.12 Montserrat,Arial,sans-serif;color:#F5C518">${t('Less chores.','Menos tareas.')}</div>
-  </td>
-  <td width="56%" valign="middle" style="padding:0;font-size:0;line-height:0;border-radius:0 12px 12px 0"><img src="${PHOTO_BASE}visit.jpg" width="300" alt="${t('Coffee, a phone and a calendar on a sunny Miami desk','Café, un teléfono y un calendario sobre un escritorio soleado en Miami')}" style="display:block;width:100%;height:150px;object-fit:cover;border:0;border-radius:0 12px 12px 0"></td>
- </tr></table>
-</td></tr>
-<!-- Intro + plan card -->
-<tr><td class="pad" style="padding:28px 28px 8px">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-  <td class="stack" width="58%" valign="top" style="padding:6px 16px 0 8px">
-   <div class="f" style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${escapeEmail(o.eyebrow)}</div>
+ return tidyEmailV2({lang:es?'es':'en',heading:o.heading,previewText:o.preview,art:{image:PHOTO_BASE+'visit.jpg',alt:es?'Café, un teléfono y un calendario sobre un escritorio soleado en Miami':'Coffee, a phone and a calendar on a sunny Miami desk',label:'Your visit'},rawIntroHtml:`   <div class="f" style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${escapeEmail(o.eyebrow)}</div>
    <div class="f h1" style="margin:10px 0 8px;font:800 40px/1.08 Montserrat,Arial,sans-serif;color:#0B1F3A;letter-spacing:-0.5px">${escapeEmail(o.heading)}</div>
    ${o.convert?'':`<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FBD24A" style="background:#FBD24A;border-radius:10px;padding:6px 16px 8px"><span class="f pill" style="font:italic 800 30px Montserrat,Arial,sans-serif;color:#0B1F3A">${t('No charge today.','Sin cargo hoy.')}</span></td></tr></table>`}
    <p class="f" style="margin:18px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${t('Hi','Hola')} ${escapeEmail(r.first_name)},</p>
    ${o.paragraphs??`<p class="f" style="margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${t('No charge today.','Sin cargo hoy.')} ${escapeEmail(o.starts)}.</p>
    <p class="f" style="margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${t("We'll contact you about a week before your first visit to confirm your Pro, and to set up payment then.",'Te contactaremos aproximadamente una semana antes de tu primera visita para confirmar tu profesional y configurar el pago en ese momento.')}</p>`}
-   ${r.gift_addons?.length?`<p class="f" style="margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${t('Free add-on on your first visit','Complemento gratis en tu primera visita')}: ${escapeEmail(r.gift_addons.join(', '))}</p>`:''}
-  </td>
-  <td class="stack" width="42%" valign="top" style="padding:0">
-   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#EEF3FA" style="background:#EEF3FA;border-radius:14px">
+   ${r.gift_addons?.length?`<p class="f" style="margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${t('Free add-on on your first visit','Complemento gratis en tu primera visita')}: ${escapeEmail(r.gift_addons.join(', '))}</p>`:''}`,rawSummaryHtml:`   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#EEF3FA" style="background:#EEF3FA;border-radius:14px">
     <tr><td bgcolor="#E2EBF7" style="background:#E2EBF7;border-radius:14px 14px 0 0;padding:14px 20px"><span class="f" style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#0B1F3A">${t('YOUR PLAN','TU PLAN')}</span></td></tr>
     ${emailPlanLines(r)}
     ${total}
@@ -183,28 +130,5 @@ body{margin:0;padding:0;background:#F1F4F9}
     <tr><td style="padding:10px 20px 18px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
      <td valign="top" width="40">${icon('pin',28)}</td>
      <td class="f" style="padding-left:6px;font:700 14px/1.35 Montserrat,Arial,sans-serif;color:#0B1F3A">${t('Service Area','Área de servicio')}<br><span style="font-weight:500;color:#334155">ZIP ${escapeEmail(r.zip??'')}</span></td></tr></table></td></tr>
-   </table>
-  </td>
- </tr></table>
-</td></tr>
-${o.visit??''}
-${serviceSections(r,o.scopeRows??[])}
-<!-- CTA -->
-<tr><td align="center" style="padding:24px 28px 26px">
- <table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FFCC00" style="background:#FFCC00;border-radius:6px"><a href="${escapeEmail(o.ctaUrl??TIDY_SITE)}" class="f" style="display:inline-block;padding:16px 74px;font:800 22px Montserrat,Arial,sans-serif;color:#0B1F3A;text-decoration:none">${escapeEmail(o.ctaLabel??t('Visit Tidy','Visitar Tidy'))} &rarr;</a></td></tr></table>
-</td></tr>
-<!-- Footer -->
-<tr><td class="pad" style="padding:0 28px 26px">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E2E8F0"><tr>
-  <td width="80" valign="middle" style="padding-top:18px"><img src="${TIDY_LOGO}" width="64" alt="Tidy" style="display:block;width:64px;height:auto;border:0"></td>
-  <td valign="middle" style="padding:18px 0 0 14px;border-left:1px solid #E2E8F0"><div class="f" style="font:800 14px Montserrat,Arial,sans-serif;color:#0B1F3A">Tidy Home Concierge LLC</div><div class="f" style="margin-top:4px;font:500 13px Montserrat,Arial,sans-serif;color:#475569">2121 Biscayne Blvd #1562, Miami, FL 33137</div></td>
-  <td valign="middle" align="right" style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" style="border-left:1px solid #E2E8F0"><tr><td style="padding-left:20px">
-   <div class="f" style="font:500 14px Montserrat,Arial,sans-serif;color:#334155">${icon('phone',16,'vertical-align:-3px;border:0')}&nbsp; <a href="tel:+17868291141" style="color:#334155;text-decoration:none">(786) 829-1141</a></div>
-   <div class="f" style="margin-top:6px;font:700 14px Montserrat,Arial,sans-serif;color:#0B1F3A">${icon('link',16,'vertical-align:-3px;border:0')}&nbsp; <a href="https://jointidy.co" style="color:#0B1F3A;text-decoration:none">jointidy.co</a></div>
-  </td></tr></table></td>
- </tr></table>
-</td></tr>
-</table>
-</td></tr></table>
-</body></html>`;
+   </table>`,sectionsHtml:(o.visit??'')+serviceSections(r,o.scopeRows??[]),ctaUrl:o.ctaUrl??TIDY_SITE,ctaLabel:o.ctaLabel??t('Visit Tidy','Visitar Tidy')});
 }

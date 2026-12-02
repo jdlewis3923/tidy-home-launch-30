@@ -583,3 +583,10 @@ Replaces v3/v4 hiring prompts and the 13 Oct stage order. Keeps: proof page, spe
 - [x] Build approved reservation/convert layout and untouched sender exemption.
 - [x] Generate/upload icons; verify scope and bilingual phone rendering.
 - [x] Send exactly two owner-only tests and deploy; publication requested after final checks.
+
+## All-email v2 migration (Dec 2)
+- [x] Migrated shared code/owner visuals and 55 hosted templates; paperwork untouched and auth-message rendering is minimal.
+- [ ] Brevo Automation templates #46/#47/#48: update returns 404 document_not_found despite successful reads; proposed V2 designs in gallery.
+- [ ] Managed auth provider templates: not exposed by the audited Brevo template inventory; live provider-side reset/magic-link design remains unverified.
+- [x] Added /admin/email-gallery with 291 sample previews, desktop and 390px; admin flow verified.
+- [x] Four owner-only samples accepted by Brevo, 50 tests passed, 60 dependent functions deployed; publication requested after final checks.

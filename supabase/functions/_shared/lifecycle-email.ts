@@ -5,7 +5,7 @@
  * - tokens the template mentions become icon fact tiles (date, plan, price, area...)
  * - hero photo is picked from the template key + subject
  */
-import { tidyEmailShell, type TidyEmailFact, type TidyEmailIcon } from './email-brand.ts';
+import { tidyEmailV2, type TidyEmailFact, type TidyEmailIcon } from './email-brand.ts';
 
 type Tokens = Record<string, unknown>;
 
@@ -53,7 +53,8 @@ export function renderLifecycleEmail(opts: {
     facts.push({ icon: f.icon, label: lang === 'es' ? f.es : f.en, value: f.fmt ? f.fmt(String(v)) : String(v) });
   }
 
-  const html = tidyEmailShell({
+  const html = tidyEmailV2({
+    lang,
     heading: heading ?? subject.replace(/^\[TEST\]\s*/, ''),
     previewText: subject.replace(/^\[TEST\]\s*/, ''),
     bodyHtml: body + (opts.footerHtml ?? ''),

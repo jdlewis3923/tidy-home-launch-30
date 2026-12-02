@@ -132,7 +132,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     expect(result.sent).toBe(true);
     expect(payload.htmlContent).toBe(report);
   });
-  it('does not preserve owner-only reports for customer recipients', async () => {
+  it('uses the same approved V2 appearance for every recipient', async () => {
     let payload: Record<string, unknown> = {};
     const { impl } = mockFetch((_url, init) => {
       payload = JSON.parse(String(init?.body ?? '{}'));
@@ -140,7 +140,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     });
     const report = ownerEmail({ date: '2026-10-20', edition: 'Tonight', sections: [] });
     await sendBrevoEmail({ to: 'person@example.com', adminChannel: 'digest', htmlContent: report, marketing: false, apiKey: 'test-key', lovableApiKey: 'test-lovable-key', fetchImpl: impl });
-    expect(payload.htmlContent).not.toBe(report);
+    expect(payload.htmlContent).toBe(report);
   });
   it('wraps every code-generated HTML email in the shared Tidy design', async () => {
     let payload: Record<string, unknown> = {};
@@ -158,17 +158,14 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
       fetchImpl: impl,
     });
     const html = String(payload.htmlContent ?? '');
-    expect(html).toContain('data-tidy-email="branded"');
+    expect(html).toContain('data-tidy-designed="reservation-v2"');
     expect(html).toContain(OFFICIAL_LOGO);
-    expect(html).toContain('Cleaning');
-    expect(html).toContain('Lawn');
-    expect(html).toContain('Car Care');
     expect(html).toContain('2121 Biscayne Blvd #1562');
     expect(html).toContain('<p>Plain content</p>');
     // Light mode only: no dark panels anywhere.
     expect(html).not.toMatch(/background(?:-color)?\s*:\s*#0f172a/i);
     expect(html).not.toMatch(/bgcolor\s*=\s*"#0f172a"/i);
-    expect(html).toContain('data-tidy-hero-photo="true"');
+    expect(html).toContain('Hero banner: navy panel + photo');
   });
 
   it('lightens dark panels inside the caller HTML and keeps a hero focal point', async () => {
@@ -188,8 +185,8 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     });
     const html = String(payload.htmlContent ?? '');
     expect(html).not.toMatch(/background\s*:\s*#0f172a/i);
-    expect(html).toContain('style="color:#0f172a">Dark block</p>');
-    expect(html).toContain('data-tidy-hero-photo="true"');
+    expect(html).toContain('Dark block</p>');
+    expect(html).toContain('Hero banner: navy panel + photo');
     expect(html).toContain('email%2Fvisit.jpg');
   });
 
@@ -206,7 +203,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     });
     expect(payload.htmlContent).not.toBe(branded);
     expect(String(payload.htmlContent)).toContain(OFFICIAL_LOGO);
-    expect(String(payload.htmlContent)).toContain('data-tidy-hero-photo="true"');
+    expect(String(payload.htmlContent)).toContain('data-tidy-designed="reservation-v2"');
   });
 });
 
@@ -216,14 +213,14 @@ describe('hosted Tidy template branding', () => {
     const result = brandHostedTemplate(source, 'Welcome');
     expect(result.changed).toBe(true);
     expect(result.html).toContain(OFFICIAL_LOGO);
-    expect(result.html).toContain('data-tidy-service-strip="true"');
+    expect(result.html).toContain('data-tidy-designed="reservation-v2"');
     expect(result.html).toContain('{{ params.first_name }}');
   });
 
   it('wraps a plain hosted template in the complete Tidy shell', () => {
     const result = brandHostedTemplate('<html><body><p>Hello {{ contact.FIRSTNAME }}</p></body></html>', 'Hello');
-    expect(result.mode).toBe('wrapped');
-    expect(result.html).toContain('data-tidy-email="branded"');
+    expect(result.mode).toBe('updated');
+    expect(result.html).toContain('data-tidy-designed="reservation-v2"');
     expect(result.html).toContain('{{ contact.FIRSTNAME }}');
   });
 });
