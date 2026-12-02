@@ -4016,6 +4016,31 @@ export type Database = {
           },
         ]
       }
+      hiring_trigger_state: {
+        Row: {
+          changed_at: string
+          color: string
+          detail: Json | null
+          key: string
+          service: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          color: string
+          detail?: Json | null
+          key: string
+          service: string
+        }
+        Update: {
+          changed_at?: string
+          color?: string
+          detail?: Json | null
+          key?: string
+          service?: string
+        }
+        Relationships: []
+      }
       home_notes: {
         Row: {
           body: string
