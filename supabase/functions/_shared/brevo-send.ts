@@ -17,6 +17,7 @@ import { logIntegrationEvent } from './integration-log.ts';
 import { vendorFetch } from './http.ts';
 import { brandHostedTemplate, ensureTidyEmailBranding, isTidyEmailCompliant, isReservationDesigned } from './email-brand.ts';
 import { isOwnerEmail } from './owner-email.ts';
+import { savedCardExpiry } from './card-expiry.ts';
 
 export type BrevoRecipient = { email: string; name?: string };
 export type BrevoAttachment = { url?: string; content?: string; name: string };
@@ -52,7 +53,7 @@ export interface SendBrevoEmailOptions {
 export interface SendBrevoEmailResult {
   sent: boolean;
   heldForDigest?: boolean;
-  reason?: 'blacklisted' | 'no_api_key' | 'no_recipient' | 'branding_error' | 'http_error' | 'network_error';
+  reason?: 'blacklisted' | 'no_api_key' | 'no_recipient' | 'no_card_expiry' | 'branding_error' | 'http_error' | 'network_error';
   status?: number;
   messageId?: string | null;
   blockedRecipients?: string[];
@@ -153,6 +154,17 @@ export async function sendBrevoEmail(
 
   let recipients = normalizeRecipients(opts.to);
   if (recipients.length === 0) return { sent: false, reason: 'no_recipient' };
+
+  if (opts.templateId === 16 || opts.templateId === 59) {
+    const backendUrl = env('SUPABASE_URL');
+    const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY');
+    if (!backendUrl || !serviceKey || recipients.length !== 1) return { sent: false, reason: 'no_card_expiry' };
+    const recipient = recipients[0];
+    if (!recipient) return { sent: false, reason: 'no_recipient' };
+    const expiry = await savedCardExpiry(recipient.email, backendUrl, serviceKey, doFetch);
+    if (!expiry) return { sent: false, reason: 'no_card_expiry' };
+    opts = { ...opts, params: { ...opts.params, ...expiry } };
+  }
 
   // Owner inbox: two digests a day plus urgent alerts only (Part E). Routine
   // mail to the owner becomes a digest line instead of an email.
@@ -312,7 +324,7 @@ export async function sendBrevoEmailOrThrow(
   opts: SendBrevoEmailOptions,
 ): Promise<SendBrevoEmailResult> {
   const result = await sendBrevoEmail(opts);
-  if (!result.sent && result.reason !== 'blacklisted') {
+  if (!result.sent && result.reason !== 'blacklisted' && result.reason !== 'no_card_expiry') {
     throw new BrevoSendError(result, opts.label ?? 'brevo');
   }
   return result;

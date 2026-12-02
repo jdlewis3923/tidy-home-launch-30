@@ -19,6 +19,7 @@ import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { renderLifecycleEmail } from '../_shared/lifecycle-email.ts';
 import { lifecycleCanSend, lifecycleTemplatePair } from '../_shared/lifecycle-policy.ts';
 import { fmtLaunchDate } from '../_shared/launch.ts';
+import { savedCardExpiry } from '../_shared/card-expiry.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -135,6 +136,15 @@ Deno.serve(async (req) => {
     if (!contact) {
       await admin.from('message_queue').update({ status: 'cancelled', error: 'contact missing' }).eq('id', row.id);
       continue;
+    }
+
+    if (/card_expiring/i.test(`${row.template_key} ${row.stage}`)) {
+      const expiry = contact.email ? await savedCardExpiry(contact.email, SUPABASE_URL, SERVICE_ROLE_KEY, fetch, new Date(), contact.lang === 'es' ? 'es' : 'en') : null;
+      if (!expiry) {
+        await admin.from('message_queue').update({ status: 'cancelled', error: 'no real saved card expiry' }).eq('id', row.id);
+        continue;
+      }
+      row.tokens = { ...row.tokens, ...expiry };
     }
 
     let eventLive = false;

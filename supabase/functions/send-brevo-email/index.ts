@@ -166,7 +166,9 @@ Deno.serve(async (req) => {
     }
 
     // Fail loudly rather than deliver a mail showing a raw {{ params.x }}.
-    const missingParams = missingRequiredParams(template_id, params);
+    // Card-expiry tokens are derived from the saved card by the central sender,
+    // never trusted (or required) from a caller or a reservation.
+    const missingParams = template_id === EMAIL.CARD_EXPIRING ? [] : missingRequiredParams(template_id, params);
     if (missingParams.length > 0) {
       const err = `MISSING_PARAMS: ${key} requires ${missingParams.join(', ')}`;
       console.error(`[send-brevo-email] ${err}`);
@@ -185,6 +187,11 @@ Deno.serve(async (req) => {
       label: `send-brevo-email:${key}`,
       transport: 'gateway',
     });
+
+    if (!result.sent && result.reason === 'no_card_expiry') {
+      await finish('success', 'skipped: no real saved card expiry');
+      return jsonResponse({ ok: true, skipped: 'no_card_expiry', recipients: 0 }, 200);
+    }
 
     console.log(`[send-brevo-email] sent ${key} (template ${template_id})`);
     await finish('success');

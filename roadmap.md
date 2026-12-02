@@ -1,3 +1,9 @@
+# Inbox bug fixes (Dec 2)
+- [x] Card-expiry app sends now require active non-test saved card facts, derive expiry/last4 tokens, and skip cardless requests (live owner proof: recipients 0). Brevo #59 v2 template updated/read back with original subject, first-name and unsubscribe fields retained.
+- [ ] Original 4:01 AM card-warning source: Brevo receipt is an external noreply send with missing expiry; no Tidy queue/log entry, no matching Brevo automation (only unrelated paused waitlist flow). Exact external sender/trigger needs its run history; do not claim its guard is fixed.
+- [x] Webhook KPI false alarm: 3 embedded subscription API calls (1 retry/idempotency error) were counted with 1 successful Stripe callback. Actual callback-only calculation verified 100%, old alert auto-resolved; current window No traffic/unknown, not critical. Scoped recompute notify:false sent no alerts.
+- [x] Reservation heading 36px; actual Montserrat desktop render is one 38.88px line, phone wraps safely. 29 focused tests/build pass; no emails/texts/charges created.
+
 # Payment timing copy (Dec 2)
 - [x] Corrected EN/ES reservation, conversion email/SMS, next steps, founding confirmation, guide, FAQ and active chatbot knowledge; deployed affected functions. 16 focused tests pass; intercepted EN/ES phone confirmation verified without records or sends. Billing unchanged. Broader launch-parity historical-date test has 8 pre-existing unrelated hits; left untouched.
 

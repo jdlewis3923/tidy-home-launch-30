@@ -23,6 +23,7 @@ import { corsHeaders, handleCors, jsonResponse } from '../_shared/cors.ts';
 import { shouldAlert } from '../_shared/kpi-noise-filter.ts';
 import { loadLaunchConfig } from '../_shared/launch-config.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
+import { webhookDeliveryStats } from '../_shared/webhook-delivery.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -233,19 +234,16 @@ async function kWebhookDelivery(s: SupabaseClient): Promise<ComputedKpi> {
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { data } = await s
     .from('integration_logs')
-    .select('status, source, event')
+    .select('status, source, event, detail')
     .gte('created_at', since)
     .or('source.in.(zapier,stripe),event.ilike.%webhook%')
     .limit(2000);
   // Root cause of the 88.9% "critical": this used to count EVERY integration
   // log (Jobber visit syncs, Connecteam reads, test runs) as a webhook. Only
   // real webhook deliveries count now; skipped/test rows are not failures.
-  const rows = (data ?? []).filter((r) => r.status !== 'skipped_test' && r.status !== 'skipped');
-  const total = rows.length;
+  const { total, ok, excluded, value } = webhookDeliveryStats(data ?? []);
   if (total === 0) return { code: 'webhook_delivery', value: null, value_text: 'No traffic (1h)' };
-  const ok = rows.filter((r) => r.status === 'success').length;
-  const pct = Math.round((ok / total) * 1000) / 10;
-  return { code: 'webhook_delivery', value: pct, context: { total, ok } };
+  return { code: 'webhook_delivery', value, context: { total, ok, excluded } };
 }
 
 async function kFailedPayments(s: SupabaseClient): Promise<ComputedKpi> {
@@ -358,6 +356,10 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // An admin can verify one KPI without running any dispatcher or other KPI work.
+    const options = await req.clone().json().catch(() => ({}));
+    const webhookOnly = options?.only === 'webhook_delivery';
+    const notify = options?.notify !== false;
     // Load definitions
     const { data: defs, error: defErr } = await supabase
       .from('kpi_definitions')
@@ -375,13 +377,13 @@ Deno.serve(async (req) => {
       kSameDayReschedule, kInboxOpen, kEdgeErrors, kWebhookDelivery,
       kFailedPayments, kPaymentRecovery, kCouponSpend,
     ];
-    const results = await Promise.allSettled(computers.map((fn) => fn(supabase)));
+    const results = await Promise.allSettled((webhookOnly ? [kWebhookDelivery] : computers).map((fn) => fn(supabase)));
 
     const computed: ComputedKpi[] = [];
     for (const r of results) {
       if (r.status === 'fulfilled') computed.push(r.value);
     }
-    computed.push(...EXTERNAL_PLACEHOLDERS);
+    if (!webhookOnly) computed.push(...EXTERNAL_PLACEHOLDERS);
     const cfg = await loadLaunchConfig(supabase);
     const today = new Date().toISOString().slice(0, 10);
     const preConversion = !cfg.cleaning?.conversion_date || today < cfg.cleaning.conversion_date;
@@ -454,7 +456,7 @@ Deno.serve(async (req) => {
     // Fire alerts via smart filter (suppression + predictive lead-time)
     let firedCount = 0;
     let suppressedCount = 0;
-    if (alertsToFire.length > 0) {
+    if (notify && alertsToFire.length > 0) {
       await Promise.allSettled(
         alertsToFire.map(async (a) => {
           const def = defMap.get(a.code);
