@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
 import { buildSignupHref } from "@/lib/landing";
 import { pushEvent } from "@/lib/tracking";
+import { openOrFounding } from "@/lib/pageVisibility";
+import { usePageOpen } from "@/hooks/usePageOpen";
 
 /**
  * One canonical primary-CTA hook used by every landing page, the bundle page,
@@ -65,12 +67,14 @@ export const PrimaryCtaProvider = ({ children }: ProviderProps) => {
   const location = useLocation();
   const [popupOpen, setPopupOpen] = useState(false);
   const popupMode = !CUSTOMER_DASHBOARD_ENABLED;
+  const isOpen = usePageOpen();
 
   const openPopup = useCallback(() => setPopupOpen(true), []);
 
   const getCtaProps = useCallback(
     ({ trackingId, ctaText, trackingMeta, ...overrides }: GetCtaPropsArgs): CtaProps => {
-      const to = buildSignupHref(location.search, overrides);
+      // A switched-off /signup must never dead-end: fall back to /founding.
+      const to = openOrFounding(buildSignupHref(location.search, overrides), isOpen);
 
       const onClick = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
         pushEvent("cta_click", {
@@ -90,7 +94,7 @@ export const PrimaryCtaProvider = ({ children }: ProviderProps) => {
 
       return { to, onClick };
     },
-    [location.search, popupMode]
+    [location.search, popupMode, isOpen]
   );
 
   const value = useMemo<PrimaryCtaContextValue>(

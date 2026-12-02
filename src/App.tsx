@@ -205,11 +205,15 @@ const RouteTracker = ({ children }: { children: React.ReactNode }) => {
 
 // Routes that remain accessible when an admin has toggled the site OFF.
 // Admin can still log in and flip it back on; everything else shows ComingSoon.
-import { shouldRedirectToFoundingOffer, hasSeenFoundingOfferThisSession, markFoundingOfferShown, doorhangerGateAllows } from "@/lib/doorhanger";
+import { shouldRedirectToFoundingOffer, hasSeenFoundingOfferThisSession, markFoundingOfferShown, doorhangerGateAllows, DOORHANGER_OPEN_PREFIXES } from "@/lib/doorhanger";
 import { getLandingSource } from "@/lib/landing-source";
 import { usePageVisibility, pageAllowed, offPageTarget } from "@/lib/pageVisibility";
 
-const ALWAYS_OPEN_PREFIXES = ["/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/"];
+const ALWAYS_OPEN_PREFIXES = ["/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/"];
+
+// A reservation holder who opened their personal Convert link carries a claim in
+// this tab; the checkout hops open for them like they do for door-hanger visitors.
+const hasReservationClaim = () => { try { return !!sessionStorage.getItem("tidy_reservation_claim"); } catch { return false; } };
 
 // The printed door hangers point at /dashboard/plan?src=doorhanger_en — a
 // neighbour with no account should see the founding offer first. Bounce them to
@@ -247,7 +251,8 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
     location.pathname === "/onboarding" || location.pathname.startsWith("/onboarding/") ||
     ALWAYS_OPEN_PREFIXES.some((p) => location.pathname.startsWith(p)) ||
     // Narrow carve-out: the conversion hops open for door-hanger arrivals only.
-    doorhangerGateAllows(location.pathname, location.search, getLandingSource());
+    doorhangerGateAllows(location.pathname, location.search, getLandingSource()) ||
+    (hasReservationClaim() && DOORHANGER_OPEN_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`)));
   if (isLoading || vis.isLoading || !previewChecked) return <RouteFallback />;
   const pageOn = pageAllowed(location.pathname, isLive, vis.data, vis.isError);
   if (location.pathname.startsWith("/founding")) return pageOn || hasPreview ? <>{children}</> : <AdminSiteGate>{children}</AdminSiteGate>;

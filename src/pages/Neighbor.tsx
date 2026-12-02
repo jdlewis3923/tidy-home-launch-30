@@ -11,6 +11,8 @@ import FiveStarBand from "@/components/landing/FiveStarBand";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { buildSignupHref } from "@/lib/landing";
+import { openOrFounding } from "@/lib/pageVisibility";
+import { usePageOpen } from "@/hooks/usePageOpen";
 import { OFFER_SEEN_PARAM, OFFER_SEEN_VALUE, markFoundingOfferShown } from "@/lib/doorhanger";
 import { pushEvent } from "@/lib/tracking";
 import { captureLandingSource, LANDING_SOURCES, type LandingSource } from "@/lib/landing-source";
@@ -99,10 +101,11 @@ const Neighbor = () => {
     langParam === "es" ? LANDING_SOURCES.es : LANDING_SOURCES.en;
   // offer=seen releases the /dashboard/plan door-hanger redirect. All existing
   // attribution params (src, zip, lang, placement, utm_*, gclid) ride along.
-  const signupHref = buildSignupHref(search, {
+  const isOpen = usePageOpen();
+  const signupHref = openOrFounding(buildSignupHref(search, {
     src: landingSource,
     [OFFER_SEEN_PARAM]: OFFER_SEEN_VALUE,
-  });
+  }), isOpen);
   const isSpanish = language === "es";
   const [spotsLeft, setSpotsLeft] = useState<number | null>(null);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
@@ -233,7 +236,7 @@ const Neighbor = () => {
                 {heroHeadline}
               </h1>
               <p className="mt-4 text-[17px] font-semibold leading-snug text-white md:text-xl">
-                {t("Cleaning, lawn and car care on one plan. One flat price per visit.")}
+                {t("Cleaning, lawn and car care on one plan. One flat monthly price.")}
               </p>
               {isFull ? (
                 <button
@@ -363,7 +366,7 @@ const Neighbor = () => {
                     <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0F1729]">
                       {`$${getSizePrice(card.service, 1)}`}
                       <span className="ml-2 text-[15px] font-semibold text-[#0F1729]/60">
-                        {t(serviceUnits[card.service] === "per_month" ? "per month, size 1" : "per visit, size 1")}
+                        {t("per month, size 1")}
                       </span>
                     </p>
                     <p className="mt-3 text-[17px] leading-snug text-[#0F1729]/75">

@@ -1,7 +1,8 @@
 import TidyLogo from "./TidyLogo";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Instagram, Facebook, Music2, Mail, MapPin, ArrowUpRight, Phone } from "lucide-react";
+import { usePageOpen } from "@/hooks/usePageOpen";
+import { Instagram, Facebook, Mail, MapPin, ArrowUpRight, Phone } from "lucide-react";
 
 const ZIPS = [
   { code: "33156", area: "Pinecrest" },
@@ -11,6 +12,8 @@ const ZIPS = [
 
 const Footer = () => {
   const { t } = useLanguage();
+  // Links to switched-off pages are hidden so the footer never dead-ends.
+  const isOpen = usePageOpen();
 
   return (
     <footer className="relative bg-navy-deep text-primary-foreground overflow-hidden">
@@ -92,16 +95,6 @@ const Footer = () => {
               >
                 <Facebook className="w-4 h-4" />
               </a>
-              <span
-                title="Coming soon"
-                aria-label="TikTok coming soon"
-                className="relative h-9 w-9 rounded-full bg-white/[0.04] border border-white/5 flex items-center justify-center text-primary-foreground/30 cursor-default group"
-              >
-                <Music2 className="w-4 h-4" />
-                <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-8 whitespace-nowrap rounded bg-white/10 px-2 py-0.5 text-[10px] text-primary-foreground/80 opacity-0 group-hover:opacity-100 transition-opacity">
-                  {t("Coming soon")}
-                </span>
-              </span>
             </div>
           </div>
 
@@ -111,10 +104,10 @@ const Footer = () => {
               {t("Services")}
             </h4>
             <ul className="space-y-3 text-sm text-primary-foreground/60">
-              <li><Link to="/house-cleaning" className="hover:text-primary-foreground transition-colors">{t("House Cleaning Miami")}</Link></li>
-              <li><Link to="/lawn-care" className="hover:text-primary-foreground transition-colors">{t("Lawn Care Miami")}</Link></li>
-              <li><Link to="/car-detailing" className="hover:text-primary-foreground transition-colors">{t("Car Care Miami")}</Link></li>
-              <li><Link to="/bundle" className="hover:text-primary-foreground transition-colors">{t("Bundle & Save")}</Link></li>
+              {isOpen("/house-cleaning") && <li><Link to="/house-cleaning" className="hover:text-primary-foreground transition-colors">{t("House Cleaning Miami")}</Link></li>}
+              {isOpen("/lawn-care") && <li><Link to="/lawn-care" className="hover:text-primary-foreground transition-colors">{t("Lawn Care Miami")}</Link></li>}
+              {isOpen("/car-detailing") && <li><Link to="/car-detailing" className="hover:text-primary-foreground transition-colors">{t("Car Care Miami")}</Link></li>}
+              {isOpen("/bundle") && <li><Link to="/bundle" className="hover:text-primary-foreground transition-colors">{t("Bundle & Save")}</Link></li>}
               <li><a href="#pricing" className="hover:text-primary-foreground transition-colors">{t("Pricing")}</a></li>
               <li><Link to="/refer" className="hover:text-primary-foreground transition-colors">{t("Referral Program")}</Link></li>
             </ul>

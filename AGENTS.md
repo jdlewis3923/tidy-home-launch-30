@@ -47,3 +47,4 @@
 - Packs use signing-day audits/guarded sends; unsigned links use current templates, equipment reviews refresh — why: gates/readback.
 - Redo locks history; replies lock phone/SID; profile reads guard assignment — why: privacy.
 - Deep Clean uses catalog quotes, one-time invoices, unique capacity/photo/team-pay guarded attachments and server-checked review — why: no duplicate billing or bypass.
+- Visitor links use `openOrFounding`/`usePageOpen`; `/reserve/confirm/` + session claim open checkout — why: no ComingSoon dead-ends.

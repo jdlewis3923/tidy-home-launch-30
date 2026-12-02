@@ -1399,8 +1399,8 @@ const translations: Record<string, string> = {
     "Un solo plan para limpieza, jardinería y cuidado del carro — un precio fijo por visita, según el tamaño de tu propiedad.",
   "Claim your founding spot (retired)": "Reserva tu lugar de fundador",
   "Be one of the first 25 homes in": "Sé uno de los primeros 25 hogares en",
-  "Cleaning, lawn and car care on one plan. One flat price per visit.":
-    "Limpieza, grama y cuidado del carro en un solo plan. Un precio fijo por visita.",
+  "Cleaning, lawn and car care on one plan. One flat monthly price.":
+    "Limpieza, grama y cuidado del carro en un solo plan. Un precio fijo mensual.",
   "No contract. Cancel anytime.": "Sin contrato. Cancela cuando quieras.",
   of: "de",
   "founding homes reserved": "hogares fundadores reservados",

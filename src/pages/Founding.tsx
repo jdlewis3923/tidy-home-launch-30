@@ -34,6 +34,7 @@ import tropicalLawn from "@/assets/founding-tropical-lawn.jpg";
 import suvThumb from "@/assets/founding-suv-thumb.jpg";
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
 import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users } from "lucide-react";
+import { usePageOpen } from "@/hooks/usePageOpen";
 import scanImage from "@/assets/founding-how-scan.jpg";
 import calendarImage from "@/assets/founding-how-calendar.jpg";
 import proImage from "@/assets/founding-pro-step.jpg";
@@ -92,6 +93,7 @@ function usePrices() {
 
 export default function Founding() {
   const { t, language } = useLanguage();
+  const isPageOpen = usePageOpen();
   const [params] = useSearchParams();
   const urlSrc = params.get("src") ?? "";
   const [s, setS] = useState<State>(() => {
@@ -288,7 +290,7 @@ export default function Founding() {
         <div className="founding-hero-shell">
           <div className="founding-topbar">
             <TidyLogo size="md" priority />
-            <div className="founding-header-actions"><div className="founding-language"><LanguageToggle /></div><details className="founding-nav"><summary aria-label={language === 'es' ? 'Menú' : 'Menu'}><Menu /></summary><nav><Link to="/">{t("Home")}</Link><Link to="/member-guide">{language === 'es' ? 'Guía del miembro' : 'Member Guide'}</Link><Link to="/login">{t("Login")}</Link></nav></details></div>
+            <div className="founding-header-actions"><div className="founding-language"><LanguageToggle /></div><details className="founding-nav"><summary aria-label={language === 'es' ? 'Menú' : 'Menu'}><Menu /></summary><nav><Link to="/">{t("Home")}</Link>{isPageOpen("/member-guide") && <Link to="/member-guide">{language === 'es' ? 'Guía del miembro' : 'Member Guide'}</Link>}<Link to="/login">{t("Login")}</Link></nav></details></div>
           </div>
           <div className="founding-hero-copy">
             <h1>{[t("More life."), t("Less chores.")].map((line, li) => (

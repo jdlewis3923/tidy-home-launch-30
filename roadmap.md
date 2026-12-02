@@ -1,3 +1,9 @@
+# Funnel audit fixes (Dec 2)
+- [x] Off-page sign-up CTAs → /founding with query; footer hides off pages, TikTok "Coming soon" removed; Member Guide link hidden while off.
+- [x] /neighbor monthly price wording EN/ES; Google reviews 14 at 5.0.
+- [x] Convert link was blocked by the site gate (fixed); dry run claim → prefilled plan passed. Live-mode checkout not run (Stripe mode is global).
+- [ ] Signed-in members' /dashboard is still gated while the site master switch is off — needs Justin's call before Dec 7 conversions.
+
 # Marketing cleanup (Nov 23)
 - [x] Meta: five evergreen reslots, Nov 24/26/28/30 and Dec 6; retained Dec 2/4/7. Refreshed actual Meta history; no matching scheduled captions/images. EN/ES sizing, monthly pricing and first-visit captions corrected.
 - [ ] LinkedIn external blocker: all 22 unconfirmed posts are photos/banners accepted by Zap HTTP 200 with no publication ID/receipt. Photo Zap must return callback receipts; no accessible Zap/LinkedIn connection to repair or verify live posts. Future unattempted photos held; 22 uncertain and four missed preserved.

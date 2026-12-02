@@ -63,3 +63,14 @@ export function pageAllowed(pathname: string, masterLive: boolean, vis: Record<s
   if (key === "/founding") return visError || !vis ? true : vis[key] !== false;
   return !!vis?.[key];
 }
+
+/**
+ * A link target that never dead-ends: when `href`'s page is switched off for
+ * visitors, it becomes /founding with the same query string (src, ref, zip,
+ * lang…). Pure so the rule is unit-tested.
+ */
+export function openOrFounding(href: string, isOpen: (pathname: string) => boolean): string {
+  const [pathname, query = ""] = href.split("?");
+  if (isOpen(pathname)) return href;
+  return query ? `/founding?${query}` : "/founding";
+}
