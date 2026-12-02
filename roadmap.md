@@ -1,3 +1,6 @@
+# Payment timing copy (Dec 2)
+- [x] Corrected EN/ES reservation, conversion email/SMS, next steps, founding confirmation, guide, FAQ and active chatbot knowledge; deployed affected functions. 16 focused tests pass; intercepted EN/ES phone confirmation verified without records or sends. Billing unchanged. Broader launch-parity historical-date test has 8 pre-existing unrelated hits; left untouched.
+
 # Approved six-step checkout design (Dec 2)
 - [x] Build navy animated loader and shared Plan → Add-ons → Details → Review → Payment → Complete shell, preserving pricing and consent gates.
 - [x] Real claim tested at 390px and desktop, EN/ES, no overflow or runtime errors; 74 focused tests pass. No charges or messages; publishing approved design.

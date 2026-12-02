@@ -17,7 +17,7 @@ export default function Reserved() {
   const reserved = (r.services ?? []).filter((s) => !waitlist.includes(s));
   const steps = [
     [t('Now'), t('we hold your spot and your preferred day.')],
-    [`${lang === 'es' ? 'Semana del' : 'Week of'} ${fmtLaunchDate(reserved.map((s) => cfg?.[launchScope(s)]?.conversion_date).filter(Boolean).sort()[0] as string | undefined, lang, 'short')}`, t('we confirm your pro, your day and your time window, and you add a card. Nothing charges until your first visit.')],
+    [`${lang === 'es' ? 'Semana del' : 'Week of'} ${fmtLaunchDate(reserved.map((s) => cfg?.[launchScope(s)]?.conversion_date).filter(Boolean).sort()[0] as string | undefined, lang, 'short')}`, t('Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.')],
     [startsLine(cfg, lang, reserved, 'long', true), t('your first visit.')],
   ];
   return (

@@ -522,6 +522,7 @@ export default function Founding() {
                 {result?.updated && <p className="mt-1 text-sm font-semibold text-primary">{t("We found your earlier reservation and updated it.")}</p>}
                 <p className="mt-2 font-semibold">{startsLine(launchCfg, lang, s.services, 'long', true)}.</p>
                 <p className="mt-2 text-sm">{t("We'll contact you about a week before your first visit to confirm your day, your window and your Pro, and to set up payment then.")}</p>
+                <p className="mt-2 text-sm">{t("Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.")}</p>
                 {!result?.founding && <p className="mt-2 text-sm">{t("Founding homes are fully reserved in")} {s.zip} — {t("you're reserving at standard terms.")}</p>}
                 <ul className="mt-3 divide-y divide-border text-left text-sm">
                   {lines.map((l) => l && <li key={l.service} className="flex justify-between py-2"><span>{t(SVC_LABEL[l.service])}</span><b>{l.quote ? t("Custom quote") : `${money(l.monthly)}${per}`}</b></li>)}

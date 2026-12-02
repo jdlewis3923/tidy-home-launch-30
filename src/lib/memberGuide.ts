@@ -165,7 +165,7 @@ export const MEMBER_GUIDE = [
     "en": {
       "heading": "BILLING",
       "items": [
-        "Billed monthly in advance on your billing date. Prepaid yearly plans save 10%.",
+        "Confirm and add your card. Your first month is charged when you confirm, then on the same date each month. Prepaid yearly plans save 10%.",
         "If a payment fails, we text you right away. Visits pause after 7 days until it's updated.",
         "Your founding rate is locked for as long as you stay."
       ]
@@ -173,7 +173,7 @@ export const MEMBER_GUIDE = [
     "es": {
       "heading": "COBROS",
       "items": [
-        "Se cobra mensualmente por adelantado en tu fecha de cobro. Los planes anuales prepagados ahorran 10%.",
+        "Confirma y añade tu tarjeta. Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes. Los planes anuales prepagados ahorran 10%.",
         "Si un pago falla, te avisamos por texto de inmediato. Las visitas se pausan después de 7 días hasta que se actualice.",
         "Tu tarifa de fundador queda fija mientras sigas con nosotros."
       ]

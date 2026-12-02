@@ -31,7 +31,7 @@ export function nextSteps(cfg: LaunchConfig, services: string[]) {
   const month = conversionMonth(cfg, services);
   return [
     ['Now', 'we hold your spot and your preferred day.'],
-    [month ? `Week of ${month}` : firstDate(cfg, services) ? 'Before your first visit' : 'When car care opens', 'we confirm your pro, your day and your time window, and you add a card. Nothing charges until your first visit.'],
+    [month ? `Week of ${month}` : firstDate(cfg, services) ? 'Before your first visit' : 'When car care opens', 'Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.'],
     [startsLine(cfg, 'en', services, 'long', true), 'your first visit.'],
   ] as const;
 }
@@ -81,7 +81,7 @@ export function convertEmail(r: ReservationEmailPlan & { assigned_day: string; a
   const heading = es ? `Tu servicio Tidy empieza ${start}` : `Your Tidy service starts ${start}`;
   const car = carWaiting ? (es ? ` El cuidado del auto empieza después: ${CAR_OPENS_LINE.es}. Lo añadiremos a la misma factura cuando empiece.` : ` Car care starts later: ${CAR_OPENS_LINE.en}. We'll add it to this same bill when it starts.`) : '';
   // Checkout currently collects the first invoice when the member confirms payment.
-  const payment = es ? 'Revisa tu plan y añade tu tarjeta. El primer cargo se cobra al confirmar el pago.' : 'Review your plan and add your card. Your first charge is collected when you confirm payment.';
+  const payment = es ? 'Confirma y añade tu tarjeta. Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes.' : 'Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.';
   const line = `${r.first_name} — ${heading}. ${r.assigned_day}, ${r.assigned_window}, ${r.assigned_pro_first_name}. ${payment}${car}`;
   const dayEs: Record<string,string> = {Monday:'lunes',Tuesday:'martes',Wednesday:'miércoles',Thursday:'jueves',Friday:'viernes',Saturday:'sábado'};
   const windowEs = r.assigned_window.replace(/morning/gi,'por la mañana').replace(/afternoon/gi,'por la tarde');

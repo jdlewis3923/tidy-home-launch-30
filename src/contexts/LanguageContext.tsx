@@ -56,6 +56,7 @@ const translations: Record<string, string> = {
   "Could not save": "No se pudo guardar",
   "Saved": "Guardado",
   "Your car care Pro will see this on the job.": "Tu Pro de cuidado del auto lo verá en el trabajo.",
+  "Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.": "Confirma y añade tu tarjeta. Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes.",
   // /founding door-hanger page
   "Founding Homes · Cleaning, Lawn & Car Care in Pinecrest & Kendall | Tidy": "Hogares fundadores · Limpieza, jardín y Cuidado del Auto en Pinecrest y Kendall | Tidy",
   "See your Tidy price in 60 seconds — house cleaning, lawn care and car care for Pinecrest, Kendall and Kendall West (33156, 33183, 33186). No card. No account.": "Mira tu precio de Tidy en 60 segundos — limpieza de casa, jardín y Cuidado del Auto en Pinecrest, Kendall y Kendall West (33156, 33183, 33186). Sin tarjeta. Sin cuenta.",
@@ -1049,8 +1050,6 @@ const translations: Record<string, string> = {
   "You're billed monthly via Stripe — automatic, fully secure, with a receipt every time. No surprise charges.":
     "Se te cobra mensualmente vía Stripe — automático, totalmente seguro y con recibo cada vez. Sin cargos sorpresa.",
   "When am I charged?": "¿Cuándo se me cobra?",
-  "Your first charge happens at signup. After that, billing recurs on the same date each month. You can view your billing history in your dashboard.":
-    "Tu primer cargo ocurre al inscribirte. Después, la facturación se repite en la misma fecha cada mes. Puedes ver tu historial de facturación en tu panel.",
   "Yes, 100%. No cancellation fees, no contracts. Let us know and we'll take care of it immediately.":
     "Sí, 100%. Sin cargos por cancelación, sin contratos. Avísanos y lo resolvemos de inmediato.",
   "We'll pause your services and notify you via SMS and email so you can update your payment info. Once resolved, you're back on schedule.":

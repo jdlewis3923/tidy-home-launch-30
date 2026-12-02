@@ -100,7 +100,7 @@ const launchFAQ = [
     title: "Billing & Account",
     items: [
       { q: "How does billing work?", a: "You're billed monthly via Stripe — automatic, fully secure, with a receipt every time. No surprise charges." },
-      { q: "When am I charged?", a: "Your first charge happens at signup. After that, billing recurs on the same date each month. You can view your billing history in your dashboard." },
+      { q: "When am I charged?", a: "Confirm and add your card. Your first month is charged when you confirm, then on the same date each month." },
       { q: "Can I cancel anytime?", a: "Yes, 100%. No cancellation fees, no contracts. Let us know and we'll take care of it immediately." },
       { q: "What if my payment fails?", a: "We'll pause your services and notify you via SMS and email so you can update your payment info. Once resolved, you're back on schedule." },
       { q: "Can I change services later?", a: "Of course. Add, remove, or change frequency for any service anytime. Changes kick in at your next billing cycle." },
