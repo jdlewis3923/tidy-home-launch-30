@@ -163,7 +163,7 @@ export interface TidyEmailV2Options extends Omit<TidyEmailShellOptions,'bodyHtml
  lang?:'en'|'es'; highlight?:string; summaryTitle?:string; sectionsHtml?:string;
  included?:string[]; notIncluded?:string[]; needs?:Array<{icon:string;text:string}>;
  rawIntroHtml?:string; rawSummaryHtml?:string; minimal?:boolean; viewUrl?:string;
- bodyHtml?:string;
+ bodyHtml?:string; fluidReservation?:boolean;
 }
 const v2Icon:Record<TidyEmailIcon,string>={'calendar-days':'cal',car:'car',clock:'cal','credit-card':'lock',gift:'sparkles',hash:'clear',house:'bed',leaf:'grass','map-pin':'pin',ruler:'clear',sparkles:'sparkles','spray-can':'spray',star:'sparkles',tag:'clear'};
 const safeText=(s:string)=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c));
@@ -182,7 +182,7 @@ export function tidyEmailV2(opts:TidyEmailV2Options):string {
  const intro=opts.rawIntroHtml??`${opts.eyebrow?`<div style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${opts.eyebrow}</div>`:''}${opts.heading?`<h1 class="h1" style="margin:10px 0 8px;font:800 40px/1.08 Montserrat,Arial,sans-serif;color:#0B1F3A">${opts.heading}</h1>`:''}${highlight}<div style="margin-top:18px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${opts.bodyHtml??''}</div>`;
  const facts=opts.facts??[];const summary=opts.rawSummaryHtml??(facts.length?emailV2Summary(opts.summaryTitle??(es?'RESUMEN':'SUMMARY'),facts):'');
  const cta=opts.ctaUrl?`<tr><td align="center" style="padding:24px 28px 26px">${emailButton(opts.ctaUrl,opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy'))}</td></tr>`:'';
- return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:opts.art??pickEmailArt(topic),minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,footerContext:opts.recipientContext});
+ return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:opts.art??pickEmailArt(topic),minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
 }
 /** Compatibility entry point: all existing callers now render V2, without changing delivery logic. */
 export function tidyEmailShell(opts:TidyEmailShellOptions):string {

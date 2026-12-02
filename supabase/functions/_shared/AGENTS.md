@@ -2,3 +2,4 @@
 - Checkout failures reuse checkout-failure to create deduplicated in-app owner alerts, not direct email or SMS — why: customers get friendly recovery without competing senders.
 - Embedded checkout reuses an exact unpaid cart before creating a subscription; creation fingerprints stable metadata and a deterministic plan snapshot — why: retry timestamps cannot conflict or duplicate an invoice.
 - email-brand owns V2 framing for code/hosted/owner mail; only approved paperwork stays unchanged. Hosted migration preserves raw provider tokens and conditions; gallery renders sample-only catalog — why: one visual system without changing recipients, logic or merge semantics.
+- Reservation/Convert opt into fluidReservation framing with full-width table cards and inline-safe icon/total layouts — why: Gmail may discard media-query styles without breaking the approved email.

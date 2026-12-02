@@ -1,4 +1,4 @@
-export interface EmailFrameOptions {lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string};minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string}
+export interface EmailFrameOptions {lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string};minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
 const icon=(name:string,size:number,style:string)=>`<img src="https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Ficons-v2%2F${name}.png" width="${size}" height="${size}" alt="" style="${style}">`;
 const escapeEmail=(s:string)=>s.split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g).map(part=>/^\{[{%]/.test(part)?part:part.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c))).join('');
 export function emailV2Frame(o:EmailFrameOptions){const es=o.lang==='es',t=(en:string,sp:string)=>es?sp:en;return `<!doctype html>
@@ -16,7 +16,7 @@ body{margin:0;padding:0;background:#F1F4F9}
  .w{width:100%!important}
  .stack{display:block!important;width:100%!important;box-sizing:border-box}
  .pad{padding-left:20px!important;padding-right:20px!important}
- .h1{font-size:38px!important}
+ .h1{font-size:${o.fluidReservation?30:38}px!important}
  .pill{font-size:28px!important}
  .hide-m{display:none!important}
  .v2-content table{max-width:100%!important}
@@ -29,13 +29,14 @@ body{margin:0;padding:0;background:#F1F4F9}
  .icol{display:inline-block!important;width:33%!important;margin-bottom:12px}
  .multi-title{font-size:14px!important;letter-spacing:2px!important;overflow-wrap:break-word}
 }
+${o.fluidReservation?'@media (min-width:621px){.reservation-h1{font-size:36px!important}.convert-h1{font-size:34px!important}.reservation-total-cell{display:table-cell!important;width:55%!important;padding:14px 12px 14px 0!important}.reservation-total-price{width:45%!important;text-align:right!important;padding:14px 0 14px 12px!important}}':''}
 </style>
 </head>
 <body style="margin:0;padding:0;background:#F1F4F9">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeEmail(o.preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F1F4F9" style="background:#F1F4F9">
 <tr><td align="center" style="padding:20px 8px">
-<table class="w" role="presentation" width="640" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="width:640px;background:#FFFFFF;border-radius:14px">
+<table class="w" role="presentation" width="${o.fluidReservation?'100%':'640'}" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="width:${o.fluidReservation?'100%;max-width:640px':'640px'};background:#FFFFFF;border-radius:14px${o.fluidReservation?';table-layout:fixed':''}">
 <!-- Header -->
 <tr><td class="pad" style="padding:22px 36px 18px">
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -55,7 +56,7 @@ ${o.minimal?'':`<!-- Hero banner: navy panel + photo -->
  </tr></table>
 </td></tr>
 `}
-<tr><td class="pad" style="padding:28px 28px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="stack v2-content" ${o.summaryHtml?'width="58%"':''} valign="top" style="padding:6px 16px 0 8px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${o.introHtml}</td>${o.summaryHtml?`<td class="stack" width="42%" valign="top" style="padding:0">${o.summaryHtml}</td>`:''}</tr></table></td></tr>
+${o.fluidReservation?`<tr><td class="pad" style="padding:28px 28px 8px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${o.introHtml}</td></tr>${o.summaryHtml?`<tr><td class="pad" style="padding:18px 28px 0">${o.summaryHtml}</td></tr>`:''}`:`<tr><td class="pad" style="padding:28px 28px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="stack v2-content" ${o.summaryHtml?'width="58%"':''} valign="top" style="padding:6px 16px 0 8px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${o.introHtml}</td>${o.summaryHtml?`<td class="stack" width="42%" valign="top" style="padding:0">${o.summaryHtml}</td>`:''}</tr></table></td></tr>`}
 ${o.sectionsHtml??''}
 ${o.ctaHtml??''}
 <!-- Footer -->

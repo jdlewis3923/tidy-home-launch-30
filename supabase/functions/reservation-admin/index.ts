@@ -43,11 +43,12 @@ Deno.serve(async (req) => {
     if (b.action === 'preview_design') return jsonResponse({ok:true,reservation:confirm,convert});
     const results=[];
     for (const [name,msg] of [['reservation',confirm],['convert',convert]] as const) {
-      const label=`reservation-v2-test:${r.id}:${name}`;
+      const label=`reservation-v2-gmail-20261202-test:${r.id}:${name}`;
       const {data: prior} = await admin.from('email_send_log').select('brevo_message_id').eq('triggered_by',label).eq('status','sent').limit(1).maybeSingle();
       if (prior?.brevo_message_id) {results.push({template:name,messageId:prior.brevo_message_id,alreadySent:true});continue;}
-      const sent=await sendBrevoEmail({to:{email:'jdlewis3923@gmail.com',name:'Justin'},marketing:false,subject:msg.subject,htmlContent:msg.html,adminChannel:'test',label,tags:['reservation-v2-test']});
-      await logEmail(admin,`reservation-v2-${name}`,'jdlewis3923@gmail.com',msg.subject,sent,label);
+      const subject=`[v2 test] ${msg.subject}`;
+      const sent=await sendBrevoEmail({to:{email:'jdlewis3923@gmail.com',name:'Justin'},marketing:false,subject,htmlContent:msg.html,adminChannel:'test',label,tags:['reservation-v2-test']});
+      await logEmail(admin,`reservation-v2-${name}`,'jdlewis3923@gmail.com',subject,sent,label);
       results.push({template:name,...sent});
       if(!sent.sent) return jsonResponse({ok:false,results},502);
     }
