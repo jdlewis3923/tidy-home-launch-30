@@ -1,9 +1,12 @@
 import tidyLogo from '@/assets/tidy-official-logo.png';
-import { Sparkles } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
-export default function RouteFallback() {
+export default function RouteFallback({ context = 'loading' }: { context?: 'loading' | 'plan' | 'checkout' }) {
   const root = useRef<HTMLDivElement>(null);
+  const { language } = useLanguage();
+  const es = language === 'es';
+  const message = context === 'checkout' ? es ? 'Asegurando tu pago…' : 'Securing checkout…' : context === 'plan' ? es ? 'Preparando tu plan…' : 'Setting up your plan…' : es ? 'Cargando…' : 'Loading…';
   useEffect(() => {
     const element = root.current;
     return () => {
@@ -16,11 +19,17 @@ export default function RouteFallback() {
     };
   }, []);
   return (
-    <div ref={root} className="tidy-route-loader" role="status" aria-label="Loading Tidy">
-      <div className="tidy-loader-mark">
-        <img src={tidyLogo} alt="Tidy" width={600} height={506} fetchPriority="high" decoding="async" />
-        <Sparkles aria-hidden className="tidy-loader-sparkles" />
-        <div aria-hidden className="tidy-loader-progress"><span /></div>
+    <div ref={root} className="tidy-route-loader" role="status" aria-label={message}>
+      <span className="tidy-light-band tidy-light-band-top" aria-hidden />
+      <span className="tidy-light-band tidy-light-band-bottom" aria-hidden />
+      <div className="tidy-loader-center">
+        <div className="tidy-loader-mark">
+          <img src={tidyLogo} alt="Tidy" width={600} height={506} fetchPriority="high" decoding="async" />
+          <span aria-hidden className="tidy-loader-sparkles">✦</span>
+        </div>
+        <p className="tidy-loader-tagline">HOME CONCIERGE</p>
+        <p className="tidy-loader-message">{message}</p>
+        <span className="tidy-loader-spinner" aria-hidden />
       </div>
     </div>
   );

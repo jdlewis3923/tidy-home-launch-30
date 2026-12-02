@@ -1,0 +1,2 @@
+- Paid acquisition groups the existing service, cadence, and property controls into Plan; Review retains StepPayment's consent and pricing gates until Stripe is ready, so presentation never creates a second billing path.
+- Checkout presentation uses scoped semantic CSS tokens and CheckoutShell across purchase and completion screens, so other admin/member surfaces retain their designs.

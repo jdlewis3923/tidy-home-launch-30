@@ -22,6 +22,7 @@ const HIDE_ON_PREFIXES = [
   "/dashboard/plan",
   "/dashboard/confirmation",
   "/checkout",
+  "/welcome",
   "/coming-soon",
   "/intake/",
   "/contract/",

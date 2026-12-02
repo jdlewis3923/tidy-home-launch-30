@@ -1,158 +1,42 @@
-import { ConfigState, calculatePricing, serviceLabels, serviceIcons, frequencyLabels, addOnData, sizeLabels, sizeFor, serviceUnits, frequencyVisitCopy, formatPerVisit, formatMonthly, hasCustomQuote } from '@/lib/dashboard-pricing';
-import GuaranteeLine from '@/components/GuaranteeLine';
-import QuoteReview from '@/components/reviews/QuoteReview';
+import { Leaf, Home, Car, ChevronRight, CalendarDays, MapPin, Star } from 'lucide-react';
+import { ConfigState, calculatePricing, hasCustomQuote } from '@/lib/dashboard-pricing';
+import { checkoutDueToday } from '@/lib/checkout-stages';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Button } from '@/components/ui/button';
+import AnimatedNumber from '@/components/motion/AnimatedNumber';
+import { useAddonCatalog } from '@/hooks/useAddonCatalog';
 
-interface Props {
-  state: ConfigState;
-  onEdit: () => void;
-}
-
-/**
- * Apple-calm review screen: feels like confirmation, not checkout pressure.
- * Cream paper, ink type, hairline dividers. The headline is owned by the
- * shell ("your home, handled.") — this card just lays out what they chose.
- */
-export default function StepReview({ state, onEdit }: Props) {
-  const pricing = calculatePricing(state);
-  const customQuote = hasCustomQuote(state);
-  const firstMonthTotal = pricing.firstMonth;
-
-  return (
-    <div className="space-y-5">
-      <div className="rounded-2xl border border-hairline bg-white p-6 shadow-[0_8px_32px_-16px_hsl(var(--ink)/0.18)] animate-calm-rise">
-        <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">your plan</h3>
-
-        <div className="mt-4 space-y-2.5">
-          {pricing.servicePrices.map(sp => {
-            const size = sizeFor(state, sp.service);
-            const quoted = !size || size === 'quote';
-            const freq = state.frequencies[sp.service]!;
-            return (
-              <div key={sp.service} className="flex justify-between items-baseline text-sm">
-                <span className="text-ink">
-                  <span className="mr-1.5">{serviceIcons[sp.service]}</span>
-                  <span className="font-semibold lowercase">{serviceLabels[sp.service]}</span>
-                  <span className="text-ink-faint ml-2 lowercase">
-                    {serviceUnits[sp.service] === 'per_month' ? 'monthly' : frequencyLabels[freq].toLowerCase()}
-                  </span>
-                  {!quoted && (
-                    <span className="ml-2 text-[11px] text-ink-faint lowercase">
-                      · {sizeLabels[sp.service][size as 1 | 2 | 3].toLowerCase()} ·{' '}
-                      {serviceUnits[sp.service] === 'per_month'
-                        ? formatMonthly(sp.sticker)
-                        : `${formatPerVisit(sp.sticker)} · ${frequencyVisitCopy[freq]}`}
-                    </span>
-                  )}
-                </span>
-                <span className="font-semibold text-ink tabular-nums">
-                  {quoted ? 'quote' : `$${sp.price.toFixed(2)}/mo`}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        {!customQuote ? (
-          <>
-            <div className="my-5 h-px bg-hairline" />
-
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between text-ink-soft">
-                <span>subtotal</span>
-                <span className="tabular-nums">${pricing.subtotal.toFixed(2)}/mo</span>
-              </div>
-              {pricing.carWashSubtotal > 0 && (
-                <div className="flex justify-between text-ink-soft">
-                  <span>car wash add-on</span>
-                  <span className="tabular-nums">${pricing.carWashSubtotal.toFixed(2)}/mo</span>
-                </div>
-              )}
-              {pricing.freeAddons > 0 && (
-                <div className="flex justify-between text-ink">
-                  <span>{pricing.freeAddons} free premium add-on{pricing.freeAddons > 1 ? "s" : ""} a month — your pick</span>
-                  <span className="tabular-nums">included</span>
-                </div>
-              )}
-
-              {state.addOns.length > 0 && (
-                <>
-                  <div className="my-3 h-px bg-hairline" />
-                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">add-ons · first visit</p>
-                  {state.addOns.map(id => {
-                    const addon = addOnData[id];
-                    if (!addon) return null;
-                    return (
-                      <div key={id} className="flex justify-between text-ink-soft">
-                        <span>{addon.name}</span>
-                        <span className="tabular-nums">${addon.price.toFixed(2)}</span>
-                      </div>
-                    );
-                  })}
-                </>
-              )}
-
-
-              {pricing.taxTriggered && (
-                <div className="flex justify-between text-ink-soft">
-                  <span>FL sales tax ({pricing.taxPercentage}%, coating applied)</span>
-                  <span className="tabular-nums">${pricing.taxAmount.toFixed(2)}/mo</span>
-                </div>
-              )}
-            </div>
-
-
-            <div className="my-5 h-px bg-hairline" />
-
-            <div className="flex justify-between items-end">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">first visit</p>
-                <p className="text-[11px] text-ink-faint mt-1">then ${pricing.ongoing.toFixed(2)}/mo · cancel anytime</p>
-              </div>
-              <p className="text-3xl font-bold text-ink tabular-nums tracking-tight">
-                ${firstMonthTotal.toFixed(2)}
-              </p>
-            </div>
-            <GuaranteeLine className="mt-4" />
-            <QuoteReview services={state.services} />
-          </>
-        ) : (
-          <>
-            <div className="my-5 h-px bg-hairline" />
-            <div className="flex justify-between items-end">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">total today</p>
-                <p className="text-[11px] text-ink-faint mt-1">we quote this one by hand — no payment today.</p>
-              </div>
-              <p className="text-xl font-bold text-ink">quote</p>
-            </div>
-          </>
-        )}
-
-        <div className="mt-5 h-px bg-hairline" />
-
-        <dl className="mt-4 grid gap-2 text-[12px] text-ink-soft">
-          {state.address && <div className="flex justify-between"><dt className="text-ink-faint">address</dt><dd className="text-right">{state.address}, {state.city} {state.zip}</dd></div>}
-          {state.address && <div className="flex justify-between"><dt className="text-ink-faint">preferred</dt><dd className="text-right lowercase">{state.preferredDay || 'no preference'} {state.preferredTime ? (state.preferredTime === 'morning' ? 'mornings' : 'afternoons') : ''}</dd></div>}
-          {state.email && <div className="flex justify-between"><dt className="text-ink-faint">account</dt><dd className="text-right">{state.email}</dd></div>}
-        </dl>
-
-        <button
-          type="button"
-          onClick={onEdit}
-          className="mt-5 text-xs font-medium text-ink-faint hover:text-ink underline-offset-4 hover:underline"
-        >
-          ← edit plan
-        </button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 text-[11px] text-ink-faint">
-        {['cancel anytime', 'background-checked pros', 'photo verified', '48-hour guarantee'].map(t => (
-          <div key={t} className="flex items-center gap-2">
-            <span className="h-1 w-1 rounded-full bg-ink/40" />
-            <span>{t}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+interface Props { state: ConfigState; onEdit: () => void; onEditDetails?: () => void; }
+const ICONS = { cleaning: Home, lawn: Leaf, detailing: Car };
+export default function StepReview({ state, onEdit, onEditDetails }: Props) {
+  const { language } = useLanguage(); const es = language === 'es';
+  const pricing = calculatePricing(state); const custom = hasCustomQuote(state);
+  const catalog = useAddonCatalog();
+  const founding = state.foundingMember === true;
+  const names = es ? { cleaning: 'Limpieza del Hogar', lawn: 'Cuidado del Césped', detailing: 'Cuidado del Auto' } : { cleaning: 'House Cleaning', lawn: 'Lawn Care', detailing: 'Car Care' };
+  const cadences = es ? { monthly: 'Una vez al mes', biweekly: 'Cada 2 semanas', weekly: 'Cada semana' } : { monthly: 'Once a month', biweekly: 'Every 2 weeks', weekly: 'Every week' };
+  const day = es ? ({Monday:'Lunes',Tuesday:'Martes',Wednesday:'Miércoles',Thursday:'Jueves',Friday:'Viernes',Saturday:'Sábado'} as Record<string,string>)[state.preferredDay] ?? state.preferredDay : state.preferredDay;
+  return <div className="space-y-4">
+    {pricing.servicePrices.map(sp => { const Icon = ICONS[sp.service]; return <div className="checkout-card checkout-service-row" key={sp.service}>
+      <span className={`checkout-icon checkout-icon-${sp.service}`}><Icon aria-hidden size={25} /></span>
+      <div className="min-w-0 flex-1"><h2>{names[sp.service]}</h2><p>{sp.service === 'detailing' ? es ? 'Shine Complete · mensual' : 'Shine Complete · monthly' : cadences[state.frequencies[sp.service] ?? 'monthly']}</p></div>
+      <Button variant="ghost" className="checkout-edit h-auto px-0 hover:bg-transparent" onClick={onEdit} aria-label={es ? `Editar ${names[sp.service]}` : `Edit ${names[sp.service]}`}>
+        <span className="checkout-price-pill">{custom ? es ? 'Cotización' : 'Quote' : `$${sp.price.toFixed(2)}/${es ? 'mes' : 'mo'}`}</span><ChevronRight size={17} />
+      </Button>
+    </div>; })}
+    <section className="checkout-card">
+      <div className="flex items-center justify-between"><h2 className="text-base font-bold">{es ? 'Detalles del servicio' : 'Service Details'}</h2><Button variant="ghost" size="icon" onClick={onEditDetails ?? onEdit} aria-label={es ? 'Editar datos' : 'Edit service details'}><ChevronRight /></Button></div>
+      <dl className="checkout-details-grid">
+        <div className="checkout-detail-item"><CalendarDays aria-hidden /><div><dt>{es ? 'Día preferido' : 'Preferred Day'}</dt><dd>{day || (es ? 'Sin preferencia' : 'No preference')}{state.preferredTime && <><br />{state.preferredTime === 'morning' ? es ? 'Por la mañana' : 'Mornings' : es ? 'Por la tarde' : 'Afternoons'}</>}</dd></div></div>
+        <div className="checkout-detail-item"><MapPin aria-hidden /><div><dt>{es ? 'Zona de servicio' : 'Service Area'}</dt><dd>ZIP {state.zip}<br />{state.address}</dd></div></div>
+      </dl>
+    </section>
+    {founding && <section className="checkout-card checkout-membership"><Star aria-hidden /><div><h2 className="text-sm font-bold">{es ? 'Membresía' : 'Membership'}</h2><h3 className="mt-1 text-xs font-semibold">{es ? 'Beneficios de miembro fundador' : 'Founding Member Benefits'}</h3><p>{es ? 'Precio fijo de por vida · Adicional gratis en la visita 1 · Primera visita perfecta o gratis' : "Price locked for life · Free add-on on visit 1 · First visit perfect or it's free"}</p></div></section>}
+    {(state.addOns.length > 0 || pricing.carWashSubtotal > 0 || pricing.freeAddons > 0) && <section className="checkout-card space-y-3 text-sm">
+      {pricing.carWashSubtotal > 0 && <div className="flex justify-between gap-3"><span>{es ? 'Lavado de auto adicional' : 'Car Wash Add-On'}</span><strong>${pricing.carWashSubtotal.toFixed(2)}/{es ? 'mes' : 'mo'}</strong></div>}
+      {state.addOns.map(key => { const a = catalog.data?.find(a => a.addon_key === key); return <div className="flex justify-between gap-3" key={key}><span>{es ? a?.display_name_es ?? a?.display_name : a?.display_name}<small className="block text-muted-foreground">{es ? 'Solo la primera visita' : 'First visit only'}</small></span><strong>${(state.addonPrices?.[key] ?? (a?.price_cents ?? 0) / 100).toFixed(2)}</strong></div>; })}
+      {pricing.freeAddons > 0 && <p className="text-xs text-muted-foreground">{es ? `${pricing.freeAddons} adicional premium gratis cada mes` : `${pricing.freeAddons} free premium add-on${pricing.freeAddons > 1 ? 's' : ''} every month`}</p>}
+    </section>}
+    <section className="checkout-total"><div><h2>{es ? 'Total mensual' : 'Monthly Total'}</h2><p>{custom ? es ? 'Sin pago hoy' : 'No payment today' : <>{state.billingPeriod === 'yearly' ? es ? 'Pago anual hoy' : 'Annual payment today' : es ? 'Primera visita' : 'First visit'}: ${checkoutDueToday(state).toFixed(2)}{state.referralCode && <><br />{es ? 'Antes del crédito por referido confirmado' : 'Before confirmed referral credit'}</>}</>}</p></div><div className="checkout-total-price">{custom ? es ? 'Cotización' : 'Quote' : <>$<AnimatedNumber value={pricing.ongoing} format={n => n.toFixed(2)} /><small>/{es ? 'mes' : 'mo'}</small></>}</div></section>
+  </div>;
 }

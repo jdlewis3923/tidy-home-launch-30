@@ -1,7 +1,7 @@
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
 import { useState, useEffect, useMemo } from 'react';
-import { Lock, ShieldCheck, CreditCard, BadgeCheck, Banknote, X as XIcon } from 'lucide-react';
+import { Loader2, Lock, ShieldCheck, CreditCard, BadgeCheck, Banknote, X as XIcon } from 'lucide-react';
 import {
   ConfigState,
   calculatePricing,
@@ -42,10 +42,16 @@ import { useAddonCatalog } from '@/hooks/useAddonCatalog';
 import { addonQuote } from '@/lib/deep-clean';
 import { checkoutErrorDetails, checkoutErrorMessage } from '@/lib/checkout-error';
 import { createPortal } from 'react-dom';
+import StepReview from './StepReview';
+import RouteFallback from '@/components/RouteFallback';
+import { checkoutDueToday } from '@/lib/checkout-stages';
 
 interface Props {
   state: ConfigState;
   onChange: (s: ConfigState) => void;
+  onPaymentReady?: () => void;
+  onEditPlan?: () => void;
+  onEditDetails?: () => void;
 }
 
 /**
@@ -53,7 +59,7 @@ interface Props {
  * shadows. Only the CTA carries weight. Designed to feel like signing
  * off — not checkout.
  */
-export default function StepPayment({ state, onChange }: Props) {
+export default function StepPayment({ state, onChange, onPaymentReady, onEditPlan, onEditDetails }: Props) {
   const { language, t } = useLanguage();
   const catalog = useAddonCatalog();
   const cleaningSize = sizeFor(state, 'cleaning');
@@ -164,7 +170,7 @@ export default function StepPayment({ state, onChange }: Props) {
     setError(null);
     try {
       const result = await provisionAccount(state);
-      if (result.ok === false) { setError(result.message); setSubmitting(false); return; }
+      if (result.ok === false) { setError(language === 'es' ? 'No pudimos iniciar sesión. Revisa tu correo y contraseña e inténtalo de nuevo.' : 'We couldn’t sign you in. Check your email and password, then try again.'); setSubmitting(false); return; }
       const acc = await recordScopeAcceptance({
         groups: scopeGroups, email: state.email || undefined, language: language === 'es' ? 'es' : 'en', surface: 'checkout',
         checkboxText: Object.fromEntries(scopeGroups.map((g) => [g, checkboxText(g, language)])),
@@ -229,6 +235,8 @@ export default function StepPayment({ state, onChange }: Props) {
           return;
         }
         setClientSecret(data.client_secret as string);
+        onPaymentReady?.();
+        window.scrollTo({ top: 0, behavior: 'instant' });
 
         // Keep submitting=true until the user finishes paying (UI shows form, no double-submit possible).
       } else {
@@ -239,11 +247,15 @@ export default function StepPayment({ state, onChange }: Props) {
         setSubmitting(false);
       }
     } catch (e) {
-      setError(e instanceof Error && !e.message.includes('Edge Function') ? e.message : checkoutErrorMessage('checkout_unavailable', language));
+      setError(checkoutErrorMessage('checkout_unavailable', language));
       setPreparing(false);
       setSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    if (error) requestAnimationFrame(() => document.getElementById('checkout-payment-error')?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
+  }, [error]);
 
   const reveal = (delay: number) =>
     `transition-all duration-700 ease-out ${
@@ -252,130 +264,8 @@ export default function StepPayment({ state, onChange }: Props) {
 
   return (
     <div className="space-y-5">
-      {/* Calm summary card */}
-      <div
-        className={`rounded-2xl border border-hairline bg-white p-6 shadow-[0_8px_32px_-16px_hsl(var(--ink)/0.18)] ${reveal(0)}`}
-        style={{ transitionDelay: '40ms' }}
-      >
-        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">monthly plan</p>
-
-        <div className="mt-4 space-y-2 text-sm">
-          {pricing.servicePrices.map((sp, idx) => {
-            const size = sizeFor(state, sp.service);
-            const freq = state.frequencies[sp.service] ?? 'monthly';
-            const quoted = size === 'quote' || !size;
-            return (
-              <div
-                key={sp.service}
-                className={`flex justify-between items-baseline gap-3 ${reveal(0)}`}
-                style={{ transitionDelay: `${120 + idx * 60}ms` }}
-              >
-                <span className="text-ink">
-                  <span className="mr-1.5">{serviceIcons[sp.service]}</span>
-                  <span className="font-semibold lowercase">{serviceLabels[sp.service]}</span>
-                  <span className="text-ink-faint ml-1.5 text-xs lowercase">
-                    — {!quoted ? `${sizeLabels[sp.service][size as 1 | 2 | 3]?.toLowerCase() ?? ''} · ` : ''}
-                    {serviceUnits[sp.service] === 'per_month' ? 'monthly' : frequencyLabels[freq].toLowerCase()}
-                  </span>
-                </span>
-                <span className="text-right">
-                  <span className="font-semibold text-ink tabular-nums block">
-                    {quoted ? 'quote' : `$${sp.price.toFixed(2)}`}
-                  </span>
-                  {!quoted && sp.sticker > 0 && (
-                    <span className="text-[10px] text-ink-faint block lowercase">
-                      {serviceUnits[sp.service] === 'per_month'
-                        ? formatMonthly(sp.sticker)
-                        : `${formatPerVisit(sp.sticker)} · ${frequencyVisitCopy[freq]}`}
-                    </span>
-                  )}
-                </span>
-              </div>
-            );
-          })}
-
-          {pricing.carWashSubtotal > 0 && (
-            <div className="flex justify-between items-baseline gap-3 text-ink-soft text-xs">
-              <span>+ Car Wash Add-On</span>
-              <span className="tabular-nums">${pricing.carWashSubtotal.toFixed(2)}</span>
-            </div>
-          )}
-
-          {pricing.freeAddons > 0 && (
-            <div className="flex justify-between items-baseline gap-3 text-ink">
-              <span className="text-xs lowercase">{pricing.freeAddons} free premium add-on{pricing.freeAddons > 1 ? "s" : ""} a month — your pick</span>
-              <span className="text-xs tabular-nums">included</span>
-            </div>
-          )}
-
-          {state.addOns.map(id => {
-            const addon = catalog.data?.find(a => a.addon_key === id);
-            const legacy = addOnData[id];
-            if (!addon && !legacy) return null;
-            return (
-              <div key={id} className="flex justify-between items-baseline gap-3 text-ink-soft text-xs">
-                <span>+ {addon ? language === 'es' ? addon.display_name_es ?? t(addon.display_name) : addon.display_name : legacy?.name}</span>
-                <span className="tabular-nums">${((liveQuotes[id]?.cents ?? 0) / 100 || legacy?.price || 0).toFixed(2)}</span>
-              </div>
-            );
-          })}
-
-          {pricing.taxTriggered && (
-            <div className="flex justify-between items-baseline gap-3 text-ink-soft">
-              <span className="text-xs">FL sales tax ({pricing.taxPercentage}%, coating applied)</span>
-              <span className="text-xs tabular-nums">${pricing.taxAmount.toFixed(2)}</span>
-            </div>
-          )}
-        </div>
-
-
-        <div className="my-5 h-px bg-hairline" />
-
-        <div className="flex justify-between items-end">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">total today</p>
-            {!customQuote && (
-              <p className="text-[11px] text-ink-faint mt-1">
-                then <span className="font-semibold text-ink-soft tabular-nums">${pricing.ongoing.toFixed(2)}</span>/mo · cancel anytime
-              </p>
-            )}
-          </div>
-          <div className="text-right">
-            {customQuote ? (
-              <span className="text-2xl font-bold text-ink tracking-tight">custom</span>
-            ) : (
-              <>
-                <div className="text-4xl font-bold text-ink tabular-nums tracking-tight">
-                  ${totalToday.toFixed(2)}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Payment-security trust strip (encrypted / pci / stripe). */}
-      <div
-        className={`grid grid-cols-3 gap-2 ${reveal(0)}`}
-        style={{ transitionDelay: '260ms' }}
-      >
-        {[
-          { icon: Lock, label: 'encrypted' },
-          { icon: ShieldCheck, label: 'pci compliant' },
-          { icon: CreditCard, label: 'stripe' },
-        ].map(({ icon: Icon, label }) => (
-          <div
-            key={label}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-hairline bg-white px-2 py-2.5 text-center"
-          >
-            <Icon className="h-3.5 w-3.5 text-ink-faint" strokeWidth={2} />
-            <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint">
-              {label}
-            </span>
-          </div>
-        ))}
-      </div>
-
+      {!clientSecret && <StepReview state={state} onEdit={onEditPlan ?? (() => {})} onEditDetails={onEditDetails} />}
+      {!clientSecret && <>
       {/* Before we come out — access gate for car services. Not a hard block. */}
       {showAccessGate && (
         <div
@@ -415,27 +305,14 @@ export default function StepPayment({ state, onChange }: Props) {
         style={{ transitionDelay: '280ms' }}
       >
         <p className="text-[11px] leading-relaxed text-ink-soft">
-          by paying, you're creating your tidy account. we'll email your login link so you can manage,
-          pause, or cancel anytime.
+          {language === 'es' ? 'Tu cuenta Tidy guarda tu plan. Puedes pausarlo o cancelarlo cuando quieras.' : 'Your Tidy account keeps your plan in one place. Manage, pause, or cancel anytime.'}
         </p>
 
         <ConsentCheckbox required={false} checked={state.smsConsent === true} onCheckedChange={v => onChange({ ...state, smsConsent: v })}>
           {language === 'es' ? 'Acepto recibir mensajes de texto automatizados recurrentes de Tidy Home Concierge LLC al número proporcionado. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para cancelar. Opcional.' : 'I agree to receive recurring automated SMS messages from Tidy Home Concierge LLC at the phone number I provided. Msg & data rates may apply. Reply STOP to opt out. Optional.'}
         </ConsentCheckbox>
 
-        {/* Founding-offer terms — small print, no counters or spot numbers. */}
-        <div className="border-t border-hairline pt-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-            founding offer terms
-          </p>
-          <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-ink-faint">
-            <li>· founding rate locked — your price never rises.</li>
-            <li>· one free premium add-on on your first visit.</li>
-            <li>· not right? we come back within 48 hours. free.</li>
-            <li>· only 25 founding homes per zip code.</li>
-            {/* No review condition: perks are unconditional (Google policy). */}
-          </ul>
-        </div>
+
       </div>
 
       {scopeGroups.map((g) => (
@@ -454,47 +331,50 @@ export default function StepPayment({ state, onChange }: Props) {
         <ConsentCheckbox checked={guideChecked} onCheckedChange={setGuideChecked}>{language === 'es' ? 'He leído cómo funciona mi membresía.' : "I've read how my membership works."} <a href="/member-guide" target="_blank" rel="noreferrer" className="text-primary underline">{language === 'es' ? 'Guía completa' : 'Full guide'}</a></ConsentCheckbox>
       </section>
 
-      {error && (
-        <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive animate-calm-in">
-          {error}
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button type="button" variant="outline" onClick={handlePay} disabled={submitting || preparing || !bookingConfirmed}>{language === 'es' ? 'Intentar de nuevo' : 'Try again'}</Button>
-            <a href="sms:+17868291141" className="font-semibold underline">{language === 'es' ? 'Escríbenos' : 'Text us'} (786) 829-1141</a>
-          </div>
-        </div>
-      )}
-
       {/* 48-hour guarantee — directly above the pay button. */}
       {prepaidPending && <p role="status" className="text-sm text-muted-foreground">{language === 'es' ? 'Pagar el año está disponible solo para planes de limpieza sin extras. Elige mensual para continuar.' : 'Pay for the year is available for cleaning-only plans without add-ons. Choose monthly to continue.'}</p>}
       {!customQuote && !clientSecret && <GuaranteeLine />}
+
+
+      </>}
+      {error && <div id="checkout-payment-error" role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        {error}<div className="mt-3 flex flex-wrap items-center gap-3">
+          {!clientSecret && <Button type="button" variant="outline" onClick={handlePay} disabled={submitting || preparing || !bookingConfirmed}>{language === 'es' ? 'Intentar de nuevo' : 'Try again'}</Button>}
+          <a href="sms:+17868291141" className="font-semibold underline">{language === 'es' ? 'Escríbenos' : 'Text us'} (786) 829-1141</a>
+        </div>
+      </div>}
+      {preparing && <RouteFallback context="checkout" />}
 
       {/* Embedded Payment Element (mounts after we have a client_secret). */}
       {clientSecret && stripePromise ? (
         <EmbeddedPaymentForm
           stripe={stripePromise}
           clientSecret={clientSecret}
+          amountToday={checkoutDueToday(state)}
+          monthlyTotal={pricing.ongoing}
           returnUrl={`${window.location.origin}/welcome`}
           onError={(msg) => { setError(msg); setSubmitting(false); }}
         />
       ) : (
         /* Calm CTA — navy ink, white text, soft lift */
-        createPortal(<div className="checkout-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-xl"><div className="mx-auto flex max-w-2xl items-center gap-4 px-5 py-4">
-          <div className="shrink-0"><p className="text-[11px] text-muted-foreground">{language === 'es' ? 'Total mensual' : 'Monthly total'}</p><p className="text-lg font-semibold text-foreground">${pricing.ongoing.toFixed(2)}<span className="text-xs font-normal text-muted-foreground">/{language === 'es' ? 'mes' : 'mo'}</span></p></div>
+        createPortal(<div className="checkout-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-xl"><div className="checkout-bottom-inner">
+          <div className="checkout-bottom-summary"><span>{language === 'es' ? 'Total mensual' : 'Monthly total'}</span><strong>${pricing.ongoing.toFixed(2)}<small>/{language === 'es' ? 'mes' : 'mo'}</small></strong></div>
           <ConsentContinue disabled={!bookingConfirmed}>
-          <Button type="button" onClick={handlePay} disabled={submitting || customQuote || prepaidPending || preparing || !bookingConfirmed} className="booking-submit bg-gold text-gold-foreground hover:bg-gold/90">
-            <Lock className="mr-2 h-4 w-4" />
-            {submitting || preparing ? (language === 'es' ? 'Preparando pago seguro…' : 'Preparing secure payment…') : customQuote ? (language === 'es' ? 'Se requiere cotización' : 'Custom quote required') : (language === 'es' ? 'Continuar al pago' : 'Continue to payment')}
-          </Button>
+            <Button type="button" onClick={handlePay} disabled={submitting || customQuote || prepaidPending || preparing || !bookingConfirmed} className="checkout-primary">
+              {submitting || preparing ? <Loader2 className="animate-spin" /> : <Lock />}
+              {submitting || preparing ? (language === 'es' ? 'Preparando pago seguro…' : 'Preparing secure payment…') : customQuote ? (language === 'es' ? 'Se requiere cotización' : 'Custom quote required') : (language === 'es' ? 'Continuar al pago' : 'Continue to Payment')}
+            </Button>
           </ConsentContinue>
+          <p className="checkout-bottom-cancel">{language === 'es' ? 'Cancela cuando quieras.' : 'Cancel anytime.'}</p>
         </div></div>, document.body)
       )}
 
-      {!customQuote && (
+      {!customQuote && clientSecret && (
         <p
           className={`text-center text-[11px] text-ink-faint ${reveal(0)}`}
           style={{ transitionDelay: '400ms' }}
         >
-          cancel anytime.
+          {language === 'es' ? 'Cancela cuando quieras.' : 'Cancel anytime.'}
         </p>
       )}
     </div>

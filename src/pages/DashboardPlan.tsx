@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, type ReactNode } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,8 +16,10 @@ import StepFrequency from '@/components/dashboard/steps/StepFrequency';
 import StepProperty from '@/components/dashboard/steps/StepProperty';
 import StepDetails from '@/components/dashboard/steps/StepDetails';
 import StepAddOns from '@/components/dashboard/steps/StepAddOns';
-import StepReview from '@/components/dashboard/steps/StepReview';
+import CheckoutShell from '@/components/dashboard/CheckoutShell';
+import { checkoutPlanComplete, purchaseNext, purchaseBack, purchaseStage } from '@/lib/checkout-stages';
 import StepPayment from '@/components/dashboard/steps/StepPayment';
+import StepReview from '@/components/dashboard/steps/StepReview';
 
 import TrustStrip from '@/components/dashboard/TrustStrip';
 import BundleNudge from '@/components/dashboard/BundleNudge';
@@ -88,6 +90,7 @@ const PLAN_PARAM_MAP: Record<string, Frequency> = {
 export default function DashboardPlan() {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(0);
+  const [paymentReady, setPaymentReady] = useState(false);
   const [claim] = useState(readClaim);
   const reserving = RESERVATIONS_MODE && !claim;
   const [state, setState] = useState<ConfigState>(() => {
@@ -147,7 +150,7 @@ export default function DashboardPlan() {
     const bundleParam = params.get('bundle');
 
     // Skip ZIP gate if user already has a valid in-area zip stored.
-    if (claim) { setStep(4); return; }
+    if (claim) { setStep(1); return; }
     if (state.zip && VALID_ZIPS.includes(state.zip)) {
       setStep(1);
     }
@@ -194,7 +197,7 @@ export default function DashboardPlan() {
   // pushed — only service/cadence/size/price.
   useEffect(() => {
     trackCheckoutStep(step, STEP_NAMES[step] ?? String(step));
-    if (step !== 7) return;
+    if (step !== 7 && !paymentReady) return;
     const pricing = calculatePricing(state);
     state.services.forEach((svc) => {
       const size = sizeFor(state, svc);
@@ -213,11 +216,12 @@ export default function DashboardPlan() {
       /* private mode — purchase still fires, just without a value */
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
+  }, [step, paymentReady]);
 
 
   const canAdvance = () => {
     if (step === 0) return false; // gate has its own submit
+    if (!reserving && step === 1) return checkoutPlanComplete(state);
     if (step === 1) return state.services.length > 0;
     if (step === 2) return state.services.every(s => !!state.frequencies[s]);
     if (step === 3) {
@@ -232,6 +236,7 @@ export default function DashboardPlan() {
   };
 
   const next = () => {
+    if (!reserving && step < 6) { setDirection(1); setStep(purchaseNext(step)); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
     if (step === 6 && customQuote) { setQuoteOpen(true); return; }
     if (reserving && step === 3) { setDirection(1); setStep(6); return; }
     if (reserving && step === 6) { setDirection(1); setStep(8); return; }
@@ -243,6 +248,7 @@ export default function DashboardPlan() {
   };
 
   const back = () => {
+    if (!reserving) { setPaymentReady(false); setDirection(-1); setStep(purchaseBack(step)); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
     if (reserving && step === 6) { setDirection(-1); setStep(3); return; }
     if (reserving && step === 8) { setDirection(-1); setStep(6); return; }
     if (step > 0) {
@@ -282,23 +288,26 @@ export default function DashboardPlan() {
     );
   }
 
-  return (
-    <CalmShell step={shownStep} totalSteps={shownTotal} stepLabel={(language === 'es' ? STEP_LABELS_ES : STEP_LABELS)[step]}>
+  const titles = language === 'es' ? ['Elige tu plan', 'Adicionales', 'Tus datos', 'Revisa y confirma', 'Pago seguro', 'Todo listo'] : ['Choose Your Plan', 'First-Visit Add-ons', 'Your Details', 'Review & Confirm', 'Secure Payment', "You're All Set"];
+  const subtitles = language === 'es' ? ['Selecciona tus servicios, frecuencia y tamaño.', 'Agrega solo lo que quieras para tu primera visita.', 'Confirma tu dirección, acceso y horario preferido.', 'Revisa tu plan, tus datos y el total.', 'Tu información de pago está protegida.', 'Tu hogar, atendido.'] : ['Select your services, frequency, and size.', 'Add only what you want for your first visit.', 'Confirm your address, access, and preferred schedule.', 'Take a moment to review your plan, details, and total.', 'Your payment information is protected.', 'Your home, handled.'];
+  const stage = purchaseStage(step, paymentReady);
+  const frame = (children: ReactNode) => reserving ? <CalmShell step={shownStep} totalSteps={shownTotal} stepLabel={(language === 'es' ? STEP_LABELS_ES : STEP_LABELS)[step]}>{children}</CalmShell> : <CheckoutShell current={stage} title={titles[stage]} subtitle={subtitles[stage]}>{children}</CheckoutShell>;
+  return frame(<>
       <div className="space-y-7">
 
         {/* Above-the-fold trust strip — visible on every step. */}
-        <TrustStrip />
+        {reserving && <TrustStrip />}
 
         
 
-        <div className="animate-calm-in" key={`heading-${step}`}>
+        {reserving && <div className="animate-calm-in" key={`heading-${step}`}>
           <h1
             className="text-3xl font-semibold leading-tight text-foreground md:text-[34px]"
           >
             {language === 'es' ? STEP_COPY_ES[step]?.[0] : stepInfo.heading.charAt(0).toUpperCase() + stepInfo.heading.slice(1)}
           </h1>
           {stepInfo.sub && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{reserving && step === 6 ? language === 'es' ? 'Tu precio. Resérvalo sin tarjeta hoy.' : 'Your price. Reserve it — no card today.' : language === 'es' ? STEP_COPY_ES[step]?.[1] : stepInfo.sub.charAt(0).toUpperCase() + stepInfo.sub.slice(1)}</p>}
-        </div>
+        </div>}
 
         {step >= 1 && step <= 2 && <ExistingAccountInline />}
 
@@ -306,7 +315,7 @@ export default function DashboardPlan() {
             wrapper, which could strand the previous step on screen and leave
             the visitor with no options and a disabled continue button. */}
         <div className="relative overflow-x-hidden">
-          <div key={`step-${step}`} className="animate-calm-in">
+          <div key={`step-${step}`} className="checkout-transition">
             {step === 0 && (
               <StepZipGate
                 state={state}
@@ -318,13 +327,17 @@ export default function DashboardPlan() {
               <div className="space-y-4">
                 <StepServices state={state} onChange={updateState} allowAll={reserving} />
                 <BundleNudge state={state} onChange={updateState} />
+                {!reserving && state.services.length > 0 && <>
+                  <section className="checkout-card space-y-5"><h2 className="font-semibold">{language === 'es' ? 'Frecuencia' : 'Visit frequency'}</h2><StepFrequency state={state} onChange={updateState} /></section>
+                  <section className="checkout-card space-y-5"><h2 className="font-semibold">{language === 'es' ? 'Tamaño del servicio' : 'Service size'}</h2><StepProperty state={state} onChange={updateState} /></section>
+                </>}
               </div>
             )}
             {step === 2 && <StepFrequency state={state} onChange={updateState} />}
             {step === 3 && <StepProperty  state={state} onChange={updateState} />}
-            {step === 4 && <StepDetails   state={state} onChange={updateState} />}
+            {step === 4 && <section className="checkout-card"><StepDetails state={state} onChange={updateState} /></section>}
             {step === 5 && <StepAddOns    state={state} onChange={updateState} />}
-            {step === 6 && <StepReview    state={state} onEdit={() => { setDirection(-1); setStep(1); }} />}
+            {step === 6 && (reserving ? <StepReview state={state} onEdit={() => setStep(1)} /> : <StepPayment state={state} onChange={updateState} onPaymentReady={() => setPaymentReady(true)} onEditPlan={() => { setPaymentReady(false); setStep(1); }} onEditDetails={() => { setPaymentReady(false); setStep(4); }} />)}
             {step === 7 && <StepPayment   state={state} onChange={updateState} />}
             {step === 8 && <StepReserve   state={state} onChange={updateState} />}
           </div>
@@ -340,9 +353,9 @@ export default function DashboardPlan() {
         )}
 
         {/* Navigation — calm, ink-on-cream. ZIP gate (step 0) handles its own submit. */}
-        {step > 0 && step < 7 && <div className="flex items-center justify-between gap-3">
+        {step > 0 && step < 7 && !paymentReady && <div className="flex items-center justify-between gap-3">
           <Button type="button" variant="ghost" onClick={back}>← {language === 'es' ? 'Atrás' : 'Back'}</Button>
-          {step === 5 && <Button type="button" variant="ghost" onClick={next}>{language === 'es' ? 'Sin extras — revisar' : 'No extras — review'}</Button>}
+          {step === 5 && <Button type="button" variant="ghost" onClick={next}>{language === 'es' ? 'Sin extras' : 'No extras'}</Button>}
         </div>}
 
         {/* Back button on payment step (no advance — payment form handles it). */}
@@ -371,7 +384,6 @@ export default function DashboardPlan() {
         }}
       />
 
-      {step !== 7 && <StickyPriceBar state={state} currentStep={step} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="min-h-12 rounded-lg bg-gold px-6 font-semibold text-gold-foreground hover:bg-gold/90">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Reservar' : 'Reserve your spot' : language === 'es' ? step === 5 ? 'Revisar' : 'Continuar' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
-    </CalmShell>
-  );
+      {step !== 7 && (reserving || step < 6) && <StickyPriceBar state={state} currentStep={step} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="checkout-primary">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Reservar' : 'Reserve your spot' : language === 'es' ? step === 5 && reserving ? 'Revisar' : 'Continuar' : !reserving ? 'Continue' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
+    </>);
 }

@@ -1,0 +1,35 @@
+import { type ReactNode } from 'react';
+import { Check, Lock } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
+import logo from '@/assets/tidy-official-logo.png';
+
+export const CHECKOUT_LABELS = ['Plan', 'Add-ons', 'Details', 'Review', 'Payment', 'Complete'];
+const LABELS_ES = ['Plan', 'Extras', 'Datos', 'Revisión', 'Pago', 'Listo'];
+
+export default function CheckoutShell({ current, title, subtitle, children }: {
+  current: number; title: string; subtitle: string; children: ReactNode;
+}) {
+  const { language, setLanguage } = useLanguage();
+  const es = language === 'es';
+  const labels = es ? LABELS_ES : CHECKOUT_LABELS;
+  return <div className="checkout-shell checkout-premium">
+    <header className="checkout-topbar">
+      <div className="checkout-topbar-inner">
+        <a href="/founding" aria-label="Tidy"><img src={logo} alt="Tidy" width={600} height={506} /></a>
+        <span className="checkout-brand">Home Concierge</span>
+        <span className="checkout-secure"><Lock aria-hidden size={13} /><span>{es ? 'Pago seguro' : 'Secure Checkout'}</span></span>
+        <Button className="checkout-language" size="sm" variant="ghost" onClick={() => setLanguage(es ? 'en' : 'es')} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>{es ? 'EN' : 'ES'}</Button>
+      </div>
+    </header>
+    <nav className="checkout-steps" aria-label={es ? 'Progreso del pago' : 'Checkout progress'}>
+      <ol>{labels.map((label, index) => <li key={label} className={index < current ? 'is-complete' : index === current ? 'is-current' : ''} aria-current={index === current ? 'step' : undefined}>
+        <span className="checkout-step-circle">{index < current ? <Check aria-label={es ? 'Completado' : 'Completed'} size={16} /> : index + 1}</span>
+        <span className="checkout-step-label">{label}</span>
+        {index < labels.length - 1 && <span className="checkout-step-line" aria-hidden><span /></span>}
+      </li>)}</ol>
+    </nav>
+    <section className="checkout-header-band"><div><h1>{title}</h1><p>{subtitle}</p></div></section>
+    <main className="checkout-content">{children}</main>
+  </div>;
+}

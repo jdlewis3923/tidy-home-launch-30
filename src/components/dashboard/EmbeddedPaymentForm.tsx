@@ -1,119 +1,47 @@
-/**
- * EmbeddedPaymentForm — Stripe Payment Element rendered inline.
- *
- * Mounted only after the parent fetches a SetupIntent/Subscription
- * client_secret from `create-stripe-payment-intent`. On confirm,
- * Stripe handles 3DS challenges in-iframe (no redirect away from
- * jointidy.co), then routes to /welcome on success.
- *
- * Visually consistent with the calm StepPayment surface — plain card,
- * cream paper, ink CTA. Stripe's appearance API matches our design
- * tokens so the form doesn't look bolted on.
- */
-import { useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import GuaranteeLine from '@/components/GuaranteeLine';
 import type { Stripe, StripeElementsOptions } from '@stripe/stripe-js';
-import { Lock } from 'lucide-react';
+import { Lock, Loader2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
-interface Props {
-  stripe: Promise<Stripe | null>;
-  clientSecret: string;
-  returnUrl: string;
-  onError?: (msg: string) => void;
+interface Props { stripe: Promise<Stripe | null>; clientSecret: string; returnUrl: string; onError?: (msg: string) => void; amountToday?: number; monthlyTotal?: number; }
+function appearance(): StripeElementsOptions['appearance'] {
+  const css = getComputedStyle(document.documentElement);
+  const token = (name: string) => `hsl(${css.getPropertyValue(name).trim()})`;
+  return { theme: 'flat', variables: { colorPrimary: token('--checkout-ink'), colorBackground: token('--checkout-paper'), colorText: token('--checkout-ink'), colorTextSecondary: token('--checkout-muted'), colorDanger: token('--destructive'), fontFamily: 'Poppins, system-ui, sans-serif', spacingUnit: '4px', borderRadius: '10px' }, rules: { '.Input': { border: `1px solid ${token('--checkout-border')}`, padding: '14px', boxShadow: 'none' }, '.Label': { fontSize: '13px', fontWeight: '500' } } };
 }
-
-const APPEARANCE: StripeElementsOptions['appearance'] = {
-  theme: 'flat',
-  variables: {
-    colorPrimary: '#0F172A',
-    colorBackground: '#FFFFFF',
-    colorText: '#0F172A',
-    colorTextSecondary: '#475569',
-    colorDanger: '#DC2626',
-    fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-    spacingUnit: '4px',
-    borderRadius: '10px',
-  },
-  rules: {
-    '.Input': {
-      border: '1px solid hsl(214 32% 91%)',
-      boxShadow: 'none',
-      padding: '12px',
-    },
-    '.Input:focus': {
-      border: '1px solid #0F172A',
-      boxShadow: '0 0 0 3px rgba(15,23,42,0.08)',
-    },
-    '.Label': {
-      fontSize: '12px',
-      fontWeight: '500',
-      textTransform: 'lowercase',
-      letterSpacing: '0.02em',
-    },
-  },
-};
-
-function PayInner({ returnUrl, onError }: { returnUrl: string; onError?: (msg: string) => void }) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!stripe || !elements || submitting) return;
+function PayInner({ returnUrl, onError, monthlyTotal, intentSecret }: Omit<Props,'stripe'|'clientSecret'> & { intentSecret: string }) {
+  const stripe = useStripe(); const elements = useElements(); const id = useId();
+  const { language } = useLanguage(); const es = language === 'es';
+  const [submitting, setSubmitting] = useState(false); const [ready, setReady] = useState(false);
+  const [amountToday, setAmountToday] = useState<number | undefined>();
+  useEffect(() => {
+    let active = true;
+    if (stripe) stripe.retrievePaymentIntent(intentSecret).then(({ paymentIntent }) => {
+      if (active && paymentIntent) setAmountToday(paymentIntent.amount / 100);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [stripe, intentSecret]);
+  const fail = () => { onError?.(es ? 'No se pudo confirmar el pago. Revisa los datos de tu tarjeta e inténtalo de nuevo.' : 'Payment could not be confirmed. Check your card details and try again.'); setSubmitting(false); };
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); if (!stripe || !elements || submitting) return;
     setSubmitting(true);
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: { return_url: returnUrl },
-    });
-    // If we get here, an error happened (success → redirect to return_url).
-    if (error) {
-      onError?.(error.message ?? 'payment could not be confirmed.');
-      setSubmitting(false);
-    }
+    try { const { error } = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl } }); if (error) fail(); } catch { fail(); }
   };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <PaymentElement options={{ layout: 'tabs' }} />
-      <GuaranteeLine />
-      <button
-        type="submit"
-        disabled={!stripe || submitting}
-        className="group relative w-full overflow-hidden rounded-xl bg-ink px-6 py-5 text-base font-semibold text-white shadow-[0_14px_40px_-12px_hsl(var(--ink)/0.5)] transition-all duration-300 hover:shadow-[0_22px_48px_-12px_hsl(var(--ink)/0.6)] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-        style={{ letterSpacing: '-0.005em' }}
-      >
-        <span className="relative inline-flex items-center justify-center gap-2 lowercase">
-          {submitting ? (
-            <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              confirming…
-            </>
-          ) : (
-            <>
-              <Lock className="h-4 w-4" strokeWidth={2.25} />
-              pay & start subscription
-            </>
-          )}
-        </span>
-      </button>
-    </form>
-  );
+  return <form id={id} onSubmit={submit} className="space-y-5">
+    <div className="flex items-center gap-2 text-sm font-semibold"><Lock size={16} />{es ? 'Datos de pago' : 'Payment details'}</div>
+    <PaymentElement onReady={() => setReady(true)} onLoadError={fail} options={{ layout: 'tabs' }} />
+    <p className="text-center text-xs text-muted-foreground">{es ? 'Pago cifrado y protegido por Stripe.' : 'Encrypted payment, protected by Stripe.'}</p>
+    {createPortal(<div className="checkout-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-xl"><div className="checkout-bottom-inner">
+      {monthlyTotal != null && <div className="checkout-bottom-summary"><span>{es ? 'Total mensual' : 'Monthly total'}</span><strong>${monthlyTotal.toFixed(2)}/{es ? 'mes' : 'mo'}</strong></div>}
+      <Button type="submit" form={id} disabled={!stripe || !ready || submitting} className="checkout-primary">{submitting ? <Loader2 className="animate-spin" /> : <Lock />}{submitting ? es ? 'Confirmando…' : 'Confirming…' : amountToday != null ? `${es ? 'Pagar' : 'Pay'} $${amountToday.toFixed(2)}` : es ? 'Pagar e iniciar membresía' : 'Pay & start membership'}</Button>
+      <p className="checkout-bottom-cancel">{es ? 'Cancela cuando quieras.' : 'Cancel anytime.'}</p>
+    </div></div>,document.body)}
+  </form>;
 }
-
-export default function EmbeddedPaymentForm({ stripe, clientSecret, returnUrl, onError }: Props) {
-  const options: StripeElementsOptions = {
-    clientSecret,
-    appearance: APPEARANCE,
-    loader: 'auto',
-  };
-
-  return (
-    <div className="rounded-2xl border border-hairline bg-white p-5 shadow-[0_8px_32px_-16px_hsl(var(--ink)/0.18)]">
-      <Elements stripe={stripe} options={options}>
-        <PayInner returnUrl={returnUrl} onError={onError} />
-      </Elements>
-    </div>
-  );
+export default function EmbeddedPaymentForm({ stripe, clientSecret, ...rest }: Props) {
+  const { language } = useLanguage();
+  return <section className="checkout-card"><Elements stripe={stripe} options={{ clientSecret, appearance: appearance(), loader: 'auto', locale: language === 'es' ? 'es' : 'en' }}><PayInner {...rest} intentSecret={clientSecret} /></Elements></section>;
 }

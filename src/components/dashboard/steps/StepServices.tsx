@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { ConfigState, ServiceType } from '@/lib/dashboard-pricing';
 import { SERVICE_WAITLIST_NOTE, isServiceAvailable as baseAvailable } from '@/lib/service-availability';
 import { useFoundingCounts, isZipFull } from '@/hooks/useFoundingCounts';
@@ -46,8 +47,8 @@ export default function StepServices({ state, onChange, allowAll = false }: Prop
         const note = !available ? SERVICE_WAITLIST_NOTE : allowAll && isZipFull(counts, state.zip)
           ? (es ? 'Grupo fundador lleno — únete a la lista' : 'Founding group full — join the waitlist') : (es ? svc.subEs : svc.subEn);
         return (
-          <button key={svc.id} type="button" disabled={!available} aria-pressed={selected} onClick={() => toggle(svc.id)}
-            className={`svc-card group block w-full overflow-hidden rounded-2xl text-left transition-all ${selected ? 'svc-card-on' : ''} ${!available ? 'opacity-60 cursor-not-allowed' : ''}`}>
+          <Button variant="ghost" key={svc.id} type="button" disabled={!available} aria-pressed={selected} onClick={() => toggle(svc.id)}
+            className={`svc-card group block h-auto w-full overflow-hidden rounded-2xl p-0 text-left whitespace-normal transition-all ${selected ? 'svc-card-on' : ''} ${!available ? 'opacity-60 cursor-not-allowed' : ''}`}>
             <span className="relative block aspect-[16/6] overflow-hidden">
               <img src={svc.img} alt="" loading="lazy" decoding="async" width={1920} height={1088} className="h-full w-full object-cover" />
               <span className={`svc-check absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full ${selected ? 'svc-check-on' : ''}`}>
@@ -62,7 +63,7 @@ export default function StepServices({ state, onChange, allowAll = false }: Prop
               </span>
               <ChevronRight className="svc-sub h-5 w-5 shrink-0" />
             </span>
-          </button>
+          </Button>
         );
       })}
     </div>

@@ -34,35 +34,10 @@ export default function StickyPriceBar({ state, currentStep, action }: Props) {
           transition={{ duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
           className="checkout-bottom-bar fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 backdrop-blur-xl"
         >
-          <div className="mx-auto max-w-2xl flex items-center justify-between gap-4 px-5 py-3.5">
-            <div>
-              {hasFullPricing ? (
-                <>
-                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">
-                    {es ? 'Mensual' : 'Monthly total'}
-                  </p>
-                  <p className="text-lg font-bold text-ink tabular-nums">
-                    $
-                    <AnimatedNumber
-                      value={pricing.ongoing}
-                      format={(n) => n.toFixed(2)}
-                    />
-                    <span className="text-xs font-normal text-ink-faint">/{es ? 'mes' : 'mo'}</span>
-                  </p>
-                </>
-              ) : (
-                <p className="text-sm text-ink-soft">
-                  {state.services.length} service{state.services.length > 1 ? 's' : ''} selected
-                </p>
-              )}
-            </div>
-            {action ?? <p className="max-w-40 text-right text-[11px] text-muted-foreground">
-              {pricing.freeAddons > 0
-                ? `you pick ${pricing.freeAddons} free premium add-on${pricing.freeAddons > 1 ? 's' : ''} a month`
-                : state.services.length >= 2 && !hasFullPricing
-                  ? 'your free monthly add-on will apply'
-                  : es ? 'Cancela cuando quieras' : 'Cancel anytime'}
-            </p>}
+          <div className="checkout-bottom-inner">
+            <div className="checkout-bottom-summary"><span>{es ? 'Total mensual' : 'Monthly total'}</span><strong>{hasFullPricing ? <>$<AnimatedNumber value={pricing.ongoing} format={n => n.toFixed(2)} /><small>/{es ? 'mes' : 'mo'}</small></> : `${state.services.length} ${es ? 'servicios' : 'services'}`}</strong></div>
+            {action}
+            <p className="checkout-bottom-cancel">{es ? 'Cancela cuando quieras.' : 'Cancel anytime.'}</p>
           </div>
         </motion.div>
       )}

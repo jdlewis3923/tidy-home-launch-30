@@ -87,6 +87,6 @@ export default function BeforeYouBook({ groups, checked, onChange, ...props }: R
     <h2 className="text-xl font-bold text-foreground">{es ? 'Antes de reservar' : 'Before you book'}</h2>
     {groups.map(g => <ReviewCard key={g} group={g} checked={serviceChecks[g] === true} onCheck={v => { const next = { ...serviceChecks, [g]: v }; setServiceChecks(next); commit(next, terms); }} {...props} />)}
     <ConsentCheckbox checked={terms} onCheckedChange={v => { setTerms(v); commit(serviceChecks, v); }}>{bookingTermsWording(language)}</ConsentCheckbox>
-    <p className="flex flex-wrap gap-4 text-sm"><a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline">{es ? 'Términos de Servicio' : 'Terms of Service'}</a><a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">{es ? 'Política de Privacidad' : 'Privacy Policy'}</a></p>
+    <p className="checkout-legal flex flex-wrap gap-4 text-sm"><a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline">{es ? 'Términos de Servicio' : 'Terms of Service'}</a><a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">{es ? 'Política de Privacidad' : 'Privacy Policy'}</a></p>
   </section>;
 }

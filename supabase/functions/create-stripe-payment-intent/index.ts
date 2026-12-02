@@ -45,6 +45,7 @@ import { savePlanLines, type PlanLine } from "../_shared/plan-lines.ts";
 import { stripeMode, stripeModeConflict, stripeSecretKey } from "../_shared/stripe-mode.ts";
 import { checkoutFailure } from '../_shared/checkout-failure.ts';
 import { firstVisitAddonLines } from '../_shared/checkout-addons.ts';
+import { samePendingCheckout, stableCheckoutMetadata, checkoutSnapshotId } from '../_shared/checkout-retry.ts';
 
 const STRIPE_SECRET_KEY = stripeSecretKey();
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -358,23 +359,13 @@ Deno.serve(async (req) => {
         const uniqueServices = new Set(input.services.map((s) => s.service)).size;
         const freeAddons = freeAddonsPerMonth(uniqueServices);
 
-        // The plan snapshot goes in a table; metadata carries only its id, so a
-        // two-service cart can never blow Stripe's 500-character value limit.
-        const planLinesId = await savePlanLines(supabase, {
-          userId: user.id,
-          lines: planLines,
-          source: "embedded_checkout",
-        });
-        if (!planLinesId) throw new Error("could not persist the plan snapshot");
-
         const primary = planLines[0];
         const subscriptionMetadata: Record<string, string> = {
           cohort: "founding_2026",
-          signed_up_at: new Date().toISOString(),
+          signed_up_at: user.created_at,
           user_id: user.id,
           services_json: JSON.stringify(input.services.map((s) => ({ service: s.service, size: s.size, frequency: s.frequency }))),
           sizes_json: JSON.stringify(Object.fromEntries(input.services.map((s) => [s.service, s.size]))),
-          plan_lines_id: planLinesId,
           billing_period: input.billing_period,
           size_tier: String(primary?.size_tier ?? ""),
           cadence: String(primary?.cadence ?? ""),
@@ -421,12 +412,30 @@ Deno.serve(async (req) => {
           mode: stripeMode(),
           items,
           firstVisitInvoiceItems,
+          metadata: stableCheckoutMetadata(subscriptionMetadata),
         });
+
+        // Re-open the prior unpaid invoice before creating anything, including
+        // subscriptions created by the old timestamp-varying idempotency path.
+        const pending = await stripe.subscriptions.list({ customer: customerId, status: 'incomplete', limit: 100, expand: ['data.latest_invoice.payment_intent'] });
+        const prior = pending.data.find(s => samePendingCheckout(s, user.id, items, subscriptionMetadata));
+        if (prior) {
+          const invoice = prior.latest_invoice;
+          const intent = invoice && typeof invoice !== 'string' ? invoice.payment_intent : null;
+          if (intent && typeof intent !== 'string' && intent.client_secret && intent.status !== 'succeeded' && intent.status !== 'canceled') {
+            return { ok: true as const, client_secret: intent.client_secret, stripe_mode: stripeMode(), subscription_id: prior.id, customer_id: customerId, free_addons_per_month: freeAddons };
+          }
+          throw new Error('The existing checkout is awaiting payment confirmation');
+        }
+
+        const planLinesId = await savePlanLines(supabase, { userId: user.id, lines: planLines, source: 'embedded_checkout', snapshotId: checkoutSnapshotId(idempotencyKey) });
+        if (!planLinesId) throw new Error('could not persist the plan snapshot');
+        subscriptionMetadata.plan_lines_id = planLinesId;
 
 
         // deno-lint-ignore no-explicit-any
         const subParams: any = {
-          customer: customerId!,
+          customer: customerId,
           items,
           ...(firstVisitInvoiceItems.length ? { add_invoice_items: firstVisitInvoiceItems } : {}),
           payment_behavior: "default_incomplete",
@@ -455,7 +464,7 @@ Deno.serve(async (req) => {
         });
 
         const subscription = await stripe.subscriptions.create(subParams, {
-          idempotencyKey: `sub:${idempotencyKey}`,
+          idempotencyKey: `sub:v2:${idempotencyKey}`,
         });
 
         // deno-lint-ignore no-explicit-any

@@ -1,3 +1,4 @@
+import RouteFallback from '@/components/RouteFallback';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CalmShell from '@/components/dashboard/CalmShell';
@@ -26,6 +27,7 @@ export default function ReserveConfirm() {
         ...q, services, frequencies: Object.fromEntries(Object.entries(q.frequencies ?? {}).filter(([k]) => services.includes(k))),
         billingPeriod: q.billing_period === 'yearly' ? 'yearly' : q.billingPeriod ?? 'monthly',
         reservationId: r.id,
+        foundingMember: r.founding === true,
         heardFrom: r.heard_from ?? q.heardFrom ?? '',
         cleaningRange: r.cleaning_verified_at ? null : r.cleaning_selected_size === 'custom' ? 'quote' : r.cleaning_selected_size ? Number(r.cleaning_selected_size) : q.cleaningRange,
         homeSqFt: r.cleaning_measured_sqft ?? q.homeSqFt ?? null,
@@ -40,6 +42,7 @@ export default function ReserveConfirm() {
     })();
   }, [token, navigate, t]);
 
+  if (!err) return <RouteFallback context="plan" />;
   return (
     <CalmShell step={0} totalSteps={0} microcopy="">
       <div className="rounded-3xl border border-hairline bg-white p-10 text-center">

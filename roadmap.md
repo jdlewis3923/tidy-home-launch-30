@@ -1,5 +1,10 @@
+# Approved six-step checkout design (Dec 2)
+- [x] Build navy animated loader and shared Plan → Add-ons → Details → Review → Payment → Complete shell, preserving pricing and consent gates.
+- [x] Real claim tested at 390px and desktop, EN/ES, no overflow or runtime errors; 74 focused tests pass. No charges or messages; publishing approved design.
+- [x] Real Stripe form for e49d88b6 opens with Pay $45.00 after Justin's actual 2,500 sq ft verification. Fixed changing timestamp/snapshot idempotency collision; reuses the existing unpaid subscription, no charge.
+
 # Android checkout repair (Dec 2)
-- [ ] Payment form for this reservation remains blocked: lawn_verified_at/size/measurement are absent; Justin must record an actual turf measurement at /admin/lawn-verification. Fixed obsolete guide RPC; actual 409 now reads lawn_unverified, friendly retry/contact visible at 390px and owner in-app alert read back. No verification fabricated or charge made; first repair publication requested.
+- [x] Payment form verified on actual claim at 390px: lawn verified by Justin during follow-up; obsolete guide and Stripe retry collision repaired; real Stripe card form shows $45. No measurement fabricated, payment confirmed, or messages sent.
 - [x] Five active lawn add-ons load via customer-only projection, private permissions unchanged; hidden when empty. Fixed first-visit extras incorrectly recurring in display/embedded Stripe; exact 45/55/65/85/150 tests.
 - [x] Sharp 600px logo, navy glow/breathing/sparkles/shimmer/fade with reduced-motion support and no artificial delay; spacious bilingual step label/progress and sticky total/action. 390px real claim → details → add-ons → review → payment rejection verified, no overflow/page errors; final publication requested.
 

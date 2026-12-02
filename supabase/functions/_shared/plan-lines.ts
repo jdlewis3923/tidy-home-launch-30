@@ -30,17 +30,19 @@ export async function savePlanLines(supabase: any, args: {
   userId: string;
   lines: PlanLine[];
   source: string;
+  snapshotId?: string;
 }): Promise<string | null> {
-  const { data, error } = await supabase
-    .from("plan_line_sets")
-    .insert({ user_id: args.userId, lines: args.lines, source: args.source })
+  const row = { ...(args.snapshotId ? { id: args.snapshotId } : {}), user_id: args.userId, lines: args.lines, source: args.source };
+  const table = supabase.from("plan_line_sets");
+  const write = args.snapshotId ? table.upsert(row, { onConflict: 'id', ignoreDuplicates: true }) : table.insert(row);
+  const { data, error } = await write
     .select("id")
     .maybeSingle();
   if (error) {
     console.error("[plan-lines] insert failed", error.message);
     return null;
   }
-  return (data?.id as string) ?? null;
+  return (data?.id as string) ?? args.snapshotId ?? null;
 }
 
 /**
