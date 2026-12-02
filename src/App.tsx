@@ -207,7 +207,8 @@ const RouteTracker = ({ children }: { children: React.ReactNode }) => {
 // Admin can still log in and flip it back on; everything else shows ComingSoon.
 import { shouldRedirectToFoundingOffer, hasSeenFoundingOfferThisSession, markFoundingOfferShown, doorhangerGateAllows, DOORHANGER_OPEN_PREFIXES } from "@/lib/doorhanger";
 import { getLandingSource } from "@/lib/landing-source";
-import { usePageVisibility, pageAllowed, offPageTarget } from "@/lib/pageVisibility";
+import { usePageVisibility, pageAllowed, offPageTarget, MEMBER_OPEN_PREFIXES, memberPathOpen } from "@/lib/pageVisibility";
+import { useMemberSession } from "@/hooks/useMemberSession";
 
 const ALWAYS_OPEN_PREFIXES = ["/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/"];
 
@@ -234,6 +235,7 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
   const { isLive, isLoading } = useSiteLive();
   const location = useLocation();
   const vis = usePageVisibility();
+  const signedIn = useMemberSession();
   // ?preview=TOKEN → validated server side, then held in a session cookie.
   const [previewChecked, setPreviewChecked] = useState(() => !location.search.includes("preview="));
   const [hasPreview, setHasPreview] = useState(hasPreviewAccess);
@@ -254,6 +256,11 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
     doorhangerGateAllows(location.pathname, location.search, getLandingSource()) ||
     (hasReservationClaim() && DOORHANGER_OPEN_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`)));
   if (isLoading || vis.isLoading || !previewChecked) return <RouteFallback />;
+  // Paying members reach their dashboard and payment return pages while the site is off.
+  if (MEMBER_OPEN_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`))) {
+    if (signedIn === null) return <RouteFallback />;
+    if (memberPathOpen(location.pathname, signedIn)) return <>{children}</>;
+  }
   const pageOn = pageAllowed(location.pathname, isLive, vis.data, vis.isError);
   if (location.pathname.startsWith("/founding")) return pageOn || hasPreview ? <>{children}</> : <AdminSiteGate>{children}</AdminSiteGate>;
   // The live site does not need an auth request before every page can render.

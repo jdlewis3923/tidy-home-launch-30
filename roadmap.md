@@ -2,7 +2,7 @@
 - [x] Off-page sign-up CTAs → /founding with query; footer hides off pages, TikTok "Coming soon" removed; Member Guide link hidden while off.
 - [x] /neighbor monthly price wording EN/ES; Google reviews 14 at 5.0.
 - [x] Convert link was blocked by the site gate (fixed); dry run claim → prefilled plan passed. Live-mode checkout not run (Stripe mode is global).
-- [ ] Signed-in members' /dashboard is still gated while the site master switch is off — needs Justin's call before Dec 7 conversions.
+- [x] Signed-in users reach /dashboard/*, /checkout/success and /welcome while the site is off.
 
 # Marketing cleanup (Nov 23)
 - [x] Meta: five evergreen reslots, Nov 24/26/28/30 and Dec 6; retained Dec 2/4/7. Refreshed actual Meta history; no matching scheduled captions/images. EN/ES sizing, monthly pricing and first-visit captions corrected.

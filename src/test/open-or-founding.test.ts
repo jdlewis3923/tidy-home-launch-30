@@ -12,3 +12,16 @@ describe("openOrFounding", () => {
     expect(openOrFounding("/signup", () => false)).toBe("/founding");
   });
 });
+
+import { memberPathOpen } from "@/lib/pageVisibility";
+describe("memberPathOpen", () => {
+  it("opens dashboard and payment return pages to signed-in users", () => {
+    for (const p of ["/dashboard", "/dashboard/plan", "/checkout/success", "/welcome"]) expect(memberPathOpen(p, true)).toBe(true);
+  });
+  it("never opens them to signed-out visitors", () => {
+    expect(memberPathOpen("/dashboard", false)).toBe(false);
+  });
+  it("does not open other pages", () => {
+    expect(memberPathOpen("/house-cleaning", true)).toBe(false);
+  });
+});

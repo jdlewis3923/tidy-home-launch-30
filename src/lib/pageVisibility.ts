@@ -74,3 +74,9 @@ export function openOrFounding(href: string, isOpen: (pathname: string) => boole
   if (isOpen(pathname)) return href;
   return query ? `/founding?${query}` : "/founding";
 }
+
+/** Member pages a signed-in user reaches even while the site is switched off (they stay auth-protected). */
+export const MEMBER_OPEN_PREFIXES = ["/dashboard", "/checkout/success", "/welcome"] as const;
+export function memberPathOpen(pathname: string, signedIn: boolean): boolean {
+  return signedIn && MEMBER_OPEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
