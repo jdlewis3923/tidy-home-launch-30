@@ -53,6 +53,7 @@ import { savePlanLines, type PlanLine } from "../_shared/plan-lines.ts";
 import { stripeMode, stripeModeConflict, stripeSecretKey } from "../_shared/stripe-mode.ts";
 import { FLORIDA_TAX, cartTriggersFloridaTax, getFloridaTaxRateId } from "../_shared/florida-tax.ts";
 import { resolveDeepCleanLines } from '../_shared/deep-clean-checkout.ts';
+import { checkoutFailure } from '../_shared/checkout-failure.ts';
 
 
 const STRIPE_SECRET_KEY = stripeSecretKey();
@@ -241,20 +242,21 @@ Deno.serve(async (req) => {
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const fail = (error: string, status: number, details: Record<string, unknown> = {}) => checkoutFailure(supabase, user.id, input.reservation_id, error, status, details);
   if (!input.heard_from && !input.add_to_existing) return jsonResponse({ ok: false, error: "heard_from_required" }, 400);
   const { data: guideAccepted, error: guideError } = await supabase.rpc('member_guide_accepted', { _user: user.id });
-  if (guideError || !guideAccepted) return jsonResponse({ ok: false, error: 'member_guide_acceptance_required' }, 409);
+  if (guideError || !guideAccepted) return fail('member_guide_acceptance_required', 409);
   // New cleaning selections require measured size and staffing before billing.
   // Verification also applies to legacy clients; omitting a range cannot bypass it.
   const cleaningError = await cleaningCheckoutGate(supabase, user.email, input.zip, input.services.find(s => s.service === 'cleaning')?.size ?? null, input.reservation_id);
-  if (cleaningError) return jsonResponse({ ok: false, error: cleaningError }, 409);
+  if (cleaningError) return fail(cleaningError, 409);
   // Launch gate (launch_config): car care — Shine Complete or the Car Wash Add-On —
   // cannot convert to paid before its conversion date.
   if (input.car_wash || input.services.some((s) => s.service === "detailing")) {
     const { data: open } = await supabase.rpc("launch_conversion_open", { _scope: "car" });
     if (open === false) {
       const { data: row } = await supabase.from("launch_config").select("conversion_date").eq("scope", "car").maybeSingle();
-      return jsonResponse({ ok: false, error: "car_care_conversion_not_open", opens: row?.conversion_date ?? null }, 409);
+      return fail('car_care_conversion_not_open', 409, { opens: row?.conversion_date ?? null });
     }
   }
 
@@ -263,7 +265,7 @@ Deno.serve(async (req) => {
   {
     const lawnLine = input.services.find((s) => s.service === "lawn");
     const gate = await lawnCheckoutGate(supabase, user.email, lawnLine ? Number(lawnLine.size) : null);
-    if (!gate.ok) return jsonResponse({ ok: false, error: gate.error, detail: gate.detail }, 409);
+    if (!gate.ok) return fail(gate.error, 409, { detail: gate.detail });
   }
 
   // ---------- Scope: a stored "what's included" acceptance for every service ----------
@@ -272,7 +274,7 @@ Deno.serve(async (req) => {
       ref: input.scope_acceptance_ref, email: user.email, userId: user.id,
       groups: groupsFor(input.services.map((s) => s.service), !!input.car_wash),
     });
-    if (!scope.ok) return jsonResponse({ ok: false, error: "scope_acceptance_required", missing: scope.missing }, 409);
+    if (!scope.ok) return fail('scope_acceptance_required', 409, { missing: scope.missing });
   }
 
   try {
@@ -642,6 +644,6 @@ Deno.serve(async (req) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : "unknown error";
     console.error("[stripe-create-checkout] failed", message);
-    return jsonResponse({ ok: false, error: message }, 500);
+    return fail(message, 500);
   }
 });

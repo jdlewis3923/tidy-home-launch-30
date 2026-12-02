@@ -2241,6 +2241,13 @@
       "when": 1796241183579,
       "tag": "0319_growth_asks_governor",
       "breakpoints": true
+    },
+    {
+      "idx": 320,
+      "version": "7",
+      "when": 1796245816929,
+      "tag": "0320_current_member_guide_checkout_gate",
+      "breakpoints": true
     }
   ]
 }

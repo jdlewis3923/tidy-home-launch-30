@@ -16,7 +16,7 @@ const serviceIcons  = { cleaning: '🏠', lawn: '🌿', detailing: '🚗' };
 export default function StepAddOns({ state, onChange }: Props) {
   const { language } = useLanguage(); const es = language === 'es';
   const catalog = useAddonCatalog(); const size = sizeFor(state, 'cleaning');
-  const relevant = (catalog.data ?? []).filter(a => state.services.includes((a.services[0] === 'detail' ? 'detailing' : a.services[0]) as 'cleaning' | 'lawn' | 'detailing'))
+  const relevant = (catalog.data ?? []).filter(a => a.services.some(service => state.services.includes((service === 'detail' ? 'detailing' : service) as 'cleaning' | 'lawn' | 'detailing')))
     .map(a => ({ a, q: addonQuote(a, typeof size === 'number' ? size : null) })).filter(x => x.q);
 
   const toggleAddOn = (id: string) => {
@@ -33,6 +33,7 @@ export default function StepAddOns({ state, onChange }: Props) {
     addOns: relevant.filter(({ a }) => a.services.includes(svc === 'detailing' ? 'detail' : svc)),
   }));
 
+  if (!relevant.length) return null;
   return (
     <div className="space-y-7">
       {grouped.map((group, gi) => (
@@ -78,7 +79,6 @@ export default function StepAddOns({ state, onChange }: Props) {
         </div>
       ))}
 
-      {catalog.isError && <p role="alert" className="text-destructive">{es ? 'No se pudieron cargar los adicionales.' : 'Could not load add-ons.'}</p>}
       <p className="text-xs text-muted-foreground">{es ? 'Solo para esta primera visita; requiere un plan.' : 'For this first visit only; a plan is required.'}</p>
     </div>
   );

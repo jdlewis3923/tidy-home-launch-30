@@ -40,6 +40,7 @@ import { bookingTermsWording, requiredBookingConsentsComplete, validateBookingCo
 import { MEMBER_GUIDE_VERSION } from '@/lib/memberGuide';
 import { useAddonCatalog } from '@/hooks/useAddonCatalog';
 import { addonQuote } from '@/lib/deep-clean';
+import { checkoutErrorDetails, checkoutErrorMessage } from '@/lib/checkout-error';
 
 interface Props {
   state: ConfigState;
@@ -211,7 +212,7 @@ export default function StepPayment({ state, onChange }: Props) {
         });
         setPreparing(false);
         if (fnErr || !data?.ok || !data?.client_secret) {
-          setError(data?.error ?? fnErr?.message ?? 'could not start checkout.');
+          setError(checkoutErrorMessage(await checkoutErrorDetails(fnErr, data), language));
           setSubmitting(false);
           return;
         }
@@ -237,7 +238,7 @@ export default function StepPayment({ state, onChange }: Props) {
         setSubmitting(false);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'checkout failed. please try again.');
+      setError(e instanceof Error && !e.message.includes('Edge Function') ? e.message : checkoutErrorMessage('checkout_unavailable', language));
       setPreparing(false);
       setSubmitting(false);
     }
@@ -476,8 +477,12 @@ export default function StepPayment({ state, onChange }: Props) {
       </section>
 
       {error && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive animate-calm-in">
+        <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive animate-calm-in">
           {error}
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button type="button" variant="outline" onClick={handlePay} disabled={submitting || preparing || !bookingConfirmed}>{language === 'es' ? 'Intentar de nuevo' : 'Try again'}</Button>
+            <a href="sms:+17868291141" className="font-semibold underline">{language === 'es' ? 'Escríbenos' : 'Text us'} (786) 829-1141</a>
+          </div>
         </div>
       )}
 

@@ -17,6 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getUtmAttribution } from '@/lib/utm';
 import { getLandingSource, getQrPlacement, getQrRoute, getQrZip } from '@/lib/landing-source';
 import { STRIPE_FUNCTIONS } from '@/lib/stripe-config';
+import { checkoutErrorDetails, checkoutErrorMessage } from '@/lib/checkout-error';
 import {
   carWashEligible,
   sizeFor,
@@ -123,10 +124,10 @@ export async function startCheckout(payload: CheckoutPayload): Promise<void> {
 
   if (error) {
     console.error('[checkout] failed', error);
-    throw error;
+    throw new Error(checkoutErrorMessage(await checkoutErrorDetails(error, data), lang ?? 'en'));
   }
   if (!data?.ok || !data?.checkout_url) {
-    throw new Error(data?.error ?? 'Checkout session did not return a redirect URL');
+    throw new Error(checkoutErrorMessage(data?.error ?? 'checkout_unavailable', lang ?? 'en'));
   }
 
   window.location.href = data.checkout_url as string;
@@ -187,10 +188,10 @@ export async function startAddServiceCheckout(args: {
 
   if (error) {
     console.error('[add-service checkout] failed', error);
-    throw error;
+    throw new Error(checkoutErrorMessage(await checkoutErrorDetails(error, data), args.lang ?? 'en'));
   }
   if (!data?.ok || !data?.subscription_updated) {
-    throw new Error(data?.error ?? 'The existing subscription could not be updated');
+    throw new Error(checkoutErrorMessage(data?.error ?? 'checkout_unavailable', args.lang ?? 'en'));
   }
   return { effective: 'next_combined_invoice' };
 }
