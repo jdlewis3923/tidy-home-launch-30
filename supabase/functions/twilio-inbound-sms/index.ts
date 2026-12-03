@@ -218,6 +218,21 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
+    // MAP texts only enter intake from the explicitly configured service
+    // number, and always require a real signature even if legacy debug skips
+    // are enabled. Caller phone is extracted from the message, not From.
+    const mapSender = Deno.env.get('MAP_SMS_SENDER');
+    if (mapSender && from === mapSender) {
+      if (!validateTwilioSignature(authToken, signature, fnUrl, params)) return twiml(403);
+      const mapSecret = Deno.env.get('MAP_INTAKE_SECRET');
+      if (!mapSecret || !messageSid) return twiml(503);
+      const response = await vendorFetch(`${SUPABASE_URL}/functions/v1/map-intake`, {
+        method: 'POST', headers: {'Content-Type':'application/json','x-map-secret':mapSecret},
+        body: JSON.stringify({from,subject:'MAP call message',body_text:body,received_at:new Date().toISOString(),message_id:messageSid,channel:'sms'}),
+      });
+      return twiml(response.ok ? 200 : 503);
+    }
+
     // Find or create conversation by phone
     let convId: string | null = null;
     {
@@ -256,7 +271,7 @@ Deno.serve(async (req) => {
     }
 
     await supabase.from("support_messages").insert({
-      conversation_id: convId!,
+      conversation_id: convId,
       direction: "inbound",
       sender_type: "customer",
       body,
@@ -274,6 +289,10 @@ Deno.serve(async (req) => {
         const stopped = kw === "STOP";
         await supabase.from("contacts").update({ sms_stopped: stopped }).eq("phone", from).then(() => {}, () => {});
         if (stopped) {
+          const {data:mapCalls}=await supabase.from('map_messages').select('id').eq('parsed->>phone',from);
+          const mapIds=(mapCalls??[]).map((m:{id:string})=>m.id);
+          if(mapIds.length)await supabase.from('map_actions').update({state:'canceled',error_message:'STOP',finished_at:new Date().toISOString()}).eq('channel','sms').in('state',['pending','failed','queued']).in('message_id',mapIds);
+          await supabase.from('sms_outbox').update({status:'canceled',queued_reason:'STOP'}).eq('to_phone_e164',from).eq('status','queued').like('idempotency_key','map:%');
           await supabase.from("message_queue").update({ status: "cancelled", error: "STOP" })
             .eq("channel", "sms").eq("status", "queued")
             .in("contact_id", (await supabase.from("contacts").select("id").eq("phone", from)).data?.map((c: { id: string }) => c.id) ?? [])
@@ -318,7 +337,8 @@ Deno.serve(async (req) => {
     if (lifecycleReply?.handled) return twiml();
 
     // Answer Twilio now; finish the assistant work in the background.
-    runInBackground(handleConversation(supabase, { convId: convId!, from, body, messageSid }));
+    if (!convId) return twiml(503);
+    runInBackground(handleConversation(supabase, { convId, from, body, messageSid }));
 
     return twiml();
   } catch (e) {

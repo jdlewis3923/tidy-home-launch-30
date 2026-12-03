@@ -119,6 +119,16 @@ export default function Founding() {
     return blank("", urlSrc);
   });
   const set = (p: Partial<State>) => setS((o) => ({ ...o, ...p }));
+  useEffect(() => {
+    const token=params.get('lead');
+    if(!token||!/^[a-f0-9]{48}$/.test(token)||urlSrc!=='map')return;
+    let canceled=false;
+    void supabase.functions.invoke('map-prefill',{body:{token}}).then(({data,error})=>{
+      if(canceled||error||!data)return;
+      setS(old=>({...old,first:old.first||data.first,email:old.email||data.email,phone:old.phone||data.phone,street:old.street||data.street,zip:old.zip||data.zip,services:old.services.length?old.services:SVCS.includes(data.service)?[data.service]:[],step:old.step==='zip'&&isZip(data.zip)?'services':old.step}));
+    });
+    return()=>{canceled=true;};
+  },[params,urlSrc]);
   const [quoteVisible, setQuoteVisible] = useState(true);
   useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ok */ } }, [s]);
 

@@ -6,3 +6,4 @@
 - Paid confirmations use customer-confirmation for E.164 contacts and notification-routing for purpose-aware delivery; only the owner member's transactions bypass ordinary SMS windows — why: a missing contact or admin hold must not swallow a paid confirmation.
 - stripe-webhook-verification tries every configured signing secret; failed signatures write sanitized internal logs and a deduplicated dashboard alert — why: secret rotations remain compatible without trusting or logging forged payloads.
 - Cron completion identity maps only authenticated established scheduled actions; public/admin requests cannot create completion evidence — why: telemetry must reflect real scheduled work, not manual probes.
+- MAP raw intake precedes AI extraction; transactional preparation and per-action claims own matching/deduplication, and existing transports own consent/windows/receipts — why: calls survive inference failure without duplicate replies or candidate SMS.

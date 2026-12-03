@@ -1,0 +1,1 @@
+DO $fix$ DECLARE definition text; BEGIN SELECT pg_get_functiondef('public.map_ingest(text,text,text,timestamptz,jsonb,jsonb,jsonb,boolean)'::regprocedure) INTO definition; definition:=replace(definition,'lower(p.email)=em','p.user_id IN (SELECT id FROM auth.users WHERE lower(email)=em)'); EXECUTE definition; END $fix$;

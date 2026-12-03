@@ -278,6 +278,16 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    // A queued MAP reply rechecks STOP and reservation cancellation here too;
+    // retries cannot bypass the intake worker's send-time checks.
+    if (idempotency_key.startsWith('map:')) {
+      const {data:contacts,error:consentError}=await admin.from('contacts').select('sms_stopped').eq('phone',to_phone_e164);
+      const parts=idempotency_key.split(':');
+      const {data:action,error:actionError}=await admin.from('map_actions').select('state').eq('message_id',parts[1]).eq('action_key',parts.slice(2).join(':')).maybeSingle();
+      if(consentError||actionError)return jsonResponse({ok:false,sent:false,error:'MAP send guard unavailable'},503);
+      if(contacts?.some(c=>c.sms_stopped)||action?.state==='canceled')return jsonResponse({ok:true,sent:false,skipped:'map_suppressed'});
+    }
+
     // ---- Global candidate/Pro SMS switch (Justin, 4 Nov 2026): default OFF.
     // Any recipient who is an applicant/candidate/Pro is skipped here — the one
     // door every text (direct or outbox release) passes through. Not a failure.

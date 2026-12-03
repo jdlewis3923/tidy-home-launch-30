@@ -1,7 +1,7 @@
 # Ordered publication, readiness and MAP (Dec 3 04:30 UTC)
 - [x] Step 1: publication requested; live index-CqGMvk4u and authenticated jointidy.co dashboard/Complete show service-matched AVIF photos, no overflow.
-- [ ] Step 2: automated founding/confirm/convert/upgrade/add-on acceptance, full Pro chain, all scheduled completion and delivery/bounce evidence; mobile checkout and authenticated published dashboard >=90; publish tested readiness changes and report per-area evidence. No real messages or charges.
-- [ ] Step 3: implement earlier MAP specification after readiness work; test isolated rows, publish, report endpoint/secret/email format and external setup blockers.
+- [ ] Step 2 remains open: five-flow E2E not built/passed; Pro chain and all cron/email bounce proof missing. Published tested loading/completion improvements; latest dashboard78/checkout80(existing-plan screen)/founding72, CLS0; >=90 not met. 834 unit regressions pass, not E2E. No real messages/charges.
+- [ ] Step 3: MAP intake/inbox/actions implemented and tested dark; source secret/MAP sender/inventory and full real transport/AI acceptance remain blocked. Automatic receipt reconciliation remains incomplete; publication requested after 834 tests. See docs/ordered-readiness-map-dec3.md.
 
 # Service-aware photo correction — before readiness and MAP (Dec 3)
 - [x] Owner clarification respected: only newly added checkout/member dashboard photos replaced; other site imagery untouched; contact sheet inspected for a natural photographic appearance.

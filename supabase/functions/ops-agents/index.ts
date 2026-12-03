@@ -6,6 +6,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
+import { maintainMap } from '../_shared/map-worker.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL') ?? '';
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -242,6 +243,10 @@ Deno.serve(withCronCompletion(async (req) => {
   const { data: agents } = must(await db.from('ops_agents').select('key,enabled').order('sort'));
   const only = typeof body?.agent === 'string' ? body.agent : null;
   const results = [];
+  if(mode==='tick') {
+    try { const map=await maintainMap(db); results.push({key:'map_intake',status:'ok',...map}); }
+    catch { results.push({key:'map_intake',status:'error',error:'MAP maintenance failed'}); }
+  }
   for (const a of agents ?? []) {
     if (only && a.key !== only) continue;
     if (!AGENTS[a.key]) continue;

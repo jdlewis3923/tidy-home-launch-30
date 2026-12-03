@@ -1,0 +1,39 @@
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { extractMap } from '../_shared/map-extract.ts';
+import { mapActionPlan, parseMapLabels } from '../_shared/map-policy.ts';
+import { mapDb, processMapMessage } from '../_shared/map-worker.ts';
+
+const Body=z.object({from:z.string().max(254),subject:z.string().max(500).default(''),body_text:z.string().min(1).max(12000),received_at:z.string().datetime(),message_id:z.string().min(1).max(250),channel:z.enum(['email','sms']).default('email')});
+const headers={...corsHeaders,'Access-Control-Allow-Headers':`${corsHeaders['Access-Control-Allow-Headers']}, x-map-secret`};
+const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,'Content-Type':'application/json'}});
+function same(a:string,b:string){if(!a||a.length!==b.length)return false;let difference=0;for(let i=0;i<a.length;i++)difference|=a.charCodeAt(i)^b.charCodeAt(i);return difference===0;}
+async function digest(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(x=>x.toString(16).padStart(2,'0')).join('');}
+Deno.serve(async req=>{
+ if(req.method==='OPTIONS')return new Response('ok',{headers});
+ if(req.method!=='POST')return json({error:'POST required'},405);
+ const secret=Deno.env.get('MAP_INTAKE_SECRET');if(!secret)return json({error:'MAP intake is not configured'},503);
+ if(!same(req.headers.get('x-map-secret')??'',secret))return json({error:'Unauthorized'},401);
+ const input=Body.safeParse(await req.json().catch(()=>null));if(!input.success)return json({error:'Invalid MAP message',fields:input.error.flatten().fieldErrors},400);
+ const b=input.data,db=mapDb();const key=`${b.channel}:${b.message_id}`,hash=await digest(JSON.stringify([b.channel,b.from,b.subject,b.body_text,b.received_at]));
+ const {data:existing,error:lookupError}=await db.from('map_messages').select('id').eq('message_key',key).maybeSingle();if(lookupError)return json({error:'Intake persistence unavailable'},503);if(existing)return json({ok:true,id:existing.id,duplicate:true});
+ try{
+  // Persist raw intake before inference, so provider deadlines can never lose
+  // a call. The unique key also prevents duplicate extraction on retries.
+  const labels=parseMapLabels(`${b.subject}\n${b.body_text}`);
+  const {data,error}=await db.rpc('map_ingest',{_key:key,_hash:hash,_channel:b.channel,_received:b.received_at,_raw:b,_parsed:labels,_actions:[],_test:false});if(error||!data)return json({error:'Message could not be saved'},503);
+  if(data.duplicate)return json({ok:true,id:data.id,duplicate:true});
+  const {error:pendingError}=await db.from('map_messages').update({status:'new',handled_at:null}).eq('id',data.id);if(pendingError)return json({error:'Intake status unavailable'},503);
+  const rt=(globalThis as {EdgeRuntime?:{waitUntil(p:Promise<unknown>):void}}).EdgeRuntime;
+  const work=(async()=>{
+   const parsed=await extractMap(`${b.subject}\n${b.body_text}`);
+   const {data:contact,error:contactError}=parsed.email?await db.from('contacts').select('sms_marketing,email_marketing').ilike('email',parsed.email).eq('is_test',false).maybeSingle():{data:null,error:null};
+   if(contactError)throw new Error('Consent unavailable');
+   const actions=mapActionPlan(parsed,!!(contact?.sms_marketing||contact?.email_marketing));
+   const {data:prepared,error:prepareError}=await db.rpc('map_prepare_message',{_id:data.id,_parsed:parsed,_actions:actions});if(prepareError||prepared!==true)throw new Error('MAP extraction persistence failed');
+   await processMapMessage(db,data.id);
+  })().catch(async()=>{await db.from('map_messages').update({status:'failed',error_message:'Extraction or action processing failed; raw call retained'}).eq('id',data.id);console.error('[map-intake] action processing failed; retained for review');});
+  if(rt?.waitUntil)rt.waitUntil(work);else await work;
+  return json({ok:true,id:data.id,duplicate:data.duplicate},202);
+ }catch{return json({error:'Intake failed; sender should retry the same message_id'},503);}
+});

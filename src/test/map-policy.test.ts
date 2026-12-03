@@ -1,0 +1,14 @@
+import {describe,it,expect} from 'vitest';
+import {parseMapLabels,mapActionPlan,mapReply} from '../../supabase/functions/_shared/map-policy';
+const message=(category:string,extra='')=>parseMapLabels(`Caller: Test Caller\nPhone: 305-555-0100\nEmail: caller@example.invalid\nZIP: 33156\nService: lawn\nCategory: ${category}\nMessage: Please help\n${extra}`);
+describe('MAP exact category actions',()=>{
+ it.each(['SIGNUP','INTERESTED','PRICING'])('%s sends the requested signup information',c=>expect(mapActionPlan(message(c)).map(a=>a.key)).toEqual(['sms:signup','email:signup','owner:digest']));
+ it.each([['RESERVED','convert'],['WANTS TO PAY','convert'],['CONVERT','convert'],['RESCHEDULE','reschedule'],['SKIP','reschedule'],['BILLING','billing'],['CARD','billing'],['CANCEL','cancel']])('%s selects the correct existing account link',(c,k)=>expect(mapActionPlan(message(c)).map(a=>a.key)).toEqual([`sms:${k}`,`email:${k}`,`owner:${c==='CANCEL'?'urgent':'digest'}`]));
+ it.each(['COMPLAINT','REDO','DAMAGE'])('%s creates issue and acknowledges once',c=>{expect(mapActionPlan(message(c)).map(a=>a.key)).toEqual(['issue:complaint','sms:complaint','email:complaint','owner:urgent']);expect(mapReply('complaint','',false).text).toBe("We're on it, Justin will call you within 1 hour");});
+ it.each(['PRO','JOB APPLICANT'])('%s is always email-only',c=>expect(mapActionPlan(message(c)).map(a=>a.key)).toEqual(['email:apply','owner:digest_pro']));
+ it.each(['VENDOR','SALES','SPAM'])('%s receives no caller reply and is included in the digest',c=>expect(mapActionPlan(message(c)).map(a=>a.key)).toEqual(['owner:digest']));
+ it('alerts unknown, urgent, confidence <0.8 and missing-contact callers',()=>{for(const p of [message('UNKNOWN'),message('URGENT'),{...message('SIGNUP'),confidence:.79},{...message('SIGNUP'),email:'',phone:''}])expect(mapActionPlan(p).map(a=>a.key)).toEqual(['owner:urgent']);expect(mapActionPlan({...message('SIGNUP'),confidence:.8})[0].key).toBe('sms:signup');});
+ it('uses waitlist outside the three supported ZIPs',()=>expect(mapActionPlan({...message('SIGNUP'),zip:'33101'},true).map(a=>a.key)).toEqual(['sms:waitlist','email:waitlist','owner:digest']));
+ it('24h and 72h follow-ups require stored permission',()=>{expect(mapActionPlan(message('SIGNUP'),false).filter(a=>a.delay_hours)).toEqual([]);expect(mapActionPlan(message('SIGNUP'),true).filter(a=>a.delay_hours).map(a=>[a.channel,a.delay_hours])).toEqual([['sms',24],['email',72]]);});
+ it('parses Spanish labels and missing fields safely',()=>{const p=parseMapLabels('Nombre: Prueba\nTeléfono: (305) 555-0100\nZIP: 33183\nCategoría: PRECIOS\nServicio: limpieza\nMensaje: Quiero información');expect(p).toMatchObject({phone:'+13055550100',category:'SIGNUP',service:'cleaning',language:'es',confidence:.95});expect(mapActionPlan(parseMapLabels('Please call me'))[0].key).toBe('owner:urgent');});
+});

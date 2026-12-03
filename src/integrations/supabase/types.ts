@@ -5741,6 +5741,249 @@ export type Database = {
         }
         Relationships: []
       }
+      map_actions: {
+        Row: {
+          action_key: string
+          attempts: number
+          channel: string
+          claim_token: string | null
+          claimed_at: string | null
+          created_at: string
+          due_at: string
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          kind: string
+          marketing: boolean
+          message_id: string
+          provider_id: string | null
+          result: Json | null
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_key: string
+          attempts?: number
+          channel: string
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          due_at?: string
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          kind: string
+          marketing?: boolean
+          message_id: string
+          provider_id?: string | null
+          result?: Json | null
+          state?: string
+        }
+        Update: {
+          action_key?: string
+          attempts?: number
+          channel?: string
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          due_at?: string
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          marketing?: boolean
+          message_id?: string
+          provider_id?: string | null
+          result?: Json | null
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_actions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "map_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_issues: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          is_test: boolean
+          kind: string
+          member_id: string | null
+          message_id: string
+          reservation_id: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          is_test?: boolean
+          kind: string
+          member_id?: string | null
+          message_id: string
+          reservation_id?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_test?: boolean
+          kind?: string
+          member_id?: string | null
+          message_id?: string
+          reservation_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_issues_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "map_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_messages: {
+        Row: {
+          actions_taken: NonNullable<Json>
+          category: string
+          channel: string
+          confidence: number
+          contact_id: string | null
+          content_hash: string
+          created_at: string
+          error_message: string | null
+          handled_at: string | null
+          id: string
+          is_test: boolean
+          lead_id: string | null
+          lead_token: string | null
+          member_id: string | null
+          message_key: string
+          parsed: NonNullable<Json>
+          raw: NonNullable<Json>
+          received_at: string
+          reservation_id: string | null
+          status: string
+          token_expires_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actions_taken?: NonNullable<Json>
+          category?: string
+          channel: string
+          confidence?: number
+          contact_id?: string | null
+          content_hash: string
+          created_at?: string
+          error_message?: string | null
+          handled_at?: string | null
+          id?: string
+          is_test?: boolean
+          lead_id?: string | null
+          lead_token?: string | null
+          member_id?: string | null
+          message_key: string
+          parsed?: NonNullable<Json>
+          raw: NonNullable<Json>
+          received_at: string
+          reservation_id?: string | null
+          status?: string
+          token_expires_at?: string
+          updated_at?: string
+        }
+        Update: {
+          actions_taken?: NonNullable<Json>
+          category?: string
+          channel?: string
+          confidence?: number
+          contact_id?: string | null
+          content_hash?: string
+          created_at?: string
+          error_message?: string | null
+          handled_at?: string | null
+          id?: string
+          is_test?: boolean
+          lead_id?: string | null
+          lead_token?: string | null
+          member_id?: string | null
+          message_key?: string
+          parsed?: NonNullable<Json>
+          raw?: NonNullable<Json>
+          received_at?: string
+          reservation_id?: string | null
+          status?: string
+          token_expires_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_messages_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "map_messages_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "map_messages_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      map_source_inventory: {
+        Row: {
+          checked_at: string | null
+          expected_count: number
+          is_test: boolean
+          message_ids: NonNullable<Json>
+          missing_ids: Json | null
+          recorded_at: string
+          source: string
+          source_day: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string | null
+          expected_count: number
+          is_test?: boolean
+          message_ids: NonNullable<Json>
+          missing_ids?: Json | null
+          recorded_at?: string
+          source: string
+          source_day: string
+        }
+        Update: {
+          checked_at?: string | null
+          expected_count?: number
+          is_test?: boolean
+          message_ids?: NonNullable<Json>
+          missing_ids?: Json | null
+          recorded_at?: string
+          source?: string
+          source_day?: string
+        }
+        Relationships: []
+      }
       member_asks: {
         Row: {
           acted_at: string | null
@@ -12811,6 +13054,35 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      map_claim_action: { Args: { _id: string }; Returns: Json }
+      map_finish_action: {
+        Args: {
+          _error: string
+          _id: string
+          _provider: string
+          _result: Json
+          _state: string
+          _token: string
+        }
+        Returns: boolean
+      }
+      map_ingest: {
+        Args: {
+          _actions: Json
+          _channel: string
+          _hash: string
+          _key: string
+          _parsed: Json
+          _raw: Json
+          _received: string
+          _test?: boolean
+        }
+        Returns: Json
+      }
+      map_prepare_message: {
+        Args: { _actions: Json; _id: string; _parsed: Json }
+        Returns: boolean
       }
       mark_visit_paid_in_full: {
         Args: {
