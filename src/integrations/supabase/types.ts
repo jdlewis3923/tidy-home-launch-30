@@ -10539,6 +10539,7 @@ export type Database = {
           has_water_spigot: boolean | null
           heard_from: string | null
           id: string
+          is_sample: boolean
           is_test: boolean
           jobber_client_id: string | null
           jobber_job_ids: NonNullable<Json>
@@ -10600,6 +10601,7 @@ export type Database = {
           has_water_spigot?: boolean | null
           heard_from?: string | null
           id?: string
+          is_sample?: boolean
           is_test?: boolean
           jobber_client_id?: string | null
           jobber_job_ids?: NonNullable<Json>
@@ -10660,6 +10662,7 @@ export type Database = {
           has_water_spigot?: boolean | null
           heard_from?: string | null
           id?: string
+          is_sample?: boolean
           is_test?: boolean
           jobber_client_id?: string | null
           jobber_job_ids?: NonNullable<Json>
