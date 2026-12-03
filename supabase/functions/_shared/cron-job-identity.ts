@@ -15,6 +15,18 @@ export function scheduledJobIdentity(fn: string, body: Record<string, unknown>, 
     'visit-photo-retention': 'visit-photo-retention-daily',
     'kpi-calendar-sync': 'kpi-calendar-sync-daily',
     'admin-alert-dispatch': 'admin-alert-dispatch',
+    'ops-agents': 'ops-agents-tick',
+    'sms-outbox-release': 'sms-outbox-release',
+    'member-ops-tick': 'member-ops-tick-daily',
+    'schedule-tick': 'schedule-tick-hourly',
+    'roadmap-tick': 'roadmap-tick',
+    'lifecycle-tick': 'lifecycle-tick-15min',
+    'google-reviews-poller': 'google-reviews-poller-1h',
+    'kpi-external-fetch': 'kpi-external-hourly',
+    'kpi-compute': body.mode === 'realtime' ? 'kpi-compute-realtime' : 'kpi-compute-hourly',
+    'sheets-master-sync': 'sheets-master-sync-1h',
+    'social-launch-publisher': 'social-launch-publisher',
+    'social-plan': 'social-plan-nightly',
   };
   return single[fn] ?? null;
 }

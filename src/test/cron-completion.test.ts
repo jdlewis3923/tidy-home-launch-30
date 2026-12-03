@@ -29,3 +29,8 @@ it('successful response, skipped data, incomplete integrations and refusals rema
   expect(cronOutcome(401, {})).toBe('refused');
   expect(cronOutcome(500, {})).toBe('failed');
 });
+it('identifies existing operations and member scheduled calls without inventing manual completions', () => {
+ expect(scheduledJobIdentity('ops-agents', {mode:'tick'}, true)).toBe('ops-agents-tick');
+ expect(scheduledJobIdentity('member-ops-tick', {}, true)).toBe('member-ops-tick-daily');
+ expect(scheduledJobIdentity('ops-agents', {mode:'test'}, false)).toBeNull();
+});

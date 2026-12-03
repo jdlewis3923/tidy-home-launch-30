@@ -5,6 +5,7 @@ import '../_shared/http.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL') ?? '';
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -224,7 +225,7 @@ async function runAgent(c: Ctx, key: string) {
   return { key, status, checked: res.checked, exceptions: inserted, error };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   const db = createClient(URL_, KEY, { auth: { persistSession: false } });
   const body = await req.json().catch(() => ({}));
@@ -248,4 +249,4 @@ Deno.serve(async (req) => {
     results.push(await runAgent(ctx, a.key));
   }
   return new Response(JSON.stringify({ mode, results }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-});
+}));

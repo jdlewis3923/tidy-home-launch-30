@@ -1,3 +1,8 @@
+# Ordered publication, readiness and MAP (Dec 3 04:30 UTC)
+- [x] Step 1: publication requested; live index-CqGMvk4u and authenticated jointidy.co dashboard/Complete show service-matched AVIF photos, no overflow.
+- [ ] Step 2: automated founding/confirm/convert/upgrade/add-on acceptance, full Pro chain, all scheduled completion and delivery/bounce evidence; mobile checkout and authenticated published dashboard >=90; publish tested readiness changes and report per-area evidence. No real messages or charges.
+- [ ] Step 3: implement earlier MAP specification after readiness work; test isolated rows, publish, report endpoint/secret/email format and external setup blockers.
+
 # Service-aware photo correction — before readiness and MAP (Dec 3)
 - [x] Owner clarification respected: only newly added checkout/member dashboard photos replaced; other site imagery untouched; contact sheet inspected for a natural photographic appearance.
 - [x] Thirteen service-aware photos: separate completion/dashboard shots, next-service Pro equipment, planner empty state, family picnic banner, protected real recent-photo reader and service-result fallback.

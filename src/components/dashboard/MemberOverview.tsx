@@ -11,7 +11,7 @@ import ScheduleCalendar from './ScheduleCalendar';
 import MemberPhoto from './MemberPhoto';
 import { resultPhoto, upcomingPhoto, memberPhotoAlt } from '@/lib/member-photo-selection';
 import AnimatedNumber from '@/components/motion/AnimatedNumber';
-import { serviceSubtitle } from './CheckoutComplete';
+import { serviceSubtitle } from '@/lib/service-subtitle';
 import '@/styles/member-mockups.css';
 const icons={lawn:Leaf,cleaning:Home,detailing:Car};
 export default function MemberOverview({data,children,onVisit,onSkip}:{data:DashboardData;children?:ReactNode;onVisit:()=>void;onSkip:(visit:DashboardData['visits'][number])=>void}) {

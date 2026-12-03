@@ -27,6 +27,9 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
       }
     }), { threshold: 0.06 });
     const prepare = () => {
+      // Mockup screens own their reveal/parallax motion. A second global pass
+      // repeatedly measured the same dashboard during async account updates.
+      if (node.querySelector('.mockup-page')) return;
       // Read geometry once, before any class/style writes; interleaving forced a
       // fresh layout for every section on a long mobile page.
       const sections = Array.from(node.querySelectorAll<HTMLElement>('section, [data-motion-reveal]')).filter(section => !seen.has(section));
