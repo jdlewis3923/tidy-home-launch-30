@@ -1,9 +1,11 @@
 # Mobile performance (Dec 3)
-- [ ] Follow-up: finish mobile startup optimization, rerun three live audits/page, check public links/EN+ES/chat/payment/auth/security/cron evidence, publish and provide a clearly scoped readiness score without messages or charges.
+- [ ] Payment verification is blocked: live callbacks failed signing checks at 01:43 UTC; STRIPE_LIVE_WEBHOOK_SECRET is absent. Owner will add it later; provide setup directions and verify signed Stripe delivery without a charge afterward. Do not mark payments launch-ready meanwhile.
+- [x] Follow-up audit: deployed idle/pixel/toast loading and batched motion reads; signed-in checkout now reuses only a verified same-email account (4 regression tests). 753/753 tests pass. Verified 26 live route/viewport checks, EN/ES switching, 3 ZIP lawn quotes, contextual chat, and live-mode Stripe card fields without payment.
 - [x] Preserved design/motion, split checkout steps and pure Stripe loading, LazyMotion/domAnimation and Spanish dictionary; chat listener remains immediate, widget/third parties deferred with queued tracking.
 - [x] AVIF/WebP responsive hero/posters, self-hosted swap fonts/one WOFF2 preload, inline hero layout, admin-only CSS split, cached scroll geometry and visualizer/budget artifacts verified.
 - [x] Full suite 749/749; EN/ES, 390/1440px and reduced-motion checks pass. Published live entry index-DyadGl1J.js verified. Final three-run medians: root 68 (67/68/71), founding 89 (89/95/72), checkout 94 (72/95/94); all nine CLS=0. Initial entry gzip 180.4KiB, public Founding closure 240KiB with no admin/payment routes.
-- [ ] 90+ on every route and under-170KB initial JS remain unmet: root redirect startup and third-party CPU still raise TBT; entry 180.4KiB. No design/motion/tracking removed to manufacture scores.
+- [ ] Consistent 90+ remains unmet on /founding: final 3-run medians root 90, founding 87, checkout 93; earlier batch 90/90/97 demonstrates variability, not guaranteed 90+. CLS=0 in all runs; live startup index-CU5yeZef.js is 166.0KiB gzip (budget met). No design/motion/tracking removed to manufacture scores.
+- [ ] Launch readback blockers: /member-guide is closed to signed-out checkout visitors; cleaning/lawn conversion_date still Nov 30; 12/34 active jobs lack completion readback; full live payment-to-confirmation flow awaits a valid signed callback and an owner payment. Do not alter launch settings or charge/send to test these.
 
 # Hanger response forecast (Dec 3)
 - [x] Audited owner-confirmed Label 1/2 artwork, live phone QR/legacy entries and settled $45 quote, pricing, service gates and comparable campaign evidence. Exact PDF QR decoding unverified; official Census APIs unavailable, demographic figures use labeled ACS-derived secondary sources.
