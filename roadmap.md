@@ -1,7 +1,8 @@
 # Mobile performance (Dec 3)
-- [ ] Preserve all design/motion while isolating payment, animation features and chat; defer third parties with queued tracking.
-- [ ] Optimize responsive hero/below-fold media and self-host fonts; remove scroll-time layout reads and inspect initial bundle.
-- [ ] Run full tests and three mobile Lighthouse runs per requested route, record medians/CLS/bundle budget, publish and verify live artifacts; report unmet targets honestly.
+- [x] Preserved design/motion, split checkout steps and pure Stripe loading, LazyMotion/domAnimation and Spanish dictionary; chat listener remains immediate, widget/third parties deferred with queued tracking.
+- [x] AVIF/WebP responsive hero/posters, self-hosted swap fonts/one WOFF2 preload, inline hero layout, admin-only CSS split, cached scroll geometry and visualizer/budget artifacts verified.
+- [x] Full suite 749/749; EN/ES, 390/1440px and reduced-motion checks pass. Published live entry index-DyadGl1J.js verified. Final three-run medians: root 68 (67/68/71), founding 89 (89/95/72), checkout 94 (72/95/94); all nine CLS=0. Initial entry gzip 180.4KiB, public Founding closure 240KiB with no admin/payment routes.
+- [ ] 90+ on every route and under-170KB initial JS remain unmet: root redirect startup and third-party CPU still raise TBT; entry 180.4KiB. No design/motion/tracking removed to manufacture scores.
 
 # Hanger response forecast (Dec 3)
 - [x] Audited owner-confirmed Label 1/2 artwork, live phone QR/legacy entries and settled $45 quote, pricing, service gates and comparable campaign evidence. Exact PDF QR decoding unverified; official Census APIs unavailable, demographic figures use labeled ACS-derived secondary sources.
