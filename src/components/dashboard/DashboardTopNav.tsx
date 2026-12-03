@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Bell, ChevronDown, Menu, X, Power, Inbox, Calendar, Gauge, FlaskConical } from 'lucide-react';
-import tidyLogo from '@/assets/tidy-official-logo.webp';
+import tidyLogo from '@/assets/tidy-official-logo-132.webp';
 import { supabase } from '@/integrations/supabase/client';
 import { useHasRoleState } from '@/hooks/useHasRole';
 import { useLanguage } from '@/contexts/LanguageContext';

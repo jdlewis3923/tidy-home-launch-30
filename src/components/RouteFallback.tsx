@@ -1,4 +1,4 @@
-import tidyLogo from '@/assets/tidy-official-logo.webp';
+import tidyLogo from '@/assets/tidy-official-logo-360.webp';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -24,7 +24,7 @@ export default function RouteFallback({ context = 'loading' }: { context?: 'load
       <span className="tidy-light-band tidy-light-band-bottom" aria-hidden />
       <div className="tidy-loader-center">
         <div className="tidy-loader-mark">
-          <img src={tidyLogo} alt="Tidy" width={600} height={506} fetchPriority="high" decoding="async" />
+          <img src={tidyLogo} alt="Tidy" width={360} height={304} fetchPriority="high" decoding="async" />
           <span aria-hidden className="tidy-loader-sparkles">✦</span>
         </div>
         <p className="tidy-loader-tagline">HOME CONCIERGE</p>

@@ -42,7 +42,7 @@ import { lawnCheckoutGate } from "../_shared/lawn-gate.ts";
 import { cleaningCheckoutGate } from "../_shared/cleaning-gate.ts";
 import { groupsFor, verifyScopeAcceptance } from "../_shared/scope.ts";
 import { savePlanLines, type PlanLine } from "../_shared/plan-lines.ts";
-import { stripeMode, stripeModeConflict, stripeSecretKey } from "../_shared/stripe-mode.ts";
+import { stripeMode, stripeModeConflict, stripeSecretKey, stripeModeFor, stripeSecretKeyFor, stripeModeConflictFor, type StripeMode } from "../_shared/stripe-mode.ts";
 import { checkoutFailure } from '../_shared/checkout-failure.ts';
 import { firstVisitAddonLines } from '../_shared/checkout-addons.ts';
 import { samePendingCheckout, stableCheckoutMetadata, checkoutSnapshotId } from '../_shared/checkout-retry.ts';
@@ -130,9 +130,9 @@ async function deterministicKey(userId: string, payload: unknown): Promise<strin
 
 /** The price id for the active Stripe mode — test bookings use the test twin. */
 // deno-lint-ignore no-explicit-any
-function priceIdOf(row: any): string {
-  const id = stripeMode() === "test" ? row?.stripe_price_id_test ?? null : row?.stripe_price_id ?? null;
-  if (!id) throw new Error(`no ${stripeMode()}-mode price id for lookup_key ${row?.lookup_key ?? row?.addon_name}`);
+function priceIdOf(row: any, mode: StripeMode): string {
+  const id = mode === "test" ? row?.stripe_price_id_test ?? null : row?.stripe_price_id ?? null;
+  if (!id) throw new Error(`no ${mode}-mode price id for lookup_key ${row?.lookup_key ?? row?.addon_name}`);
   return id;
 }
 
@@ -158,6 +158,14 @@ Deno.serve(async (req) => {
   const { data: userData, error: userErr } = await supabaseAuth.auth.getUser();
   if (userErr || !userData.user) return jsonResponse({ ok: false, error: "unauthorized" }, 401);
   const user = userData.user;
+  // Per-account Stripe mode: isolated test accounts use test keys and test prices only.
+  const mode = stripeModeFor(user.email);
+  const secretKey = stripeSecretKeyFor(mode);
+  const accountModeConflict = stripeModeConflictFor(mode);
+  if (!secretKey || accountModeConflict) {
+    console.error("[stripe-mode]", accountModeConflict ?? `${mode} key missing`);
+    return jsonResponse({ ok: false, error: "Stripe misconfigured" }, 500);
+  }
 
   let body: unknown;
   try {
@@ -248,7 +256,7 @@ Deno.serve(async (req) => {
       event: "subscription.create.embedded",
       payload: { user_id: user.id, services: input.services.map((s) => `${s.service}:${s.size}:${s.frequency}`) },
       fn: async () => {
-        const stripe = new Stripe(STRIPE_SECRET_KEY, {
+        const stripe = new Stripe(secretKey, {
           apiVersion: "2024-12-18.acacia",
           httpClient: Stripe.createFetchHttpClient(),
         });
@@ -289,7 +297,7 @@ Deno.serve(async (req) => {
           const key = keyFor(s);
           const row = priceRows?.find((r) => r.lookup_key === key);
           if (!row) throw new Error(`no active catalog price for lookup_key ${key}`);
-          items.push({ price: priceIdOf(row), quantity: quantityFor(s.service, cadence) });
+          items.push({ price: priceIdOf(row, mode), quantity: quantityFor(s.service, cadence) });
 
           // Square-footage surcharge: one recurring price, per visit, with the
           // quantity carrying the cadence (monthly 1, biweekly 2, weekly 4).
@@ -299,7 +307,7 @@ Deno.serve(async (req) => {
             const surKey = s.service === "cleaning" ? "surcharge_cleaning_xl" : "surcharge_lawn_xl";
             const surRow = priceRows?.find((r) => r.lookup_key === surKey);
             if (!surRow) throw new Error(`no active catalog price for lookup_key ${surKey}`);
-            items.push({ price: priceIdOf(surRow), quantity: visits });
+            items.push({ price: priceIdOf(surRow, mode), quantity: visits });
           }
 
           planLines.push({
@@ -312,7 +320,7 @@ Deno.serve(async (req) => {
             per_visit_cents: Math.round((perVisitPrice(s.service, size, cadence) + surcharge) * 100),
             monthly_cents: Math.round(monthlyPrice(s.service, size, cadence, surcharge) * 100),
             lookup_key: key,
-            stripe_price_id: priceIdOf(row),
+            stripe_price_id: priceIdOf(row, mode),
             // Contractor pay is deliberately NOT part of the snapshot: the plan
             // line is customer-readable. Visit pay is derived server-side from
             // canon by generate_recurring_visits.
@@ -322,7 +330,7 @@ Deno.serve(async (req) => {
         if (carWashKey) {
           const row = priceRows?.find((r) => r.lookup_key === carWashKey);
           if (!row) throw new Error(`no active catalog price for lookup_key ${carWashKey}`);
-          items.push({ price: priceIdOf(row), quantity: 1 });
+          items.push({ price: priceIdOf(row, mode), quantity: 1 });
         }
 
 
@@ -409,7 +417,7 @@ Deno.serve(async (req) => {
         // hint only.
         const idempotencyKey = await deterministicKey(user.id, {
           label: input.idempotency_key ?? "",
-          mode: stripeMode(),
+          mode: mode,
           items,
           firstVisitInvoiceItems,
           metadata: stableCheckoutMetadata(subscriptionMetadata),
@@ -423,7 +431,7 @@ Deno.serve(async (req) => {
           const invoice = prior.latest_invoice;
           const intent = invoice && typeof invoice !== 'string' ? invoice.payment_intent : null;
           if (intent && typeof intent !== 'string' && intent.client_secret && intent.status !== 'succeeded' && intent.status !== 'canceled') {
-            return { ok: true as const, client_secret: intent.client_secret, stripe_mode: stripeMode(), subscription_id: prior.id, customer_id: customerId, free_addons_per_month: freeAddons };
+            return { ok: true as const, client_secret: intent.client_secret, stripe_mode: mode, subscription_id: prior.id, customer_id: customerId, free_addons_per_month: freeAddons };
           }
           throw new Error('The existing checkout is awaiting payment confirmation');
         }
@@ -493,7 +501,7 @@ Deno.serve(async (req) => {
           // The browser compares this with its publishable key: a pk_test page
           // can never confirm a live PaymentIntent, so the mismatch has to be
           // caught before the customer taps Pay.
-          stripe_mode: stripeMode(),
+          stripe_mode: mode,
           subscription_id: subscription.id,
           customer_id: customerId,
           free_addons_per_month: freeAddons,

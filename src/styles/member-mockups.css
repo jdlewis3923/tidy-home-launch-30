@@ -82,6 +82,8 @@
 .mockup-extra {margin-top:30px;}
 .mockup-extra:empty {display:none;}
 .mockup-enter {animation:mockup-rise .7s var(--motion-enter) both;}
+/* The greeting is the first screen's main text: it rises without fading from zero, so it counts as painted at once. */
+.mockup-hero-copy.mockup-enter {animation-name:mockup-rise-visible;}
 .mockup-stat:nth-child(2){animation-delay:.07s}.mockup-stat:nth-child(3){animation-delay:.14s}.mockup-stat:nth-child(4){animation-delay:.21s}
 .mockup-plan .checkout-topbar,.mockup-complete .checkout-topbar {background:transparent;color:hsl(var(--member-paper));border-color:hsl(var(--member-paper)/.14);}
 .mockup-plan .checkout-topbar-inner,.mockup-complete .checkout-topbar-inner {max-width:1320px;}
@@ -167,6 +169,7 @@
 .mockup-confetti span:nth-child(3n) {background:hsl(var(--member-blue));}.mockup-confetti span:nth-child(3n+1) {background:hsl(var(--member-navy));}
 @keyframes mockup-fall {0%{transform:translateY(-20px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(80vh) rotate(480deg);opacity:0}}
 @keyframes mockup-rise {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes mockup-rise-visible {from{opacity:.35;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes mockup-twinkle {0%,100%{transform:scale(1)}50%{transform:scale(1.2) rotate(8deg)}}
 @keyframes mockup-wiggle {25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @keyframes mockup-kenburns {from{transform:scale(1)}to{transform:scale(1.07)}}

@@ -55,7 +55,11 @@ if (typeof window !== 'undefined') {
   const path = window.location.pathname;
   if (path === '/' || path === '/founding') void import('./pages/Founding.tsx');
   else if (path === '/dashboard/plan') void import('./pages/DashboardPlan.tsx');
-  else if (path === '/dashboard') void import('./pages/DashboardIndex.tsx');
+  else if (path === '/dashboard') {
+    void import('./pages/DashboardIndex.tsx');
+    // Member reads start with the screen's code instead of after it mounts.
+    void import('./lib/dashboard-data').then((m) => m.prefetchDashboard());
+  }
   if (path === '/dashboard' || path === '/dashboard/plan') {
     // Fetch the actual first-screen typography alongside auth/visibility, not
     // after the member screen mounts and its fallback text has already painted.
@@ -218,12 +222,12 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
     // Narrow carve-out: the conversion hops open for door-hanger arrivals only.
     doorhangerGateAllows(location.pathname, location.search, getLandingSource()) ||
     (hasReservationClaim() && DOORHANGER_OPEN_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`)));
-  if (isLoading || vis.isLoading || !previewChecked) return <RouteFallback />;
   // Paying members reach their dashboard and payment return pages while the site is off.
-  if (MEMBER_OPEN_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`))) {
-    if (signedIn === null) return <RouteFallback />;
-    if (memberPathOpen(location.pathname, signedIn)) return <>{children}</>;
-  }
+  // A signed-in member needs no site-wide visibility read before their own screens.
+  const memberPath = MEMBER_OPEN_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
+  if (memberPath && signedIn && memberPathOpen(location.pathname, signedIn)) return <>{children}</>;
+  if (isLoading || vis.isLoading || !previewChecked) return <RouteFallback />;
+  if (memberPath && signedIn === null) return <RouteFallback />;
   const pageOn = pageAllowed(location.pathname, isLive, vis.data, vis.isError);
   if (location.pathname.startsWith("/founding")) return pageOn || hasPreview ? <>{children}</> : <AdminSiteGate>{children}</AdminSiteGate>;
   // The live site does not need an auth request before every page can render.

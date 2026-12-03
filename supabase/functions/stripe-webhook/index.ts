@@ -24,7 +24,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { resolveStripeSubscriptionId } from '../_shared/resolve-stripe-subscription-id.ts';
 import { resolveStripeCurrentPeriodEnd, resolveStripeCurrentPeriodStart } from '../_shared/resolve-stripe-current-period-end.ts';
 import { loadPlanLines } from '../_shared/plan-lines.ts';
-import { stripeSecretKey } from '../_shared/stripe-mode.ts';
+import { stripeSecretKey, stripeSecretKeyFor, isIsolatedTestAccount } from '../_shared/stripe-mode.ts';
 import { vendorFetch } from '../_shared/http.ts';
 import { groupsFor, scopeEmailHtml } from '../_shared/scope.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
@@ -58,6 +58,12 @@ async function reportSignatureFailure(reason: string) {
 }
 
 async function fireZap(eventName: string, payload: unknown) {
+  // Reserved test addresses never reach the customer automation (texts/emails).
+  const email = (payload as { email?: string } | null)?.email;
+  if (email && (isIsolatedTestAccount(email) || /@(example\.com|test\.jointidy\.co)$/i.test(email))) {
+    console.log('[stripe-webhook] zap suppressed for test address', eventName);
+    return;
+  }
   try {
     await vendorFetch(`${SUPABASE_URL}/functions/v1/send-zapier-event`, {
       method: 'POST',
@@ -145,7 +151,12 @@ Deno.serve(async (req) => {
       return new Response('signature verification failed', { status: 400 });
     }
   }
-  const stripe = stripeForReplay;
+  // Test-mode events (isolated test accounts) are read back with the test key;
+  // every live event keeps the live client exactly as before.
+  const testKey = event.livemode === false ? stripeSecretKeyFor('test') : null;
+  const stripe = testKey && /^(sk|rk)_test_/.test(testKey)
+    ? new Stripe(testKey, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() })
+    : stripeForReplay;
 
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
@@ -209,9 +220,17 @@ Deno.serve(async (req) => {
     // A flagged owner test must never generate dunning/cancellation/win-back sends or reactivate after cleanup.
     const object = event.data.object as unknown as { id?: string; subscription?: string | { id?: string }; metadata?: Record<string,string> };
     const eventSubscription = event.type.startsWith('customer.subscription.') ? object.id : event.type.startsWith('invoice.') ? resolveStripeSubscriptionId(event.data.object as Stripe.Invoice) : null;
-    const { data: flagged, error: flagError } = eventSubscription ? await supabase.from('subscriptions').select('id,is_test,is_sample').eq('stripe_subscription_id',eventSubscription).maybeSingle() : {data:null,error:null};
+    const { data: flagged, error: flagError } = eventSubscription ? await supabase.from('subscriptions').select('id,user_id,is_test,is_sample').eq('stripe_subscription_id',eventSubscription).maybeSingle() : {data:null,error:null};
     if(flagError) throw new Error(`subscription test guard failed: ${flagError.message}`);
-    if(flagged && (flagged.is_test || flagged.is_sample) && event.type !== 'charge.refunded') {
+    // An isolated test account's own test-mode plan keeps processing (outbound sends stay suppressed for it).
+    let isolatedTestPlan = false;
+    if (flagged?.is_test && !flagged.is_sample && event.livemode === false && flagged.user_id) {
+      const { data: who } = await supabase.auth.admin.getUserById(flagged.user_id as string);
+      isolatedTestPlan = isIsolatedTestAccount(who?.user?.email);
+    }
+    // Dunning notices text the member, so test plans never run them, isolated or not.
+    if (isolatedTestPlan && (event.type === 'invoice.payment_failed' || event.type === 'invoice.payment_action_required')) isolatedTestPlan = false;
+    if(flagged && (flagged.is_test || flagged.is_sample) && event.type !== 'charge.refunded' && !isolatedTestPlan) {
       if(eventRowId) await supabase.from('stripe_events').update({status:'processed',processed_at:new Date().toISOString(),payload_summary:{type:event.type,livemode:event.livemode,suppressed:'test_subscription'}}).eq('id',eventRowId);
       return new Response('ok: test subscription suppressed',{status:200});
     }

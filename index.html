@@ -6,6 +6,7 @@
       try{var h=localStorage.getItem('tidy:hero-src');if(h&&/^https:\/\//.test(h)&&location.pathname==='/dashboard'&&innerWidth<768){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.href=h;l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}catch(e){}
     </script>
     <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://vcdhpsfuilrrrqfhfsjt.supabase.co" crossorigin />
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
@@ -79,7 +80,7 @@
       ></iframe
     ></noscript>
     <!-- End Google Tag Manager (noscript) -->
-    <div id="root"></div>
+    <div id="root"><div class="tidy-route-loader" role="status" aria-label="Loading"><div class="tidy-loader-center"><div class="tidy-loader-mark"><img src="/src/assets/tidy-official-logo-360.webp" alt="Tidy" width="360" height="304" fetchpriority="high" /><span aria-hidden="true" class="tidy-loader-sparkles">✦</span></div><p class="tidy-loader-tagline">HOME CONCIERGE</p><span class="tidy-loader-spinner" aria-hidden="true"></span></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
       // Remove Lovable badge from DOM

@@ -104,7 +104,12 @@ export function useDashboardData(): DashboardData {
     };
 
     load();
-    const { data: sub } = supabase.auth.onAuthStateChange(() => { inflight = null; void load(); });
+    // INITIAL_SESSION and token refreshes do not change whose data this is;
+    // reloading on them doubled every first-screen read.
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') return;
+      inflight = null; dashboardCache = null; void load();
+    });
     return () => {
       cancelled = true;
       sub.subscription.unsubscribe();
@@ -116,6 +121,14 @@ export function useDashboardData(): DashboardData {
 
 type DashboardPayload = Omit<DashboardData, 'loading' | 'refetch'>;
 let inflight: Promise<DashboardPayload | null> | null = null;
+
+/** Starts the first-screen reads early; the mounting screen joins this request. */
+export function prefetchDashboard(): void {
+  if (dashboardCache || inflight) return;
+  inflight = fetchDashboard()
+    .then((next) => { if (next) dashboardCache = next; return next; })
+    .finally(() => { inflight = null; });
+}
 
 async function fetchDashboard(): Promise<DashboardPayload | null> {
       const { data: sessionData } = await supabase.auth.getSession();

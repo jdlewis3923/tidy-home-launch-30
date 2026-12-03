@@ -14,9 +14,26 @@ export function stripeMode(): StripeMode {
   return (Deno.env.get("STRIPE_MODE") ?? "live").toLowerCase() === "test" ? "test" : "live";
 }
 
+/**
+ * Isolated agent test accounts (agent-test+<id>@example.com, a reserved domain
+ * no member can own) always transact in Stripe TEST mode, so checkout can be
+ * proven end to end while every other account keeps the server-wide mode.
+ */
+export function isIsolatedTestAccount(email: string | null | undefined): boolean {
+  return /^agent-test\+[a-z0-9-]+@example\.com$/i.test(String(email ?? "").trim());
+}
+
+/** The mode for one signed-in account; decided only on the server. */
+export function stripeModeFor(email: string | null | undefined): StripeMode {
+  return isIsolatedTestAccount(email) ? "test" : stripeMode();
+}
+
 /** The secret key for the active mode, or null when it isn't configured. */
 export function stripeSecretKey(): string | null {
-  const mode = stripeMode();
+  return stripeSecretKeyFor(stripeMode());
+}
+
+export function stripeSecretKeyFor(mode: StripeMode): string | null {
   const key = mode === "test"
     ? Deno.env.get("STRIPE_TEST_SECRET_KEY")
     : Deno.env.get("STRIPE_SECRET_KEY");
@@ -29,8 +46,11 @@ export function stripeSecretKey(): string | null {
  * refuse to transact rather than create a charge in the wrong environment.
  */
 export function stripeModeConflict(): string | null {
-  const mode = stripeMode();
-  const key = stripeSecretKey();
+  return stripeModeConflictFor(stripeMode());
+}
+
+export function stripeModeConflictFor(mode: StripeMode): string | null {
+  const key = stripeSecretKeyFor(mode);
   if (!key) return null;
   // Restricted keys (rk_) are valid secret keys too.
   const keyMode = /^(sk|rk)_test_/.test(key) ? "test" : /^(sk|rk)_live_/.test(key) ? "live" : null;

@@ -50,7 +50,7 @@ import { lawnCheckoutGate } from "../_shared/lawn-gate.ts";
 import { cleaningCheckoutGate } from "../_shared/cleaning-gate.ts";
 import { groupsFor, verifyScopeAcceptance } from "../_shared/scope.ts";
 import { savePlanLines, type PlanLine } from "../_shared/plan-lines.ts";
-import { stripeMode, stripeModeConflict, stripeSecretKey } from "../_shared/stripe-mode.ts";
+import { stripeMode, stripeModeConflict, stripeSecretKey, stripeModeFor, stripeSecretKeyFor, stripeModeConflictFor, type StripeMode } from "../_shared/stripe-mode.ts";
 import { FLORIDA_TAX, cartTriggersFloridaTax, getFloridaTaxRateId } from "../_shared/florida-tax.ts";
 import { resolveDeepCleanLines } from '../_shared/deep-clean-checkout.ts';
 import { checkoutFailure } from '../_shared/checkout-failure.ts';
@@ -135,9 +135,9 @@ const CheckoutInputSchema = z.object({
 
 /** The price id for the active Stripe mode — test bookings use the test twin. */
 // deno-lint-ignore no-explicit-any
-function priceIdOf(row: any): string {
-  const id = stripeMode() === "test" ? row?.stripe_price_id_test ?? null : row?.stripe_price_id ?? null;
-  if (!id) throw new Error(`no ${stripeMode()}-mode price id for lookup_key ${row?.lookup_key ?? row?.addon_name}`);
+function priceIdOf(row: any, mode: StripeMode): string {
+  const id = mode === "test" ? row?.stripe_price_id_test ?? null : row?.stripe_price_id ?? null;
+  if (!id) throw new Error(`no ${mode}-mode price id for lookup_key ${row?.lookup_key ?? row?.addon_name}`);
   return id;
 }
 
@@ -165,6 +165,14 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: "unauthorized" }, 401);
   }
   const user = userData.user;
+  // Per-account Stripe mode: isolated test accounts use test keys and test prices only.
+  const mode = stripeModeFor(user.email);
+  const secretKey = stripeSecretKeyFor(mode);
+  const accountModeConflict = stripeModeConflictFor(mode);
+  if (!secretKey || accountModeConflict) {
+    console.error("[stripe-mode]", accountModeConflict ?? `${mode} key missing`);
+    return jsonResponse({ ok: false, error: "Stripe misconfigured" }, 500);
+  }
 
   let body: unknown;
   try {
@@ -287,7 +295,7 @@ Deno.serve(async (req) => {
         services: input.services.map((s) => `${s.service}:${s.size}:${s.frequency}`),
       },
       fn: async () => {
-        const stripe = new Stripe(STRIPE_SECRET_KEY, {
+        const stripe = new Stripe(secretKey, {
           apiVersion: "2024-12-18.acacia",
           httpClient: Stripe.createFetchHttpClient(),
         });
@@ -353,7 +361,7 @@ Deno.serve(async (req) => {
           if (surcharge < 0) throw new Error("property_requires_quote");
 
           if (s.service === "detailing") carCareIndices.add(line_items.length);
-          line_items.push({ price: priceIdOf(row), quantity: quantityFor(s.service, cadence) });
+          line_items.push({ price: priceIdOf(row, mode), quantity: quantityFor(s.service, cadence) });
 
           const visits = visitsPerMonthFor(s.service, cadence);
           if (surcharge > 0) {
@@ -362,7 +370,7 @@ Deno.serve(async (req) => {
             const surKey = s.service === "cleaning" ? "surcharge_cleaning_xl" : "surcharge_lawn_xl";
             const surRow = priceRows?.find((r) => r.lookup_key === surKey);
             if (!surRow) throw new Error(`no active catalog price for lookup_key ${surKey}`);
-            line_items.push({ price: priceIdOf(surRow), quantity: visits });
+            line_items.push({ price: priceIdOf(surRow, mode), quantity: visits });
           }
 
           planLines.push({
@@ -375,7 +383,7 @@ Deno.serve(async (req) => {
             per_visit_cents: Math.round((perVisitPrice(s.service, size, cadence) + surcharge) * 100),
             monthly_cents: Math.round(monthlyPrice(s.service, size, cadence, surcharge) * 100),
             lookup_key: key,
-            stripe_price_id: priceIdOf(row),
+            stripe_price_id: priceIdOf(row, mode),
             // Contractor pay is deliberately NOT part of the snapshot: the plan
             // line is customer-readable. Visit pay is derived server-side from
             // canon by generate_recurring_visits.
@@ -387,7 +395,7 @@ Deno.serve(async (req) => {
           const row = priceRows?.find((r) => r.lookup_key === carWashKey);
           if (!row) throw new Error(`no active catalog price for lookup_key ${carWashKey}`);
           carCareIndices.add(line_items.length);
-          line_items.push({ price: priceIdOf(row), quantity: 1 });
+          line_items.push({ price: priceIdOf(row, mode), quantity: 1 });
         }
 
         // ---------- Resolve one-time add-on prices ----------

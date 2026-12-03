@@ -1,5 +1,6 @@
 # Readiness continuation — Dec 3 05:23 UTC
-- [ ] Five checkout flows: isolated test member, test Stripe only, actual webhook and dashboard readback; never change global live mode.
+- [x] Checkout flows (Dec 3 13:48–13:58 UTC, isolated agent-test account, Stripe test only): embedded pay → webhook → active $82 lawn plan on dashboard; hosted session cs_test created (hCaptcha blocks automated completion); pause/resume/cancel/undo each processed by webhook. Zaps suppressed, 0 notifications.
+- [ ] Pro journey (application → assignment → completion → pay) still not run.
 - [ ] Full isolated Pro/member journey with provider evidence, no real contact or payout.
 - [ ] Fresh per-job terminal completion proof and deduplicated delivery/bounce reconciliation; never force live senders to manufacture proof.
 - [ ] Cold mobile dashboard/checkout >=90, dashboard CLS0, returning-worker browser recovery.

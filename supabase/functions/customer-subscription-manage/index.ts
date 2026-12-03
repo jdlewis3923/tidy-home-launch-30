@@ -12,7 +12,7 @@ import { handleCors, jsonResponse } from "../_shared/cors.ts";
 import { withLogging } from "../_shared/withLogging.ts";
 import { resolveStripeCurrentPeriodEnd } from "../_shared/resolve-stripe-current-period-end.ts";
 import { cancelRefundCents, monthsUsed } from "../_shared/prepaid-year.ts";
-import { stripeSecretKey } from "../_shared/stripe-mode.ts";
+import { stripeSecretKey, stripeSecretKeyFor, stripeModeFor } from "../_shared/stripe-mode.ts";
 
 // Mode-aware: in test mode this is STRIPE_TEST_SECRET_KEY. Reading
 // STRIPE_SECRET_KEY directly made cancel and pause 500 on a test-mode plan.
@@ -47,6 +47,9 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: "unauthorized" }, 401);
   }
   const userId = userData.user.id;
+  // Isolated test accounts manage their test-mode plan with the test key only.
+  const accountKey = stripeSecretKeyFor(stripeModeFor(userData.user.email));
+  if (!accountKey) return jsonResponse({ ok: false, error: "Stripe not configured" }, 500);
 
   let body: unknown;
   try {
@@ -115,7 +118,7 @@ Deno.serve(async (req) => {
           };
         }
 
-        const stripe = new Stripe(STRIPE_SECRET_KEY, {
+        const stripe = new Stripe(accountKey, {
           apiVersion: "2024-12-18.acacia",
           httpClient: Stripe.createFetchHttpClient(),
         });
