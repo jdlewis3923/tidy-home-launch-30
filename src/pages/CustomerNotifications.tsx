@@ -1,3 +1,4 @@
+import "@/styles/member-utilities.css";
 /**
  * Customer notification preferences — controls SMS volume.
  *

@@ -1323,6 +1323,9 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-step-image > span { bottom:12px; left:12px; top:auto; }
 @media (prefers-reduced-motion:reduce) { .tidy-motion button:active:not(:disabled) { transform:none!important; } }
 
+/* Homepage below-fold sections: skip style/layout until near the viewport. */
+.home-cv-section { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+
 /* Phones: skip style/layout for below-fold founding sections until they near the viewport. */
 @media (max-width: 767px) {
   .founding-landing-main > :is(.founding-plans-section, .founding-how-section, .founding-trust-section, .founding-footer-section) {

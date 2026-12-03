@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense, useRef, type ReactNode } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense, useRef, Children, type ReactNode } from "react";
 import { RESERVATIONS_MODE } from "@/lib/launch";
 import { initScrollTracking } from "@/lib/tracking";
 import Navbar from "@/components/Navbar";
@@ -41,7 +41,7 @@ function BelowFold({ children }: { children: ReactNode }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  return <div ref={ref} className="min-h-48">{visible && <Suspense fallback={null}>{children}</Suspense>}</div>;
+  return <div ref={ref} className="min-h-48">{visible && <Suspense fallback={null}>{Children.map(children, (child, i) => <div key={i} className="home-cv-section">{child}</div>)}</Suspense>}</div>;
 }
 
 const Index = () => {
