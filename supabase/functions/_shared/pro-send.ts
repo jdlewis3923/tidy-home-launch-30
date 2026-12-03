@@ -121,6 +121,7 @@ export async function sendProEmail(admin: SupabaseClient, args: {
     tags: ['pro', args.key],
     attachment: args.attachment,
     label: `pro-email:${args.key}`,
+    idempotencyKey: `pro-email:${args.applicantId ?? args.to.trim().toLowerCase()}:${args.key}:${args.triggeredBy}`,
   });
   await admin.from('email_send_log').insert({
     template_name: `pro:${args.key}`,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useHasRoleState } from '@/hooks/useHasRole';
@@ -9,11 +9,12 @@ import { Link } from 'react-router-dom';
 type Template={id:string;name:string;source:string;subject:string;lang:string;status:string;html?:string};
 export default function AdminEmailGallery(){
  const {hasRole,isLoading}=useHasRoleState('admin');
+ const previewRequest=useRef(0);
  const [templates,setTemplates]=useState<Template[]>([]),[selected,setSelected]=useState<Template|null>(null),[search,setSearch]=useState(''),[group,setGroup]=useState('all'),[mode,setMode]=useState<'desktop'|'mobile'>('desktop'),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const load=async()=>{setLoading(true);setError('');const {data,error}=await supabase.functions.invoke('email-gallery',{method:'GET'});if(error)setError('Email previews could not load. Try again.');else setTemplates(data.templates??[]);setLoading(false);};
  useEffect(()=>{if(hasRole)void load();},[hasRole]);
  const filtered=useMemo(()=>templates.filter(t=>(group==='all'||(group==='excluded'?t.status==='excluded':t.source.startsWith(group)))&&`${t.name} ${t.subject} ${t.source} ${t.lang}`.toLowerCase().includes(search.toLowerCase())),[templates,search,group]);
- const open=async(t:Template)=>{setSelected({...t,html:undefined});setError('');const {data,error}=await supabase.functions.invoke(`email-gallery?id=${encodeURIComponent(t.id)}`,{method:'GET'});if(error)setError('This preview could not load. Try again.');else {setSelected(data.template); if(window.innerWidth<768) document.getElementById('email-preview')?.scrollIntoView({behavior:'smooth'});}};
+ const open=async(t:Template)=>{const request=++previewRequest.current;setSelected({...t,html:undefined});setError('');const {data,error}=await supabase.functions.invoke(`email-gallery?id=${encodeURIComponent(t.id)}`,{method:'GET'});if(request!==previewRequest.current)return;if(error)setError('This preview could not load. Try again.');else {setSelected(data.template); if(window.innerWidth<768) document.getElementById('email-preview')?.scrollIntoView({behavior:'smooth'});}};
  if(isLoading)return <div className="p-6 text-muted-foreground">Loading…</div>;
  if(!hasRole)return <Navigate to="/login" replace/>;
  return <main className="mx-auto max-w-[1500px] p-4 md:p-6">

@@ -11,12 +11,13 @@ import '../_shared/http.ts'; // bounds every outbound call in this invocation (t
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const RETENTION_DAYS = 30;
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
   if (!(await isCronAuthorized(req))) return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
@@ -110,4 +111,4 @@ Deno.serve(async (req) => {
     });
     return jsonResponse({ ok: false, error: message, ...result }, 500);
   }
-});
+}));

@@ -14,6 +14,7 @@ import { admin } from '../_shared/jobber.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import * as R from '../_shared/pro-pay-rules.ts';
+import { messageIdentity } from '../_shared/message-identity.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 
 const BASE_NAMES = /^(House Cleaning|Lawn Care|Shine Complete|Maintenance Wash|Full Detail|Car Wash Add-On)/;
@@ -184,7 +185,7 @@ async function statements(db: SupabaseClient, weekStart: string, dryRun: boolean
         <p style="color:#5b6b80">${es ? '¿Preguntas? Llama al (786) 829-1141.' : 'Questions? Call (786) 829-1141.'}</p>`,
     });
     if (dryRun) { sent.push({ pro: p.name, total, ytd, dry_run: true }); continue; }
-    const res = await sendBrevoEmail({ to: [{ email: p.email, name: p.name }], marketing: false, subject: es ? `Tidy: tu pago ${built.payout_friday}` : `Tidy pay statement — ${built.payout_friday}`, htmlContent: html, tags: ['pro-pay-statement'], label: 'pro-pay-statement' });
+    const res = await sendBrevoEmail({ to: [{ email: p.email, name: p.name }], marketing: false, subject: es ? `Tidy: tu pago ${built.payout_friday}` : `Tidy pay statement — ${built.payout_friday}`, htmlContent: html, tags: ['pro-pay-statement'], label: 'pro-pay-statement', idempotencyKey: messageIdentity('pro-pay', p.connecteam_user_id, built.week_start) });
     if (!res.sent) await alert(db, `pay_statement_fail:${p.connecteam_user_id}:${built.week_start}`, `Pay statement email failed: ${p.name}`, res.reason ?? 'unknown');
     sent.push({ pro: p.name, total, ytd, sent: res.sent });
   }

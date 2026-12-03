@@ -7,6 +7,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import { writeAlert } from '../_shared/alerts.ts';
 import {
   TRIGGER_SERVICES, type TriggerService, type TriggerColor, type TriggerConfig, DEFAULT_TRIGGER_CONFIG,
@@ -187,7 +188,7 @@ async function tick() {
   return { changes, services: report.services.map((s) => ({ service: s.service, color: s.color, forecast_pct: s.forecast_pct })) };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   try {
     const body = await req.json().catch(() => ({}));
@@ -199,4 +200,4 @@ Deno.serve(async (req) => {
     console.error('hiring-triggers', (e as Error).message);
     return jsonResponse({ error: (e as Error).message }, 500);
   }
-});
+}));

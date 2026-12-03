@@ -20,6 +20,8 @@ import { renderLifecycleEmail } from '../_shared/lifecycle-email.ts';
 import { lifecycleCanSend, lifecycleTemplatePair } from '../_shared/lifecycle-policy.ts';
 import { fmtLaunchDate } from '../_shared/launch.ts';
 import { savedCardExpiry } from '../_shared/card-expiry.ts';
+import { messageIdentity } from '../_shared/message-identity.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -61,7 +63,7 @@ async function sendSmsRow(admin: ReturnType<typeof createClient>, to: string, bo
   return { ok: false as const, error: `send-twilio-sms ${resp.status}: ${String(data?.error ?? '').slice(0, 200)}` };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (!(await isCronAuthorized(req))) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: corsHeaders });
@@ -248,7 +250,7 @@ Deno.serve(async (req) => {
     let sendError: string | null = null;
 
     if (row.channel === 'sms') {
-      const r = await sendSmsRow(admin, contact.phone, bodyText, `lifecycle-${row.id}-a${row.attempts}`);
+      const r = await sendSmsRow(admin, contact.phone, bodyText, messageIdentity('lifecycle', row.id, row.template_key));
       sendOk = r.ok;
       if (r.ok) providerId = r.sid;
       else sendError = r.error ?? 'sms failed';
@@ -266,6 +268,7 @@ Deno.serve(async (req) => {
           subject: subject || 'Tidy',
           htmlContent: html,
           label: `lifecycle:${row.template_key}`,
+          idempotencyKey: messageIdentity('lifecycle', row.id, row.template_key),
         });
         sendOk = r.sent;
         providerId = r.messageId ?? null;
@@ -319,4 +322,4 @@ Deno.serve(async (req) => {
   return new Response(JSON.stringify({ ok: true, shadow, ...results }), {
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
-});
+}));

@@ -116,7 +116,7 @@ export async function afterVisitComplete(admin: any, visit: Visit, now = new Dat
           <p style="margin:18px 0 0;color:#475569">${GUARANTEE_REPLY_LINE}</p>`,
         artTopic: 'your visit',
       });
-      const r = await sendBrevoEmail({ to: email, marketing: false, subject: 'How was your Tidy visit?', htmlContent: html, tags: ['post-visit'], label: 'post-visit' });
+      const r = await sendBrevoEmail({ to: email, marketing: false, subject: 'How was your Tidy visit?', htmlContent: html, tags: ['post-visit'], label: 'post-visit', idempotencyKey: `post-visit-email:${visit.id}` });
       out.post_visit_email = r.sent ? 'sent' : r.reason;
     }
 
@@ -169,7 +169,7 @@ async function queueAsk(admin: any, visit: Visit, kind: 'review' | 'referral', s
       artTopic: 'review',
     });
     const e = await sendBrevoEmail({ to: email, marketing: false, subject: 'One tap: a quick Google review?', htmlContent: html,
-      tags: ['review-ask'], label: `review-ask-${seq}`, scheduledAt: release.toISOString() }).catch(() => ({ sent: false }));
+      tags: ['review-ask'], label: `review-ask-${seq}`, idempotencyKey: `review-ask-email:${ask.id}`, scheduledAt: release.toISOString() }).catch(() => ({ sent: false }));
     emailed = !!(e as { sent?: boolean }).sent;
   }
   await admin.from('member_asks').update({ status: r.queued || emailed ? 'sent' : 'skipped' }).eq('id', ask.id);
@@ -198,7 +198,7 @@ export async function maybePromoteProPartner(admin: any, applicantId: string | n
         bodyHtml: `<p>${a?.first_name ?? 'A Pro'} met all three conditions — 50 completed visits, a 4.8 average rating and 60 days active. The 10% raise applied automatically and starts on their next visit. Nothing for you to approve.</p>`,
         artTopic: 'report',
       }),
-      tags: ['pro-partner'], label: 'pro-partner-promoted',
+      tags: ['pro-partner'], label: 'pro-partner-promoted', idempotencyKey: `pro-partner-promoted:${applicantId}`,
     }).catch(() => null);
   }
   return data;

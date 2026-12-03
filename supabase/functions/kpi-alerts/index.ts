@@ -20,6 +20,7 @@ import '../_shared/http.ts'; // bounds every outbound call in this invocation (t
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import { num, round } from '../_shared/kpi-engine.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -243,7 +244,7 @@ const EVALUATORS: Record<string, Evaluator> = {
   },
 };
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
 
@@ -373,4 +374,4 @@ Deno.serve(async (req) => {
     console.error('[kpi-alerts] failed:', msg);
     return jsonResponse({ ok: false, error: msg }, 500);
   }
-});
+}));

@@ -1,3 +1,11 @@
+# Whole-site readiness acceptance (Dec 3)
+- [ ] Extend publish gate with honest checkout-flow coverage and run real DB trigger regression; no live mode changes or charges.
+- [ ] Verify test Pro fulfillment and provider boundaries; preserve test assignment and privacy gates.
+- [ ] Audit scheduled terminal outcomes and repair missing instrumentation without triggering real sends.
+- [ ] Verify once-only email/SMS receipts and migrate Brevo 46–48; brand managed auth templates.
+- [ ] Measure live mobile home/founding/checkout/dashboard and publish passing changes.
+- [ ] Report evidence-based per-area scores and exact remaining blockers.
+
 # Live payment trigger hotfix (Dec 3, urgent)
 - [x] Recorded idempotent is_sample / credited_at hotfixes; audited all 7 shared trigger functions and fixed route-table sample/assigned-Pro access in pipeline guard.
 - [x] Actual admin-run database gate passed: 16 subscription triggers, insert/update/pause/resume/cancel and duplicate invoice.paid + subscription.created/updated; rollback-only refund cleanup passed; zero retained fixtures. 795/795 unit tests; CI fails closed if test credentials are missing.

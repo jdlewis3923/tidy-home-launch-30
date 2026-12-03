@@ -23,7 +23,7 @@ Deno.serve(async req=>{
   const label=`email-v2-owner-sample:${id}:20261202`;
   const {data:existing}=await admin.from('email_send_log').select('brevo_message_id').eq('triggered_by',label).eq('status','sent').limit(1).maybeSingle();
   if(existing?.brevo_message_id){results.push({id,messageId:existing.brevo_message_id,alreadySent:true});continue;}
-  const result=await sendBrevoEmail({to:{email:'jdlewis3923@gmail.com',name:'Justin'},adminChannel:'test',marketing:false,subject:template.subject,htmlContent:template.html,label,tags:['email-v2-owner-sample']});
+  const result=await sendBrevoEmail({to:{email:'jdlewis3923@gmail.com',name:'Justin'},adminChannel:'test',marketing:false,subject:template.subject,htmlContent:template.html,label,idempotencyKey:label,tags:['email-v2-owner-sample']});
   await logEmail(admin,id,'jdlewis3923@gmail.com',template.subject,result,label);results.push({id,...result});
   if(!result.sent)return jsonResponse({error:'sample_send_failed',results},502);
  }

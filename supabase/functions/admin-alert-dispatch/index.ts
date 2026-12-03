@@ -15,6 +15,7 @@ import '../_shared/http.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { ownerEmail } from '../_shared/owner-email.ts';
@@ -362,7 +363,7 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   return { edition, email: emailResult, sms, sections: shown.map((s) => `${s.title} (${s.items.length})`), nothing };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   const cron = await isCronAuthorized(req);
   const auth = cron ? { ok: true as const } : await requireServiceOrAdmin(req);
@@ -408,4 +409,4 @@ Deno.serve(async (req) => {
   }
   if (h === 21) out.digest = await digest(admin, 'tonight');
   return json({ ok: true, ...out });
-});
+}));

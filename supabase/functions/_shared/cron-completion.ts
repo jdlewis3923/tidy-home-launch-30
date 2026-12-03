@@ -2,6 +2,7 @@ import { vendorFetch } from './http.ts';
 import { cronOutcome } from './cron-outcome.ts';
 import { isCronAuthorized } from './cron-auth.ts';
 import { requireServiceOrAdmin } from './admin-auth.ts';
+import { scheduledJobIdentity } from './cron-job-identity.ts';
 
 export function withCronCompletion(handler: (req: Request) => Promise<Response>, requireTrusted = false) {
   return async (req: Request): Promise<Response> => {
@@ -12,14 +13,13 @@ export function withCronCompletion(handler: (req: Request) => Promise<Response>,
     // Older scheduled service calls carry Bearer but no job header. Map only
     // their established action; manual admin sessions never become cron runs.
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!job && serviceKey && req.headers.get('Authorization') === `Bearer ${serviceKey}`) {
-      const action = (await req.clone().json().catch(() => ({}))).action;
-      if (fn === 'jobber-sync' && action === 'reconcile') job = 'jobber-reconcile-nightly';
-      if (fn === 'jobber-sync' && action === 'poll_reports') job = 'connecteam-visit-reports-10min';
-      if (fn === 'connecteam-paperwork' && (!action || action === 'sync')) job = 'connecteam-paperwork-15min';
-      if (fn === 'pro-pay' && action === 'statements') job = 'pro-pay-statements-friday';
-      if (fn === 'sms-status-backfill') job = 'sms-status-backfill-hourly';
-    }
+    const servicePresented = req.headers.get('x-cron-key') ?? req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
+    const trusted = !!serviceKey && servicePresented === serviceKey;
+    const requestBody = await req.clone().json().catch(() => ({}));
+    if (!job) job = scheduledJobIdentity(fn, requestBody, trusted);
+    // Header names alone are not proof of a scheduled call. Authenticate them
+    // before writing privileged completion evidence (including vault-key jobs).
+    if (job && !trusted && !(await isCronAuthorized(req))) job = null;
     let response: Response;
     try {
       if (requireTrusted && !(await isCronAuthorized(req))) {

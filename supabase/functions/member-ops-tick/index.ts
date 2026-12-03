@@ -16,6 +16,8 @@ import { applyMemberCredit } from '../_shared/member-credits.ts';
 import { RENEWAL_NOTICE_DAYS, yearlyPriceCents } from '../_shared/prepaid-year.ts';
 import { stripeSecretKey } from '../_shared/stripe-mode.ts';
 import { runGrowthTick } from '../_shared/growth-asks.ts';
+import { messageIdentity } from '../_shared/message-identity.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -23,7 +25,7 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   try {
     // Scheduled calls present the Vault service key (x-cron-key); accept it, else require service/admin.
@@ -134,6 +136,7 @@ Deno.serve(async (req) => {
             }),
             tags: ['member-notification', n.kind],
             label: `member-${n.kind}`,
+            idempotencyKey: messageIdentity('member-notification', n.id, n.kind),
           });
           status = res.sent ? 'sent' : 'failed';
           err = res.sent ? null : (res.reason ?? 'unknown');
@@ -153,4 +156,4 @@ Deno.serve(async (req) => {
     console.error('[member-ops-tick]', msg);
     return jsonResponse({ ok: false, error: msg }, 500);
   }
-});
+}));

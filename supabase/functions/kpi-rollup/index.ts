@@ -12,6 +12,7 @@ import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { loadLaunchConfig } from '../_shared/launch-config.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import {
   DEFAULT_CONSTANTS, KpiConstants, LEAD_DAYS_FIELD, MINUTES_PER_SUB_WEEK,
   MINUTES_PER_VISIT, SERVICE_CODES, SERVICE_DB_KEYS, SERVICE_NAMES, ServiceCode,
@@ -447,7 +448,7 @@ async function plumbingBlock(s: SupabaseClient) {
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
 
@@ -531,4 +532,4 @@ Deno.serve(async (req) => {
     console.error('[kpi-rollup] failed:', msg);
     return jsonResponse({ ok: false, error: msg }, 500);
   }
-});
+}));

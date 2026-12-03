@@ -4,6 +4,7 @@ import {corsHeaders} from 'npm:@supabase/supabase-js@2/cors';
 import {z} from 'npm:zod@3';
 import {requireServiceOrAdmin} from '../_shared/admin-auth.ts';
 import {isCronAuthorized} from '../_shared/cron-auth.ts';
+import {withCronCompletion} from '../_shared/cron-completion.ts';
 import {missingKeys,kitComplete,fieldsFor,SERVICE_LABEL,type Service} from '../_shared/pro-application.ts';
 import {hireApplication,noteKitToConnecteam} from '../_shared/pro-hire.ts';
 import {buildFinishProfileEmail} from '../_shared/finish-profile-email.ts';
@@ -27,7 +28,7 @@ const publicView=(r:any)=>({token:r.token,kind:r.kind,service:r.service,stage:r.
 function clean(service:Service,answers:Record<string,unknown>){const keys=new Set(fieldsFor(service).filter(f=>f.type!=='file').map(f=>f.key));const out:Record<string,unknown>={};for(const [k,v] of Object.entries(answers))if(keys.has(k))out[k]=Array.isArray(v)?v.map(String).slice(0,10).map(s=>s.slice(0,40)):String(v??'').slice(0,300);return out;}
 async function byToken(token?:string){if(!token)return null;const {data}=await db.from('pro_applications').select('*').eq('token',token).maybeSingle();return data;}
 
-Deno.serve(async req=>{
+Deno.serve(withCronCompletion(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
  const raw=await req.text();if(raw.length>MAX_JSON)return reply({error:'too_large'},413);
  const parsed=Body.safeParse(JSON.parse(raw||'{}'));if(!parsed.success)return reply({error:'invalid_request',detail:parsed.error.flatten().fieldErrors},400);
@@ -78,7 +79,7 @@ Deno.serve(async req=>{
   }
   return reply({error:'unknown_action'},400);
  }catch(e){const error=e instanceof Error?e.message:JSON.stringify(e);await db.from('integration_logs').insert({source:'internal',event:`pro-application.${b.action}`,status:'error',detail:error});return reply({error},500);}
-});
+}));
 
 async function signed(files:Record<string,any>){const out:Record<string,{url:string;name:string}>={};for(const [k,v] of Object.entries(files??{})){const {data}=await db.storage.from(BUCKET).createSignedUrl(v.path,3600);if(data)out[k]={url:data.signedUrl,name:v.name};}return out;}
 
