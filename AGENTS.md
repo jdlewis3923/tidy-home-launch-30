@@ -29,7 +29,7 @@
 - Admin root isolates a behind-content canvas; mobile tabs wrap — why: no covered or unreachable pages.
 - LinkedIn photo credits use a structured notes marker parsed by socialPhotoCredits — why: credit follows locked images without schema changes.
 - LinkedIn confirms only via receipt callback, owner-pasted post link (linkedin_manual_confirm), or a logged owner-verified-live record (external_post_id 'linkedin:owner-verified:<id>'); a released post (linkedin_manual_release) is never auto-claimed again until explicitly rescheduled — why: a confirmed post can never be resent.
-- Pro badge numbers come only from `next_free_pro_number` (skips taken numbers); `pro_journey_regression()` (rollback-only, run by the DB CI script) proves hire→assign→GPS→photo/checklist→complete→payday — why: a duplicate number blocked the next real Pro's paperwork.
+- Pro numbers come only from `next_free_pro_number`; rollback-only `pro_journey_regression()` is in DB CI — why: duplicates blocked signing.
 - Pipeline migrations/gates never touch archived or `is_test` records; test Pros are excluded from every count and never assignable — why: preserve test and declined records.
 - Lifecycle uses transactional event-ledger dispatch; visit events preserve stages, rules default shadow, simulations require admin + is_test — why: no duplicate/test sends.
 - Growth initiatives live in roadmap_initiatives/items; customer code gates new pieces only via feature_enabled(switch_key), flipped by roadmap-tick at 8 AM ET launch day or Launch now — why: everything ships dark and unveils automatically.
@@ -51,11 +51,11 @@
 - Owner SMS holds apply only to administrative messages and cancel outbox retries without claiming delivery; member transactions use explicit purpose-aware routing — why: digest policy must not swallow payment confirmation.
 - Webhook delivery uses `_shared/webhook-delivery.ts` to count actual callback events, not provider API calls; explicit tests are excluded — why: checkout retries are not failed webhooks.
 - Card-expiry mail rechecks active non-test saved-card facts through `_shared/card-expiry.ts` before provider/lifecycle sends and derives expiry tokens from those facts — why: reservations and blank caller fields cannot trigger expiry warnings.
-- Stripe mode is server-set (`STRIPE_MODE`, unset = live); only `agent-test+<id>@example.com` accounts get test keys/prices (`stripeModeFor`); the webhook reads their test events with the test key and suppresses their Zaps/dunning; browser follows the reported mode — why: prove checkout without touching live members.
+- Stripe mode is server-set (unset = live); only `agent-test+<id>@example.com` get test keys/prices via `stripeModeFor`; webhook suppresses their Zaps/dunning — why: test checkout without touching live members.
 - Customer "Text us" entries open the in-site chat via `openTidyChat(context)`; payment-error chats always notify the owner — why: help stays on the page with context.
 - Routes and payment steps remain dynamic imports; Stripe uses the pure loader, animation uses LazyMotion/domAnimation, and scroll geometry is cached outside scroll handlers — why: preserve interactions without blocking customer first paint.
 - English startup excludes the Spanish dictionary; Spanish suspends until its unchanged dictionary loads, and public route code warms alongside visibility reads without bypassing gates — why: smaller startup with complete translation and identical access rules.
 - Toast renderers load on interaction or pending notices; nonessential chat/pixels start after idle warmup, while explicit chat requests and queued attribution remain immediate — why: third-party scripts must not compete with initial mobile rendering.
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
-- Member screens read only active/paused subs with a Stripe ID; copy never says launching/new, dates from launch_config — why: no fake billing; established brand.
+- Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.

@@ -1,6 +1,6 @@
 # Readiness continuation — Dec 3 05:23 UTC
 - [x] Checkout flows (Dec 3 13:48–13:58 UTC, isolated agent-test account, Stripe test only): embedded pay → webhook → active $82 lawn plan on dashboard; hosted session cs_test created (hCaptcha blocks automated completion); pause/resume/cancel/undo each processed by webhook. Zaps suppressed, 0 notifications.
-- [ ] Pro journey (application → assignment → completion → pay) still not run.
+- [x] Pro journey (Dec 3 14:30 UTC): rollback-only `pro_journey_regression()` passed — unprivileged application, provisioning, unverified/lapsed COI blocked, assign, 150 m GPS, photo+12-key checklist gates, complete, pay locked $40, payout week Fri Dec 25; 0 rows retained. Found and fixed duplicate Pro number (TIDY-0003) that would have blocked the next real signing.
 - [ ] Full isolated Pro/member journey with provider evidence, no real contact or payout.
 - [ ] Fresh per-job terminal completion proof and deduplicated delivery/bounce reconciliation; never force live senders to manufacture proof.
 - [ ] Cold mobile dashboard/checkout >=90, dashboard CLS0, returning-worker browser recovery.
