@@ -39,7 +39,7 @@ export default function AdminSocial() {
   const [pv, setPv] = useState({ launch: "", conversion: "", car: "" });
   const [preview, setPreview] = useState<PlanResult[] | null>(null);
   const [busy, setBusy] = useState(false);
-  const [range, setRange] = useState<'fortnight' | 'month'>('fortnight');
+  const [range, setRange] = useState<'fortnight' | 'month' | 'grid'>('grid');
   const [moves, setMoves] = useState<Record<string, string>>({});
   const [dryRun, setDryRun] = useState<Array<{ source_id: string; scheduled_for: string; caption: string; image_url: string; result: { ok: boolean; reason?: string } }> | null>(null);
   const [platformFilter,setPlatformFilter]=useState(() => params.get('platform') === 'linkedin' ? 'linkedin' : 'all');
@@ -255,13 +255,29 @@ export default function AdminSocial() {
     );
   };
 
+  const grid = placed.filter((p) => p.scheduled_for && !p.posted_at && ['scheduled', 'armed'].includes(p.status) && Date.parse(p.scheduled_for) >= now - 3600000 && Date.parse(p.scheduled_for) < now + 30 * 86400000)
+    .sort((a, b) => (a.scheduled_for ?? '').localeCompare(b.scheduled_for ?? ''));
+  const removePost = async (p: Post) => {
+    if (!window.confirm(`Remove ${label(p)} (${p.scheduled_for ? fmt(p.scheduled_for) : ''})? It will not publish.`)) return;
+    const { error } = await supabase.from('social_launch_posts').update({ archived_at: new Date().toISOString(), archive_reason: 'Removed by owner from 30-day grid' }).eq('id', p.id).in('status', ['scheduled', 'armed']);
+    if (error) toast.error(error.message); else { toast.success('Removed'); await load(); }
+  };
+  const swapNext = async (p: Post) => {
+    const next = grid.find((q) => q.channel === p.channel && (q.scheduled_for ?? '') > (p.scheduled_for ?? ''));
+    if (!next) { toast.error('No later post on this channel to swap with'); return; }
+    const a = p.scheduled_for, b = next.scheduled_for;
+    const r1 = await supabase.from('social_launch_posts').update({ scheduled_for: b, manual_schedule: true }).eq('id', p.id);
+    const r2 = await supabase.from('social_launch_posts').update({ scheduled_for: a, manual_schedule: true }).eq('id', next.id);
+    if (r1.error || r2.error) toast.error((r1.error ?? r2.error)!.message); else { toast.success('Swapped with the next post'); await load(); }
+  };
+
   return (
     <main className="mx-auto max-w-6xl space-y-5 p-6">
       <header>
         <Link to="/admin" className="text-sm text-muted-foreground hover:underline">← Admin</Link>
         <h1 className="mt-2 text-3xl font-bold text-foreground">Social calendar</h1>
         {linkedinReady && <p className={`mt-2 border p-3 text-sm ${linkedinEnabled ? 'border-primary text-foreground' : 'border-destructive text-destructive'}`}>{linkedinEnabled ? 'LinkedIn publishing is on. Confirmed posts will not be resent.' : 'LinkedIn calendar held. Photo and text must both have confirmed post links before activation. Uncertain posts will not be resent.'}</p>}
-        <div className="mt-3 flex flex-wrap gap-2"><Button variant={range === 'fortnight' ? 'default' : 'outline'} onClick={() => setRange('fortnight')}>Next 14 days</Button><Button variant={range === 'month' ? 'default' : 'outline'} onClick={() => setRange('month')}>All months</Button><Button variant="outline" onClick={() => void runDry()} disabled={busy}>Run publishing dry-run</Button>{linkedinReady && !linkedinEnabled && <Button onClick={() => void enableLinkedin()} disabled={busy}>Turn LinkedIn publishing on</Button>}</div>
+        <div className="mt-3 flex flex-wrap gap-2"><Button variant={range === 'grid' ? 'default' : 'outline'} onClick={() => setRange('grid')}>30-day grid</Button><Button variant={range === 'fortnight' ? 'default' : 'outline'} onClick={() => setRange('fortnight')}>Next 14 days</Button><Button variant={range === 'month' ? 'default' : 'outline'} onClick={() => setRange('month')}>All months</Button><Button variant="outline" onClick={() => void runDry()} disabled={busy}>Run publishing dry-run</Button>{linkedinReady && !linkedinEnabled && <Button onClick={() => void enableLinkedin()} disabled={busy}>Turn LinkedIn publishing on</Button>}</div>
         <div className="mt-3 flex gap-2"><Button variant={platformFilter==='all'?'default':'outline'} onClick={()=>setPlatformFilter('all')}>All platforms</Button><Button variant={platformFilter==='linkedin'?'default':'outline'} onClick={()=>setPlatformFilter('linkedin')}>LinkedIn</Button></div>
         <p className="mt-2 text-sm text-muted-foreground">Facebook, Instagram and LinkedIn publish automatically from here. Nextdoor is manual: copy the caption, download the image, post it, then mark it posted.</p>
         {linkedinReady === false && (
@@ -311,8 +327,30 @@ export default function AdminSocial() {
           </Button>
         ))}
       </div>}
-      {shown.length === 0 && <p className="text-sm text-muted-foreground">No posts in this period.</p>}
-      {shown.filter(p=>platformFilter==='all'||p.channel===platformFilter).flatMap(p => (p.channel === 'meta_combined' ? ['facebook', 'instagram'] : [p.channel]).map(platform => card(p, platform)))}
+      {range === 'grid' && (
+        <section data-testid="social-30-day-grid">
+          <p className="mb-2 text-sm text-muted-foreground">Everything here publishes automatically at its time unless you remove it. Swap moves a post to the next slot on its channel.</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {grid.filter(p => platformFilter === 'all' || p.channel === platformFilter).map((p) => (
+              <article key={p.id} className="overflow-hidden rounded-lg border border-border bg-card text-xs">
+                {p.image_url ? <img src={p.image_url} alt={(p.notes ?? '').replace(/^alt: /, '') || 'Post image'} loading="lazy" width={1080} height={1350} className="aspect-[4/5] w-full object-cover" /> : <div className="flex aspect-[4/5] items-center justify-center bg-muted text-destructive">No image</div>}
+                <div className="space-y-1 p-2">
+                  <p className="font-semibold text-foreground">{p.scheduled_for ? fmt(p.scheduled_for) : ''}</p>
+                  <p className="text-muted-foreground">{CH[p.channel] ?? p.channel} · {(p.image_subject ?? '').replace('template: ', '')}</p>
+                  <div className="flex gap-1 pt-1">
+                    <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={busy} onClick={() => void swapNext(p)}>Swap</Button>
+                    <Button size="sm" variant="outline" className="h-7 px-2 text-xs text-destructive" disabled={busy} onClick={() => void removePost(p)}>Remove</Button>
+                    <a href={`#post-${p.id}-${p.channel === 'meta_combined' ? 'facebook' : p.channel}`} onClick={() => setRange('fortnight')} className="ml-auto self-center text-primary underline">Edit</a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          {grid.length === 0 && <p className="text-sm text-muted-foreground">Nothing scheduled in the next 30 days.</p>}
+        </section>
+      )}
+      {range !== 'grid' && shown.length === 0 && <p className="text-sm text-muted-foreground">No posts in this period.</p>}
+      {range !== 'grid' && shown.filter(p=>platformFilter==='all'||p.channel===platformFilter).flatMap(p => (p.channel === 'meta_combined' ? ['facebook', 'instagram'] : [p.channel]).map(platform => card(p, platform)))}
       {(platformFilter === 'all' || platformFilter === 'linkedin') && posts.some(p => p.channel === 'linkedin' && p.status === 'unconfirmed') && (
         <>
           <h2 className="pt-4 text-xl font-bold text-foreground">LinkedIn posts waiting for confirmation</h2>
