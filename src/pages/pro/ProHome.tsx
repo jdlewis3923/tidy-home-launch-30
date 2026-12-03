@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, BadgeCheck, Bell, CalendarDays, Camera, Car, ChevronDown, ChevronRight, DollarSign, FileText, Globe, Home as HomeIcon, Leaf, MapPin, Megaphone, MessageCircle, Play, ShieldCheck, Sparkles, X } from "lucide-react";
 import ProHead from "@/components/pro/portal/ProHead";
 import { ProBottomNav } from "@/components/pro/portal/ProShell";

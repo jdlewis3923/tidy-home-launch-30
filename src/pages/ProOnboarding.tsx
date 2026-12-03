@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useState } from "react";
 import { Link,Navigate } from "react-router-dom";
-import { motion,useReducedMotion } from "framer-motion";
+import { m as motion,useReducedMotion } from "framer-motion";
 import { CheckCircle2,Circle,Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import ProShell from "@/components/pro/portal/ProShell";

@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, ChevronRight, Circle, Download } from "lucide-react";
 import ProShell from "@/components/pro/portal/ProShell";
 import { proPartnerCountLine, useProPartner } from "@/components/pro/ProPartnerStrip";

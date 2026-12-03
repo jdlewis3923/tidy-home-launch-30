@@ -6,7 +6,7 @@
 import LanguagePreference from "@/components/LanguagePreference";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 import { Bell, Camera, Car, ChevronRight, CircleHelp, CreditCard, FileUp, Globe, LogOut, ShieldCheck, User, ArrowLeft, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import LanguageSheet from "@/components/pro/portal/LanguageSheet";

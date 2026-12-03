@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import QRCode from "qrcode";
 import { BadgeCheck, Star } from "lucide-react";
 import ProShell from "@/components/pro/portal/ProShell";

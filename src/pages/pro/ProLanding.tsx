@@ -2,7 +2,7 @@
  * Pro Portal entry / splash — /pro/welcome (mockup screen 1).
  */
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import ProHead from "@/components/pro/portal/ProHead";
 import heroHome from "@/assets/miami-waterfront.webp";

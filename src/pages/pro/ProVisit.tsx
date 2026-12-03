@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import RedoPayLines from '@/components/pro/RedoPayLines';
 import ProHomeProfile from '@/components/pro/ProHomeProfile';
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { ArrowRight as ArrowR, CalendarDays as CalIcon, Camera as CamIcon, ClipboardList, MapPin as PinIcon, StickyNote as NoteIcon, CheckCircle2, ChevronRight } from "lucide-react";
 import imgCleaning from "@/assets/cleaning-interior.webp";
 import imgLawn from "@/assets/founding-plan-lawn.webp";

@@ -51,6 +51,14 @@ const Refer = lazy(() => import("./pages/Refer.tsx"));
 const Founding = lazy(() => import("./pages/Founding.tsx"));
 const Neighbor = lazy(() => import("./pages/Neighbor.tsx"));
 
+// Start the requested public route in parallel with visibility reads, not after them.
+// This warms code only; the existing gate still decides whether anything is displayed.
+if (typeof window !== 'undefined') {
+  const path = window.location.pathname;
+  if (path === '/' || path === '/founding') void import('./pages/Founding.tsx');
+  else if (path === '/dashboard/plan') void import('./pages/DashboardPlan.tsx');
+}
+
 
 const CustomerLogin = lazy(() => import("./pages/CustomerLogin.tsx"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword.tsx"));
@@ -311,6 +319,7 @@ const DeferUntilIdle = ({ children }: { children: React.ReactNode }) => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <HelmetProvider>
+      <Suspense fallback={<RouteFallback />}>
       <LanguageProvider>
         <LazyMotion features={loadMotionFeatures}>
         <TooltipProvider>
@@ -552,6 +561,7 @@ const App = () => (
         </TooltipProvider>
         </LazyMotion>
       </LanguageProvider>
+      </Suspense>
     </HelmetProvider>
   </QueryClientProvider>
 );
