@@ -14,6 +14,7 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import type { ConfigState } from '@/lib/dashboard-pricing';
+import { sameCheckoutEmail } from '@/lib/checkout-identity';
 
 export type ProvisionResult =
   | { ok: true; userId: string }
@@ -21,7 +22,10 @@ export type ProvisionResult =
 
 export async function provisionAccount(state: ConfigState): Promise<ProvisionResult> {
   let userId: string | null = null;
-
+  const { data: verified } = await supabase.auth.getUser();
+  if (verified.user && sameCheckoutEmail(verified.user.email, state.email)) {
+    userId = verified.user.id;
+  } else {
   const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
     email: state.email.trim().toLowerCase(),
     password: state.password,
@@ -56,6 +60,7 @@ export async function provisionAccount(state: ConfigState): Promise<ProvisionRes
       return { ok: false, message: signUpError.message };
     }
     userId = signUpData.user?.id ?? null;
+  }
   }
 
   if (!userId) {

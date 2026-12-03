@@ -7,6 +7,7 @@ import { ConfigState, ServiceType, Frequency, loadState, saveState, clearState, 
 import { supabase } from '@/integrations/supabase/client';
 import { trackBeginCheckout, trackCheckoutStep } from '@/lib/tracking';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { sameCheckoutEmail } from '@/lib/checkout-identity';
 
 import CalmShell from '@/components/dashboard/CalmShell';
 import StickyPriceBar from '@/components/dashboard/StickyPriceBar';
@@ -100,6 +101,8 @@ export default function DashboardPlan() {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [hasExistingSub, setHasExistingSub] = useState(false);
   const [checkingSub, setCheckingSub] = useState(true);
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const accountReady = sameCheckoutEmail(signedInEmail, state.email);
   const navigate = useNavigate();
   const location = useLocation();
   const { t, language } = useLanguage();
@@ -111,6 +114,7 @@ export default function DashboardPlan() {
     const checkExisting = async () => {
       try {
         const { data: sessionData } = await supabase.auth.getSession();
+        if (mounted) setSignedInEmail(sessionData.session?.user.email ?? null);
         const uid = sessionData.session?.user?.id;
         if (!uid) {
           if (mounted) setCheckingSub(false);
@@ -231,7 +235,7 @@ export default function DashboardPlan() {
       return state.services.every(svc => !!sizeFor(state, svc));
     }
 
-    if (step === 4) return !!(state.firstName && state.lastName && state.email && state.password && state.password.length >= 8 && state.phone && state.address && state.city && state.zip);
+    if (step === 4) return !!(state.firstName && state.lastName && state.email && (accountReady || (state.password && state.password.length >= 8)) && state.phone && state.address && state.city && state.zip);
     return true;
   };
 
@@ -333,7 +337,7 @@ export default function DashboardPlan() {
             )}
             {step === 2 && <StepFrequency state={state} onChange={updateState} />}
             {step === 3 && <StepProperty  state={state} onChange={updateState} />}
-            {step === 4 && <section className="checkout-card"><StepDetails state={state} onChange={updateState} /></section>}
+            {step === 4 && <section className="checkout-card"><StepDetails state={state} onChange={updateState} accountReady={accountReady} /></section>}
             {step === 5 && <StepAddOns    state={state} onChange={updateState} />}
             {step === 6 && (reserving ? <StepReview state={state} onEdit={() => setStep(1)} /> : <StepPayment state={state} onChange={updateState} onPaymentReady={() => setPaymentReady(true)} onEditPlan={() => { setPaymentReady(false); setStep(1); }} onEditDetails={() => { setPaymentReady(false); setStep(4); }} />)}
             {step === 7 && <StepPayment   state={state} onChange={updateState} />}

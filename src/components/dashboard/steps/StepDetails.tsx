@@ -1,7 +1,7 @@
 import { ConfigState, VALID_ZIPS } from '@/lib/dashboard-pricing';
 import { useId } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-interface Props { state: ConfigState; onChange: (s: ConfigState) => void; }
+interface Props { state: ConfigState; onChange: (s: ConfigState) => void; accountReady?: boolean; }
 function Field({ label, value, onChange, placeholder, type = 'text', required = false, helpText, autoComplete }: {
   label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string;
   required?: boolean; helpText?: string; autoComplete?: string;
@@ -11,7 +11,7 @@ function Field({ label, value, onChange, placeholder, type = 'text', required = 
     <input id={id} type={type} value={value} aria-required={required} autoComplete={autoComplete} onChange={e => onChange(e.target.value)} placeholder={placeholder} className="w-full border border-border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/20" />
     {helpText && <p className="text-xs text-muted-foreground">{helpText}</p>}</div>;
 }
-export default function StepDetails({ state, onChange }: Props) {
+export default function StepDetails({ state, onChange, accountReady = false }: Props) {
   const { language } = useLanguage(); const es = language === 'es';
   const set = (field: keyof ConfigState, value: string) => onChange({ ...state, [field]: value, ...(field === 'zip' ? { outOfCoverage: value.length === 5 && !VALID_ZIPS.includes(value) } : {}) });
   const dayId = useId(); const windowId = useId(); const accessId = useId();
@@ -19,7 +19,7 @@ export default function StepDetails({ state, onChange }: Props) {
     <h2 className="text-lg font-bold">{es ? 'Tus datos' : 'Your information'}</h2>
     <div className="grid gap-4 sm:grid-cols-2"><Field label={es ? 'Nombre' : 'First name'} value={state.firstName} onChange={v => set('firstName', v)} required autoComplete="given-name" /><Field label={es ? 'Apellido' : 'Last name'} value={state.lastName} onChange={v => set('lastName', v)} required autoComplete="family-name" /></div>
     <Field label={es ? 'Correo electrónico' : 'Email'} value={state.email} onChange={v => set('email', v)} type="email" required autoComplete="email" />
-    <Field label={es ? 'Contraseña' : 'Password'} value={state.password} onChange={v => set('password', v)} type="password" required autoComplete="new-password" placeholder={es ? 'Mínimo 8 caracteres' : 'At least 8 characters'} helpText={es ? 'Si ya tienes una cuenta, usa tu contraseña actual.' : 'Already have an account? Use your existing password.'} />
+    {!accountReady && <Field label={es ? 'Contraseña' : 'Password'} value={state.password} onChange={v => set('password', v)} type="password" required autoComplete="new-password" placeholder={es ? 'Mínimo 8 caracteres' : 'At least 8 characters'} helpText={es ? 'Si ya tienes una cuenta, usa tu contraseña actual.' : 'Already have an account? Use your existing password.'} />}
     <Field label={es ? 'Teléfono' : 'Phone'} value={state.phone} onChange={v => set('phone', v)} type="tel" required autoComplete="tel" />
     <h2 className="border-t border-border pt-5 text-lg font-bold">{es ? 'Dirección del servicio' : 'Service address'}</h2>
     <Field label={es ? 'Dirección' : 'Street address'} value={state.address} onChange={v => set('address', v)} required autoComplete="street-address" />
