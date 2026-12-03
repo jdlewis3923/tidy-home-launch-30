@@ -25,7 +25,7 @@
 - Pro schedule: daily jobs default, persistent tabs, month-labelled dates — why: clear dispatch.
 - Pro access is guarded by `pro_access_window_open` across visit and vehicle readers; per-Pro `pro_service_check` records and the completion trigger enforce service/exit/add-on checks — why: portal presentation cannot bypass privacy or required work.
 - Pro context uses assigned/team guards; routes use server-clock dates, `user_lang`, and exclude tests/archives. Central SMS rechecks destination windows even on retries — why: no private leaks, Sunday Pro texts or caller bypasses.
-- Read subdirectory AGENTS.md before edits.
+- Read subdir AGENTS.md first.
 - Admin root isolates a behind-content canvas; mobile tabs wrap — why: no covered or unreachable pages.
 - LinkedIn photo credits use a structured notes marker parsed by socialPhotoCredits — why: credit follows locked images without schema changes.
 - LinkedIn confirms only via receipt callback, owner-pasted post link (linkedin_manual_confirm), or a logged owner-verified-live record (external_post_id 'linkedin:owner-verified:<id>'); a released post (linkedin_manual_release) is never auto-claimed again until explicitly rescheduled — why: a confirmed post can never be resent.
@@ -54,11 +54,10 @@
 - Stripe mode is server-set (unset = live); only `agent-test+<id>@example.com` get test keys/prices via `stripeModeFor`; webhook suppresses their Zaps/dunning — why: test checkout without touching live members.
 - Customer "Text us" entries open the in-site chat via `openTidyChat(context)`; payment-error chats always notify the owner — why: help stays on the page with context.
 - Routes and payment steps remain dynamic imports; Stripe uses the pure loader, animation uses LazyMotion/domAnimation, and scroll geometry is cached outside scroll handlers — why: preserve interactions without blocking customer first paint.
-- English startup excludes the Spanish dictionary; Spanish suspends until its unchanged dictionary loads, and public route code warms alongside visibility reads without bypassing gates — why: smaller startup with complete translation and identical access rules.
-- Toast renderers load on interaction or pending notices; nonessential chat/pixels start after idle warmup, while explicit chat requests and queued attribution remain immediate — why: third-party scripts must not compete with initial mobile rendering.
+- English startup omits the Spanish dictionary (Spanish suspends until loaded); route code warms with visibility reads, gates unchanged — why: smaller startup.
+- Toasts load on interaction/pending notices; chat/pixels after idle (explicit chat and queued attribution immediate) — why: no third-party competition with first paint.
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
 - Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.
 - Definer fns: anon EXECUTE only for public/token use (0344).
-- Main CSS loads non-blocking (vite `tidy-async-main-css`; main.tsx renders after it applies); founding/checkout CSS lives in `src/styles/route-surfaces.css`, imported by each consumer — why: homepage first paint uses inline critical CSS only.
-- Health stale counts ignore paused (inactive) cron jobs in admin-health and AdminHealth — why: deliberately paused jobs are not failures.
+- Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
