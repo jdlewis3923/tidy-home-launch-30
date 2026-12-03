@@ -55,3 +55,4 @@
 - Customer "Text us" entries open the in-site chat via `openTidyChat(context)`; payment-error chats always notify the owner — why: help stays on the page with context.
 - Routes and payment steps remain dynamic imports; Stripe uses the pure loader, animation uses LazyMotion/domAnimation, and scroll geometry is cached outside scroll handlers — why: preserve interactions without blocking customer first paint.
 - English startup excludes the Spanish dictionary; Spanish suspends until its unchanged dictionary loads, and public route code warms alongside visibility reads without bypassing gates — why: smaller startup with complete translation and identical access rules.
+- Toast renderers load on interaction or pending notices; nonessential chat/pixels start after idle warmup, while explicit chat requests and queued attribution remain immediate — why: third-party scripts must not compete with initial mobile rendering.

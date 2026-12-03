@@ -22,14 +22,16 @@
       window.dataLayer=window.dataLayer||[];
       window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
       (function(){
-        var loaded=false,timer;
+        var loaded=false,timer,interactionTimer;
         function load(){if(loaded)return;loaded=true;clearTimeout(timer);
-          ['pointerdown','keydown'].forEach(function(event){window.removeEventListener(event,load)});
+          ['pointerdown','keydown'].forEach(function(event){window.removeEventListener(event,onInteraction)});
           var script=document.createElement('script');script.async=true;
           script.src='https://www.googletagmanager.com/gtm.js?id=GTM-TG97LJ8M';document.head.appendChild(script);
         }
-        ['pointerdown','keydown'].forEach(function(event){window.addEventListener(event,load,{once:true,passive:true})});
-        window.addEventListener('load',function(){timer=setTimeout(function(){if(window.requestIdleCallback)window.requestIdleCallback(load,{timeout:2000});else load()},3500)},{once:true});
+        function schedule(){if(window.requestIdleCallback)window.requestIdleCallback(load,{timeout:2000});else load()}
+        function onInteraction(){if(!interactionTimer)interactionTimer=setTimeout(schedule,500)}
+        ['pointerdown','keydown'].forEach(function(event){window.addEventListener(event,onInteraction,{once:true,passive:true})});
+        window.addEventListener('load',function(){timer=setTimeout(schedule,8000)},{once:true});
       })();
     </script>
     <!--

@@ -1,4 +1,5 @@
 # Mobile performance (Dec 3)
+- [ ] Follow-up: finish mobile startup optimization, rerun three live audits/page, check public links/EN+ES/chat/payment/auth/security/cron evidence, publish and provide a clearly scoped readiness score without messages or charges.
 - [x] Preserved design/motion, split checkout steps and pure Stripe loading, LazyMotion/domAnimation and Spanish dictionary; chat listener remains immediate, widget/third parties deferred with queued tracking.
 - [x] AVIF/WebP responsive hero/posters, self-hosted swap fonts/one WOFF2 preload, inline hero layout, admin-only CSS split, cached scroll geometry and visualizer/budget artifacts verified.
 - [x] Full suite 749/749; EN/ES, 390/1440px and reduced-motion checks pass. Published live entry index-DyadGl1J.js verified. Final three-run medians: root 68 (67/68/71), founding 89 (89/95/72), checkout 94 (72/95/94); all nine CLS=0. Initial entry gzip 180.4KiB, public Founding closure 240KiB with no admin/payment routes.

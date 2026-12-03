@@ -15,7 +15,7 @@ export default function ChatbotMount() {
     const timer = window.setTimeout(() => {
       if ('requestIdleCallback' in window) window.requestIdleCallback(() => setIdleReady(true));
       else setIdleReady(true);
-    }, 3500);
+    }, 8000);
     return () => window.clearTimeout(timer);
   }, []);
   useEffect(() => {

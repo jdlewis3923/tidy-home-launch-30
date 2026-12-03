@@ -3,8 +3,7 @@ import { BrowserRouter, Route, Routes, Navigate, useLocation } from "react-route
 import { hasPreviewAccess, redeemPreviewTokenFromUrl } from "@/lib/preview-access";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { HelmetProvider } from "react-helmet-async";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
+import DeferredNotices from '@/components/DeferredNotices';
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
@@ -310,7 +309,7 @@ const DeferUntilIdle = ({ children }: { children: React.ReactNode }) => {
     const timer = window.setTimeout(() => {
       if (deferredWindow.requestIdleCallback) idleId = deferredWindow.requestIdleCallback(() => setReady(true));
       else setReady(true);
-    }, 3500);
+    }, 8000);
     return () => { clearTimeout(timer); if (idleId) deferredWindow.cancelIdleCallback?.(idleId); };
   }, []);
   return ready ? <>{children}</> : null;
@@ -323,8 +322,7 @@ const App = () => (
       <LanguageProvider>
         <LazyMotion features={loadMotionFeatures}>
         <TooltipProvider>
-          <Toaster />
-          <Sonner />
+          <DeferredNotices />
           <BrowserRouter>
             <PromoCaptureWatcher />
             <DoorhangerRescue />
