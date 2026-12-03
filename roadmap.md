@@ -1,3 +1,6 @@
+# Customer-source explanation (Dec 3)
+- [x] Compared live monthly member targets with records: no non-owner reservations or qualifying paid invoices, no logged hanger drops; explain channels and net growth targets separately, with no invented per-channel forecast.
+
 # August target question (Dec 3)
 - [x] Confirmed approved month-end targets and $10K May–July profit gate; no approved response percentage exists, and May forecast is $400 below quit gate. Answered with explicitly conditional per-door examples.
 
