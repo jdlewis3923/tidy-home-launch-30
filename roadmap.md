@@ -1,23 +1,24 @@
 # Complete readiness corrections (Dec 3)
-- [ ] Owner approved Publish now at 02:56 UTC; publish corrected pages and verify live guide, billing/member access and admin phone layouts.
-- [ ] Repair public guide/payment-return reachability, correct annual/monthly billing presentation and phone-width admin overflow; verify live EN/ES and signed-in protections.
-- [ ] Correct stale cleaning/lawn conversion dates through logged admin controls; keep car demand gates, prices and other dates unchanged.
-- [ ] Deploy saved STRIPE_LIVE_WEBHOOK_SECRET; verify actual signed delivery without charging or sending messages; leave paid end-to-end blocked if external authorization/evidence is unavailable.
-- [ ] Investigate missing scheduled-job evidence and fix truthful completion reporting; audit current security and provider health without inventing passes or reactivating retired jobs.
-- [ ] Run regression/functional checks across public, checkout, member plan lifecycle, admin, scheduling, Pro/pay and growth; publish and revise whole-site score only from evidence.
+- [x] Owner approved Publish now at 02:56 UTC; published corrected pages and verified live EN/ES guide/payment returns; 46 signed-in preview screen checks have no overflow or JS exceptions.
+- [x] Repaired public guide/payment-return reachability, annual/monthly charge presentation and three mobile admin overflows; member account/billing/help remain auth-protected. Alerts grouping gets alert_type and resolved-today rows.
+- [x] Logged owner RPC updates: cleaning/lawn conversion Dec 7, first visits Dec 14 unchanged, car still closed.
+- [x] Saved/deployed STRIPE_LIVE_WEBHOOK_SECRET; real live customer.updated evt_1UiP3aD7AxvAjJGvxrPlJNbq processed at 02:39:43; resolved signing alert after proof. Unconfirmed PI resend was refused because endpoint isn't subscribed to that event; no endpoint edits/charges/messages.
+- [x] Replaced misleading auth-derived cron success with private terminal-response ledger/view; deployed wrappers to 8 receivers. No fabricated backfill or reactivation. Platform refused cron-internal inspection/change; existing schedules unchanged. Fresh basic security scan no findings.
+- [x] Final suite 776/776 (104 files), build OK; live three-run mobile medians root91/founding92/checkout95, all CLS0; whole-site score70/100 across ten categories, revised report in Files.
+- [ ] Full 100/100 blocked on externally verified paid-member transaction/notification and plan-mutation acceptance, eligible Pro paperwork + real-device assigned work/pay chain, actual next scheduled completions/SQL history, referral/provider receipt evidence, and comprehensive current security evidence. Do not fabricate records or charge/message real people to close these.
 
 # Checkout email deduplication and whole-site functionality (Dec 3)
 - [x] Fixed unconditional reservation/Convert repeat-send risk with private atomic transactional_email_deliveries claims; seeded existing production receipts; shared provider retry UUID, account/subscription/invoice/visit event identities, safe definite-rejection retry and ambiguous-send reconciliation. Provider history separated approved design samples from production confirmations. Four functions deployed; no new customer/Pro messages or charges.
 - [x] Verified claim Review → Back → Details → Review twice at 390/1440; four deployed no-send probes reused original provider receipt. 767/767 tests (101 files), 14 new delivery tests, build OK; 26 published public + 46 signed-in preview screen checks, no JS errors; admin lawn-verification/health/alerts overflow at 390. Whole-site assessment 59/100 covers ten process groups; paid lifecycle/external work remains unverified, not implied by page rendering. Report saved in Files.
 
 # Mobile performance (Dec 3)
-- [ ] Payment verification is blocked: live callbacks failed signing checks at 01:43 UTC; STRIPE_LIVE_WEBHOOK_SECRET is absent. Owner will add it later; provide setup directions and verify signed Stripe delivery without a charge afterward. Do not mark payments launch-ready meanwhile.
+- [x] Live signing corrected: secret saved and real live customer.updated processed at 02:39:43. Paid invoice/member completion remains externally unverified, not certified by this callback.
 - [x] Follow-up audit: deployed idle/pixel/toast loading and batched motion reads; signed-in checkout now reuses only a verified same-email account (4 regression tests). 753/753 tests pass. Verified 26 live route/viewport checks, EN/ES switching, 3 ZIP lawn quotes, contextual chat, and live-mode Stripe card fields without payment.
 - [x] Preserved design/motion, split checkout steps and pure Stripe loading, LazyMotion/domAnimation and Spanish dictionary; chat listener remains immediate, widget/third parties deferred with queued tracking.
 - [x] AVIF/WebP responsive hero/posters, self-hosted swap fonts/one WOFF2 preload, inline hero layout, admin-only CSS split, cached scroll geometry and visualizer/budget artifacts verified.
 - [x] Full suite 749/749; EN/ES, 390/1440px and reduced-motion checks pass. Published live entry index-DyadGl1J.js verified. Final three-run medians: root 68 (67/68/71), founding 89 (89/95/72), checkout 94 (72/95/94); all nine CLS=0. Initial entry gzip 180.4KiB, public Founding closure 240KiB with no admin/payment routes.
-- [ ] Consistent 90+ remains unmet on /founding: final 3-run medians root 90, founding 87, checkout 93; earlier batch 90/90/97 demonstrates variability, not guaranteed 90+. CLS=0 in all runs; live startup index-CU5yeZef.js is 166.0KiB gzip (budget met). No design/motion/tracking removed to manufacture scores.
-- [ ] Launch readback blockers: /member-guide is closed to signed-out checkout visitors; cleaning/lawn conversion_date still Nov 30; 12/34 active jobs lack completion readback; full live payment-to-confirmation flow awaits a valid signed callback and an owner payment. Do not alter launch settings or charge/send to test these.
+- [x] Fresh live medians root91/founding92/checkout95, all CLS0; prior 90/87/93 retained as historical variability, not a future guarantee. No design/motion/tracking removed.
+- [ ] Remaining launch proof: guide/date/signing errors corrected; all scheduled work now truthfully distinguishes authorization from completion, and full paid-member/Pro fulfillment awaits externally verified acceptance. No real payment/send performed.
 
 # Hanger response forecast (Dec 3)
 - [x] Audited owner-confirmed Label 1/2 artwork, live phone QR/legacy entries and settled $45 quote, pricing, service gates and comparable campaign evidence. Exact PDF QR decoding unverified; official Census APIs unavailable, demographic figures use labeled ACS-derived secondary sources.
