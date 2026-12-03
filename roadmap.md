@@ -1,3 +1,8 @@
+# Hanger response forecast (Dec 3)
+- [x] Audited owner-confirmed Label 1/2 artwork, live phone QR/legacy entries and settled $45 quote, pricing, service gates and comparable campaign evidence. Exact PDF QR decoding unverified; official Census APIs unavailable, demographic figures use labeled ACS-derived secondary sources.
+- [x] Calculated initial 1.2% scan / .48% reservation / .15% paid planning estimates; illustrative seven-drop 37,500-piece model through August yields 107 as-is / 165 plan-following active homes, before staffing constraints. Assumptions, source counts, churn and service mix explicitly separated from actuals/targets.
+- [x] Used owner’s requested single 7,500-hanger initial campaign without a weekend split; subsequent six 5,000-piece drops remain illustrative, not approved or scheduled changes.
+
 # Customer-source explanation (Dec 3)
 - [x] Compared live monthly member targets with records: no non-owner reservations or qualifying paid invoices, no logged hanger drops; explain channels and net growth targets separately, with no invented per-channel forecast.
 
