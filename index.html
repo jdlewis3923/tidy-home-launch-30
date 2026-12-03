@@ -57,6 +57,7 @@
       .founding-hero-shell{position:relative;z-index:1;width:min(100% - 40px,1080px);margin:0 auto}
       .founding-topbar{display:flex;align-items:center;justify-content:space-between;padding-top:14px}
       .founding-hero-copy{width:min(650px,80%);padding:22px 0 100px}.founding-hero-title-line{display:block;white-space:nowrap}
+      #tidy-static-hero{position:absolute;top:0;left:0;right:0;z-index:60;pointer-events:none}
       .founding-hero-static-shade{position:absolute;inset:0;background:linear-gradient(90deg,hsl(var(--navy)/.94),hsl(var(--navy)/.72) 34%,hsl(var(--navy)/.12) 70%)}
       @media(max-width:767px){.founding-landing-hero{min-height:390px}.founding-hero-copy{width:100%;padding:20px 0 84px}}
     </style>
@@ -86,8 +87,8 @@
     <!-- End Google Tag Manager (noscript) -->
     <div id="root"><div class="tidy-route-loader" role="status" aria-label="Loading"><div class="tidy-loader-center"><div class="tidy-loader-mark"><img src="/src/assets/tidy-official-logo-360.webp" alt="Tidy" width="360" height="304" fetchpriority="high" /><span aria-hidden="true" class="tidy-loader-sparkles">✦</span></div><p class="tidy-loader-tagline">HOME CONCIERGE</p><span class="tidy-loader-spinner" aria-hidden="true"></span></div></div></div>
     <script>
-      // Paint the founding hero photo from static HTML before the app script runs; React replaces it in place.
-      if(location.pathname==='/'||location.pathname==='/founding'){try{var A='/__l5e/assets-v1/';document.getElementById('root').innerHTML='<header class="founding-landing-hero" aria-hidden="true"><picture><source media="(max-width:767px)" type="image/avif" srcset="'+A+'d141c0e6-9d91-47c3-b5bb-2fb07e52b31f/founding-exterior-480.avif"><source type="image/avif" sizes="100vw" srcset="'+A+'9211b8d7-38a1-42f0-aa8f-53827c6999c1/founding-exterior-600.avif 600w, '+A+'9bc5bf03-ae36-449c-9f4d-fa24c9f128ac/founding-exterior-1000.avif 1000w, '+A+'f4616b85-6df9-4058-ad35-a86444bb27fe/founding-exterior-1536.avif 1536w"><img class="founding-hero-photo" alt="" width="1536" height="1024" fetchpriority="high" src="'+A+'d141c0e6-9d91-47c3-b5bb-2fb07e52b31f/founding-exterior-480.avif"></picture><div class="founding-hero-static-shade"></div></header>'}catch(e){}}
+      // Paint the founding hero photo from static HTML before the app script runs; it sits over the page (out of flow) until the founding page mounts its own.
+      if(location.pathname==='/'||location.pathname==='/founding'){try{var A='/__l5e/assets-v1/';var d=document.createElement('div');d.id='tidy-static-hero';d.setAttribute('aria-hidden','true');d.innerHTML='<header class="founding-landing-hero"><picture><source media="(max-width:767px)" type="image/avif" srcset="'+A+'d141c0e6-9d91-47c3-b5bb-2fb07e52b31f/founding-exterior-480.avif"><source type="image/avif" sizes="100vw" srcset="'+A+'9211b8d7-38a1-42f0-aa8f-53827c6999c1/founding-exterior-600.avif 600w, '+A+'9bc5bf03-ae36-449c-9f4d-fa24c9f128ac/founding-exterior-1000.avif 1000w, '+A+'f4616b85-6df9-4058-ad35-a86444bb27fe/founding-exterior-1536.avif 1536w"><img class="founding-hero-photo" alt="" width="1536" height="1024" fetchpriority="high" src="'+A+'d141c0e6-9d91-47c3-b5bb-2fb07e52b31f/founding-exterior-480.avif"></picture><div class="founding-hero-static-shade"></div></header>';document.body.appendChild(d);setTimeout(function(){d.remove()},10000)}catch(e){}}
     </script>
     <script type="module" src="/src/main.tsx"></script>
     <script>

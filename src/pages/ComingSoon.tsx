@@ -18,6 +18,7 @@ const services = [
 ];
 
 const ComingSoon = () => {
+  useEffect(() => { document.getElementById("tidy-static-hero")?.remove(); }, []);
   const { t, language, setLanguage } = useLanguage();
   const reduce = useReducedMotion();
   const { pathname } = useLocation();

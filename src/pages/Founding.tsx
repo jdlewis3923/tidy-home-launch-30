@@ -104,6 +104,17 @@ function usePrices() {
 }
 
 export default function Founding() {
+  // The static hero painted by index.html stays on top until this page's own photo is ready.
+  useEffect(() => {
+    const shell = document.getElementById('tidy-static-hero');
+    if (!shell) return;
+    const photo = Array.from(document.querySelectorAll<HTMLImageElement>('header.founding-landing-hero img')).find(img => !shell.contains(img));
+    const remove = () => shell.remove();
+    if (!photo || photo.complete) { remove(); return; }
+    photo.addEventListener('load', remove, { once: true });
+    const timer = window.setTimeout(remove, 1500);
+    return () => { photo.removeEventListener('load', remove); window.clearTimeout(timer); };
+  }, []);
   const { t, language } = useLanguage();
   const isPageOpen = usePageOpen();
   const [params] = useSearchParams();
