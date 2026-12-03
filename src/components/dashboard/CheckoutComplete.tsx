@@ -7,6 +7,7 @@ import { useDashboardData } from '@/lib/dashboard-data';
 import { Button } from '@/components/ui/button';
 import CheckoutShell, { CheckoutStepper } from './CheckoutShell';
 import MemberPhoto from './MemberPhoto';
+import { resultPhoto, memberPhotoAlt } from '@/lib/member-photo-selection';
 import logo from '@/assets/tidy-official-logo.webp';
 import '@/styles/member-mockups.css';
 export type ReservationCompleteData = { first?: string; services?: string[]; firstVisit?: string; preferred?: string; founding?: boolean; updated?: boolean; waitlist?: string[]; identity?: string; nextSteps?: string };
@@ -22,6 +23,7 @@ export default function CheckoutComplete({ status, reservation }: { status?: 've
  const confirmed=status==='succeeded'||(!status&&data.subscription?.status==='active'&&!!data.subscription.stripe_subscription_id);
  const failed=status==='failed';const ready=confirmed||!!reservation;
  const first=reservation?.first||data.firstName;const services=reservation?.services??data.subscription?.services??[];
+ const photoTopic=resultPhoto(services,'complete');
  const [celebrate,setCelebrate]=useState(false);
  useEffect(()=>{
   if(!ready || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -39,7 +41,7 @@ export default function CheckoutComplete({ status, reservation }: { status?: 've
   <CheckoutStepper labels={es?['Plan','Extras','Datos','Revisión','Pago','Listo']:['Plan','Add-ons','Details','Review','Payment','Complete']} current={5}/>
   <div className="mockup-complete-inner"><section className="mockup-complete-hero">
    <div className="mockup-complete-copy mockup-enter"><span className="mockup-confirmed-pill"><Check size={19}/>{waitlistOnly?(es?'En la lista de espera':'You’re on the waitlist'):reservation?(es?'Reserva confirmada':'Reservation Confirmed'):(es?'Membresía confirmada':'Membership Confirmed')}</span><h1>{es?'¡Todo listo':'You’re all set'}{first&&<>, <em>{first}</em></>}! <span className="mockup-sparkle">✦</span></h1><p>{serviceSubtitle(services,es,true)}</p>{reservation?.updated&&<p className="text-sm">{es?'Actualizamos tu reserva anterior.':'We updated your earlier reservation.'}</p>}</div>
-   <MemberPhoto topic="sleep" hero className="mockup-complete-photo" alt={es?'Golden retriever descansando en una sala limpia':'Golden retriever resting on a clean living-room rug'}/>
+   <MemberPhoto topic={photoTopic} hero className="mockup-complete-photo" alt={memberPhotoAlt(photoTopic,es)}/>
   </section>
   <div className="mockup-complete-cards">
    <Button asChild variant="ghost" className="mockup-glass mockup-enter"><Link to="/dashboard/schedule"><CalendarDays size={34}/><span><strong>{es?'Tu primera visita':'Your first visit'}</strong><small>{visit}{reservation?.preferred&&<><br/>{reservation.preferred}</>}{data.nextVisit?.time_window&&<><br/>{data.nextVisit.time_window}</>}</small></span><ChevronRight size={22}/></Link></Button>
