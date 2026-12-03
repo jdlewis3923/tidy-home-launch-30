@@ -35,6 +35,8 @@ import exteriorSmall from "@/assets/founding-exterior-reference-600.webp";
 import exteriorAvifSmall from '@/assets/founding-exterior-600.avif.asset.json';
 import exteriorAvifMedium from '@/assets/founding-exterior-1000.avif.asset.json';
 import exteriorAvifLarge from '@/assets/founding-exterior-1536.avif.asset.json';
+import exteriorMobileAvif from '@/assets/founding-exterior-480.avif.asset.json';
+import exteriorMobileWebp from '@/assets/founding-exterior-480.webp.asset.json';
 import livingRoom from "@/assets/founding-living-room-600.webp";
 import tropicalLawn from "@/assets/founding-tropical-lawn-600.webp";
 import suvThumb from "@/assets/founding-suv-thumb-600.webp";
@@ -306,7 +308,7 @@ export default function Founding() {
       </Helmet>
 
       <header className="founding-landing-hero text-primary-foreground">
-        <picture><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorPhoto} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
+        <picture><source media="(max-width:767px)" type="image/avif" srcSet={exteriorMobileAvif.url} /><source media="(max-width:767px)" type="image/webp" srcSet={exteriorMobileWebp.url} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
         <div className="founding-hero-shade" />
         <div className="founding-hero-shell">
           <div className="founding-topbar">
