@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
+import { deliveryHealth } from '@/lib/email-delivery-health';
 
 type Row = {
   id: string;
@@ -89,12 +90,10 @@ export default function AdminEmailHealth() {
     const last24 = within(buckets.d1);
     const last7 = within(buckets.d7);
     const last30 = within(buckets.d30);
-    const sent24 = last24.filter((r) => r.status === "sent" || r.status === "delivered").length;
-    const bounced24 = last24.filter((r) => r.status === "bounced").length;
-    const failed24 = last24.filter((r) => r.status === "failed").length;
-    const total24 = last24.length;
-    const deliveryRate = total24 ? Math.round(((sent24) / total24) * 1000) / 10 : 100;
-    const bounceRate = total24 ? Math.round((bounced24 / total24) * 1000) / 10 : 0;
+    const health = deliveryHealth(last24);
+    const { deliveryRate, bounceRate, pendingReceipts } = health;
+    const failed24 = health.failed;
+    const total24 = health.total;
 
     const counts = new Map<string, number>();
     last30.forEach((r) => counts.set(r.template_name, (counts.get(r.template_name) ?? 0) + 1));
@@ -103,11 +102,12 @@ export default function AdminEmailHealth() {
 
     let badge: { label: string; tone: string } = { label: "All systems operational", tone: "emerald" };
     if (total24 === 0) badge = { label: "No traffic in 24h", tone: "slate" };
-    else if (deliveryRate < 80) badge = { label: "Down", tone: "rose" };
-    else if (deliveryRate < 95) badge = { label: "Degraded", tone: "amber" };
+    else if (pendingReceipts) badge = { label: `${pendingReceipts} awaiting delivery receipts`, tone: "amber" };
+    else if (deliveryRate !== null && deliveryRate < 80) badge = { label: "Down", tone: "rose" };
+    else if (deliveryRate !== null && deliveryRate < 95) badge = { label: "Degraded", tone: "amber" };
 
     return {
-      sent24h: last24.length, sent7d: last7.length, sent30d: last30.length,
+      sent24h: health.accepted, sent7d: deliveryHealth(last7).accepted, sent30d: deliveryHealth(last30).accepted,
       deliveryRate, bounceRate, failed24, topTemplates, badge,
     };
   }, [rows]);
@@ -206,11 +206,11 @@ export default function AdminEmailHealth() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <Stat label="Sent (24h)" value={stats.sent24h} />
-          <Stat label="Sent (7d)" value={stats.sent7d} />
-          <Stat label="Sent (30d)" value={stats.sent30d} />
-          <Stat label="Delivery rate (24h)" value={`${stats.deliveryRate}%`} />
-          <Stat label="Bounce rate (24h)" value={`${stats.bounceRate}%`} />
+          <Stat label="Accepted (24h)" value={stats.sent24h} />
+          <Stat label="Accepted (7d)" value={stats.sent7d} />
+          <Stat label="Accepted (30d)" value={stats.sent30d} />
+          <Stat label="Confirmed delivery (24h)" value={stats.deliveryRate === null ? 'No traffic' : `${stats.deliveryRate}%`} />
+          <Stat label="Bounce rate (24h)" value={stats.bounceRate === null ? 'No traffic' : `${stats.bounceRate}%`} />
         </div>
 
         {/* Top templates */}
