@@ -59,4 +59,4 @@
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
 - Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.
-- Definer functions: no anon EXECUTE unless public/token use (0344) — why: no sessionless internal actions.
+- Definer fns: anon EXECUTE only for public/token use (0344).
