@@ -241,7 +241,7 @@ Deno.serve(withCronCompletion(async (req) => {
         await db.from('jobber_visits').update({ pay_outcome: body.outcome || null, ...(body.team_user_ids ? { team_user_ids: body.team_user_ids } : {}) }).eq('jobber_visit_id', body.jobber_visit_id);
         return jsonResponse({ ok: true });
       }
-      case 'statements': { await matchReviews(db); return jsonResponse({ ok: true, result: await statements(db, body.week_start ?? lastWeek, !!body.dry_run) }); }
+      case 'statements': { if (!body.dry_run) await matchReviews(db); return jsonResponse({ ok: true, result: await statements(db, body.week_start ?? lastWeek, !!body.dry_run) }); }
       case 'test_week': return jsonResponse({ ok: true, result: await testWeek(db) });
       default: return jsonResponse({ error: 'unknown action' }, 400);
     }

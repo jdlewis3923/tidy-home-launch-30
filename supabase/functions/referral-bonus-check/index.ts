@@ -91,7 +91,10 @@ Deno.serve(withCronCompletion(async (req) => {
   const authorized = (await isCronAuthorized(req)) || (await isAdminRequest(req));
   if (!authorized) return jsonResponse({ ok: false, error: "unauthorized" }, 401);
 
-  if (!isValidStripeSecretKey(STRIPE_CONNECT_API_KEY)) {
+  const reqBody = await req.clone().json().catch(() => ({}));
+  const dryRun = reqBody?.dry_run === true;
+
+  if (!dryRun && !isValidStripeSecretKey(STRIPE_CONNECT_API_KEY)) {
     const { reason } = stripeSecretKeyError("STRIPE_CONNECT_API_KEY");
     return jsonResponse({ ok: false, error: "stripe_connect_invalid_key", reason }, 503);
   }
@@ -131,6 +134,9 @@ Deno.serve(withCronCompletion(async (req) => {
       .eq("contractor_id", row.referrer_contractor_id)
       .maybeSingle();
 
+    // Dry run: report what would happen; no status writes, no transfers.
+    if (dryRun) { results.push({ id: row.id, would: referrer?.stripe_account_id && referrer.stripe_connect_complete ? "pay" : "block" }); continue; }
+
     if (!referrer?.stripe_account_id || !referrer.stripe_connect_complete) {
       await admin.from("pro_referrals")
         .update({ status: "blocked", blocked_reason: BLOCKED_REASON })
@@ -169,5 +175,5 @@ Deno.serve(withCronCompletion(async (req) => {
     }
   }
 
-  return jsonResponse({ ok: true, bonusCents, paid, results });
+  return jsonResponse({ ok: true, ...(dryRun ? { dry_run: true } : {}), bonusCents, paid, results });
 }));

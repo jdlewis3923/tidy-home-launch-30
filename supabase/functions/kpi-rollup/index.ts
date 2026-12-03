@@ -520,6 +520,9 @@ Deno.serve(withCronCompletion(async (req) => {
       },
     };
 
+    // Dry run: compute every metric, store nothing.
+    if (body.dry_run === true) return jsonResponse({ ok: true, dry_run: true, window: win, metric_groups: Object.keys(metrics).length });
+
     const { data: snap, error } = await supabase.from('kpi_snapshot')
       .insert({ window: win, metrics, computed_by: 'kpi-rollup' })
       .select('id, captured_at')

@@ -27,6 +27,8 @@ export function scheduledJobIdentity(fn: string, body: Record<string, unknown>, 
     'sheets-master-sync': 'sheets-master-sync-1h',
     'social-launch-publisher': 'social-launch-publisher',
     'social-plan': 'social-plan-nightly',
+    'pro-demand-report': 'pro-demand-report',
+    'referral-bonus-check': 'referral-bonus-check-daily',
   };
   return single[fn] ?? null;
 }

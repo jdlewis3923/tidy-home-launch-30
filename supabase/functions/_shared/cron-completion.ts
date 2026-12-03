@@ -16,10 +16,15 @@ export function withCronCompletion(handler: (req: Request) => Promise<Response>,
     const servicePresented = req.headers.get('x-cron-key') ?? req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
     const trusted = !!serviceKey && servicePresented === serviceKey;
     const requestBody = await req.clone().json().catch(() => ({}));
-    if (!job) job = scheduledJobIdentity(fn, requestBody, trusted);
+    // Vault-key schedules (x-cron-key) are scheduled calls too; before this they
+    // never mapped to a job name and showed only "received" in Admin Health.
+    const cronAuthorized = trusted || (await isCronAuthorized(req));
+    const dryRun = requestBody?.dry_run === true;
+    if (!job) job = scheduledJobIdentity(fn, requestBody, cronAuthorized);
     // Header names alone are not proof of a scheduled call. Authenticate them
-    // before writing privileged completion evidence (including vault-key jobs).
-    if (job && !trusted && !(await isCronAuthorized(req))) job = null;
+    // before writing privileged completion evidence. An admin may record a
+    // dry run (no messages, money or writes) under the job's own name.
+    if (job && !cronAuthorized && !(dryRun && (await requireServiceOrAdmin(req)).ok)) job = null;
     let response: Response;
     try {
       if (requireTrusted && !(await isCronAuthorized(req))) {
@@ -37,7 +42,7 @@ export function withCronCompletion(handler: (req: Request) => Promise<Response>,
       try {
         const saved = await vendorFetch(`${url}/rest/v1/cron_completions`, {
           method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ run_token: crypto.randomUUID(), job_name: job, fn, started_at: started, http_status: response.status, outcome: cronOutcome(response.status, body) }),
+          body: JSON.stringify({ run_token: crypto.randomUUID(), job_name: job, fn: dryRun ? `${fn}:dry-run` : fn, started_at: started, http_status: response.status, outcome: cronOutcome(response.status, body) }),
         });
         if (!saved.ok) console.error('[cron-completion] completion persistence failed', saved.status);
       } catch { console.error('[cron-completion] completion persistence unavailable'); }

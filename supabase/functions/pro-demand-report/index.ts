@@ -11,6 +11,7 @@ import '../_shared/http.ts'; // bounds every outbound call in this invocation (t
 // Nothing here reaches a Pro or a customer.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
 
@@ -35,8 +36,11 @@ Deno.serve(withCronCompletion(async (req) => {
 
   // Scheduled calls present the Vault service key (x-cron-key); accept it too.
   const auth = req.headers.get('Authorization') ?? '';
+  const body = await req.clone().json().catch(() => ({}));
+  const dryRun = body?.dry_run === true;
   if (!(await isCronAuthorized(req)) && auth !== `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`) {
-    return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
+    // Admins may dry-run the report (reads only).
+    if (!dryRun || !(await requireServiceOrAdmin(req)).ok) return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
   }
 
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
@@ -48,8 +52,8 @@ Deno.serve(withCronCompletion(async (req) => {
 
   const period = currentPeriod();
   const crossing = (stats ?? []).filter((s: { high_demand?: boolean }) => s.high_demand === true);
-  if (crossing.length === 0) {
-    return jsonResponse({ ok: true, period, crossings: 0 });
+  if (crossing.length === 0 || dryRun) {
+    return jsonResponse({ ok: true, period, crossings: 0, ...(dryRun ? { dry_run: true, would_check: crossing.length } : {}) });
   }
 
   const ids = crossing.map((s: { applicant_id: string }) => s.applicant_id);

@@ -76,6 +76,8 @@ Deno.serve(withCronCompletion(async (req) => {
   const anchors: PlanAnchors = action === "preview" ? { ...(await anchorsFrom(sb)), ...(body.anchors ?? {}) } : await anchorsFrom(sb);
   const plan = planCalendar(rows, anchors);
   if (action === "preview") return json({ anchors, plan });
+  // Dry run of the nightly plan: compute it, write nothing.
+  if (body?.dry_run === true) return json({ dry_run: true, planned: plan.filter((r) => r.date).length, waiting: plan.filter((r) => !r.date).length });
 
   const errors: { id: string; error: string }[] = [];
   for (const r of plan) {

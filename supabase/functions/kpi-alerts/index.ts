@@ -342,16 +342,21 @@ Deno.serve(withCronCompletion(async (req) => {
       status: 'open',
     }));
 
+    const stale = (openEvents ?? []).filter((e) => {
+      const v = verdicts.get(String(e.rule_code));
+      return v !== undefined && !v.fires;
+    });
+    // Dry run: evaluate every rule, write nothing.
+    if (body.dry_run === true) {
+      return jsonResponse({ ok: true, dry_run: true, window: win, snapshot_id: snap.id, evaluated: (rules ?? []).length, would_fire: rows.length, would_resolve: stale.length });
+    }
+
     if (rows.length) {
       const { error } = await supabase.from('alert_event').insert(rows);
       if (error) throw error;
     }
 
     // ── auto-resolve: open events whose condition is no longer true ──
-    const stale = (openEvents ?? []).filter((e) => {
-      const v = verdicts.get(String(e.rule_code));
-      return v !== undefined && !v.fires;
-    });
     if (stale.length) {
       await supabase.from('alert_event')
         .update({ status: 'resolved', resolved_at: new Date().toISOString() })
