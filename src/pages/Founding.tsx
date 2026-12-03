@@ -143,6 +143,19 @@ export default function Founding() {
     return()=>{canceled=true;};
   },[params,urlSrc]);
   const [quoteVisible, setQuoteVisible] = useState(true);
+  // Attention motion: CSS-only (transform/opacity); enabled after idle, paused offscreen.
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let io: IntersectionObserver | undefined;
+    const start = () => {
+      const els = document.querySelectorAll<HTMLElement>(".founding-quote-card, .founding-cap-pill, .founding-sticky-quote");
+      io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("founding-anim-paused", !e.isIntersecting)));
+      els.forEach(el => { el.classList.add("founding-anim"); io!.observe(el); });
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 2500 }) : window.setTimeout(start, 1200);
+    return () => { if (!w.requestIdleCallback) clearTimeout(id); io?.disconnect(); };
+  }, []);
   useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ok */ } }, [s]);
 
   const logged = useRef(false);
@@ -373,7 +386,7 @@ export default function Founding() {
               <fieldset>
                 <legend className="text-sm font-bold">{t("Your ZIP code")}</legend>
                 <div className="founding-zip-grid mt-2 grid gap-2">
-                  {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <Button variant="ghost" key={z} type="button" aria-label={`${z} ${t(area)}`} className={`${chip} ${s.zip === z ? on : off} founding-zip-choice`} onClick={() => set({ zip: z })}><strong>{z}</strong><span>{t(area)}</span></Button>)}
+                  {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <Button variant="ghost" key={z} type="button" aria-label={`${z} ${t(area)}`} aria-pressed={s.zip === z} className={`${chip} ${s.zip === z ? on : off} founding-zip-choice`} onClick={() => set({ zip: z })}><strong>{z}</strong><span>{t(area)}</span></Button>)}
                 </div>
                 <details className="founding-other-zip mt-3">
                   <summary>{t("My ZIP isn't listed")}</summary>

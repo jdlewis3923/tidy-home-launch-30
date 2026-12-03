@@ -185,7 +185,7 @@ export async function notifyAdminEmail(opts: {
       subject,
       htmlContent: html,
       marketing: false,
-      sender: { name: "Tidy Support", email: "noreply@jointidy.co" },
+      sender: { name: "Tidy Home Concierge", email: "noreply@jointidy.co" },
       label: "notifyAdminEmail",
     });
     if (!resp.sent) {

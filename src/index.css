@@ -1874,3 +1874,29 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 
 /* Phones: no endless decorative animation (keeps style/paint idle). */
 @media (max-width:767px){.founding-showcase-cta,.founding-live-count > span,.animate-float,.animate-bounce-float,.animate-sparkle,.animate-pulse-dot,.tidy-light-band{animation:none!important}}
+
+/* Founding attention motion — compositor-only (transform/opacity), started after idle, paused offscreen. */
+.founding-anim .checkout-steps li.is-current .checkout-step-circle{position:relative}
+.founding-anim .checkout-steps li.is-current .checkout-step-circle::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid hsl(var(--gold));animation:fa-ring 2s ease-out infinite;pointer-events:none}
+.founding-anim .checkout-steps li.is-complete .checkout-step-circle svg{animation:fa-pop .45s cubic-bezier(.34,1.56,.64,1) both}
+.founding-anim .founding-zip-choice{animation:fa-float-in .5s ease-out both}
+.founding-anim .founding-zip-choice:nth-child(2){animation-delay:.08s}.founding-anim .founding-zip-choice:nth-child(3){animation-delay:.16s}
+.founding-anim .founding-zip-choice[aria-pressed="true"]{animation:fa-bounce .35s cubic-bezier(.34,1.56,.64,1)}
+.founding-anim :is(.founding-continue,.founding-sticky-quote,.booking-submit){animation:fa-breathe 3s ease-in-out infinite;position:relative;overflow:hidden}
+.founding-anim.founding-sticky-quote{animation:fa-breathe 3s ease-in-out infinite;position:relative;overflow:hidden}
+.founding-anim :is(.founding-continue,.booking-submit)::after,.founding-anim.founding-sticky-quote::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,hsl(0 0% 100% / .45),transparent);transform:translateX(-120%);animation:fa-shine 6s ease-in-out 1s infinite;pointer-events:none}
+.founding-anim.founding-cap-pill > svg{animation:fa-pulse 2.6s ease-in-out infinite}
+.founding-anim .founding-live-count strong{display:inline-block;animation:fa-tick 4s ease-in-out infinite}
+.founding-anim .founding-zip-choice strong{display:inline-block}
+.founding-anim .checkout-header-band h2::after,.founding-anim .founding-sparkle{animation:fa-twinkle 3.2s ease-in-out infinite!important}
+.founding-anim-paused,.founding-anim-paused *,.founding-anim-paused *::before,.founding-anim-paused *::after{animation-play-state:paused!important}
+@keyframes fa-ring{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.6);opacity:0}}
+@keyframes fa-pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fa-float-in{0%{transform:translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fa-bounce{0%,100%{transform:scale(1)}45%{transform:scale(1.06)}}
+@keyframes fa-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes fa-shine{0%{transform:translateX(-120%)}18%,100%{transform:translateX(320%)}}
+@keyframes fa-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.8}}
+@keyframes fa-tick{0%,88%,100%{transform:translateY(0);opacity:1}92%{transform:translateY(-3px);opacity:.6}}
+@keyframes fa-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.founding-anim *,.founding-anim *::before,.founding-anim *::after,.founding-anim{animation:none!important}}

@@ -212,7 +212,7 @@ Deno.serve(async (req) => {
           : `A different Pro is covering your ${day} visit`,
         htmlContent: html,
         marketing: false,
-        sender: { name: 'Tidy', email: ALERT_FROM_EMAIL },
+        sender: { name: 'Tidy Home Concierge', email: ALERT_FROM_EMAIL },
         label: 'notify-pro-substitution',
       });
       emailSent = res.sent;

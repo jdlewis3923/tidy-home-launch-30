@@ -125,13 +125,16 @@ export default function AdminLawnVerification() {
   const [recent, setRecent] = useState<Row[]>([]);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
-  const cols = "id, created_at, first_name, last_name, email, street, city, zip, status, founding, founding_number, lawn_selected_size, lawn_measured_sqft, lawn_verified_size, lawn_verified_at, lawn_size_confirmation, is_test_row";
+  const cols = "id, created_at, first_name, last_name, email, street, city, zip, status, founding, founding_number, lawn_selected_size, lawn_measured_sqft, lawn_verified_size, lawn_verified_at, lawn_size_confirmation, is_test_row, lawn_measure_source, lawn_measure_confidence, lawn_measure_evidence";
+  const [review, setReview] = useState<(Row & { lawn_measure_source?: string | null; lawn_measure_confidence?: number | null; lawn_measure_evidence?: Record<string, string | number | null> | null })[]>([]);
 
   const load = useCallback(async () => {
-    const [{ data: q, error }, { data: done }] = await Promise.all([
+    const [{ data: q, error }, { data: done }, { data: flagged }] = await Promise.all([
       supabase.from("reservations").select(cols).contains("services", ["lawn"]).is("lawn_verified_at", null).in("status", ["reserved", "invited"]).order("created_at", { ascending: true }),
       supabase.from("reservations").select(cols).contains("services", ["lawn"]).not("lawn_verified_at", "is", null).order("lawn_verified_at", { ascending: false }).limit(25),
+      supabase.from("reservations").select(cols).contains("services", ["lawn"]).eq("lawn_measure_review", true).in("status", ["reserved", "invited"]).order("created_at", { ascending: true }),
     ]);
+    setReview((flagged ?? []) as never);
     if (error) { toast.error("Admins only"); setRows([]); return; }
     setRows((q ?? []) as Row[]);
     setRecent((done ?? []) as Row[]);
@@ -164,6 +167,15 @@ export default function AdminLawnVerification() {
     void load();
   }
 
+  async function approve(id: string) {
+    setBusy(id);
+    const { error } = await supabase.rpc("admin_lawn_measure_approve", { _reservation: id });
+    setBusy(null);
+    if (error) { toast.error(`Not saved: ${error.message}`); return; }
+    toast.success("Measurement approved");
+    void load();
+  }
+
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:px-8">
       <Helmet><title>Lawn verification | Tidy Admin</title></Helmet>
@@ -172,7 +184,7 @@ export default function AdminLawnVerification() {
           <h1 className="text-2xl font-black tracking-tight text-foreground">Lawn verification</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Measure turf only from aerial imagery — never the house, driveway, walkways, patio, pool or decking. Small ≤ 3,000 · Standard ≤ 7,000 · Large ≤ 12,000 · above 12,000 is a custom quote.
-            A lawn reservation cannot convert until it is verified. Size-ups wait for the customer to confirm; size-downs apply automatically.
+            New lawn reservations are measured automatically; anything uncertain appears under “Lawn measurements to review”. Size-ups wait for the customer to confirm; size-downs apply automatically.
           </p>
           <p className="mt-2 text-sm font-semibold text-foreground" data-testid="lawn-unverified-count">{rows ? `${rows.length} unverified` : "Loading…"}</p>
         </div>
@@ -199,6 +211,25 @@ export default function AdminLawnVerification() {
             </tbody>
           </table>
         </div>
+
+        <section className="rounded-lg border border-border bg-card p-4" data-testid="lawn-measure-review">
+          <h2 className="text-sm font-bold">Lawn measurements to review ({review.length})</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Measured automatically from county property records (lot − building − estimated hardscape), or the ZIP typical size when no parcel matched. Payment is never held; the customer's size is never raised automatically. Approve, or enter your own turf sq ft to correct it.</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {review.map((r) => { const ev = r.lawn_measure_evidence ?? {}; return (
+              <li key={r.id} className="flex flex-wrap items-center gap-2 border-t border-border pt-2">
+                <span className="font-semibold">{r.first_name} {r.last_name}{r.is_test_row && <span className="ml-1 text-xs text-destructive">TEST</span>}</span>
+                <span className="text-xs">{r.street} · {r.zip}</span>
+                <span className="text-xs">~{r.lawn_measured_sqft?.toLocaleString()} sq ft ({r.lawn_measure_source === "parcel" ? "county parcel" : "ZIP typical"}, {Math.round(Number(r.lawn_measure_confidence ?? 0) * 100)}%) · estimate {sizeName(String(ev.estimated_size ?? ""))} · kept {sizeName(r.lawn_verified_size)}{ev.review_reason === "estimate_larger" ? " · estimate is larger" : ev.reason === "condo" ? " · condo" : ""}</span>
+                {ev.parcel_url && <a className="text-xs underline" href={String(ev.parcel_url)} target="_blank" rel="noreferrer">Parcel</a>}
+                {ev.satellite_url && <a className="text-xs underline" href={String(ev.satellite_url)} target="_blank" rel="noreferrer">Satellite</a>}
+                <Input aria-label={`Corrected turf sq ft for ${r.first_name}`} inputMode="numeric" type="number" min={1} className="h-8 w-28" value={draft[r.id] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [r.id]: e.target.value }))} />
+                <Button size="sm" variant="outline" disabled={busy === r.id || !(Number(draft[r.id]) > 0)} onClick={() => verify(r)}>Correct</Button>
+                <Button size="sm" disabled={busy === r.id} onClick={() => approve(r.id)}>Approve</Button>
+              </li>); })}
+            {review.length === 0 && <li className="text-muted-foreground">Nothing to review.</li>}
+          </ul>
+        </section>
 
         <PaidMemberLawn />
 

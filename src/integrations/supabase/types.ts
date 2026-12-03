@@ -9027,6 +9027,11 @@ export type Database = {
           last_name: string
           lawn_confirm_token: string | null
           lawn_confirmed_at: string | null
+          lawn_measure_confidence: number | null
+          lawn_measure_evidence: Json | null
+          lawn_measure_review: boolean
+          lawn_measure_reviewed_at: string | null
+          lawn_measure_source: string | null
           lawn_measured_sqft: number | null
           lawn_new_monthly_cents: number | null
           lawn_old_monthly_cents: number | null
@@ -9103,6 +9108,11 @@ export type Database = {
           last_name?: string
           lawn_confirm_token?: string | null
           lawn_confirmed_at?: string | null
+          lawn_measure_confidence?: number | null
+          lawn_measure_evidence?: Json | null
+          lawn_measure_review?: boolean
+          lawn_measure_reviewed_at?: string | null
+          lawn_measure_source?: string | null
           lawn_measured_sqft?: number | null
           lawn_new_monthly_cents?: number | null
           lawn_old_monthly_cents?: number | null
@@ -9176,6 +9186,11 @@ export type Database = {
           last_name?: string
           lawn_confirm_token?: string | null
           lawn_confirmed_at?: string | null
+          lawn_measure_confidence?: number | null
+          lawn_measure_evidence?: Json | null
+          lawn_measure_review?: boolean
+          lawn_measure_reviewed_at?: string | null
+          lawn_measure_source?: string | null
           lawn_measured_sqft?: number | null
           lawn_new_monthly_cents?: number | null
           lawn_old_monthly_cents?: number | null
@@ -12216,6 +12231,10 @@ export type Database = {
         }[]
       }
       admin_launch_proposal: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_lawn_measure_approve: {
+        Args: { _reservation: string }
+        Returns: undefined
+      }
       admin_lawn_plan_verify: {
         Args: { _change: string; _measured: number }
         Returns: Json
@@ -12969,6 +12988,16 @@ export type Database = {
       kpi_snapshots_prune: { Args: Record<PropertyKey, never>; Returns: number }
       launch_conversion_open: { Args: { _scope: string }; Returns: boolean }
       lawn_apply_size: { Args: { _reservation: string }; Returns: undefined }
+      lawn_auto_verify: {
+        Args: {
+          _confidence: number
+          _evidence: Json
+          _reservation: string
+          _source: string
+          _sqft: number
+        }
+        Returns: Json
+      }
       lawn_checkout_gate: { Args: { _email: string }; Returns: Json }
       lawn_conversion_block: {
         Args: {

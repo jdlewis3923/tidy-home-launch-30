@@ -2381,6 +2381,20 @@
       "when": 1796314030983,
       "tag": "0339_email_send_log_managed_compat",
       "breakpoints": true
+    },
+    {
+      "idx": 340,
+      "version": "7",
+      "when": 1796314581413,
+      "tag": "0340_lawn_auto_measure",
+      "breakpoints": true
+    },
+    {
+      "idx": 341,
+      "version": "7",
+      "when": 1796314679599,
+      "tag": "0341_lawn_auto_verify_prices",
+      "breakpoints": true
     }
   ]
 }

@@ -306,7 +306,7 @@ Deno.serve(async (req) => {
             : `${proFirst} found something — add ${addon.display_name}?`,
           htmlContent: html,
           marketing: false,
-          sender: { name: 'Tidy', email: ALERT_FROM_EMAIL },
+          sender: { name: 'Tidy Home Concierge', email: ALERT_FROM_EMAIL },
           label: 'request-addon',
         });
         emailSent = res.sent;

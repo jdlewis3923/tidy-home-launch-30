@@ -13,7 +13,7 @@
 - Contractor pay columns are excluded from member-readable column grants; admin totals come from security-definer RPCs — why: pay is never customer-visible.
 - integration_logs.source and admin_alerts.level are database-checked allowlists; log under an allowed source (e.g. 'internal') and put the function name in event — why: a rejected log or alert write fails silently and the Health page goes blind.
 - Pro orientation progress is server-gated by contractor pipeline stage and stored per applicant/section in `pro_orientation_progress` — why: locked material and completion cannot be bypassed client-side.
-- Lawn size is turf-only sq ft, banded in `LAWN_BANDS`/`sizeFromTurfSqFt` (mirrored in `public.lawn_size_from_sqft`); customers only guess, admins measure at `/admin/lawn-verification` via `admin_lawn_verify`, and DB triggers refuse conversion while `lawn_conversion_block()` is non-null — why: no silent repricing and no Pro absorbing an oversized yard.
+- Lawn size is turf-only sq ft, banded in `LAWN_BANDS`/`sizeFromTurfSqFt` (mirrored in `public.lawn_size_from_sqft`); auto-measured by `lawn-auto-measure` (functions AGENTS.md), and DB triggers refuse conversion while `lawn_conversion_block()` is non-null — why: no silent repricing and no Pro absorbing an oversized yard.
 - Paid-plan lawn adds/corrections go only through `lawn-plan-change` (DB trigger refuses unverified lawn), swapping Stripe by lookup_key — why: nothing billed before verification; size-ups wait for the customer.
 - Pro pay varies by service/size, never cadence — why: discounts come from Tidy's margin.
 - Cleaning uses its own bands/tables in the mirrored pricing canon; lawn/vehicle CanonSize stays three-tier — why: larger homes must not alter lawn/car sizes or member prices.

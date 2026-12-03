@@ -36,7 +36,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "Tidy Home"
+const SITE_NAME = "Tidy Home Concierge"
 const SENDER_DOMAIN = "notify.jointidy.co"
 const ROOT_DOMAIN = "jointidy.co"
 const FROM_DOMAIN = "notify.jointidy.co" // Domain shown in From address (may be root or sender subdomain)
