@@ -27,11 +27,17 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
       }
     }), { threshold: 0.06 });
     const prepare = () => {
-      node.querySelectorAll<HTMLElement>('section, [data-motion-reveal]').forEach(section => {
+      // Read geometry once, before any class/style writes; interleaving forced a
+      // fresh layout for every section on a long mobile page.
+      const sections = Array.from(node.querySelectorAll<HTMLElement>('section, [data-motion-reveal]')).filter(section => !seen.has(section));
+      const sectionTops = new Map(sections.map(section => [section, section.getBoundingClientRect().top]));
+      const newPhotos = Array.from(node.querySelectorAll<HTMLElement>('.founding-hero-photo, section > picture > img, section > img.absolute')).filter(photo => !photos.has(photo));
+      const photoTops = new Map(newPhotos.map(photo => [photo, photo.getBoundingClientRect().top + scrollY]));
+      sections.forEach(section => {
         if (seen.has(section)) return; seen.add(section);
         // First paint is never hidden; avoid nested section/reveal double animation.
         if (!section.closest('.motion-reveal') && !section.matches('.checkout-header-band, .founding-quote-card') && !section.matches('.tidy-reveal') && !section.querySelector('.tidy-reveal, .reveal-init, .reveal-in')) {
-          if (section.getBoundingClientRect().top > window.innerHeight * 0.92) {
+          if ((sectionTops.get(section) ?? 0) > window.innerHeight * 0.92) {
             section.classList.add('motion-reveal'); observer.observe(section);
           } else section.classList.add('motion-visible');
         }
@@ -53,10 +59,9 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
         input.classList.add('motion-field-input'); label.classList.add('motion-field-label');
         if (!input.hasAttribute('placeholder')) input.setAttribute('placeholder', ' ');
       });
-      node.querySelectorAll<HTMLElement>('.founding-hero-photo, section > picture > img, section > img.absolute').forEach(photo => {
-        if (photos.has(photo)) return;
+      newPhotos.forEach(photo => {
         photo.classList.add('motion-parallax');
-        photos.set(photo, photo.getBoundingClientRect().top + scrollY);
+        photos.set(photo, photoTops.get(photo) ?? 0);
         photoObserver.observe(photo);
       });
     };

@@ -86,8 +86,13 @@
           });
         }
         removeBadge();
+        var selector='#lovable-badge, a[href*="lovable.dev"], [data-lovable]';
         var observer = new MutationObserver(function(mutations) {
-          removeBadge();
+          mutations.forEach(function(mutation){mutation.addedNodes.forEach(function(node){
+            if(node.nodeType!==1)return;
+            if(node.matches(selector)){node.remove();return}
+            node.querySelectorAll(selector).forEach(function(badge){badge.remove()});
+          })});
         });
         observer.observe(document.body, { childList: true, subtree: true });
       })();
