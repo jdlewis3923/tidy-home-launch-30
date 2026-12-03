@@ -35,6 +35,10 @@ describe('checkout/reservation texts are claimed at send time', () => {
     await Promise.all([deliverSmsOnce(store, 'one-reservation-confirm', send), deliverSmsOnce(store, 'one-reservation-confirm', send)]);
     expect(send).toHaveBeenCalledTimes(1);
   });
+  it('accepted sends retain the success envelope and carrier SID required by outbox callers', async () => {
+    expect(await deliverSmsOnce(ledger(), 'one', async () => ({ sent: true, message_sid: 'SM-receipt', status: 'queued' })))
+      .toMatchObject({ ok: true, sent: true, message_sid: 'SM-receipt', status: 'queued' });
+  });
   it('a timeout remains pending and cannot send again on outbox retry', async () => {
     const store = ledger(); const send = vi.fn(async () => { throw new Error('timeout'); });
     expect(await deliverSmsOnce(store, 'one', send)).toMatchObject({ sent: false, reason: 'delivery_pending' });

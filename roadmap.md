@@ -1,7 +1,9 @@
 # Duplicate SMS verification, mobile speed and publication (Dec 3)
-- [x] Closed SMS update/token, day-based payment/welcome and concurrent-send gaps with permanent atomic send-time claims; seeded 393 accepted SMS records plus stable Convert email receipts. Brevo/queue/send paths deployed; 23 focused dedupe tests and full 785/785 tests pass, no sends/charges.
+- [x] Closed SMS update/token, day-based payment/welcome and concurrent-send gaps with permanent atomic send-time claims; seeded 393 accepted SMS records plus stable Convert email receipts. Brevo/queue/send paths deployed; success envelope retains carrier SID for outbox callers. No sends/charges.
 - [x] Fresh 34 signed-in phone/desktop page checks and 26 public checks plus six ZIP quotes/EN-ES toggle and repeated checkout Back pass without overflow or JS exceptions. Removed 58 unused retired-page loading instructions and eager styled-tooltip dependency; existing motion/design and active routes unchanged.
-- [ ] Publish and verify current assets/updated mobile median and initial entry gzip. Operational scores remain evidence-limited: completed payment/member/provider delivery, active plan changes, real Pro work/pay and fresh scheduled completions cannot be certified by page checks.
+- [x] Published and verified live index-BGomh7rE.js: 166,722 bytes gzip (<170KB). Three fresh mobile root/Founding-redirect scores 87/96/93, median 93, CLS0. Contextual chat opens/closes at both sizes with no send/errors.
+- [x] Final suite 786/786 in 105 files, including 24 focused email/SMS dedupe tests and carrier-envelope regression; final sender deployed, build OK.
+- [ ] Operational score remains 70/100 (judgment, not test pass rate): home80/reserve80/checkout67/chat80/member70/apply80/admin89. Actual paid-member/provider delivery, active plan mutation, real Pro work/pay and all scheduled completions require acceptance evidence outside permitted no-charge/no-send checks. Reviews cron now completed; external KPI fetch partial, other completion proof still missing.
 
 # Complete readiness corrections (Dec 3)
 - [x] Owner approved Publish now at 02:56 UTC; published corrected pages and verified live EN/ES guide/payment returns; 46 signed-in preview screen checks have no overflow or JS exceptions.

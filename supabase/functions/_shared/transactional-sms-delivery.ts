@@ -34,5 +34,5 @@ export async function deliverSmsOnce(store: EmailDeliveryStore, key: string, sen
       return { sent: false, reason: status ? 'http_error' : 'network_error', status: status || undefined };
     }
   });
-  return { ...outcome, message_sid: outcome.messageId ?? null, status: providerStatus };
+  return { ok: outcome.sent, ...outcome, message_sid: outcome.messageId ?? null, status: providerStatus };
 }
