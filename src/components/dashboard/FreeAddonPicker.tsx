@@ -1,3 +1,4 @@
+import "@/styles/route-surfaces.css";
 /**
  * Free add-on entitlements (ledger: addon_entitlements).
  * Type A founding_first_visit — one gift on the first visit (founding homes).

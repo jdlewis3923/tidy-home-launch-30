@@ -60,3 +60,5 @@
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
 - Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.
 - Definer fns: anon EXECUTE only for public/token use (0344).
+- Main CSS loads non-blocking (vite `tidy-async-main-css`; main.tsx renders after it applies); founding/checkout CSS lives in `src/styles/route-surfaces.css`, imported by each consumer — why: homepage first paint uses inline critical CSS only.
+- Health stale counts ignore paused (inactive) cron jobs in admin-health and AdminHealth — why: deliberately paused jobs are not failures.

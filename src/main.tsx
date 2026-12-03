@@ -25,6 +25,14 @@ window.addEventListener("unhandledrejection", (e) => {
 });
 
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<App />);
+// The main sheet loads without blocking first paint (see vite.config.ts); render once it applies.
+const mainCss = document.querySelector<HTMLLinkElement>("link[data-tidy-main-css]");
+const cssReady = !mainCss || mainCss.media === "all" || mainCss.sheet
+  ? Promise.resolve()
+  : new Promise<void>((done) => {
+      mainCss.addEventListener("load", () => { mainCss.media = "all"; done(); }, { once: true });
+      mainCss.addEventListener("error", () => done(), { once: true });
+    });
+if (root) void cssReady.then(() => createRoot(root).render(<App />));
 
 void registerServiceWorker();

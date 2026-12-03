@@ -1,3 +1,4 @@
+import "@/styles/route-surfaces.css";
 import CheckoutErrorCard from "@/components/dashboard/CheckoutErrorCard";
 // Tidy — public add-on approval page (/addon/:token).
 //

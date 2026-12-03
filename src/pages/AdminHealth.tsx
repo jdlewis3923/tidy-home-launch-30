@@ -478,7 +478,7 @@ export default function AdminHealth() {
                     <table className="w-full text-sm">
                       <tbody className="divide-y divide-slate-100">
                         {rows.map((c) => (
-                          <tr key={c.jobname} className={c.stale ? "bg-rose-50 text-rose-800" : ""}>
+                          <tr key={c.jobname} className={c.active && c.stale ? "bg-rose-50 text-rose-800" : ""}>
                             <td className="px-4 py-2 font-mono text-xs">{c.jobname}</td>
                             <td className="px-4 py-2 font-mono text-xs text-slate-500">{c.schedule}</td>
                             <td className="px-4 py-2 text-xs">

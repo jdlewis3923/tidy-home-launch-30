@@ -1,3 +1,4 @@
+import "@/styles/route-surfaces.css";
 import { openTidyChat } from '@/lib/chatLauncher';
 /**
  * Tidy — Customer command center.

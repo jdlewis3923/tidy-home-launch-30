@@ -199,7 +199,7 @@ Deno.serve(async (req) => {
           if (cronErr) console.error('[admin-health] cron_health_snapshot failed', cronErr.message);
           cron = (cronRows as unknown[]) ?? [];
           // The column is `stale`, not `is_stale`; the old filter always counted 0.
-          cron_stale_count = (cron as Array<{ stale?: boolean }>).filter((c) => c.stale).length;
+          cron_stale_count = (cron as Array<{ stale?: boolean; active?: boolean }>).filter((c) => c.active !== false && c.stale).length;
           cron_captured_at =
             (cron[0] as { captured_at?: string } | undefined)?.captured_at ?? null;
         } catch (e) {

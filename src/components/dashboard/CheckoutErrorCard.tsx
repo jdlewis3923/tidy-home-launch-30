@@ -1,3 +1,4 @@
+import "@/styles/route-surfaces.css";
 import { AlertCircle, MessageCircle, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { openTidyChat, type ChatContext } from '@/lib/chatLauncher';

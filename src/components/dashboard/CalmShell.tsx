@@ -1,3 +1,4 @@
+import "@/styles/route-surfaces.css";
 import { ReactNode } from 'react';
 import tidyLogo from '@/assets/tidy-official-logo.png';
 import { useLanguage } from '@/contexts/LanguageContext';

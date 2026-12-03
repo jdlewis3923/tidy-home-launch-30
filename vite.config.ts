@@ -29,6 +29,20 @@ export default defineConfig(({ mode }) => ({
       },
     } satisfies Plugin,
     mode === "development" && componentTagger(),
+    // Main stylesheet must not block first paint: index.html carries the critical
+    // hero CSS inline, and src/main.tsx waits for this sheet before React renders.
+    {
+      name: 'tidy-async-main-css',
+      apply: 'build',
+      enforce: 'post',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html: string) {
+          return html.replace(/<link rel="stylesheet"([^>]*?)href="(\/assets\/index-[^"]+\.css)"([^>]*)>/,
+            (_m, a, href, b) => `<link rel="stylesheet" data-tidy-main-css${a}href="${href}"${b} media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="${href}"></noscript>`);
+        },
+      },
+    } satisfies Plugin,
     // Offline app shell for the Pro Portal only. A root-scoped worker made
     // Android treat the customer dashboard as the already-installed Pro app.
     // Registration is restricted to /pro/ in src/lib/register-sw.ts.
