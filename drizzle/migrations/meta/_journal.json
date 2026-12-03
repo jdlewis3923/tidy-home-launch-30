@@ -2262,6 +2262,20 @@
       "when": 1796266175022,
       "tag": "0322_scheduled_completion_evidence",
       "breakpoints": true
+    },
+    {
+      "idx": 323,
+      "version": "7",
+      "when": 1796267158430,
+      "tag": "0323_durable_sms_delivery_claims",
+      "breakpoints": true
+    },
+    {
+      "idx": 324,
+      "version": "7",
+      "when": 1796267256192,
+      "tag": "0324_preserve_reservation_delivery_receipts",
+      "breakpoints": true
     }
   ]
 }

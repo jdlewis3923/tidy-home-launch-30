@@ -11,9 +11,8 @@ export interface EmailDeliveryStore {
   finish(key: string, token: string, state: 'accepted' | 'failed' | 'uncertain', messageId?: string | null, error?: string): Promise<void>;
 }
 
-export function reservationEmailKey(kind: 'confirm' | 'convert', id: string, email: string, assignment?: { day: string; window: string; pro: string }): string {
-  const base = `reservation-${kind}:${id}:${email.trim().toLowerCase()}`;
-  return assignment ? `${base}:${assignment.day}:${assignment.window}:${assignment.pro}` : base;
+export function reservationEmailKey(kind: 'confirm' | 'convert', id: string, email: string, _assignment?: { day: string; window: string; pro: string }): string {
+  return `reservation-${kind}:${id}:${email.trim().toLowerCase()}`;
 }
 
 /** Only actual event identities, never time of navigation, create a new send. */

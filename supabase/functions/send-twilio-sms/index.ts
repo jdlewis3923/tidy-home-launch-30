@@ -7,7 +7,7 @@
 //   - Send window: 08:00-18:00 America/New_York, Monday-Saturday only. A
 //     message outside the window is QUEUED in public.sms_outbox and released by
 //     the sms-outbox-release cron — never destroyed, never logged as success.
-//   - Idempotency: dedupes against integration_logs.payload_hash within 24h.
+//   - Idempotency: permanent atomic SMS delivery ledger, including outbox releases.
 //   - E.164 phone validation.
 //   - Never send to the Tidy sending number itself (Twilio rejects To == From).
 //   - StatusCallback is always set so delivery receipts reach
@@ -25,6 +25,7 @@
 // Auth: service-role bearer OR an admin user's access token.
 
 import { alertSmsFailure } from '../_shared/sms-failure.ts';
+import { canonicalSmsKey, deliverSmsOnce, smsDeliveryStore } from '../_shared/transactional-sms-delivery.ts';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
@@ -159,7 +160,6 @@ async function isDuplicate(
   admin: any,
   idempotencyHash: string,
 ): Promise<boolean> {
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await admin
     .from('integration_logs')
     .select('id')
@@ -167,7 +167,6 @@ async function isDuplicate(
     .eq('event', 'sms.send')
     .eq('status', 'success')
     .eq('payload_hash', idempotencyHash)
-    .gte('created_at', since)
     .limit(1);
   if (error) {
     console.error('[send-twilio-sms] dedupe lookup failed', error.message);
@@ -361,7 +360,7 @@ Deno.serve(async (req) => {
       }, 202);
     }
 
-    const idempotencyHash = await sha256(idempotency_key);
+    const idempotencyHash = await sha256(canonicalSmsKey(idempotency_key));
 
     if (await isDuplicate(admin, idempotencyHash)) {
       await finish('success', 'skipped: duplicate_idempotency_key');
@@ -369,7 +368,7 @@ Deno.serve(async (req) => {
     }
 
     try {
-      const result = await withLogging({
+      const result = await deliverSmsOnce(smsDeliveryStore(admin), idempotencyHash, () => withLogging({
         source: 'twilio',
         event: 'sms.send',
         payload: idempotency_key,
@@ -416,7 +415,13 @@ Deno.serve(async (req) => {
             status: (json.status as string) ?? null,
           };
         },
-      });
+      }));
+
+      if (result.alreadySent) {
+        await finish('success', 'skipped: duplicate_idempotency_key');
+        return jsonResponse({ ok: true, sent: false, reason: 'duplicate_idempotency_key' }, 200);
+      }
+      if (!result.sent) throw new Error(result.reason ?? 'SMS delivery pending reconciliation');
 
       await logSmsSend(SUPABASE_URL, SERVICE_KEY, {
         template_name: tplName, recipient: to_phone_e164, triggered_by,

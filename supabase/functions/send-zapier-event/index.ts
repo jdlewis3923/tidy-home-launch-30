@@ -174,12 +174,8 @@ async function dispatchTwilioSms(
   if (!to) return { attempted: false, ok: false, reason: 'phone_not_e164' };
 
   const body = SMS_TEMPLATES[eventName](payload);
-  const idempotency_key = `${eventName}:${userId ?? 'anon'}:${
-    (payload.idempotency_suffix as string | undefined) ??
-    (payload.visit_id as string | undefined) ??
-    (payload.invoice_id as string | undefined) ??
-    new Date().toISOString().slice(0, 10)
-  }`;
+  const idempotency_key = customerEventEmailKey(eventName, payload, userId);
+  if (!idempotency_key) return { attempted: false, ok: false, reason: 'missing_event_identity' };
 
   try {
     const res = await vendorFetch(`${supabaseUrl}/functions/v1/send-twilio-sms`, {

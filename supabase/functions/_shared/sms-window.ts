@@ -8,6 +8,8 @@
 // A message that lands outside the window is QUEUED (public.sms_outbox) and
 // released by the sms-outbox-release cron. It is never dropped.
 
+import { canonicalSmsKey } from './transactional-sms-delivery.ts';
+
 export const WINDOW_OPEN_HOUR = 8;
 export const WINDOW_CLOSE_HOUR = 18;
 
@@ -104,7 +106,7 @@ export async function queueSms(
     body: row.body ?? null,
     content_sid: row.content_sid ?? null,
     content_variables: row.content_variables ?? null,
-    idempotency_key: row.idempotency_key,
+    idempotency_key: canonicalSmsKey(row.idempotency_key),
     template_name: row.template_name ?? null,
     triggered_by: row.triggered_by ?? null,
     queued_reason: reason,

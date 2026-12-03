@@ -71,12 +71,12 @@ describe('checkout back/re-entry does not resend the same email', () => {
     await deliverEmailOnce(store, 'confirm:reservation', 'a@example.com', send);
     expect(send).toHaveBeenCalledTimes(1);
   });
-  it('keeps identical conversion requests stable but separates an actual schedule change', () => {
+  it('keeps conversion once per reservation/template even after schedule edits or re-entry', () => {
     const assignment = { day: 'Wednesday', window: 'morning', pro: 'Alex' };
     const key = reservationEmailKey('convert', 'e49d88b6', 'jdlewis3923@gmail.com', assignment);
-    expect(key).toBe('reservation-convert:e49d88b6:jdlewis3923@gmail.com:Wednesday:morning:Alex');
+    expect(key).toBe('reservation-convert:e49d88b6:jdlewis3923@gmail.com');
     expect(reservationEmailKey('convert', 'e49d88b6', 'JDLEWIS3923@gmail.com', assignment)).toBe(key);
-    expect(reservationEmailKey('convert', 'e49d88b6', 'jdlewis3923@gmail.com', { ...assignment, day: 'Thursday' })).not.toBe(key);
+    expect(reservationEmailKey('convert', 'e49d88b6', 'jdlewis3923@gmail.com', { ...assignment, day: 'Thursday' })).toBe(key);
   });
   it('welcome is once per account; payment confirmations once per subscription and receipts per invoice', () => {
     expect(customerEventEmailKey('welcome_signup', {}, 'owner-user')).toBe('customer-event:welcome_signup:owner-user');

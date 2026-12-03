@@ -11008,6 +11008,34 @@ export type Database = {
         }
         Relationships: []
       }
+      transactional_sms_deliveries: {
+        Row: {
+          claim_token: string
+          delivery_key: string
+          error_message: string | null
+          message_sid: string | null
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          claim_token?: string
+          delivery_key: string
+          error_message?: string | null
+          message_sid?: string | null
+          state: string
+          updated_at?: string
+        }
+        Update: {
+          claim_token?: string
+          delivery_key?: string
+          error_message?: string | null
+          message_sid?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       unmatched_texts: {
         Row: {
           body: string
@@ -12121,6 +12149,7 @@ export type Database = {
         Args: { _key: string; _recipient: string }
         Returns: Json
       }
+      claim_transactional_sms: { Args: { _key: string }; Returns: Json }
       cleaning_apply_verified_quote: {
         Args: { _reservation: string }
         Returns: undefined
@@ -12331,6 +12360,16 @@ export type Database = {
       }
       feature_enabled: { Args: { _key: string }; Returns: boolean }
       finish_transactional_email: {
+        Args: {
+          _error?: string
+          _key: string
+          _message_id?: string
+          _state: string
+          _token: string
+        }
+        Returns: boolean
+      }
+      finish_transactional_sms: {
         Args: {
           _error?: string
           _key: string
