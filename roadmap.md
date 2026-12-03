@@ -1,3 +1,8 @@
+# Attached checkout/member mockups (Dec 3)
+- [x] Plan/Complete and dashboard top/scrolled mockups implemented with live data and EN/ES; 390/1440 screenshots pass without overflow or JS errors; 789/789 tests pass.
+- [x] Responsive AVIF/WebP dog/home/skyline assets added; publish requested.
+- [ ] Confirm the newly published mockup bundle on jointidy.co and remeasure its mobile checkout: current live checks still served previous index-BGomh7rE.js (75 checkout / 96 completion, CLS <.003); mockup build deployment completion is not yet verified.
+
 # Duplicate SMS verification, mobile speed and publication (Dec 3)
 - [x] Closed SMS update/token, day-based payment/welcome and concurrent-send gaps with permanent atomic send-time claims; seeded 393 accepted SMS records plus stable Convert email receipts. Brevo/queue/send paths deployed; success envelope retains carrier SID for outbox callers. No sends/charges.
 - [x] Fresh 34 signed-in phone/desktop page checks and 26 public checks plus six ZIP quotes/EN-ES toggle and repeated checkout Back pass without overflow or JS exceptions. Removed 58 unused retired-page loading instructions and eager styled-tooltip dependency; existing motion/design and active routes unchanged.

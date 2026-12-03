@@ -43,7 +43,7 @@ export default function StepFrequency({ state, onChange }: Props) {
   };
 
   return (
-    <div className="space-y-7">
+    <div className="plan-frequency space-y-7">
       {state.services.map((svc, idx) => (
         <div
           key={svc}
@@ -80,9 +80,7 @@ export default function StepFrequency({ state, onChange }: Props) {
                   <span className={`block text-[10px] mt-0.5 lowercase ${selected ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
                     {es ? `${({monthly:1,biweekly:2,weekly:4})[freq]} visitas al mes` : frequencyVisitCopy[freq]}
                   </span>
-                  {popular && selected && (
-                    <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-primary-foreground animate-calm-in" />
-                  )}
+                  {popular && <span className="mockup-popular">🔥 {es ? 'Más popular' : 'Most Popular'}</span>}
                 </Button>
               );
             })}

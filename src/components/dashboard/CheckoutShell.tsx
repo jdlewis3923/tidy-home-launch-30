@@ -1,9 +1,15 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Check, Lock } from 'lucide-react';
+import { ArrowLeft, Check, Lock, ShieldCheck, CalendarCheck, BadgeCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import logo from '@/assets/tidy-official-logo.webp';
+
+
+function PlanTrust() {
+ const {language}=useLanguage();const es=language==='es';
+ return <div className="mockup-plan-trust"><span><ShieldCheck />{es?'Se cobra al confirmar · luego mensual':'Billed at confirmation · then monthly'}</span><span><CalendarCheck />{es?'Horarios flexibles':'Flexible scheduling'}</span><span><BadgeCheck />{es?'Garantía de 48 horas':'48-Hour Guarantee'}</span></div>;
+}
 
 export const CHECKOUT_LABELS = ['Plan', 'Add-ons', 'Details', 'Review', 'Payment', 'Complete'];
 const LABELS_ES = ['Plan', 'Extras', 'Datos', 'Revisión', 'Pago', 'Listo'];
@@ -26,27 +32,28 @@ export function CheckoutBand({ title, subtitle, level = 1 }: { title: string; su
   return <section className="checkout-header-band"><div><H>{title}</H>{subtitle && <p>{subtitle}</p>}</div></section>;
 }
 
-export default function CheckoutShell({ current, title, subtitle, children, labels, backTo }: {
+export default function CheckoutShell({ current, title, subtitle, children, labels, backTo, appearance }: {
   current: number; title: string; subtitle: string; children: ReactNode;
   /** Custom step labels; pass null for single-screen member menus (no stepper). */
   labels?: string[] | null;
   /** Optional back link shown above the content (member menus). */
   backTo?: string;
+  appearance?: 'plan';
 }) {
   const { language, setLanguage } = useLanguage();
   const es = language === 'es';
   const steps = labels === undefined ? (es ? LABELS_ES : CHECKOUT_LABELS) : labels;
-  return <div className="checkout-shell checkout-premium">
+  return <div className={`checkout-shell checkout-premium${appearance==='plan'?' mockup-page mockup-plan':''}`}>
     <header className="checkout-topbar">
       <div className="checkout-topbar-inner">
-        <a href={backTo ?? '/founding'} aria-label="Tidy"><img src={logo} alt="Tidy" width={600} height={506} /></a>
-        <span className="checkout-brand">Home Concierge</span>
+        <a href={backTo ?? '/founding'} aria-label="Tidy"><img src={logo} alt="TIDY®" width={600} height={506} /></a>
+        <span className="checkout-brand"><sup>®</sup> Home Concierge</span>
         <span className="checkout-secure"><Lock aria-hidden size={13} /><span>{es ? 'Pago seguro' : 'Secure Checkout'}</span></span>
         <Button className="checkout-language" size="sm" variant="ghost" onClick={() => setLanguage(es ? 'en' : 'es')} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>{es ? 'EN' : 'ES'}</Button>
       </div>
     </header>
     {steps && <CheckoutStepper labels={steps} current={current} />}
-    <CheckoutBand title={title} subtitle={subtitle} />
+    {appearance==='plan' ? <><section className="checkout-header-band"><div><h1>{es?'Elige tu':'Choose Your'} <em>{es?'Plan':'Plan'}</em> <span className="mockup-sparkle">✦</span></h1><p>{subtitle}</p></div></section><PlanTrust /></> : <CheckoutBand title={title} subtitle={subtitle} />}
     <main className={`checkout-content${steps ? '' : ' checkout-content-menu'}`}>
       {backTo && <Link to={backTo} className="checkout-back-link"><ArrowLeft aria-hidden size={14} />{es ? 'Volver al panel' : 'Back to dashboard'}</Link>}
       {children}

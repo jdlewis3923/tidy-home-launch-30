@@ -18,6 +18,8 @@ import StepProperty from '@/components/dashboard/steps/StepProperty';
 const StepDetails = lazy(() => import('@/components/dashboard/steps/StepDetails'));
 const StepAddOns = lazy(() => import('@/components/dashboard/steps/StepAddOns'));
 import CheckoutShell from '@/components/dashboard/CheckoutShell';
+import CheckoutPlanOverview from '@/components/dashboard/CheckoutPlanOverview';
+import '@/styles/member-mockups.css';
 import { checkoutPlanComplete, purchaseNext, purchaseBack, purchaseStage } from '@/lib/checkout-stages';
 const StepPayment = lazy(() => import('@/components/dashboard/steps/StepPayment'));
 const StepReview = lazy(() => import('@/components/dashboard/steps/StepReview'));
@@ -299,12 +301,12 @@ export default function DashboardPlan() {
   const resTitle = language === 'es' ? STEP_COPY_ES[step]?.[0] ?? '' : stepInfo.heading.charAt(0).toUpperCase() + stepInfo.heading.slice(1);
   const resSub = step === 6 ? (language === 'es' ? 'Tu precio. Resérvalo sin tarjeta hoy.' : 'Your price. Reserve it — no card today.') : language === 'es' ? STEP_COPY_ES[step]?.[1] ?? '' : stepInfo.sub ? stepInfo.sub.charAt(0).toUpperCase() + stepInfo.sub.slice(1) : '';
   void shownTotal;
-  const frame = (children: ReactNode) => reserving ? <CheckoutShell current={shownStep} labels={resLabels} title={resTitle} subtitle={resSub}>{children}</CheckoutShell> : <CheckoutShell current={stage} title={titles[stage]} subtitle={subtitles[stage]}>{children}</CheckoutShell>;
+  const frame = (children: ReactNode) => reserving ? <CheckoutShell current={step===1?0:shownStep} labels={step===1?undefined:resLabels} title={resTitle} subtitle={resSub} appearance={step===1?'plan':undefined}>{children}</CheckoutShell> : <CheckoutShell current={stage} title={titles[stage]} subtitle={subtitles[stage]} appearance={stage===0?'plan':undefined}>{children}</CheckoutShell>;
   return frame(<>
       <div className="space-y-7">
 
         {/* Above-the-fold trust strip — visible on every step. */}
-        {reserving && <TrustStrip />}
+        {reserving && step!==1 && <TrustStrip />}
 
         
 
@@ -325,16 +327,7 @@ export default function DashboardPlan() {
                 onValid={() => { setDirection(1); setStep(1); }}
               />
             )}
-            {step === 1 && (
-              <div className="space-y-4">
-                <StepServices state={state} onChange={updateState} allowAll={reserving} />
-                <BundleNudge state={state} onChange={updateState} />
-                {!reserving && state.services.length > 0 && <>
-                  <section className="checkout-card space-y-5"><h2 className="font-semibold">{language === 'es' ? 'Frecuencia' : 'Visit frequency'}</h2><StepFrequency state={state} onChange={updateState} /></section>
-                  <section className="checkout-card space-y-5"><h2 className="font-semibold">{language === 'es' ? 'Tamaño del servicio' : 'Service size'}</h2><StepProperty state={state} onChange={updateState} /></section>
-                </>}
-              </div>
-            )}
+            {step === 1 && <CheckoutPlanOverview state={state} onChange={updateState} allowAll={reserving} />}
             {step === 2 && <StepFrequency state={state} onChange={updateState} />}
             {step === 3 && <StepProperty  state={state} onChange={updateState} />}
             {step === 4 && <section className="checkout-card"><StepDetails state={state} onChange={updateState} accountReady={accountReady} /></section>}
@@ -387,6 +380,6 @@ export default function DashboardPlan() {
         }}
       />
 
-      {step !== 7 && (reserving || step < 6) && <StickyPriceBar state={state} currentStep={step} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="checkout-primary">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Reservar' : 'Reserve your spot' : language === 'es' ? step === 5 && reserving ? 'Revisar' : 'Continuar' : !reserving ? 'Continue' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
+      {step !== 7 && (reserving || step < 6) && <StickyPriceBar state={state} currentStep={step} reservationOnly={reserving} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="checkout-primary">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Reservar' : 'Reserve your spot' : language === 'es' ? step === 5 && reserving ? 'Revisar' : 'Continuar' : !reserving ? 'Continue' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
     </>);
 }

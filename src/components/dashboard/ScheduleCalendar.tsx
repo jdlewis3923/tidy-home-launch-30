@@ -5,9 +5,11 @@
  * monthly grid with colored service dots and a navy-filled chip for the
  * currently selected day. Click a date → onSelect(iso).
  */
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Leaf, Home, Car } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type { Tables } from '@/integrations/supabase/types';
 
 // Only the fields this calendar renders — the customer dashboard passes a
@@ -15,9 +17,9 @@ import type { Tables } from '@/integrations/supabase/types';
 type Visit = Pick<Tables<'visits'>, 'id' | 'visit_date' | 'service' | 'status'>;
 
 const SERVICE_DOT: Record<string, string> = {
-  lawn: 'bg-emerald-500',
-  cleaning: 'bg-[hsl(var(--primary))]',
-  detailing: 'bg-violet-500',
+  lawn: 'mockup-dot-lawn',
+  cleaning: 'mockup-dot-cleaning',
+  detailing: 'mockup-dot-car',
 };
 
 const WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -26,11 +28,14 @@ export default function ScheduleCalendar({
   visits,
   selectedDate,
   onSelect,
+  nextDate,
 }: {
   visits: Visit[];
   selectedDate: string;
   onSelect: (iso: string) => void;
+  nextDate?: string | null;
 }) {
+  const { language } = useLanguage();const es=language==='es';
   const [cursor, setCursor] = useState(() => {
     const d = new Date(selectedDate + 'T12:00:00');
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -46,7 +51,7 @@ export default function ScheduleCalendar({
     const map = new Map<string, Set<string>>();
     visits.forEach((v) => {
       if (!map.has(v.visit_date)) map.set(v.visit_date, new Set());
-      map.get(v.visit_date)!.add(v.service);
+      map.get(v.visit_date)?.add(v.service);
     });
     return map;
   }, [visits]);
@@ -88,27 +93,27 @@ export default function ScheduleCalendar({
   const todayISO = new Date().toISOString().slice(0, 10);
 
   return (
-    <div>
+    <div className="mockup-calendar">
       <div className="mb-3 flex items-center justify-center gap-4">
-        <button
+        <Button variant="ghost"
           type="button"
-          aria-label="Previous month"
+          aria-label={es?'Mes anterior':'Previous month'}
           onClick={() => goMonth(-1)}
           className="grid h-7 w-7 place-items-center rounded-full text-ink-faint transition hover:bg-cream hover:text-ink"
         >
           <ChevronLeft className="h-4 w-4" />
-        </button>
+        </Button>
         <span className="text-sm font-semibold tracking-tight text-ink min-w-[140px] text-center">
-          {cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+          {cursor.toLocaleDateString(es?'es-US':'en-US', { month: 'long', year: 'numeric' })}
         </span>
-        <button
+        <Button variant="ghost"
           type="button"
-          aria-label="Next month"
+          aria-label={es?'Mes siguiente':'Next month'}
           onClick={() => goMonth(1)}
           className="grid h-7 w-7 place-items-center rounded-full text-ink-faint transition hover:bg-cream hover:text-ink"
         >
           <ChevronRight className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
 
       <div className="relative overflow-hidden">
@@ -122,7 +127,7 @@ export default function ScheduleCalendar({
             transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
             className="grid grid-cols-7 gap-y-2 text-center"
           >
-            {WEEK.map((w) => (
+            {(es?['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB']:WEEK).map((w) => (
               <div key={w} className="text-[10px] font-semibold tracking-[0.12em] text-ink-faint">
                 {w}
               </div>
@@ -133,34 +138,28 @@ export default function ScheduleCalendar({
               const isToday = c.iso === todayISO;
               const services = Array.from(visitsByDate.get(c.iso) ?? []);
               return (
-                <button
+                <Button variant="ghost"
                   key={c.iso}
                   type="button"
                   onClick={() => onSelect(c.iso)}
-                  className={`relative mx-auto flex h-9 w-9 flex-col items-center justify-center rounded-full text-[13px] transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                    isSelected
-                      ? 'bg-ink font-semibold text-white shadow-[0_6px_18px_-6px_hsl(var(--ink)/0.45)] scale-110'
-                      : isToday
-                        ? 'font-semibold text-[hsl(var(--primary))]'
-                        : c.inMonth
-                          ? 'text-ink hover:bg-cream hover:scale-105'
-                          : 'text-ink-faint/50'
-                  }`}
+                  aria-label={`${c.iso}${services.length?' · '+services.join(', '):''}`}
+                  aria-pressed={isSelected}
+                  className={`mockup-calendar-day ${isToday?'is-today':''} ${c.iso===nextDate?'is-next':''} ${isSelected?'is-selected':''} ${!c.inMonth?'is-outside':''}`}
                 >
-                  <span className="leading-none">{c.day}</span>
+                  <span className="leading-none">{c.day}</span>{c.iso===nextDate&&<span className="mockup-next-icon">{services.includes('lawn')?<Leaf size={12}/>:services.includes('detailing')?<Car size={12}/>:<Home size={12}/>}</span>}
                   {services.length > 0 && (
                     <span className="absolute bottom-1 flex gap-0.5">
                       {services.slice(0, 3).map((s) => (
                         <span
                           key={s}
                           className={`h-1 w-1 rounded-full ${
-                            SERVICE_DOT[s] ?? 'bg-ink-faint'
+                            SERVICE_DOT[s] ?? 'mockup-dot-cleaning'
                           } ${isSelected ? 'opacity-90' : ''}`}
                         />
                       ))}
                     </span>
                   )}
-                </button>
+                </Button>
               );
             })}
           </motion.div>
@@ -169,13 +168,13 @@ export default function ScheduleCalendar({
 
       <div className="mt-4 flex items-center justify-center gap-5 text-[11px] text-ink-faint">
         <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Lawn Care
+          <span className="h-1.5 w-1.5 rounded-full mockup-dot-lawn" /> {es?'Césped':'Lawn Care'}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--primary))]" /> House Cleaning
+          <span className="h-1.5 w-1.5 rounded-full mockup-dot-cleaning" /> {es?'Limpieza':'House Cleaning'}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-violet-500" /> Car Care
+          <span className="h-1.5 w-1.5 rounded-full mockup-dot-car" /> {es?'Auto':'Car Care'}
         </span>
       </div>
     </div>

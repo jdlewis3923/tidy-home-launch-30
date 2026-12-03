@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   ConfigState,
   LawnChoice,
@@ -90,8 +91,9 @@ function OptionCard({ selected, title, helper, onClick }: {
   selected: boolean; title: string; helper?: string; onClick: () => void;
 }) {
   return (
-    <button
+    <Button variant="outline"
       type="button"
+      aria-pressed={selected}
       onClick={onClick}
       className={`text-left rounded-xl border-2 p-4 transition-all ${
         selected
@@ -103,7 +105,7 @@ function OptionCard({ selected, title, helper, onClick }: {
       {helper && (
         <p className={`text-[11px] mt-1 leading-snug ${selected ? 'text-white/70' : 'text-ink-faint'}`}>{helper}</p>
       )}
-    </button>
+    </Button>
   );
 }
 
@@ -179,7 +181,7 @@ export default function StepProperty({ state, onChange }: Props) {
   };
 
   return (
-    <div className="space-y-10">
+    <div className="plan-property space-y-10">
       {hasCleaning && (
         <div className="space-y-4 animate-calm-in">
           <CleaningSizePicker value={state.cleaningRange ?? null} onChange={cleaningRange => onChange({ ...state, cleaningRange, homeSqFt: cleaningRange === 'quote' ? 7001 : CLEANING_BANDS.find(b => b.size === cleaningRange)?.maxSqFt ?? null })} />
@@ -202,7 +204,7 @@ export default function StepProperty({ state, onChange }: Props) {
       {hasLawn && (
         <div className="space-y-4 animate-calm-in" style={{ animationDelay: '60ms' }}>
           <h3 className="text-sm font-semibold text-ink-soft lowercase">{t('roughly how big is your lawn?')}</h3>
-          <div className="grid gap-2 md:grid-cols-2">
+          <div className="grid grid-cols-3 gap-2">
             {lawnOptions.map(choice => (
               <OptionCard
                 key={choice}

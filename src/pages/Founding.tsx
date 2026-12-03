@@ -1,3 +1,4 @@
+import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
 /**
@@ -274,6 +275,8 @@ export default function Founding() {
     go("sizes", additions);
   };
 
+  const completionReady = (step: Step): boolean => step === 'done';
+  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:startsLine(launchCfg,lang,s.services,'long',true),preferred:`${t(s.day)} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className="founding-landing min-h-screen bg-background text-ink">
       <div className="founding-scroll-progress" aria-hidden="true" />
