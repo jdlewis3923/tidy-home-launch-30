@@ -61,4 +61,4 @@
 - Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.
 - Definer fns: anon EXECUTE only for public/token use (0344).
 - Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
-- Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member dashboard/checkout utilities in member-utilities.css (tailwind.member.config.ts, split-tested) — why: lean public startup.
+- Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
