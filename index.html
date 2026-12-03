@@ -101,13 +101,9 @@
         }
         removeBadge();
         var selector='#lovable-badge, a[href*="lovable.dev"], [data-lovable]';
-        var observer = new MutationObserver(function(mutations) {
-          mutations.forEach(function(mutation){mutation.addedNodes.forEach(function(node){
-            if(node.nodeType!==1)return;
-            if(node.matches(selector)){node.remove();return}
-            node.querySelectorAll(selector).forEach(function(badge){badge.remove()});
-          })});
-        });
+        // One batched check per frame (not per added node) so React's first render is not slowed.
+        var queued=false;
+        var observer = new MutationObserver(function(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;document.querySelectorAll(selector).forEach(function(b){b.remove()})})});
         observer.observe(document.body, { childList: true, subtree: true });
       })();
     </script>
