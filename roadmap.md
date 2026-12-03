@@ -3,7 +3,7 @@
 - [x] Thirteen service-aware photos: separate completion/dashboard shots, next-service Pro equipment, planner empty state, family picnic banner, protected real recent-photo reader and service-result fallback.
 - [x] 52 AVIF/WebP pointers, eager hero/lazy supporting photos and fixed dimensions. Nine exact selection tests; signed-in owner lawn Complete/dashboard at 390/1440 show loaded photos, CLS0, no overflow or JS errors. Full suite 810/810.
 - [ ] Readiness remains blocked: five-flow checkout acceptance needs isolated test-mode environment; Pro chain needs isolated account/assignment and device/provider evidence; only 3 cron identities completed plus KPI partial; 4 email/394 SMS acceptance receipts do not prove all-template delivery. Brevo 46–48 GET succeeds but PUT still 404; managed auth has no configured email domain. No sends/charges. Fresh lab medians home81 (redirects founding), founding85, checkout78; preview dashboard62 is not published performance. Real-visitor samples below30. Exact refund rollback guard passes.
-- [ ] Publish verified photo changes and report readiness honestly; no 100/100 claim.
+- [x] Publication requested for verified photo changes at jointidy.co; deployment completion not confirmed. Readiness gaps and fresh lab scores reported honestly; no 100/100 claim.
 
 # Whole-site readiness acceptance (Dec 3)
 - [ ] Extend publish gate with honest checkout-flow coverage and run real DB trigger regression; no live mode changes or charges.
