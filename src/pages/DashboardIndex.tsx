@@ -238,7 +238,7 @@ export default function DashboardIndex() {
           <FreeAddonPicker />
           {data.subscription && <AddToNextVisitPanel userId={data.subscription.user_id} services={(data.subscription.services as AddonService[]) ?? []} nextVisit={data.nextVisit as any} nextNextVisit={(data.upcoming[1] ?? null) as any} />}
           {data.subscription && <AddonsYearStat userId={data.subscription.user_id} />}
-          <HomeProfile beforeFirstVisit={!data.lastCompleted && !!data.nextVisit} />
+          <HomeProfile services={[...(data.subscription?.services ?? []), ...(data.subscription?.car_wash_key ? ['car_wash'] : [])]} beforeFirstVisit={!data.lastCompleted && !!data.nextVisit} />
           <section className="py-6"><h3 className="text-sm font-bold">{t('Quick Actions')}</h3><div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
             <QuickAction icon={<Calendar className="h-4 w-4" />} label={t('Reschedule')} onClick={() => setActiveModal('reschedule')} />
             <QuickAction icon={<StickyNote className="h-4 w-4" />} label={t('Add a Note')} onClick={() => setActiveModal('note')} />

@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Share, SquarePlus, X, Download, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const KEY = 'tidy_home_install_prompt_dismissed_v2';
 
@@ -29,24 +30,31 @@ export default function HomeInstallPrompt() {
 
   useEffect(() => {
     if (isStandalone()) return;
-    if (localStorage.getItem(KEY)) return;
+    const mobile = window.matchMedia('(max-width: 767px)');
+    let dismissed = false;
+    try { dismissed = !!localStorage.getItem(KEY); } catch { /* Storage can be unavailable in private browsing. */ }
+    if (dismissed) return;
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
     };
     window.addEventListener('beforeinstallprompt', onPrompt);
-    const t = setTimeout(() => setShow(true), 1400);
+    const t = setTimeout(() => setShow(mobile.matches), 1400);
+    const onResize = () => { if (!mobile.matches) setShow(false); };
+    mobile.addEventListener('change', onResize);
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt);
       clearTimeout(t);
+      mobile.removeEventListener('change', onResize);
     };
   }, []);
 
   if (!show) return null;
 
   const dismiss = () => {
-    localStorage.setItem(KEY, '1');
     setShow(false);
+    setDeferred(null);
+    try { localStorage.setItem(KEY, '1'); } catch { /* Dismiss even when storage is blocked. */ }
   };
 
   const install = async () => {
@@ -63,14 +71,15 @@ export default function HomeInstallPrompt() {
           className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[hsl(var(--primary))]/10 blur-2xl"
           aria-hidden
         />
-        <button
+        <Button
+          variant="ghost" size="icon"
           type="button"
           onClick={dismiss}
           aria-label="Dismiss"
-          className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-ink-soft transition hover:bg-cream"
+          className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full text-ink-soft transition hover:bg-cream"
         >
           <X className="h-4 w-4" aria-hidden />
-        </button>
+        </Button>
 
         <div className="relative flex items-start gap-3">
           <img
@@ -100,13 +109,13 @@ export default function HomeInstallPrompt() {
             </li>
           </ol>
         ) : deferred ? (
-          <button
+          <Button
             type="button"
             onClick={install}
             className="relative mt-3 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-[hsl(var(--primary))] text-sm font-semibold text-white shadow-[0_10px_26px_-10px_hsl(var(--primary)/0.7)] transition hover:bg-[hsl(var(--primary-deep))]"
           >
             <Download className="h-4 w-4" aria-hidden /> Add to home screen
-          </button>
+          </Button>
         ) : (
           <ol className="relative mt-3 space-y-1.5 text-xs text-ink-soft">
             <li className="flex items-center gap-2">
@@ -120,13 +129,13 @@ export default function HomeInstallPrompt() {
           </ol>
         )}
 
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={dismiss}
           className="relative mt-2 min-h-[36px] w-full text-xs font-semibold text-ink-soft transition hover:text-ink"
         >
           Not now
-        </button>
+        </Button>
       </div>
     </div>
   );

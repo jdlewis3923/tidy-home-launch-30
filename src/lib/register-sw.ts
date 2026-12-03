@@ -13,8 +13,10 @@ function refused(): boolean {
   if (!import.meta.env.PROD) return true;
   if (typeof window === "undefined") return true;
   if (window.self !== window.top) return true;
-  const host = window.location.hostname;
-  if (host.startsWith("id-preview--") || host.startsWith("preview--")) return true;
+  const host = window.location.hostname.toLowerCase();
+  if ((host.endsWith('.lovable.app') || host.endsWith('.gpt-eng.com') || host.endsWith('.gptengineer.run')) &&
+      /^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/.test(host.split('.')[0])) return true;
+  if (/^project--.+-dev\.(lovable\.app|gpt-eng\.com|gptengineer\.run)$/.test(host)) return true;
   if (host === "lovableproject.com" || host.endsWith(".lovableproject.com")) return true;
   if (host === "lovableproject-dev.com" || host.endsWith(".lovableproject-dev.com")) return true;
   if (host === "beta.lovable.dev" || host.endsWith(".beta.lovable.dev")) return true;
@@ -43,12 +45,19 @@ export async function registerServiceWorker(): Promise<void> {
   // as well as /pro and caused Chrome to conflate both installable apps.
   await unregisterMatching([LEGACY_SW_URL]);
   if (refused()) {
-    await unregisterMatching([PRO_SW_URL]);
+    await unregisterMatching([HOME_SW_URL]);
     return;
   }
   try {
     if (window.location.pathname === "/dashboard" || window.location.pathname.startsWith("/dashboard/")) {
-      await navigator.serviceWorker.register(HOME_SW_URL, { scope: "/dashboard" });
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      const oldHome = registrations.find(r => [r.active, r.waiting, r.installing].some(w => w?.scriptURL.endsWith(HOME_SW_URL)));
+      // Update existing installations to the same-path cleanup worker. Fresh
+      // visits never register a page cache, and future deploys need no reload loop.
+      if (oldHome) {
+        const cleanup = await navigator.serviceWorker.register(HOME_SW_URL, { scope: oldHome.scope, updateViaCache: 'none' });
+        await cleanup.update();
+      }
       return;
     }
     if (window.location.pathname.startsWith("/pro/")) {

@@ -1,4 +1,5 @@
 # Ordered publication, readiness and MAP (Dec 3 04:30 UTC)
+- [ ] Dec 3 live review FIRST: reliable remembered mobile-only install dismissal; same-path home-worker cleanup retaining icons/push; service-specific home profile; smaller mobile/lazy photos. Verify signed-in phone/desktop, tests and publish. Then isolated new-member checkout acceptance, Pro journey and fresh cron/delivery proof; do not invent >=90 or overall scores.
 - [x] Step 1: publication requested; live index-CqGMvk4u and authenticated jointidy.co dashboard/Complete show service-matched AVIF photos, no overflow.
 - [ ] Step 2 remains open: five-flow E2E not built/passed; Pro chain and all cron/email bounce proof missing. Published tested loading/completion improvements; latest dashboard78/checkout80(existing-plan screen)/founding72, CLS0; >=90 not met. 834 unit regressions pass, not E2E. No real messages/charges.
 - [ ] Step 3: MAP intake/inbox/actions implemented and tested dark; source secret/MAP sender/inventory and full real transport/AI acceptance remain blocked. Automatic receipt reconciliation remains incomplete; publication requested after 834 tests. See docs/ordered-readiness-map-dec3.md.

@@ -5,3 +5,4 @@
 - Customer/Pro motion uses `motion.ts` timing and SiteMotion/CSS semantic tokens; legacy reveal adapters delegate to it, route enhancement never remounts forms — why: consistent reduced-motion behavior without changing checkout state.
 - Billing summary derives the renewal amount from subscriptions.billing_period and locked monthly rates — why: yearly renewals must not display monthly charges.
 - Service subtitles live in a pure shared helper, not completion-screen imports — why: the member overview must not download checkout presentation just to show a sentence.
+- Home profile field selection uses subscribed services and retains hidden saved values — why: a lawn/car member must not see cleaning-only questions or lose prior answers.
