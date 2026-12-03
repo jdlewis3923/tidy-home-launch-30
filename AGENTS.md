@@ -59,4 +59,3 @@
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
 - Member screens read only active/paused subs with a Stripe ID; copy never says launching/new, dates from launch_config — why: no fake billing; established brand.
-- SQL-only cron jobs run through `cron_run_recorded(job, fn)` (allowlisted) and every scheduled edge function is wrapped in `withCronCompletion` — why: Admin Health must see real completion, not just receipt.

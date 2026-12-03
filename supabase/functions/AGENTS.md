@@ -33,3 +33,5 @@
 - Hiring triggers: `hiring-triggers` + math in `_shared/hiring-triggers.ts` (mirror of src/lib/hiringTriggers.ts); 26-day forecast colours, RED on current saturation, one alert per colour change via `hiring_trigger_state`, RED urgent else digest; RED uses the existing scheduler waitlist — why: hire early with no second booking gate or Pro/customer contact.
 
 - Payment persistence errors return retryable failures; rollback-only payment_trigger_regression exercises enabled subscription/invoice triggers, while the exact owner test refund is invoice-verified and quiet — why: unit passes cannot stand in for working database triggers.
+
+- Every scheduled function is wrapped in `withCronCompletion`; SQL-only jobs use `cron_run_recorded` — why: Admin Health needs real completion.
