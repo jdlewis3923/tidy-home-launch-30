@@ -1,0 +1,2 @@
+ALTER TABLE public.contract_templates DROP CONSTRAINT contract_templates_lang_check;
+ALTER TABLE public.contract_templates ADD CONSTRAINT contract_templates_lang_check CHECK (lang = ANY (ARRAY['en'::text, 'es'::text]));

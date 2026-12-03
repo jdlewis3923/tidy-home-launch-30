@@ -20,3 +20,13 @@ describe('Car Care Pro pay from 3 Dec 2026', () => {
     expect(contractorVisitPay({ service: 'detailing', size: 1, cadence: 'monthly', shineVisit: 'full_detail', tier: 2 })).toBe(110);
   });
 });
+
+import { redoPayCents } from '@/lib/redo-pay';
+import { outcomeCents as carOutcome, teamBaseCents as carBase } from '../../supabase/functions/_shared/pro-pay-rules';
+describe('car redo pay is 50% of the Dec 2026 rates', () => {
+  const t = new Date('2026-12-04T16:00Z');
+  it.each([[1, 1100, 5000], [2, 1300, 5750], [3, 1700, 8000]])('size %i: wash redo %i, detail redo %i', (size, wash, detail) => {
+    expect(redoPayCents(carBase('detailing', size, 'maintenance_wash' as never), null, t)).toBe(wash);
+    expect(carOutcome(carBase('detailing', size, 'full_detail' as never), 'redo')).toBe(detail);
+  });
+});

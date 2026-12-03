@@ -7,6 +7,11 @@ import { CONTRACTOR_SHINE_PAY, type CanonSize } from '../_shared/pricing-canon.t
 
 // Metadata-only audit across active AND archived prices, in live and test.
 // Never creates prices, changes amounts/activation, or sends notifications.
+/** Shine Complete monthly Pro pay = 3 washes + 1/6 of a full detail. */
+function shineMonthly(p: { maintenanceWash: number; fullDetail: number }) {
+  return (Math.round((p.maintenanceWash * 3 + p.fullDetail / 6) * 100) / 100).toFixed(2);
+}
+
 Deno.serve(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   const auth = await requireServiceOrAdmin(req);
@@ -66,14 +71,14 @@ Deno.serve(async (req) => {
       const detail = kind === 'full_detail' || /full detail/i.test(name);
       const count = Number(keyMatch?.[3] ?? combined.washes_per_month ?? 1);
       const wanted: Record<string, string> = plan
-        ? { wash_pay: String(pay.maintenanceWash), detail_pay: String(pay.fullDetail) }
+        ? { wash_pay: String(pay.maintenanceWash), detail_pay: String(pay.fullDetail), contractor_pay: shineMonthly(pay), contractor_pay_month: shineMonthly(pay) }
         : { contractor_pay: String(detail ? pay.fullDetail : pay.maintenanceWash * (count === 2 ? 2 : 1)) };
       // Existing per-job fields must agree; x2 contractor_pay remains monthly total.
       const perJob = detail && !plan ? pay.fullDetail : pay.maintenanceWash;
       for (const field of Object.keys(md)) {
         if (/^contractor_pay/.test(field)) {
-          if (field === 'contractor_pay_month' && plan) wanted[field] = ''; // retired average is not a per-job rate
-          else wanted[field] = String((!plan && (field === 'contractor_pay' || field === 'contractor_pay_month') ? Number(wanted.contractor_pay) : perJob) * (field.endsWith('_cents') ? 100 : 1));
+          if (plan && (field === 'contractor_pay' || field === 'contractor_pay_month')) continue; // monthly: 3 washes + 1/6 detail
+          wanted[field] = String((!plan && (field === 'contractor_pay' || field === 'contractor_pay_month') ? Number(wanted.contractor_pay) : perJob) * (field.endsWith('_cents') ? 100 : 1));
         }
         if (/^(wash_pay|detail_pay)(?:_cents)?$/.test(field)) wanted[field] = String((field.startsWith('detail') ? pay.fullDetail : pay.maintenanceWash) * (field.endsWith('_cents') ? 100 : 1));
       }
