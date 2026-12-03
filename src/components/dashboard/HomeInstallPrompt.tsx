@@ -88,7 +88,7 @@ export default function HomeInstallPrompt() {
             width={44}
             height={44}
             loading="lazy"
-            className="shrink-0 rounded-[22%] shadow-sm"
+            className="h-11 w-11 shrink-0 rounded-[22%] shadow-sm"
           />
           <div className="pr-6">
             <p className="text-sm font-bold tracking-tight text-ink">Install Tidy Home</p>

@@ -41,23 +41,23 @@ async function unregisterMatching(scriptUrls: string[]) {
 
 export async function registerServiceWorker(): Promise<void> {
   if (!("serviceWorker" in navigator)) return;
-  // Remove the former root-scoped worker everywhere. It controlled /dashboard
-  // as well as /pro and caused Chrome to conflate both installable apps.
-  await unregisterMatching([LEGACY_SW_URL]);
   if (refused()) {
-    await unregisterMatching([HOME_SW_URL]);
+    await unregisterMatching([LEGACY_SW_URL, HOME_SW_URL]);
     return;
   }
   try {
+    // Replace old app workers at their original paths, including root-scoped
+    // installations. Unregistering first would leave their cached pages behind.
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    for (const registration of registrations) {
+      const script = [registration.active, registration.waiting, registration.installing]
+        .map(worker => worker?.scriptURL)
+        .find(url => url && [LEGACY_SW_URL, HOME_SW_URL].some(path => new URL(url).pathname === path));
+      if (!script) continue;
+      const cleanup = await navigator.serviceWorker.register(script, { scope: registration.scope, updateViaCache: 'none' });
+      await cleanup.update();
+    }
     if (window.location.pathname === "/dashboard" || window.location.pathname.startsWith("/dashboard/")) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      const oldHome = registrations.find(r => [r.active, r.waiting, r.installing].some(w => w?.scriptURL.endsWith(HOME_SW_URL)));
-      // Update existing installations to the same-path cleanup worker. Fresh
-      // visits never register a page cache, and future deploys need no reload loop.
-      if (oldHome) {
-        const cleanup = await navigator.serviceWorker.register(HOME_SW_URL, { scope: oldHome.scope, updateViaCache: 'none' });
-        await cleanup.update();
-      }
       return;
     }
     if (window.location.pathname.startsWith("/pro/")) {

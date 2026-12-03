@@ -20,7 +20,8 @@ self.addEventListener("activate", (event) =>
         await Promise.allSettled(cacheNames.filter(isLegacyTidyCache).map((name) => caches.delete(name)));
         await self.clients.claim();
         const clients = await self.clients.matchAll({ type: "window" });
-        await Promise.allSettled(clients.map((client) => client.navigate(client.url)));
+        // A navigation cannot finish until this activation has finished.
+        clients.forEach((client) => { void client.navigate(client.url).catch(() => {}); });
       } finally {
         await self.registration.unregister();
       }

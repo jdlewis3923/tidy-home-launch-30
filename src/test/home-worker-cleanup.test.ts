@@ -23,4 +23,18 @@ describe('retired dashboard cache', () => {
     let pending:Promise<void>=Promise.resolve();handlers.activate({waitUntil:p=>{pending=p;}});
     await expect(pending).rejects.toThrow('Unavailable'); expect(unregister).toHaveBeenCalledOnce();
   });
+  it.each(['public/home-sw.js', 'public/sw.js'])('finishes activation without waiting for a blocked navigation: %s', async path => {
+    const handlers: Record<string, (event: { waitUntil: (p: Promise<void>) => void }) => void> = {};
+    const unregister = vi.fn().mockResolvedValue(true);
+    const navigate = vi.fn(() => new Promise(() => {}));
+    runInNewContext(readFileSync(path, 'utf8'), {
+      self: { registration: { scope: 'https://jointidy.co/', unregister }, clients: { claim: async () => {}, matchAll: async () => [{ url: 'https://jointidy.co/dashboard', navigate }] }, addEventListener: (type: string, fn: typeof handlers[string]) => { handlers[type] = fn; } },
+      caches: { keys: async () => [], delete: async () => true },
+    });
+    let pending: Promise<void> = Promise.resolve();
+    handlers.activate({ waitUntil: p => { pending = p; } });
+    await pending;
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('https://jointidy.co/dashboard');
+    expect(unregister).toHaveBeenCalledOnce();
+  });
 });

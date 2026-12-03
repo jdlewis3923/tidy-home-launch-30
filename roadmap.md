@@ -1,3 +1,12 @@
+# Readiness continuation — Dec 3 05:23 UTC
+- [ ] Five checkout flows: isolated test member, test Stripe only, actual webhook and dashboard readback; never change global live mode.
+- [ ] Full isolated Pro/member journey with provider evidence, no real contact or payout.
+- [ ] Fresh per-job terminal completion proof and deduplicated delivery/bounce reconciliation; never force live senders to manufacture proof.
+- [ ] Cold mobile dashboard/checkout >=90, dashboard CLS0, returning-worker browser recovery.
+- [ ] Brevo 46–48 update/replacement with merge fields retained and provider readback, no sends.
+- [ ] Managed auth layouts if sender domain exists; otherwise exact owner setup instructions.
+- [ ] Publish each passing change and report evidence-based area scores plus overall /100.
+
 # Ordered publication, readiness and MAP (Dec 3 04:30 UTC)
 - [x] Dec 3 live review: published and verified index-DtoNwbqu on jointidy.co as Justin. X remembers dismissal; desktop hidden; lawn-only fields; mobile AVIF hero 16.7KB and founding 8.8KB; supporting photos deferred. 844 tests pass. Home cache retirement shipped; unit activation/reload/push preservation passes, but actual old-worker browser recovery test stalled and is NOT verified.
 - [ ] Live-review readiness: medians dashboard98/new-member ZIP-checkout99/founding94, but cold runs dashboard81 (CLS .000166) and checkout78 mean consistent >=90 and exact CLS0 remain open. Isolated test member reaches ZIP/service/cadence/size, not existing-plan; full five-flow webhook/member readback and Pro/provider journey still missing. Five completed cron identities, KPI partial; 1095 sent/215 failed mail rows lack delivery evidence. No sends/charges. See docs/dashboard-live-review-dec3.md.

@@ -56,6 +56,14 @@ if (typeof window !== 'undefined') {
   const path = window.location.pathname;
   if (path === '/' || path === '/founding') void import('./pages/Founding.tsx');
   else if (path === '/dashboard/plan') void import('./pages/DashboardPlan.tsx');
+  else if (path === '/dashboard') void import('./pages/DashboardIndex.tsx');
+  if (path === '/dashboard' || path === '/dashboard/plan') {
+    // Fetch the actual first-screen typography alongside auth/visibility, not
+    // after the member screen mounts and its fallback text has already painted.
+    for (const face of ['400 14px Poppins', '600 14px Poppins', '800 34px Poppins']) {
+      void document.fonts?.load(face).catch(() => {});
+    }
+  }
 }
 
 
