@@ -3346,11 +3346,15 @@ export type Database = {
         Row: {
           brevo_message_id: string | null
           channel: string
+          created_at: string
           delivered_at: string | null
           error_message: string | null
           id: string
+          message_id: string | null
+          metadata: Json | null
           payload: NonNullable<Json>
-          recipient: string
+          recipient: string | null
+          recipient_email: string | null
           status: string
           template_name: string
           triggered_at: string
@@ -3360,12 +3364,16 @@ export type Database = {
         ComputedFields: never
         Insert: {
           brevo_message_id?: string | null
-          channel: string
+          channel?: string
+          created_at?: string
           delivered_at?: string | null
           error_message?: string | null
           id?: string
+          message_id?: string | null
+          metadata?: Json | null
           payload?: NonNullable<Json>
-          recipient: string
+          recipient?: string | null
+          recipient_email?: string | null
           status: string
           template_name: string
           triggered_at?: string
@@ -3375,11 +3383,15 @@ export type Database = {
         Update: {
           brevo_message_id?: string | null
           channel?: string
+          created_at?: string
           delivered_at?: string | null
           error_message?: string | null
           id?: string
+          message_id?: string | null
+          metadata?: Json | null
           payload?: NonNullable<Json>
-          recipient?: string
+          recipient?: string | null
+          recipient_email?: string | null
           status?: string
           template_name?: string
           triggered_at?: string

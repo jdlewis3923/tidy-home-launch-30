@@ -1,206 +1,99 @@
 project_id = "vcdhpsfuilrrrqfhfsjt"
 
-# Stripe sends webhooks without an Authorization header — JWT verification
-# would 401 every event. We verify the request authenticity via Stripe's
-# HMAC signature (constructEventAsync) inside the handler.
-[functions.stripe-webhook]
-verify_jwt = false
-
-# Jobber redirects the operator's browser here after OAuth consent — no
-# Authorization header is sent. Safe because the ?code is single-use and
-# tied to our redirect_uri.
-[functions.jobber-oauth-callback]
-verify_jwt = false
-
-# Jobber posts webhooks without an Authorization header. We verify
-# authenticity via the X-Jobber-Hmac-SHA256 header inside the handler
-# using JOBBER_WEBHOOK_SECRET.
-[functions.jobber-webhook]
-verify_jwt = false
-
-# Meta redirects the operator's browser here after OAuth consent — no
-# Authorization header is sent. Same single-use ?code pattern as Jobber,
-# plus we validate the `state` param to prevent CSRF.
-[functions.meta-oauth-callback]
-verify_jwt = false
-
-# Public read-only endpoint that returns the captured Meta Pixel ID so
-# the client-side Pixel snippet can self-configure. Returns no secrets.
-[functions.meta-pixel-id]
-verify_jwt = false
-
-# Public chatbot endpoint — anonymous homepage visitors must be able to chat.
-# Reads only the public chatbot_knowledge row; no secrets returned.
-[functions.chatbot-knowledge-figures]
-verify_jwt = false
-
-[functions.chat-assistant]
-verify_jwt = false
-
-# Twilio inbound SMS webhook — Twilio does not send Authorization header.
-# Authenticity verified inside the handler via X-Twilio-Signature HMAC.
-[functions.twilio-inbound-sms]
-verify_jwt = false
-
-# Public web-chat ingest — anonymous visitors call this from the chatbot widget.
-[functions.chat-message]
-verify_jwt = false
-
-# Called by pg_cron (no JWT) and by admin "Post now" button. Auth-checked
-# in-handler by virtue of needing a valid post_id that exists in the
-# admin-only social_posts table; never accepts caption/image from caller.
-[functions.meta-publish-post]
-verify_jwt = false
-
-# Public application form — anonymous visitors submit /apply.
-[functions.submit-application]
-verify_jwt = false
-
-# (No external background-check provider wired yet — manual review only.)
-
-# Called fire-and-forget by submit-application; no Authorization header needed.
-[functions.applicant-applied-trigger]
-verify_jwt = false
-
-# Admin-only pipeline mover. We perform admin-role validation in-handler;
-# service-role calls bypass for E2E + internal triggers. JWT verification is
-# disabled at the gateway so service-role bearer tokens are accepted.
-[functions.advance-applicant]
-verify_jwt = false
-
-# Admin-only test-suite trigger; admin-role check happens in-handler.
-[functions.fire-email-test-suite]
-verify_jwt = false
-
-# Called by pg_cron every 5 min (no JWT) and by the admin "Test fire" button.
-# Reads only the admin-only social_launch_posts table; never accepts caption/image_url from caller.
-[functions.social-launch-publisher]
-verify_jwt = false
-
-# Documenso webhook — Documenso doesn't send Authorization headers.
-# We don't currently verify HMAC (Documenso free tier doesn't sign by default);
-# the handler only flips contracts_signed when the document_id matches an
-# applicant's stored documenso_document_ids, so a forged ping can't escalate state.
-# Stripe Connect platform webhook — Stripe sends events without an
-# Authorization header. Authenticity is verified inside the handler via
-# the Stripe-Signature HMAC using STRIPE_CONNECT_WEBHOOK_SECRET.
-[functions.stripe-connect-webhook]
-verify_jwt = false
-
-
-# One-off admin maintenance job (car add-on restructure + Stripe duplicate
-# cleanup). No Authorization header is available from the maintenance caller,
-# so the handler gates on a single-use token stored in app_settings and
-# deleted immediately after the run.
-[functions.admin-addon-restructure]
-verify_jwt = false
-
-# Public post-visit rating intake for jointidy.co/rate. Customers arrive cold
-# from an SMS with no session, so no Authorization header is present. The
-# handler only accepts a 1-5 star rating plus an optional comment.
-[functions.submit-visit-rating]
-verify_jwt = false
-
-# Admin self-tests and internal function-to-function calls use either a valid
-# admin access token or the service-role bearer. The edge gateway cannot
-# validate both token types consistently after signing-key migration, so each
-# handler performs the authorization check before reading the request body.
-[functions.send-zapier-event]
-verify_jwt = false
-
-[functions.send-twilio-sms]
-verify_jwt = false
-
-# Checkr posts webhooks without an Authorization header. Every request is
-# HMAC-SHA256 verified against CHECKR_WEBHOOK_SECRET inside the handler and
-# rejected when the secret is unset, the header is missing, or it mismatches.
-[functions.checkr-webhook]
-verify_jwt = false
-
-# Admin-triggered Checkr calls. The handler authorizes an admin session or the
-# service-role bearer itself (requireServiceOrAdmin) before reading the body.
-[functions.checkr-invite]
-verify_jwt = false
-
-[functions.checkr-readiness]
-verify_jwt = false
-
-# Hiring & launch autopilot. Each handler authorizes an admin session or the
-# service-role bearer itself (requireServiceOrAdmin) before doing any work.
-[functions.hiring-extract-indeed]
-verify_jwt = false
-
-[functions.hiring-mark-hired]
-verify_jwt = false
-
-[functions.hiring-gates]
-verify_jwt = false
-
-[functions.hiring-forecast]
-verify_jwt = false
-
-[functions.hiring-rescore]
-verify_jwt = false
-
-[functions.hiring-queue-transitions]
-verify_jwt = false
-
-# Pro onboarding: one email, three token links. coi-token-submit is public by
-# design — the long random token in the URL is the authorization, it expires
-# after 30 days, and the endpoint is rate limited per IP.
-[functions.coi-token-submit]
-verify_jwt = false
-
-[functions.pro-onboarding-email]
-verify_jwt = false
-
-[functions.pro-onboarding-reminders]
-verify_jwt = false
-
-[functions.brevo-template-admin]
-verify_jwt = false
-
-# Founding reservations. reservation-submit and reservation-claim are public by
-# design (rate limited; the claim token is the authorization).
-[functions.reservation-submit]
-verify_jwt = false
-
-[functions.reservation-claim]
-verify_jwt = false
-
-[functions.reservation-admin]
-verify_jwt = false
-
-[functions.google-reviews-public]
-verify_jwt = false
-
-# Lawn size verification: admin verify is gated by has_role inside the RPC;
-# load/respond are public and authorized by the single-use confirmation token.
-[functions.lawn-verification]
-verify_jwt = false
-
-[functions.log-touch]
-verify_jwt = false
-
-[functions.pipeline-notify]
-verify_jwt = false
-
-[functions.pro-proof]
-verify_jwt = false
-
-[functions.twilio-voice]
-verify_jwt = false
-
-# Zapier confirms asynchronous company-page posts using a per-attempt receipt token.
-# The handler validates that token and the actual LinkedIn ID/URL before any write.
-[functions.linkedin-delivery]
-verify_jwt = false
-
-[functions.twilio-status-callback]
-verify_jwt = false
-
-[functions.documenso-webhook]
-verify_jwt = false
-
-[functions.test-checkout-confirm]
-verify_jwt = false
+[functions]
+  [functions.admin-addon-restructure]
+    verify_jwt = false
+  [functions.advance-applicant]
+    verify_jwt = false
+  [functions.applicant-applied-trigger]
+    verify_jwt = false
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.brevo-template-admin]
+    verify_jwt = false
+  [functions.chat-assistant]
+    verify_jwt = false
+  [functions.chat-message]
+    verify_jwt = false
+  [functions.chatbot-knowledge-figures]
+    verify_jwt = false
+  [functions.checkr-invite]
+    verify_jwt = false
+  [functions.checkr-readiness]
+    verify_jwt = false
+  [functions.checkr-webhook]
+    verify_jwt = false
+  [functions.coi-token-submit]
+    verify_jwt = false
+  [functions.documenso-webhook]
+    verify_jwt = false
+  [functions.fire-email-test-suite]
+    verify_jwt = false
+  [functions.google-reviews-public]
+    verify_jwt = false
+  [functions.hiring-extract-indeed]
+    verify_jwt = false
+  [functions.hiring-forecast]
+    verify_jwt = false
+  [functions.hiring-gates]
+    verify_jwt = false
+  [functions.hiring-mark-hired]
+    verify_jwt = false
+  [functions.hiring-queue-transitions]
+    verify_jwt = false
+  [functions.hiring-rescore]
+    verify_jwt = false
+  [functions.jobber-oauth-callback]
+    verify_jwt = false
+  [functions.jobber-webhook]
+    verify_jwt = false
+  [functions.lawn-verification]
+    verify_jwt = false
+  [functions.linkedin-delivery]
+    verify_jwt = false
+  [functions.log-touch]
+    verify_jwt = false
+  [functions.meta-oauth-callback]
+    verify_jwt = false
+  [functions.meta-pixel-id]
+    verify_jwt = false
+  [functions.meta-publish-post]
+    verify_jwt = false
+  [functions.pipeline-notify]
+    verify_jwt = false
+  [functions.pro-onboarding-email]
+    verify_jwt = false
+  [functions.pro-onboarding-reminders]
+    verify_jwt = false
+  [functions.pro-proof]
+    verify_jwt = false
+  [functions.process-email-queue]
+    verify_jwt = true
+  [functions.reservation-admin]
+    verify_jwt = false
+  [functions.reservation-claim]
+    verify_jwt = false
+  [functions.reservation-submit]
+    verify_jwt = false
+  [functions.send-twilio-sms]
+    verify_jwt = false
+  [functions.send-zapier-event]
+    verify_jwt = false
+  [functions.social-launch-publisher]
+    verify_jwt = false
+  [functions.stripe-connect-webhook]
+    verify_jwt = false
+  [functions.stripe-webhook]
+    verify_jwt = false
+  [functions.submit-application]
+    verify_jwt = false
+  [functions.submit-visit-rating]
+    verify_jwt = false
+  [functions.test-checkout-confirm]
+    verify_jwt = false
+  [functions.twilio-inbound-sms]
+    verify_jwt = false
+  [functions.twilio-status-callback]
+    verify_jwt = false
+  [functions.twilio-voice]
+    verify_jwt = false
