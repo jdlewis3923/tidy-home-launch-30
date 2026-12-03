@@ -265,8 +265,8 @@ export default function AdminHealth() {
 
   return (
     <div className="min-h-screen bg-slate-50 px-6 py-16">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex items-start justify-between gap-4">
+      <div className="mx-auto min-w-0 max-w-5xl">
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
           <div>
             <h1 className="text-3xl font-black text-slate-900">Integration health</h1>
             <p className="mt-2 text-sm text-slate-600">
@@ -274,7 +274,7 @@ export default function AdminHealth() {
               Aggregated from <code className="rounded bg-slate-200 px-1.5 py-0.5 text-xs">integration_logs</code>.
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 md:shrink-0">
             <button
               type="button"
               onClick={handleSyncAddonCatalog}
@@ -382,7 +382,7 @@ export default function AdminHealth() {
               )}
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Integration status table">
               <table className="w-full text-sm">
                 <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
                   <tr>
@@ -473,6 +473,7 @@ export default function AdminHealth() {
                       job below as unverified until this list comes back.
                     </p>
                   ) : (
+                    <div className="max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Scheduled job status table">
                     <table className="w-full text-sm">
                       <tbody className="divide-y divide-slate-100">
                         {rows.map((c) => (
@@ -496,6 +497,7 @@ export default function AdminHealth() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   )}
                 </div>
               );

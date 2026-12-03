@@ -60,6 +60,7 @@ import {
 } from "@/components/ui/select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Tables } from "@/integrations/supabase/types";
+import { billingChargeCents, billingTiming } from '@/lib/billing-summary';
 import {
   useDashboardData,
   formatLongDate,
@@ -186,7 +187,7 @@ export default function Billing() {
   return (
     <CheckoutShell current={0} labels={null} backTo="/dashboard"
       title={language === "es" ? "Pagos y plan" : "Billing & plan"}
-      subtitle={language === "es" ? "Tu tarjeta se cobra cada mes en la misma fecha en que empezaste. Pausa o cancela aquí." : "Your card is charged monthly, on the same date you started. Pause or cancel here."}>
+      subtitle={billingTiming(sub, language)}>
       <section>
 
         {/* Top summary */}
@@ -206,7 +207,7 @@ export default function Billing() {
                 {nextChargeDate ? (
                   <>
                     <p className="text-3xl font-black text-ink">
-                      {formatMoney(sub?.monthly_total_cents ?? 0)}
+                      {formatMoney(billingChargeCents(sub))}
                     </p>
                     <p className="mt-1 text-sm text-ink-soft">
                       {`${language === "es" ? "el" : "on"} ${formatLongDate(nextChargeDate)}`}
@@ -259,7 +260,7 @@ export default function Billing() {
             </p>
             <p className="mt-1 text-sm text-ink-soft">
               {sub
-                ? `${sub.frequency} visits · ${formatMoney(sub.monthly_total_cents)}/month`
+                ? `${sub.frequency} visits · ${formatMoney(billingChargeCents(sub))}/${sub.billing_period === 'yearly' ? (language === 'es' ? 'año' : 'year') : (language === 'es' ? 'mes' : 'month')}`
                 : "no plan yet"}
             </p>
 
@@ -359,7 +360,7 @@ export default function Billing() {
           {invoices.length === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-[hsl(var(--hairline))] bg-cream/50 p-8 text-center">
               <p className="text-sm text-ink-soft">
-                Your first invoice will appear here after your next visit.
+                {language === 'es' ? 'Tu primera factura aparece después de confirmar el pago.' : 'Your first invoice appears after you confirm payment.'}
               </p>
             </div>
           ) : (

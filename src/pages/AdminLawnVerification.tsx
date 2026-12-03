@@ -65,12 +65,13 @@ function PaidMemberLawn() {
     return l ? `${sizeName(String(l.size_tier))} · ${l.cadence}` : "—";
   };
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-card p-4">
+    <div className="min-w-0 space-y-4 rounded-lg border border-border bg-card p-4">
       <div>
         <h2 className="text-lg font-black">Paid members</h2>
         <p className="text-sm text-muted-foreground">Lawn added from an account waits here — no bill and no lawn visit until measured. Size-ups wait for the customer; size-downs apply straight away. The new price is swapped on their bill by lookup key.</p>
         <p className="mt-1 text-sm font-semibold" data-testid="lawn-plan-open-count">{open.length} waiting to be measured</p>
       </div>
+      <div className="max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Paid lawn measurement queue">
       <table className="w-full text-sm" data-testid="lawn-plan-queue">
         <thead className="text-xs text-muted-foreground"><tr>{["Requested", "Member", "Kind", "Selected", "Status", "Measured turf sq ft", ""].map((h) => <th key={h} className="px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
         <tbody>
@@ -91,6 +92,7 @@ function PaidMemberLawn() {
           {open.length === 0 && <tr><td colSpan={7} className="px-2 py-4 text-center text-muted-foreground">Nothing waiting.</td></tr>}
         </tbody>
       </table>
+      </div>
 
       <div>
         <h3 className="text-sm font-bold">Correct a lawn on a paid plan</h3>
@@ -165,7 +167,7 @@ export default function AdminLawnVerification() {
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:px-8">
       <Helmet><title>Lawn verification | Tidy Admin</title></Helmet>
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto min-w-0 max-w-6xl space-y-6">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-foreground">Lawn verification</h1>
           <p className="mt-1 text-sm text-muted-foreground">

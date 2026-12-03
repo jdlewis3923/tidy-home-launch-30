@@ -219,7 +219,7 @@ const RouteTracker = ({ children }: { children: React.ReactNode }) => {
 // Admin can still log in and flip it back on; everything else shows ComingSoon.
 import { shouldRedirectToFoundingOffer, hasSeenFoundingOfferThisSession, markFoundingOfferShown, doorhangerGateAllows, DOORHANGER_OPEN_PREFIXES } from "@/lib/doorhanger";
 import { getLandingSource } from "@/lib/landing-source";
-import { usePageVisibility, pageAllowed, offPageTarget, MEMBER_OPEN_PREFIXES, memberPathOpen } from "@/lib/pageVisibility";
+import { usePageVisibility, pageAllowed, offPageTarget, MEMBER_OPEN_PREFIXES, memberPathOpen, publicProcessPathOpen } from "@/lib/pageVisibility";
 import { useMemberSession } from "@/hooks/useMemberSession";
 
 const ALWAYS_OPEN_PREFIXES = ["/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/"];
@@ -262,6 +262,7 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
     return () => { cancelled = true; };
   }, [previewChecked]);
   const isWhitelisted =
+    publicProcessPathOpen(location.pathname) ||
     location.pathname === "/onboarding" || location.pathname.startsWith("/onboarding/") ||
     ALWAYS_OPEN_PREFIXES.some((p) => location.pathname.startsWith(p)) ||
     // Narrow carve-out: the conversion hops open for door-hanger arrivals only.

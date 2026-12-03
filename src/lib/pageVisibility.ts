@@ -76,7 +76,12 @@ export function openOrFounding(href: string, isOpen: (pathname: string) => boole
 }
 
 /** Member pages a signed-in user reaches even while the site is switched off (they stay auth-protected). */
-export const MEMBER_OPEN_PREFIXES = ["/dashboard", "/checkout/success", "/welcome"] as const;
+export const MEMBER_OPEN_PREFIXES = ["/dashboard", "/account", "/billing", "/help", "/checkout/success", "/welcome"] as const;
+/** Policy and payment returns are public; individual screens retain their auth/payment checks. */
+export const PUBLIC_PROCESS_PATHS = ["/member-guide", "/checkout/success", "/checkout/canceled", "/welcome"] as const;
+export function publicProcessPathOpen(pathname: string): boolean {
+  return PUBLIC_PROCESS_PATHS.some((path) => pathname === path || pathname === `${path}/`);
+}
 export function memberPathOpen(pathname: string, signedIn: boolean): boolean {
   return signedIn && MEMBER_OPEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }

@@ -1,3 +1,10 @@
+# Complete readiness corrections (Dec 3)
+- [ ] Repair public guide/payment-return reachability, correct annual/monthly billing presentation and phone-width admin overflow; verify live EN/ES and signed-in protections.
+- [ ] Correct stale cleaning/lawn conversion dates through logged admin controls; keep car demand gates, prices and other dates unchanged.
+- [ ] Deploy saved STRIPE_LIVE_WEBHOOK_SECRET; verify actual signed delivery without charging or sending messages; leave paid end-to-end blocked if external authorization/evidence is unavailable.
+- [ ] Investigate missing scheduled-job evidence and fix truthful completion reporting; audit current security and provider health without inventing passes or reactivating retired jobs.
+- [ ] Run regression/functional checks across public, checkout, member plan lifecycle, admin, scheduling, Pro/pay and growth; publish and revise whole-site score only from evidence.
+
 # Checkout email deduplication and whole-site functionality (Dec 3)
 - [x] Fixed unconditional reservation/Convert repeat-send risk with private atomic transactional_email_deliveries claims; seeded existing production receipts; shared provider retry UUID, account/subscription/invoice/visit event identities, safe definite-rejection retry and ambiguous-send reconciliation. Provider history separated approved design samples from production confirmations. Four functions deployed; no new customer/Pro messages or charges.
 - [x] Verified claim Review → Back → Details → Review twice at 390/1440; four deployed no-send probes reused original provider receipt. 767/767 tests (101 files), 14 new delivery tests, build OK; 26 published public + 46 signed-in preview screen checks, no JS errors; admin lawn-verification/health/alerts overflow at 390. Whole-site assessment 59/100 covers ten process groups; paid lifecycle/external work remains unverified, not implied by page rendering. Report saved in Files.

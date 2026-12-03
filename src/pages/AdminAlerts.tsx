@@ -83,7 +83,7 @@ export default function AdminAlerts() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const card = (row: AlertRow, tone: string) => (
-    <article key={row.id} className={`rounded-xl border p-3 ${tone}`}>
+    <article key={row.id} className={`min-w-0 break-words [overflow-wrap:anywhere] rounded-xl border p-3 ${tone}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-bold text-slate-900">{row.title}</p>

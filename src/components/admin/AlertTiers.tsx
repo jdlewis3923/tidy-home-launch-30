@@ -43,7 +43,7 @@ export default function AlertTiers() {
           <h2 className="text-sm font-bold text-slate-900">Alert tiers ({rules.length})</h2>
           <p className="text-xs text-slate-500">Urgent texts and emails you 9 AM–9 PM; only rules marked "may wake me" reach you at night. Everything else waits for the 9 AM "Today" and 9 PM "Tonight" digests.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex max-w-full flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => void test("test_urgent")}>Send test urgent</Button>
           <Button size="sm" variant="outline" onClick={() => void test("test_digest", "today")}>Send test 9 AM digest</Button>
         </div>
