@@ -207,7 +207,7 @@ export default function InsuranceStep({
             title="I need insurance"
             badge="Recommended"
             body={`Get qualifying business insurance through Tidy's preferred insurance provider${provider && providerEnabled ? ` (${provider.display_name})` : ""}.`}
-            cta={providerEnabled ? "Get Covered" : "Get Covered — coming soon"}
+            cta={providerEnabled ? "Get Covered" : "Get Covered — not yet available"}
             disabled={!providerEnabled}
             note="Pricing and eligibility are determined by the insurance provider and vary by business and coverage."
             onClick={chooseProvider}

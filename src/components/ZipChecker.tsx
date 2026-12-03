@@ -35,7 +35,7 @@ const ZipChecker = ({ onStart }: ZipCheckerProps) => {
       <div className="relative z-10 max-w-2xl mx-auto text-center">
         <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">{t("Is Tidy in your neighborhood?")}</h2>
         <p className="text-primary-foreground/50 mb-8">
-          {t("We're launching in select Miami ZIP codes first to ensure consistently high-quality service from day one.")}
+          {t("We serve select Miami ZIP codes so every visit meets the same high standard.")}
         </p>
 
         <div className="flex gap-3 max-w-md mx-auto mb-6">

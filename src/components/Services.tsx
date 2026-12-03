@@ -101,7 +101,7 @@ const Services = () => {
                 ) : (
                   <div className="mb-4">
                     <span className="bg-muted text-muted-foreground text-xs font-semibold px-3 py-1 rounded-full">
-                      {t("Opening soon — join the list")}
+                      {t("Waitlist open — join the list")}
                     </span>
                   </div>
                 )}

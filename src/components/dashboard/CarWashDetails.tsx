@@ -24,7 +24,7 @@ export default function CarWashDetails() {
     (async () => {
       const {data:auth}=await supabase.auth.getUser();if(!auth.user)return;
       const { data: s } = await supabase.from("subscriptions").select("id, user_id, car_wash_key, services")
-        .eq('user_id',auth.user.id).in("status", ["active", "paused"]).order('created_at',{ascending:false}).limit(1).maybeSingle();
+        .eq('user_id',auth.user.id).in("status", ["active", "paused"]).not("stripe_subscription_id", "is", null).order('created_at',{ascending:false}).limit(1).maybeSingle();
       if(s&&!s.car_wash_key&&!s.services?.includes('detailing'))return;
       if (!s) return;
       setSub({ id: s.id, user_id: s.user_id });

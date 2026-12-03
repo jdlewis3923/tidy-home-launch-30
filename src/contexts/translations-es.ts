@@ -441,7 +441,7 @@ const translations: Record<string, string> = {
   "Super easy — just tap the 'Get Early Access' button, fill out a quick 2-minute form with your name and contact info, and we'll reach out to confirm your spot and lock in your schedule. That's it!":
     "Súper fácil — toca el botón 'Solicitar Acceso', llena un formulario rápido de 2 minutos con tu nombre y contacto, y te llamamos para confirmar tu lugar y fijar tu horario. ¡Eso es todo!",
   "Where is Tidy available?": "¿Dónde está disponible Tidy?",
-  "We're currently serving some of Miami's best neighborhoods: Kendall (33183, 33186) and Pinecrest (33156). More areas are coming soon — grab your spot now!":
+  "We're currently serving some of Miami's best neighborhoods: Kendall (33183, 33186) and Pinecrest (33156). Reserve your spot now.":
     "Ahora mismo servimos los mejores vecindarios de Miami: Kendall (33183, 33186) y Pinecrest (33156). Vienen más áreas — ¡reserva tu lugar ahora!",
   "Is there a commitment?": "¿Hay algún compromiso?",
   "Nope — zero commitment! There are no contracts and no cancellation fees. You can cancel anytime, no questions asked. We earn your business every single month.":
@@ -490,7 +490,7 @@ const translations: Record<string, string> = {
 
   // Zip checker
   "Is Tidy in your neighborhood?": "¿Tidy está en tu vecindario?",
-  "We're launching in select Miami ZIP codes first to ensure consistently high-quality service from day one.":
+  "We serve select Miami ZIP codes so every visit meets the same high standard.":
     "Estamos lanzando en códigos postales selectos de Miami primero para asegurar servicio de alta calidad desde el día uno.",
   "Enter ZIP code e.g. 33183": "Ingresa código postal ej. 33183",
   "Check →": "Verificar →",
@@ -1018,7 +1018,7 @@ const translations: Record<string, string> = {
   "Call now": "Llamar ahora",
 
   // FAQ — homepage
-  "We currently serve Pinecrest (33156), Kendall (33183), and Kendall West (33186). We're launching in select Miami ZIP codes first to ensure consistently high-quality service from day one.":
+  "We currently serve Pinecrest (33156), Kendall (33183), and Kendall West (33186). We serve select Miami ZIP codes so every visit meets the same high standard.":
     "Actualmente servimos Pinecrest (33156), Kendall (33183) y Kendall West (33186). Estamos lanzando primero en códigos postales selectos de Miami para asegurar un servicio de alta calidad desde el día uno.",
   "Tidy is an all-in-one home services subscription — we handle your house cleaning, lawn care, and Car Care all under one simple monthly plan. No juggling multiple providers, no chasing quotes. Just one subscription and everything stays spotless.":
     "Tidy es una suscripción todo en uno de servicios del hogar en Miami — nos encargamos de la limpieza de tu casa, el cuidado del jardín y Cuidado del Auto bajo un solo plan mensual. Sin coordinar varios proveedores, sin perseguir cotizaciones. Una sola suscripción y todo se mantiene impecable.",
@@ -1290,6 +1290,18 @@ const translations: Record<string, string> = {
     "Nuestros servicios no están destinados a personas menores de 18 años.",
   Contact: "Contacto",
 
+  "Now reserving in": "Ya reservando en",
+  "Home care,": "Tu hogar,",
+  "handled.": "en orden.",
+  "Pros: apply to join our crew.": "Pros: postúlate a nuestro equipo.",
+  "Member updates": "Novedades para miembros",
+  "Get scheduling news and member offers.": "Recibe noticias de horarios y ofertas para miembros.",
+  "Occasional emails. Unsubscribe anytime.": "Correos ocasionales. Cancela cuando quieras.",
+  "Tidy Home Concierge — Kendall & Pinecrest home care": "Tidy Home Concierge — Cuidado del hogar en Kendall y Pinecrest",
+  "Subscription house cleaning, lawn care and Car Care in Kendall and Pinecrest. Now reserving.": "Limpieza, jardín y cuidado del auto por suscripción en Kendall y Pinecrest. Ya reservando.",
+  "Once we open your area": "Cuando abramos tu zona",
+  "Waitlist open — join the list": "Lista de espera abierta — únete",
+  "Get Covered — not yet available": "Obtén cobertura — aún no disponible",
   // Coming soon page
   "Tidy Home Concierge — Coming soon to Miami": "Tidy Home Concierge — Muy pronto en Miami",
   "Launching soon in Miami": "Muy pronto en Miami",

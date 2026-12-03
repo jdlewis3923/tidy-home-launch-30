@@ -58,3 +58,4 @@
 - Toast renderers load on interaction or pending notices; nonessential chat/pixels start after idle warmup, while explicit chat requests and queued attribution remain immediate — why: third-party scripts must not compete with initial mobile rendering.
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
+- Member dashboard/billing read only `active`/`paused` subscriptions with a Stripe subscription ID; customer copy never says launching/coming soon/new and takes first-visit dates from launch_config — why: canceled or Stripe-less rows showed fake billing, and Tidy presents as established.

@@ -129,6 +129,9 @@ async function fetchDashboard(): Promise<DashboardPayload | null> {
           // Explicit columns only — never star-select this table.
           .select(CUSTOMER_SUBSCRIPTION_COLUMNS)
           .eq('user_id', user.id)
+          // Only real live plans: canceled/refunded rows and rows Stripe never created stay off the dashboard.
+          .in('status', ['active', 'paused'])
+          .not('stripe_subscription_id', 'is', null)
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle(),

@@ -11,4 +11,4 @@ export const AVAILABLE_SERVICES: ServiceType[] = ['cleaning', 'lawn', 'detailing
 export const isServiceAvailable = (s: ServiceType) => AVAILABLE_SERVICES.includes(s);
 
 /** Shown wherever a closed service appears. */
-export const SERVICE_WAITLIST_NOTE = 'Coming soon — join the waitlist';
+export const SERVICE_WAITLIST_NOTE = 'Waitlist open — join the list';

@@ -213,7 +213,7 @@ export default function Account() {
           and we'll handle the change for you.
         </p>
         <p className="mt-3 text-xs text-ink-faint">
-          In-app editing is launching soon.
+          To change these details, message us.
         </p>
       </CalmModal>
     </CheckoutShell>

@@ -7,48 +7,9 @@ import villa from "@/assets/coming-soon-frontyard.jpg";
 import SparkleField from "@/components/landing/SparkleField";
 import SeoHead from "@/components/landing/SeoHead";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useLaunchConfig } from "@/hooks/useLaunchConfig";
+import { startsLine } from "@/lib/launch";
 
-// Dec 7, 2026 (main launch), midnight Miami time (EST, UTC-5)
-const LAUNCH = Date.parse("2026-12-07T00:00:00-05:00");
-
-const Countdown = () => {
-  const { t } = useLanguage();
-  const reduce = useReducedMotion();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const ms = Math.max(0, LAUNCH - now);
-  const parts = [
-    { v: Math.floor(ms / 86400000), l: t("Days") },
-    { v: Math.floor(ms / 3600000) % 24, l: t("Hours") },
-    { v: Math.floor(ms / 60000) % 60, l: t("Minutes") },
-    { v: Math.floor(ms / 1000) % 60, l: t("Seconds") },
-  ];
-  return (
-    <div
-      className="cs-glow-border relative mt-7 grid grid-cols-4 rounded-2xl border border-[#3b82f6]/70 bg-[#0b1530]/70 backdrop-blur-md"
-      role="timer"
-      aria-label={t("Countdown to December 7")}
-    >
-      {parts.map((p, i) => (
-        <div key={i} className={`py-4 text-center ${i ? "border-l border-white/10" : ""}`}>
-          <motion.div
-            key={p.v}
-            initial={reduce ? false : { y: -8, opacity: 0, filter: "blur(4px)" }}
-            animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-            transition={{ duration: 0.25 }}
-            className="font-poppins text-3xl sm:text-5xl font-bold tabular-nums text-white"
-          >
-            {String(p.v).padStart(2, "0")}
-          </motion.div>
-          <div className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.2em] text-white/70">{p.l}</div>
-        </div>
-      ))}
-    </div>
-  );
-};
 
 const services = [
   { icon: Home, label: "Home Cleaning", tone: "border-[#3b82f6]/50", ic: "text-[#60a5fa]" },
@@ -60,6 +21,7 @@ const ComingSoon = () => {
   const { t, language, setLanguage } = useLanguage();
   const reduce = useReducedMotion();
   const { pathname } = useLocation();
+  const cfg = useLaunchConfig();
   const [email, setEmail] = useState("");
   const routeSeo: Record<string, { title: string; description: string }> = {
     "/bundle": { title: "Bundle Home Services | Tidy Miami", description: "Bundle cleaning, lawn care, and Car Care in Miami with one monthly Tidy plan." },
@@ -68,14 +30,14 @@ const ComingSoon = () => {
     "/privacy": { title: "Privacy Policy | Tidy Home Concierge", description: "How Tidy Home Concierge collects, uses, and protects customer information." },
   };
   const seo = routeSeo[pathname] ?? {
-    title: "Tidy Home Concierge — Coming soon to Miami",
-    description: "Tidy Home Concierge is a Miami subscription home-services company hiring our founding crew. Cleaning, lawn, Car Care. Opening soon.",
+    title: "Tidy Home Concierge — Kendall & Pinecrest home care",
+    description: "Subscription house cleaning, lawn care and Car Care in Kendall and Pinecrest. Now reserving.",
   };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent("Early access");
-    const body = encodeURIComponent(`Please add ${email} to the Tidy launch list.`);
+    const subject = encodeURIComponent("Member updates");
+    const body = encodeURIComponent(`Please add ${email} to Tidy member updates.`);
     window.location.href = `mailto:hello@jointidy.co?subject=${subject}&body=${body}`;
   };
 
@@ -145,30 +107,26 @@ const ComingSoon = () => {
           </div>
 
           <motion.div {...rise(0.1)} className="mt-10 border-l-2 border-[#3b82f6] pl-4 text-xs sm:text-sm uppercase tracking-[0.3em] text-white/85">
-            {t("Launching soon in")} <span className="font-bold text-white">Miami</span>
+            {t("Now reserving in")} <span className="font-bold text-white">Kendall &amp; Pinecrest</span>
           </motion.div>
 
           <motion.h1 {...rise(0.2)} className="mt-5 text-[3.2rem] leading-[0.95] sm:text-8xl font-bold tracking-tight">
-            {t("We're almost")}
+            {t("Home care,")}
             <br />
-            <span className="cs-shine drop-shadow-[0_0_20px_rgba(37,99,235,.5)]">{t("ready.")}</span>
+            <span className="cs-shine drop-shadow-[0_0_20px_rgba(37,99,235,.5)]">{t("handled.")}</span>
           </motion.h1>
 
           <motion.p {...rise(0.3)} className="mt-6 max-w-lg text-base sm:text-xl font-light text-white/85">
             {t("Subscription home care in Kendall & Pinecrest — house cleaning, lawn care and mobile car care.")}{" "}
             <Link to="/apply" className="font-semibold text-[#3b82f6] hover:text-[#60a5fa]">
-              {t("Hiring our founding crew now.")}
+              {t("Pros: apply to join our crew.")}
             </Link>
           </motion.p>
-
-          <motion.div {...rise(0.4)}>
-            <Countdown />
-          </motion.div>
 
           <motion.p {...rise(0.5)} className="mt-6 flex items-center gap-3 text-sm sm:text-base text-white/90">
             <CalendarDays className="h-6 w-6 text-[#3b82f6]" />
             <span>
-              {t("First visits begin")} <strong>{t("December 7")}</strong>
+              {cfg ? <strong>{startsLine(cfg, language, ["cleaning", "lawn"], "long", true)}.</strong> : null}
             </span>
           </motion.p>
 
@@ -208,8 +166,8 @@ const ComingSoon = () => {
           {/* Early access */}
           <motion.div {...rise(0.8)} className="mt-8 grid gap-5 rounded-3xl border border-[#3b82f6]/40 bg-[#0b1530]/80 p-6 sm:grid-cols-2 sm:items-center sm:p-8 backdrop-blur">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#60a5fa]">{t("Get early access")}</div>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-bold leading-tight">{t("Be the first to know when we launch.")}</h2>
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#60a5fa]">{t("Member updates")}</div>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold leading-tight">{t("Get scheduling news and member offers.")}</h2>
             </div>
             <form onSubmit={submit}>
               <div className="flex items-center gap-3 rounded-full border border-white/25 bg-[#0a1226]/70 py-1.5 pl-5 pr-1.5 focus-within:border-[#3b82f6] focus-within:shadow-[0_0_20px_rgba(59,130,246,.45)] transition">
@@ -223,11 +181,11 @@ const ComingSoon = () => {
                   aria-label={t("Enter your email")}
                   className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/60 outline-none"
                 />
-                <button type="submit" aria-label={t("Get early access")} className="cs-glow-border grid h-11 w-11 place-items-center rounded-full bg-[#2563eb] transition hover:scale-105 active:scale-95">
+                <button type="submit" aria-label={t("Member updates")} className="cs-glow-border grid h-11 w-11 place-items-center rounded-full bg-[#2563eb] transition hover:scale-105 active:scale-95">
                   <ArrowRight className="h-5 w-5" />
                 </button>
               </div>
-              <p className="mt-3 text-center text-xs text-[#93c5fd]">{t("Exclusive updates, early access and special offers.")}</p>
+              <p className="mt-3 text-center text-xs text-[#93c5fd]">{t("Occasional emails. Unsubscribe anytime.")}</p>
             </form>
           </motion.div>
 
