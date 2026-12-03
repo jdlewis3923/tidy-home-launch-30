@@ -1,4 +1,5 @@
 # Complete readiness corrections (Dec 3)
+- [ ] Owner approved Publish now at 02:56 UTC; publish corrected pages and verify live guide, billing/member access and admin phone layouts.
 - [ ] Repair public guide/payment-return reachability, correct annual/monthly billing presentation and phone-width admin overflow; verify live EN/ES and signed-in protections.
 - [ ] Correct stale cleaning/lawn conversion dates through logged admin controls; keep car demand gates, prices and other dates unchanged.
 - [ ] Deploy saved STRIPE_LIVE_WEBHOOK_SECRET; verify actual signed delivery without charging or sending messages; leave paid end-to-end blocked if external authorization/evidence is unavailable.

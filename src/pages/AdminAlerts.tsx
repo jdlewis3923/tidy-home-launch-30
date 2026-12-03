@@ -21,6 +21,7 @@ interface AlertRow {
   id: string;
   created_at: string;
   level: string | null;
+  alert_type: string | null;
   category: string | null;
   title: string | null;
   body: string | null;
@@ -48,8 +49,8 @@ export default function AdminAlerts() {
     setLoading(true);
     const { data, error } = await supabase
       .from("admin_alerts")
-      .select("id, created_at, level, category, title, body, action_label, action_url, due_date, dedupe_key, resolved_at, snoozed_until")
-      .is("resolved_at", null)
+      .select("id, created_at, level, alert_type, category, title, body, action_label, action_url, due_date, dedupe_key, resolved_at, snoozed_until")
+      .or(`resolved_at.is.null,resolved_at.gte.${new Date(new Date().setHours(0, 0, 0, 0)).toISOString()}`)
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) toast.error(`Could not load alerts: ${error.message}`);

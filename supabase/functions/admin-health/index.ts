@@ -193,7 +193,7 @@ Deno.serve(async (req) => {
         try {
           // supabase-js returns errors in the envelope, it does not throw.
           const { data: cronRows, error: cronErr } = await supabase
-            .from('cron_health_snapshot')
+            .from('cron_completion_health')
             .select('jobname, schedule, active, last_run_at, last_status, last_message, minutes_since, stale, captured_at, http_status, http_error, http_at')
             .order('jobname');
           if (cronErr) console.error('[admin-health] cron_health_snapshot failed', cronErr.message);

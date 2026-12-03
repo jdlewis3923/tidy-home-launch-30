@@ -1,4 +1,5 @@
 import '../_shared/http.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import {createClient} from 'npm:@supabase/supabase-js@2';
 import {corsHeaders} from 'npm:@supabase/supabase-js@2/cors';
 import {z} from 'npm:zod@3';
@@ -21,7 +22,7 @@ async function setPosition(userId:number,service:string,fields:any[]) {
  if(!field||!option)throw new Error(`Position not configured for ${service}`);
  await ct('PUT','/users/v1/users?sendActivation=false',[{userId,customFields:[{customFieldId:field.id,value:[{id:option.id}]}]}]);
 }
-Deno.serve(async req=>{
+Deno.serve(withCronCompletion(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
  const auth=await requireServiceOrAdmin(req);if(!auth.ok)return reply({error:auth.error},auth.status);
  const body=z.object({action:z.enum(['sync','hire','mail','test_email','hire_test_create','hire_test_find','quota','hire_test_position','hire_test_run','hire_test_cleanup','approved_apology','nudge_20261112']).default('sync'),applicant_id:z.string().uuid().optional(),user_id:z.number().int().positive().optional()}).safeParse(await req.json().catch(()=>({})));
@@ -160,7 +161,7 @@ Deno.serve(async req=>{
  await db.rpc('retire_signing_selftest_if_signed');
  return reply({ok:true,synced,batched:!!batched});
  }catch(e){const error=e instanceof Error?e.message:String(e);await db.from('admin_alerts').upsert({dedupe_key:'connecteam-paperwork-sync',alert_type:'integration_error',level:'warning',tier:'digest',title:'Connecteam paperwork sync needs attention',body:error},{onConflict:'dedupe_key',ignoreDuplicates:true});return reply({ok:false,error},502);}
-});
+}));
 async function checkGroup(user:any,service:string){const pack=PACKS[service];if(!pack?.group)return;const groups=user.smartGroupsIds??[];if(groups.includes(pack.group))return;const result=await db.from('admin_alerts').upsert({dedupe_key:`connecteam-pack-group:${user.userId}`,alert_type:'integration_error',level:'warning',tier:'digest',title:`assign ${user.firstName} ${user.lastName} to ${pack.name} in Connecteam`,body:`Expected smart group ${pack.group}; pack ${pack.id}. API membership does not include this group.`},{onConflict:'dedupe_key',ignoreDuplicates:true});if(result.error)throw result.error;}
 // Connecteam's agreement is an eSign document, which the API cannot fill, so the site signature is recorded once as a profile note.
 async function noteSiteSignature(p:any,site:any){const event=`connecteam.site_signature_note:${site.id}`;const {data:done}=await db.from('integration_logs').select('id').eq('source','internal').eq('event',event).limit(1).maybeSingle();if(done)return;

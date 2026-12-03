@@ -3,3 +3,4 @@
 - Car Care ICA generation is a draft-only snapshot of both current car scopes; inactive drafts must not enter automatic contract issuance.
 - Checkout reads function error bodies through checkout-error; shared server failure handling creates owner-only in-app alerts — why: customers get actionable retry/contact instead of transport errors.
 - Customer/Pro motion uses `motion.ts` timing and SiteMotion/CSS semantic tokens; legacy reveal adapters delegate to it, route enhancement never remounts forms — why: consistent reduced-motion behavior without changing checkout state.
+- Billing summary derives the renewal amount from subscriptions.billing_period and locked monthly rates — why: yearly renewals must not display monthly charges.

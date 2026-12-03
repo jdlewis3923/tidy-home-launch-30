@@ -1,4 +1,5 @@
 import '../_shared/http.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 // jobber-sync — Jobber is the schedule of record; Connecteam is the Pro app.
 //
 // actions:
@@ -644,7 +645,7 @@ async function backfill(db: SupabaseClient) {
   return out;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   const auth = await requireServiceOrAdmin(req);
   if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
@@ -679,4 +680,4 @@ Deno.serve(async (req) => {
     else await alert(db, `jobber_sync_crash:${body.action}:${new Date().toISOString().slice(0, 13)}`, `Jobber sync (${body.action}) failed`, msg, 'digest');
     return jsonResponse({ ok: false, error: msg }, 500);
   }
-});
+}));

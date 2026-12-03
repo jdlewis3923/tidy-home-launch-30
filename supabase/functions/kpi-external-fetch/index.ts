@@ -2,6 +2,7 @@
 // Most external APIs require additional secrets — handlers gracefully no-op until configured.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { vendorFetch } from '../_shared/http.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -118,7 +119,7 @@ async function fetchGBPRating(): Promise<ExternalResult> {
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
@@ -171,5 +172,5 @@ Deno.serve(async (req) => {
   return new Response(JSON.stringify({ ok: true, inserted: rows.length, skipped, results }), {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-});
+}, true));
 

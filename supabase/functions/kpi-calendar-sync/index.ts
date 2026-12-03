@@ -1,4 +1,5 @@
 import { vendorFetch } from '../_shared/http.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 // Pulls today's events from Justin's primary Google Calendar via the Lovable connector gateway.
 // Used to compute calendar-derived KPIs (e.g., owner_focus_blocks) and to attach context to alerts.
 const corsHeaders = {
@@ -8,7 +9,7 @@ const corsHeaders = {
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_calendar/calendar/v3";
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -66,4 +67,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}, true));

@@ -1,4 +1,5 @@
 import '../_shared/http.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 // Delivery truth for texts: asks Twilio for the real status of every recent text that has
 // no delivery receipt, records it in sms_delivery_events, writes the status back onto the
 // onboarding pack rows, and raises URGENT alerts for failed/undelivered texts and for
@@ -14,7 +15,7 @@ const reply = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status:
 const FINAL = new Set(['delivered', 'undelivered', 'failed', 'canceled', 'read']);
 const last10 = (p: string | null | undefined) => (p ?? '').replace(/\D/g, '').slice(-10);
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (!(await isCronAuthorized(req))) {
     const auth = await requireServiceOrAdmin(req);
@@ -86,4 +87,4 @@ Deno.serve(async (req) => {
 
   await db.from('integration_logs').insert({ source: 'internal', event: 'sms-status-backfill', status: problems.length ? 'error' : 'success', detail: { checked: sids.size, results, problems, packsUpdated } });
   return reply({ ok: true, checked: sids.size, results, problems, packs_updated: packsUpdated });
-});
+}));

@@ -3018,6 +3018,37 @@ export type Database = {
         }
         Relationships: []
       }
+      cron_completions: {
+        Row: {
+          finished_at: string
+          fn: string
+          http_status: number
+          job_name: string
+          outcome: string
+          run_token: string
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          finished_at?: string
+          fn: string
+          http_status: number
+          job_name: string
+          outcome: string
+          run_token: string
+          started_at: string
+        }
+        Update: {
+          finished_at?: string
+          fn?: string
+          http_status?: number
+          job_name?: string
+          outcome?: string
+          run_token?: string
+          started_at?: string
+        }
+        Relationships: []
+      }
       cron_health_snapshot: {
         Row: {
           active: boolean | null
@@ -11620,7 +11651,26 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      cron_completion_health: {
+        Row: {
+          active: boolean | null
+          captured_at: string | null
+          expected_interval_minutes: number | null
+          http_at: string | null
+          http_error: string | null
+          http_status: number | null
+          jobid: number | null
+          jobname: string | null
+          last_message: string | null
+          last_run_at: string | null
+          last_status: string | null
+          minutes_since: number | null
+          schedule: string | null
+          stale: boolean | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       access_decrypt: { Args: { _cipher: string }; Returns: string }

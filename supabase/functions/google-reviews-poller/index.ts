@@ -16,6 +16,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders, handleCors, jsonResponse } from '../_shared/cors.ts';
 import { vendorFetch } from '../_shared/http.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -29,7 +30,7 @@ interface PlaceReview {
   time?: number; // seconds since epoch
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
 
@@ -124,4 +125,4 @@ Deno.serve(async (req) => {
     JSON.stringify({ ok: true, fetched: reviews.length, inserted, matched }),
     { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
   );
-});
+}, true));

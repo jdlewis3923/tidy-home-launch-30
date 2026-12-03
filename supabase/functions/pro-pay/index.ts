@@ -1,4 +1,5 @@
 import '../_shared/http.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 // pro-pay — Pro pay from completed Connecteam Visit Reports. Never moves money.
 // actions:
 //   build_week {week_start?}            (re)build owed lines for a pay week (default: last completed week)
@@ -219,7 +220,7 @@ async function testWeek(db: SupabaseClient) {
     lines: built.lines.map((l: any) => ({ pro: l.connecteam_user_id === A ? 'Ana' : 'Beto', kind: l.kind, description: l.description, pay: money(l.pay_cents) })) };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   const auth = await requireServiceOrAdmin(req);
   if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
@@ -248,4 +249,4 @@ Deno.serve(async (req) => {
     await alert(db, `pro_pay_crash:${body.action}:${new Date().toISOString().slice(0, 13)}`, `Pro Pay (${body.action}) failed`, msg);
     return jsonResponse({ ok: false, error: msg }, 500);
   }
-});
+}));

@@ -448,6 +448,7 @@ export default function AdminHealth() {
                 : null;
               const frozen = ageMin === null || ageMin > 180;
               const empty = rows.length === 0;
+              const unverified = rows.filter(c => c.active && !['completed', 'skipped'].includes(c.last_status ?? '')).length;
               return (
                 <div className={`overflow-hidden rounded-xl border shadow-sm ${empty || frozen ? "border-rose-300 bg-rose-50" : "border-slate-200 bg-white"}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-100 px-4 py-3">
@@ -459,7 +460,7 @@ export default function AdminHealth() {
                         ? "NOTHING IS BEING MONITORED"
                         : (data?.cron_stale_count ?? 0) > 0
                           ? `${data?.cron_stale_count} not running as scheduled`
-                          : "All running on schedule"}
+                          : unverified > 0 ? `${unverified} active jobs need completion evidence` : "All active jobs have completion evidence"}
                     </p>
                     <p className={`text-xs ${frozen ? "font-semibold text-rose-700" : "text-slate-500"}`}>
                       {capturedAt
@@ -491,7 +492,7 @@ export default function AdminHealth() {
                             </td>
                             <td className="px-4 py-2 text-right text-xs">{formatRelative(c.last_run_at)}</td>
                             <td className="px-4 py-2 text-right text-xs font-semibold">
-                              {c.stale ? "STALE" : "ok"}
+                              {!c.active ? "inactive" : c.stale ? "STALE" : c.last_status === 'completed' ? "completed" : c.last_status === 'skipped' ? "skipped" : "unverified"}
                             </td>
                           </tr>
                         ))}

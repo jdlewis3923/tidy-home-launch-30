@@ -5,6 +5,7 @@ import '../_shared/http.ts'; // bounds every outbound call in this invocation (t
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -22,7 +23,7 @@ async function fireBrevo(id: number, to: { email: string; name: string }, params
 }
 
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
 
   const today = new Date();
@@ -62,4 +63,4 @@ Deno.serve(async (req) => {
   }
 
   return jsonResponse({ ok: true, reminded: expiringSoon?.length ?? 0, expired: expired?.length ?? 0 });
-});
+}, true));
