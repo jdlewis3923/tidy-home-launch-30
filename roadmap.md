@@ -4,7 +4,9 @@
 # Site-wide design and motion (Dec 3)
 - [x] Audited 45 registered non-admin route entries at both sizes and all token/alias routes in source; docs/design-audit.md records protected/retired/loading limits.
 - [x] Shared motion, reveal adapters, card/button feedback, floating labels, validation, stars, full-color compressed photos, and step-progress transforms; no business logic changed.
-- [ ] Run full tests, responsive/screenshots and performance checks; publish and verify live bundle.
+- [x] Full suite 748/748, responsive owner/public checks and screenshots; published and verified live JS/CSS plus full-color photos at 390/1440.
+- [ ] Actual reservation Payment/Complete screenshots: blocked by real password/payment state; no credential or confirmation fabricated. Review preview and chat passed.
+- [ ] Lighthouse ≥90 mobile remains unmet: live root 42, founding 47, checkout entry 56, CLS 0. Existing Google/Meta tracking, app startup and Stripe contribute blocking time; broad tracking/payment changes intentionally not made in this design-only pass.
 
 # Gmail Android v2 email repair (Dec 2)
 # Live payment confirmation blockers (Dec 3)
