@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import logo from '@/assets/tidy-official-logo.png';
+import logo from '@/assets/tidy-official-logo.webp';
 
 export const CHECKOUT_LABELS = ['Plan', 'Add-ons', 'Details', 'Review', 'Payment', 'Complete'];
 const LABELS_ES = ['Plan', 'Extras', 'Datos', 'Revisión', 'Pago', 'Listo'];

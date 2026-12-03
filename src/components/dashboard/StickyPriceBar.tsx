@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import AnimatedNumber from '@/components/motion/AnimatedNumber';
 import { ReactNode } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { MOTION, useReducedMotion } from '@/lib/motion';
 
 interface Props {
   state: ConfigState;
@@ -19,6 +20,7 @@ interface Props {
  */
 export default function StickyPriceBar({ state, currentStep, action }: Props) {
   const { language } = useLanguage();
+  const reduced = useReducedMotion();
   const es = language === 'es';
   const visible = currentStep >= 1 && state.services.length > 0;
   const pricing = calculatePricing(state);
@@ -28,10 +30,10 @@ export default function StickyPriceBar({ state, currentStep, action }: Props) {
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ y: 60, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 60, opacity: 0 }}
-          transition={{ duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
+          initial={reduced ? { opacity: 0 } : { y: 24, opacity: 0 }}
+          animate={reduced ? { opacity: 1 } : { y: 0, opacity: 1 }}
+          exit={reduced ? { opacity: 0 } : { y: 24, opacity: 0 }}
+          transition={{ duration: MOTION.ui / 1000, ease: MOTION.state }}
           className="checkout-bottom-bar fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 backdrop-blur-xl"
         >
           <div className="checkout-bottom-inner">

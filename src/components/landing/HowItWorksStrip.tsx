@@ -30,11 +30,12 @@ const HowItWorksStrip = ({ steps = DEFAULT_STEPS }: Props) => {
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mt-3">{t("Three steps. Then never think about it.")}</h2>
         </Reveal>
 
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="tidy-how-grid relative grid md:grid-cols-3 gap-6">
+          <div className="tidy-how-connector" aria-hidden="true" />
           {steps.map((s, i) => {
             const Icon = ICONS[i] ?? Calendar;
             return (
-              <Reveal key={s.title} delay={i * 80}>
+              <Reveal key={s.title} delay={i * 70}>
                 <div className="text-left flex md:block items-start gap-4">
                   <div className="shrink-0 w-12 h-12 rounded-full bg-primary text-primary-foreground inline-flex items-center justify-center font-bold text-base shadow-sm md:mb-4">
                     {i + 1}

@@ -1,4 +1,4 @@
-import tidyLogo from '@/assets/tidy-official-logo.png';
+import tidyLogo from '@/assets/tidy-official-logo.webp';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 

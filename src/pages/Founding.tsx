@@ -26,18 +26,23 @@ import { supabase } from "@/integrations/supabase/client";
 import LanguageToggle from "@/components/LanguageToggle";
 import TidyLogo from "@/components/TidyLogo";
 import Reveal from "@/components/motion/Reveal";
-import { useFoundingMotion, useCountUp } from "@/hooks/useFoundingMotion";
+import AnimatedNumber from "@/components/motion/AnimatedNumber";
+import StarBurst from "@/components/motion/StarBurst";
 import { Switch } from "@/components/ui/switch";
-import exteriorPhoto from "@/assets/founding-exterior-reference.jpg";
-import livingRoom from "@/assets/founding-living-room.jpg";
-import tropicalLawn from "@/assets/founding-tropical-lawn.jpg";
-import suvThumb from "@/assets/founding-suv-thumb.jpg";
+import exteriorPhoto from "@/assets/founding-exterior-reference-1536.webp";
+import exteriorSmall from "@/assets/founding-exterior-reference-600.webp";
+import livingRoom from "@/assets/founding-living-room-600.webp";
+import tropicalLawn from "@/assets/founding-tropical-lawn-600.webp";
+import suvThumb from "@/assets/founding-suv-thumb-600.webp";
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
 import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users } from "lucide-react";
 import { usePageOpen } from "@/hooks/usePageOpen";
-import scanImage from "@/assets/founding-how-scan.jpg";
-import calendarImage from "@/assets/founding-how-calendar.jpg";
-import proImage from "@/assets/founding-pro-step.jpg";
+import scanImage from "@/assets/founding-how-scan-1200.webp";
+import scanSmall from "@/assets/founding-how-scan-600.webp";
+import calendarImage from "@/assets/founding-how-calendar-1200.webp";
+import calendarSmall from "@/assets/founding-how-calendar-600.webp";
+import proImage from "@/assets/founding-pro-step-1200.webp";
+import proSmall from "@/assets/founding-pro-step-600.webp";
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 
 type Svc = "cleaning" | "lawn" | "detailing";
@@ -128,7 +133,6 @@ export default function Founding() {
   const lang = language === "es" ? "es" : "en";
   const quoteCardRef = useRef<HTMLElement>(null);
   const motionRoot = useRef<HTMLDivElement>(null);
-  useFoundingMotion(motionRoot);
   // Every step change requests a scroll; the effect below runs after React has rendered the new step.
   const [scrollRequest, setScrollRequest] = useState(0);
   const scrollQuoteIntoView = () => quoteCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -286,7 +290,7 @@ export default function Founding() {
       </Helmet>
 
       <header className="founding-landing-hero text-primary-foreground">
-        <img src={exteriorPhoto} alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" />
+        <img src={exteriorPhoto} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" />
         <div className="founding-hero-shade" />
         <div className="founding-hero-shell">
           <div className="founding-topbar">
@@ -314,7 +318,7 @@ export default function Founding() {
 
       <main className="founding-landing-main">
         <div className="founding-quote-wrap">
-          <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""}`} data-fx-spot>
+          <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""}`}>
             {s.step !== "done" && (() => {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
               const es = language === "es";
@@ -333,12 +337,14 @@ export default function Founding() {
               </div>
             )}
 
+            {isZip(s.zip) && left !== null && <div className="tidy-capacity-track" role="progressbar" aria-label={t("founding homes reserved")} aria-valuemin={0} aria-valuemax={FOUNDING_CAP} aria-valuenow={FOUNDING_CAP - left}><span style={{ transform: `scaleX(${(FOUNDING_CAP - left) / FOUNDING_CAP})` }} /></div>}
+
             {/* ZIP is always the dedicated first step. QR codes carry source attribution only. */}
             {s.step === "zip" && (
               <fieldset>
                 <legend className="text-sm font-bold">{t("Your ZIP code")}</legend>
                 <div className="founding-zip-grid mt-2 grid gap-2">
-                  {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <button key={z} type="button" aria-label={`${z} ${t(area)}`} className={`${chip} ${s.zip === z ? on : off} founding-zip-choice`} onClick={() => set({ zip: z })}><strong>{z}</strong><span>{t(area)}</span></button>)}
+                  {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <Button variant="ghost" key={z} type="button" aria-label={`${z} ${t(area)}`} className={`${chip} ${s.zip === z ? on : off} founding-zip-choice`} onClick={() => set({ zip: z })}><strong>{z}</strong><span>{t(area)}</span></Button>)}
                 </div>
                 <details className="founding-other-zip mt-3">
                   <summary>{t("My ZIP isn't listed")}</summary>
@@ -350,10 +356,10 @@ export default function Founding() {
                       <p className="text-sm font-semibold">{t("We're not in your ZIP yet — we'll tell you when we are.")}</p>
                       <label htmlFor="fz-wait" className="mt-2 block text-xs font-semibold">{t("Email")}</label>
                       <input id="fz-wait" type="email" autoComplete="email" required className={input} value={waitEmail} onChange={(e) => setWaitEmail(e.target.value)} />
-                      <button className={`${primaryBtn} mt-3`}>{t("Tell me when you're here")}</button>
+                      <Button variant="ghost" className={`${primaryBtn} mt-3`}>{t("Tell me when you're here")}</Button>
                     </form>)}
                 </details>
-                <button className={`${primaryBtn} mt-4`} disabled={!isZip(s.zip)} onClick={() => go("services")}>{t("Next")} →</button>
+                <Button variant="ghost" className={`${primaryBtn} mt-4`} disabled={!isZip(s.zip)} onClick={() => go("services")}>{t("Next")} →</Button>
               </fieldset>
             )}
 
@@ -389,10 +395,10 @@ export default function Founding() {
                   <fieldset>
                     <legend className="text-sm font-bold">{t("Lawn Care")} — {t("yard size")}</legend>
                     <div className="mt-2 grid grid-cols-3 gap-2">
-                      {([[1, "Small", "up to 3,000 sq ft of lawn"], [2, "Standard", "3,000 – 7,000 sq ft of lawn"], [3, "Large", "7,000 – 12,000 sq ft of lawn"]] as const).map(([v, l, h]) => <button key={v} type="button" aria-pressed={s.lawn === v} className={`${chip} ${s.lawn === v ? on : off} flex flex-col items-start text-left leading-tight`} onClick={() => set({ lawn: v })}><span>{t(l)}</span><span className="mt-0.5 text-[11px] font-medium opacity-80">{t(h)}</span></button>)}
+                      {([[1, "Small", "up to 3,000 sq ft of lawn"], [2, "Standard", "3,000 – 7,000 sq ft of lawn"], [3, "Large", "7,000 – 12,000 sq ft of lawn"]] as const).map(([v, l, h]) => <Button variant="ghost" key={v} type="button" aria-pressed={s.lawn === v} className={`${chip} ${s.lawn === v ? on : off} flex flex-col items-start text-left leading-tight`} onClick={() => set({ lawn: v })}><span>{t(l)}</span><span className="mt-0.5 text-[11px] font-medium opacity-80">{t(h)}</span></Button>)}
                     </div>
                     <p className="mt-2 text-xs leading-relaxed text-ink-soft">{t(LAWN_GRASS_ONLY_NOTE)}</p>
-                    <button type="button" aria-pressed={s.lawn === "quote"} className={`mt-2 w-full rounded-xl border-2 border-dashed px-3 py-2 text-left text-sm font-semibold ${s.lawn === "quote" ? "border-gold bg-gold/10 text-ink" : "border-border text-ink-soft hover:border-primary/50"}`} onClick={() => set({ lawn: "quote" })}>{t(LAWN_OVER_OPTION)} →</button>
+                    <Button variant="ghost" type="button" aria-pressed={s.lawn === "quote"} className={`mt-2 w-full rounded-xl border-2 border-dashed px-3 py-2 text-left text-sm font-semibold ${s.lawn === "quote" ? "border-gold bg-gold/10 text-ink" : "border-border text-ink-soft hover:border-primary/50"}`} onClick={() => set({ lawn: "quote" })}>{t(LAWN_OVER_OPTION)} →</Button>
                     {s.lawn !== "quote" && (<>
                     <Cadence value={s.cadence.lawn} onChange={(c) => set({ cadence: { ...s.cadence, lawn: c } })} t={t} chip={chip} on={on} off={off} />
                     <ScopeSummary compact group="lawn" monthlyLawn={s.cadence.lawn === "monthly"} />
@@ -403,15 +409,15 @@ export default function Founding() {
                   <fieldset>
                     <legend className="text-sm font-bold">{t("Car Care")} — {t("your vehicle")}</legend>
                     <div className="mt-2 grid grid-cols-3 gap-2">
-                      {([[1, "Sedan"], [2, "SUV"], [3, "Truck, 3-row or van"]] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={s.car === v} className={`${chip} ${s.car === v ? on : off}`} onClick={() => set({ car: v })}>{t(l)}</button>)}
+                      {([[1, "Sedan"], [2, "SUV"], [3, "Truck, 3-row or van"]] as const).map(([v, l]) => <Button variant="ghost" key={v} type="button" aria-pressed={s.car === v} className={`${chip} ${s.car === v ? on : off}`} onClick={() => set({ car: v })}>{t(l)}</Button>)}
                     </div>
                     <p className="mt-2 text-xs text-ink-faint">{t("Shine Complete: 3 maintenance washes a month plus 2 full details a year. One flat monthly price.")}</p>
                     <ScopeSummary compact group="car_care" />
                   </fieldset>
                 )}
                 <div className="flex gap-2">
-                  <button type="button" className={`${chip} ${off}`} onClick={() => go("services")}>← {t("Back")}</button>
-                  <button className={primaryBtn} disabled={!ready} onClick={() => go("price")}>{t("See my price")} →</button>
+                  <Button variant="ghost" type="button" className={`${chip} ${off}`} onClick={() => go("services")}>← {t("Back")}</Button>
+                  <Button variant="ghost" className={primaryBtn} disabled={!ready} onClick={() => go("price")}>{t("See my price")} →</Button>
                 </div>
               </div>
             )}
@@ -495,7 +501,7 @@ export default function Founding() {
                   </select>
                 </Field>
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("Time of day")}>
-                  {(["morning", "afternoon"] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</button>)}
+                  {(["morning", "afternoon"] as const).map((v) => <Button variant="ghost" key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</Button>)}
                 </div>
                 <p className="text-xs text-ink-faint">{t("Mon–Sat, 8:00 AM – 6:00 PM ET.")}</p>
                 <HeardFromField value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />
@@ -511,14 +517,15 @@ export default function Founding() {
                 <ScopeAcceptChecks groups={scopeGroups} checked={scopeChecked} onChange={setScopeChecked} cleaningSize={typeof cleanSize === 'number' ? cleanSize : null} />
                 {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
                 <p className="founding-reserve-launch">{startsLine(launchCfg, lang, s.services, 'long', true)}. {t("No charge today — we'll confirm your day and your Pro the week before, and set up payment then.")}</p>
-                <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" disabled={!formOk || !scopeOk || busy}>{busy ? t("Saving…") : t("Reserve my spot — no charge")}</Button></ConsentContinue>
+                <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!formOk || !scopeOk || busy}>{busy ? t("Saving…") : t("Reserve my spot — no charge")}</Button></ConsentContinue>
                 <p className="text-center text-xs text-ink-faint">{t("By reserving you agree to our")} <Link to="/terms" className="underline">{t("Terms")}</Link> {t("and")} <Link to="/privacy" className="underline">{t("Privacy Policy")}</Link>.</p>
-                <button type="button" className={`${chip} ${off} w-full`} onClick={() => go("price")}>← {t("Back to my price")}</button>
+                <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={() => go("price")}>← {t("Back to my price")}</Button>
               </form>
             )}
 
             {s.step === "done" && (
               <div className="text-center" role="status">
+                <StarBurst />
                 <h2 className="text-2xl font-extrabold">{t("You're reserved. No charge today.")}</h2>
                 {result?.updated && <p className="mt-1 text-sm font-semibold text-primary">{t("We found your earlier reservation and updated it.")}</p>}
                 <p className="mt-2 font-semibold">{startsLine(launchCfg, lang, s.services, 'long', true)}.</p>
@@ -546,7 +553,7 @@ export default function Founding() {
             <ul className="founding-benefits-grid">
               {FOUNDING_BENEFITS.map((b, index) => {
                 const Icon = [LockKeyhole, Star, Gift, UserRoundCheck][index];
-                return <li key={b} data-fx-tilt style={{ animationDelay: `${index * 110}ms` }}><span><Icon aria-hidden="true" /></span><strong>{t(b)}</strong></li>;
+                return <li key={b} style={{ animationDelay: `${index * 110}ms` }}><span><Icon aria-hidden="true" /></span><strong>{t(b)}</strong></li>;
               })}
             </ul></>
           )}
@@ -563,9 +570,9 @@ export default function Founding() {
                 { svc: "lawn" as Svc, label: "Lawn Care", price: 45, image: tropicalLawn, Icon: Leaf, tone: "green" },
                 { svc: "detailing" as Svc, label: "Car Care", price: 149, image: exteriorPhoto, Icon: CarFront, tone: "blue" },
               ].map(({ svc, label, price, image, Icon, tone }, index) => (
-                <li key={label} className="founding-plan-card" data-fx-tilt style={{ animationDelay: `${index * 120}ms` }}>
+                <li key={label} className="founding-plan-card" style={{ animationDelay: `${index * 120}ms` }}>
                   <picture data-fx-progress><img src={image} alt="" width={1365} height={768} loading="lazy" /></picture>
-                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}</strong><small>{t("from")} ${price} {t("a month")}</small></span><button type="button" aria-label={`${t("Add")} ${t(label)}`} onClick={() => isZip(s.zip) ? go("sizes", { services: s.services.includes(svc) ? s.services : [...s.services, svc] }) : go("zip", { services: s.services.includes(svc) ? s.services : [...s.services, svc] })}>+</button></div>
+                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}</strong><small>{t("from")} ${price} {t("a month")}</small></span><Button variant="ghost" type="button" aria-label={`${t("Add")} ${t(label)}`} onClick={() => isZip(s.zip) ? go("sizes", { services: s.services.includes(svc) ? s.services : [...s.services, svc] }) : go("zip", { services: s.services.includes(svc) ? s.services : [...s.services, svc] })}>+</Button></div>
                 </li>
               ))}
             </ul>
@@ -579,11 +586,11 @@ export default function Founding() {
             <ol className="founding-how-grid" data-fx-progress>
               <span className="founding-how-rail" aria-hidden="true"><span /></span>
               {[
-                { h: "Scan", d: "See your price in 60 seconds. No account, no call.", image: scanImage },
-                { h: "Pick your day", d: "Any weekday or Saturday, mornings or afternoons.", image: calendarImage },
-                { h: "Meet your Pro", d: "The same background-checked pro for each service, every visit.", image: proImage },
-              ].map(({ h, d, image }, i) => (
-                <li key={h} style={{ animationDelay: `${i * 130}ms`, ["--i" as string]: i }}><div className="founding-step-image" data-fx-tilt><img src={image} alt="" width={1200} height={900} loading="lazy" /><span>{i + 1}</span></div><strong>{t(h)}</strong><p>{t(d)}</p></li>
+                { h: "Scan", d: "See your price in 60 seconds. No account, no call.", image: scanImage, small: scanSmall },
+                { h: "Pick your day", d: "Any weekday or Saturday, mornings or afternoons.", image: calendarImage, small: calendarSmall },
+                { h: "Meet your Pro", d: "The same background-checked pro for each service, every visit.", image: proImage, small: proSmall },
+              ].map(({ h, d, image, small }, i) => (
+                <li key={h} style={{ animationDelay: `${i * 130}ms`, ["--i" as string]: i }}><div className="founding-step-image"><img src={image} srcSet={`${small} 600w, ${image} 1200w`} sizes="(max-width: 767px) 90vw, 360px" alt="" width={1200} height={900} loading="lazy" /><span>{i + 1}</span></div><strong>{t(h)}</strong><p>{t(d)}</p></li>
               ))}
           </ol>
           </div>
@@ -609,10 +616,10 @@ export default function Founding() {
         </Reveal>
       </main>
       {isPhone && !quoteVisible && s.step !== "done" && (
-        <button type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={scrollQuoteIntoView}>
+        <Button variant="ghost" type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={scrollQuoteIntoView}>
           <span>{t("See your price — 60 seconds")}</span>
           {isZip(s.zip) && left !== null && <small>{left} {t("of")} {FOUNDING_CAP} {t("founding homes left in")} {s.zip}</small>}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -623,7 +630,7 @@ function Cadence({ value, onChange, t, chip, on, off }: { value: CanonCadence; o
     <div className="mt-3">
       <p className="text-xs font-semibold">{t("How often")}</p>
       <div className="mt-1 grid grid-cols-3 gap-2">
-        {(["monthly", "biweekly", "weekly"] as CanonCadence[]).map((c) => <button key={c} type="button" aria-pressed={value === c} className={`${chip} ${value === c ? on : off}`} onClick={() => onChange(c)}>{t(CAD_LABEL[c])}</button>)}
+        {(["monthly", "biweekly", "weekly"] as CanonCadence[]).map((c) => <Button variant="ghost" key={c} type="button" aria-pressed={value === c} className={`${chip} ${value === c ? on : off}`} onClick={() => onChange(c)}>{t(CAD_LABEL[c])}</Button>)}
       </div>
     </div>
   );
@@ -633,8 +640,7 @@ function Stat({ label, value, big, className = "" }: { label: string; value: Rea
 }
 /** Price that rolls to its new value whenever the quote changes. */
 function Ticker({ n, suffix = "" }: { n: number; suffix?: string }) {
-  const v = useCountUp(n);
-  return <span className="founding-ticker" aria-label={`$${Math.round(n).toLocaleString()}${suffix}`}><span aria-hidden="true">${Math.round(v).toLocaleString()}<span className="founding-price-suffix">{suffix}</span></span></span>;
+  return <span className="founding-ticker"><AnimatedNumber value={n} format={v => `$${Math.round(v).toLocaleString()}`} /><span className="founding-price-suffix">{suffix}</span></span>;
 }
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return <div><label htmlFor={id} className="text-xs font-semibold">{label}</label>{children}{error && <p className="mt-1 text-xs text-destructive">{error}</p>}</div>;

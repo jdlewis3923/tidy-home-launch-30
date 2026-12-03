@@ -13,6 +13,7 @@ import { captureUtmFromUrl } from "@/lib/utm";
 import { captureLandingSourceFromUrl } from "@/lib/landing-source";
 import { usePageViewTracking } from "@/hooks/usePageViewTracking";
 import RouteFallback from "@/components/RouteFallback";
+import SiteMotion from '@/components/motion/SiteMotion';
 import { MetaPixel } from "@/components/marketing/MetaPixel";
 const ChatbotMount = lazy(() => import("@/components/chatbot/ChatbotMount"));
 import HomeButton from "@/components/HomeButton";
@@ -329,6 +330,7 @@ const App = () => (
               </Suspense>
             </AdminOnly>
             <RouteTracker>
+              <SiteMotion>
               <SiteGate>
                 <Suspense fallback={<RouteFallback />}>
                   <Routes>
@@ -542,6 +544,7 @@ const App = () => (
                   </Routes>
                 </Suspense>
               </SiteGate>
+              </SiteMotion>
             </RouteTracker>
           </BrowserRouter>
         </TooltipProvider>

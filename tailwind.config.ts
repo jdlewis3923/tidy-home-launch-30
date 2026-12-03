@@ -17,7 +17,12 @@ export default {
         sans: ["Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["Poppins", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
+      transitionTimingFunction: { enter: "var(--motion-enter)", state: "var(--motion-state)" },
+      transitionDuration: { press: "120ms", hover: "180ms", ui: "320ms", reveal: "700ms" },
       colors: {
+        "action-yellow": "hsl(var(--motion-yellow))",
+        "action-hover": "hsl(var(--motion-yellow-hover))",
+        "action-focus": "hsl(var(--motion-focus))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -104,10 +109,10 @@ export default {
         },
         "pulse-gold": {
           "0%, 100%": {
-            boxShadow: "0 0 24px rgba(245,197,24,0.4)",
+            opacity: "1",
           },
           "50%": {
-            boxShadow: "0 0 48px rgba(245,197,24,0.7), 0 0 80px rgba(245,197,24,0.3)",
+            opacity: ".88",
           },
         },
         shimmer: {

@@ -6,6 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Menu, X } from "lucide-react";
 import { pushEvent } from "@/lib/tracking";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
+import { Button } from '@/components/ui/button';
 
 interface NavbarProps {
   onOpenPopup: () => void;
@@ -29,8 +30,9 @@ const Navbar = ({ onOpenPopup }: NavbarProps) => {
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 80);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -50,16 +52,16 @@ const Navbar = ({ onOpenPopup }: NavbarProps) => {
   // --- DASHBOARD ON: hamburger dropdown + Login + See your price — 60 seconds ---
   if (CUSTOMER_DASHBOARD_ENABLED) {
     return (
-      <nav className={`fixed top-0 left-0 right-0 z-50 bg-background border-b transition-shadow duration-300 ${scrolled ? "shadow-md" : ""}`}>
+      <nav className={`tidy-site-nav fixed top-0 left-0 right-0 z-50 bg-background border-b ${scrolled ? "is-scrolled" : ""}`}>
         <div className="max-w-7xl mx-auto px-3 sm:px-4 h-24 flex items-center justify-between">
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link to="/" aria-label="Tidy home" className="flex shrink-0 items-center">
               <TidyLogo size="nav" />
             </Link>
             <div className="relative">
-              <button className="p-1.5 sm:p-2 rounded-lg hover:bg-muted transition-colors" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
+              <Button variant="ghost" className="p-1.5 sm:p-2 rounded-lg hover:bg-muted transition-colors" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
                 {menuOpen ? <X className="w-5 h-5 text-foreground" /> : <Menu className="w-5 h-5 text-foreground" />}
-              </button>
+              </Button>
               {menuOpen && (
                 <div className="absolute top-full left-0 mt-2 w-56 bg-card border rounded-xl shadow-lg py-2 animate-fade-in z-50">
                   {NAV_ITEMS.map((l) => (
@@ -92,9 +94,9 @@ const Navbar = ({ onOpenPopup }: NavbarProps) => {
             <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
               Login
             </Link>
-            <button id="cta-navbar" data-track="cta_navbar" onClick={() => { pushEvent("cta_click", { cta_id: "navbar", cta_text: ctaText }); onOpenPopup(); }} className="bg-gold hover:bg-gold/90 text-gold-foreground font-semibold whitespace-nowrap px-2.5 sm:px-5 py-2.5 rounded-lg text-[11px] sm:text-sm transition-colors animate-pulse-gold">
+            <Button variant="ghost" id="cta-navbar" data-track="cta_navbar" onClick={() => { pushEvent("cta_click", { cta_id: "navbar", cta_text: ctaText }); onOpenPopup(); }} className="bg-gold hover:bg-gold/90 text-gold-foreground font-semibold whitespace-nowrap px-2.5 sm:px-5 py-2.5 rounded-lg text-[11px] sm:text-sm transition-colors animate-pulse-gold">
               {t(ctaText)}
-            </button>
+            </Button>
           </div>
         </div>
         {menuOpen && <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />}
@@ -104,7 +106,7 @@ const Navbar = ({ onOpenPopup }: NavbarProps) => {
 
   // --- DASHBOARD OFF: pre-launch navbar with route-based links ---
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 bg-background border-b transition-shadow duration-300 ${scrolled ? "shadow-md" : ""}`}>
+    <nav className={`tidy-site-nav fixed top-0 left-0 right-0 z-50 bg-background border-b ${scrolled ? "is-scrolled" : ""}`}>
       <div className="max-w-7xl mx-auto px-4 h-24 flex items-center justify-between">
         <Link to="/" aria-label="Tidy home" className="flex shrink-0 items-center">
           <TidyLogo size="nav" />
@@ -118,17 +120,17 @@ const Navbar = ({ onOpenPopup }: NavbarProps) => {
             </NavLink>
           ))}
           <LanguageToggle />
-          <button id="cta-navbar" data-track="cta_navbar" onClick={() => { pushEvent("cta_click", { cta_id: "navbar", cta_text: ctaText }); onOpenPopup(); }} className="bg-gold hover:bg-gold/90 text-gold-foreground font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors animate-pulse-gold">
+          <Button variant="ghost" id="cta-navbar" data-track="cta_navbar" onClick={() => { pushEvent("cta_click", { cta_id: "navbar", cta_text: ctaText }); onOpenPopup(); }} className="bg-gold hover:bg-gold/90 text-gold-foreground font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors animate-pulse-gold">
             {t(ctaText)}
-          </button>
+          </Button>
         </div>
 
         {/* Mobile toggle */}
         <div className="flex lg:hidden items-center gap-2">
           <LanguageToggle />
-          <button className="p-2" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Open menu">
+          <Button variant="ghost" className="p-2" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Open menu">
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -149,9 +151,9 @@ const Navbar = ({ onOpenPopup }: NavbarProps) => {
               {t(l.label)}
             </NavLink>
           ))}
-          <button id="cta-navbar-mobile" data-track="cta_navbar_mobile" onClick={() => { setMobileOpen(false); pushEvent("cta_click", { cta_id: "navbar_mobile", cta_text: ctaText }); onOpenPopup(); }} className="w-full mt-3 bg-gold hover:bg-gold/90 text-gold-foreground font-semibold px-5 py-3 rounded-lg text-sm transition-colors animate-pulse-gold">
+          <Button variant="ghost" id="cta-navbar-mobile" data-track="cta_navbar_mobile" onClick={() => { setMobileOpen(false); pushEvent("cta_click", { cta_id: "navbar_mobile", cta_text: ctaText }); onOpenPopup(); }} className="w-full mt-3 bg-gold hover:bg-gold/90 text-gold-foreground font-semibold px-5 py-3 rounded-lg text-sm transition-colors animate-pulse-gold">
             {t(ctaText)}
-          </button>
+          </Button>
         </div>
       )}
     </nav>

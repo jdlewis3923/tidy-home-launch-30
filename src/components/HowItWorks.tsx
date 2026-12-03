@@ -1,5 +1,9 @@
 import { CalendarCheck, ShieldCheck, ClipboardList } from "lucide-react";
 import FadeIn from "./FadeIn";
+import { Button } from "@/components/ui/button";
+import scanPhoto from "@/assets/founding-how-scan-600.webp";
+import calendarPhoto from "@/assets/founding-how-calendar-600.webp";
+import proPhoto from "@/assets/founding-pro-step-600.webp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pushEvent } from "@/lib/tracking";
 
@@ -15,21 +19,21 @@ const steps = [
     title: "Pick your services and how often",
     desc: "Cleaning, lawn, car care — any one, any two, or all three.",
     icon: ClipboardList,
-    gradient: "from-blue-500 to-blue-600",
+    photo: scanPhoto,
   },
   {
     num: 2,
     title: "We confirm your day and your Pro",
     desc: "Same person every visit. Background-checked and insured.",
     icon: CalendarCheck,
-    gradient: "from-sky-500 to-sky-600",
+    photo: calendarPhoto,
   },
   {
     num: 3,
     title: "That's it",
     desc: "Photo-verified every visit. Not right? We come back within 48 hours, free.",
     icon: ShieldCheck,
-    gradient: "from-gold to-amber-500",
+    photo: proPhoto,
     highlight: true,
   },
 ];
@@ -46,25 +50,22 @@ const HowItWorks = ({ onOpenPopup }: HowItWorksProps) => {
           <p className="text-text-mid mt-4 max-w-xl">{t("Three steps — then your home runs on autopilot.")}</p>
         </FadeIn>
 
-        <div className="mt-16 grid md:grid-cols-3 gap-6 relative">
-          <div className="hidden md:block absolute top-[52px] left-[12%] right-[12%] h-0.5 bg-gradient-to-r from-primary/10 via-primary/30 to-primary/10" />
+        <div className="tidy-how-grid mt-12 grid md:grid-cols-3 gap-8 relative">
+          <div className="tidy-how-connector" />
 
           {steps.map((s, i) => {
             const Icon = s.icon;
             return (
-              <FadeIn key={s.num} delay={i * 100} className="relative flex flex-col items-start text-left">
+              <FadeIn key={s.num} delay={i * 70} className="relative flex flex-col items-start text-left">
                 <div
                   className={`${
-                    s.highlight ? "rounded-2xl border border-gold/40 bg-gold/5 p-5 -m-1" : ""
+                    s.highlight ? "" : ""
                   } w-full h-full`}
                 >
-                  <div
-                    className={`w-[104px] h-[104px] rounded-2xl bg-gradient-to-br ${s.gradient} flex items-center justify-center mb-5 relative z-10 shadow-lg`}
-                  >
-                    <Icon className="w-12 h-12 text-white" strokeWidth={1.5} />
-                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gold text-gold-foreground font-bold flex items-center justify-center text-xs shadow">
-                      {s.num}
-                    </span>
+                  <div className="tidy-how-photo mb-6">
+                    <img src={s.photo} alt="" width={600} height={448} loading="lazy" />
+                    <span className="tidy-how-number">{s.num}</span>
+                    <Icon className="tidy-how-icon" strokeWidth={1.5} aria-hidden="true" />
                   </div>
                   <h3 className="text-lg font-bold text-foreground mb-1.5">{t(s.title)}</h3>
                   <p className={`text-sm ${s.highlight ? "text-foreground font-medium" : "text-text-mid"} max-w-xs`}>
@@ -82,9 +83,9 @@ const HowItWorks = ({ onOpenPopup }: HowItWorksProps) => {
         </div>
 
         <FadeIn delay={500}>
-          <button id="cta-how-it-works" data-track="cta_how_it_works" onClick={() => { pushEvent("cta_click", { cta_id: "how_it_works", cta_text: "See your price — 60 seconds" }); onOpenPopup(); }} className="mt-12 bg-primary hover:bg-primary-deep text-primary-foreground font-semibold px-8 py-3.5 rounded-xl transition-colors text-base">
+          <Button id="cta-how-it-works" data-track="cta_how_it_works" onClick={() => { pushEvent("cta_click", { cta_id: "how_it_works", cta_text: "See your price — 60 seconds" }); onOpenPopup(); }} className="mt-12 font-semibold px-8 py-3.5 h-auto text-base">
             {t("See your price — 60 seconds →")}
-          </button>
+          </Button>
         </FadeIn>
       </div>
     </section>

@@ -5,6 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useDashboardData } from '@/lib/dashboard-data';
 import { Button } from '@/components/ui/button';
 import CheckoutShell from './CheckoutShell';
+import StarBurst from '@/components/motion/StarBurst';
 
 export default function CheckoutComplete({ status }: { status?: 'verifying' | 'succeeded' | 'processing' | 'failed' }) {
   const { language } = useLanguage(); const es = language === 'es';
@@ -14,7 +15,7 @@ export default function CheckoutComplete({ status }: { status?: 'verifying' | 's
   const title = failed ? es ? 'Revisa tu pago' : 'Check Your Payment' : confirmed ? es ? `¡Todo listo${data.firstName ? `, ${data.firstName}` : ''}!` : `You're all set${data.firstName ? `, ${data.firstName}` : ''}!` : es ? 'Confirmando tu pago' : 'Confirming Your Payment';
   return <CheckoutShell current={confirmed ? 5 : 4} title={title} subtitle={failed ? es ? 'No se pudo confirmar el pago. Inténtalo de nuevo.' : 'Payment could not be confirmed. Please try again.' : confirmed ? es ? 'Tu hogar, atendido.' : 'Your home, handled.' : es ? 'Esperando la confirmación de pago.' : 'Waiting for payment confirmation.'}>
     <div className="text-center">
-      {confirmed && <div className="checkout-confetti" aria-hidden>{Array.from({length:24},(_,i) => <span key={i} style={{ '--confetti-x': `${Math.cos(i * Math.PI / 12) * (90 + (i % 4) * 12)}px`, '--confetti-y': `${Math.sin(i * Math.PI / 12) * 80 - 35}px` } as React.CSSProperties} />)}</div>}
+      {confirmed && <StarBurst />}
       <div className="checkout-complete-check">{confirmed ? <Check strokeWidth={3} /> : <Loader2 className="animate-spin" />}</div>
       <h2 className="text-xl font-bold">{confirmed ? es ? 'Tu membresía está activa.' : 'Your membership is active.' : failed ? es ? 'Revisa los datos de tu tarjeta.' : 'Check your card details.' : es ? 'Tu confirmación aparecerá aquí.' : 'Your confirmation will appear here.'}</h2>
       {confirmed && <div className="mt-7 space-y-4 text-left">

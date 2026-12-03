@@ -1,3 +1,11 @@
+# August target question (Dec 3)
+- [x] Confirmed approved month-end targets and $10K May–July profit gate; no approved response percentage exists, and May forecast is $400 below quit gate. Answered with explicitly conditional per-door examples.
+
+# Site-wide design and motion (Dec 3)
+- [x] Audited 45 registered non-admin route entries at both sizes and all token/alias routes in source; docs/design-audit.md records protected/retired/loading limits.
+- [x] Shared motion, reveal adapters, card/button feedback, floating labels, validation, stars, full-color compressed photos, and step-progress transforms; no business logic changed.
+- [ ] Run full tests, responsive/screenshots and performance checks; publish and verify live bundle.
+
 # Gmail Android v2 email repair (Dec 2)
 # Live payment confirmation blockers (Dec 3)
 - [x] Populate paid confirmation phone from reservation/profile in E.164; retain per-subscription idempotency.

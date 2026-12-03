@@ -1,4 +1,4 @@
-import tidyLogo from "@/assets/tidy-official-logo.png";
+import tidyLogo from "@/assets/tidy-official-logo.webp";
 
 /**
  * The original export was 600×362 but the mark itself only filled a 212×177
@@ -17,7 +17,7 @@ const TidyLogo = ({ size = "md", withBackground = false, priority = false }: { s
   };
 
   return (
-    <picture>
+    <picture className="tidy-logo-lockup">
       <img
         src={tidyLogo}
         alt="Tidy Home Concierge"
@@ -28,6 +28,7 @@ const TidyLogo = ({ size = "md", withBackground = false, priority = false }: { s
         decoding="async"
         className={`${sizes[size]} max-w-none shrink-0 object-contain`}
       />
+      <span className="tidy-registered" aria-hidden="true">®</span>
     </picture>
   );
 };

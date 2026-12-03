@@ -3,6 +3,7 @@
  * Drops in after a save/reschedule/etc completes. Auto-fades after ~800ms.
  */
 import { motion, AnimatePresence } from "framer-motion";
+import { MOTION, useReducedMotion } from '@/lib/motion';
 
 interface Props {
   show: boolean;
@@ -10,23 +11,24 @@ interface Props {
 }
 
 export default function SuccessCheck({ show, label = "you're all set." }: Props) {
+  const reduced = useReducedMotion();
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.92, y: 4 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96 }}
-          transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+          animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: MOTION.ui / 1000, ease: MOTION.state }}
           className="flex flex-col items-center gap-2 py-4"
           aria-live="polite"
         >
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-50">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-success/10 text-success">
             <svg
               className="draw-check h-6 w-6"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="hsl(142 71% 38%)"
+              stroke="currentColor"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"

@@ -173,23 +173,23 @@ export default function ChatbotWidget({ openRequest }: { openRequest?: { context
 
   return (
     <>
-      <button
+      <Button
         type="button"
         aria-label={open ? t("Close chat") : t("Open chat with Tidy assistant")}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl transition-all hover:scale-105 active:scale-95",
+          "tidy-chat-bubble fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl",
           "ring-4 ring-primary/20",
         )}
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
-      </button>
+      </Button>
 
       {open && (
         <div
           className={cn(
             "fixed bottom-24 right-5 z-50 flex w-[calc(100vw-2.5rem)] max-w-[380px] flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl",
-            "h-[min(560px,calc(100vh-8rem))] animate-in fade-in slide-in-from-bottom-4 duration-200",
+            "tidy-chat-panel h-[min(560px,calc(100vh-8rem))]",
           )}
         >
           <div className="flex items-center justify-between gap-2 bg-primary px-4 py-3 text-primary-foreground">

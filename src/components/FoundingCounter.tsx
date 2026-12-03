@@ -10,7 +10,7 @@ export default function FoundingCounter({ tone = 'light', zip }: { tone?: 'light
   const muted = tone === 'dark' ? 'text-primary-foreground/70' : 'text-ink-faint';
   const strong = tone === 'dark' ? 'text-primary-foreground' : 'text-ink';
   const known = !!zip && (FOUNDING_ZIPS as readonly string[]).includes(zip);
-  const n = known ? data.byZip[zip!] : data.total;
+  const n = known ? data.byZip[zip ?? ""] : data.total;
   const cap = known ? FOUNDING_CAP : FOUNDING_CAP * FOUNDING_ZIPS.length;
   return (
     <p data-testid="founding-counter" data-count={n} data-zip={known ? zip : 'all'} className={`text-center text-xs ${muted}`}>
