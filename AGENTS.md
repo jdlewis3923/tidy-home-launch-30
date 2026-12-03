@@ -2,7 +2,7 @@
 - Launch dates live only in `launch_config` (edited at /admin/launch-dates, logged); `src/lib/launch.ts` (mirrored to `_shared/launch.ts`, parity-tested) only formats them. An empty car date means closed (SQL-enforced); car dates are set only by `admin_approve_car_launch` after demand + an Active car Pro — why: one place to move a date; car opens only when a route fills.
 - Reservations never touch Stripe; the paid subscription marks a reservation converted by email match (DB trigger) — why: Stripe products stay frozen.
 - Pricing/homepage FAQ share `src/lib/frequency-faq.ts` — why: identical EN/ES answers.
-- Hero media: portrait below 768px, widescreen otherwise, including desktop-site mode — why: viewport sets composition.
+- Hero media: portrait <768px, else widescreen — why: viewport sets composition.
 - Founding photo controls reuse wizard state, catalog math and gates — why: styling must not create a second pricing/reservation path.
 - Public page reachability is master switch OR per-page row in page_visibility (via get_page_visibility); /founding fails open unless explicitly off — why: printed hangers must never dead-end.
 - Founding status lives in `founding_grants` (numbers per ZIP, never reused; cap counts homes ever granted) and is decided only by the reservations insert trigger — why: the founding promise must survive cancellations and edits automatically.
@@ -21,11 +21,11 @@
 - Both payment entrypoints share the cleaning verification gate; verified quotes hydrate conversion by reservation ID, and size approval is an atomic token RPC — why: embedded checkout cannot bypass measurement, staffing, or customer consent.
 - Cleaning walkthrough slots are admin-created and atomically claimed by the reservation sender; public clients read only open times — why: never invent owner availability or allow double booking.
 - Estate teams are validated before conversion/assignment; Lead inspection and secure-exit checks gate completion, paired Pros record individual GPS, and private pay lines credit transactionally — why: two-person jobs cannot become solo work or lose payouts on failed requests.
-- Root uses `color-scheme: light dark`; body/Founding use light tokens — why: phones darken QR pages otherwise.
-- Pro schedule defaults to daily jobs with persistent jobs/route/calendar tabs and month-labelled dates — why: dispatch and dates stay clear.
+- Root `color-scheme: light dark`; body/Founding light tokens — why: phones darken QR pages.
+- Pro schedule: daily jobs default, persistent tabs, month-labelled dates — why: clear dispatch.
 - Pro access is guarded by `pro_access_window_open` across visit and vehicle readers; per-Pro `pro_service_check` records and the completion trigger enforce service/exit/add-on checks — why: portal presentation cannot bypass privacy or required work.
 - Pro context uses assigned/team guards; routes use server-clock dates, `user_lang`, and exclude tests/archives. Central SMS rechecks destination windows even on retries — why: no private leaks, Sunday Pro texts or caller bypasses.
-- Read subdirectory `AGENTS.md` before edits; admin reporting: `supabase/functions/AGENTS.md`.
+- Read subdirectory AGENTS.md before edits.
 - Admin root isolates a behind-content canvas; mobile tabs wrap — why: no covered or unreachable pages.
 - LinkedIn photo credits use a structured notes marker parsed by socialPhotoCredits — why: credit follows locked images without schema changes.
 - LinkedIn confirms only via receipt callback, owner-pasted post link (linkedin_manual_confirm), or a logged owner-verified-live record (external_post_id 'linkedin:owner-verified:<id>'); a released post (linkedin_manual_release) is never auto-claimed again until explicitly rescheduled — why: a confirmed post can never be resent.
@@ -58,4 +58,4 @@
 - Toast renderers load on interaction or pending notices; nonessential chat/pixels start after idle warmup, while explicit chat requests and queued attribution remain immediate — why: third-party scripts must not compete with initial mobile rendering.
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
-- Member dashboard/billing read only `active`/`paused` subscriptions with a Stripe subscription ID; customer copy never says launching/coming soon/new and takes first-visit dates from launch_config — why: canceled or Stripe-less rows showed fake billing, and Tidy presents as established.
+- Member screens read only active/paused subs with a Stripe ID; copy never says launching/new, dates from launch_config — why: no fake billing; established brand.
