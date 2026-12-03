@@ -1,3 +1,5 @@
+import { adminDigestHeld, OWNER_ALERT_PHONE, type MessagePurpose } from './notification-routing.ts';
+
 /** A successful HTTP response alone does not establish an accepted SMS. */
 export function proSmsAccepted(payload: unknown): boolean {
   if (!payload || typeof payload !== 'object') return false;
@@ -6,8 +8,8 @@ export function proSmsAccepted(payload: unknown): boolean {
 }
 
 /** Only the owner's exact destination is routed into digests. */
-export function ownerSmsHeld(phone: string, ownerPhone: string, channel?: string): boolean {
-  return phone === ownerPhone && !channel;
+export function ownerSmsHeld(phone: string, ownerPhone: string, channel?: string, purpose: MessagePurpose = 'admin_alert'): boolean {
+  return adminDigestHeld(purpose, phone === OWNER_ALERT_PHONE && phone === ownerPhone, channel);
 }
 
 export function smsDigestHeld(payload: Record<string, unknown>): boolean {

@@ -36,6 +36,7 @@ import { vendorFetch } from '../_shared/http.ts';
 import { holdForDigest } from '../_shared/brevo-send.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
 import { ownerSmsHeld } from '../_shared/pro-sms-result.ts';
+import { customerTransactionPurpose, immediateOwnerTransaction, OWNER_ALERT_PHONE } from '../_shared/notification-routing.ts';
 
 const REQUIRED_ENV = [
   'SUPABASE_URL',
@@ -57,6 +58,7 @@ const BodySchema = z.object({
   skip_window: z.boolean().optional(),
   /** Texts to the owner's alert phone only go out from the alert dispatcher or a test. */
   admin_channel: z.enum(['urgent', 'digest', 'test']).optional(),
+  message_purpose: z.enum(['admin_alert', 'customer_transactional', 'other']).optional(),
   /**
    * ISO instant after which a parked copy of this message must be canceled
    * instead of delivered — the event it refers to has passed by then.
@@ -257,9 +259,10 @@ Deno.serve(async (req) => {
 
     const {
       to_phone_e164, body, content_sid, content_variables,
-      idempotency_key, template_name, triggered_by, skip_window, expires_at, admin_channel,
+      idempotency_key, template_name, triggered_by, skip_window, expires_at, admin_channel, message_purpose,
     } = parsed.data;
     const tplName = template_name ?? content_sid ?? 'sms-adhoc';
+    const purpose = message_purpose ?? (admin_channel ? 'admin_alert' : customerTransactionPurpose(tplName));
 
     // Twilio always rejects To == From; catch it before spending a request.
     if (to_phone_e164 === TWILIO_FROM) {
@@ -280,13 +283,14 @@ Deno.serve(async (req) => {
     // Any recipient who is an applicant/candidate/Pro is skipped here — the one
     // door every text (direct or outbox release) passes through. Not a failure.
     {
-      const ownerPh = Deno.env.get('JUSTIN_ALERT_PHONE') ?? '+17868291141';
+      const ownerPh = OWNER_ALERT_PHONE;
       if (to_phone_e164 !== ownerPh) {
         const { data: sw } = await admin.from('app_settings').select('value').eq('key', 'candidate_sms_enabled').maybeSingle();
         const on = sw?.value === 'on' || sw?.value === '"on"' || sw?.value === true;
         // Owner-approved one-person exceptions (list of E.164 phones).
         const { data: allow } = await admin.from('app_settings').select('value').eq('key', 'candidate_sms_allowlist').maybeSingle();
-        const allowed = Array.isArray(allow?.value) && (allow!.value as unknown[]).includes(to_phone_e164);
+        const allowlist = allow?.value;
+        const allowed = Array.isArray(allowlist) && allowlist.includes(to_phone_e164);
         if (!on && !allowed) {
           const { data: isCand } = await admin.rpc('is_candidate_phone', { _phone: to_phone_e164 });
           if (isCand === true) {
@@ -313,22 +317,22 @@ Deno.serve(async (req) => {
     }
 
     // ---- Owner phone: two digests a day plus urgent alerts only (Part E) ----
-    const ownerPhone = Deno.env.get('JUSTIN_ALERT_PHONE') ?? '+17868291141';
-    if (ownerSmsHeld(to_phone_e164, ownerPhone, admin_channel)) {
+    const ownerPhone = OWNER_ALERT_PHONE;
+    if (ownerSmsHeld(to_phone_e164, ownerPhone, admin_channel, purpose)) {
       await holdForDigest('admin_text', (body ?? tplName).slice(0, 200), triggered_by ?? 'send-twilio-sms');
       await finish('success', 'held_for_digest');
       return jsonResponse({ ok: true, sent: false, held_for_digest: true });
     }
 
     // ---- Send window: queue instead of destroy ----
-    const ownerChannel = to_phone_e164 === ownerPhone && !!admin_channel;
+    const ownerChannel = purpose === 'admin_alert' && to_phone_e164 === ownerPhone && !!admin_channel;
     if (ownerChannel && !ownerAlertWindowOpen()) {
       await finish('success', 'held_for_owner_hours');
       return jsonResponse({ok:true,sent:false,held_for_owner_hours:true});
     }
     // A caller cannot bypass customer/Pro hours by setting skip_window or an
     // owner-channel label for a different destination. Recheck on every send.
-    const blocked = ownerChannel ? null : closedReason();
+    const blocked = ownerChannel || immediateOwnerTransaction(to_phone_e164, purpose) ? null : closedReason();
     if (blocked) {
       const releaseAfter = nextOpenWindow();
       // Already stale before it is even parked: park nothing, say so plainly.

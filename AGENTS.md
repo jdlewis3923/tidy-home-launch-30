@@ -48,7 +48,7 @@
 - Redo locks history; replies lock phone/SID; profile reads guard assignment — why: privacy.
 - Deep Clean uses catalog quotes, one-time invoices, unique capacity/photo/team-pay guarded attachments and server-checked review — why: no duplicate billing or bypass.
 - Visitor links use `openOrFounding`/`usePageOpen`; `/reserve/confirm/` + session claim open checkout; signed-in users reach `MEMBER_OPEN_PREFIXES` while site is off — why: no ComingSoon dead-ends.
-- Owner SMS holds cancel outbox retries, never claim delivery; approved test sends use the owner channel — why: digest routing is not a carrier failure.
+- Owner SMS holds apply only to administrative messages and cancel outbox retries without claiming delivery; member transactions use explicit purpose-aware routing — why: digest policy must not swallow payment confirmation.
 - Webhook delivery uses `_shared/webhook-delivery.ts` to count actual callback events, not provider API calls; explicit tests are excluded — why: checkout retries are not failed webhooks.
 - Card-expiry mail rechecks active non-test saved-card facts through `_shared/card-expiry.ts` before provider/lifecycle sends and derives expiry tokens from those facts — why: reservations and blank caller fields cannot trigger expiry warnings.
 - Stripe mode is set only by the server (`STRIPE_MODE`, unset = live); the browser loads the publishable key for the mode the server reports (`VITE_STRIPE_PUBLISHABLE_KEY` test / `VITE_STRIPE_PUBLISHABLE_KEY_LIVE` live) and falls back to hosted Checkout when it lacks one — why: a test-mode page silently declined a real card.

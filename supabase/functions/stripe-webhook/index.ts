@@ -32,17 +32,30 @@ import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { writeAlert } from '../_shared/alerts.ts';
 import { MEMBER_GUIDE, MEMBER_GUIDE_INTRO } from '../_shared/member-guide.ts';
+import { confirmationPhone } from '../_shared/customer-confirmation.ts';
+import { webhookSigningSecrets, verifyWebhookWithSecrets, signatureFailureLog } from '../_shared/stripe-webhook-verification.ts';
 
 const STRIPE_SECRET_KEY = stripeSecretKey();
 // Live and test endpoints have different signing secrets. Try test first, then live,
 // so a test-mode run can be verified without disturbing the live endpoint.
-const WEBHOOK_SECRETS = [
+const WEBHOOK_SECRETS = webhookSigningSecrets(
   Deno.env.get('STRIPE_TEST_WEBHOOK_SECRET'),
   Deno.env.get('STRIPE_WEBHOOK_SECRET'),
-].filter((s): s is string => !!s && s.length > 0);
+  Deno.env.get('STRIPE_LIVE_WEBHOOK_SECRET'),
+);
 const STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRETS[0];
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+async function reportSignatureFailure(reason: string) {
+  const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error: logError } = await admin.from('integration_logs').insert(signatureFailureLog(reason));
+  if (logError) console.error('[stripe-webhook] signature failure log failed', logError.message);
+  await writeAlert(admin, { level: 'critical', category: 'money', tier: 'dashboard',
+    title: 'Stripe webhook signature verification failed', body: reason,
+    dedupe_key: 'stripe_webhook_signature_failed', action_label: 'Check payment health', action_url: '/admin/health',
+    context: { function: 'stripe-webhook', reason } });
+}
 
 async function fireZap(eventName: string, payload: unknown) {
   try {
@@ -116,21 +129,20 @@ Deno.serve(async (req) => {
 
   if (!event) {
     const sig = req.headers.get('stripe-signature');
-    if (!sig) return new Response('missing signature', { status: 400 });
+    if (!sig) {
+      await reportSignatureFailure('Missing Stripe-Signature header');
+      return new Response('missing signature', { status: 400 });
+    }
 
     const rawBody = await req.text();
-    let lastErr = 'verify failed';
-    for (const secret of WEBHOOK_SECRETS) {
-      try {
-        event = await stripeForReplay.webhooks.constructEventAsync(rawBody, sig, secret);
-        break;
-      } catch (err) {
-        lastErr = err instanceof Error ? err.message : 'verify failed';
-      }
-    }
+    const verification = await verifyWebhookWithSecrets(WEBHOOK_SECRETS,
+      secret => stripeForReplay.webhooks.constructEventAsync(rawBody, sig, secret));
+    event = verification.event;
     if (!event) {
+      const lastErr = verification.reason ?? 'verify failed';
       console.error('[stripe-webhook] signature verification failed', lastErr);
-      return new Response(`signature verification failed: ${lastErr}`, { status: 400 });
+      await reportSignatureFailure(lastErr);
+      return new Response('signature verification failed', { status: 400 });
     }
   }
   const stripe = stripeForReplay;
@@ -465,6 +477,15 @@ async function seedSubscriptionAndVisits(stripe: Stripe, supabase: any, opts: {
   // Seed the first billing month(s) of visits per plan line. The generator is
   const { data: memberAuth } = await supabase.auth.admin.getUserById(userId);
   const memberEmail = memberAuth?.user?.email;
+  const { data: memberProfile } = await supabase.from('profiles').select('phone, first_name, language').eq('user_id', userId).maybeSingle();
+  let memberReservation = null;
+  if (memberEmail) {
+    let query = supabase.from('reservations').select('phone, first_name, sms_consent').eq('email', memberEmail.toLowerCase()).eq('is_test_row', false);
+    if (meta.reservation_id) query = query.eq('id', meta.reservation_id);
+    const { data } = await query.order('created_at', { ascending: false }).limit(1).maybeSingle();
+    memberReservation = data;
+  }
+  const memberPhone = confirmationPhone(memberReservation?.phone, memberProfile?.phone);
   if (memberEmail && services.some((s: {service:string})=>s.service==='cleaning')) {
     const {data:reservation}=await supabase.from('reservations').select('cleaning_team_id').eq('email',memberEmail.toLowerCase()).not('cleaning_team_id','is',null).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(reservation?.cleaning_team_id) await supabase.from('subscriptions').update({cleaning_team_id:reservation.cleaning_team_id}).eq('id',subRow.id);
@@ -512,6 +533,7 @@ async function seedSubscriptionAndVisits(stripe: Stripe, supabase: any, opts: {
       if (scope && !dupErr) {
         const sent = await sendBrevoEmail({
           to: { email: to, name: prof?.first_name ?? undefined }, marketing: false,
+          messagePurpose: 'customer_transactional',
           subject: es ? 'Lo que incluye su plan Tidy' : 'What your Tidy plan includes',
           htmlContent: tidyEmailShell({ heading: es ? 'Su plan incluye' : 'Your plan includes', eyebrow: es ? 'Confirmación' : 'Confirmation',
             bodyHtml: `<p>${es ? 'Este es exactamente lo que incluye y no incluye cada visita. También está en su cuenta.' : "Here's exactly what each visit includes and doesn't. It's on your Account page too."}</p><p><a href="https://jointidy.co/account">${es?'Lo que incluye tu plan':'What’s included in your plan'}</a></p>${services.some((s:{service:string})=>s.service==='cleaning')?`<p>${es?'Puedes añadir una Limpieza profunda a cualquier visita regular, con precio según el tamaño de tu hogar.':'Add a Deep Clean to any regular visit, priced for your home size.'}</p>`:''}${scope}<h2>${es?'GUÍA PARA MIEMBROS DE TIDY':'TIDY MEMBER GUIDE'}</h2><p>${MEMBER_GUIDE_INTRO[es?'es':'en']}</p>${MEMBER_GUIDE.map(s=>`<h3>${s[es?'es':'en'].heading}</h3><ul>${s[es?'es':'en'].items.map(i=>`<li>${i}</li>`).join('')}</ul>`).join('')}`,
@@ -525,6 +547,12 @@ async function seedSubscriptionAndVisits(stripe: Stripe, supabase: any, opts: {
 
   await fireZap('subscription_confirmed', {
     user_id: userId,
+    email: memberEmail,
+    phone: memberPhone,
+    first_name: memberReservation?.first_name ?? memberProfile?.first_name,
+    sms_consent: memberReservation?.sms_consent === true,
+    dashboard_url: 'https://jointidy.co/dashboard',
+    idempotency_suffix: subRow.id,
     subscription_id: subRow.id,
     stripe_subscription_id: stripeSubscriptionId,
     services: services.map((s) => s.service),

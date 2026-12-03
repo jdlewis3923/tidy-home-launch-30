@@ -1,4 +1,10 @@
 # Gmail Android v2 email repair (Dec 2)
+# Live payment confirmation blockers (Dec 3)
+- [x] Populate paid confirmation phone from reservation/profile in E.164; retain per-subscription idempotency.
+- [x] Admin-only digest holds; Justin's member transactions are immediate, ordinary customer/Pro windows preserved. Mocked email/text routing tests pass with no sends.
+- [x] Accept test/primary/optional live signing secrets; missing/bad signatures log sanitized reasons and create a deduplicated dashboard admin alert. Existing primary/test secrets configured; exact live endpoint secret match cannot be proven without a signed callback.
+- [x] Full suite 740/740; 66 dependent sender functions deployed. No payment or notification execution during verification.
+
 - [x] Fluid reservation/Convert cards share full-width edges; totals have separate cells and 12px spacing, five 11px-label icons stay in one row, includes heading 16px/2px, Convert 34px desktop/30px inline mobile. EN/ES 360px/640px with/without styles: no overflow/broken images. Both live entry points deployed; 14 tests/build pass. Exactly two [v2 test] samples accepted by Brevo only for Justin (reservation 91262969965, Convert 41146550566). Actual Gmail app confirmation still requires inbox/device review.
 - [x] Rule audit: reservation-submit founding mail, reservation-admin previews/test sends/real Convert and shared bilingual renderer all use the repaired frame; sender appearance exemptions preserve it. Non-founding legacy reservation mail and static gallery/other email types read and left outside the requested v2 reservation/Convert scope; no database sender/layout exists for these v2 cards. Existing sent records, billing, settings and recipients unchanged.
 

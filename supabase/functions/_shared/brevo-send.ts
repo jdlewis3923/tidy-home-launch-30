@@ -18,6 +18,7 @@ import { vendorFetch } from './http.ts';
 import { brandHostedTemplate, ensureTidyEmailBranding, isTidyEmailCompliant, isReservationDesigned } from './email-brand.ts';
 import { isOwnerEmail } from './owner-email.ts';
 import { savedCardExpiry } from './card-expiry.ts';
+import { adminDigestHeld, type MessagePurpose } from './notification-routing.ts';
 
 export type BrevoRecipient = { email: string; name?: string };
 export type BrevoAttachment = { url?: string; content?: string; name: string };
@@ -48,6 +49,8 @@ export interface SendBrevoEmailOptions {
    * 'digest') or a test. Anything else is held as a digest item instead.
    */
   adminChannel?: 'urgent' | 'digest' | 'test';
+  /** Customer transactions are never held just because the recipient is the owner. */
+  messagePurpose?: MessagePurpose;
 }
 
 export interface SendBrevoEmailResult {
@@ -168,7 +171,8 @@ export async function sendBrevoEmail(
 
   // Owner inbox: two digests a day plus urgent alerts only (Part E). Routine
   // mail to the owner becomes a digest line instead of an email.
-  if (!opts.adminChannel && recipients.some((r) => OWNER_EMAILS.has(r.email.trim().toLowerCase()))) {
+  const purpose = opts.messagePurpose ?? (opts.adminChannel || isOwnerEmail(opts.htmlContent ?? '') || /^(admin|owner|kpi)[-_:]/i.test(label) ? 'admin_alert' : 'customer_transactional');
+  if (adminDigestHeld(purpose, recipients.some((r) => OWNER_EMAILS.has(r.email.trim().toLowerCase())), opts.adminChannel)) {
     const others = recipients.filter((r) => !OWNER_EMAILS.has(r.email.trim().toLowerCase()));
     await holdForDigest('admin_email', opts.subject ?? `Template ${opts.templateId ?? ''}`.trim(), label);
     if (!others.length) return { sent: true, heldForDigest: true, messageId: null };

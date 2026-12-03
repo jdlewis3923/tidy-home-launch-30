@@ -57,6 +57,34 @@ describe('recipient names', () => {
 });
 
 describe('sendBrevoEmail opt-out enforcement', () => {
+  for (const label of ['payment-confirmation', 'customer-welcome', 'payment-receipt']) {
+    it(`sends Justin's customer ${label} immediately with no digest hold`, async () => {
+      const { impl, calls } = mockFetch(() => ({ status: 201, body: { messageId: label } }));
+      const res = await sendBrevoEmail({ ...base, to: 'jdlewis3923@gmail.com', marketing: false,
+        messagePurpose: 'customer_transactional', label, fetchImpl: impl });
+      expect(res).toMatchObject({ sent: true, messageId: label });
+      expect(res.heldForDigest).not.toBe(true);
+      expect(calls).toContain(SEND_URL);
+    });
+  }
+
+  it('does not digest-hold a customer transaction even at the administrative inbox', async () => {
+    const { impl, calls } = mockFetch(() => ({ status: 201, body: { messageId: 'member-not-admin' } }));
+    const res = await sendBrevoEmail({ ...base, to: 'hello@jointidy.co', marketing: false,
+      messagePurpose: 'customer_transactional', fetchImpl: impl });
+    expect(res).toMatchObject({ sent: true, messageId: 'member-not-admin' });
+    expect(res.heldForDigest).not.toBe(true);
+    expect(calls).toContain(SEND_URL);
+  });
+
+  it('retains the admin-only email digest hold', async () => {
+    const { impl, calls } = mockFetch(() => ({ status: 201, body: {} }));
+    const res = await sendBrevoEmail({ ...base, to: 'hello@jointidy.co', marketing: false,
+      messagePurpose: 'admin_alert', fetchImpl: impl });
+    expect(res.heldForDigest).toBe(true);
+    expect(calls).not.toContain(SEND_URL);
+  });
+
   it('does not send to a blacklisted contact', async () => {
     const { impl, calls } = mockFetch((url) =>
       url.startsWith(CONTACT_PREFIX)

@@ -20,6 +20,8 @@ import { withLogging, logInvocation } from '../_shared/withLogging.ts';
 import { readEnv, readOptionalEnv, missingEnvError } from '../_shared/handlerEnv.ts';
 import { EMAIL, emailKeyForId, missingRequiredParams } from '../_shared/emailTemplates.ts';
 import { vendorFetch } from '../_shared/http.ts';
+import { e164Phone } from '../_shared/customer-confirmation.ts';
+import { customerTransactionPurpose } from '../_shared/notification-routing.ts';
 
 const REQUIRED_ENV = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] as const;
 
@@ -165,16 +167,9 @@ async function dispatchTwilioSms(
   payload: Record<string, unknown>,
   userId: string | undefined,
 ): Promise<{ attempted: boolean; ok: boolean; reason?: string; sid?: string | null }> {
-  const phone = typeof payload.phone === 'string' ? payload.phone.trim() : '';
-  if (!phone) return { attempted: false, ok: false, reason: 'no_phone' };
-
-  let to = phone;
-  if (!to.startsWith('+')) {
-    const digits = to.replace(/\D/g, '');
-    if (digits.length === 10) to = `+1${digits}`;
-    else if (digits.length === 11 && digits.startsWith('1')) to = `+${digits}`;
-    else return { attempted: false, ok: false, reason: 'phone_not_e164' };
-  }
+  if (typeof payload.phone !== 'string' || !payload.phone.trim()) return { attempted: false, ok: false, reason: 'no_phone' };
+  const to = e164Phone(payload.phone);
+  if (!to) return { attempted: false, ok: false, reason: 'phone_not_e164' };
 
   const body = SMS_TEMPLATES[eventName](payload);
   const idempotency_key = `${eventName}:${userId ?? 'anon'}:${
@@ -191,7 +186,8 @@ async function dispatchTwilioSms(
         'Authorization': `Bearer ${serviceKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ to_phone_e164: to, body, idempotency_key }),
+      body: JSON.stringify({ to_phone_e164: to, body, idempotency_key, template_name: eventName,
+        triggered_by: 'send-zapier-event', message_purpose: customerTransactionPurpose(eventName) }),
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) return { attempted: true, ok: false, reason: `http_${res.status}` };
