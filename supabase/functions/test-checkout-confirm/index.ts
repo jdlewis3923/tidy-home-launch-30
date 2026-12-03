@@ -14,7 +14,7 @@ import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { isIsolatedTestAccount } from '../_shared/stripe-mode.ts';
 
-const Input = z.object({ subscription_id: z.string().regex(/^sub_[A-Za-z0-9]+$/) });
+const Input = z.object({ subscription_id: z.string().regex(/^sub_[A-Za-z0-9]+$/), card: z.enum(['visa', 'declined']).optional() });
 
 Deno.serve(async (req) => {
   const pre = handleCors(req);
@@ -46,7 +46,8 @@ Deno.serve(async (req) => {
     let pi = invoice?.payment_intent as any;
     if (!pi || typeof pi === 'string') return jsonResponse({ ok: false, error: 'no_payment_intent', status: sub.status }, 409);
     if (pi.status !== 'succeeded') {
-      pi = await stripe.paymentIntents.confirm(pi.id, { payment_method: 'pm_card_visa' });
+      try { pi = await stripe.paymentIntents.confirm(pi.id, { payment_method: parsed.data.card === 'declined' ? 'pm_card_chargeDeclined' : 'pm_card_visa' }); }
+      catch (e) { if (parsed.data.card !== 'declined') throw e; const after = await stripe.subscriptions.retrieve(sub.id); return jsonResponse({ ok: true, mode: 'test', declined: true, decline: e instanceof Error ? e.message : 'declined', subscription_status: after.status }); }
     }
     const after = await stripe.subscriptions.retrieve(sub.id);
     return jsonResponse({ ok: pi.status === 'succeeded', mode: 'test', payment_intent_status: pi.status, subscription_status: after.status, amount_cents: pi.amount });

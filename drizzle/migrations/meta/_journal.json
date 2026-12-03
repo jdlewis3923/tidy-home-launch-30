@@ -2409,6 +2409,13 @@
       "when": 1796320384945,
       "tag": "0343_contract_templates_allow_spanish",
       "breakpoints": true
+    },
+    {
+      "idx": 344,
+      "version": "7",
+      "when": 1796320646007,
+      "tag": "0344_lock_down_anon_functions",
+      "breakpoints": true
     }
   ]
 }

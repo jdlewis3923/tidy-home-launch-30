@@ -42,7 +42,7 @@ import { lawnCheckoutGate } from "../_shared/lawn-gate.ts";
 import { cleaningCheckoutGate } from "../_shared/cleaning-gate.ts";
 import { groupsFor, verifyScopeAcceptance } from "../_shared/scope.ts";
 import { savePlanLines, type PlanLine } from "../_shared/plan-lines.ts";
-import { stripeMode, stripeModeConflict, stripeSecretKey, stripeModeFor, stripeSecretKeyFor, stripeModeConflictFor, type StripeMode } from "../_shared/stripe-mode.ts";
+import { stripeMode, stripeModeConflict, stripeSecretKey, stripeModeFor, stripeSecretKeyFor, stripeModeConflictFor, isIsolatedTestAccount, type StripeMode } from "../_shared/stripe-mode.ts";
 import { checkoutFailure } from '../_shared/checkout-failure.ts';
 import { firstVisitAddonLines } from '../_shared/checkout-addons.ts';
 import { samePendingCheckout, stableCheckoutMetadata, checkoutSnapshotId } from '../_shared/checkout-retry.ts';
@@ -227,7 +227,8 @@ Deno.serve(async (req) => {
   // cannot convert to paid before its conversion date.
   if (input.car_wash || input.services.some((s) => s.service === "detailing")) {
     const { data: open } = await supabase.rpc("launch_conversion_open", { _scope: "car" });
-    if (open === false) {
+    // Isolated agent-test accounts (test keys only) may exercise car checkout end to end before launch.
+    if (open === false && !isIsolatedTestAccount(user.email)) {
       const { data: row } = await supabase.from("launch_config").select("conversion_date").eq("scope", "car").maybeSingle();
       return fail('car_care_conversion_not_open', 409, { opens: row?.conversion_date ?? null });
     }
