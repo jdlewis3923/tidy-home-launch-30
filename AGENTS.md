@@ -61,5 +61,4 @@
 - Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.
 - Definer fns: anon EXECUTE only for public/token use (0344).
 - Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
-- framer-motion loads per animating screen via `withMotion` (no app-level LazyMotion); admin/Pro utilities build separately (tailwind.area.config.ts → area-utilities.css) — why: public startup ships neither.
-- Cron staleness = 1.5× each schedule's longest gap (`_shared/cron-stale.ts`, mirrored, tested) — why: daily/weekly jobs were flagged by a fixed window.
+- Motion via `withMotion`; admin/Pro utilities in area-utilities.css — why: lean public startup.

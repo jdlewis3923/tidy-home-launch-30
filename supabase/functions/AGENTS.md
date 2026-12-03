@@ -40,3 +40,4 @@
 - Content-engine posts load only through `social-engine-seed` (CDN manifest, `_shared/social-engine-rules.ts` validation, idempotent by image hash, theme 'content-engine', manual_schedule) — why: every post is pre-checked for image, uniqueness and copy rules before it can publish.
 - Isolated agent-test accounts (test keys) may pass the car conversion gate; `test-checkout-confirm` accepts `card: 'declined'` — why: car and failed-payment acceptance without live members or launch dates.
 - Health stale counts skip inactive cron jobs — why: paused is not failing.
+- Cron staleness = 1.5x each schedule's longest gap (_shared/cron-stale.ts, mirrored) — why: no fixed window.
