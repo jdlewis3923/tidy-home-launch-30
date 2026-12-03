@@ -35,3 +35,4 @@
 - Payment persistence errors return retryable failures; rollback-only payment_trigger_regression exercises enabled subscription/invoice triggers, while the exact owner test refund is invoice-verified and quiet — why: unit passes cannot stand in for working database triggers.
 
 - Every scheduled function is wrapped in `withCronCompletion`; SQL-only jobs use `cron_run_recorded` — why: Admin Health needs real completion.
+- Automated checkout acceptance confirms the test member's own first invoice server-side via `test-checkout-confirm` (pm_card_visa, test key only, 403 for any non-isolated account) — why: no hosted captcha, and live members can never reach it.
