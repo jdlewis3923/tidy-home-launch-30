@@ -67,7 +67,8 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     };
     const scroll = () => { if (!frame) frame = requestAnimationFrame(updateScroll); };
     const mutation = new MutationObserver(records => {
-      if (records.some(record => record.addedNodes.length)) { prepare(); scroll(); }
+      // Animated numbers replace text nodes; never rescan the entire route per frame.
+      if (records.some(record => Array.from(record.addedNodes).some(added => added.nodeType === Node.ELEMENT_NODE))) { prepare(); scroll(); }
     });
     prepare(); updateScroll(); mutation.observe(node, { childList: true, subtree: true });
     window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', scroll);
