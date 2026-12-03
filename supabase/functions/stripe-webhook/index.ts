@@ -4,9 +4,8 @@
 // idempotency through public.stripe_events (unique on stripe_event_id).
 // All DB writes use service role.
 //
-// Always returns 200 unless signature verification fails (400). Stripe
-// retries on non-2xx — we want to swallow downstream errors after the
-// idempotency row is written so retries don't double-process.
+// Failed persistence returns 500 so Stripe retries; unfinished event rows and
+// send-time ledgers allow recovery without duplicate notifications.
 //
 // Event coverage:
 //   checkout.session.completed         → seed subscription + visits (legacy redirect Checkout)
@@ -32,6 +31,7 @@ import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { writeAlert } from '../_shared/alerts.ts';
 import { MEMBER_GUIDE, MEMBER_GUIDE_INTRO } from '../_shared/member-guide.ts';
+import { persistPaidInvoice, ownerRefundCandidate } from '../_shared/paid-invoice.ts';
 import { confirmationPhone } from '../_shared/customer-confirmation.ts';
 import { webhookSigningSecrets, verifyWebhookWithSecrets, signatureFailureLog } from '../_shared/stripe-webhook-verification.ts';
 
@@ -206,7 +206,28 @@ Deno.serve(async (req) => {
   const start = performance.now();
 
   try {
+    // A flagged owner test must never generate dunning/cancellation/win-back sends or reactivate after cleanup.
+    const object = event.data.object as unknown as { id?: string; subscription?: string | { id?: string }; metadata?: Record<string,string> };
+    const eventSubscription = event.type.startsWith('customer.subscription.') ? object.id : event.type.startsWith('invoice.') ? resolveStripeSubscriptionId(event.data.object as Stripe.Invoice) : null;
+    const { data: flagged, error: flagError } = eventSubscription ? await supabase.from('subscriptions').select('id,is_test,is_sample').eq('stripe_subscription_id',eventSubscription).maybeSingle() : {data:null,error:null};
+    if(flagError) throw new Error(`subscription test guard failed: ${flagError.message}`);
+    if(flagged && (flagged.is_test || flagged.is_sample) && event.type !== 'charge.refunded') {
+      if(eventRowId) await supabase.from('stripe_events').update({status:'processed',processed_at:new Date().toISOString(),payload_summary:{type:event.type,livemode:event.livemode,suppressed:'test_subscription'}}).eq('id',eventRowId);
+      return new Response('ok: test subscription suppressed',{status:200});
+    }
     switch (event.type) {
+      case 'charge.refunded': {
+        const charge = event.data.object as Stripe.Charge;
+        if(!ownerRefundCandidate(charge)) break;
+        const invoiceId = typeof charge.invoice === 'string' ? charge.invoice : charge.invoice?.id;
+        if(!invoiceId) break;
+        const invoice = await stripe.invoices.retrieve(invoiceId);
+        const verified = resolveStripeSubscriptionId(invoice);
+        if(verified !== 'sub_1UiP3ZD7AxvAjJGvkeDKTuxj') break;
+        const {error:cleanupError} = await supabase.rpc('cleanup_owner_refunded_test',{_charge:{...charge,verified_subscription_id:verified}});
+        if(cleanupError) throw new Error(`owner refund cleanup failed: ${cleanupError.message}`);
+        break;
+      }
       case 'checkout.session.completed':
         await handleCheckoutCompleted(stripe, supabase, event);
         break;
@@ -314,8 +335,8 @@ Deno.serve(async (req) => {
       source: 'stripe', event: event.id, status: 'error',
       latency_ms: duration, payload_hash: event.type, error_message: message.slice(0, 1000),
     });
-    // Always ack so Stripe doesn't retry into a poisoned state.
-    return new Response('ok', { status: 200 });
+    // Send-time ledgers make retries safe. Never acknowledge failed persistence as success.
+    return new Response('payment event processing failed', { status: 500 });
   }
 });
 
@@ -685,11 +706,10 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
 
 
   if (!userId) {
-    console.warn('[stripe-webhook] invoice.paid: no local subscription found for', stripeSubId);
-    return;
+    throw new Error(`invoice.paid: no local subscription found for ${stripeSubId ?? 'missing subscription'}`);
   }
 
-  await supabase
+  await persistPaidInvoice(() => supabase
     .from('invoices')
     .upsert(
       {
@@ -703,7 +723,7 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
         paid_at: new Date().toISOString(),
       },
       { onConflict: 'stripe_invoice_id' },
-    );
+    ));
 
   // Reset attempt count + clear any pause on successful payment.
   if (localSubId) {

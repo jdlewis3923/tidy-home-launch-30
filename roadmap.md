@@ -1,3 +1,11 @@
+# Live payment trigger hotfix (Dec 3, urgent)
+- [x] Recorded idempotent is_sample / credited_at hotfixes; audited all 7 shared trigger functions and fixed route-table sample/assigned-Pro access in pipeline guard.
+- [x] Actual admin-run database gate passed: 16 subscription triggers, insert/update/pause/resume/cancel and duplicate invoice.paid + subscription.created/updated; rollback-only refund cleanup passed; zero retained fixtures. 795/795 unit tests; CI fails closed if test credentials are missing.
+- [ ] Remote GitHub database CI needs TIDY_TEST_BACKEND_URL / TIDY_TEST_PUBLISHABLE_KEY / short-lived TIDY_TEST_ADMIN_TOKEN secrets (not available to configure here).
+- [x] Deployed retry-safe paid-invoice persistence and quiet exact owner refund handler; stale April no-Stripe $159 row canceled/test. Quarantined current test without changing paid status.
+- [ ] Full charge.refunded callback not yet received: exact invoice-verified handler will release test grant #1 and retain audit/history; Stripe subscription renewal cancellation itself was not requested or performed.
+- [ ] Web publication confirmation pending (webhook already deployed).
+
 # Attached checkout/member mockups (Dec 3)
 - [x] Plan/Complete and dashboard top/scrolled mockups implemented with live data and EN/ES; 390/1440 screenshots pass without overflow or JS errors; 789/789 tests pass.
 - [x] Responsive AVIF/WebP dog/home/skyline assets added; publish requested.

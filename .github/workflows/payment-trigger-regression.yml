@@ -1,0 +1,14 @@
+name: Payment database trigger regression
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  database-triggers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Run required rollback-only integration gate
+        run: bun scripts/payment-trigger-ci.ts
+        env:
+          TIDY_TEST_BACKEND_URL: ${{ secrets.TIDY_TEST_BACKEND_URL }}
+          TIDY_TEST_PUBLISHABLE_KEY: ${{ secrets.TIDY_TEST_PUBLISHABLE_KEY }}
+          TIDY_TEST_ADMIN_TOKEN: ${{ secrets.TIDY_TEST_ADMIN_TOKEN }}

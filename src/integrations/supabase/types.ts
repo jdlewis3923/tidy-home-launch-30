@@ -12195,6 +12195,7 @@ export type Database = {
         Returns: undefined
       }
       cleaning_team_valid: { Args: { _team: string }; Returns: boolean }
+      cleanup_owner_refunded_test: { Args: { _charge: Json }; Returns: Json }
       coi_token_load: { Args: { _token: string }; Returns: Json }
       connecteam_commit_paperwork: {
         Args: {
@@ -12879,7 +12880,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      owner_refund_cleanup_regression: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       payment_pause_tick: { Args: Record<PropertyKey, never>; Returns: Json }
+      payment_trigger_regression: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       pipeline_add_artifact: {
         Args: { _id: string; _kind: string; _name: string; _path: string }
         Returns: string

@@ -2276,6 +2276,48 @@
       "when": 1796267256192,
       "tag": "0324_preserve_reservation_delivery_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 325,
+      "version": "7",
+      "when": 1796269634018,
+      "tag": "0325_subscription_trigger_shape_hotfix",
+      "breakpoints": true
+    },
+    {
+      "idx": 326,
+      "version": "7",
+      "when": 1796269712953,
+      "tag": "0326_payment_trigger_regression_and_owner_refund_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 327,
+      "version": "7",
+      "when": 1796269744576,
+      "tag": "0327_verify_payment_trigger_regression",
+      "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1796269820365,
+      "tag": "0328_admin_trigger_regression_and_verified_refund",
+      "breakpoints": true
+    },
+    {
+      "idx": 329,
+      "version": "7",
+      "when": 1796270082253,
+      "tag": "0329_owner_refund_cleanup_regression",
+      "breakpoints": true
+    },
+    {
+      "idx": 330,
+      "version": "7",
+      "when": 1796270157489,
+      "tag": "0330_static_payment_trigger_regression_updates",
+      "breakpoints": true
     }
   ]
 }
