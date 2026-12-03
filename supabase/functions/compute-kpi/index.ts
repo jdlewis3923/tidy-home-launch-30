@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import '../_shared/http.ts'; // bounds every outbound call in this invocation (timeouts)
 /**
  * compute-kpi — Computes the ~14 DB-sourced KPIs and writes snapshots.
@@ -329,7 +330,7 @@ const EXTERNAL_PLACEHOLDERS: ComputedKpi[] = [
   { code: 'message_delivery', value: null, value_text: 'Brevo/Twilio pending' },
 ];
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
 
@@ -516,4 +517,4 @@ Deno.serve(async (req) => {
     console.error('[compute-kpi] failed:', msg);
     return jsonResponse({ ok: false, error: msg }, 500);
   }
-});
+}));

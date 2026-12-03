@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 // sheets-master-sync — pushes Tidy operational data into the master Google Sheet
 // using a service-account JWT (GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON).
 //
@@ -108,7 +109,7 @@ async function replaceTab(token: string, tab: string, values: unknown[][]) {
   );
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
 
   // Phase 4: this endpoint had no auth at all and rewrites the master roster.
@@ -176,4 +177,4 @@ Deno.serve(async (req) => {
     // No success stamp on a failed run.
     return jsonResponse({ ok: false, error: message }, 502);
   }
-});
+}));

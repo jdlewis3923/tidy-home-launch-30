@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import '../_shared/http.ts';
 /**
  * roadmap-tick — hourly. Texts the owner about the growth roadmap.
@@ -52,7 +53,7 @@ async function urgent(admin: SupabaseClient, i: Initiative, lines: string[], tod
   });
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   const cron = await isCronAuthorized(req);
   const auth = cron ? { ok: true as const } : await requireServiceOrAdmin(req);
@@ -91,4 +92,4 @@ Deno.serve(async (req) => {
     if (reasons.length) { await urgent(admin, i, reasons, today, 'Checklist behind'); out.push(`${i.name}: urgent`); }
   }
   return json({ ok: true, today, actions: out });
-});
+}));

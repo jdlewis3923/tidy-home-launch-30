@@ -12526,6 +12526,10 @@ export type Database = {
         Returns: number
       }
       cron_retry_critical: { Args: Record<PropertyKey, never>; Returns: number }
+      cron_run_recorded: {
+        Args: { _fn: string; _job: string }
+        Returns: undefined
+      }
       current_rate_card_version: {
         Args: Record<PropertyKey, never>
         Returns: number

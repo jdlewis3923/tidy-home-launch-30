@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import '../_shared/http.ts'; // bounds every outbound call in this invocation (timeouts)
 // Tidy — cron-heartbeat (cron, hourly at :07).
 //
@@ -30,7 +31,7 @@ type CronRow = {
   stale: boolean;
 };
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
 
@@ -249,4 +250,4 @@ Deno.serve(async (req) => {
     })),
   });
 
-});
+}));

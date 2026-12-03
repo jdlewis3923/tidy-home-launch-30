@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import '../_shared/http.ts'; // bounds every outbound call in this invocation (timeouts)
 // Tidy — B3 timeout sweeper. A walkaround add-on request that nobody answers
 // within 15 minutes expires on its own: nothing is charged and the Pro is told
@@ -14,7 +15,7 @@ import { isCronAuthorized } from '../_shared/cron-auth.ts';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
 
@@ -52,4 +53,4 @@ Deno.serve(async (req) => {
   }
 
   return jsonResponse({ ok: true, expired: expired?.length ?? 0 });
-});
+}));

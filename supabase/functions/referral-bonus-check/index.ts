@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 /**
  * referral-bonus-check
  *
@@ -82,7 +83,7 @@ async function stripeTransfer(destination: string, amountCents: number, descript
   return json as { id: string };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
   if (req.method !== "POST") return jsonResponse({ ok: false, error: "method_not_allowed" }, 405);
@@ -169,4 +170,4 @@ Deno.serve(async (req) => {
   }
 
   return jsonResponse({ ok: true, bonusCents, paid, results });
-});
+}));

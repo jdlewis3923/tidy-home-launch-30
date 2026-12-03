@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 // Tidy — sms-outbox-release (cron, every 15 minutes).
 //
 // Also drains public.pro_push_outbox: non-urgent Pro pushes held outside the
@@ -23,7 +24,7 @@ const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const MAX_ATTEMPTS = 3;
 const BATCH = 50;
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
 
@@ -264,4 +265,4 @@ Deno.serve(async (req) => {
     ok: true, window_open: true, considered: rows?.length ?? 0, sent, failed, canceled, results,
     push_considered: pushRows?.length ?? 0, push_sent: pushSent, push_failed: pushFailed, push_results: pushResults,
   });
-});
+}));

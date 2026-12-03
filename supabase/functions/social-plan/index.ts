@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 /**
  * social-plan — re-plans the social calendar from launch_config.
  * Runs nightly (cron), on every launch_config change (DB trigger), and from
@@ -38,7 +39,7 @@ async function loadRows(sb: any): Promise<PlanRow[]> {
   return data as PlanRow[];
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (!(await isCronAuthorized(req))) {
     const auth = await requireServiceOrAdmin(req);
@@ -83,4 +84,4 @@ Deno.serve(async (req) => {
     if (error) errors.push({ id: r.id, error: error.message });
   }
   return json({ anchors, planned: plan.filter((r) => r.date).length, waiting: plan.filter((r) => !r.date).length, errors });
-});
+}));

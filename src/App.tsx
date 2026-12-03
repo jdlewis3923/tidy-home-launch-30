@@ -4,7 +4,6 @@ import { hasPreviewAccess, redeemPreviewTokenFromUrl } from "@/lib/preview-acces
 import { useEffect, useState, lazy, Suspense } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import DeferredNotices from '@/components/DeferredNotices';
-import { Provider as TooltipProvider } from "@radix-ui/react-tooltip";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
 import { capturePromoFromUrl } from "@/lib/promo";
@@ -273,7 +272,7 @@ const App = () => (
       <Suspense fallback={<RouteFallback />}>
       <LanguageProvider>
         <LazyMotion features={loadMotionFeatures}>
-        <TooltipProvider>
+        <>
           <DeferredNotices />
           <BrowserRouter>
             <PromoCaptureWatcher />
@@ -509,7 +508,7 @@ const App = () => (
               </SiteMotion>
             </RouteTracker>
           </BrowserRouter>
-        </TooltipProvider>
+        </>
         </LazyMotion>
       </LanguageProvider>
       </Suspense>

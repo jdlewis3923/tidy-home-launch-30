@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import '../_shared/http.ts'; // bounds every outbound call in this invocation (timeouts)
 // Tidy — A5. Weekly high-demand report.
 //
@@ -28,7 +29,7 @@ function currentPeriod(d = new Date()): string {
   return `${target.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
 
@@ -97,4 +98,4 @@ Deno.serve(async (req) => {
   });
 
   return jsonResponse({ ok: true, period, crossings: recorded.length });
-});
+}));

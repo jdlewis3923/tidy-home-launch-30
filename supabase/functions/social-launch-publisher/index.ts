@@ -1,3 +1,4 @@
+import { withCronCompletion } from '../_shared/cron-completion.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
@@ -14,7 +15,7 @@ const graph = 'https://graph.facebook.com/v19.0';
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 const Body=z.object({action:z.enum(['publish','audit','dry_run','history','status','linkedin_test','linkedin_live_photo','linkedin_live_text','linkedin_enable']).default('publish'),post_id:z.string().uuid().optional()});
 type Post={id:string;channel:string;caption:string;template_copy:string|null;image_url:string|null;image_hash:string|null;scheduled_for:string|null;post_number:number|null;media_kind?:string;is_test:boolean;external_post_id:string|null;posted_at:string|null};
-Deno.serve(async req=>{
+Deno.serve(withCronCompletion(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
  const cron=await isCronAuthorized(req); const auth=cron?null:await requireServiceOrAdmin(req);
  if(!cron && auth && !auth.ok)return json({error:auth.error},auth.status);
@@ -214,4 +215,4 @@ Deno.serve(async req=>{
   }
   return json({results});
  }catch(e){return json({error:e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String(e.message) : String(e)},500);}
-});
+}));

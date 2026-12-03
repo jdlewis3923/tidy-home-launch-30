@@ -2339,6 +2339,13 @@
       "when": 1796273187718,
       "tag": "0333_map_finalize_matching_and_reconciliation",
       "breakpoints": true
+    },
+    {
+      "idx": 334,
+      "version": "7",
+      "when": 1796303158747,
+      "tag": "0334_record_sql_cron_completions",
+      "breakpoints": true
     }
   ]
 }
