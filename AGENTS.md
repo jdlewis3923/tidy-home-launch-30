@@ -59,5 +59,4 @@
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
 - Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.
-- Security-definer functions are not executable by signed-out visitors unless they serve public pages or token links (see migration 0344 allowlist); grant new ones to authenticated/service_role only — why: internal, admin, member and Pro actions must never run without a session.
-- Isolated `agent-test+<id>@example.com` accounts (test keys only) may pass the car conversion gate in embedded checkout, and `test-checkout-confirm` accepts `card: 'declined'` — why: end-to-end car and failed-payment acceptance without touching live members or launch dates.
+- Definer functions: no anon EXECUTE unless public/token use (0344) — why: no sessionless internal actions.
