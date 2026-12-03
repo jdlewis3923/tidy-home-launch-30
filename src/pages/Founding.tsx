@@ -144,7 +144,7 @@ export default function Founding() {
     return()=>{canceled=true;};
   },[params,urlSrc]);
   const [quoteVisible, setQuoteVisible] = useState(true);
-  // Attention motion: CSS-only (transform/opacity); enabled after idle, paused offscreen.
+  // Attention motion: CSS-only (transform/opacity); enabled on first interaction, paused offscreen.
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let io: IntersectionObserver | undefined;
@@ -153,9 +153,13 @@ export default function Founding() {
       io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("founding-anim-paused", !e.isIntersecting)));
       els.forEach(el => { el.classList.add("founding-anim"); io!.observe(el); });
     };
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    const id = w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 2500 }) : window.setTimeout(start, 1200);
-    return () => { if (!w.requestIdleCallback) clearTimeout(id); io?.disconnect(); };
+    // Start on the visitor's first interaction (or after 6s) so first load stays free of animation style work.
+    let started = false;
+    const evs = ["pointerdown", "scroll", "keydown", "touchstart"] as const;
+    const go = () => { if (started) return; started = true; evs.forEach(e => removeEventListener(e, go)); start(); };
+    evs.forEach(e => addEventListener(e, go, { passive: true, once: true }));
+    const id = window.setTimeout(go, 6000);
+    return () => { clearTimeout(id); evs.forEach(e => removeEventListener(e, go)); io?.disconnect(); };
   }, []);
   useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ok */ } }, [s]);
 
