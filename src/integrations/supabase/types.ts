@@ -13143,6 +13143,10 @@ export type Database = {
         Args: { _invited_at: string }
         Returns: string
       }
+      next_free_pro_number: {
+        Args: { _reserved: string; _self: string }
+        Returns: string
+      }
       nextval: { Args: { seq_name: string }; Returns: number }
       notify_member: {
         Args: {
@@ -13485,6 +13489,10 @@ export type Database = {
       pro_home_note: { Args: { _visit: string }; Returns: string }
       pro_home_profile: { Args: { _visit: string }; Returns: Json }
       pro_job_card: { Args: { _visit: string }; Returns: Json }
+      pro_journey_regression: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       pro_lawn_job_info: {
         Args: { _visit: string }
         Returns: {
