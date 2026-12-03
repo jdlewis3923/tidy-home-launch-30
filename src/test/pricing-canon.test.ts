@@ -166,13 +166,13 @@ describe('contractor pay is 40% of the visit price and never shown to a customer
   });
 
   it('locks Shine pay per wash and per full detail', () => {
-    expect(CONTRACTOR_SHINE_PAY[1]).toEqual({ maintenanceWash: 16, fullDetail: 78 });
-    expect(CONTRACTOR_SHINE_PAY[2]).toEqual({ maintenanceWash: 20, fullDetail: 88 });
-    expect(CONTRACTOR_SHINE_PAY[3]).toEqual({ maintenanceWash: 26, fullDetail: 115 });
+    expect(CONTRACTOR_SHINE_PAY[1]).toEqual({ maintenanceWash: 22, fullDetail: 100 });
+    expect(CONTRACTOR_SHINE_PAY[2]).toEqual({ maintenanceWash: 26, fullDetail: 115 });
+    expect(CONTRACTOR_SHINE_PAY[3]).toEqual({ maintenanceWash: 34, fullDetail: 160 });
   });
 
   it('keeps Car Care pay flat across every cadence and mirrors the scheduler correction', () => {
-    const sql = read('drizzle/migrations/0142_correct_car_care_contractor_pay.sql');
+    const sql = read('drizzle/migrations/0342_car_care_pay_dec_2026.sql');
     for (const size of SIZES) {
       for (const cadence of ['monthly', 'biweekly', 'weekly'] as const) {
         for (const shineVisit of ['maintenance_wash', 'full_detail'] as const) {

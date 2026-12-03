@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 const CARDS: { key: ApplyService; icon: typeof House; en: string; es: string; pay: { en: string; es: string }[] }[] = [
   { key: 'cleaning', icon: House, en: 'House Cleaning', es: 'Limpieza de casas', pay: [{ en: '$56–$112 per home', es: '$56–$112 por casa' }] },
   { key: 'lawn', icon: Leaf, en: 'Lawn Care', es: 'Cuidado del césped', pay: [{ en: '$18–$40 per yard', es: '$18–$40 por jardín' }] },
-  { key: 'car', icon: Car, en: 'Car Care', es: 'Cuidado de autos', pay: [{ en: '$16–$26 per wash', es: '$16–$26 por lavado' }, { en: '$78–$115 per full detail', es: '$78–$115 por detallado completo' }] },
+  { key: 'car', icon: Car, en: 'Car Care', es: 'Cuidado de autos', pay: [{ en: '$22–$34 per wash', es: '$22–$34 por lavado' }, { en: '$100–$160 per full detail', es: '$100–$160 por detallado completo' }] },
 ];
 
 export default function Apply() {

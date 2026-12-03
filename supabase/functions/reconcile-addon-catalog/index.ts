@@ -16,7 +16,7 @@ import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
-import { BILLED_MONTHLY, CAR_WASH_LOOKUP_KEYS, CAR_WASH_PRICES, SIZES, lookupKeyFor, type CanonCadence, type CanonService } from '../_shared/pricing-canon.ts';
+import { BILLED_MONTHLY, CAR_WASH_LOOKUP_KEYS, CONTRACTOR_SHINE_PAY, CAR_WASH_PRICES, SIZES, lookupKeyFor, type CanonCadence, type CanonService } from '../_shared/pricing-canon.ts';
 
 type AddonSpec = {
   lookup_key: string;
@@ -54,11 +54,10 @@ const PLAN_PAY: Record<string, { pay: number; hours: string }> = {
 };
 const VISITS: Record<string, number> = { monthly: 1, biweekly: 2, weekly: 4 };
 const SHINE_MD: Record<string, Record<string, string>> = {
-  shine_1: { wash_pay: '16', washes_per_month: '3', detail_pay: '78', details_per_year: '2' },
-  shine_2: { wash_pay: '20', washes_per_month: '3', detail_pay: '88', details_per_year: '2' },
-  shine_3: { wash_pay: '26', washes_per_month: '3', detail_pay: '115', details_per_year: '2' },
+  ...Object.fromEntries(([1, 2, 3] as const).map((s) => [`shine_${s}`, { wash_pay: String(CONTRACTOR_SHINE_PAY[s].maintenanceWash), washes_per_month: '3', detail_pay: String(CONTRACTOR_SHINE_PAY[s].fullDetail), details_per_year: '2' }])),
 };
-const WASH_PAY: Record<string, number> = { wash_1_x1: 16, wash_1_x2: 32, wash_2_x1: 20, wash_2_x2: 40, wash_3_x1: 26, wash_3_x2: 52 };
+// Car Wash Add-On pays the per-wash rate; x2 = two washes a month.
+const WASH_PAY: Record<string, number> = Object.fromEntries(([1, 2, 3] as const).flatMap((s) => [[`wash_${s}_x1`, CONTRACTOR_SHINE_PAY[s].maintenanceWash], [`wash_${s}_x2`, CONTRACTOR_SHINE_PAY[s].maintenanceWash * 2]]));
 
 function planMetadata(key: string): Record<string, string> {
   if (SHINE_MD[key]) return SHINE_MD[key];

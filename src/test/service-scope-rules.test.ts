@@ -53,10 +53,10 @@ describe('founding gift examples', () => {
 describe('unsent Car Care ICA', () => {
   const base = 'INDEPENDENT CONTRACTOR AGREEMENT — LAWN CARE PRO Service: Lawn Care SCHEDULE A — PAY old SCHEDULE B — SERVICE SCOPE old';
   it('uses the exact approved wash pay', () => {
-    expect(CAR_CARE_DRAFT_PAY.wash).toEqual([16, 20, 26]);
+    expect(CAR_CARE_DRAFT_PAY.wash).toEqual([22, 26, 34]);
   });
   it('uses the exact approved full-detail pay', () => {
-    expect(CAR_CARE_DRAFT_PAY.fullDetail).toEqual([78, 88, 115]);
+    expect(CAR_CARE_DRAFT_PAY.fullDetail).toEqual([100, 115, 160]);
   });
   it('pays 40 percent on authorized add-ons', () => {
     expect(CAR_CARE_DRAFT_PAY.addonPercent).toBe(40);

@@ -7,8 +7,8 @@ export type Outcome = null | 'lockout' | 'late_cancel' | 'redo';
 
 const CLEAN: Record<number, number> = { 1: 5600, 2: 7600, 3: 11200, 4: 17000, 5: 23800 };
 const LAWN: Record<number, number> = { 1: 1800, 2: 2600, 3: 4000 };
-const WASH: Record<number, number> = { 1: 1600, 2: 2000, 3: 2600 };
-const DETAIL: Record<number, number> = { 1: 7800, 2: 8800, 3: 11500 };
+const WASH: Record<number, number> = { 1: 2200, 2: 2600, 3: 3400 };
+const DETAIL: Record<number, number> = { 1: 10000, 2: 11500, 3: 16000 };
 
 export const ADDON_SHARE = 0.4;
 export const TIER2_UPLIFT = 0.1;

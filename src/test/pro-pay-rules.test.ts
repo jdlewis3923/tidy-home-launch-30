@@ -14,8 +14,8 @@ describe('Pro pay canon', () => {
   });
   it('lawn and car flat rates', () => {
     expect([1, 2, 3].map((s) => teamBaseCents('lawn', s, 'standard'))).toEqual([1800, 2600, 4000]);
-    expect([1, 2, 3].map((s) => teamBaseCents('detailing', s, 'maintenance'))).toEqual([1600, 2000, 2600]);
-    expect([1, 2, 3].map((s) => teamBaseCents('detailing', s, 'full_detail'))).toEqual([7800, 8800, 11500]);
+    expect([1, 2, 3].map((s) => teamBaseCents('detailing', s, 'maintenance'))).toEqual([2200, 2600, 3400]);
+    expect([1, 2, 3].map((s) => teamBaseCents('detailing', s, 'full_detail'))).toEqual([10000, 11500, 16000]);
   });
   it('add-ons and Deep Clean pay 40%', () => { expect(addonCents(4500)).toBe(1800); expect(addonCents(17900)).toBe(7160); });
   it('lockout and late cancel pay 50%', () => { expect(outcomeCents(7600, 'lockout')).toBe(3800); expect(outcomeCents(7600, 'late_cancel')).toBe(3800); });

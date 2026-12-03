@@ -431,9 +431,9 @@ export const CONTRACTOR_VISIT_PAY: Record<'cleaning' | 'lawn', Record<CanonSize,
 
 /** Car Care pay, by size. */
 export const CONTRACTOR_SHINE_PAY: Record<CanonSize, { maintenanceWash: number; fullDetail: number }> = {
-  1: { maintenanceWash: 16, fullDetail: 78 },
-  2: { maintenanceWash: 20, fullDetail: 88 },
-  3: { maintenanceWash: 26, fullDetail: 115 },
+  1: { maintenanceWash: 22, fullDetail: 100 },
+  2: { maintenanceWash: 26, fullDetail: 115 },
+  3: { maintenanceWash: 34, fullDetail: 160 },
 };
 
 /** The pro's share of a surcharge, per visit. */

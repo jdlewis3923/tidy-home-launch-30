@@ -2,8 +2,8 @@ import type { ScopeRow } from './serviceScope';
 
 export const CAR_CARE_DRAFT_VERSION = '2026-11-23-draft';
 export const CAR_CARE_DRAFT_PAY = {
-  wash: [16, 20, 26],
-  fullDetail: [78, 88, 115],
+  wash: [22, 26, 34],
+  fullDetail: [100, 115, 160],
   addonPercent: 40,
 } as const;
 
