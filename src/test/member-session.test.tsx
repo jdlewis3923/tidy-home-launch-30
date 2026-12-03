@@ -22,6 +22,7 @@ describe('Returning member session', () => {
     let resolve: (value: unknown) => void = () => {};
     auth.getSession.mockReturnValue(new Promise(r => { resolve = r; }));
     const { result } = renderHook(useMemberSession);
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalled());
     act(() => event('SIGNED_IN', { user: { id: 'member' } }));
     await act(async () => resolve({ data: { session: null } }));
     expect(result.current).toBe(true);

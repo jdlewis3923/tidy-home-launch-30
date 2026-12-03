@@ -10,7 +10,7 @@
  * is logged, so a broken read can never publish an unfinished site.
  */
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 
 let cachedSiteLive: boolean | null = null;
 let siteLiveRequest: Promise<boolean> | null = null;
@@ -19,6 +19,7 @@ async function readSiteLive(): Promise<boolean> {
   if (cachedSiteLive !== null) return cachedSiteLive;
   if (siteLiveRequest) return siteLiveRequest;
   siteLiveRequest = (async () => {
+    const supabase = await loadSupabase();
     const { data, error } = await supabase.rpc("is_site_live");
     if (error) throw error;
     if (typeof data !== "boolean") throw new Error("Unexpected is_site_live payload");

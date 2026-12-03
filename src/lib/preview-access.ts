@@ -8,7 +8,7 @@
  * of ComingSoon. site_live stays false for everyone else.
  */
 
-import { supabase } from "@/integrations/supabase/client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 
 const COOKIE = "tidy_preview";
 const isBrowser = () => typeof document !== "undefined";
@@ -37,6 +37,7 @@ export async function redeemPreviewTokenFromUrl(): Promise<boolean> {
   if (!token) return false;
 
   try {
+    const supabase = await loadSupabase();
     const { data, error } = await supabase.functions.invoke("verify-preview-token", {
       body: { token },
     });

@@ -3,7 +3,7 @@
  * stays reachable even while the master site switch is OFF.
  */
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 
 export const TOGGLEABLE_PAGES = [
   { path: "/", label: "Home" },
@@ -30,6 +30,7 @@ export function pageKeyFor(pathname: string): string | null {
 }
 
 export async function readPageVisibility(): Promise<Record<string, boolean>> {
+  const supabase = await loadSupabase();
   const { data, error } = await supabase.rpc("get_page_visibility" as never);
   if (error) throw error;
   return (data ?? {}) as Record<string, boolean>;

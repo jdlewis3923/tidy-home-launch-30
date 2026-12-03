@@ -9,7 +9,7 @@
  * (especially on mobile where role lookup may resolve after first paint).
  */
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 import type { Database } from "@/integrations/supabase/types";
 
 type AppRole = Database["public"]["Enums"]["app_role"];
@@ -21,6 +21,7 @@ async function readRole(role: AppRole) {
   const pending = roleRequests.get(role);
   if (pending) return pending;
   const request = (async () => {
+    const supabase = await loadSupabase();
     const { data: sessionData } = await supabase.auth.getSession();
     const userId = sessionData.session?.user?.id ?? null;
     const cached = roleCache.get(role);
@@ -62,15 +63,20 @@ export function useHasRoleState(role: AppRole): { hasRole: boolean; isLoading: b
     setIsLoading(true);
     void check();
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      roleCache.delete(role);
-      setIsLoading(true);
-      void check();
+    let unsubscribe: (() => void) | null = null;
+    void loadSupabase().then((supabase) => {
+      if (cancelled) return;
+      const { data: sub } = supabase.auth.onAuthStateChange(() => {
+        roleCache.delete(role);
+        setIsLoading(true);
+        void check();
+      });
+      unsubscribe = () => sub.subscription.unsubscribe();
     });
 
     return () => {
       cancelled = true;
-      sub.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, [role]);
 
