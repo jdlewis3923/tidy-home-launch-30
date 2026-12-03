@@ -3,9 +3,15 @@ import { RESERVATIONS_MODE, FOUNDING_CAP, startsLine } from "@/lib/launch";
 import { useLaunchConfig } from "@/hooks/useLaunchConfig";
 import FoundingCounter from "@/components/FoundingCounter";
 import heroVideo from "@/assets/homepage-mobile-hero-20261004b.mp4.asset.json";
-import heroPoster from "@/assets/homepage-mobile-hero-poster-20261004b.jpg.asset.json";
+import heroPoster from '@/assets/home-mobile-1080.webp.asset.json';
+import mobileSmall from '@/assets/home-mobile-600.webp.asset.json';
+import mobileAvif from '@/assets/home-mobile-1080.avif.asset.json';
+import mobileAvifSmall from '@/assets/home-mobile-600.avif.asset.json';
 import heroWideVideo from "@/assets/homepage-desktop-hero-20261004b.mp4.asset.json";
-import heroWidePoster from "@/assets/homepage-desktop-hero-poster-20261004b.jpg.asset.json";
+import heroWidePoster from '@/assets/home-desktop-1920.webp.asset.json';
+import wideSmall from '@/assets/home-desktop-1000.webp.asset.json';
+import wideAvif from '@/assets/home-desktop-1920.avif.asset.json';
+import wideAvifSmall from '@/assets/home-desktop-1000.avif.asset.json';
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pushEvent } from "@/lib/tracking";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
@@ -19,60 +25,24 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
   const launchCfg = useLaunchConfig();
   // Reduced-motion visitors keep the still photo; everyone else gets the loop.
   const [motionOk, setMotionOk] = useState(false);
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 767px)').matches);
   useEffect(() => {
-    setMotionOk(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    const viewport = window.matchMedia('(max-width: 767px)');
+    const change = () => setPhone(viewport.matches);
+    viewport.addEventListener('change', change);
+    const timer = window.setTimeout(() => setMotionOk(!window.matchMedia('(prefers-reduced-motion: reduce)').matches), 3500);
+    return () => { clearTimeout(timer); viewport.removeEventListener('change', change); };
   }, []);
 
   return (
     <section className="relative h-[88vh] md:h-auto md:min-h-[90vh] flex items-start md:items-center justify-center overflow-hidden">
-      {/* Mobile (portrait source matches portrait viewport): animated loop. */}
-      {motionOk ? (
-        <video
-          src={heroVideo.url}
-          poster={heroPoster.url}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center md:hidden"
-        />
-      ) : (
-        <img
-          src={heroPoster.url}
-          alt="Miami home at sunset"
-          className="absolute inset-0 w-full h-full object-cover object-center md:hidden"
-          width={1080}
-          height={1920}
-          fetchPriority="high"
-          decoding="async"
-        />
-      )}
-      {/* Desktop/laptop, including mobile browsers using Desktop site mode. */}
-      {motionOk ? (
-        <video
-          src={heroWideVideo.url}
-          poster={heroWidePoster.url}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-[center_55%] hidden md:block"
-        />
-      ) : (
-        <img
-          src={heroWidePoster.url}
-          alt="Miami home opening onto a pool and palm-lined driveway at sunset"
-          className="absolute inset-0 w-full h-full object-cover object-[center_55%] hidden md:block"
-          width={1920}
-          height={1080}
-          fetchPriority="high"
-          decoding="async"
-        />
-      )}
+      <picture>
+        <source media="(max-width: 767px)" type="image/avif" srcSet={`${mobileAvifSmall.url} 600w, ${mobileAvif.url} 1080w`} sizes="100vw" />
+        <source media="(max-width: 767px)" type="image/webp" srcSet={`${mobileSmall.url} 600w, ${heroPoster.url} 1080w`} sizes="100vw" />
+        <source type="image/avif" srcSet={`${wideAvifSmall.url} 1000w, ${wideAvif.url} 1920w`} sizes="100vw" />
+        <img src={heroWidePoster.url} srcSet={`${wideSmall.url} 1000w, ${heroWidePoster.url} 1920w`} sizes="100vw" alt="Miami home at sunset" width={1920} height={1080} fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center md:object-[center_55%]" />
+      </picture>
+      {motionOk && <video src={phone ? heroVideo.url : heroWideVideo.url} poster={phone ? heroPoster.url : heroWidePoster.url} autoPlay loop muted playsInline preload="metadata" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-center md:object-[center_55%]" />}
 
       <div className="absolute inset-0 bg-navy/45" />
       {/* Mobile scrims: keep the pill/headline and the launch lines readable over the video. */}

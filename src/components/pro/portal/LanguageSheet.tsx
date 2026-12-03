@@ -1,6 +1,6 @@
 /** Bottom sheet language picker — switches the interface in place (no reload). */
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "@/contexts/LanguageContext";

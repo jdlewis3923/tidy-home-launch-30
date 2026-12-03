@@ -7,7 +7,7 @@
  */
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import type { Tables } from '@/integrations/supabase/types';
 
 // Only the fields this calendar renders — the customer dashboard passes a

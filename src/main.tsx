@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import './styles/fonts.css';
 import { registerServiceWorker } from "./lib/register-sw";
 
 // A stale or briefly unavailable code chunk (after an update or server restart)
@@ -23,6 +24,7 @@ window.addEventListener("unhandledrejection", (e) => {
   }
 });
 
-createRoot(document.getElementById("root")!).render(<App />);
+const root = document.getElementById('root');
+if (root) createRoot(root).render(<App />);
 
 void registerServiceWorker();

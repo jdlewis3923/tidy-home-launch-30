@@ -14,8 +14,9 @@ import { captureLandingSourceFromUrl } from "@/lib/landing-source";
 import { usePageViewTracking } from "@/hooks/usePageViewTracking";
 import RouteFallback from "@/components/RouteFallback";
 import SiteMotion from '@/components/motion/SiteMotion';
+import { LazyMotion } from 'framer-motion';
 import { MetaPixel } from "@/components/marketing/MetaPixel";
-const ChatbotMount = lazy(() => import("@/components/chatbot/ChatbotMount"));
+import ChatbotMount from "@/components/chatbot/ChatbotMount";
 import HomeButton from "@/components/HomeButton";
 import AppInstallHead from "@/components/AppInstallHead";
 const AdminServiceHandoff=lazy(()=>import('@/components/admin/AdminServiceHandoff'));
@@ -180,6 +181,7 @@ const AdminBadges = lazy(() => import("./pages/AdminBadges.tsx"));
 const AdminProAssignments = lazy(() => import("./pages/AdminProAssignments.tsx"));
 
 const queryClient = new QueryClient();
+const loadMotionFeatures = () => import('@/components/motion/features').then(module => module.default);
 
 // Captures `?promo=CODE` (first-wins) and UTM/gclid params on every route change.
 const PromoCaptureWatcher = () => {
@@ -295,10 +297,13 @@ const AdminOnly = ({ children }: { children: React.ReactNode }) => {
 const DeferUntilIdle = ({ children }: { children: React.ReactNode }) => {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
-    if (idle) { const id = idle(() => setReady(true)); return () => (window as unknown as { cancelIdleCallback?: (i: number) => void }).cancelIdleCallback?.(id); }
-    const t = window.setTimeout(() => setReady(true), 1200);
-    return () => window.clearTimeout(t);
+    let idleId = 0;
+    const deferredWindow = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    const timer = window.setTimeout(() => {
+      if (deferredWindow.requestIdleCallback) idleId = deferredWindow.requestIdleCallback(() => setReady(true));
+      else setReady(true);
+    }, 3500);
+    return () => { clearTimeout(timer); if (idleId) deferredWindow.cancelIdleCallback?.(idleId); };
   }, []);
   return ready ? <>{children}</> : null;
 };
@@ -307,6 +312,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <HelmetProvider>
       <LanguageProvider>
+        <LazyMotion features={loadMotionFeatures}>
         <TooltipProvider>
           <Toaster />
           <Sonner />
@@ -318,11 +324,7 @@ const App = () => (
             <DeferUntilIdle>
               <MetaPixel />
             </DeferUntilIdle>
-            <DeferUntilIdle>
-              <Suspense fallback={null}>
-                <ChatbotMount />
-              </Suspense>
-            </DeferUntilIdle>
+            <ChatbotMount />
             <HomeButton />
             <AdminOnly>
               <Suspense fallback={null}>
@@ -548,6 +550,7 @@ const App = () => (
             </RouteTracker>
           </BrowserRouter>
         </TooltipProvider>
+        </LazyMotion>
       </LanguageProvider>
     </HelmetProvider>
   </QueryClientProvider>

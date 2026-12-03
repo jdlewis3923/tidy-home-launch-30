@@ -84,9 +84,13 @@ export const useViewPricingObserver = (params: Record<string, unknown> = {}) => 
 // Scroll depth observer — fires once at 50% and 75%
 export const initScrollTracking = () => {
   const fired = { 50: false, 75: false };
+  let scrollable = 1;
+  const measure = () => { scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); };
+  const observer = new ResizeObserver(measure);
+  measure(); observer.observe(document.body);
   const handler = () => {
     const scrollPct = Math.round(
-      (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100
+      (window.scrollY / scrollable) * 100
     );
     if (scrollPct >= 50 && !fired[50]) {
       fired[50] = true;
@@ -95,10 +99,12 @@ export const initScrollTracking = () => {
     if (scrollPct >= 75 && !fired[75]) {
       fired[75] = true;
       pushEvent("scroll_depth", { depth: 75 });
+      window.removeEventListener('scroll', handler);
+      observer.disconnect();
     }
   };
   window.addEventListener("scroll", handler, { passive: true });
-  return () => window.removeEventListener("scroll", handler);
+  return () => { window.removeEventListener("scroll", handler); observer.disconnect(); };
 };
 
 export const trackCarVariantSelect = (service_code: 'car_wash' | 'car_detail') =>

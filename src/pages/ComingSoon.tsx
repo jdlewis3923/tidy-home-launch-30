@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useEffect, useState, type FormEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { Home, Sprout, Car, ChevronRight, CalendarDays, Mail, ArrowRight, Globe, Sparkles } from "lucide-react";
 import tidyLogo from "@/assets/tidy-official-logo.png";
 import villa from "@/assets/coming-soon-frontyard.jpg";

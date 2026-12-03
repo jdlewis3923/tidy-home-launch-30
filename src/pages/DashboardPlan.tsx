@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, lazy, Suspense, type ReactNode } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,18 +14,18 @@ import StepZipGate from '@/components/dashboard/StepZipGate';
 import StepServices from '@/components/dashboard/steps/StepServices';
 import StepFrequency from '@/components/dashboard/steps/StepFrequency';
 import StepProperty from '@/components/dashboard/steps/StepProperty';
-import StepDetails from '@/components/dashboard/steps/StepDetails';
-import StepAddOns from '@/components/dashboard/steps/StepAddOns';
+const StepDetails = lazy(() => import('@/components/dashboard/steps/StepDetails'));
+const StepAddOns = lazy(() => import('@/components/dashboard/steps/StepAddOns'));
 import CheckoutShell from '@/components/dashboard/CheckoutShell';
 import { checkoutPlanComplete, purchaseNext, purchaseBack, purchaseStage } from '@/lib/checkout-stages';
-import StepPayment from '@/components/dashboard/steps/StepPayment';
-import StepReview from '@/components/dashboard/steps/StepReview';
+const StepPayment = lazy(() => import('@/components/dashboard/steps/StepPayment'));
+const StepReview = lazy(() => import('@/components/dashboard/steps/StepReview'));
 
 import TrustStrip from '@/components/dashboard/TrustStrip';
 import BundleNudge from '@/components/dashboard/BundleNudge';
 import CustomQuoteModal from '@/components/dashboard/CustomQuoteModal';
 import ExistingAccountInline from '@/components/dashboard/ExistingAccountInline';
-import StepReserve from '@/components/dashboard/steps/StepReserve';
+const StepReserve = lazy(() => import('@/components/dashboard/steps/StepReserve'));
 import { RESERVATIONS_MODE, FOUNDING_CAP } from '@/lib/launch';
 
 /** Set by /reserve/confirm/:token — the personal Convert link. */
@@ -313,6 +313,7 @@ export default function DashboardPlan() {
             the visitor with no options and a disabled continue button. */}
         <div className="relative overflow-x-hidden">
           <div key={`step-${step}`} className="checkout-transition">
+            <Suspense fallback={<div className="checkout-card min-h-48" role="status">{language === 'es' ? 'Cargando…' : 'Loading…'}</div>}>
             {step === 0 && (
               <StepZipGate
                 state={state}
@@ -337,6 +338,7 @@ export default function DashboardPlan() {
             {step === 6 && (reserving ? <StepReview state={state} onEdit={() => setStep(1)} /> : <StepPayment state={state} onChange={updateState} onPaymentReady={() => setPaymentReady(true)} onEditPlan={() => { setPaymentReady(false); setStep(1); }} onEditDetails={() => { setPaymentReady(false); setStep(4); }} />)}
             {step === 7 && <StepPayment   state={state} onChange={updateState} />}
             {step === 8 && <StepReserve   state={state} onChange={updateState} />}
+            </Suspense>
           </div>
         </div>
 

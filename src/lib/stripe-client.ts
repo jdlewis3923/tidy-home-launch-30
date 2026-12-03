@@ -5,7 +5,7 @@
  * publishable key for that same mode (both keys are public and belong to
  * account acct_1SPZXpD7AxvAjJGv). Lazily loaded only at the payment step.
  */
-import { loadStripe, type Stripe } from '@stripe/stripe-js';
+import type { Stripe } from '@stripe/stripe-js';
 
 type Mode = 'test' | 'live';
 const KEYS: Record<Mode, string | undefined> = {
@@ -50,7 +50,8 @@ export function getStripe(mode?: string | null): Promise<Stripe | null> | null {
   if (!key) return null;
   const existing = cache[m];
   if (existing) return existing;
-  const loading = loadStripe(key);
+  // The pure entry never injects Stripe.js just because a plan module imports us.
+  const loading = import('@stripe/stripe-js/pure').then(({ loadStripe }) => loadStripe(key));
   cache[m] = loading;
   return loading;
 }

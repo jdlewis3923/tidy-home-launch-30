@@ -10,12 +10,20 @@ const ALLOWED_PATHS = new Set<string>(["/", "/dashboard"]);
 export default function ChatbotMount() {
   const { pathname } = useLocation();
   const [request, setRequest] = useState<{ context: ChatContext | null; at: number } | null>(null);
+  const [idleReady, setIdleReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(() => setIdleReady(true));
+      else setIdleReady(true);
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, []);
   useEffect(() => {
     const onOpen = (e: Event) => setRequest({ context: (e as CustomEvent<ChatContext | null>).detail ?? null, at: Date.now() });
     window.addEventListener(OPEN_CHAT_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
   }, []);
-  if (!ALLOWED_PATHS.has(pathname) && !request) return null;
+  if (!(idleReady && ALLOWED_PATHS.has(pathname)) && !request) return null;
   return (
     <Suspense fallback={null}>
       <ChatbotWidget openRequest={request} />

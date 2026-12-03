@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense, useRef, type ReactNode } from "react";
 import { RESERVATIONS_MODE } from "@/lib/launch";
 import { initScrollTracking } from "@/lib/tracking";
 import Navbar from "@/components/Navbar";
@@ -28,6 +28,21 @@ const LeadPopup = lazy(() => import("@/components/LeadPopup"));
 
 const POPUP_DISMISS_KEY = "tidy_popup_dismissed";
 const DISMISS_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+
+function BelowFold({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setVisible(true); observer.disconnect(); }
+    }, { rootMargin: '600px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className="min-h-48">{visible && <Suspense fallback={null}>{children}</Suspense>}</div>;
+}
 
 const Index = () => {
   const [popupOpen, setPopupOpen] = useState(false);
@@ -64,6 +79,7 @@ const Index = () => {
 
   // Exit intent (only when dashboard is OFF)
   useEffect(() => {
+    if (RESERVATIONS_MODE) return;
     const handleMouseLeave = (e: MouseEvent) => {
       if (!RESERVATIONS_MODE && e.clientY <= 0 && canShowPopup() && !popupOpen) {
         setPopupOpen(true);
@@ -86,7 +102,7 @@ const Index = () => {
       <AnnouncementTicker />
       <Hero onOpenPopup={handleCTA} />
       <ProofBar />
-      <Suspense fallback={null}>
+      <BelowFold>
         <TrustBar />
         <Services />
         <GuaranteeSection />
@@ -101,8 +117,9 @@ const Index = () => {
         <ZipChecker onStart={handleCTA} />
         <FinalCTA onOpenPopup={handleCTA} />
         <Footer />
-
-        {(
+      </BelowFold>
+      <Suspense fallback={null}>
+        {popupOpen && (
           <LeadPopup
             isOpen={popupOpen}
             onClose={() => setPopupOpen(false)}

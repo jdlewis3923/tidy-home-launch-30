@@ -1,8 +1,10 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+import { visualizer } from 'rollup-plugin-visualizer';
+import { gzipSync } from 'node:zlib';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -15,6 +17,17 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    visualizer({ filename: 'bundle-report.html', emitFile: true, gzipSize: true, brotliSize: true }),
+    {
+      name: 'tidy-bundle-budget',
+      generateBundle(_options, bundle) {
+        const chunks = Object.values(bundle).filter(item => item.type === 'chunk').map(chunk => ({
+          file: chunk.fileName, entry: chunk.isEntry, imports: chunk.imports,
+          dynamicImports: chunk.dynamicImports, gzipBytes: gzipSync(chunk.code).byteLength,
+        }));
+        this.emitFile({ type: 'asset', fileName: 'bundle-budget.json', source: JSON.stringify(chunks) });
+      },
+    } satisfies Plugin,
     mode === "development" && componentTagger(),
     // Offline app shell for the Pro Portal only. A root-scoped worker made
     // Android treat the customer dashboard as the already-installed Pro app.

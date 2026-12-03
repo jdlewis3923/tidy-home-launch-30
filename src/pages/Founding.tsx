@@ -31,6 +31,9 @@ import StarBurst from "@/components/motion/StarBurst";
 import { Switch } from "@/components/ui/switch";
 import exteriorPhoto from "@/assets/founding-exterior-reference-1536.webp";
 import exteriorSmall from "@/assets/founding-exterior-reference-600.webp";
+import exteriorAvifSmall from '@/assets/founding-exterior-600.avif.asset.json';
+import exteriorAvifMedium from '@/assets/founding-exterior-1000.avif.asset.json';
+import exteriorAvifLarge from '@/assets/founding-exterior-1536.avif.asset.json';
 import livingRoom from "@/assets/founding-living-room-600.webp";
 import tropicalLawn from "@/assets/founding-tropical-lawn-600.webp";
 import suvThumb from "@/assets/founding-suv-thumb-600.webp";
@@ -290,7 +293,7 @@ export default function Founding() {
       </Helmet>
 
       <header className="founding-landing-hero text-primary-foreground">
-        <img src={exteriorPhoto} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" />
+        <picture><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorPhoto} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
         <div className="founding-hero-shade" />
         <div className="founding-hero-shell">
           <div className="founding-topbar">
@@ -369,7 +372,7 @@ export default function Founding() {
                 <h2 className="founding-services-heading">{t("Pick your services")}</h2>
                 <div className="founding-service-list">
                   {SVCS.map(svc => <div key={svc} className="founding-service-row">
-                    <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} />
+                    <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
                     <Switch aria-label={t(SVC_LABEL[svc])} checked={s.services.includes(svc)} onCheckedChange={picked => set({ services: picked ? [...s.services, svc] : s.services.filter(x => x !== svc) })} />
                     <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{t("from")} {money(SIZE_PRICES[svc][1])}{per}</small></span>
                   </div>)}
@@ -448,7 +451,7 @@ export default function Founding() {
                     const line = lines.find(l => l?.service === svc);
                     const selected = s.services.includes(svc);
                     return <div key={svc} className="founding-service-row">
-                      <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} />
+                      <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
                       <Switch aria-label={t(SVC_LABEL[svc])} checked={selected} onCheckedChange={picked => picked ? addServiceAtPrice(svc) : set({ services: s.services.filter(x => x !== svc) })} />
                       <Button variant="ghost" className="founding-service-detail" onClick={() => selected ? go('sizes') : addServiceAtPrice(svc)}>
                         <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{line?.service === 'cleaning' && typeof line.size === 'number' ? `${language === 'es' ? cleaningBand(line.size)?.name.replace('Size','Tamaño').replace('Estate','Residencia') : cleaningBand(line.size)?.name} · ` : ''}{svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL[selected ? s.cadence[svc] : 'monthly'])}</small></span>

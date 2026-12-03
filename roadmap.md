@@ -1,3 +1,8 @@
+# Mobile performance (Dec 3)
+- [ ] Preserve all design/motion while isolating payment, animation features and chat; defer third parties with queued tracking.
+- [ ] Optimize responsive hero/below-fold media and self-host fonts; remove scroll-time layout reads and inspect initial bundle.
+- [ ] Run full tests and three mobile Lighthouse runs per requested route, record medians/CLS/bundle budget, publish and verify live artifacts; report unmet targets honestly.
+
 # Hanger response forecast (Dec 3)
 - [x] Audited owner-confirmed Label 1/2 artwork, live phone QR/legacy entries and settled $45 quote, pricing, service gates and comparable campaign evidence. Exact PDF QR decoding unverified; official Census APIs unavailable, demographic figures use labeled ACS-derived secondary sources.
 - [x] Calculated initial 1.2% scan / .48% reservation / .15% paid planning estimates; illustrative seven-drop 37,500-piece model through August yields 107 as-is / 165 plan-following active homes, before staffing constraints. Assumptions, source counts, churn and service mix explicitly separated from actuals/targets.

@@ -1,5 +1,5 @@
 import { ConfigState, calculatePricing } from '@/lib/dashboard-pricing';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import AnimatedNumber from '@/components/motion/AnimatedNumber';
 import { ReactNode } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';

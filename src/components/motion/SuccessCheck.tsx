@@ -2,7 +2,7 @@
  * SuccessCheck — animated checkmark draw + caption.
  * Drops in after a save/reschedule/etc completes. Auto-fades after ~800ms.
  */
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { MOTION, useReducedMotion } from '@/lib/motion';
 
 interface Props {

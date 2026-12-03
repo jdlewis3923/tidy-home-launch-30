@@ -7,7 +7,7 @@
  * small reward — not a Vegas slot machine.
  */
 import { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { Check } from 'lucide-react';
 
 interface Props {

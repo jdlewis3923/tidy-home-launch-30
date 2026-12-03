@@ -12,7 +12,14 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     const node = root.current;
     if (!node || !enabled) return;
     const seen = new WeakSet<Element>();
-    const photos = new Set<HTMLElement>();
+    const photos = new Map<HTMLElement, number>();
+    const visiblePhotos = new Set<HTMLElement>();
+    const photoObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      const photo = entry.target as HTMLElement;
+      photos.set(photo, entry.boundingClientRect.top + scrollY);
+      if (entry.isIntersecting) visiblePhotos.add(photo); else visiblePhotos.delete(photo);
+    }), { rootMargin: '64px' });
+    let maxScroll = 1;
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('motion-visible');
@@ -47,31 +54,41 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
         if (!input.hasAttribute('placeholder')) input.setAttribute('placeholder', ' ');
       });
       node.querySelectorAll<HTMLElement>('.founding-hero-photo, section > picture > img, section > img.absolute').forEach(photo => {
-        photo.classList.add('motion-parallax'); photos.add(photo);
+        if (photos.has(photo)) return;
+        photo.classList.add('motion-parallax');
+        photos.set(photo, photo.getBoundingClientRect().top + scrollY);
+        photoObserver.observe(photo);
       });
     };
     let frame = 0;
     const updateScroll = () => {
       frame = 0;
-      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      node.style.setProperty('--motion-progress', String(Math.min(1, scrollY / max)));
+      node.style.setProperty('--motion-progress', String(Math.min(1, scrollY / maxScroll)));
       node.classList.toggle('motion-scrolled', scrollY > 24);
-      node.classList.toggle('motion-long', max > innerHeight * 0.6);
-      if (!reduced) photos.forEach(photo => {
+      node.classList.toggle('motion-long', maxScroll > innerHeight * 0.6);
+      if (!reduced) visiblePhotos.forEach(photo => {
         if (!photo.isConnected) { photos.delete(photo); return; }
-        const rect = photo.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > innerHeight) return;
-        const distance = Math.max(-32, Math.min(32, -rect.top * MOTION.parallax));
+        const top = (photos.get(photo) ?? 0) - scrollY;
+        const distance = Math.max(-32, Math.min(32, -top * MOTION.parallax));
         photo.style.setProperty('--motion-parallax', `${distance}px`);
       });
     };
     const scroll = () => { if (!frame) frame = requestAnimationFrame(updateScroll); };
+    let prepareFrame = 0;
+    const measure = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      photos.forEach((_, photo) => photos.set(photo, photo.getBoundingClientRect().top + scrollY));
+      scroll();
+    };
+    const resizeObserver = new ResizeObserver(measure);
     const mutation = new MutationObserver(records => {
       // Animated numbers replace text nodes; never rescan the entire route per frame.
-      if (records.some(record => Array.from(record.addedNodes).some(added => added.nodeType === Node.ELEMENT_NODE))) { prepare(); scroll(); }
+      if (!prepareFrame && records.some(record => Array.from(record.addedNodes).some(added => added.nodeType === Node.ELEMENT_NODE))) {
+        prepareFrame = requestAnimationFrame(() => { prepareFrame = 0; prepare(); measure(); });
+      }
     });
-    prepare(); updateScroll(); mutation.observe(node, { childList: true, subtree: true });
-    window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', scroll);
+    prepare(); measure(); resizeObserver.observe(node); mutation.observe(node, { childList: true, subtree: true });
+    window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', measure, { passive: true });
     const invalid = (event: Event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement) || reduced) return;
@@ -81,8 +98,8 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     // Opacity only; never key/remount the router (checkout state must survive).
     const animation = node.animate?.([{ opacity: 0.65 }, { opacity: 1 }], { duration: MOTION.route });
     return () => {
-      observer.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', scroll); window.removeEventListener('resize', scroll); node.removeEventListener('invalid', invalid, true);
+      observer.disconnect(); photoObserver.disconnect(); resizeObserver.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame); cancelAnimationFrame(prepareFrame);
+      window.removeEventListener('scroll', scroll); window.removeEventListener('resize', measure); node.removeEventListener('invalid', invalid, true);
     };
   }, [pathname, reduced, enabled]);
   return <div ref={root} className={enabled ? 'tidy-motion' : undefined} data-reduced-motion={reduced || undefined}>
