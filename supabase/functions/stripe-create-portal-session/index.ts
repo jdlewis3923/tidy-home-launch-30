@@ -10,6 +10,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { withLogging } from '../_shared/withLogging.ts';
 
+import { stripeSecretKeyFor, stripeModeFor } from '../_shared/stripe-mode.ts';
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY');
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -59,7 +60,8 @@ Deno.serve(async (req) => {
           return { ok: false as const, error: 'no_subscription' };
         }
 
-        const stripe = new Stripe(STRIPE_SECRET_KEY, {
+        const accountMode = stripeModeFor(userData.user!.email);
+        const stripe = new Stripe(stripeSecretKeyFor(accountMode) ?? STRIPE_SECRET_KEY, {
           apiVersion: '2024-12-18.acacia',
           httpClient: Stripe.createFetchHttpClient(),
         });
@@ -77,7 +79,8 @@ Deno.serve(async (req) => {
           customer: subRow.stripe_customer_id,
           return_url: `${SITE_URL}/billing`,
         };
-        if (portalConfigId) portalParams.configuration = portalConfigId;
+        // The saved portal configuration is a live-mode object; test mode uses Stripe's default.
+        if (portalConfigId && accountMode === 'live') portalParams.configuration = portalConfigId;
 
         const session = await stripe.billingPortal.sessions.create(portalParams);
 

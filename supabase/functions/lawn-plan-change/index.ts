@@ -17,7 +17,7 @@ import { writeAlert } from '../_shared/alerts.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
-import { stripeSecretKey } from '../_shared/stripe-mode.ts';
+import { stripeSecretKey, stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
 import { visitsPerMonthFor, type CanonCadence } from '../_shared/pricing-canon.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
@@ -101,7 +101,7 @@ async function applyChange(changeId: string, remove = false): Promise<{ ok: bool
   if (!c) return { ok: false, error: 'not_found' };
   if (!remove && c.status !== 'ready_to_apply') return { ok: false, error: `not_ready:${c.status}` };
   try {
-    const key = stripeSecretKey();
+    const key = await stripeSecretKeyForUser(admin, c.user_id);
     if (!key) throw new Error('stripe_not_configured');
     const stripe = new Stripe(key, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
     const { data: sub } = await admin.from('subscriptions').select('id, stripe_subscription_id, services, plan_lines, sizes_json').eq('id', c.subscription_id).single();

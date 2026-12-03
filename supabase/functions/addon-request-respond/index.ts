@@ -24,6 +24,7 @@ import { vendorFetch } from '../_shared/http.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+import { stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY');
 
 const BodySchema = z.object({
@@ -31,11 +32,11 @@ const BodySchema = z.object({
   action: z.enum(['approve', 'decline']),
 }).strict();
 
-async function stripeForm(path: string, params: Record<string, string>) {
+async function stripeForm(path: string, params: Record<string, string>, key: string) {
   const resp = await vendorFetch(`https://api.stripe.com/v1/${path}`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
+      Authorization: `Bearer ${key}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: new URLSearchParams(params).toString(),
@@ -178,6 +179,8 @@ Deno.serve(async (req) => {
   if(reqRow.addon_key==='deep_clean') return jsonResponse({ok:false,error:'book_deep_clean_from_upcoming_visit'},409);
   if (!STRIPE_SECRET_KEY) return jsonResponse({ ok: false, error: 'missing_stripe_key' }, 500);
   if (!reqRow.customer_id) return jsonResponse({ ok: false, error: 'no_customer_on_request' }, 409);
+  // The member the add-on bills decides the key (isolated test accounts use the test key).
+  const accountKey = (await stripeSecretKeyForUser(admin, reqRow.customer_id)) ?? STRIPE_SECRET_KEY;
   if (!reqRow.amount_cents || reqRow.amount_cents <= 0) {
     return jsonResponse({ ok: false, error: 'addon_has_no_price' }, 409);
   }
@@ -204,7 +207,7 @@ Deno.serve(async (req) => {
       'metadata[job_id]': reqRow.job_id,
       'metadata[addon_key]': reqRow.addon_key ?? '',
       'metadata[source]': 'walkaround_addon',
-    });
+    }, accountKey);
     if (pi?.status !== 'succeeded') throw new Error(`payment_${pi?.status ?? 'unknown'}`);
     paymentIntentId = pi.id as string;
   } catch (e) {

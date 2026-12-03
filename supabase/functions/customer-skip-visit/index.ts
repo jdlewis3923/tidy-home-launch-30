@@ -16,7 +16,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { handleCors, jsonResponse } from "../_shared/cors.ts";
 import { withLogging } from "../_shared/withLogging.ts";
 import { applyMemberCredit } from "../_shared/member-credits.ts";
-import { stripeSecretKey } from "../_shared/stripe-mode.ts";
+import { stripeSecretKey, stripeSecretKeyFor, stripeModeFor } from "../_shared/stripe-mode.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -43,6 +43,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: "unauthorized" }, 401);
   }
   const userId = userData.user.id;
+  const accountKey = stripeSecretKeyFor(stripeModeFor(userData.user.email));
 
   let body: unknown;
   try {
@@ -189,8 +190,8 @@ Deno.serve(async (req) => {
         if (creditErr) throw new Error(creditErr.message);
 
         let creditStatus = "pending";
-        if (creditId && STRIPE_SECRET_KEY) {
-          const stripe = new Stripe(STRIPE_SECRET_KEY, {
+        if (creditId && accountKey) {
+          const stripe = new Stripe(accountKey, {
             apiVersion: "2024-12-18.acacia",
             httpClient: Stripe.createFetchHttpClient(),
           });

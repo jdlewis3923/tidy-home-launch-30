@@ -15,7 +15,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { sendBrevoEmail as sendViaBrevo } from '../_shared/brevo-send.ts';
 import { vendorFetch } from '../_shared/http.ts';
-import { stripeSecretKey, stripeModeConflict } from '../_shared/stripe-mode.ts';
+import { stripeSecretKey, stripeModeConflict, stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -66,6 +66,7 @@ Deno.serve(async (req) => {
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const accountKey = await stripeSecretKeyForUser(admin, userId);
 
   // Look up addon from catalog (single source of truth)
   const { data: addon, error: addonErr } = await admin
@@ -139,12 +140,12 @@ Deno.serve(async (req) => {
 
   if (isFree) {
     // Nothing is charged — no Stripe invoice item at all.
-  } else if (STRIPE_SECRET_KEY && sub?.stripe_customer_id) {
+  } else if (accountKey && sub?.stripe_customer_id) {
     try {
       // Integrations reference lookup_key, never a stored price id.
       const lk = await vendorFetch(
         `https://api.stripe.com/v1/prices?active=true&limit=1&lookup_keys[]=${encodeURIComponent(addon.lookup_key as string)}`,
-        { headers: { 'Authorization': `Bearer ${STRIPE_SECRET_KEY}` } },
+        { headers: { 'Authorization': `Bearer ${accountKey}` } },
       );
       const lkJson = await lk.json();
       const resolvedPriceId = lkJson?.data?.[0]?.id as string | undefined;
@@ -157,7 +158,7 @@ Deno.serve(async (req) => {
       const resp = await vendorFetch('https://api.stripe.com/v1/invoiceitems', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${STRIPE_SECRET_KEY}`,
+          'Authorization': `Bearer ${accountKey}`,
           'Content-Type': 'application/x-www-form-urlencoded',
           ...(addon_key==='deep_clean' ? {'Idempotency-Key':`deep-clean:${userId}:${resolvedVisitId}:${addon.lookup_key}`} : {}),
         },
@@ -195,10 +196,10 @@ Deno.serve(async (req) => {
   }).select('id').single();
 
   if (insErr) {
-    if(addon_key==='deep_clean' && stripeInvoiceItemId && STRIPE_SECRET_KEY) {
+    if(addon_key==='deep_clean' && stripeInvoiceItemId && accountKey) {
       const {data:existing}=await admin.from('addon_attaches').select('id').eq('stripe_invoice_item_id',stripeInvoiceItemId).maybeSingle();
       if(existing)return jsonResponse({ok:true,attach_id:existing.id,status:'pending_visit'});
-      const reversal=await vendorFetch(`https://api.stripe.com/v1/invoiceitems/${stripeInvoiceItemId}`,{method:'DELETE',headers:{Authorization:`Bearer ${STRIPE_SECRET_KEY}`}});
+      const reversal=await vendorFetch(`https://api.stripe.com/v1/invoiceitems/${stripeInvoiceItemId}`,{method:'DELETE',headers:{Authorization:`Bearer ${accountKey}`}});
       if(!reversal.ok)await admin.from('admin_alerts').insert({alert_type:'deep_clean_billing_reconcile',level:'critical',category:'operations',title:'Deep Clean billing needs reconciliation',body:'The booking could not be saved and its invoice item could not be removed.',context:{user_id:userId,visit_id:resolvedVisitId,stripe_invoice_item_id:stripeInvoiceItemId}});
     }
     return jsonResponse({ ok: false, error: 'insert_failed', detail: insErr.message }, 500);

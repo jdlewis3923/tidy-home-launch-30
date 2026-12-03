@@ -11,6 +11,7 @@ import { vendorFetch } from '../_shared/http.ts';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
+import { stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY');
 
 const BodySchema = z.object({ attach_id: z.string().uuid() });
@@ -38,6 +39,7 @@ Deno.serve(async (req) => {
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const accountKey = await stripeSecretKeyForUser(admin, userId);
 
   const { data: row, error } = await admin
     .from('addon_attaches')
@@ -51,11 +53,11 @@ Deno.serve(async (req) => {
   }
 
   // Stripe delete (only works for non-invoiced items)
-  if (STRIPE_SECRET_KEY && row.stripe_invoice_item_id) {
+  if (accountKey && row.stripe_invoice_item_id) {
     try {
       await vendorFetch(`https://api.stripe.com/v1/invoiceitems/${row.stripe_invoice_item_id}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${STRIPE_SECRET_KEY}` },
+        headers: { 'Authorization': `Bearer ${accountKey}` },
       });
     } catch (err) { console.error('[detach-addon] stripe', err); }
   }

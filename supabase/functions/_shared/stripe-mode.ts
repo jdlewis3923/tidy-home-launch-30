@@ -61,3 +61,15 @@ export function stripeModeConflictFor(mode: StripeMode): string | null {
   return null;
 }
 
+
+/** Key for one member's own Stripe objects; a failed account read keeps the server-wide mode. */
+// deno-lint-ignore no-explicit-any
+export async function stripeSecretKeyForUser(admin: any, userId: string | null | undefined): Promise<string | null> {
+  if (!userId) return stripeSecretKey();
+  try {
+    const { data } = await admin.auth.admin.getUserById(userId);
+    return stripeSecretKeyFor(stripeModeFor(data?.user?.email));
+  } catch {
+    return stripeSecretKey();
+  }
+}

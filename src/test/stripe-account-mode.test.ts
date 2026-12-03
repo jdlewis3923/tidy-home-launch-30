@@ -28,3 +28,15 @@ describe('per-account Stripe mode', () => {
     expect(stripeSecretKeyFor('live')).toBe('sk_live_x');
   });
 });
+
+describe('member-scoped Stripe key', () => {
+  it('uses the test key only for an isolated test member and live otherwise', async () => {
+    env.set('STRIPE_SECRET_KEY', 'sk_live_x');
+    env.set('STRIPE_TEST_SECRET_KEY', 'sk_test_y');
+    const { stripeSecretKeyForUser } = await import('../../supabase/functions/_shared/stripe-mode.ts');
+    const admin = (email: string | null, fail = false) => ({ auth: { admin: { getUserById: async () => { if (fail) throw new Error('down'); return { data: { user: { email } } }; } } } });
+    expect(await stripeSecretKeyForUser(admin('agent-test+1@example.com'), 'u1')).toBe('sk_test_y');
+    expect(await stripeSecretKeyForUser(admin('member@gmail.com'), 'u2')).toBe('sk_live_x');
+    expect(await stripeSecretKeyForUser(admin(null, true), 'u3')).toBe('sk_live_x');
+  });
+});
