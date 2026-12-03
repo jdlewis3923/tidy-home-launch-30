@@ -2248,6 +2248,13 @@
       "when": 1796245816929,
       "tag": "0320_current_member_guide_checkout_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 321,
+      "version": "7",
+      "when": 1796263434012,
+      "tag": "0321_checkout_email_delivery_claims",
+      "breakpoints": true
     }
   ]
 }

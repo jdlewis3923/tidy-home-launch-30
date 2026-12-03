@@ -40,6 +40,7 @@ const BodySchema = z.object({
   params: z.record(z.string(), z.unknown()).default({}),
   sender: z.object({ name: z.string(), email: z.string().email() }).optional(),
   tags: z.array(z.string()).optional(),
+  idempotency_key: z.string().min(8).max(1024).optional(),
   // Rejected on purpose — declared so we can return a clear error, not ignore it.
   htmlContent: z.unknown().optional(),
   html: z.unknown().optional(),
@@ -185,6 +186,7 @@ Deno.serve(async (req) => {
       sender,
       tags,
       label: `send-brevo-email:${key}`,
+      idempotencyKey: parsed.data.idempotency_key,
       transport: 'gateway',
     });
 
@@ -200,6 +202,7 @@ Deno.serve(async (req) => {
       template: key,
       template_id,
       message_id: result.messageId ?? null,
+      already_sent: result.alreadySent ?? false,
       recipients: recipients.length,
     }, 200);
   } catch (err) {

@@ -22,6 +22,7 @@ import { EMAIL, emailKeyForId, missingRequiredParams } from '../_shared/emailTem
 import { vendorFetch } from '../_shared/http.ts';
 import { e164Phone } from '../_shared/customer-confirmation.ts';
 import { customerTransactionPurpose } from '../_shared/notification-routing.ts';
+import { customerEventEmailKey, deliverEmailOnce, restEmailDeliveryStore } from '../_shared/transactional-email-delivery.ts';
 
 const REQUIRED_ENV = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] as const;
 
@@ -91,6 +92,7 @@ async function dispatchBrevoTemplate(
         to: { email, name: name || undefined },
         params,
         tags: [eventName],
+        idempotency_key: customerEventEmailKey(eventName, payload, userId),
       }),
     });
     const body = await res.json().catch(() => ({}));
@@ -351,16 +353,28 @@ Deno.serve(async (req) => {
           return { ok: true as const, skipped: 'no_url_configured' as const };
         }
 
-        const res = await vendorFetch(zapUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ event_name, lang, user_id, ...payload }),
-        });
-        const text = await res.text().catch(() => '');
-        if (!res.ok) {
-          throw new Error(`zapier ${event_name} returned ${res.status}: ${text.slice(0, 200)}`);
+        const key = customerEventEmailKey(event_name, payload, user_id);
+        let email = typeof payload.email === 'string' ? payload.email : '';
+        if (key && !email && user_id) {
+          const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+          const { data } = await admin.auth.admin.getUserById(user_id);
+          email = data?.user?.email ?? '';
         }
-        return { ok: true as const, status: res.status, dispatched: true as const };
+        const dispatch = async (token: string) => {
+          const res = await vendorFetch(zapUrl, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event_name, lang, user_id, ...payload, email_idempotency_key: key }),
+          });
+          await res.text().catch(() => '');
+          // This ID records Zap acceptance ONLY, not email delivery. A provider
+          // receipt remains necessary to establish actual delivery downstream.
+          return { sent: res.ok, status: res.status, messageId: res.ok ? `zap-accepted:${token}` : null, reason: res.ok ? undefined : 'http_error' };
+        };
+        const sent = key && email
+          ? await deliverEmailOnce(restEmailDeliveryStore(SUPABASE_URL, SERVICE_KEY, vendorFetch), `${key}:${email.trim().toLowerCase()}`, email, dispatch)
+          : await dispatch(crypto.randomUUID());
+        return { ok: sent.sent, status: sent.status, dispatched: sent.sent && !sent.alreadySent, already_sent: sent.alreadySent ?? false,
+          error: sent.sent ? undefined : sent.reason, email_delivery: 'unverified' };
       },
     }).catch((err) => {
       const message = err instanceof Error ? err.message : 'unknown error';

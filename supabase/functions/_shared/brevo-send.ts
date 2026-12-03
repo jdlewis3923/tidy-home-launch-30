@@ -19,6 +19,7 @@ import { brandHostedTemplate, ensureTidyEmailBranding, isTidyEmailCompliant, isR
 import { isOwnerEmail } from './owner-email.ts';
 import { savedCardExpiry } from './card-expiry.ts';
 import { adminDigestHeld, type MessagePurpose } from './notification-routing.ts';
+import { deliverEmailOnce, restEmailDeliveryStore } from './transactional-email-delivery.ts';
 
 export type BrevoRecipient = { email: string; name?: string };
 export type BrevoAttachment = { url?: string; content?: string; name: string };
@@ -51,12 +52,17 @@ export interface SendBrevoEmailOptions {
   adminChannel?: 'urgent' | 'digest' | 'test';
   /** Customer transactions are never held just because the recipient is the owner. */
   messagePurpose?: MessagePurpose;
+  /** Stable logical-message identity; never a timestamp or page-load ID. */
+  idempotencyKey?: string;
+  /** Provider UUID reused across retries of this exact request. */
+  providerIdempotencyKey?: string;
 }
 
 export interface SendBrevoEmailResult {
   sent: boolean;
   heldForDigest?: boolean;
-  reason?: 'blacklisted' | 'no_api_key' | 'no_recipient' | 'no_card_expiry' | 'branding_error' | 'http_error' | 'network_error';
+  alreadySent?: boolean;
+  reason?: 'blacklisted' | 'no_api_key' | 'no_recipient' | 'no_card_expiry' | 'branding_error' | 'http_error' | 'network_error' | 'delivery_tracking_error' | 'delivery_pending' | 'provider_duplicate';
   status?: number;
   messageId?: string | null;
   blockedRecipients?: string[];
@@ -150,6 +156,24 @@ export async function isBrevoBlacklisted(
 export async function sendBrevoEmail(
   opts: SendBrevoEmailOptions,
 ): Promise<SendBrevoEmailResult> {
+  if (!opts.idempotencyKey) return sendBrevoEmailUnclaimed(opts);
+  const url = env('SUPABASE_URL'); const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY');
+  const recipients = normalizeRecipients(opts.to);
+  if (!url || !serviceKey || recipients.length !== 1) return { sent: false, reason: 'delivery_tracking_error' };
+  const recipient = recipients[0];
+  if (!recipient) return { sent: false, reason: 'no_recipient' };
+  const result = await deliverEmailOnce(restEmailDeliveryStore(url, serviceKey, opts.fetchImpl ?? vendorFetch), opts.idempotencyKey, recipient.email,
+    (token) => sendBrevoEmailUnclaimed({ ...opts, providerIdempotencyKey: token }));
+  if (result.reason === 'delivery_pending' || result.reason === 'delivery_tracking_error') {
+    await logIntegrationEvent({ source: 'internal', event: `email.delivery_reconcile:${opts.label ?? 'brevo'}`, status: 'error', error_message: result.reason });
+    await holdForDigest('admin_email', 'Email delivery needs receipt verification', `email-delivery:${opts.label ?? 'brevo'}`);
+  }
+  return result as SendBrevoEmailResult;
+}
+
+async function sendBrevoEmailUnclaimed(
+  opts: SendBrevoEmailOptions,
+): Promise<SendBrevoEmailResult> {
   const doFetch = opts.fetchImpl ?? vendorFetch;
   const apiKey = opts.apiKey ?? env('BREVO_API_KEY');
   const lovableKey = opts.lovableApiKey ?? env('LOVABLE_API_KEY');
@@ -206,7 +230,7 @@ export async function sendBrevoEmail(
     recipients = keep;
   }
 
-  const body: Record<string, unknown> = { to: recipients };
+  const body: Record<string, unknown> = { to: recipients, headers: { idempotencyKey: opts.providerIdempotencyKey ?? crypto.randomUUID() } };
   if (opts.templateId) body.templateId = Number(opts.templateId);
   if (opts.params) body.params = opts.params;
   if (opts.subject) body.subject = opts.subject;
@@ -284,6 +308,9 @@ export async function sendBrevoEmail(
   }
   if (!res.ok) {
     const text = await res.text().catch(() => '');
+    // Brevo's duplicate_parameter means the first request was accepted, but
+    // is not a delivery receipt. Keep uncertain until its real ID is read back.
+    if (text.includes('duplicate_parameter') && /idempoten/i.test(text)) return { sent: false, reason: 'provider_duplicate', status: res.status };
     console.error(`[${label}] brevo send failed`, res.status, text.slice(0, 500));
     await logIntegrationEvent({
       source: 'brevo', event: `email.send:${label}`, status: 'error',

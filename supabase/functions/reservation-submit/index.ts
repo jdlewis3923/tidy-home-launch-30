@@ -17,6 +17,7 @@ import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { esc, logEmail, reservationConfirmEmail, foundingConfirmEmail, reservationConfirmSms, svcLabel } from '../_shared/reservation-emails.ts';
 import { CLEANING_MONTHLY, cleaningSizeFromRange, cleaningBand, type CleaningSize, type CanonCadence } from '../_shared/pricing-canon.ts';
 import { reservationScopeRows, reservationEmailGifts } from '../_shared/reservation-email-v2.ts';
+import { reservationEmailKey } from '../_shared/transactional-email-delivery.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Any day'] as const;
@@ -73,8 +74,8 @@ async function notify(row: any, isUpdate: boolean, page: string) {
     const em = page === 'founding'
       ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []))
       : reservationConfirmEmail(row, cfg, scopeHtml);
-    const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'] });
-    await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, em.subject, sent, 'reservation-submit');
+    const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
+    if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, em.subject, sent, 'reservation-submit');
     if (!sent.sent) throw new Error(sent.reason ?? 'send failed');
   });
   await step('member text', async () => {

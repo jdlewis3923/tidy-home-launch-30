@@ -57,3 +57,4 @@
 - English startup excludes the Spanish dictionary; Spanish suspends until its unchanged dictionary loads, and public route code warms alongside visibility reads without bypassing gates — why: smaller startup with complete translation and identical access rules.
 - Toast renderers load on interaction or pending notices; nonessential chat/pixels start after idle warmup, while explicit chat requests and queued attribution remain immediate — why: third-party scripts must not compete with initial mobile rendering.
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
+- Checkout email claims use transactional_email_deliveries; ambiguous sends await receipts — why: back/retries cannot duplicate mail.

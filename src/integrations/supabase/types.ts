@@ -10937,6 +10937,46 @@ export type Database = {
         }
         Relationships: []
       }
+      transactional_email_deliveries: {
+        Row: {
+          accepted_at: string | null
+          attempts: number
+          claim_token: string
+          created_at: string
+          delivery_key: string
+          error_message: string | null
+          provider_message_id: string | null
+          recipient: string
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          attempts?: number
+          claim_token?: string
+          created_at?: string
+          delivery_key: string
+          error_message?: string | null
+          provider_message_id?: string | null
+          recipient: string
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          attempts?: number
+          claim_token?: string
+          created_at?: string
+          delivery_key?: string
+          error_message?: string | null
+          provider_message_id?: string | null
+          recipient?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       unmatched_texts: {
         Row: {
           body: string
@@ -12027,6 +12067,10 @@ export type Database = {
         Args: { _contractor_id: string; _kind: string; _scope: string }
         Returns: boolean
       }
+      claim_transactional_email: {
+        Args: { _key: string; _recipient: string }
+        Returns: Json
+      }
       cleaning_apply_verified_quote: {
         Args: { _reservation: string }
         Returns: undefined
@@ -12236,6 +12280,16 @@ export type Database = {
         Returns: number
       }
       feature_enabled: { Args: { _key: string }; Returns: boolean }
+      finish_transactional_email: {
+        Args: {
+          _error?: string
+          _key: string
+          _message_id?: string
+          _state: string
+          _token: string
+        }
+        Returns: boolean
+      }
       first_three_checkin_reply: {
         Args: { _body: string; _phone: string; _sid: string }
         Returns: Json

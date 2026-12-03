@@ -12,6 +12,7 @@ import { convertEmail, foundingConfirmEmail, logEmail } from '../_shared/reserva
 import { reservationScopeRows, reservationEmailGifts } from '../_shared/reservation-email-v2.ts';
 import { loadLaunchConfig, easternTodayIso } from '../_shared/launch-config.ts';
 import { launchScope } from '../_shared/launch.ts';
+import { reservationEmailKey } from '../_shared/transactional-email-delivery.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const Body = z.object({
@@ -87,8 +88,8 @@ Deno.serve(async (req) => {
 
   const { error: upErr } = await admin.from('reservations').update({ invite_token: t, invited_at: new Date().toISOString(), status: 'invited', assigned_day: b.day, assigned_window: b.window, assigned_pro_first_name: b.pro_first_name }).eq('id', r.id);
   if (upErr) return jsonResponse({ ok: false, error: upErr.message }, 409);
-  const sent = await sendBrevoEmail({ to: { email: r.email, name: r.first_name }, marketing: false, subject: msg.subject, htmlContent: msg.html, label: 'reservation-convert', tags: ['reservation'] });
-  await logEmail(admin, 'reservation-convert', r.email, msg.subject, sent, 'reservation-admin');
+  const sent = await sendBrevoEmail({ to: { email: r.email, name: r.first_name }, marketing: false, subject: msg.subject, htmlContent: msg.html, label: 'reservation-convert', tags: ['reservation'], idempotencyKey: reservationEmailKey('convert', r.id, r.email, { day: b.day, window: b.window, pro: b.pro_first_name }) });
+  if (!sent.alreadySent) await logEmail(admin, 'reservation-convert', r.email, msg.subject, sent, 'reservation-admin');
   let sms: string = 'no_consent';
   const phone = toE164(r.phone);
   if (phone && r.sms_consent) {
@@ -97,5 +98,5 @@ Deno.serve(async (req) => {
     sms = q.queued ? 'queued' : (q.error ?? 'failed');
   }
   await admin.from('admin_workday_events').insert({ event_type: 'reservation_invited', actor_type: 'admin', actor_user_id: auth.userId, title: `Convert sent · ${r.first_name}`, detail: `${b.day}, ${b.window} with ${b.pro_first_name} · email ${sent.sent ? 'sent' : sent.reason} · text ${sms}`, action_url: '/admin/reservations', metadata: { reservation_id: r.id } });
-  return jsonResponse({ ok: true, email: sent.sent ? 'sent' : sent.reason, sms, link });
+  return jsonResponse({ ok: sent.sent, email: sent.alreadySent ? 'already_sent' : sent.sent ? 'sent' : sent.reason, sms, link });
 });
