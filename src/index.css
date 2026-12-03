@@ -1859,3 +1859,15 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-step-image { position:relative; }
 .founding-step-image > span { bottom:12px; left:12px; top:auto; }
 @media (prefers-reduced-motion:reduce) { .tidy-motion button:active:not(:disabled) { transform:none!important; } }
+
+/* Phones: skip style/layout for below-fold founding sections until they near the viewport. */
+@media (max-width: 767px) {
+  .founding-landing-main > :is(.founding-plans-section, .founding-how-section, .founding-trust-section, .founding-footer-section) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+}
+/* Phones: blur behind translucent surfaces costs a full repaint per frame; solid-enough fills read the same. */
+@media (max-width: 767px) {
+  .tidy-motion *, .tidy-motion *::before, .tidy-motion *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}

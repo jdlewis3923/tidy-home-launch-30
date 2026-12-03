@@ -12,6 +12,10 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     const node = root.current;
     if (!node || !enabled) return;
     const seen = new WeakSet<Element>();
+    // Phones skip scroll parallax: per-frame style writes cost more than they add.
+    const parallax = !reduced && !window.matchMedia('(pointer: coarse)').matches;
+    const bar = node.querySelector<HTMLElement>(':scope > .tidy-scroll-progress');
+    let scrolled = false; let long = false;
     const photos = new Map<HTMLElement, number>();
     const visiblePhotos = new Set<HTMLElement>();
     const photoObserver = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -26,23 +30,26 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
         observer.unobserve(entry.target);
       }
     }), { threshold: 0.06 });
+    // Classify sections asynchronously: IntersectionObserver reports geometry
+    // after layout, so first paint never pays a forced synchronous layout.
+    const classify = new IntersectionObserver(entries => entries.forEach(entry => {
+      const section = entry.target as HTMLElement;
+      classify.unobserve(section);
+      if (!entry.isIntersecting && entry.boundingClientRect.top > window.innerHeight * 0.92) {
+        section.classList.add('motion-reveal'); observer.observe(section);
+      } else section.classList.add('motion-visible');
+    }));
     const prepare = () => {
       // Mockup screens own their reveal/parallax motion. A second global pass
       // repeatedly measured the same dashboard during async account updates.
       if (node.querySelector('.mockup-page')) return;
-      // Read geometry once, before any class/style writes; interleaving forced a
-      // fresh layout for every section on a long mobile page.
       const sections = Array.from(node.querySelectorAll<HTMLElement>('section, [data-motion-reveal]')).filter(section => !seen.has(section));
-      const sectionTops = new Map(sections.map(section => [section, section.getBoundingClientRect().top]));
-      const newPhotos = Array.from(node.querySelectorAll<HTMLElement>('.founding-hero-photo, section > picture > img, section > img.absolute')).filter(photo => !photos.has(photo));
-      const photoTops = new Map(newPhotos.map(photo => [photo, photo.getBoundingClientRect().top + scrollY]));
+      const newPhotos = parallax ? Array.from(node.querySelectorAll<HTMLElement>('.founding-hero-photo, section > picture > img, section > img.absolute')).filter(photo => !photos.has(photo)) : [];
       sections.forEach(section => {
         if (seen.has(section)) return; seen.add(section);
         // First paint is never hidden; avoid nested section/reveal double animation.
         if (!section.closest('.motion-reveal') && !section.matches('.checkout-header-band, .founding-quote-card') && !section.matches('.tidy-reveal') && !section.querySelector('.tidy-reveal, .reveal-init, .reveal-in')) {
-          if ((sectionTops.get(section) ?? 0) > window.innerHeight * 0.92) {
-            section.classList.add('motion-reveal'); observer.observe(section);
-          } else section.classList.add('motion-visible');
+          classify.observe(section);
         }
         section.querySelectorAll<HTMLElement>(':scope > div > ul > li, :scope > div > ol > li').forEach((child, i) => {
           if (child.classList.contains('motion-stagger')) return;
@@ -64,17 +71,19 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
       });
       newPhotos.forEach(photo => {
         photo.classList.add('motion-parallax');
-        photos.set(photo, photoTops.get(photo) ?? 0);
+        photos.set(photo, 0);
         photoObserver.observe(photo);
       });
     };
     let frame = 0;
     const updateScroll = () => {
       frame = 0;
-      node.style.setProperty('--motion-progress', String(Math.min(1, scrollY / maxScroll)));
-      node.classList.toggle('motion-scrolled', scrollY > 24);
-      node.classList.toggle('motion-long', maxScroll > innerHeight * 0.6);
-      if (!reduced) visiblePhotos.forEach(photo => {
+      // Only the progress bar reads the variable; setting it on the route root
+      // restyled every descendant on every scroll frame.
+      bar?.style.setProperty('--motion-progress', String(Math.min(1, scrollY / maxScroll)));
+      if ((scrollY > 24) !== scrolled) { scrolled = !scrolled; node.classList.toggle('motion-scrolled', scrolled); }
+      if ((maxScroll > innerHeight * 0.6) !== long) { long = !long; node.classList.toggle('motion-long', long); }
+      if (parallax) visiblePhotos.forEach(photo => {
         if (!photo.isConnected) { photos.delete(photo); return; }
         const top = (photos.get(photo) ?? 0) - scrollY;
         const distance = Math.max(-32, Math.min(32, -top * MOTION.parallax));
@@ -83,19 +92,20 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     };
     const scroll = () => { if (!frame) frame = requestAnimationFrame(updateScroll); };
     let prepareFrame = 0;
+    // Runs from ResizeObserver (after layout), so these reads are not forced.
     const measure = () => {
       maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      photos.forEach((_, photo) => photos.set(photo, photo.getBoundingClientRect().top + scrollY));
+      if (parallax) photos.forEach((_, photo) => photos.set(photo, photo.getBoundingClientRect().top + scrollY));
       scroll();
     };
     const resizeObserver = new ResizeObserver(measure);
     const mutation = new MutationObserver(records => {
       // Animated numbers replace text nodes; never rescan the entire route per frame.
       if (!prepareFrame && records.some(record => Array.from(record.addedNodes).some(added => added.nodeType === Node.ELEMENT_NODE))) {
-        prepareFrame = requestAnimationFrame(() => { prepareFrame = 0; prepare(); measure(); });
+        prepareFrame = requestAnimationFrame(() => { prepareFrame = 0; prepare(); });
       }
     });
-    prepare(); measure(); resizeObserver.observe(node); mutation.observe(node, { childList: true, subtree: true });
+    prepare(); resizeObserver.observe(node); mutation.observe(node, { childList: true, subtree: true });
     window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', measure, { passive: true });
     const invalid = (event: Event) => {
       const target = event.target;
@@ -106,7 +116,7 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     // Opacity only; never key/remount the router (checkout state must survive).
     const animation = node.animate?.([{ opacity: 0.65 }, { opacity: 1 }], { duration: MOTION.route });
     return () => {
-      observer.disconnect(); photoObserver.disconnect(); resizeObserver.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame); cancelAnimationFrame(prepareFrame);
+      observer.disconnect(); classify.disconnect(); photoObserver.disconnect(); resizeObserver.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame); cancelAnimationFrame(prepareFrame);
       window.removeEventListener('scroll', scroll); window.removeEventListener('resize', measure); node.removeEventListener('invalid', invalid, true);
     };
   }, [pathname, reduced, enabled]);
