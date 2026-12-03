@@ -122,6 +122,9 @@ export default function MemberPhoto({ topic, hero = false, className = '', alt =
   observer.observe(ref.current);
   return () => observer.disconnect();
  }, [hero]);
+ useEffect(() => {
+  if(hero && window.matchMedia('(max-width:767px)').matches) { try { localStorage.setItem('tidy:hero-src', mobileAvif); } catch { /* storage blocked */ } }
+ }, [hero, mobileAvif]);
  const sizes = hero ? '(max-width:767px) 100vw, (max-width:1440px) 100vw, 1440px' : '(max-width:767px) 100vw, 50vw';
  return <picture ref={ref} className={className}>
   {visible && <>
