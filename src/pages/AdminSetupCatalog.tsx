@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/setup-catalog — One-time Stripe catalog bootstrap.
  *

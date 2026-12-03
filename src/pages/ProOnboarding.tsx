@@ -1,6 +1,8 @@
+import "@/styles/area-utilities.css";
 import { useCallback,useEffect,useState } from "react";
 import { Link,Navigate } from "react-router-dom";
 import { m as motion,useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { CheckCircle2,Circle,Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import ProShell from "@/components/pro/portal/ProShell";
@@ -9,7 +11,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { signingChecks,type SigningState } from "@/lib/signing-day";
 import { CLEANING_BASE_PAY,CONTRACTOR_VISIT_PAY,CONTRACTOR_SHINE_PAY } from "@/lib/pricing-canon";
 import { toast } from "sonner";
-export default function ProOnboarding(){
+function ProOnboarding(){
  const [state,setState]=useState<SigningState|null>(null);const [loading,setLoading]=useState(true);const [authed,setAuthed]=useState(true);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
  const {language}=useLanguage();const es=language==="es";const reduce=useReducedMotion();
  const load=useCallback(async()=>{const {data:u}=await supabase.auth.getUser();if(!u.user){setAuthed(false);setLoading(false);return;}const {data,error:e}=await supabase.rpc("signing_day_state",{});if(e)setError(e.message);else setState(data as unknown as SigningState);setLoading(false);},[]);
@@ -27,3 +29,5 @@ export default function ProOnboarding(){
  <section className="flex flex-col gap-3 border-t border-border pt-4"><Link className="text-primary underline" to="/pro/orientation/on-the-job">{es?"Estándar de servicio":"Service standard"}</Link><Link className="text-primary underline" to="/pro/orientation/before-you-work">{es?"Hoja de seguro · EN/ES":"Insurance sheet · EN/ES"}</Link></section>
  </>}</div></ProShell>;
 }
+
+export default withMotion(ProOnboarding);

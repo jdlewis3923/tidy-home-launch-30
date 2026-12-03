@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * AdminOnboarding — the full Pro onboarding program rendered as live, readable
  * content (never a download link), sourced from `onboarding_module`.

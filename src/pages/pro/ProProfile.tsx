@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Profile — /pro/profile
  * Insurance certificate upload (the one thing that unblocks visit actions),
@@ -7,6 +8,7 @@ import LanguagePreference from "@/components/LanguagePreference";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { Bell, Camera, Car, ChevronRight, CircleHelp, CreditCard, FileUp, Globe, LogOut, ShieldCheck, User, ArrowLeft, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import LanguageSheet from "@/components/pro/portal/LanguageSheet";
@@ -19,7 +21,7 @@ import { SHOT_LIST } from "@/lib/visitShotList";
 import { useProSession } from "@/hooks/useProSession";
 import { supabase } from "@/integrations/supabase/client";
 
-export default function ProProfile() {
+function ProProfile() {
   const navigate = useNavigate();
   const { me, coi, isOwner, userId, loading, reload } = useProSession();
   const [carrier, setCarrier] = useState("");
@@ -160,3 +162,5 @@ export default function ProProfile() {
     </ProShell>
   );
 }
+
+export default withMotion(ProProfile);

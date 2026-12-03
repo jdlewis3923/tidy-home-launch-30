@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Admin visit photo feed — /admin/photos. Live as Pros upload. Photos stay private (signed URLs). */
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";

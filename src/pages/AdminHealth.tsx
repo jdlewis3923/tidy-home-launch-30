@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/health — Phase 8 integration observability dashboard.
  *

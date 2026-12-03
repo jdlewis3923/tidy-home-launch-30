@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Tidy — one button per onboarding email.
  *

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Scorecards — /admin/hiring/phone/:id, /admin/hiring/ref/:id, /admin/hiring/interview/:id (hiring v5)
  * One component, three kinds. PASS rules enforced client-side and re-checked on save.

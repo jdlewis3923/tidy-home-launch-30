@@ -8,8 +8,9 @@ import "@/styles/route-surfaces.css";
 import { X } from 'lucide-react';
 import { ReactNode, useEffect } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import withMotion from "@/components/motion/withMotion";
 
-export default function CalmModal({
+function CalmModal({
   open,
   title,
   subtitle,
@@ -87,3 +88,5 @@ export default function CalmModal({
     </AnimatePresence>
   );
 }
+
+export default withMotion(CalmModal);

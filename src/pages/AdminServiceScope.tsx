@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/service-scope — edit what each service includes. Publishing creates a
  * new scope version; existing members keep theirs for 30 days after notice.

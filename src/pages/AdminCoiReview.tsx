@@ -1,5 +1,7 @@
+import "@/styles/area-utilities.css";
 import { useEffect, useState } from "react";
 import { m as motion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +26,7 @@ interface Row {
   coi_review_notes: string | null;
 }
 
-export default function AdminCoiReview() {
+function AdminCoiReview() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [signed, setSigned] = useState<Record<string, string>>({});
@@ -167,3 +169,5 @@ export default function AdminCoiReview() {
     </div>
   );
 }
+
+export default withMotion(AdminCoiReview);

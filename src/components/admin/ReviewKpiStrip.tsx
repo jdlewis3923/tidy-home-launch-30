@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Reviews as a growth metric: total, per 100 active members, review bonus paid. */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

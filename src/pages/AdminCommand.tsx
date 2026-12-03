@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import PathToAugustCard from '@/components/admin/PathToAugustCard';
 import BookingAttribution from '@/components/admin/BookingAttribution';
 /**

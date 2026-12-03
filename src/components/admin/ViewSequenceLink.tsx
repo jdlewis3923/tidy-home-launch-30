@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Admin-only "View the sequence" link. Opens the current Onboarding Sequence
  * PDF (company_documents.doc_key = 'onboarding-sequence') from the private

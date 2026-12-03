@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Push opt-in — permission is only ever asked from this button's tap.
  *

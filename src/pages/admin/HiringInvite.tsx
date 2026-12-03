@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Invite — /admin/hiring/invite (hiring v5)
  * Paste rows (first name | phone | service | language | source); each person is

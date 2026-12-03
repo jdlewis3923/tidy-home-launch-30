@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 // Admin Unified Support Inbox: SMS + web chat in one place, with realtime updates.
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";

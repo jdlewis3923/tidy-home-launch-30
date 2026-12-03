@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Onboarding step: put Tidy on the home screen, then turn notifications on.
  *

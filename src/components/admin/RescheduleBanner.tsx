@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Red strip at the top of the admin dashboard while any visit needs a manual reschedule. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Per-service gate cards for /admin/site-status.
  *

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Pro job card — the booked scope for this visit, read from service_scope at the member's version. */
 import { outdoorSpigotLine } from "@/lib/utility-use";
 import { useLanguage } from "@/contexts/LanguageContext";

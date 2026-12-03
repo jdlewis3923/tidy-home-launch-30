@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Lawn job card: size band, Tidy-measured turf area, visit pay, and the call-Tidy rule. */
 import { useEffect, useState } from "react";
 import { Phone } from "lucide-react";

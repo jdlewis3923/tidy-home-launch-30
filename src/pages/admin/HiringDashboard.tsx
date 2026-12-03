@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Hiring dashboard — /admin/hiring (hiring v5)
  * Seat rule per service, Intent-sorted candidate table, Today list, funnel, ghost report.

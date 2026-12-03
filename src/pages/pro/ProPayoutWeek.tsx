@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * One pay week — /pro/earnings/:weekId
  * Lists each completed visit in the week with its flat pay, plus bonuses.

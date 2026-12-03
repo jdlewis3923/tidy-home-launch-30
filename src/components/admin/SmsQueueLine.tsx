@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useQuery } from '@tanstack/react-query';
 import { MessageSquare } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';

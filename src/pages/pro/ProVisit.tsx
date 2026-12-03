@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import "@/styles/route-surfaces.css";
 /**
  * Visit detail — /pro/visit/:id
@@ -27,6 +28,7 @@ import RedoPayLines from '@/components/pro/RedoPayLines';
 import ProHomeProfile from '@/components/pro/ProHomeProfile';
 
 import { m as motion, useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { ArrowRight as ArrowR, CalendarDays as CalIcon, Camera as CamIcon, ClipboardList, MapPin as PinIcon, StickyNote as NoteIcon, CheckCircle2, ChevronRight } from "lucide-react";
 import imgCleaning from "@/assets/cleaning-interior.webp";
 import imgLawn from "@/assets/founding-plan-lawn.webp";
@@ -56,7 +58,7 @@ function ElapsedRing({ since, es }: { since: number | null; es: boolean }) {
   );
 }
 
-export default function ProVisit() {
+function ProVisit() {
   const reduceMotion = useReducedMotion();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -657,3 +659,5 @@ export default function ProVisit() {
     </ProShell>
   );
 }
+
+export default withMotion(ProVisit);

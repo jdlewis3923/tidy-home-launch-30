@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * StatusListDrawer — Click a hero status pill to see every KPI in that bucket.
  *

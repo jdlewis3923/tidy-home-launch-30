@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Proof panel on /admin/pipeline/:id — every item inline with Approve / Reject + reason, and the reference call. */
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";

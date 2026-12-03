@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Dashboard tile: money spent on candidates still in the pipeline, by service, plus recent overrides. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";

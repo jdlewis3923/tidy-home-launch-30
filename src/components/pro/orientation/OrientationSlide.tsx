@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useEffect, useRef, useState } from "react";
 import TidyLogo from "@/components/TidyLogo";
 import { OrientationComposition } from "./OrientationComposition";

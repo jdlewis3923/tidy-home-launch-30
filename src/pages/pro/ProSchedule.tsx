@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Schedule — /pro/schedule. "My Week" month calendar (mockup screen 3):
  * dots on days with assigned visits, tap a day for its jobs, swipe/chevrons
@@ -7,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { Car, ChevronLeft, ChevronRight, Home as HomeIcon, Leaf, Plus } from "lucide-react";
 import ProShell from "@/components/pro/portal/ProShell";
 import InstallPrompt from "@/components/pro/portal/InstallPrompt";
@@ -29,7 +31,7 @@ function meta(v: ProVisit, es: boolean) {
   return { label: v.visit_kind === "car_wash" ? (es ? "Lavado adicional" : "Car Wash Add-On") : (es ? "Cuidado del Auto" : "Car Care"), Icon: Car, tone: "--pro-car" };
 }
 
-export default function ProSchedule() {
+function ProSchedule() {
   const { me, coi, isOwner, gettingStarted, visits, loading, error, reload, userId } = useProSession();
   const { language } = useLanguage();
   const es = language === "es";
@@ -189,3 +191,5 @@ export default function ProSchedule() {
     </ProShell>
   );
 }
+
+export default withMotion(ProSchedule);

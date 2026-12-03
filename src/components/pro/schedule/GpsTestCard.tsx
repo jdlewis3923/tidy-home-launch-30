@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * GPS self-test — shown on the Pro schedule when no visits are assigned.
  * Runs the phone's real location check and records it (pro_gps_tests) so the

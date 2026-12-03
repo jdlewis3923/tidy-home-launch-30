@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Visit photos — /pro/visit/:id/photos
  * At least one before and one after photo is required before a visit can be

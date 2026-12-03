@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/calendar — Layer 1. Service days per service (ZIPs down, Mon–Sat across),
  * who claimed them, holiday blackouts, weather days and the Routes grid.

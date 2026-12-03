@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** /admin/alerts — every alert rule, its tier, and a logged way to change it. */
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Badge photos waiting for review: Approve, or Ask for another with one reason. */
 import { useEffect, useState } from "react";
 import { Loader2, Check, RotateCcw } from "lucide-react";

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { HEARD_FROM, HEARD_LABELS, validHeardFrom } from '@/lib/heard-from';

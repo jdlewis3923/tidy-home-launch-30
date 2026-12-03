@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Admin — Free add-on entitlements (/admin/entitlements) and car wash jobs on their own lines. */
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";

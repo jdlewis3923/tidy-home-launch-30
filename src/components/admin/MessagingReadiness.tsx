@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Messaging readiness (Twilio) — shared admin surface.
  *

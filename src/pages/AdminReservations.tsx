@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Admin — Reservations (/admin/reservations). Founding reservations in reservation order, with Convert. */
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";

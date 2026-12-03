@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import {useLocation,Navigate} from 'react-router-dom';
 import {ExternalLink} from 'lucide-react';
 import {Button} from '@/components/ui/button';

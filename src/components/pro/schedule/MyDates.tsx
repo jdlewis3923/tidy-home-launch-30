@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Pro Schedule tab 2 — My dates: next 8 weeks. Inside 14 days = call-off; 14+ days = time off. */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * AdminThemeToggle — Light / Dark / System switch in the admin header.
  *

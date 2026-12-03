@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 // Tidy — Pro on-site job view (/pro/job/:jobId).
 //
 // B1: before-photos are the gate. A Pro cannot open an add-on request until

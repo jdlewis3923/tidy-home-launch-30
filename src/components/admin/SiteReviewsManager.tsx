@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Admin-entered Google reviews, pasted VERBATIM from the live listing.
  * Used on the site whenever the listing card below is filled in.

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Bulk edit stage and queue state for the selected applicants. Each change is audited per row. */
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Pro Schedule tab 1 — My weekly route. Five cell states; server enforces every rule. */
 import { useCallback, useEffect, useState } from "react";
 import { Lock } from "lucide-react";

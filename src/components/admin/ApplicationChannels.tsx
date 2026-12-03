@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import type { Channels } from "@/hooks/useApplicationChannels";
 
 /** Under an applicant's name: a bold WHERE-THEY-APPLIED badge (Indeed vs Tidy website), our application result, and the call. */

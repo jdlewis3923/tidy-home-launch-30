@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Hiring triggers from reservations (10 → first pro, 30 → pro #2) as Workday tasks. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";

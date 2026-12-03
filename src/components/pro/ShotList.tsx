@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { Camera } from "lucide-react";
 import { SHOT_RULES, type Shot } from "@/lib/visitShotList";
 

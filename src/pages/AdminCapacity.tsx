@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/capacity — capacity + hiring pressure.
  *

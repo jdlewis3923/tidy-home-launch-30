@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * "Add Tidy to your home screen" — shown once, after a Pro's first successful
  * sign in. Never shown again once dismissed, and never when the app is

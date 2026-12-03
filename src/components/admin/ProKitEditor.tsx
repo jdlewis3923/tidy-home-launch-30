@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * ProKitEditor — editable admin view of a pro_kit row.
  *

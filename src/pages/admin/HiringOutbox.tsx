@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * SMS Outbox — /admin/hiring/outbox (hiring v5 dry-run)
  * Every text that would have been sent while dry-run is on (plus queued ones).

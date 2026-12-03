@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * ProKitPanel — applicant-drawer entry point for the Pro Intake & Kit Order.
  *

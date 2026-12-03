@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { Helmet } from "react-helmet-async";
 import TidyLogo from "@/components/TidyLogo";
 import { useLanguage } from "@/contexts/LanguageContext";

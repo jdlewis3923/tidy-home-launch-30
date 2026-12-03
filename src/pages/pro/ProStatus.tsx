@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Status — /pro/status (mockup screen 5). Tier, the three Tier 2 gates as
  * recorded (never rounded up), badge card that flips to a verify QR.
@@ -5,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { m as motion, useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import QRCode from "qrcode";
 import { BadgeCheck, Star } from "lucide-react";
 import ProShell from "@/components/pro/portal/ProShell";
@@ -17,7 +19,7 @@ const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 const daysActive = (since: string | null) => since ? Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / 86_400_000)) : 0;
 const DOTS = [[8, 18, "--pro-gold", 12], [88, 12, "--pro-gold", 10], [20, 8, "--pro-green", 6], [80, 5, "--pro-gold", 13], [8, 44, "--pro-gold", 16]] as const;
 
-export default function ProStatus() {
+function ProStatus() {
   const { me, coi, isOwner, loading, error, reload, userId } = useProSession();
   const { language } = useLanguage();
   const es = language === "es";
@@ -119,3 +121,5 @@ export default function ProStatus() {
     </ProShell>
   );
 }
+
+export default withMotion(ProStatus);

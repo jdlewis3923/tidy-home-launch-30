@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Workday's two columns: Waiting on me / Waiting on them. Driven by applicants.sequence_stage. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";

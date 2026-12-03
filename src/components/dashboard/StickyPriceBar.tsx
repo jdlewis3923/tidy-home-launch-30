@@ -1,6 +1,7 @@
 import "@/styles/route-surfaces.css";
 import { ConfigState, calculatePricing } from '@/lib/dashboard-pricing';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import withMotion from "@/components/motion/withMotion";
 import { cleaningAnnualCents, type CleaningSize } from '@/lib/pricing-canon';
 import { sizeFor } from '@/lib/dashboard-pricing';
 import AnimatedNumber from '@/components/motion/AnimatedNumber';
@@ -22,7 +23,7 @@ interface Props {
  * Slides up on first reveal; total ticks up via AnimatedNumber whenever
  * pricing recalculates so the user feels the math respond.
  */
-export default function StickyPriceBar({ state, currentStep, action, reservationOnly }: Props) {
+function StickyPriceBar({ state, currentStep, action, reservationOnly }: Props) {
   const { language } = useLanguage();
   const reduced = useReducedMotion();
   const es = language === 'es';
@@ -54,3 +55,5 @@ export default function StickyPriceBar({ state, currentStep, action, reservation
     </AnimatePresence>
   );
 }
+
+export default withMotion(StickyPriceBar);

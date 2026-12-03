@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/alerts — the one list that says what needs doing today.
  *

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * AdminEmailHealth — /admin/email-health
  *

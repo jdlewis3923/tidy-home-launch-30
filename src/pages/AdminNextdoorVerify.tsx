@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/nextdoor-verify — Nextdoor launch schedule verification.
  *

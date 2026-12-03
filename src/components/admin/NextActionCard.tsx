@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * The one next move for a Pro. Stage comes from applicants.sequence_stage;
  * gates are computed at render from live facts and lock the button, with the

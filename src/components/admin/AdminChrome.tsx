@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useEffect, useMemo, useState } from "react";
 import '@/styles/admin-hud.css';
 import { Link, useLocation } from "react-router-dom";

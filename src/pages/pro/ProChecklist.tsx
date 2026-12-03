@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Visit checklist — /pro/visit/:id/checklist
  * Ticks are the Pro's own record of the work; they never gate completion.

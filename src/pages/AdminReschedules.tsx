@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** /admin/reschedules — visits the system could not place, days losing their Pro, and inactive-Pro visits. */
 import { useCallback, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";

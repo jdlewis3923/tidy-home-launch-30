@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * The whole Pro/applicant record, editable in place. Click a field, change it,
  * save — no reload. Gate answers are yes/no/unknown with a one-click

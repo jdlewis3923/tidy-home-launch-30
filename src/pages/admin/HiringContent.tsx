@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Hiring content — /admin/hiring/content (hiring v5)
  * Edit the /apply question bank and the candidate FAQ. Changes go live without a deploy.

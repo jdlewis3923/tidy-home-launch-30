@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Admin Founding Neighbor Social Campaign — /admin/social-launch
  *

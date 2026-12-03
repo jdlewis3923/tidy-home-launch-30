@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** /admin/pipeline/archive — declined and withdrawn candidates. Restore puts them back where they were. */
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";

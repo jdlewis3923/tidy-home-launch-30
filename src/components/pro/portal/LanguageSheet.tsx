@@ -1,11 +1,13 @@
+import "@/styles/area-utilities.css";
 /** Bottom sheet language picker — switches the interface in place (no reload). */
 import { useEffect, useState } from "react";
 import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { Check } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-export default function LanguageSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function LanguageSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language, setLanguage } = useLanguage();
   const [pick, setPick] = useState<"en" | "es">(language as "en" | "es");
   const reduce = useReducedMotion();
@@ -54,3 +56,5 @@ export default function LanguageSheet({ open, onClose }: { open: boolean; onClos
     document.body,
   );
 }
+
+export default withMotion(LanguageSheet);

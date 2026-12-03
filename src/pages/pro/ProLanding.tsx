@@ -1,8 +1,10 @@
+import "@/styles/area-utilities.css";
 /**
  * Pro Portal entry / splash — /pro/welcome (mockup screen 1).
  */
 import { Link } from "react-router-dom";
 import { m as motion, useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { ArrowRight } from "lucide-react";
 import ProHead from "@/components/pro/portal/ProHead";
 import heroHome from "@/assets/miami-waterfront.webp";
@@ -10,7 +12,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
-export default function ProLanding() {
+function ProLanding() {
   const { language, setLanguage } = useLanguage();
   const es = language === "es";
   const reduce = useReducedMotion();
@@ -53,3 +55,5 @@ export default function ProLanding() {
     </div>
   );
 }
+
+export default withMotion(ProLanding);

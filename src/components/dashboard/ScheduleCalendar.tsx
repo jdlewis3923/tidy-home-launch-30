@@ -8,6 +8,7 @@
 import { ChevronLeft, ChevronRight, Leaf, Home, Car } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import withMotion from "@/components/motion/withMotion";
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { Tables } from '@/integrations/supabase/types';
@@ -24,7 +25,7 @@ const SERVICE_DOT: Record<string, string> = {
 
 const WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
-export default function ScheduleCalendar({
+function ScheduleCalendar({
   visits,
   selectedDate,
   onSelect,
@@ -180,3 +181,5 @@ export default function ScheduleCalendar({
     </div>
   );
 }
+
+export default withMotion(ScheduleCalendar);

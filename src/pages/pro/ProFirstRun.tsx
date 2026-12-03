@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * First-login welcome — /pro/first-run
  * Skippable, and shown only once per login.

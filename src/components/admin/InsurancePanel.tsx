@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Insurance verification — inside the existing applicant review drawer.
  *

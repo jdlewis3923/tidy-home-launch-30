@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Checkr readiness card for /admin/health.
  *

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 // Tidy — Pro notification bell. Reads public.pro_notifications (the same feed
 // the preferred-pro, add-on approved/declined and expiry events write to) and
 // marks items read when the panel opens.

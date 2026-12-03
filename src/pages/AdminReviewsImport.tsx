@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** /admin/reviews/import — paste/CSV import for Adapter A (manual reviews). */
 import { useState } from "react";
 import { Navigate, Link } from "react-router-dom";

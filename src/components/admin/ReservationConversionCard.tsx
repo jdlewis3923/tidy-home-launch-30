@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Reservation → paid conversion, from real rows only. Expected 40–60%. */
 import { useReservations } from "./ReservationsForecast";
 

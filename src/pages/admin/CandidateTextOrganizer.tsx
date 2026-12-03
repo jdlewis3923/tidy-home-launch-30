@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, Search, Send, MessageSquare, Clock, AlertCircle } from 'lucide-react';

@@ -1,4 +1,5 @@
 import '../_shared/http.ts'; // bounds every outbound call in this invocation (timeouts)
+import { isCronStale } from '../_shared/cron-stale.ts';
 // Tidy — Phase 8 admin-health endpoint.
 //
 // Aggregates the last 24h of integration_logs into a per-source summary so
@@ -197,7 +198,8 @@ Deno.serve(async (req) => {
             .select('jobname, schedule, active, last_run_at, last_status, last_message, minutes_since, stale, captured_at, http_status, http_error, http_at')
             .order('jobname');
           if (cronErr) console.error('[admin-health] cron_health_snapshot failed', cronErr.message);
-          cron = (cronRows as unknown[]) ?? [];
+          cron = ((cronRows as Array<{ schedule: string; minutes_since: number | null; active: boolean; stale: boolean }>) ?? [])
+            .map((c) => ({ ...c, stale: isCronStale(c.schedule, c.minutes_since, c.active !== false, c.stale) }));
           // The column is `stale`, not `is_stale`; the old filter always counted 0.
           cron_stale_count = (cron as Array<{ stale?: boolean; active?: boolean }>).filter((c) => c.active !== false && c.stale).length;
           cron_captured_at =

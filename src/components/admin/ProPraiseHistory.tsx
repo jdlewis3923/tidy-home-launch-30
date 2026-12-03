@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Good feedback forwarded to this Pro (praise only — negative feedback never auto-forwards). */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

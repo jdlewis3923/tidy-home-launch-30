@@ -2,7 +2,16 @@ import type { Config } from "tailwindcss";
 
 export default {
   darkMode: ["class"],
-  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  // Admin and Pro screens build their own utilities (tailwind.area.config.ts).
+  content: [
+    "./src/**/*.{ts,tsx}",
+    "!./src/pages/Admin*.tsx",
+    "!./src/pages/admin/**",
+    "!./src/pages/Pro*.tsx",
+    "!./src/pages/pro/**",
+    "!./src/components/admin/**",
+    "!./src/components/pro/**",
+  ],
   prefix: "",
   theme: {
     container: {

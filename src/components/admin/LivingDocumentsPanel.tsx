@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FileText, Loader2, RefreshCw } from "lucide-react";

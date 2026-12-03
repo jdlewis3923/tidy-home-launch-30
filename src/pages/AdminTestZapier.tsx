@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/test-zapier — Phase 6 verification helper.
  *

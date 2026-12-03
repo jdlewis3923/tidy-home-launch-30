@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, FlaskConical, ArrowLeft } from 'lucide-react';

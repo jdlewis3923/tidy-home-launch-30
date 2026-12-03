@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /pro/tier-progression — public-facing info page that explains how
  * Tidy's two-tier contractor structure works, what it takes to advance

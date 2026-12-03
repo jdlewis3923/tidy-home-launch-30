@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import type { OrientationBlock } from "@/lib/orientation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

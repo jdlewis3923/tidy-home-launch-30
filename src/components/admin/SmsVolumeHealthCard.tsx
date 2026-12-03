@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * SMS Volume Health — admin card for /admin/kpis (or any admin dashboard).
  * Pulls 30-day data from sms_log and renders 3 metrics:

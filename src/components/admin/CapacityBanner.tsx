@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * CapacityBanner — reads the hiring-triggers report (the single source of truth
  * for capacity/saturation). Silent when every service is green.

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Running review-bonus total on a Pro's admin record. */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

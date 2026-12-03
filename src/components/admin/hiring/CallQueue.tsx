@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Call Queue — the daily hiring driver, built for a phone first.
  *

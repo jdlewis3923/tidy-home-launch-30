@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/launch-dates — the one place launch dates live (launch_config).
  * Every page, email, text, the chatbot, the scheduler and the hire alerts read

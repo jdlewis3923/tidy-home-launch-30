@@ -8,6 +8,7 @@
  */
 import { useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
+import withMotion from "@/components/motion/withMotion";
 import { Check } from 'lucide-react';
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
 
 const COLORS = ['#0F172A', '#2563EB', '#F5C518', '#10B981', '#EC4899'];
 
-export default function AddonCelebration({ show, label, onDone }: Props) {
+function AddonCelebration({ show, label, onDone }: Props) {
   useEffect(() => {
     if (!show) return;
     const t = setTimeout(onDone, 1500);
@@ -81,3 +82,5 @@ export default function AddonCelebration({ show, label, onDone }: Props) {
     </AnimatePresence>
   );
 }
+
+export default withMotion(AddonCelebration);

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/pipeline — the contractor board. Seven columns in fixed order plus a
  * Hold area. Cards are not draggable and there is no stage picker: the only way

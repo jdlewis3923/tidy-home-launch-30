@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Reliability checks for /admin/health: signing self-test, unread candidate
  * replies, stuck/failed texts, delivery receipts, duplicates, candidate errors.

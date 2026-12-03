@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** /admin/reviews — review queue, attribution review, bonus approval, leaderboard. */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, Link } from "react-router-dom";

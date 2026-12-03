@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Tidy Pro Portal — reusable component kit.
  *

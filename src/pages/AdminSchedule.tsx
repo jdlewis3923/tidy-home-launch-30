@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 // Admin Social Scheduler — drag-drop image uploads, grid of all 30 posts,
 // inline edit caption & schedule, manual "Post now" + retry, status filters.
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";

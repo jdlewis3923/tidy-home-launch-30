@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Send menu — every email in the system for one Pro/applicant. Pick one, see
  * the exact email with their details, then Send now or Copy text. English +

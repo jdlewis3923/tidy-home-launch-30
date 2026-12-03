@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/tier-progression — operational 3-column dashboard for the
  * Tidy Tier 1 → Tier 2 promotion pipeline.

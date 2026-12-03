@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Admin — Founding registry (/admin/founding). Numbers are never reused; the cap counts homes ever granted. */
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";

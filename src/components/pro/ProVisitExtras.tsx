@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Add-ons (paid and gifted look the same) and car wash vehicle details on the Pro job sheet. */
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEffect, useState } from "react";

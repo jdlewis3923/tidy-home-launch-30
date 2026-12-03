@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/chatbot-knowledge — paste/edit the business deck the chatbot answers from.
  *

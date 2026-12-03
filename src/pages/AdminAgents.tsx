@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/agents — "Are my agents working?" page.
  *

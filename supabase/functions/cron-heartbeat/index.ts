@@ -1,4 +1,5 @@
 import { withCronCompletion } from '../_shared/cron-completion.ts';
+import { isCronStale } from '../_shared/cron-stale.ts';
 import '../_shared/http.ts'; // bounds every outbound call in this invocation (timeouts)
 // Tidy — cron-heartbeat (cron, hourly at :07).
 //
@@ -95,7 +96,9 @@ Deno.serve(withCronCompletion(async (req) => {
     await admin.from('admin_alerts').update({ resolved_at: new Date().toISOString() }).eq('alert_type', 'scheduler_paused').is('resolved_at', null);
   }
 
-  const jobs = (data ?? []) as CronRow[];
+  const jobs = ((data ?? []) as CronRow[]).map((j) => ({
+    ...j, stale: isCronStale(j.schedule, (j as { minutes_since?: number | null }).minutes_since ?? null, j.active, j.stale),
+  }));
   const stale = jobs.filter((j) => j.active && j.stale);
 
   // A job that was NEVER scheduled used to look exactly like a healthy system:

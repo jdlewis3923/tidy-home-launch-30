@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Earnings — /pro/earnings (mockup screen 4).
  * Flat per-visit pay only; never hourly, never projected.
@@ -5,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { m as motion, useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { CheckCircle2, ChevronRight, Circle, Download } from "lucide-react";
 import ProShell from "@/components/pro/portal/ProShell";
 import { proPartnerCountLine, useProPartner } from "@/components/pro/ProPartnerStrip";
@@ -28,7 +30,7 @@ export function Bar({ pct, tone = "--pro-blue" }: { pct: number; tone?: string }
   );
 }
 
-export default function ProEarnings() {
+function ProEarnings() {
   const partner = useProPartner();
   const { me, visits, userId, loading } = useProSession();
   const { language } = useLanguage();
@@ -154,3 +156,5 @@ export default function ProEarnings() {
     </ProShell>
   );
 }
+
+export default withMotion(ProEarnings);

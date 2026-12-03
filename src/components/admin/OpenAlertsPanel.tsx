@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Open failures panel — the reader admin_alerts never had.
  *

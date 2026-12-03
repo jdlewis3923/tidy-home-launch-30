@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/lawn-verification — measure every lawn reservation's turf from aerial
  * imagery before it can convert. Turf only: never house, driveway, walkways,

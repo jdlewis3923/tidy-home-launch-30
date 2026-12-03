@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * ReviewBonusCard — self-contained Pro-facing card showing this month's
  * named 5-star review bonus progress: count toward the monthly cap,

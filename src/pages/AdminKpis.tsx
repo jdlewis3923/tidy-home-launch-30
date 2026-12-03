@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import RedoRateCard from "@/components/admin/RedoRateCard";
 import EstateMetrics from '@/components/admin/EstateMetrics';
 import DeepCleanMetrics from '@/components/admin/DeepCleanMetrics';

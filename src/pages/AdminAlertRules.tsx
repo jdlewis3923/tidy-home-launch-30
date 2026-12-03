@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/alert-rules — inline editor for every alert_rule row, so thresholds,
  * windows and cooldowns can be tuned without a code change. The kpi-alerts edge

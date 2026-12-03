@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Pro Intake & Kit Order — public route /intake/:token
  *

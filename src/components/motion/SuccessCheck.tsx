@@ -3,6 +3,7 @@
  * Drops in after a save/reschedule/etc completes. Auto-fades after ~800ms.
  */
 import { m as motion, AnimatePresence } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { MOTION, useReducedMotion } from '@/lib/motion';
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
   label?: string;
 }
 
-export default function SuccessCheck({ show, label = "you're all set." }: Props) {
+function SuccessCheck({ show, label = "you're all set." }: Props) {
   const reduced = useReducedMotion();
   return (
     <AnimatePresence>
@@ -42,3 +43,5 @@ export default function SuccessCheck({ show, label = "you're all set." }: Props)
     </AnimatePresence>
   );
 }
+
+export default withMotion(SuccessCheck);

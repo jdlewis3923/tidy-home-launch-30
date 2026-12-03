@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Tidy — Pro onboarding status, three chips.
  *

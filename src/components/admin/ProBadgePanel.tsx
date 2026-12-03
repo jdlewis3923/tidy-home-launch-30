@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Badge panel for the admin Pro record: verify link, QR preview, Pro number,
  * and live badge status. Status changes are managed from /admin/badges so the

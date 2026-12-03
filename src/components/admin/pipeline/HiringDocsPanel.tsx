@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Hiring documents (role one-pagers per service per language, Spanish ICA) and the
  * standing warnings when one is missing. Also edits the equipment checklists.

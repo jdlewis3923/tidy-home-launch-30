@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Candidate self-booking — /pro/book/:token (hiring v5)
  *

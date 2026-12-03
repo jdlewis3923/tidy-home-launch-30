@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import {useEffect,useState} from 'react';
 import {Link,Navigate} from 'react-router-dom';
 import {CalendarDays,Users,FileCheck,Wallet,Bell,ArrowUpRight} from 'lucide-react';

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/social — the social calendar, tied to launch_config.
  * Every post is a template; {LAUNCH}, {CONVERT} and {CAR_LINE} are filled on

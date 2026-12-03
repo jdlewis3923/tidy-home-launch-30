@@ -12,7 +12,6 @@ import { captureLandingSourceFromUrl } from "@/lib/landing-source";
 import { usePageViewTracking } from "@/hooks/usePageViewTracking";
 import RouteFallback from "@/components/RouteFallback";
 import SiteMotion from '@/components/motion/SiteMotion';
-import { LazyMotion } from 'framer-motion';
 import { MetaPixel } from "@/components/marketing/MetaPixel";
 import ChatbotMount from "@/components/chatbot/ChatbotMount";
 import HomeButton from "@/components/HomeButton";
@@ -142,7 +141,6 @@ const AdminProKits = lazy(() => import("./pages/AdminProKits.tsx"));
 const AdminBadges = lazy(() => import("./pages/AdminBadges.tsx"));
 
 const queryClient = new QueryClient();
-const loadMotionFeatures = () => import('@/components/motion/features').then(module => module.default);
 
 // Captures `?promo=CODE` (first-wins) and UTM/gclid params on every route change.
 const PromoCaptureWatcher = () => {
@@ -275,7 +273,6 @@ const App = () => (
     <HelmetProvider>
       <Suspense fallback={<RouteFallback />}>
       <LanguageProvider>
-        <LazyMotion features={loadMotionFeatures}>
         <>
           <DeferredNotices />
           <BrowserRouter>
@@ -513,7 +510,6 @@ const App = () => (
             </RouteTracker>
           </BrowserRouter>
         </>
-        </LazyMotion>
       </LanguageProvider>
       </Suspense>
     </HelmetProvider>

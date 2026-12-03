@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * PlaybookStepCard — Expandable runbook for a single step.
  *

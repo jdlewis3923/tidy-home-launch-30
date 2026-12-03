@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/settings/notifications — actionable alert routing controls.
  *

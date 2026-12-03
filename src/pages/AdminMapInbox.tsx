@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Inbox, RefreshCw, Check, Send, RotateCcw, AlertTriangle, Copy } from 'lucide-react';

@@ -1,5 +1,7 @@
+import "@/styles/area-utilities.css";
 import { useEffect, useState } from "react";
 import { m as motion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -11,7 +13,7 @@ import { ShieldCheck, Upload, FileCheck2, Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { insurancePdf } from "@/lib/insurance-photo";
 
-export default function ProUploadCoi() {
+function ProUploadCoi() {
   const {language}=useLanguage(); const es=language==="es";
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
@@ -170,3 +172,5 @@ export default function ProUploadCoi() {
     </div>
   );
 }
+
+export default withMotion(ProUploadCoi);

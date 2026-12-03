@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Admin → Health panel: who is still calling the decommissioned Jobber
  * endpoints.

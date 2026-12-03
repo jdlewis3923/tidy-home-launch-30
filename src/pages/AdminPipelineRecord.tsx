@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/pipeline/:id — one candidate. Every move is a server function that
  * re-checks the stage's exit requirements; the screen only shows what's missing.

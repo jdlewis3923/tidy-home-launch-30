@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Admin → Review Bonuses. Record a Google review, see the four checks, approve.
  * The server (approve_review_bonus) re-runs every check; this view only explains them.

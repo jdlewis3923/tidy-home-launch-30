@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Admin — Pro route assignments (/admin/pro-assignments)
  *

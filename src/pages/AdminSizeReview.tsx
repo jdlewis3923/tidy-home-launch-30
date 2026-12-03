@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/size-review — first-visit size mismatches. "Notify customer" prices the
  * right size on the member's own rate card and asks them to confirm; nothing is

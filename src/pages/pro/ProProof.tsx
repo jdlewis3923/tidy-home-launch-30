@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /pro/proof/:token — Equipment Proof (no login, private uploads, signed URLs only).
  * Mobile-first, EN/ES. Never shows the business street address.

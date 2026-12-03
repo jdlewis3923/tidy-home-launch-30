@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import IndeedResume from '@/components/admin/IndeedResume';
 import ApplicationChannels from "@/components/admin/ApplicationChannels";
 import { useApplicationChannels } from "@/hooks/useApplicationChannels";

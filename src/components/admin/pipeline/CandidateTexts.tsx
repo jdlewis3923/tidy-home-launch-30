@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Text thread with a candidate: their replies + Tidy's texts, with a reply box (sends from the Tidy number). */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FunctionsHttpError } from "@supabase/supabase-js";

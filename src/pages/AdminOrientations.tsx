@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Admin Orientations — /admin/orientations
  *

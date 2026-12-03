@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Redo rate per Pro and overall (last 30 days). Above 5% overall is a service problem. */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

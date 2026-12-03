@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Pro Home — /pro/home. Daily command center: today's assigned visits,
  * one primary action, shortcuts. Reads only Pro-scoped data via useProSession.
@@ -5,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { m as motion, useReducedMotion } from "framer-motion";
+import withMotion from "@/components/motion/withMotion";
 import { ArrowRight, BadgeCheck, Bell, CalendarDays, Camera, Car, ChevronDown, ChevronRight, DollarSign, FileText, Globe, Home as HomeIcon, Leaf, MapPin, Megaphone, MessageCircle, Play, ShieldCheck, Sparkles, X } from "lucide-react";
 import ProHead from "@/components/pro/portal/ProHead";
 import { ProBottomNav } from "@/components/pro/portal/ProShell";
@@ -31,7 +33,7 @@ function weatherIcon(w: number) {
   return w === 0 ? "☀️" : w <= 3 ? "⛅" : w <= 48 ? "🌫️" : w <= 67 || (w >= 80 && w <= 82) ? "🌧️" : w >= 95 ? "⛈️" : "☁️";
 }
 
-export default function ProHome() {
+function ProHome() {
   const { me, coi, isOwner, gettingStarted, visits, loading, userId } = useProSession();
   const { language } = useLanguage();
   const es = language === "es";
@@ -244,3 +246,5 @@ export default function ProHome() {
     </div>
   );
 }
+
+export default withMotion(ProHome);

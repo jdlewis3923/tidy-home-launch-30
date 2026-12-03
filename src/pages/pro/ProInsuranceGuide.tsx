@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { Helmet } from 'react-helmet-async';
 import { ShieldCheck, FileCheck2, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';

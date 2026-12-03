@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Open 48-hour-guarantee redos — top of Workday "Waiting on me", with a live clock. */
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

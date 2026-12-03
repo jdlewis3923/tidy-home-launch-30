@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Insurance — contractor-facing status card for the Pro dashboard.
  *

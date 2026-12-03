@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * LegalReviewPanel — open legal review items, plus the count of Pros who have
  * signed the vehicle advertising agreement. The agreement and the ICA go to a

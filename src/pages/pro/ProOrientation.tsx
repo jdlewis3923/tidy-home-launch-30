@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { Helmet } from "react-helmet-async";
 import ProLaunchLine from "@/components/pro/ProLaunchLine";
 import { Link, Navigate } from "react-router-dom";

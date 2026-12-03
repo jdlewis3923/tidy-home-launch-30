@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';

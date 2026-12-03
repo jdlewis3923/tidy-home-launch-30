@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Shared head for every Pro Portal screen.
  *

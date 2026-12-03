@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Pro tracker — /admin/pro-tracker
  * Live view of today's visits: where each Pro is relative to the job, when

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Reservations forecast: totals by service, ZIP and day, revenue and visits/week if all convert. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";

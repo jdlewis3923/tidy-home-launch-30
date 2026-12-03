@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * ReviewsThisWeekCard — admin dashboard summary of the Google-review → Pro
  * bonus pipeline. Read-only: counts this week's new reviews, average stars,

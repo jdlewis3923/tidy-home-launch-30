@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * AdminSearch — persistent global search bar shown on every /admin page.
  *

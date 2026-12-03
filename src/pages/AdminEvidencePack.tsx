@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/evidence-pack — "Build evidence pack" for a card dispute. One PDF with
  * the scope acceptance (time, IP), plan and price, every visit in the period with

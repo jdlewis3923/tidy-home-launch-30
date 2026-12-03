@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /pro/review-bonus — standalone page hosting the ReviewBonusCard for Pros
  * who want the full-page view (e.g. linked from an email or the Pro nav).

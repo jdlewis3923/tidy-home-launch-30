@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Message Tidy — /pro/messages. One live thread per Pro; admins answer from the inbox. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";

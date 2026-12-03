@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /** Edit an applicant's contact details in place (name, email, phone, ZIP, service). */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

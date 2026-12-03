@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";

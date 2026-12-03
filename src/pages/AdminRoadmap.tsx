@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/roadmap — growth initiatives, feature switches, checklists, build prompts.
  * Switches only turn customer-facing pieces on; they default OFF.

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";

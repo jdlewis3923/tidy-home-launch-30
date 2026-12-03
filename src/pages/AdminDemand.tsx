@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/demand — reservation preferences (day + window) vs. claimed Pro days,
  * per service × ZIP, before the calendar locks. Preferences are never bookings.

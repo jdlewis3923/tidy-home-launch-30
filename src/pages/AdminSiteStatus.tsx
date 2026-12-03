@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * /admin/site-status — master switch plus one switch per public page.
  * A page set ON stays reachable while the master is OFF. Admin and sign-in

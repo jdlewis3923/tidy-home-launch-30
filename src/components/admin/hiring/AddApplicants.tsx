@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Add from Indeed + Import CSV.
  *

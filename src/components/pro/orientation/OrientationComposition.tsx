@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import { ShieldCheck, LockKeyhole, MessageCircle, ArrowUpRight, Check, Clock3, AlertTriangle, MapPin, Camera, Handshake, Heart, ClipboardCheck, Home, Leaf, Car, FileCheck, IdCard, CalendarDays } from "lucide-react";
 import TidyLogo from "@/components/TidyLogo";
 import { OrientationImages } from "./OrientationContent";

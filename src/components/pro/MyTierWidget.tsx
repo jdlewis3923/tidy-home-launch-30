@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * MyTierWidget — Pro app dashboard widget that surfaces a contractor's
  * current tier (Tidy Verified Pro vs. Tidy Pro Partner) and their

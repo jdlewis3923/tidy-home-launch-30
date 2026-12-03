@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Admin — Pro Kits (/admin/pro-kits)
  *

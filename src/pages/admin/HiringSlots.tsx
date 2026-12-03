@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Slots — /admin/hiring/slots (hiring v5)
  * Open/booked phone and in-person slots; add custom slots; release bookings.

@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Tidy Pro Portal shell — top app bar (with its own in-app back control so the
  * app works in standalone PWA mode with no browser chrome) and the bottom nav

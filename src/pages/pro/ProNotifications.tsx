@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 /**
  * Notifications — /pro/notifications
  * Everything Tidy has sent this Pro. Opening the screen marks them read.

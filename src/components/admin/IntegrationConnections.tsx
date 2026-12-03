@@ -1,3 +1,4 @@
+import "@/styles/area-utilities.css";
 import {useEffect,useState} from 'react';
 import {ExternalLink,RefreshCw} from 'lucide-react';
 import {Button} from '@/components/ui/button';
