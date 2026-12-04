@@ -31,6 +31,8 @@ import Reveal from "@/components/motion/Reveal";
 import AnimatedNumber from "@/components/motion/AnimatedNumber";
 import StarBurst from "@/components/motion/StarBurst";
 import { Switch } from "@/components/ui/switch";
+import mobile1536Avif from "@/assets/founding-exterior-mobile-1536.avif.asset.json";
+import mobile1536Webp from "@/assets/founding-exterior-mobile-1536.webp.asset.json";
 import mobile828Avif from "@/assets/founding-exterior-mobile-828.avif.asset.json";
 import mobile1170Avif from "@/assets/founding-exterior-mobile-1170.avif.asset.json";
 import mobile1290Avif from "@/assets/founding-exterior-mobile-1290.avif.asset.json";
@@ -380,7 +382,7 @@ export default function Founding() {
       </Helmet>
 
       <header className="founding-landing-hero text-primary-foreground">
-        <picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Avif.url} 828w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${exteriorAvifLarge.url} 1536w`} /><source media="(max-width:767px)" type="image/webp" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Webp.url} 828w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${exteriorPhoto} 1536w`} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
+        <picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Avif.url} 828w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`} /><source media="(max-width:767px)" type="image/webp" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Webp.url} 828w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${mobile1536Webp.url} 1536w`} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
         <div className="founding-hero-shade" />
         <div className="founding-hero-shell">
           <div className="founding-topbar">
