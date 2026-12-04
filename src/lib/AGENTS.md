@@ -8,3 +8,4 @@
 - Home profile field selection uses subscribed services and retains hidden saved values — why: a lawn/car member must not see cleaning-only questions or lose prior answers.
 - Email health deduplicates provider IDs and separates acceptance from delivery receipts; empty rates are unknown — why: a successful send request cannot certify inbox delivery.
 - Startup code reaches the backend client only through `loadSupabase()` (supabase-lazy) — why: keeps the client out of the startup script so first paint isn't blocked.
+- /founding funnel: `foundingTracker` → founding_events (allowlisted detail, no typed values, bots `qa-bot-`); causes only from `admin_founding_dropoff`; prices served from saved list — why: one definition, privacy, no Stripe-latency fallbacks.
