@@ -8582,6 +8582,58 @@ export type Database = {
         }
         Relationships: []
       }
+      provider_acceptance_runs: {
+        Row: {
+          created_at: string
+          current_step: number
+          evidence: NonNullable<Json>
+          flow: string
+          id: string
+          last_error: string | null
+          lease_expires_at: string | null
+          lease_token: string | null
+          next_run_at: string
+          service: string
+          state: NonNullable<Json>
+          status: string
+          steps: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          current_step?: number
+          evidence?: NonNullable<Json>
+          flow: string
+          id?: string
+          last_error?: string | null
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          next_run_at?: string
+          service: string
+          state?: NonNullable<Json>
+          status?: string
+          steps?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_step?: number
+          evidence?: NonNullable<Json>
+          flow?: string
+          id?: string
+          last_error?: string | null
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          next_run_at?: string
+          service?: string
+          state?: NonNullable<Json>
+          status?: string
+          steps?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       push_subscriptions: {
         Row: {
           auth_key: string
@@ -12849,6 +12901,10 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      ensure_provider_acceptance_worker: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       ensure_referral_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -12858,6 +12914,10 @@ export type Database = {
         Returns: number
       }
       feature_enabled: { Args: { _key: string }; Returns: boolean }
+      finish_provider_acceptance_worker: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       finish_transactional_email: {
         Args: {
           _error?: string

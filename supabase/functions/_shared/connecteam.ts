@@ -1,4 +1,5 @@
 import './http.ts';
+import { ProviderThrottleError, retryAfterMs, throttleError } from './provider-retry.ts';
 // Tidy — Connecteam REST client (Connecteam is the Pro app, Nov 2026).
 // Never sends activation or SMS: shifts are created with notifyUsers=false.
 
@@ -30,12 +31,14 @@ export async function ct<T = any>(method: string, path: string, body?: unknown):
           last = err;
           const dailyReset = Number(res.headers.get('x-ratelimit-day-reset'));
           if (res.headers.get('x-ratelimit-day-remaining') === '0') {
-            last = new Error(`connecteam_daily_limit_exceeded${dailyReset > 0 ? `; reset ${new Date(dailyReset * 1000).toISOString()}` : ''}`);
+            const wait = dailyReset > 0 ? Math.max(1000, dailyReset * 1000 - Date.now()) : 3600000;
+            last = new ProviderThrottleError(`connecteam_daily_limit_exceeded${dailyReset > 0 ? `; reset ${new Date(dailyReset * 1000).toISOString()}` : ''}`, wait);
             break; // Retrying for minutes cannot restore a daily quota and causes gateway timeouts.
           }
-          const retryAfter = Number(res.headers.get('Retry-After'));
           // Respect Retry-After when Connecteam sends it; otherwise back off exponentially.
-          await sleep(Math.min(60000, retryAfter > 0 ? retryAfter * 1000 : 5000 * 2 ** attempt));
+          const wait = retryAfterMs(res.headers.get('Retry-After')) ?? 5000 * 2 ** attempt;
+          if (wait > 60000) { last = throttleError(err.message, wait); break; }
+          await sleep(wait);
           continue;
         }
         if (res.status >= 400 && res.status < 500 && res.status !== 429) { last = err; break; }
@@ -44,7 +47,8 @@ export async function ct<T = any>(method: string, path: string, body?: unknown):
       return (text ? JSON.parse(text) : {}) as T;
     } catch (e) {
       last = e as Error;
-      if (attempt < 4) await sleep(1000 * 3 ** attempt);
+      if (last instanceof ProviderThrottleError && last.retryAfterMs > 60000) break;
+      if (attempt < 4) await sleep(last instanceof ProviderThrottleError ? last.retryAfterMs : 1000 * 3 ** attempt);
     }
   }
   throw last ?? new Error('connecteam call failed');

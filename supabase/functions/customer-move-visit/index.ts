@@ -19,7 +19,7 @@ Deno.serve(async req => {
     }
     if(m.user_id!==u.user.id && !isAdmin)return json({error:'not_found'},404);
     if(m.status!=='scheduled' || m.deleted_at)return json({error:'visit_not_movable'},409);
-    const r=await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/jobber-sync`,{method:'POST',headers:{Authorization:`Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,'Content-Type':'application/json'},body:JSON.stringify({action:'move_visit',mirror_id:m.id,date:b.data.date,admin_override:isAdmin,reason:b.data.reason,actor:u.user.id})});
+    const r=await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/jobber-sync`,{method:'POST',headers:{Authorization:`Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,'Content-Type':'application/json'},body:JSON.stringify({action:'move_visit',mirror_id:m.id,date:b.data.date,admin_override:isAdmin,reason:b.data.reason,actor:u.user.id,skip_connecteam:req.headers.get('x-audit-skip-connecteam')==='true'})});
     const text=await r.text(); return new Response(text,{status:r.status,headers:{...corsHeaders,'Content-Type':'application/json'}});
   } catch(e){return json({error:String(e)},500);}
 });

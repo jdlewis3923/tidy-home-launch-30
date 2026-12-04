@@ -2472,6 +2472,27 @@
       "when": 1796388625930,
       "tag": "0352_subscription_provider_sync_lease",
       "breakpoints": true
+    },
+    {
+      "idx": 353,
+      "version": "7",
+      "when": 1796392498831,
+      "tag": "0353_provider_acceptance_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 354,
+      "version": "7",
+      "when": 1796392719753,
+      "tag": "0354_provider_acceptance_worker",
+      "breakpoints": true
+    },
+    {
+      "idx": 355,
+      "version": "7",
+      "when": 1796392787040,
+      "tag": "0355_provider_acceptance_wake_on_enqueue",
+      "breakpoints": true
     }
   ]
 }

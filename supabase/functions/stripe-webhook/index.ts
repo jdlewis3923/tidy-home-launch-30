@@ -34,6 +34,7 @@ import { MEMBER_GUIDE, MEMBER_GUIDE_INTRO } from '../_shared/member-guide.ts';
 import { persistPaidInvoice, ownerRefundCandidate } from '../_shared/paid-invoice.ts';
 import { confirmationPhone } from '../_shared/customer-confirmation.ts';
 import { webhookSigningSecrets, verifyWebhookWithSecrets, signatureFailureLog } from '../_shared/stripe-webhook-verification.ts';
+import { transitionPaymentSchedule } from '../_shared/payment-schedule-transition.ts';
 
 const STRIPE_SECRET_KEY = stripeSecretKey();
 // Live and test endpoints have different signing secrets. Try test first, then live,
@@ -758,22 +759,16 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
     // (behavior 'void') are left exactly as the customer set them.
     const { data: paidSub } = await supabase
       .from('subscriptions')
-      .select('status, pause_collection, stripe_subscription_id')
+      .select('status, pause_collection, stripe_subscription_id, payment_schedule_hold, is_test')
       .eq('id', localSubId)
       .maybeSingle();
 
-    if (paidSub?.pause_collection === 'mark_uncollectible') {
+    if (paidSub?.payment_schedule_hold || paidSub?.pause_collection === 'mark_uncollectible') {
       if (paidSub.stripe_subscription_id) {
-        try {
-          await stripe.subscriptions.update(paidSub.stripe_subscription_id, { pause_collection: '' });
-        } catch (err) {
-          console.error('[stripe-webhook] could not clear dunning pause', err);
-        }
+        await stripe.subscriptions.update(paidSub.stripe_subscription_id, { pause_collection: '' });
       }
-      await supabase
-        .from('subscriptions')
-        .update({ status: 'active', stripe_status: 'active', pause_collection: null, paused_until: null })
-        .eq('id', localSubId);
+      await supabase.from('subscriptions').update({ status: 'active', stripe_status: 'active', pause_collection: null, paused_until: null }).eq('id', localSubId);
+      await transitionPaymentSchedule(supabase, localSubId, false, paidSub.is_test === true);
     } else if (paidSub?.status === 'paused' && !paidSub.pause_collection) {
       await supabase
         .from('subscriptions')
@@ -962,14 +957,16 @@ async function handleInvoicePaymentFailed(stripe: Stripe, supabase: any, event: 
 
   let userId: string | null = null;
   let localSubId: string | null = null;
+  let localIsTest = false;
   if (stripeSubId) {
     const { data: subRow } = await supabase
       .from('subscriptions')
-      .select('id, user_id')
+      .select('id, user_id, is_test')
       .eq('stripe_subscription_id', stripeSubId)
       .maybeSingle();
     userId = subRow?.user_id ?? null;
     localSubId = subRow?.id ?? null;
+    localIsTest = subRow?.is_test === true;
   }
 
   if (!userId) return;
@@ -1032,18 +1029,12 @@ async function handleInvoicePaymentFailed(stripe: Stripe, supabase: any, event: 
   }
 
   if (isFinal && stripeSubId) {
-    try {
-      await stripe.subscriptions.update(stripeSubId, {
-        pause_collection: { behavior: 'mark_uncollectible' },
-      });
-      if (localSubId) {
-        await supabase
-          .from('subscriptions')
-          .update({ pause_collection: 'mark_uncollectible', status: 'paused' })
-          .eq('id', localSubId);
-      }
-    } catch (err) {
-      console.error('[stripe-webhook] pause_collection failed', err);
+    await stripe.subscriptions.update(stripeSubId, {
+      pause_collection: { behavior: 'mark_uncollectible' },
+    });
+    if (localSubId) {
+      await supabase.from('subscriptions').update({ pause_collection: 'mark_uncollectible', status: 'paused' }).eq('id', localSubId);
+      await transitionPaymentSchedule(supabase, localSubId, true, localIsTest);
     }
   }
 }
@@ -1191,7 +1182,7 @@ async function handlePaymentMethodAttached(stripe: Stripe, supabase: any, event:
   // Find local subs on this customer and refresh card preview.
   const { data: subs } = await supabase
     .from('subscriptions')
-    .select('id, stripe_subscription_id, pause_collection, status')
+    .select('id, stripe_subscription_id, pause_collection, status, payment_schedule_hold, is_test')
     .eq('stripe_customer_id', customerId);
 
   if (!subs?.length) return;
@@ -1205,16 +1196,10 @@ async function handlePaymentMethodAttached(stripe: Stripe, supabase: any, event:
     }
     // Reactivation: if Stripe paused us due to dunning, unpause now that
     // the customer added a fresh card. Stripe will auto-retry the open invoice.
-    if (row.pause_collection === 'mark_uncollectible' && row.stripe_subscription_id) {
-      try {
-        await stripe.subscriptions.update(row.stripe_subscription_id, { pause_collection: '' });
-        await supabase
-          .from('subscriptions')
-          .update({ pause_collection: null, status: 'active' })
-          .eq('id', row.id);
-      } catch (err) {
-        console.error('[stripe-webhook] auto-unpause failed', err);
-      }
+    if ((row.payment_schedule_hold || row.pause_collection === 'mark_uncollectible') && row.stripe_subscription_id) {
+      await stripe.subscriptions.update(row.stripe_subscription_id, { pause_collection: '' });
+      await supabase.from('subscriptions').update({ pause_collection: null, status: 'active' }).eq('id', row.id);
+      await transitionPaymentSchedule(supabase, row.id, false, row.is_test === true);
     }
   }
 }

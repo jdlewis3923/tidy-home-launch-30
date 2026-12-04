@@ -243,7 +243,7 @@ Deno.serve(async (req) => {
           .eq("id", sub.id);
         if (upErr) throw new Error(upErr.message);
 
-        if (action === 'pause' || action === 'resume') await resyncSubscription(sub.id, sub.is_test === true);
+        if (action === 'pause' || action === 'resume') await resyncSubscription(sub.id, sub.is_test === true, sub.is_test === true && req.headers.get('x-audit-skip-connecteam') === 'true');
         return {
           ok: true as const,
           action,

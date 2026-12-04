@@ -3,6 +3,7 @@ import { withCronCompletion } from '../_shared/cron-completion.ts';
 import { memberMovePolicy, miamiDate } from '../_shared/member-move-policy.ts';
 import { teamBaseCents } from '../_shared/pro-pay-rules.ts';
 import { auditMemberChanges, cleanupMemberChangeAudit } from '../_shared/member-change-audit.ts';
+import { deleteQueuedFixtureShift, memberChangeAcceptanceStatus, startMemberChangeAcceptance, tickMemberChangeAcceptance } from '../_shared/member-change-queue.ts';
 // jobber-sync — Jobber is the schedule of record; Connecteam is the Pro app.
 //
 // actions:
@@ -154,12 +155,12 @@ async function ensureClient(db: SupabaseClient, sub: any, prof: any, email: stri
   return { clientId: clientId, propertyId: p.propertyCreate.properties[0].id };
 }
 
-async function closeJob(db: SupabaseClient, jobId: string) {
+async function closeJob(db: SupabaseClient, jobId: string, skipConnecteam = false) {
   await gql(db, `mutation($j:EncodedId!,$i:JobCloseInput!){jobClose(jobId:$j,input:$i){job{id jobStatus} userErrors{message path}}}`,
     { j: jobId, i: { modifyIncompleteVisitsBy: 'COMPLETE_PAST_DESTROY_FUTURE' } });
   const { data: future, error } = await db.from('jobber_visits').select('jobber_visit_id').eq('jobber_job_id', jobId).neq('status', 'complete').gte('start_at', new Date().toISOString());
   if (error) throw error;
-  for (const v of future ?? []) await removeVisit(db, v.jobber_visit_id);
+  for (const v of future ?? []) await removeVisit(db, v.jobber_visit_id, skipConnecteam);
 }
 
 export async function createJob(db: SupabaseClient, propertyId: string, spec: JobSpec, startDate: string, win: { start: string; minutes: number; label: string }, instructions: string) {
@@ -272,7 +273,9 @@ async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts:
   if (sub.payment_schedule_hold && sub.stripe_subscription_id) {
     const key = await stripeSecretKeyForUser(db, sub.user_id); if (!key) throw new Error('stripe_not_configured');
     const stripe = new Stripe(key, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
-    await stripe.subscriptions.update(sub.stripe_subscription_id, { pause_collection: { behavior: 'void' }, metadata: { tidy_payment_hold: '1' } });
+    const current = await stripe.subscriptions.retrieve(sub.stripe_subscription_id);
+    const behavior = current.pause_collection?.behavior === 'mark_uncollectible' ? 'mark_uncollectible' : 'void';
+    await stripe.subscriptions.update(sub.stripe_subscription_id, { pause_collection: { behavior }, metadata: { tidy_payment_hold: '1' } });
   } else if (sub.stripe_subscription_id && sub.schedule_resume_on) {
     const key = await stripeSecretKeyForUser(db, sub.user_id); if (!key) throw new Error('stripe_not_configured');
     const stripe = new Stripe(key, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
@@ -284,7 +287,7 @@ async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts:
   const errors: string[] = [];
   if (!active) {
     for (const [k, v] of Object.entries(jobs)) {
-      try { await closeJob(db, (v as any).job_id ?? v); delete jobs[k]; } catch (e) { errors.push(`${k}: ${(e as Error).message}`); }
+      try { await closeJob(db, (v as any).job_id ?? v, opts.skipConnecteam === true); delete jobs[k]; } catch (e) { errors.push(`${k}: ${(e as Error).message}`); }
     }
     await db.from('subscriptions').update({ jobber_job_ids: jobs }).eq('id', sub.id);
     await log(db, 'sync_subscription', errors.length ? 'error' : 'success', errors.join('; ') || `closed jobs (${sub.status})`, { subscription_id: sub.id });
@@ -302,7 +305,7 @@ async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts:
   for (const [k, v] of Object.entries(jobs)) {
     const spec = specs.find((s) => s.key === k);
     if (!spec || String((v as any).sig ?? '').split('|')[0] !== spec.rrule) {
-      try { await closeJob(db, (v as any).job_id ?? v); delete jobs[k]; } catch (e) { errors.push(`close ${k}: ${(e as Error).message}`); }
+      try { await closeJob(db, (v as any).job_id ?? v, opts.skipConnecteam === true); delete jobs[k]; } catch (e) { errors.push(`close ${k}: ${(e as Error).message}`); }
     }
   }
   for (const spec of specs) {
@@ -441,12 +444,13 @@ async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro
   return { visit: saved, shift: saved.connecteam_shift_id };
 }
 
-async function removeVisit(db: SupabaseClient, jobberVisitId: string) {
+async function removeVisit(db: SupabaseClient, jobberVisitId: string, retainConnecteam = false) {
   const { data: m } = await db.from('jobber_visits').select('*').eq('jobber_visit_id', jobberVisitId).maybeSingle();
   if (!m) return false;
   if (m.deleted_at && !m.connecteam_shift_id) return false;
-  if (m.connecteam_shift_id) await deleteShift(m.connecteam_shift_id);
-  await db.from('jobber_visits').update({ deleted_at: new Date().toISOString(), status: 'canceled', connecteam_shift_id: null }).eq('id', m.id);
+  if (retainConnecteam && !m.is_test) throw new Error('connecteam_skip_requires_test');
+  if (m.connecteam_shift_id && !retainConnecteam) await deleteShift(m.connecteam_shift_id);
+  await db.from('jobber_visits').update({ deleted_at: new Date().toISOString(), status: 'canceled', connecteam_shift_id: retainConnecteam ? m.connecteam_shift_id : null }).eq('id', m.id);
   return true;
 }
 
@@ -472,6 +476,17 @@ async function reconcile(db: SupabaseClient, days = 21) {
   await log(db, 'reconcile', errors.length ? 'error' : 'success', errors.slice(0, 5).join('; ') || `synced ${synced}, removed ${removed}`);
   if (errors.length) await alert(db, `jobber_reconcile_fail:${new Date().toISOString().slice(0, 10)}`, 'Jobber → Connecteam sync had errors', errors.slice(0, 10).join('\n'), 'digest');
   return { synced, removed, errors };
+}
+
+async function syncAuditVisit(db: SupabaseClient, mirrorId: string) {
+  const { data: mirror } = await db.from('jobber_visits').select('id,jobber_visit_id,subscription_id,is_test').eq('id', mirrorId).eq('is_test', true).single();
+  if (!mirror?.subscription_id) throw new Error('isolated_visit_required');
+  const { data: sub } = await db.from('subscriptions').select('user_id,is_test').eq('id', mirror.subscription_id).eq('is_test', true).single();
+  const account = await db.auth.admin.getUserById(sub.user_id);
+  if (!/^agent-test\+changes-[a-z0-9-]+@example\.com$/.test(account.data.user?.email ?? '')) throw new Error('isolated_account_required');
+  const d: any = await gql(db, `query($id:EncodedId!){visit(id:$id){${VISIT_FIELDS}}}`, { id: mirror.jobber_visit_id });
+  if (!d.visit) throw new Error('jobber_visit_missing');
+  return await upsertVisit(db, d.visit, await proMap(db), CT_OWNER_USER_ID, true, false);
 }
 
 async function syncVisit(db: SupabaseClient, id: string) {
@@ -685,10 +700,11 @@ async function skipVisit(db: SupabaseClient, mirrorId: string) {
 }
 
 // Same provider-aware move is used by member and owner controls.
-async function moveVisit(db: SupabaseClient, id: string, date: string, opts: { admin?: boolean; reason?: string; actor?: string; now?: number } = {}) {
+async function moveVisit(db: SupabaseClient, id: string, date: string, opts: { admin?: boolean; reason?: string; actor?: string; now?: number; skipConnecteam?: boolean } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('invalid_date');
   const { data: m } = await db.from('jobber_visits').select('*').eq('id',id).single();
   if (!m || m.deleted_at || m.status !== 'scheduled') throw new Error('visit_not_movable');
+  if (opts.skipConnecteam && !m.is_test) throw new Error('connecteam_skip_requires_test');
   const v = (await gql(db, `query($id:EncodedId!){visit(id:$id){${VISIT_FIELDS}}}`, { id: m.jobber_visit_id })).visit;
   const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(v.startAt));
   const wall = Date.parse(`${date}T${parts}Z`);
@@ -713,7 +729,7 @@ async function moveVisit(db: SupabaseClient, id: string, date: string, opts: { a
   const localEnd = new Date(start+Date.parse(v.endAt)-Date.parse(v.startAt)).toLocaleString('sv-SE',{timeZone:'America/New_York'}).replace(' ','T');
   await gql(db, `mutation($id:EncodedId!,$i:VisitEditScheduleInput!){visitEditSchedule(id:$id,input:$i){userErrors{message}}}`, {id:v.id,i:{startAt:{date,time:parts,timezone:'America/New_York'},endAt:{date:localEnd.slice(0,10),time:localEnd.slice(11),timezone:'America/New_York'}}});
   const updated = (await gql(db, `query($id:EncodedId!){visit(id:$id){${VISIT_FIELDS}}}`,{id:v.id})).visit;
-  const mirror = await upsertVisit(db,updated,await proMap(db),m.connecteam_user_id ?? undefined,m.is_test);
+  const mirror = await upsertVisit(db,updated,await proMap(db),m.connecteam_user_id ?? undefined,m.is_test,opts.skipConnecteam===true);
   if(opts.admin) await log(db,'admin_move_visit','success',opts.reason??'Owner move',{actor:opts.actor,jobber_visit_id:v.id,from:v.startAt,to:updated.startAt});
   return {used:false,jobber_visit_id:v.id,shift_id:mirror.visit.connecteam_shift_id,start_at:updated.startAt,pro_pay_cents:mirror.visit.pro_pay_cents};
 }
@@ -1119,7 +1135,7 @@ Deno.serve(withCronCompletion(async (req) => {
       }
       case 'poll_reports': return jsonResponse({ ok: true, result: await pollReports(db) });
       case 'register_webhooks': return jsonResponse({ ok: true, result: await registerWebhooks(db) });
-      case 'move_visit': return jsonResponse({ok:true,result:await moveVisit(db,body.mirror_id,body.date,{admin:body.admin_override===true,reason:body.reason,actor:body.actor})});
+      case 'move_visit': return jsonResponse({ok:true,result:await moveVisit(db,body.mirror_id,body.date,{admin:body.admin_override===true,reason:body.reason,actor:body.actor,skipConnecteam:body.skip_connecteam===true})});
       case 'skip_visit': return jsonResponse({ ok: true, result: await skipVisit(db, body.mirror_id) });
       case 'test_report': return jsonResponse({ ok: true, result: await testReport(db) });
       case 'test_member_notes': return jsonResponse({ok:true,result:await testMemberNotes(db)});
@@ -1128,6 +1144,15 @@ Deno.serve(withCronCompletion(async (req) => {
       case 'audit_matrix': { const r = await auditMatrix(db, body.test_user_id); await log(db, 'audit_matrix', (r as any).result?.pass ? 'success' : 'error', JSON.stringify(r).slice(0, 1900), { audit: r }); return jsonResponse({ ok: true, result: r }); }
       case 'audit_profile': return jsonResponse({ ok: true, result: await auditProfile(db, body.subscription_id) });
       case 'audit_cleanup_changes': return jsonResponse({ok:true,result:await cleanupMemberChangeAudit(db,body.subscription_id)});
+      case 'audit_cleanup_shift': return jsonResponse({ok:true,result:await deleteQueuedFixtureShift(db,body.subscription_id,body.shift_id)});
+      case 'audit_acceptance_start': return jsonResponse({ok:true,result:await startMemberChangeAcceptance(db,body.flow==='schedule'?'schedule':'size',['cleaning','lawn','detailing'].includes(body.service)?body.service:'cleaning',body.defer_connecteam===true)});
+      case 'audit_acceptance_status': return jsonResponse({ok:true,result:await memberChangeAcceptanceStatus(db,body.run_id)});
+      case 'audit_acceptance_tick': return jsonResponse({ok:true,result:await tickMemberChangeAcceptance(db,body.run_id,{sync:(id,skip)=>syncSubscription(db,id,{allowTest:true,skipConnecteam:skip===true}),syncVisit:id=>syncAuditVisit(db,id)})});
+      case 'audit_acceptance_worker': {
+        const {data:next}=await db.from('provider_acceptance_runs').select('id').in('status',['queued','waiting']).lte('next_run_at',new Date().toISOString()).order('next_run_at').limit(1).maybeSingle();
+        if(!next){await db.rpc('finish_provider_acceptance_worker');return jsonResponse({ok:true,result:{done:true}});}
+        return jsonResponse({ok:true,result:await tickMemberChangeAcceptance(db,next.id,{sync:(id,skip)=>syncSubscription(db,id,{allowTest:true,skipConnecteam:skip===true}),syncVisit:id=>syncAuditVisit(db,id)})});
+      }
       case 'audit_member_changes': return jsonResponse({ok:true,result:await auditMemberChanges(db,(id,skipConnecteam)=>syncSubscription(db,id,{allowTest:true,skipConnecteam:skipConnecteam===true}),(id,date,opts)=>moveVisit(db,id,date,opts),{service:['cleaning','lawn','detailing'].includes(body.service)?body.service:'cleaning',flow:body.flow==='schedule'?'schedule':'size',skipConnecteam:body.skip_connecteam===true})});
       case 'audit_onsite': return jsonResponse({ok:true,result:await auditOnsite(db)});
       case 'test_e2e': return jsonResponse({ ok: true, result: await testE2E(db) });

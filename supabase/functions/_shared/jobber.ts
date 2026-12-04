@@ -6,6 +6,7 @@ import './http.ts';
 // newly rotated token back in Vault so the chain never breaks.
 
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { exponentialBackoffMs, ProviderThrottleError, retryAfterMs, throttleError } from './provider-retry.ts';
 
 export const JOBBER_GQL = 'https://api.getjobber.com/api/graphql';
 export const JOBBER_TOKEN_URL = 'https://api.getjobber.com/api/oauth/token';
@@ -99,16 +100,29 @@ export async function gql<T = any>(db: SupabaseClient, query: string, variables:
       });
       const text = await res.text();
       // A mutation is only retried when Jobber rejected it outright (429); a 5xx may have applied it.
-      if (!res.ok) { const err = new Error(`jobber [${res.status}] ${text.slice(0, 500)}`); if (isMutation && res.status !== 429) (err as any).noRetry = true; throw err; }
+      if (!res.ok) {
+        const err = new Error(`jobber [${res.status}] ${text.slice(0, 500)}`);
+        if (res.status === 429) {
+          const wait = retryAfterMs(res.headers.get('Retry-After')) ?? exponentialBackoffMs(attempt);
+          throw throttleError(err.message, wait);
+        }
+        if (isMutation) (err as any).noRetry = true;
+        throw err;
+      }
       const j = JSON.parse(text);
-      if (j.errors?.length) throw new Error(`jobber graphql: ${j.errors.map((e: any) => e.message).join('; ')}`);
+      if (j.errors?.length) {
+        const message = `jobber graphql: ${j.errors.map((e: any) => e.message).join('; ')}`;
+        if (j.errors.some((e: any) => /thrott/i.test(e.message))) throw throttleError(message, exponentialBackoffMs(attempt));
+        throw new Error(message);
+      }
       const ue = findUserErrors(j.data);
       if (ue.length) throw new Error(`jobber userErrors: ${ue.join('; ')}`);
       return j.data as T;
     } catch (e) {
       last = e as Error;
       if (String(last.message).startsWith('jobber_not_connected') || (last as any).noRetry || /jobber userErrors/.test(last.message) || (/jobber graphql/.test(last.message) && !/thrott/i.test(last.message))) break;
-      if (attempt < 2) await sleep(1000 * 4 ** attempt + Math.floor(Math.random() * 500));
+      if (last instanceof ProviderThrottleError && last.retryAfterMs > 20000) break;
+      if (attempt < 2) await sleep(last instanceof ProviderThrottleError ? last.retryAfterMs : 1000 * 4 ** attempt + Math.floor(Math.random() * 500));
     }
   }
   throw last ?? new Error('jobber call failed');

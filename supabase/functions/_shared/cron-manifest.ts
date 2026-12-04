@@ -86,6 +86,7 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
   { name: 'pro-pay-statements-friday', schedule: '0 12 * * 5', kind: 'sql', purpose: 'Friday 7 AM Miami Pro pay statement emails.' },
   { name: 'hiring-triggers-tick', schedule: '45 1,13 * * *', kind: 'http', fn: 'hiring-triggers', purpose: 'Twice-daily hiring capacity forecast and owner-only trigger alerts.' },
   { name: 'connecteam-paperwork-15min', schedule: '5 12-23 * * *', kind: 'http', fn: 'connecteam-paperwork', purpose: 'Connecteam paperwork status, COI expiry and new-hire discovery.' },
+  { name: 'provider-acceptance-worker', schedule: '* * * * *', kind: 'http', fn: 'jobber-sync', purpose: 'Temporary isolated provider acceptance queue; wakes on enqueue and self-unschedules after drain.', paused: true },
 ];
 
 /** Jobs deliberately NOT scheduled — listed so "missing" never means "forgotten". */
