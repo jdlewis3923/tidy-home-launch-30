@@ -10,7 +10,10 @@
 - [x] Three live mobile runs and inspected 390px hero/step comparisons completed; LCP 2.02/2.05/2.06s, scores 86/77/85, CLS 0.00090/0/0; no messages or charges.
 - [ ] Three consecutive >=90 scores remain unachieved: variable main-thread blocking (502/941/574ms); sharp photo/font/breeze/step changes are published and verified.
 
-# Queued after Founding — full data integrity and money audit (Dec 4, 06:10 UTC)
+# Full data integrity and money audit (Dec 4) — partial, credits ran out
+- [x] B matrix (live Jobber+Connecteam, ZZ Sync client archived): 12 jobs, all items/prices/notes/Dec 21 start/cadence pass; gift $0 + paid add-on lines, shift notes, removal, skip, cadence change, cancel pass.
+- [x] A profile→Jobber (name/phone/address) + Stripe test customer pass. C photos copied to Tidy storage pass. D pay month test 92046¢ pass. E sync health + /admin/sync-health built.
+- [ ] Remaining: A sign-in/reset/email change/session/merge; B Pro on-site add-on charge, size/pause/resume/reschedule live; C Google photo posting (needs connection + consent), review-request live run; D customer-charge month; cleanup of 7 agent-test accounts.
 - [ ] A. Isolated agent-test account: signup/logout/login/reload/fresh browser; all profile and preference fields persist and prefill across dashboard, checkout, add-ons, rescheduling and support; profile edits read back through Stripe and Jobber; same-email reservation/account merge without duplication.
 - [ ] A. Password recovery: verified notify.jointidy.co sender/display name, reset, old-password rejection, used/expired-link errors; email change and real 1h+ session refresh. No real recipient messages.
 - [ ] B. Orders field-by-field through actual Jobber and Connecteam APIs: every cleaning size/cadence, lawn, Shine Complete, standalone Car Wash Add-On job, monthly gift, founding first-visit gift, later purchased add-on and Deep Clean; clients/properties/services/$0 gift lines/rate-card prices/dates/access/pets/utilities/assigned Pro. Read launch_config; verify requested Dec 21 first visits without changing launch dates.

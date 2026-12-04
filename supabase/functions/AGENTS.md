@@ -41,3 +41,7 @@
 - Isolated agent-test accounts (test keys) may pass the car conversion gate; `test-checkout-confirm` accepts `card: 'declined'` — why: car and failed-payment acceptance without live members or launch dates.
 - Health stale counts skip inactive cron jobs — why: paused is not failing.
 - Cron staleness = 1.5x each schedule's longest gap (_shared/cron-stale.ts, mirrored) — why: no fixed window.
+
+- Add-ons reach Jobber as visit line items (`Add-on: <name>`, gifts $0) via jobber-sync `syncVisitAddons`, keyed by `addon_attaches.jobber_line_item_id`; pro-pay pays 40% of the attach price — why: one ledger, no duplicate lines, gifts still pay.
+- Jobber mutations never auto-retry except on 429; token refresh retries 5xx and re-reads a rotated token — why: no duplicate jobs, no false disconnects.
+- `sync_health` (nightly with reconcile) diffs DB/Stripe/Jobber/Connecteam, repairs only schedule gaps, alerts on money diffs — why: safe auto-repair.

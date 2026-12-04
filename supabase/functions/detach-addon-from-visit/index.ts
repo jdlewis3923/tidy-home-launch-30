@@ -4,6 +4,7 @@
 // Auth: signed-in customer; can only detach their own attaches.
 
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { resyncJobberVisit } from '../_shared/visit-resync.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { vendorFetch } from '../_shared/http.ts';
@@ -43,7 +44,7 @@ Deno.serve(async (req) => {
 
   const { data: row, error } = await admin
     .from('addon_attaches')
-    .select('id, user_id, status, stripe_invoice_item_id, jobber_line_item_id')
+    .select('id, user_id, status, stripe_invoice_item_id, jobber_line_item_id, jobber_visit_id')
     .eq('id', attach_id)
     .maybeSingle();
   if (error || !row) return jsonResponse({ ok: false, error: 'not_found' }, 404);
@@ -65,6 +66,7 @@ Deno.serve(async (req) => {
   await admin.from('addon_attaches')
     .update({ status: 'removed', removed_at: new Date().toISOString() })
     .eq('id', attach_id);
+  await resyncJobberVisit(row.jobber_visit_id);
 
   return jsonResponse({ ok: true });
 });

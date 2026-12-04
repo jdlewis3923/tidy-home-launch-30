@@ -45,11 +45,13 @@ Deno.serve(async (req) => {
       .eq("id", parsed.data.visit_id).eq("user_id", userId).maybeSingle();
     if (!jv || jv.is_test) return jsonResponse({ ok: false, error: "visit_not_found" }, 404);
     if (jv.status !== "complete") return jsonResponse({ ok: false, error: "visit_not_complete" }, 409);
+    const sign = async (u: string) => u.startsWith("storage:") ? (await admin.storage.from("visit-photos").createSignedUrl(u.slice(8), 900)).data?.signedUrl ?? null : u;
     const urls = (k: "before" | "after", list: unknown) => (Array.isArray(list) ? list : []).map((url, i) => ({ id: `${jv.id}-${k}-${i}`, kind: k, uploaded_at: jv.completed_at, url: String(url) }));
+    const signed = async (k: "before" | "after", list: unknown) => (await Promise.all(urls(k, list).map(async (p) => ({ ...p, url: await sign(p.url) })))).filter((p) => p.url);
     return jsonResponse({
       ok: true,
       visit: { id: jv.id, user_id: jv.user_id, status: "complete", service: jv.service_line, service_type: jv.service_line, visit_date: String(jv.start_at).slice(0, 10), completed_at: jv.completed_at, crew_name: null },
-      photos: [...urls("before", jv.before_photos), ...urls("after", jv.after_photos)],
+      photos: [...await signed("before", jv.before_photos), ...await signed("after", jv.after_photos)],
     });
   }
   if (visit.status !== "complete") return jsonResponse({ ok: false, error: "visit_not_complete" }, 409);

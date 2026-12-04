@@ -77,9 +77,12 @@ async function buildWeek(db: SupabaseClient, weekStart: string, testOnly = false
     }
     if (!v.pay_outcome) {
       const items: any[] = v.raw?.lineItems?.nodes ?? [];
+      // Gifted add-ons sit on the Jobber visit at $0; the Pro is still paid 40% of the member price (attach ledger).
+      const { data: attaches } = await db.from('addon_attaches').select('jobber_line_item_id, addon_price_cents').eq('jobber_visit_id', v.jobber_visit_id).is('removed_at', null);
+      const attachPrice = new Map((attaches ?? []).filter((a: any) => a.jobber_line_item_id).map((a: any) => [a.jobber_line_item_id, Number(a.addon_price_cents ?? 0)]));
       for (const [idx, it] of items.entries()) {
         if (BASE_NAMES.test(it.name ?? '') && !/Deep Clean/.test(it.name)) continue;
-        const price = Math.round(Number(it.totalPrice || it.unitPrice || 0) * 100);
+        const price = attachPrice.get(it.id) ?? Math.round(Number(it.totalPrice || it.unitPrice || 0) * 100);
         const pay = R.addonCents(price); const parts = R.splitTeam(pay, team.length);
         if (!price) await alert(db, `pay_addon_no_price:${v.jobber_visit_id}:${idx}`, 'Add-on with $0 price', `${it.name} on ${v.title}: set its member price so the Pro gets 40% (gifted add-ons still pay).`);
         for (let i = 0; i < team.length; i++) {

@@ -18,6 +18,9 @@ import { createShift, updateShift, deleteShift, getShift, listSubmissions, Conne
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { parseCarWashKey, pickPro, type PoolPro } from '../_shared/jobber-rules.ts';
+import { stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
+import { CLEANING_PER_VISIT, PER_VISIT_PRICES } from '../_shared/pricing-canon.ts';
+import { reviewRequestCopy } from '../_shared/review-request.ts';
 import {memberJobNotes,shiftAccessNotes} from '../_shared/member-job-notes.ts';
 import {jobberVisitRemoved} from '../_shared/jobber-removed.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
@@ -44,8 +47,13 @@ async function loadCatalog(db: SupabaseClient) {
 }
 const sizeWord = (service: string, n: number) => (service === 'cleaning' && n === 4 ? 'Estate' : service === 'cleaning' && n === 5 ? 'Estate Plus' : `Size ${Math.min(Math.max(n || 1, 1), 3)}`);
 
-interface JobSpec { key: string; title: string; service: string; size: number; items: { name: string; qty: number }[]; rrule: string; }
+interface JobSpec { key: string; title: string; service: string; size: number; items: { name: string; qty: number; price?: number }[]; rrule: string; }
 
+ // Per-visit member price for the cadence (Jobber is informational; Stripe bills).
+export function visitPrice(service: 'cleaning' | 'lawn', size: number, cadence: string): number | undefined {
+  const c = (['weekly', 'biweekly', 'monthly'].includes(cadence) ? cadence : 'monthly') as 'weekly' | 'biweekly' | 'monthly';
+  return service === 'cleaning' ? CLEANING_PER_VISIT[Math.min(Math.max(size || 1, 1), 5) as 1]?.[c] : PER_VISIT_PRICES.lawn[Math.min(Math.max(size || 1, 1), 3) as 1]?.[c];
+}
 const DAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
 export function buildSpecs(sub: any, start: Date): JobSpec[] {
@@ -58,10 +66,10 @@ export function buildSpecs(sub: any, start: Date): JobSpec[] {
     const size = Number(l.size_tier ?? 1);
     if (l.service === 'cleaning') {
       const n = `House Cleaning — ${sizeWord('cleaning', size)}`;
-      specs.push({ key: 'cleaning', title: n, service: 'cleaning', size, items: [{ name: n, qty: 1 }], rrule: freq(l.cadence) });
+      specs.push({ key: 'cleaning', title: n, service: 'cleaning', size, items: [{ name: n, qty: 1, price: visitPrice('cleaning', size, l.cadence) }], rrule: freq(l.cadence) });
     } else if (l.service === 'lawn') {
       const n = `Lawn Care — ${sizeWord('lawn', size)}`;
-      specs.push({ key: 'lawn', title: n, service: 'lawn', size, items: [{ name: n, qty: 1 }], rrule: freq(l.cadence) });
+      specs.push({ key: 'lawn', title: n, service: 'lawn', size, items: [{ name: n, qty: 1, price: visitPrice('lawn', size, l.cadence) }], rrule: freq(l.cadence) });
     } else if (l.service === 'detailing') {
       const s = sizeWord('detailing', size);
       specs.push({ key: 'detailing_wash', title: `Shine Complete — ${s}`, service: 'detailing', size,
@@ -105,6 +113,13 @@ function windowFrom(text: string | null | undefined) {
   return { start: `${String(sh).padStart(2, '0')}:${m[2] ?? '00'}:00`, minutes, label: m[0] };
 }
 
+export function phoneEdit(phones: { id: string; number: string; primary?: boolean }[], want: string | null | undefined) {
+  if (!want) return {};
+  const digits = (x: string) => String(x).replace(/\D/g, '').slice(-10);
+  if (phones.some((p) => digits(p.number) === digits(want))) return {};
+  const primary = phones.find((p) => p.primary) ?? phones[0];
+  return primary ? { phonesToEdit: [{ id: primary.id, number: want }] } : { phonesToAdd: [{ number: want, primary: true, description: 'MOBILE', smsAllowed: false }] };
+}
 async function ensureClient(db: SupabaseClient, sub: any, prof: any, email: string): Promise<{ clientId: string; propertyId: string }> {
   const addr = { street1: prof?.address_line1 ?? '', street2: prof?.address_line2 ?? '', city: prof?.city ?? 'Miami', province: 'FL', postalCode: prof?.zip ?? '', country: 'US' };
   let clientId = sub.jobber_client_id as string | null;
@@ -121,9 +136,9 @@ async function ensureClient(db: SupabaseClient, sub: any, prof: any, email: stri
     const pid = d.clientCreate.client.properties?.[0]?.id;
     if (pid) return { clientId: clientId, propertyId: pid };
   }
-  const c = await gql(db, `query($id:EncodedId!){client(id:$id){properties{id address{street1 postalCode}}}}`, { id: clientId });
+  const c = await gql(db, `query($id:EncodedId!){client(id:$id){phones{id number primary} properties{id address{street1 postalCode}}}}`, { id: clientId });
   if(!clientId)throw new Error('Jobber client missing');
-  await gql(db,`mutation($c:EncodedId!,$i:ClientEditInput!){clientEdit(clientId:$c,input:$i){client{id} userErrors{message path}}}`,{c:clientId,i:{firstName:prof?.first_name??'',lastName:prof?.last_name??'',receivesReminders:false,receivesFollowUps:false,receivesReviewRequests:false}});
+  await gql(db,`mutation($c:EncodedId!,$i:ClientEditInput!){clientEdit(clientId:$c,input:$i){client{id} userErrors{message path}}}`,{c:clientId,i:{firstName:prof?.first_name??'',lastName:prof?.last_name??'',receivesReminders:false,receivesFollowUps:false,receivesReviewRequests:false,...phoneEdit(c.client?.phones??[],prof?.phone)}});
   const props = c.client?.properties ?? [];
   const firstJob=Object.values(sub.jobber_job_ids??{})[0] as any;
   const oldProperty=firstJob?.job_id?await gql(db,`query($id:EncodedId!){job(id:$id){property{id}}}`,{id:firstJob.job_id}):null;
@@ -145,7 +160,7 @@ export async function createJob(db: SupabaseClient, propertyId: string, spec: Jo
   for (const it of spec.items) {
     const p = cat.get(it.name);
     if (!p) { missing.push(it.name); continue; }
-    items.push({ name: it.name, productOrServiceId: p.id, unitPrice: p.price, quantity: it.qty, saveToProductsAndServices: false });
+    items.push({ name: it.name, productOrServiceId: p.id, unitPrice: it.price ?? p.price, quantity: it.qty, saveToProductsAndServices: false });
   }
   if (missing.length) throw new Error(`catalog_mismatch: no Jobber product named ${missing.map((m) => `"${m}"`).join(', ')}`);
   const end = new Date(`${startDate}T${win.start}`); end.setUTCMinutes(end.getUTCMinutes() + win.minutes);
@@ -158,6 +173,43 @@ export async function createJob(db: SupabaseClient, propertyId: string, spec: Jo
     lineItems: items,
   } });
   return d.jobCreate.job.id as string;
+}
+
+// Profile edits also reach the Stripe customer (name, email, phone, service address). Returns an error string or null.
+async function pushStripeCustomer(db: SupabaseClient, sub: any, p: any, email: string): Promise<string | null> {
+  try {
+    const key = await stripeSecretKeyForUser(db, sub.user_id); if (!key) return 'stripe customer: no key';
+    p = p ?? {};
+    const f = new URLSearchParams({ name: [p.first_name, p.last_name].filter(Boolean).join(' '), ...(email ? { email } : {}), ...(p.phone ? { phone: p.phone } : {}),
+      'address[line1]': p.address_line1 ?? '', 'address[line2]': p.address_line2 ?? '', 'address[city]': p.city ?? '', 'address[state]': 'FL', 'address[postal_code]': p.zip ?? '', 'address[country]': 'US' });
+    const r = await fetch(`https://api.stripe.com/v1/customers/${sub.stripe_customer_id}`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body: f });
+    return r.ok ? null : `stripe customer: ${r.status} ${(await r.text()).slice(0, 200)}`;
+  } catch (e) { return `stripe customer: ${(e as Error).message}`; }
+}
+async function auditProfile(db: SupabaseClient, subId: string) {
+  const { data: sub } = await db.from('subscriptions').select('*').eq('id', subId).eq('is_test', true).maybeSingle();
+  if (!sub) throw new Error('test subscription not found');
+  const { data: u } = await db.auth.admin.getUserById(sub.user_id); const email = u?.user?.email ?? '';
+  if (!/^agent-test\+/.test(email)) throw new Error('not an isolated test account');
+  const p1 = { first_name: 'ZZ Sync', last_name: 'Profile', phone: '+13055550101', address_line1: '9999 SW Test Ln', city: 'Miami', zip: '33156' };
+  const p2 = { ...p1, last_name: 'Profile Edited', phone: '+13055550102', address_line1: '9997 SW Test Ln', zip: '33183' };
+  const out: any = {};
+  const first = await ensureClient(db, { ...sub, jobber_client_id: null }, p1, email); out.client_id = first.clientId;
+  try {
+    const { data: s2 } = await db.from('subscriptions').select('*').eq('id', subId).single();
+    await ensureClient(db, s2, p2, email);
+    const c = await gql(db, `query($id:EncodedId!){client(id:$id){firstName lastName phones{number} emails{address} properties{address{street1 postalCode}}}}`, { id: first.clientId });
+    out.jobber = c.client; out.jobber_ok = c.client.lastName === 'Profile Edited' && c.client.properties.some((x: any) => x.address.street1 === '9997 SW Test Ln' && x.address.postalCode === '33183');
+    out.stripe_error = await pushStripeCustomer(db, sub, p2, email);
+    const key = await stripeSecretKeyForUser(db, sub.user_id);
+    const r = await (await fetch(`https://api.stripe.com/v1/customers/${sub.stripe_customer_id}`, { headers: { Authorization: `Bearer ${key}` } })).json();
+    out.stripe = { livemode: r.livemode, name: r.name, phone: r.phone, line1: r.address?.line1, zip: r.address?.postal_code };
+    out.stripe_ok = r.livemode === false && r.name === 'ZZ Sync Profile Edited' && r.phone === '+13055550102' && r.address?.postal_code === '33183';
+  } finally {
+    await gql(db, `mutation($c:EncodedId!){clientArchive(clientId:$c){client{id} userErrors{message}}}`, { c: first.clientId }).catch(() => {});
+    await db.from('subscriptions').update({ jobber_client_id: null }).eq('id', subId); out.cleaned = true;
+  }
+  return out;
 }
 
 async function syncSubscription(db: SupabaseClient, subId: string, opts: { allowTest?: boolean } = {}) {
@@ -181,6 +233,7 @@ async function syncSubscription(db: SupabaseClient, subId: string, opts: { allow
     return { closed: true, errors };
   }
   const { clientId, propertyId } = await ensureClient(db, sub, ctx.prof, ctx.email);
+  if (sub.stripe_customer_id) { const e = await pushStripeCustomer(db, sub, ctx.prof, ctx.email); if (e) errors.push(e); }
   const startDate = ctx.firstVisit?.visit_date ?? new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
   const win = windowFrom(ctx.firstVisit?.time_window ?? ctx.prof?.preferred_time);
   const specs = buildSpecs(sub, new Date(`${startDate}T12:00:00Z`));
@@ -213,7 +266,7 @@ async function syncSubscription(db: SupabaseClient, subId: string, opts: { allow
 // ---------- Jobber visits → mirror → Connecteam ----------
 const VISIT_FIELDS = `id title startAt endAt isComplete visitStatus instructions
   client{id firstName lastName emails{address}} property{address{street1 street2 city postalCode}}
-  job{id title} lineItems(first:20){nodes{name unitPrice totalPrice quantity}}`;
+  job{id title} lineItems(first:50){nodes{id name unitPrice totalPrice quantity}}`;
 
 function serviceOf(names: string[]): { service: string; size: number; kind: string } {
   const n = names.join(' | ');
@@ -233,8 +286,35 @@ async function proMap(db: SupabaseClient): Promise<Map<string, PoolPro[]>> {
   return m;
 }
 
+
+// ---------- add-ons → Jobber visit line items (idempotent by attach row) ----------
+export function addonLineName(a:{addon_name?:string|null;addon_key?:string|null;is_free?:boolean|null}){return `Add-on: ${a.addon_name||a.addon_key}${a.is_free?' (gift)':''}`;}
+async function syncVisitAddons(db: SupabaseClient, jobberVisitId: string, items: any[]): Promise<string[]> {
+  const { data: rows } = await db.from('addon_attaches').select('id,addon_key,addon_name,addon_price_cents,is_free,status,removed_at,jobber_line_item_id').eq('jobber_visit_id', jobberVisitId);
+  if (!rows?.length) return [];
+  const byId = new Map(items.map((i: any) => [i.id, i])); const byName = new Map(items.map((i: any) => [i.name, i]));
+  const live: string[] = [];
+  for (const a of rows) {
+    const name = addonLineName(a); const gone = !!a.removed_at || a.status === 'removed' || a.status === 'failed';
+    const existing = (a.jobber_line_item_id && byId.get(a.jobber_line_item_id)) || byName.get(name);
+    if (gone) {
+      if (existing) { await gql(db, `mutation($v:EncodedId!,$i:VisitDeleteLineItemsInput!){visitDeleteLineItems(visitId:$v,input:$i){userErrors{message}}}`, { v: jobberVisitId, i: { lineItemIds: [existing.id] } }); }
+      if (a.jobber_line_item_id) await db.from('addon_attaches').update({ jobber_line_item_id: null }).eq('id', a.id);
+      continue;
+    }
+    live.push(name + (a.is_free ? ' — $0' : ''));
+    if (existing) { if (a.jobber_line_item_id !== existing.id) await db.from('addon_attaches').update({ jobber_line_item_id: existing.id }).eq('id', a.id); continue; }
+    const price = a.is_free ? 0 : Number(a.addon_price_cents ?? 0) / 100;
+    const d = await gql(db, `mutation($v:EncodedId!,$i:VisitCreateLineItemInput!){visitCreateLineItems(visitId:$v,input:$i){visit{lineItems(first:50){nodes{id name}}} userErrors{message}}}`, { v: jobberVisitId, i: { lineItems: [{ name, description: a.is_free ? 'Included gift, $0' : 'Member add-on', unitPrice: price, quantity: 1, saveToProductsAndServices: false }] } });
+    const errs = d.visitCreateLineItems?.userErrors ?? []; if (errs.length) throw new Error('add-on line item: ' + errs.map((e: any) => e.message).join('; '));
+    const created = (d.visitCreateLineItems?.visit?.lineItems?.nodes ?? []).find((n: any) => n.name === name);
+    if (created) await db.from('addon_attaches').update({ jobber_line_item_id: created.id }).eq('id', a.id);
+  }
+  return live;
+}
+
 async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro[]>, overrideUser?: number, isTest = false) {
-  const names = (v.lineItems?.nodes ?? []).map((x: any) => x.name);
+  const names = (v.lineItems?.nodes ?? []).map((x: any) => x.name).filter((n: string) => !String(n).startsWith('Add-on: '));
   const svc = serviceOf(names.length ? names : [v.job?.title ?? v.title ?? '']);
   const a = v.property?.address ?? {};
   const address = [a.street1, a.street2, a.city, 'FL', a.postalCode].filter(Boolean).join(', ');
@@ -265,6 +345,7 @@ async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro
   ctUser = assigned === null ? null : Number(assigned);
   saved.connecteam_user_id = ctUser;
   if (saved.status === 'complete' || !v.startAt) return { visit: saved, shift: 'skipped' };
+  const addonNames = await syncVisitAddons(db, v.id, v.lineItems?.nodes ?? []);
   const win = windowFrom(String(v.instructions ?? '').match(/Arrival window:\s*([^\n]+)/)?.[1]);
   let instructions=String(v.instructions??'').replace(/^Gate code:.*(?:\n|$)/gmi,'');let access='';let shiftAddress=address;
   if(subRow?.id){const {data:sub}=await db.from('subscriptions').select('*').eq('id',subRow.id).single();if(sub){const ctx=await memberContext(db,sub);instructions=memberJobNotes(svc.service,ctx.prof,sub,ctx.home,ctx.car,ctx.preferred,win.label);const {data:gate,error:gateError}=await db.rpc('jobber_member_shift_access',{_user:sub.user_id});if(gateError)throw gateError;access=shiftAccessNotes(gate);shiftAddress=[ctx.prof?.address_line1,ctx.prof?.address_line2,ctx.prof?.city,'FL',ctx.prof?.zip].filter(Boolean).join(', ');}}
@@ -274,7 +355,7 @@ async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro
     endTime: Math.floor(new Date(v.endAt ?? v.startAt).getTime() / 1000) || Math.floor(new Date(v.startAt).getTime() / 1000) + win.minutes * 60,
     assignedUserId: ctUser,
     notesHtml: `<p><b>Arrival window:</b> ${esc(win.label)}</p><p>${esc(instructions).replace(/\n/g, '<br>')}</p>${ctUser&&access?`<p>${esc(access)}</p>`:''}`
-      + `<p><b>Services/add-ons:</b> ${esc(names.join(', '))}</p><p><b>Fill the Tidy Visit Report before you leave.</b></p>`,
+      + `<p><b>Services/add-ons:</b> ${esc([...names,...addonNames].join(', '))}</p><p><b>Fill the Tidy Visit Report before you leave.</b></p>`,
   };
   if (shift.endTime <= shift.startTime) shift.endTime = shift.startTime + win.minutes * 60;
   if (saved.connecteam_shift_id) await updateShift(saved.connecteam_shift_id, shift);
@@ -395,12 +476,34 @@ async function pollReports(db: SupabaseClient) {
   return { submissions: subs.length, matched, unmatched, late: late?.length ?? 0 };
 }
 
+// Copy Connecteam report photos into Tidy storage so a Connecteam link expiry never loses them.
+// Stored as "storage:<path>" in jobber_visits; readers sign them. Returns 30-day signed links for the email.
+async function persistPhotos(db: SupabaseClient, mirrorId: string, kind: string, urls: string[]): Promise<{ stored: string[]; links: string[]; failed: number }> {
+  const stored: string[] = []; const links: string[] = []; let failed = 0;
+  for (const [i, url] of urls.entries()) {
+    if (url.startsWith('storage:')) { stored.push(url); continue; }
+    try {
+      const r = await fetch(url); if (!r.ok) throw new Error(String(r.status));
+      const type = r.headers.get('content-type') ?? 'image/jpeg'; const ext = /png/.test(type) ? 'png' : /webp/.test(type) ? 'webp' : 'jpg';
+      const path = `jobber/${mirrorId}/${kind}-${i + 1}.${ext}`;
+      const { error } = await db.storage.from('visit-photos').upload(path, new Uint8Array(await r.arrayBuffer()), { contentType: type, upsert: true });
+      if (error) throw error;
+      stored.push(`storage:${path}`);
+      const { data } = await db.storage.from('visit-photos').createSignedUrl(path, 30 * 86400);
+      links.push(data?.signedUrl ?? url);
+    } catch { failed++; stored.push(url); links.push(url); }
+  }
+  return { stored, links, failed };
+}
+
 async function processReport(db: SupabaseClient, s: any, sid: string, v: any, opts: { emailTo?: string } = {}) {
     const before = urlsIn(answer(s, Q.before)); const after = urlsIn(answer(s, Q.after)); const issuePhotos = urlsIn(answer(s, Q.issuePhotos));
     const checklist = yesNo(answer(s, Q.checklist)); const locked = yesNo(answer(s, Q.locked)); const issues = textOf(answer(s, Q.issues));
     const completedAt = new Date(Number(s.submissionTimestamp ?? Date.now() / 1000) * 1000).toISOString();
     const { data: pay } = await db.rpc('contractor_visit_pay_cents', { _service: v.service_line, _size: v.size_tier ?? 1, _cadence: 'monthly', _tier: null, _surcharge: false, _visit_kind: v.visit_kind });
-    await db.from('jobber_visits').update({ report_submission_id: sid, before_photos: before, after_photos: after, checklist_done: checklist, locked_up: locked,
+    const pb = await persistPhotos(db, v.id, 'before', before); const pa = await persistPhotos(db, v.id, 'after', after);
+    if (pb.failed + pa.failed) await alert(db, `photo_copy_fail:${v.jobber_visit_id}`, 'Visit photos could not be copied to Tidy storage', `${v.title}: ${pb.failed + pa.failed} photo(s) kept as Connecteam links only.`, 'digest');
+    await db.from('jobber_visits').update({ report_submission_id: sid, before_photos: pb.stored, after_photos: pa.stored, checklist_done: checklist, locked_up: locked,
       issues: issues || null, completed_at: completedAt, status: 'complete', pro_pay_cents: pay ?? null, updated_at: new Date().toISOString() }).eq('id', v.id);
     let jobberErr = '';
     try { await gql(db, `mutation($v:EncodedId!,$i:VisitCompleteInput){visitComplete(visitId:$v,input:$i){visit{id isComplete} userErrors{message path}}}`, { v: v.jobber_visit_id, i: { completedAt } }); }
@@ -411,10 +514,20 @@ async function processReport(db: SupabaseClient, s: any, sid: string, v: any, op
         [checklist === false ? 'Checklist NOT done.' : '', locked === false ? 'Home/car NOT locked up.' : '', issues ? `Issues: ${issues}` : '', issuePhotos.length ? `Photos: ${issuePhotos.join(' ')}` : ''].filter(Boolean).join('\n'),
         'urgent', { jobber_visit_id: v.jobber_visit_id });
     }
+    // Every member (no rating gate, per Google policy) gets one review request after their 2nd completed visit.
+    if (!v.is_test && v.user_id) {
+      const { count } = await db.from('jobber_visits').select('id', { count: 'exact', head: true }).eq('user_id', v.user_id).eq('status', 'complete').eq('is_test', false);
+      if (count === 2) {
+        const { data: pro } = v.connecteam_user_id ? await db.from('jobber_service_pros').select('pro_name').eq('connecteam_user_id', v.connecteam_user_id).limit(1).maybeSingle() : { data: null };
+        const { data: lang } = await db.from('profiles').select('language').eq('user_id', v.user_id).maybeSingle();
+        await db.from('member_notifications').upsert({ user_id: v.user_id, kind: 'review_request', dedupe_key: `review_request:${v.user_id}`, related_visit_id: null,
+          ...reviewRequestCopy(String(lang?.language ?? 'en') === 'es', String(pro?.pro_name ?? '').split(' ')[0] || null) }, { onConflict: 'dedupe_key', ignoreDuplicates: true });
+      }
+    }
     let emailed: unknown = null;
-    if (opts.emailTo && after.length) emailed = await emailCustomer(db, v, after, opts.emailTo);
-    else if (!v.is_test && v.user_id && after.length) emailed = await emailCustomer(db, v, after);
-    return { before, after, checklist, locked, issues, completedAt, jobberErr, emailed };
+    if (opts.emailTo && after.length) emailed = await emailCustomer(db, v, pa.links, opts.emailTo);
+    else if (!v.is_test && v.user_id && after.length) emailed = await emailCustomer(db, v, pa.links);
+    return { before, after, stored_before: pb.stored, stored_after: pa.stored, copy_failed: pb.failed + pa.failed, checklist, locked, issues, completedAt, jobberErr, emailed };
 }
 
 async function emailCustomer(db: SupabaseClient, v: any, after: string[], forceTo?: string) {
@@ -581,7 +694,7 @@ async function testReport(db: SupabaseClient) {
     const matched = matchVisit(submission, cand ?? []);
     steps.matched = matched?.id === r.visit.id;
     if (!matched) throw new Error('simulated submission did not match');
-    steps.processed = await processReport(db, submission, submission.formSubmissionId, matched, { emailTo: 'jdlewis3923@gmail.com' });
+    steps.processed = await processReport(db, submission, submission.formSubmissionId, matched, {});
     const chk = await gql(db, `query($id:EncodedId!){visit(id:$id){id isComplete}}`, { id: jv.id });
     steps.jobber_visit_complete = chk.visit?.isComplete;
     const { data: mirror } = await db.from('jobber_visits').select('status, completed_at, before_photos, after_photos, checklist_done, locked_up').eq('id', r.visit.id).single();
@@ -635,6 +748,155 @@ async function testCarWash(db: SupabaseClient) {
   return { mapping, live };
 }
 
+// ---------- full order matrix audit (throwaway ZZ Sync client; shifts to owner, notifyUsers=false) ----------
+async function auditMatrix(db: SupabaseClient, testUser: string) {
+  const { data: lc } = await db.from('launch_config').select('first_visit_date').eq('scope', 'cleaning').maybeSingle();
+  const start = String(lc?.first_visit_date ?? new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+  const cat = await loadCatalog(db);
+  const prof = { parking_notes: 'TEST driveway left', pets: 'TEST dog crated', special_instructions: 'TEST shoes off' };
+  const configs: any[] = [
+    ...[1, 2, 3, 4, 5].map((n, i) => ({ label: `cleaning_size${n}`, sub: { plan_lines: [{ service: 'cleaning', size_tier: n, cadence: ['weekly', 'biweekly', 'monthly'][i % 3] }], has_water_spigot: true, has_electrical_outlet: true } })),
+    { label: 'cleaning_size2_monthly', sub: { plan_lines: [{ service: 'cleaning', size_tier: 2, cadence: 'monthly' }] } },
+    ...[1, 2, 3].map((n, i) => ({ label: `lawn_size${n}`, sub: { plan_lines: [{ service: 'lawn', size_tier: n, cadence: ['biweekly', 'weekly', 'monthly'][i] }], lawn_measured_sqft: 3000 * n, has_water_spigot: false } })),
+    { label: 'shine_complete_size2', sub: { plan_lines: [{ service: 'detailing', size_tier: 2, cadence: 'monthly' }] } },
+    { label: 'car_wash_addon', sub: { plan_lines: [], car_wash_key: 'wash_2_x2' } },
+  ];
+  return await withTestClient(db, 'Audit Matrix', async (propertyId) => {
+    const jobs: any[] = []; const fails: string[] = [];
+    for (const c of configs) for (const spec of buildSpecs(c.sub, new Date(`${start}T12:00:00Z`))) {
+      const notes = memberJobNotes(spec.service, prof, c.sub, { body: 'TEST no bleach' }, { vehicle_make: 'TEST Toyota', vehicle_plate: 'TEST1' }, 'TEST Pro', '9 AM – 12 PM');
+      const id = await createJob(db, propertyId, spec, start, windowFrom('9 AM - 12 PM'), notes);
+      jobs.push({ label: c.label, key: spec.key, spec, notes, id });
+    }
+    await new Promise((r) => setTimeout(r, 15000));
+    const results: any[] = [];
+    for (const j of jobs) {
+      const d = await gql(db, `query($id:EncodedId!){job(id:$id){id jobNumber title jobStatus instructions lineItems{nodes{name unitPrice quantity}} visits(first:12){nodes{${VISIT_FIELDS}}}}}`, { id: j.id });
+      const job = d.job; const items = job.lineItems.nodes; const visits = job.visits.nodes;
+      const want = j.spec.items.map((i: any) => ({ name: i.name, price: i.price ?? cat.get(i.name)?.price }));
+      const itemsOk = want.length === items.length && want.every((w: any) => items.some((x: any) => x.name === w.name && Number(x.unitPrice) === Number(w.price)));
+      const firstDay = visits[0] ? new Date(visits[0].startAt).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null;
+      const gaps = visits.slice(0, 3).map((v: any, i: number, a: any[]) => i ? Math.round((Date.parse(v.startAt) - Date.parse(a[i - 1].startAt)) / 86400000) : null).filter((x: any) => x !== null);
+      const r = { label: j.label, key: j.key, job_number: job.jobNumber, title: job.title, items, items_ok: itemsOk, notes_ok: job.instructions === j.notes, first_visit: firstDay, first_visit_ok: firstDay === start || j.key === 'detailing_full' || j.key === 'car_wash' || j.key === 'detailing_wash', rrule: j.spec.rrule, gaps_days: gaps, visits: visits.length };
+      if (!r.items_ok || !r.notes_ok || !r.first_visit_ok || !visits.length) fails.push(j.label + ':' + j.key);
+      results.push(r); j.visits = visits;
+    }
+    // First cleaning visit → shift; gift ($0) + paid add-on → Jobber line items + shift notes; remove paid → both drop it.
+    const cj = jobs.find((j) => j.label === 'cleaning_size2_monthly')!; const v0 = cj.visits[0];
+    const pros = await proMap(db);
+    const ins = await db.from('addon_attaches').insert([
+      { user_id: testUser, jobber_visit_id: v0.id, addon_key: 'audit_gift', stripe_addon_price_id: 'audit_gift', addon_name: 'AUDIT Inside Fridge', addon_price_cents: 4500, contractor_pay_cents: 1800, status: 'pending_visit', is_free: true, service_type: 'cleaning' },
+      { user_id: testUser, jobber_visit_id: v0.id, addon_key: 'audit_paid', stripe_addon_price_id: 'audit_paid', addon_name: 'AUDIT Inside Oven', addon_price_cents: 3900, contractor_pay_cents: 1560, status: 'pending_visit', is_free: false, service_type: 'cleaning' },
+    ]).select('id,addon_key');
+    if (ins.error) throw new Error('attach insert: ' + ins.error.message);
+    const readVisit = async () => (await gql(db, `query($id:EncodedId!){visit(id:$id){${VISIT_FIELDS}}}`, { id: v0.id })).visit;
+    const addons: any = {};
+    try {
+      const m1 = await upsertVisit(db, await readVisit(), pros, CT_OWNER_USER_ID, true);
+      const again = await upsertVisit(db, await readVisit(), pros, CT_OWNER_USER_ID, true); // idempotency: no duplicate lines
+      const vis1 = await readVisit(); const sh1 = JSON.stringify(await getShift(String(m1.visit.connecteam_shift_id ?? again.visit.connecteam_shift_id)));
+      addons.after_attach = vis1.lineItems.nodes.map((n: any) => `${n.name}=${n.unitPrice}`);
+      addons.gift_line_zero = vis1.lineItems.nodes.some((n: any) => n.name === 'Add-on: AUDIT Inside Fridge (gift)' && Number(n.unitPrice) === 0);
+      addons.paid_line_price = vis1.lineItems.nodes.some((n: any) => n.name === 'Add-on: AUDIT Inside Oven' && Number(n.unitPrice) === 39);
+      addons.no_duplicates = vis1.lineItems.nodes.filter((n: any) => String(n.name).startsWith('Add-on: ')).length === 2;
+      addons.shift_has_both = sh1.includes('AUDIT Inside Fridge') && sh1.includes('AUDIT Inside Oven');
+      addons.shift_has_access_notes = sh1.includes('TEST dog crated') && sh1.includes('Arrival window');
+      addons.shift_id = m1.visit.connecteam_shift_id;
+      await db.from('addon_attaches').update({ status: 'removed', removed_at: new Date().toISOString() }).eq('jobber_visit_id', v0.id).eq('addon_key', 'audit_paid');
+      const m2 = await upsertVisit(db, await readVisit(), pros, CT_OWNER_USER_ID, true);
+      const vis2 = await readVisit(); const sh2 = JSON.stringify(await getShift(String(m2.visit.connecteam_shift_id)));
+      addons.removed_from_jobber = !vis2.lineItems.nodes.some((n: any) => n.name === 'Add-on: AUDIT Inside Oven');
+      addons.removed_from_shift = !sh2.includes('AUDIT Inside Oven') && sh2.includes('AUDIT Inside Fridge');
+      addons.same_shift = m2.visit.connecteam_shift_id === m1.visit.connecteam_shift_id;
+    } finally { await db.from('addon_attaches').delete().eq('jobber_visit_id', v0.id).in('addon_key', ['audit_gift', 'audit_paid']); }
+    for (const [k, val] of Object.entries(addons)) if (val === false) fails.push('addons:' + k);
+    // Changes: skip one lawn visit; cadence change = close + recreate; cancel = close.
+    const changes: any = {};
+    const lj = jobs.find((j) => j.label === 'lawn_size2')!; const lv = lj.visits[1];
+    const lm = await upsertVisit(db, lv, pros, CT_OWNER_USER_ID, true);
+    const sk = await skipVisit(db, lm.visit.id);
+    const gone = await gql(db, `query($id:EncodedId!){job(id:$id){visits(first:12){nodes{id}}}}`, { id: lj.id });
+    changes.skip_removed_in_jobber = !gone.job.visits.nodes.some((n: any) => n.id === lv.id) && !!sk.skipped;
+    changes.skip_shift_deleted = !(await getShift(String(lm.visit.connecteam_shift_id)));
+    const newSpec = buildSpecs({ plan_lines: [{ service: 'lawn', size_tier: 2, cadence: 'monthly' }] }, new Date(`${start}T12:00:00Z`))[0];
+    changes.cadence_sig_changed = sig(newSpec) !== sig(lj.spec);
+    await closeJob(db, lj.id);
+    const closed = await gql(db, `query($id:EncodedId!){job(id:$id){jobStatus visits(first:12){nodes{startAt isComplete}}}}`, { id: lj.id });
+    const newId = await createJob(db, propertyId, newSpec, start, windowFrom('9 AM - 12 PM'), lj.notes);
+    changes.old_job_status = closed.job.jobStatus; changes.old_job_future_visits = closed.job.visits.nodes.filter((n: any) => !n.isComplete && Date.parse(n.startAt) > Date.now()).length;
+    changes.new_job_created = !!newId;
+    if (!changes.skip_removed_in_jobber || !changes.skip_shift_deleted || changes.old_job_future_visits !== 0) fails.push('changes');
+    return { start, results, addons, changes, fails, pass: fails.length === 0 };
+  });
+}
+
+// ---------- Sync health: DB vs Stripe vs Jobber vs Connecteam, per member/visit ----------
+// Safe repairs only (missing Jobber job for an active plan → sync_subscription; missing shift → upsertVisit).
+// Anything about money or a closed/foreign job is reported with the exact diff and an urgent owner alert.
+async function syncHealth(db: SupabaseClient, opts: { repair?: boolean } = {}) {
+  const repair = opts.repair !== false;
+  const diffs: any[] = []; const repaired: any[] = []; let subsChecked = 0; let visitsChecked = 0;
+  const { data: subs } = await db.from('subscriptions').select('*').eq('status', 'active').not('stripe_subscription_id', 'is', null).eq('is_test', false);
+  for (const sub of subs ?? []) {
+    subsChecked++;
+    const ctx = await memberContext(db, sub);
+    if (EXCLUDED_EMAIL.test(ctx.email)) continue;
+    // Stripe
+    try {
+      const key = await stripeSecretKeyForUser(db, sub.user_id);
+      if (key) {
+        const r = await fetch(`https://api.stripe.com/v1/subscriptions/${sub.stripe_subscription_id}`, { headers: { Authorization: `Bearer ${key}` } });
+        const j = await r.json();
+        if (!r.ok) diffs.push({ subscription_id: sub.id, system: 'stripe', field: 'subscription', db: sub.stripe_subscription_id, provider: j?.error?.message ?? r.status, safe: false });
+        else {
+          if (j.status !== 'active' && j.status !== 'trialing') diffs.push({ subscription_id: sub.id, system: 'stripe', field: 'status', db: sub.status, provider: j.status, safe: false });
+          if (!!j.pause_collection !== !!sub.pause_collection) diffs.push({ subscription_id: sub.id, system: 'stripe', field: 'pause_collection', db: !!sub.pause_collection, provider: !!j.pause_collection, safe: false });
+        }
+      }
+    } catch (e) { diffs.push({ subscription_id: sub.id, system: 'stripe', field: 'read', provider: (e as Error).message, safe: false }); }
+    // Jobber
+    const active = !sub.pause_collection && !(sub.paused_until && new Date(sub.paused_until) > new Date());
+    if (!active) continue;
+    const jobs: Record<string, any> = sub.jobber_job_ids ?? {};
+    const specs = buildSpecs(sub, new Date());
+    const missing = specs.filter((sp) => !jobs[sp.key]).map((sp) => sp.key);
+    const extra = Object.keys(jobs).filter((k) => !specs.some((sp) => sp.key === k));
+    for (const sp of specs) {
+      const jid = jobs[sp.key]?.job_id; if (!jid) continue;
+      try {
+        const d = await gql(db, `query($id:EncodedId!){job(id:$id){jobStatus lineItems{nodes{name}}}}`, { id: jid });
+        const names = (d.job?.lineItems?.nodes ?? []).map((n: any) => n.name).sort().join(',');
+        const want = sp.items.map((i) => i.name).sort().join(',');
+        if (!d.job || /archived|closed/i.test(d.job.jobStatus)) diffs.push({ subscription_id: sub.id, system: 'jobber', field: `job:${sp.key}`, db: 'open', provider: d.job?.jobStatus ?? 'missing', safe: true });
+        else if (names !== want) diffs.push({ subscription_id: sub.id, system: 'jobber', field: `line_items:${sp.key}`, db: want, provider: names, safe: true });
+      } catch (e) { diffs.push({ subscription_id: sub.id, system: 'jobber', field: `job:${sp.key}`, provider: (e as Error).message, safe: false }); }
+    }
+    if (missing.length || extra.length) diffs.push({ subscription_id: sub.id, system: 'jobber', field: 'jobs', db: specs.map((s) => s.key).join(','), provider: Object.keys(jobs).join(','), safe: true });
+    if (repair && diffs.some((d) => d.subscription_id === sub.id && d.system === 'jobber' && d.safe)) {
+      try { await syncSubscription(db, sub.id); repaired.push({ subscription_id: sub.id, action: 'sync_subscription' }); }
+      catch (e) { diffs.push({ subscription_id: sub.id, system: 'jobber', field: 'repair', provider: (e as Error).message, safe: false }); }
+    }
+  }
+  // Connecteam: every upcoming mirrored visit has a live shift
+  const { data: mv } = await db.from('jobber_visits').select('id,jobber_visit_id,connecteam_shift_id,title,start_at').is('deleted_at', null).eq('is_test', false).neq('status', 'complete')
+    .gte('start_at', new Date().toISOString()).lte('start_at', new Date(Date.now() + 14 * 86400000).toISOString());
+  for (const m of mv ?? []) {
+    visitsChecked++;
+    const shift = m.connecteam_shift_id ? await getShift(m.connecteam_shift_id) : null;
+    if (!shift) {
+      diffs.push({ jobber_visit_id: m.jobber_visit_id, system: 'connecteam', field: 'shift', db: m.connecteam_shift_id ?? null, provider: 'missing', safe: true });
+      if (repair) { try { await syncVisit(db, m.jobber_visit_id); repaired.push({ jobber_visit_id: m.jobber_visit_id, action: 'sync_visit' }); } catch (e) { diffs.push({ jobber_visit_id: m.jobber_visit_id, system: 'connecteam', field: 'repair', provider: (e as Error).message, safe: false }); } }
+    }
+  }
+  // Dead letters: provider writes that failed in the last day
+  const { data: dead } = await db.from('integration_logs').select('id,event,error_message,created_at').eq('source', 'jobber').eq('status', 'error').gte('created_at', new Date(Date.now() - 86400000).toISOString()).neq('event', 'sync_health').limit(50);
+  const unsafe = diffs.filter((d) => !d.safe);
+  const out = { checked_at: new Date().toISOString(), subscriptions_checked: subsChecked, visits_checked: visitsChecked, diffs, repaired, dead_letters: dead ?? [], unsafe: unsafe.length };
+  await log(db, 'sync_health', unsafe.length ? 'error' : 'success', `subs ${subsChecked}, visits ${visitsChecked}, diffs ${diffs.length}, repaired ${repaired.length}, unsafe ${unsafe.length}`, out);
+  if (unsafe.length) await alert(db, `sync_health:${new Date().toISOString().slice(0, 10)}`, `Sync health: ${unsafe.length} difference(s) need you`, unsafe.slice(0, 20).map((d) => `${d.system} ${d.field} — ours: ${JSON.stringify(d.db)} / theirs: ${JSON.stringify(d.provider)} (${d.subscription_id ?? d.jobber_visit_id})`).join('\n'), 'urgent', { diffs: unsafe.slice(0, 50) });
+  return out;
+}
+
 async function backfill(db: SupabaseClient) {
   const { data } = await db.from('subscriptions').select('id, jobber_job_ids').eq('status', 'active');
   const out: any[] = [];
@@ -655,7 +917,8 @@ Deno.serve(withCronCompletion(async (req) => {
     switch (body.action) {
       case 'sync_subscription': return jsonResponse({ ok: true, result: await syncSubscription(db, body.subscription_id) });
       case 'backfill': return jsonResponse({ ok: true, result: await backfill(db) });
-      case 'reconcile': return jsonResponse({ ok: true, result: await reconcile(db, body.days ?? 21) });
+      case 'reconcile': { const r = await reconcile(db, body.days ?? 21); const health = await syncHealth(db).catch((e) => ({ error: (e as Error).message })); return jsonResponse({ ok: true, result: r, health }); }
+      case 'sync_health': return jsonResponse({ ok: true, result: await syncHealth(db, { repair: body.repair !== false }) });
       case 'sync_visit': return jsonResponse({ ok: true, result: await syncVisit(db, body.jobber_visit_id) });
       case 'sync_job': {
         const job = await gql(db, `query($id:EncodedId!){job(id:$id){client{firstName}}}`, { id: body.jobber_job_id });
@@ -669,6 +932,8 @@ Deno.serve(withCronCompletion(async (req) => {
       case 'test_member_notes': return jsonResponse({ok:true,result:await testMemberNotes(db)});
       case 'test_carwash': return jsonResponse({ ok: true, result: await testCarWash(db) });
       case 'list_shifts': { const { ct } = await import('../_shared/connecteam.ts'); return jsonResponse(await ct('GET', `/scheduler/v1/schedulers/20735999/shifts?startTime=${body.from}&endTime=${body.to}&limit=200`)); }
+      case 'audit_matrix': { const r = await auditMatrix(db, body.test_user_id); await log(db, 'audit_matrix', (r as any).result?.pass ? 'success' : 'error', JSON.stringify(r).slice(0, 1900), { audit: r }); return jsonResponse({ ok: true, result: r }); }
+      case 'audit_profile': return jsonResponse({ ok: true, result: await auditProfile(db, body.subscription_id) });
       case 'test_e2e': return jsonResponse({ ok: true, result: await testE2E(db) });
       case 'gql': return jsonResponse(await gql(db, body.query, body.variables ?? {}));
       default: return jsonResponse({ error: 'unknown action' }, 400);

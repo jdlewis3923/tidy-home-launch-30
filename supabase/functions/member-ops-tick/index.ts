@@ -1,4 +1,5 @@
 import '../_shared/http.ts';
+import { GOOGLE_REVIEW_URL } from '../_shared/review-request.ts';
 // Tidy — daily member operations.
 // 1. member_ops_tick(): expires unused monthly gifts, grants this month's, reminds
 //    with 5 days left, schedules car wash jobs, raises unassigned-car-wash alerts.
@@ -120,6 +121,14 @@ Deno.serve(withCronCompletion(async (req) => {
         const es = String(prof?.language ?? 'en').trim() === 'es';
         const SCHED = ['day_confirmed', 'pro_changed', 'visit_moved', 'waitlist_offer', 'day_change_needed', 'moved_to_waitlist', 'visit_reminder', 'choose_day'];
         const toSchedule = SCHED.includes(n.kind);
+        const isReview = n.kind === 'review_request';
+        let collage = '';
+        if (isReview) {
+          const { data: last } = await admin.from('jobber_visits').select('before_photos,after_photos').eq('user_id', n.user_id).eq('status', 'complete').order('completed_at', { ascending: false }).limit(1).maybeSingle();
+          const pick = async (list: unknown) => { const u = (Array.isArray(list) ? list : [])[0]; if (!u) return null; const str = String(u); return str.startsWith('storage:') ? (await admin.storage.from('visit-photos').createSignedUrl(str.slice(8), 30 * 86400)).data?.signedUrl ?? null : str; };
+          const [b, a] = [await pick(last?.before_photos), await pick(last?.after_photos)];
+          if (b && a) collage = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%" style="padding:4px"><img src="${esc(b)}" alt="Before" width="100%" style="border-radius:8px;display:block"></td><td width="50%" style="padding:4px"><img src="${esc(a)}" alt="After" width="100%" style="border-radius:8px;display:block"></td></tr></table>`;
+        }
         if (!email) { status = 'skipped'; err = 'no email'; }
         else {
           const res = await sendBrevoEmail({
@@ -130,9 +139,9 @@ Deno.serve(withCronCompletion(async (req) => {
               heading: esc(n.title),
               eyebrow: 'Tidy Home Concierge',
               artTopic: n.kind.startsWith('car_wash') ? 'car care' : 'visit',
-              bodyHtml: `<p style="font:16px/1.55 Arial,sans-serif;color:#334155">${esc(n.body)}</p>`,
-              ctaUrl: toSchedule ? 'https://jointidy.co/dashboard/schedule' : 'https://jointidy.co/account',
-              ctaLabel: toSchedule ? (es ? 'Abrir mi horario' : 'Open your schedule') : (es ? 'Abrir mi cuenta' : 'Open your account'),
+              bodyHtml: `${collage}<p style="font:16px/1.55 Arial,sans-serif;color:#334155">${esc(n.body)}</p>`,
+              ctaUrl: isReview ? GOOGLE_REVIEW_URL : toSchedule ? 'https://jointidy.co/dashboard/schedule' : 'https://jointidy.co/account',
+              ctaLabel: isReview ? (es ? 'Escribir una reseña' : 'Write a review') : toSchedule ? (es ? 'Abrir mi horario' : 'Open your schedule') : (es ? 'Abrir mi cuenta' : 'Open your account'),
             }),
             tags: ['member-notification', n.kind],
             label: `member-${n.kind}`,

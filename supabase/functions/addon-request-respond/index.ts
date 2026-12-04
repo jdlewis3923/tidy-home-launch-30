@@ -14,6 +14,7 @@
 // rather than counted against the Pro.
 
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { resyncJobberVisit } from '../_shared/visit-resync.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { notifyPro } from '../_shared/pro-notify.ts';
@@ -32,10 +33,11 @@ const BodySchema = z.object({
   action: z.enum(['approve', 'decline']),
 }).strict();
 
-async function stripeForm(path: string, params: Record<string, string>, key: string) {
+async function stripeForm(path: string, params: Record<string, string>, key: string, idempotencyKey?: string) {
   const resp = await vendorFetch(`https://api.stripe.com/v1/${path}`, {
     method: 'POST',
     headers: {
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       Authorization: `Bearer ${key}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
@@ -207,7 +209,7 @@ Deno.serve(async (req) => {
       'metadata[job_id]': reqRow.job_id,
       'metadata[addon_key]': reqRow.addon_key ?? '',
       'metadata[source]': 'walkaround_addon',
-    }, accountKey);
+    }, accountKey, `addon_request:${reqRow.id}`);
     if (pi?.status !== 'succeeded') throw new Error(`payment_${pi?.status ?? 'unknown'}`);
     paymentIntentId = pi.id as string;
   } catch (e) {
@@ -257,6 +259,20 @@ Deno.serve(async (req) => {
       await admin.from('visits').update({
         visit_pay_cents: (liveVisit.visit_pay_cents ?? 0) + proPayCents,
       }).eq('id', liveVisit.id);
+    }
+  }
+  // Jobber-owned visits: record the paid add-on in the attach ledger so it becomes a
+  // Jobber visit line item + Connecteam shift note, and pro-pay pays 40% from it.
+  {
+    const { data: mirror } = await admin.from('jobber_visits').select('jobber_visit_id, service_line').eq('id', reqRow.job_id).maybeSingle();
+    if (mirror?.jobber_visit_id) {
+      const { data: prior } = await admin.from('addon_attaches').select('id').eq('stripe_invoice_item_id', `pi:${paymentIntentId}`).maybeSingle();
+      if (!prior) await admin.from('addon_attaches').insert({
+        user_id: reqRow.customer_id, jobber_visit_id: mirror.jobber_visit_id, addon_key: reqRow.addon_key, stripe_addon_price_id: reqRow.addon_key ?? 'walkaround', addon_name: reqRow.addon_name,
+        addon_price_cents: reqRow.amount_cents, contractor_pay_cents: proPayCents, service_type: mirror.service_line, status: 'pending_visit',
+        is_free: false, stripe_invoice_item_id: `pi:${paymentIntentId}`,
+      });
+      await resyncJobberVisit(mirror.jobber_visit_id);
     }
   }
 

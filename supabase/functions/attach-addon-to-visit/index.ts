@@ -11,6 +11,7 @@
 // Auth: signed-in customer (uses their JWT). They can only attach for themselves.
 
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { resyncJobberVisit } from '../_shared/visit-resync.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { sendBrevoEmail as sendViaBrevo } from '../_shared/brevo-send.ts';
@@ -209,7 +210,8 @@ Deno.serve(async (req) => {
   if (status === 'pending_visit') {
     await admin.from('profiles').update({ last_addon_attached_at: new Date().toISOString() }).eq('user_id', userId);
 
-    // Jobber decommissioned — the add-on rides the Pro Portal job card.
+    // Push the add-on onto the Jobber visit and its Connecteam shift.
+    await resyncJobberVisit(jobber_visit_id);
 
 
     // Brevo contact attrs + transactional email
