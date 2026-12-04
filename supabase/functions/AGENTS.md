@@ -45,3 +45,4 @@
 - Add-ons reach Jobber as visit line items (`Add-on: <name>`, gifts $0) via jobber-sync `syncVisitAddons`, keyed by `addon_attaches.jobber_line_item_id`; pro-pay pays 40% of the attach price — why: one ledger, no duplicate lines, gifts still pay.
 - Jobber mutations never auto-retry except on 429; token refresh retries 5xx and re-reads a rotated token — why: no duplicate jobs, no false disconnects.
 - `sync_health` (nightly with reconcile) diffs DB/Stripe/Jobber/Connecteam, repairs only schedule gaps, alerts on money diffs — why: safe auto-repair.
+- Owner-requested Connecteam user archives go through service/admin-only `connecteam-archive-user` (archive only, never messages; PII-free result in integration_logs) — why: queued retries know when to stop after a rate-limit reset.
