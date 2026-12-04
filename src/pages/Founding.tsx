@@ -54,18 +54,22 @@ import reserve1200Webp from "@/assets/founding-step-reserve-1200.webp";
 import reserve1200Avif from "@/assets/founding-step-reserve-1200.avif";
 import reserve600Webp from "@/assets/founding-step-reserve-600.webp";
 import reserve600Avif from "@/assets/founding-step-reserve-600.avif";
-import pro1200WebpAsset from "@/assets/founding-step-pro-navy-1200.webp.asset.json";
+import pro1200WebpAsset from "@/assets/founding-step-pro-kitchen-1200.webp.asset.json";
 const pro1200Webp = pro1200WebpAsset.url;
-import pro1200AvifAsset from "@/assets/founding-step-pro-navy-1200.avif.asset.json";
+import pro1200AvifAsset from "@/assets/founding-step-pro-kitchen-1200.avif.asset.json";
 const pro1200Avif = pro1200AvifAsset.url;
-import pro600WebpAsset from "@/assets/founding-step-pro-navy-600.webp.asset.json";
+import pro600WebpAsset from "@/assets/founding-step-pro-kitchen-600.webp.asset.json";
 const pro600Webp = pro600WebpAsset.url;
-import pro600AvifAsset from "@/assets/founding-step-pro-navy-600.avif.asset.json";
+import pro600AvifAsset from "@/assets/founding-step-pro-kitchen-600.avif.asset.json";
 const pro600Avif = pro600AvifAsset.url;
-import relax1200Webp from "@/assets/founding-step-relax-1200.webp";
-import relax1200Avif from "@/assets/founding-step-relax-1200.avif";
-import relax600Webp from "@/assets/founding-step-relax-600.webp";
-import relax600Avif from "@/assets/founding-step-relax-600.avif";
+import relax1200WebpAsset from "@/assets/founding-step-relax-veranda-1200.webp.asset.json";
+const relax1200Webp = relax1200WebpAsset.url;
+import relax1200AvifAsset from "@/assets/founding-step-relax-veranda-1200.avif.asset.json";
+const relax1200Avif = relax1200AvifAsset.url;
+import relax600WebpAsset from "@/assets/founding-step-relax-veranda-600.webp.asset.json";
+const relax600Webp = relax600WebpAsset.url;
+import relax600AvifAsset from "@/assets/founding-step-relax-veranda-600.avif.asset.json";
+const relax600Avif = relax600AvifAsset.url;
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 
 type Svc = "cleaning" | "lawn" | "detailing";
@@ -700,6 +704,7 @@ export default function Founding() {
                 <li key={h} style={{ animationDelay: `${i * 130}ms`, ["--i" as string]: i }}><div className="founding-step-image"><picture><source type="image/avif" srcSet={`${avifSmall} 600w, ${avif} 1200w`} sizes="(max-width: 767px) 90vw, 360px" /><img src={image} srcSet={`${small} 600w, ${image} 1200w`} sizes="(max-width: 767px) 90vw, 360px" alt="" width={1200} height={900} loading="lazy" decoding="async" /></picture><span>{i + 1}</span></div><strong>{t(h)}</strong><p>{t(d)}</p></li>
               ))}
           </ol>
+          <p className="founding-step-credit">{t("Photos: Helena Lopes, Jep Gambardella and Armin Rimoldi / Pexels")}</p>
           </div>
         </Reveal>
 

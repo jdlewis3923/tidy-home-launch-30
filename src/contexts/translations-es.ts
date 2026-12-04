@@ -78,7 +78,7 @@ const translations: Record<string, string> = {
   "Your price": "Tu precio",
   "See your price in 60 seconds. No card. No account.": "Mira tu precio en 60 segundos. Sin tarjeta. Sin cuenta.",
   "Photos: Helena Lopes and Gustavo Fring / Pexels": "Fotos: Helena Lopes y Gustavo Fring / Pexels",
-  "Photos: Helena Lopes, Tima Miroshnichenko and Gustavo Fring / Pexels": "Fotos: Helena Lopes, Tima Miroshnichenko y Gustavo Fring / Pexels",
+  "Photos: Helena Lopes, Jep Gambardella and Armin Rimoldi / Pexels": "Fotos: Helena Lopes, Jep Gambardella y Armin Rimoldi / Pexels",
   "Enjoy your home": "Disfruta tu hogar",
   "More life. Less chores.": "Más vida. Menos tareas.",
   "Your ZIP code": "Tu código postal",

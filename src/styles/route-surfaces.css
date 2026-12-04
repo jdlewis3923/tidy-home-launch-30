@@ -1386,4 +1386,5 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   header.founding-landing-hero[data-offscreen="true"] .founding-hero-photo { animation-play-state: paused; }
 }
 .founding-step-image { aspect-ratio: 4 / 3; border-radius: 8px; box-shadow: 0 14px 32px -18px hsl(var(--navy) / .45); }
+.founding-step-credit { margin-top: 18px; font-size: .68rem; opacity: .55; text-align: center; }
 .founding-step-image picture { display: block; width: 100%; height: 100%; }
