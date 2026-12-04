@@ -62,3 +62,4 @@
 - Definer fns: anon EXECUTE only for public/token use (0344).
 - Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
 - Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
+- Owner alerts never fire for test/agent/admin sessions: founding alert trigger skips them and `sendUrgent` suppresses any alert with `context.is_test`; verifications run as rolled-back dry runs — why: test alerts made Justin think a customer was hit.

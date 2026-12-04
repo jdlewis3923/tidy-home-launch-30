@@ -88,6 +88,11 @@ async function alertPerson(admin: SupabaseClient, a: Alert): Promise<string | nu
 }
 
 async function sendUrgent(admin: SupabaseClient, a: Alert, reminder: boolean) {
+  // Test/agent/admin sessions must never notify the owner (email, SMS or push).
+  if (a.context?.is_test === true) {
+    await admin.from('admin_alerts').update({ notify_result: 'test_suppressed', resolved_at: new Date().toISOString() }).eq('id', a.id);
+    return { sms: 'test_suppressed', email: 'test_suppressed' };
+  }
   const f = fourLines(a);
   const prefix = reminder ? 'STILL OPEN' : 'URGENT';
   const who = await alertPerson(admin, a).catch(() => null);
@@ -148,7 +153,7 @@ async function sendVoicemail(admin: SupabaseClient, a: Alert) {
 }
 
 const canSendNow = (_a: Alert) => isDaytime();
-const open = (a: Alert) => !a.resolved_at && !(a.snoozed_until && Date.parse(a.snoozed_until) > Date.now());
+const open = (a: Alert) => a.context?.is_test !== true && !a.resolved_at && !(a.snoozed_until && Date.parse(a.snoozed_until) > Date.now());
 
 async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force = false, preview = false) {
   if (!preview && !ownerAlertWindowOpen()) return {skipped: 'outside_owner_hours'};
