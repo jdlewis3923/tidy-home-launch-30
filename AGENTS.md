@@ -44,7 +44,7 @@
 
 - Candidate appointments create urgent owner alerts transactionally from hiring_slots changes; admin displays read all booked slots in Miami time, and original Indeed résumés live in an admin-only source-text table — why: no sender path can omit a booking alert or replace original résumé content with scoring summaries.
 
-- Packs use signing-day audits/guarded sends; unsigned links use current templates, equipment reviews refresh — why: gates/readback.
+- Packs: signing-day audits/guarded sends, current templates — why: gates.
 - Redo locks history; replies lock phone/SID; profile reads guard assignment — why: privacy.
 - Deep Clean uses catalog quotes, one-time invoices, unique capacity/photo/team-pay guarded attachments and server-checked review — why: no duplicate billing or bypass.
 - Visitor links use `openOrFounding`/`usePageOpen`; `/reserve/confirm/` + session claim open checkout; signed-in users reach `MEMBER_OPEN_PREFIXES` while site is off — why: no ComingSoon dead-ends.
@@ -62,4 +62,4 @@
 - Definer fns: anon EXECUTE only for public/token use (0344).
 - Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
 - Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
-- Owner alerts never fire for test/agent/admin sessions: founding alert trigger skips them and `sendUrgent` suppresses any alert with `context.is_test`; verifications run as rolled-back dry runs — why: test alerts made Justin think a customer was hit.
+- Test/agent/admin sessions never alert the owner (trigger skip + `sendUrgent` `context.is_test` guard); verify by rolled-back dry run — why: false customer alarms.
