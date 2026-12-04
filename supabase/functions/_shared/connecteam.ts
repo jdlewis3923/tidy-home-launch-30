@@ -89,7 +89,10 @@ export async function getShift(id: string): Promise<any | null> {
   try {
     const r = await ct<any>('GET', `/scheduler/v1/schedulers/${CT_SCHEDULER_ID}/shifts/${encodeURIComponent(id)}`);
     return r?.data ?? null;
-  } catch { return null; }
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('[404]')) return null;
+    throw error;
+  }
 }
 
 export async function listSubmissions(sinceSec: number): Promise<any[]> {

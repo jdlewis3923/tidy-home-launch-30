@@ -2430,6 +2430,13 @@
       "when": 1796369820232,
       "tag": "0346_claim_same_email_member_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 347,
+      "version": "7",
+      "when": 1796373676519,
+      "tag": "0347_isolated_auth_audit_inbox",
+      "breakpoints": true
     }
   ]
 }

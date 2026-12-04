@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import tidyLogo from '@/assets/tidy-official-logo.png';
+import { confirmAuthLink } from '@/lib/auth-confirmation';
 
 export default function ResetPassword() {
   const [password, setPassword] = useState('');
@@ -23,9 +24,16 @@ export default function ResetPassword() {
         }
       });
       unsubscribe = () => data.subscription.unsubscribe();
-      const { data: session } = await supabase.auth.getSession();
+      const href = window.location.href;
+      const result = await confirmAuthLink(supabase, href);
       if (!active) return;
-      const authorized = session.session && sessionStorage.getItem('tidy_recovery_session') === session.session.user.id;
+      const link = new URL(href);
+      const hasVerifiedLink = link.searchParams.has('token_hash') || link.searchParams.has('code') || new URLSearchParams(link.hash.slice(1)).has('access_token');
+      if (!result.error && hasVerifiedLink && result.type === 'recovery' && result.session) {
+        sessionStorage.setItem('tidy_recovery_session', result.session.user.id);
+      }
+      window.history.replaceState({}, '', window.location.pathname);
+      const authorized = !result.error && result.session && sessionStorage.getItem('tidy_recovery_session') === result.session.user.id;
       if (authorized) setRecoveryReady(true);
       else setError('This password-reset link is invalid, expired, or already used. Please request a new link.');
     });
@@ -86,6 +94,7 @@ export default function ResetPassword() {
         <div className="space-y-1.5">
           <label className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">new password</label>
           <input
+            aria-label="New password"
             type="password"
             value={password}
             onChange={e => setPassword(e.target.value)}
@@ -100,6 +109,7 @@ export default function ResetPassword() {
         <div className="space-y-1.5">
           <label className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint">confirm password</label>
           <input
+            aria-label="Confirm password"
             type="password"
             value={confirmPassword}
             onChange={e => setConfirmPassword(e.target.value)}

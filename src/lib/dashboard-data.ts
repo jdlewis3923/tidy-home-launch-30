@@ -111,6 +111,7 @@ export function useDashboardData(): DashboardData {
     // reloading on them doubled every first-screen read.
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') return;
+      if (event === 'USER_UPDATED') { void load(); return; }
       authGeneration++;
       setState({ ...emptyDashboard, loading: event !== 'SIGNED_OUT', refetch: () => load() });
       inflight = null; dashboardCache = null; void load();

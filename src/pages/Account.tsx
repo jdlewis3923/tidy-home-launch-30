@@ -34,6 +34,7 @@ import LanguagePreference from "@/components/LanguagePreference";
 import { PlanScope, SizeReviewPrompt } from "@/components/scope/PlanScope";
 import {toast} from '@/hooks/use-toast';
 import PhotoSharingPreference from '@/components/dashboard/PhotoSharingPreference';
+import AccountEmail from '@/components/dashboard/AccountEmail';
 
 export default function Account() {
   const navigate = useNavigate();
@@ -160,6 +161,7 @@ export default function Account() {
           )}
           <LanguagePreference />
           <PhotoSharingPreference />
+          <AccountEmail />
 
           <button
             type="button"

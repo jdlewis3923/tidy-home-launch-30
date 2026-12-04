@@ -46,6 +46,7 @@ const CarDetailing = lazy(() => import("./pages/CarDetailing.tsx"));
 const Bundle = lazy(() => import("./pages/Bundle.tsx"));
 const Refer = lazy(() => import("./pages/Refer.tsx"));
 const Founding = lazy(() => import("./pages/Founding.tsx"));
+const AuthConfirm = lazy(() => import("./pages/AuthConfirm"));
 const Neighbor = lazy(() => import("./pages/Neighbor.tsx"));
 
 // Start the requested public route in parallel with visibility reads, not after them.
@@ -175,7 +176,7 @@ import { getLandingSource } from "@/lib/landing-source";
 import { usePageVisibility, pageAllowed, offPageTarget, MEMBER_OPEN_PREFIXES, memberPathOpen, publicProcessPathOpen } from "@/lib/pageVisibility";
 import { useMemberSession } from "@/hooks/useMemberSession";
 
-const ALWAYS_OPEN_PREFIXES = ["/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/", "/lawn-size/", "/cleaning-size/"];
+const ALWAYS_OPEN_PREFIXES = ["/auth/confirm", "/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/", "/lawn-size/", "/cleaning-size/"];
 
 // A reservation holder who opened their personal Convert link carries a claim in
 // this tab; the checkout hops open for them like they do for door-hanger visitors.
@@ -322,6 +323,7 @@ const App = () => (
                   <Route path="/privacy" element={<Privacy />} />
 
                   {/* Customer Dashboard System */}
+                  <Route path="/auth/confirm" element={<AuthConfirm />} />
                   <Route
                     path="/login"
                     element={CUSTOMER_DASHBOARD_ENABLED ? <CustomerLogin /> : <Navigate to="/" replace />}

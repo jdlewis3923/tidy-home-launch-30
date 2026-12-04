@@ -4442,6 +4442,31 @@ export type Database = {
           },
         ]
       }
+      isolated_auth_audit_inbox: {
+        Row: {
+          action_type: string
+          confirmation_url: string
+          created_at: string
+          id: string
+          recipient: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_type: string
+          confirmation_url: string
+          created_at?: string
+          id?: string
+          recipient: string
+        }
+        Update: {
+          action_type?: string
+          confirmation_url?: string
+          created_at?: string
+          id?: string
+          recipient?: string
+        }
+        Relationships: []
+      }
       job_listing_templates: {
         Row: {
           body: string

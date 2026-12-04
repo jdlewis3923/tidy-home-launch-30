@@ -10,7 +10,7 @@ const url = Deno.env.get('SUPABASE_URL') ?? '';
 const anon = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const db = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false, autoRefreshToken: false } });
 const client = () => createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
-const Input = z.object({ action: z.enum(['auth','money_start','money_advance','money_read','cleanup','cleanup_accounts']), clock_id: z.string().regex(/^clock_/).optional(), customer_id: z.string().regex(/^cus_/).optional(), subscription_id: z.string().regex(/^sub_/).optional() }).strict();
+const Input = z.object({ action: z.enum(['auth','money_start','money_advance','money_read','cleanup','cleanup_accounts','browser_fixture','browser_link','browser_inbox']), clock_id: z.string().regex(/^clock_/).optional(), customer_id: z.string().regex(/^cus_/).optional(), subscription_id: z.string().regex(/^sub_/).optional(), user_id:z.string().uuid().optional(), link_type:z.enum(['recovery']).optional() }).strict();
 function check(error: any) { if (error) throw new Error(error.message ?? String(error)); }
 async function authAudit() {
   const email = `agent-test+auth-${crypto.randomUUID()}@example.com`;
@@ -53,21 +53,28 @@ async function authAudit() {
     const edit = await reset.auth.updateUser({ email: newEmail });
     evidence.email_change = { requested: !edit.error, error: edit.error?.message ?? null, confirmed: false };
     if (!edit.error) {
-      const currentLink = await db.auth.admin.generateLink({ type: 'email_change_current', email, newEmail });
-      const nextLink = await db.auth.admin.generateLink({ type: 'email_change_new', email, newEmail });
-      if (!currentLink.error && currentLink.data.properties?.hashed_token) {
-        await reset.auth.verifyOtp({ email, token: currentLink.data.properties.email_otp, type: 'email_change' });
+      let messages:any[]=[];
+      for(let attempt=0;attempt<12;attempt++) {
+        const read=await db.from('isolated_auth_audit_inbox').select('confirmation_url').in('recipient',[email,newEmail]).eq('action_type','email_change').order('created_at');
+        messages=read.data??[];if(messages.length>=2)break;
+        await new Promise(resolve=>setTimeout(resolve,1000));
       }
-      if (!nextLink.error && nextLink.data.properties?.hashed_token) {
-        const result = await reset.auth.verifyOtp({ email: newEmail, token: nextLink.data.properties.email_otp, type: 'email_change' });
-        evidence.email_change.confirmed = !result.error && result.data.user?.email === newEmail;
-        evidence.email_change.error = result.error?.message ?? null;
-      } else evidence.email_change.error = nextLink.error?.message ?? 'email_change_token_missing';
+      evidence.email_change.original_links=messages.length;
+      for(const message of messages??[]) {
+        const response=await fetch(message.confirmation_url,{redirect:'manual'});
+        const location=response.headers.get('location')??'';
+        if(location.includes('error='))evidence.email_change.error='Original confirmation rejected';
+      }
+      const actual=await db.auth.admin.getUserById(uid);
+      evidence.email_change.confirmed=actual.data.user?.email===newEmail;
+      if(evidence.email_change.confirmed)evidence.email_change.error=null;
+
     }
     return evidence;
   } finally {
     if (uid) {
       check((await db.from('user_consents').delete().eq('user_id', uid)).error);
+      await db.from('isolated_auth_audit_inbox').delete().in('recipient',[email,email.replace('@','-changed@')]);
       check((await db.auth.admin.deleteUser(uid)).error);
       evidence.cleanup = { user_id: uid, deleted: !(await db.auth.admin.getUserById(uid)).data.user };
     }
@@ -143,6 +150,7 @@ async function cleanupAccounts(stripe: Stripe) {
     await db.from('founding_grants').update({user_id:null,status:'cancelled'}).eq('user_id',u.id);
     for(const table of ['jobber_visits','visits','reservations','subscriptions']){const {error:de}=await db.from(table).delete().eq('user_id',u.id);if(de)out.errors.push(`${table}:${de.message}`);}
     if(u.email){const {error:de}=await db.from('reservations').delete().eq('email',u.email).eq('is_test_row',true);if(de)out.errors.push(`reservations:${de.message}`);}
+    await db.from('isolated_auth_audit_inbox').delete().in('recipient',[u.email,u.email?.replace('-changed@','@'),u.email?.replace('@','-changed@')]);
     if(!out.errors.length){const deleted=await db.auth.admin.deleteUser(u.id);if(deleted.error)out.errors.push(deleted.error.message);out.deleted=!(await db.auth.admin.getUserById(u.id)).data.user;}
     evidence.push(out);
   }
@@ -157,6 +165,30 @@ Deno.serve(async req => {
   const parsed=Input.safeParse(await req.json().catch(()=>({})));if(!parsed.success)return jsonResponse({error:'invalid_body'},400);
   try {
     const b=parsed.data;
+    if(b.action==='browser_fixture') {
+      const email=`agent-test+browser-${crypto.randomUUID()}@example.com`;
+      const password=`Tidy-${crypto.randomUUID()}-aA1`;
+      const reservation=await db.from('reservations').insert({first_name:'Audit',last_name:'Browser',email,phone:'2025550199',services:['lawn'],street:'9999 SW Test Ln',city:'Miami',zip:'33156',preferred_day:'Monday',preferred_time:'morning',heard_from:'other',is_test_row:true,founding:false}).select('id').single();check(reservation.error);
+      const made=await db.auth.admin.createUser({email,password,email_confirm:true});check(made.error);
+      if(!made.data.user)throw new Error('fixture_missing');
+      await db.from('profiles').update({first_name:'Audit',last_name:'Browser',address_line1:'9999 SW Test Ln',city:'Miami',zip:'33156',pets:'AUDIT pet record',language:'en',sms_opt_in:false}).eq('user_id',made.data.user.id);
+      return jsonResponse({user_id:made.data.user.id,email,password,reservation_id:reservation.data?.id});
+    }
+    if(b.action==='browser_inbox' && b.user_id) {
+      const u=await db.auth.admin.getUserById(b.user_id);check(u.error);
+      if(!isIsolatedTestAccount(u.data.user?.email))throw new Error('not_isolated');
+      const email=u.data.user?.email??'';
+      const {data,error}=await db.from('isolated_auth_audit_inbox').select('recipient,action_type,confirmation_url').in('recipient',[email,email.replace('@','-changed@')]).order('created_at');check(error);
+      return jsonResponse({messages:data});
+    }
+    if(b.action==='browser_link' && b.user_id && b.link_type) {
+      const u=await db.auth.admin.getUserById(b.user_id);check(u.error);
+      if(!isIsolatedTestAccount(u.data.user?.email))throw new Error('not_isolated');
+      const email=u.data.user?.email;if(!email)throw new Error('email_missing');
+      const newEmail=email.replace('@','-changed@');
+      const link=await db.auth.admin.generateLink({type:b.link_type,email,...(b.link_type==='recovery'?{}:{newEmail}),options:{redirectTo:'https://jointidy.co/'+(b.link_type==='recovery'?'reset-password':'auth/confirm')}});check(link.error);
+      return jsonResponse({token_hash:link.data.properties?.hashed_token,type:b.link_type==='recovery'?'recovery':'email_change',action_link:link.data.properties?.action_link,new_email:newEmail});
+    }
     if(b.action==='auth')return jsonResponse({ok:true,evidence:await authAudit()});
     const stripe=stripeTest();
     if(b.action==='cleanup_accounts')return jsonResponse({ok:true,evidence:await cleanupAccounts(stripe)});

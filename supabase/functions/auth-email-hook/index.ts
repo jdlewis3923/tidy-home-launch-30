@@ -216,6 +216,9 @@ async function handleWebhook(req: Request): Promise<Response> {
   const emailType = payload.data.action_type
   // Reserved audit accounts must exercise auth without contacting any recipient.
   if (/^agent-test\+[a-z0-9-]+@example\.com$/i.test(String(payload.data.email ?? ''))) {
+    const audit = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
+    const saved = await audit.from('isolated_auth_audit_inbox').insert({recipient:payload.data.email,action_type:emailType,confirmation_url:payload.data.url});
+    if(saved.error) return new Response(JSON.stringify({error:'test_inbox_unavailable'}),{status:500,headers:corsHeaders});
     return new Response(JSON.stringify({ success: true, skipped: 'isolated_test_account' }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
