@@ -62,5 +62,3 @@
 - Definer fns: anon EXECUTE only for public/token use (0344).
 - Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
 - Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
-
-- Founding hero candidates and static-shell preload use identical native-size source sets; image breeze starts after decode/two paint frames and pauses offscreen — why: sharp high-density photos without duplicate downloads or first-paint animation work.
