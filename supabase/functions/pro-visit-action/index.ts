@@ -321,7 +321,7 @@ Deno.serve(async (req) => {
     if(visit.is_redo)pay=closedVisit.visit_pay_cents??0;
 
     // Opted-in photo report: tell the member their visit photos are ready.
-    // Photos themselves auto-delete after 30 days (visit-photo-retention).
+    // Internal photos are permanent; customer readers enforce 30-day availability.
     try {
       const { data: prof } = await admin.from('profiles').select('photo_reports_opt_in').eq('user_id', visit.user_id).maybeSingle();
       if (prof?.photo_reports_opt_in) {
@@ -329,7 +329,7 @@ Deno.serve(async (req) => {
           user_id: visit.user_id,
           kind: 'photo_report',
           title: 'Your visit photo report is ready',
-          body: 'Your Pro\'s before-and-after photos from today\'s visit are in your Tidy dashboard. They\'re kept for 30 days, then deleted.',
+          body: 'Your visit photos are available in your account for 30 days; Tidy keeps a secure copy for quality and service records.',
           dedupe_key: `photo-report-${visit_id}`,
           related_visit_id: visit_id,
         });

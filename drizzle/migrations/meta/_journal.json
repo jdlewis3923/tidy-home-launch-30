@@ -2416,6 +2416,20 @@
       "when": 1796320646007,
       "tag": "0344_lock_down_anon_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 345,
+      "version": "7",
+      "when": 1796369044766,
+      "tag": "0345_visit_photo_retention_and_sharing_consent",
+      "breakpoints": true
+    },
+    {
+      "idx": 346,
+      "version": "7",
+      "when": 1796369820232,
+      "tag": "0346_claim_same_email_member_reservations",
+      "breakpoints": true
     }
   ]
 }

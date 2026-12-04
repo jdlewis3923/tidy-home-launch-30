@@ -66,6 +66,8 @@ const SERVICE_LABEL: Record<string, string> = {
 export const serviceLabel = (s: string) => SERVICE_LABEL[s] ?? s;
 
 let dashboardCache: Omit<DashboardData, 'loading' | 'refetch'> | null = null;
+let authGeneration = 0;
+const emptyDashboard = { isAuthed: false, firstName: '', initials: '', profile: null, subscription: null, visits: [], upcoming: [], nextVisit: null, lastCompleted: null, nextInvoice: null, invoices: [] };
 
 export function useDashboardData(): DashboardData {
   const [state, setState] = useState<DashboardData>(() => ({
@@ -90,13 +92,14 @@ export function useDashboardData(): DashboardData {
     let cancelled = false;
 
     const load = async () => {
+      const generation = authGeneration;
       // Several cards on one screen ask for the same data at the same moment.
       // One request is shared between them instead of repeating every read.
       if (!inflight) inflight = fetchDashboard().finally(() => { inflight = null; });
       const next = await inflight;
-      if (cancelled) return;
+      if (cancelled || generation !== authGeneration) return;
       if (!next) {
-        setState((s) => ({ ...s, loading: false, isAuthed: false }));
+        setState({ ...emptyDashboard, loading: false, refetch: () => load() });
         return;
       }
       dashboardCache = next;
@@ -108,6 +111,8 @@ export function useDashboardData(): DashboardData {
     // reloading on them doubled every first-screen read.
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') return;
+      authGeneration++;
+      setState({ ...emptyDashboard, loading: event !== 'SIGNED_OUT', refetch: () => load() });
       inflight = null; dashboardCache = null; void load();
     });
     return () => {
@@ -125,8 +130,9 @@ let inflight: Promise<DashboardPayload | null> | null = null;
 /** Starts the first-screen reads early; the mounting screen joins this request. */
 export function prefetchDashboard(): void {
   if (dashboardCache || inflight) return;
+  const generation = authGeneration;
   inflight = fetchDashboard()
-    .then((next) => { if (next) dashboardCache = next; return next; })
+    .then((next) => { if (next && generation === authGeneration) dashboardCache = next; return next; })
     .finally(() => { inflight = null; });
 }
 

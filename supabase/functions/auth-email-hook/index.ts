@@ -214,6 +214,12 @@ async function handleWebhook(req: Request): Promise<Response> {
   // The email action type is in payload.data.action_type (e.g., "signup", "recovery")
   // payload.type is the hook event type ("auth")
   const emailType = payload.data.action_type
+  // Reserved audit accounts must exercise auth without contacting any recipient.
+  if (/^agent-test\+[a-z0-9-]+@example\.com$/i.test(String(payload.data.email ?? ''))) {
+    return new Response(JSON.stringify({ success: true, skipped: 'isolated_test_account' }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
   console.log('Received auth event', { emailType, email_redacted: redactEmail(payload.data.email), run_id })
 
   const EmailTemplate = EMAIL_TEMPLATES[emailType]

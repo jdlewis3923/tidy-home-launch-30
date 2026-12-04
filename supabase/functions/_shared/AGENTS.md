@@ -7,3 +7,4 @@
 - stripe-webhook-verification tries every configured signing secret; failed signatures write sanitized internal logs and a deduplicated dashboard alert — why: secret rotations remain compatible without trusting or logging forged payloads.
 - Cron completion identity maps only authenticated established scheduled actions; public/admin requests cannot create completion evidence — why: telemetry must reflect real scheduled work, not manual probes.
 - MAP raw intake precedes AI extraction; transactional preparation and per-action claims own matching/deduplication, and existing transports own consent/windows/receipts — why: calls survive inference failure without duplicate replies or candidate SMS.
+- Visit photos remain internal permanently; member readers and email signers share visit-photo-access, and Google writes require hasPhotoSharingConsent plus sanitization — why: expiry hides customer access without destroying quality evidence.

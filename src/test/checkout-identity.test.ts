@@ -2,11 +2,11 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { sameCheckoutEmail } from '@/lib/checkout-identity';
 import { provisionAccount } from '@/lib/account-provisioning';
 import type { ConfigState } from '@/lib/dashboard-pricing';
-const mocks = vi.hoisted(() => ({ getUser: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn(), upsert: vi.fn() }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: mocks, from: () => ({ upsert: mocks.upsert }) } }));
+const mocks = vi.hoisted(() => ({ getUser: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn(), upsert: vi.fn(), rpc: vi.fn() }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: mocks, from: () => ({ upsert: mocks.upsert }), rpc:mocks.rpc } }));
 const state = { email: 'jdlewis3923@gmail.com', password: '' } as ConfigState;
 describe('checkout authenticated identity', () => {
-  beforeEach(() => { vi.resetAllMocks(); mocks.upsert.mockResolvedValue({ error: null }); });
+  beforeEach(() => { vi.resetAllMocks(); mocks.upsert.mockResolvedValue({ error: null }); mocks.rpc.mockResolvedValue({error:null}); });
   it('reuses only the verified same-email account without another login or signup', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'owner', email: state.email } } });
     expect(await provisionAccount(state)).toEqual({ ok: true, userId: 'owner' });
@@ -31,5 +31,10 @@ describe('checkout authenticated identity', () => {
     expect(sameCheckoutEmail(null, state.email)).toBe(false);
     expect(sameCheckoutEmail('', '')).toBe(false);
     expect(sameCheckoutEmail('other@example.com', state.email)).toBe(false);
+  });
+  it('never reports success when profile persistence fails', async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: { id: 'owner', email: state.email } } });
+    mocks.upsert.mockResolvedValue({ error: { message: 'write failed' } });
+    expect(await provisionAccount(state)).toEqual({ ok: false, message: 'could not save your profile. please try again.' });
   });
 });

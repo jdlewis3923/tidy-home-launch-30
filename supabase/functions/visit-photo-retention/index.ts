@@ -1,12 +1,9 @@
 import '../_shared/http.ts'; // bounds every outbound call in this invocation (timeouts)
 // Tidy — visit-photo-retention.
 //
-// The Member Guide promises visit photo reports are deleted after 30 days.
-// This daily job enforces it:
-//   1. visit_photos older than 30 days are deleted (storage object + row),
-//      EXCEPT photos on a visit with an open or under-review damage claim.
-//   2. Member-uploaded claim photos are deleted 30 days after the claim closes.
-// Every run is logged to integration_logs so the Health page can see it.
+// Visit photos are retained permanently. This scheduled job only maintains
+// the separate closed damage-claim attachment policy; member photo access
+// expires at read/sign time, never by deleting visit photos.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
@@ -30,41 +27,8 @@ Deno.serve(withCronCompletion(async (req) => {
   const result: Record<string, unknown> = { cutoff };
 
   try {
-    // ---------- 1. visit photos older than 30 days ----------
-    const { data: oldPhotos, error: photoErr } = await admin
-      .from('visit_photos')
-      .select('id, visit_id, storage_path')
-      .lt('uploaded_at', cutoff)
-      .limit(500);
-    if (photoErr) throw new Error(`visit_photos read failed: ${photoErr.message}`);
-
-    // Visits with an unresolved claim keep their photos until the claim closes.
-    const visitIds = [...new Set((oldPhotos ?? []).map((p) => p.visit_id))];
-    const claimedVisits = new Set<string>();
-    for (let i = 0; i < visitIds.length; i += 100) {
-      const { data: claims } = await admin
-        .from('damage_claims')
-        .select('visit_id')
-        .in('visit_id', visitIds.slice(i, i + 100))
-        .in('status', ['open', 'reviewing']);
-      for (const c of claims ?? []) claimedVisits.add(c.visit_id);
-    }
-
-    const deletable = (oldPhotos ?? []).filter((p) => !claimedVisits.has(p.visit_id));
-    let visitPhotosDeleted = 0;
-    if (deletable.length > 0) {
-      const paths = deletable.map((p) => p.storage_path);
-      const { error: storageErr } = await admin.storage.from('visit-photos').remove(paths);
-      if (storageErr) throw new Error(`visit-photos storage delete failed: ${storageErr.message}`);
-      const { error: rowErr } = await admin
-        .from('visit_photos')
-        .delete()
-        .in('id', deletable.map((p) => p.id));
-      if (rowErr) throw new Error(`visit_photos row delete failed: ${rowErr.message}`);
-      visitPhotosDeleted = deletable.length;
-    }
-    result.visit_photos_deleted = visitPhotosDeleted;
-    result.visit_photos_kept_for_open_claims = (oldPhotos ?? []).length - deletable.length;
+    result.visit_photos_deleted = 0;
+    result.visit_photo_policy = 'permanent_internal_30_day_member_access';
 
     // ---------- 2. claim photos, 30 days after the claim closes ----------
     const { data: closedClaims, error: claimErr } = await admin

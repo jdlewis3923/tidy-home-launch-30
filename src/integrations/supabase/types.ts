@@ -8418,6 +8418,7 @@ export type Database = {
           pets: string | null
           phone: string | null
           photo_reports_opt_in: boolean
+          photo_sharing_consent: boolean
           preferred_day: string | null
           preferred_time: string | null
           referral_code: string | null
@@ -8450,6 +8451,7 @@ export type Database = {
           pets?: string | null
           phone?: string | null
           photo_reports_opt_in?: boolean
+          photo_sharing_consent?: boolean
           preferred_day?: string | null
           preferred_time?: string | null
           referral_code?: string | null
@@ -8481,6 +8483,7 @@ export type Database = {
           pets?: string | null
           phone?: string | null
           photo_reports_opt_in?: boolean
+          photo_sharing_consent?: boolean
           preferred_day?: string | null
           preferred_time?: string | null
           referral_code?: string | null
@@ -12498,6 +12501,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      claim_member_reservations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       claim_paperwork_email: { Args: { _id: string }; Returns: boolean }
       claim_pro_notification: {
         Args: { _contractor_id: string; _kind: string; _scope: string }
@@ -14098,6 +14105,10 @@ export type Database = {
       }
       set_my_gate_code: { Args: { _code: string }; Returns: undefined }
       set_my_language: { Args: { _lang: string }; Returns: string }
+      set_photo_sharing_consent: {
+        Args: { _granted: boolean; _language?: string }
+        Returns: boolean
+      }
       signing_day_activate_ready: { Args: { _id: string }; Returns: boolean }
       signing_day_allocate_number: { Args: { _id: string }; Returns: string }
       signing_day_state: { Args: { _id?: string }; Returns: Json }

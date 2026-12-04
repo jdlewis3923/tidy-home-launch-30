@@ -47,6 +47,7 @@ import { createPortal } from 'react-dom';
 import StepReview from './StepReview';
 import RouteFallback from '@/components/RouteFallback';
 import { checkoutDueToday } from '@/lib/checkout-stages';
+import { photoSharingWording } from '@/lib/photo-sharing-consent';
 
 interface Props {
   state: ConfigState;
@@ -76,6 +77,16 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
   const yearlyMixed = yearlyChosen && (() => { const t = translate(state); return t.services.some((x) => x.service !== 'cleaning') || t.addons.length > 0 || !!t.car_wash; })();
   const prepaidPending = yearlyMixed;
   const [guideChecked, setGuideChecked] = useState(false);
+  const [photoSharing, setPhotoSharing] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: p } = await supabase.from('profiles').select('photo_sharing_consent').eq('user_id', data.user.id).maybeSingle();
+      if (active) setPhotoSharing(p?.photo_sharing_consent === true);
+    });
+    return () => { active = false; };
+  }, []);
 
   // Access gate — car services only. Not a hard block: an unchecked box shows
   // a "we may not be able to service this" banner and captures a lead so we
@@ -173,6 +184,8 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
     try {
       const result = await provisionAccount(state);
       if (result.ok === false) { setError(language === 'es' ? 'No pudimos iniciar sesión. Revisa tu correo y contraseña e inténtalo de nuevo.' : 'We couldn’t sign you in. Check your email and password, then try again.'); setSubmitting(false); return; }
+      const { error: photoError } = await supabase.rpc('set_photo_sharing_consent', { _granted: photoSharing, _language: language === 'es' ? 'es' : 'en' });
+      if (photoError) { setError(language === 'es' ? 'No pudimos guardar tu permiso de fotos. Inténtalo de nuevo.' : 'We could not save your photo preference. Please try again.'); setSubmitting(false); return; }
       const acc = await recordScopeAcceptance({
         groups: scopeGroups, email: state.email || undefined, language: language === 'es' ? 'es' : 'en', surface: 'checkout',
         checkboxText: Object.fromEntries(scopeGroups.map((g) => [g, checkboxText(g, language)])),
@@ -315,7 +328,7 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
         <ConsentCheckbox required={false} checked={state.smsConsent === true} onCheckedChange={v => onChange({ ...state, smsConsent: v })}>
           {language === 'es' ? 'Acepto recibir mensajes de texto automatizados recurrentes de Tidy Home Concierge LLC al número proporcionado. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para cancelar. Opcional.' : 'I agree to receive recurring automated SMS messages from Tidy Home Concierge LLC at the phone number I provided. Msg & data rates may apply. Reply STOP to opt out. Optional.'}
         </ConsentCheckbox>
-
+        <ConsentCheckbox required={false} checked={photoSharing} onCheckedChange={setPhotoSharing}>{photoSharingWording(language)}</ConsentCheckbox>
 
       </div>
 

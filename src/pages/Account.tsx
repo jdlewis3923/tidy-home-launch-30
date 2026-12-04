@@ -33,6 +33,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import LanguagePreference from "@/components/LanguagePreference";
 import { PlanScope, SizeReviewPrompt } from "@/components/scope/PlanScope";
 import {toast} from '@/hooks/use-toast';
+import PhotoSharingPreference from '@/components/dashboard/PhotoSharingPreference';
 
 export default function Account() {
   const navigate = useNavigate();
@@ -158,6 +159,7 @@ export default function Account() {
             />
           )}
           <LanguagePreference />
+          <PhotoSharingPreference />
 
           <button
             type="button"
@@ -341,7 +343,7 @@ function HomeNotesCard({ userId, photoOptIn }: { userId: string | null; photoOpt
         <span>
           <span className="block text-sm font-semibold text-ink">Photo reports after each visit</span>
           <span className="mt-0.5 block text-xs text-ink-soft">
-            Get your Pro's before-and-after photos after every visit. No people or papers in frame; photos delete automatically after 30 days.
+            Your visit photos are available in your account for 30 days; Tidy keeps a secure copy for quality and service records.
           </span>
         </span>
         <input

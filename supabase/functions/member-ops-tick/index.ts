@@ -1,5 +1,6 @@
 import '../_shared/http.ts';
 import { GOOGLE_REVIEW_URL } from '../_shared/review-request.ts';
+import { memberPhotoSeconds } from '../_shared/visit-photo-access.ts';
 // Tidy — daily member operations.
 // 1. member_ops_tick(): expires unused monthly gifts, grants this month's, reminds
 //    with 5 days left, schedules car wash jobs, raises unassigned-car-wash alerts.
@@ -124,8 +125,9 @@ Deno.serve(withCronCompletion(async (req) => {
         const isReview = n.kind === 'review_request';
         let collage = '';
         if (isReview) {
-          const { data: last } = await admin.from('jobber_visits').select('before_photos,after_photos').eq('user_id', n.user_id).eq('status', 'complete').order('completed_at', { ascending: false }).limit(1).maybeSingle();
-          const pick = async (list: unknown) => { const u = (Array.isArray(list) ? list : [])[0]; if (!u) return null; const str = String(u); return str.startsWith('storage:') ? (await admin.storage.from('visit-photos').createSignedUrl(str.slice(8), 30 * 86400)).data?.signedUrl ?? null : str; };
+          const { data: last } = await admin.from('jobber_visits').select('before_photos,after_photos,completed_at').eq('user_id', n.user_id).eq('status', 'complete').order('completed_at', { ascending: false }).limit(1).maybeSingle();
+          const seconds = memberPhotoSeconds(last?.completed_at, Date.now(), 30 * 86400);
+          const pick = async (list: unknown) => { const u = (Array.isArray(list) ? list : [])[0]; if (!u || !seconds) return null; const str = String(u); return str.startsWith('storage:') ? (await admin.storage.from('visit-photos').createSignedUrl(str.slice(8), seconds)).data?.signedUrl ?? null : null; };
           const [b, a] = [await pick(last?.before_photos), await pick(last?.after_photos)];
           if (b && a) collage = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%" style="padding:4px"><img src="${esc(b)}" alt="Before" width="100%" style="border-radius:8px;display:block"></td><td width="50%" style="padding:4px"><img src="${esc(a)}" alt="After" width="100%" style="border-radius:8px;display:block"></td></tr></table>`;
         }

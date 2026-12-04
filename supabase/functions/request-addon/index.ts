@@ -19,6 +19,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { vendorFetch } from '../_shared/http.ts';
+import { onsiteAddonAssignment, onsiteAddonWindow } from '../_shared/onsite-addon-rules.ts';
+import { isIsolatedTestAccount } from '../_shared/stripe-mode.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -112,7 +114,21 @@ Deno.serve(async (req) => {
   const { data: visitRows } = UUID_RE.test(job_id)
     ? await visitQuery.eq('id', job_id)
     : await visitQuery.eq('jobber_visit_id', job_id);
-  const visit = visitRows?.[0] ?? null;
+  let visit: any = visitRows?.[0] ?? null;
+  let mirror: any = null;
+  if (!visit) {
+    const query = admin.from('jobber_visits').select('*');
+    const { data } = UUID_RE.test(job_id) ? await query.eq('id',job_id).maybeSingle() : await query.eq('jobber_visit_id',job_id).maybeSingle();
+    mirror = data;
+    if (mirror) {
+      const { data: applicant } = await admin.from('applicants').select('id').eq('contractor_id', proUserId).maybeSingle();
+      const { data: payProfile } = applicant ? await admin.from('pro_pay_profiles').select('connecteam_user_id').eq('applicant_id', applicant.id).maybeSingle() : { data: null };
+      const assigned = onsiteAddonAssignment(mirror.connecteam_user_id,mirror.team_user_ids,payProfile?.connecteam_user_id ?? null);
+      if (!assigned) return jsonResponse({ok:false,error:'not_your_job'},403);
+      if (!onsiteAddonWindow(mirror.start_at,mirror.end_at)) return jsonResponse({ok:false,error:'outside_visit_window'},403);
+      visit = {id:mirror.id,assigned_pro_id:proUserId,status:mirror.deleted_at?'canceled':mirror.status,service_type:mirror.service_line,size_tier:mirror.size_tier,visit_kind:mirror.visit_kind};
+    }
+  }
   if (!visit) return jsonResponse({ ok: false, error: 'job_not_found' }, 404);
   if (visit.assigned_pro_id !== proUserId) return jsonResponse({ ok: false, error: 'not_your_job' }, 403);
   const { count: beforeCount } = await admin
@@ -120,7 +136,7 @@ Deno.serve(async (req) => {
     .select('id', { count: 'exact', head: true })
     .eq('visit_id', visit.id)
     .eq('kind', 'before');
-  if (!beforeCount) {
+  if (!(mirror ? (Array.isArray(mirror.before_photos) ? mirror.before_photos.length : 0) : beforeCount)) {
     return jsonResponse({ ok: false, error: 'before_photos_required' }, 409);
   }
   if (visit.status === 'complete' || visit.status === 'canceled' || visit.status === 'cancelled') {
@@ -210,7 +226,9 @@ Deno.serve(async (req) => {
     .select('user_id, service_type')
     .eq('id', visit.id)
     .maybeSingle();
-  const customerId = (visitRow as { user_id?: string } | null)?.user_id ?? null;
+  const customerId = mirror?.user_id ?? (visitRow as { user_id?: string } | null)?.user_id ?? null;
+  const { data: memberAuth } = customerId ? await admin.auth.admin.getUserById(customerId) : { data: null };
+  const testOnly = isIsolatedTestAccount(memberAuth?.user?.email);
 
 
   const { data: reqRow, error: insErr } = await admin
@@ -243,7 +261,7 @@ Deno.serve(async (req) => {
   let smsSent = false;
   let emailSent = false;
 
-  if (customerId) {
+  if (customerId && !testOnly) {
     const { data: profile } = await admin
       .from('profiles')
       .select('phone, language')

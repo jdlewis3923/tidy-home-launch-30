@@ -1,6 +1,6 @@
 // Guide approved by Justin, October 27, 2026; "What's included" section added October 30, 2026.
 // The included / not-included list itself is rendered live from service_scope wherever the guide shows.
-export const MEMBER_GUIDE_VERSION = "2026-11-23";
+export const MEMBER_GUIDE_VERSION = "2026-12-04";
 export const MEMBER_GUIDE = [
   {
     "id": "water-electricity",
@@ -227,7 +227,7 @@ export const MEMBER_GUIDE = [
         "Every Pro is background-checked and insured.",
         "If anything is damaged, your Pro reports it with a photo before leaving, and we contact you the same day.",
         "Marble, stone and hardwood get surface-safe products only. Fragile and valuable items are never moved unless you ask.",
-        "Optional photo report after each visit. Photos never show people or papers and are deleted after 30 days."
+        "Optional photo report after each visit. Photos never show people or papers. Your visit photos are available in your account for 30 days; Tidy keeps a secure copy for quality and service records."
       ]
     },
     "es": {
@@ -236,7 +236,7 @@ export const MEMBER_GUIDE = [
         "Todos los Pros tienen verificación de antecedentes y seguro.",
         "Si algo se daña, tu Pro lo reporta con una foto antes de irse, y te contactamos ese mismo día.",
         "El mármol, la piedra y la madera se limpian solo con productos seguros para esas superficies. Los objetos frágiles o de valor nunca se mueven a menos que tú lo pidas.",
-        "Reporte de fotos opcional después de cada visita. Las fotos nunca muestran personas ni papeles y se borran a los 30 días."
+        "Reporte de fotos opcional después de cada visita. Las fotos nunca muestran personas ni papeles. Las fotos de tus visitas están disponibles en tu cuenta durante 30 días; Tidy conserva una copia segura para los registros de calidad y servicio."
       ]
     }
   }

@@ -162,7 +162,8 @@ Deno.serve(async (req) => {
       },
     });
 
-    await notifyPro(admin, {
+    const { data: memberAuth } = reqRow.customer_id ? await admin.auth.admin.getUserById(reqRow.customer_id) : {data:null};
+    if (!/^agent-test\+[a-z0-9-]+@example\.com$/i.test(memberAuth?.user?.email ?? '')) await notifyPro(admin, {
       contractor_id: reqRow.pro_id,
       kind: 'addon_declined',
       title: `Declined — skip the ${reqRow.addon_name}`,
@@ -198,10 +199,16 @@ Deno.serve(async (req) => {
 
   let paymentIntentId: string | null = null;
   try {
+    const customerResponse = await vendorFetch(`https://api.stripe.com/v1/customers/${stripeCustomerId}`, { headers: { Authorization: `Bearer ${accountKey}` } });
+    const customer = await customerResponse.json();
+    if (!customerResponse.ok) throw new Error(customer?.error?.message ?? 'customer_read_failed');
+    const paymentMethod = customer.invoice_settings?.default_payment_method;
+    if (!paymentMethod) throw new Error('no_default_payment_method');
     const pi = await stripeForm('payment_intents', {
       amount: String(reqRow.amount_cents),
       currency: 'usd',
       customer: stripeCustomerId,
+      payment_method: typeof paymentMethod === 'string' ? paymentMethod : paymentMethod.id,
       confirm: 'true',
       off_session: 'true',
       description: `Tidy add-on — ${reqRow.addon_name}`,
@@ -267,16 +274,23 @@ Deno.serve(async (req) => {
     const { data: mirror } = await admin.from('jobber_visits').select('jobber_visit_id, service_line').eq('id', reqRow.job_id).maybeSingle();
     if (mirror?.jobber_visit_id) {
       const { data: prior } = await admin.from('addon_attaches').select('id').eq('stripe_invoice_item_id', `pi:${paymentIntentId}`).maybeSingle();
-      if (!prior) await admin.from('addon_attaches').insert({
+      if (!prior) {
+        const { error: attachError } = await admin.from('addon_attaches').insert({
         user_id: reqRow.customer_id, jobber_visit_id: mirror.jobber_visit_id, addon_key: reqRow.addon_key, stripe_addon_price_id: reqRow.addon_key ?? 'walkaround', addon_name: reqRow.addon_name,
         addon_price_cents: reqRow.amount_cents, contractor_pay_cents: proPayCents, service_type: mirror.service_line, status: 'pending_visit',
         is_free: false, stripe_invoice_item_id: `pi:${paymentIntentId}`,
-      });
+        });
+        if (attachError) {
+          await admin.from('admin_alerts').insert({alert_type:'addon_charge_orphaned',title:'Paid add-on needs synchronization',body:attachError.message,context:{addon_request_id:reqRow.id,payment_intent:paymentIntentId}});
+          return jsonResponse({ok:false,error:'paid_addon_sync_pending'},503);
+        }
+      }
       await resyncJobberVisit(mirror.jobber_visit_id);
     }
   }
 
-  await notifyPro(admin, {
+  const { data: memberAuth } = await admin.auth.admin.getUserById(reqRow.customer_id);
+  if (!/^agent-test\+[a-z0-9-]+@example\.com$/i.test(memberAuth?.user?.email ?? '')) await notifyPro(admin, {
     contractor_id: reqRow.pro_id,
     kind: 'addon_approved',
     title: `Approved — do the ${reqRow.addon_name}`,

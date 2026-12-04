@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import tidyLogo from '@/assets/tidy-official-logo.png';
 
 export default function ResetPassword() {
@@ -8,14 +9,32 @@ export default function ResetPassword() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [recoveryReady, setRecoveryReady] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!window.location.hash.includes('type=recovery')) navigate('/login');
-  }, [navigate]);
+    let active = true;
+    let unsubscribe = () => {};
+    void import('@/integrations/supabase/client').then(async ({ supabase }) => {
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (active && event === 'PASSWORD_RECOVERY' && session) {
+          sessionStorage.setItem('tidy_recovery_session', session.user.id);
+          setRecoveryReady(true); setError('');
+        }
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+      const { data: session } = await supabase.auth.getSession();
+      if (!active) return;
+      const authorized = session.session && sessionStorage.getItem('tidy_recovery_session') === session.session.user.id;
+      if (authorized) setRecoveryReady(true);
+      else setError('This password-reset link is invalid, expired, or already used. Please request a new link.');
+    });
+    return () => { active = false; unsubscribe(); };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!recoveryReady) return;
     setError('');
     if (password.length < 8) { setError('password must be at least 8 characters.'); return; }
     if (password !== confirmPassword) { setError('passwords do not match.'); return; }
@@ -24,7 +43,7 @@ export default function ResetPassword() {
       const { supabase } = await import('@/integrations/supabase/client');
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) setError(updateError.message);
-      else { setSuccess(true); setTimeout(() => navigate('/dashboard'), 1500); }
+      else { sessionStorage.removeItem('tidy_recovery_session'); setSuccess(true); setTimeout(() => navigate('/dashboard'), 1500); }
     } catch {
       setError('reset service is unavailable.');
     } finally {
@@ -94,13 +113,14 @@ export default function ResetPassword() {
 
         {error && <p className="text-xs text-destructive lowercase">{error}</p>}
 
-        <button
+        <Button
           type="submit"
-          disabled={loading}
+          disabled={loading || !recoveryReady}
           className="w-full rounded-xl bg-ink px-6 py-4 text-sm font-semibold text-white lowercase shadow-[0_14px_40px_-12px_hsl(var(--ink)/0.5)] transition-all hover:shadow-[0_22px_48px_-12px_hsl(var(--ink)/0.6)] hover:-translate-y-0.5 disabled:opacity-50"
         >
           {loading ? 'updating…' : 'update password'}
-        </button>
+        </Button>
+        {!recoveryReady && <Link to="/forgot-password" className="text-sm text-primary underline">Request a new reset link</Link>}
       </form>
     </Shell>
   );

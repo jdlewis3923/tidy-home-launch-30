@@ -21,6 +21,8 @@ import { parseCarWashKey, pickPro, type PoolPro } from '../_shared/jobber-rules.
 import { stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
 import { CLEANING_PER_VISIT, PER_VISIT_PRICES } from '../_shared/pricing-canon.ts';
 import { reviewRequestCopy } from '../_shared/review-request.ts';
+import { memberPhotoSeconds } from '../_shared/visit-photo-access.ts';
+import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import {memberJobNotes,shiftAccessNotes} from '../_shared/member-job-notes.ts';
 import {jobberVisitRemoved} from '../_shared/jobber-removed.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
@@ -478,8 +480,9 @@ async function pollReports(db: SupabaseClient) {
 
 // Copy Connecteam report photos into Tidy storage so a Connecteam link expiry never loses them.
 // Stored as "storage:<path>" in jobber_visits; readers sign them. Returns 30-day signed links for the email.
-async function persistPhotos(db: SupabaseClient, mirrorId: string, kind: string, urls: string[]): Promise<{ stored: string[]; links: string[]; failed: number }> {
+async function persistPhotos(db: SupabaseClient, mirrorId: string, kind: string, urls: string[], completedAt: string): Promise<{ stored: string[]; links: string[]; failed: number }> {
   const stored: string[] = []; const links: string[] = []; let failed = 0;
+  const seconds = memberPhotoSeconds(completedAt, Date.now(), 30 * 86400);
   for (const [i, url] of urls.entries()) {
     if (url.startsWith('storage:')) { stored.push(url); continue; }
     try {
@@ -489,9 +492,11 @@ async function persistPhotos(db: SupabaseClient, mirrorId: string, kind: string,
       const { error } = await db.storage.from('visit-photos').upload(path, new Uint8Array(await r.arrayBuffer()), { contentType: type, upsert: true });
       if (error) throw error;
       stored.push(`storage:${path}`);
-      const { data } = await db.storage.from('visit-photos').createSignedUrl(path, 30 * 86400);
-      links.push(data?.signedUrl ?? url);
-    } catch { failed++; stored.push(url); links.push(url); }
+      if (seconds) {
+        const { data } = await db.storage.from('visit-photos').createSignedUrl(path, seconds);
+        if (data?.signedUrl) links.push(data.signedUrl);
+      }
+    } catch { failed++; stored.push(url); }
   }
   return { stored, links, failed };
 }
@@ -501,7 +506,7 @@ async function processReport(db: SupabaseClient, s: any, sid: string, v: any, op
     const checklist = yesNo(answer(s, Q.checklist)); const locked = yesNo(answer(s, Q.locked)); const issues = textOf(answer(s, Q.issues));
     const completedAt = new Date(Number(s.submissionTimestamp ?? Date.now() / 1000) * 1000).toISOString();
     const { data: pay } = await db.rpc('contractor_visit_pay_cents', { _service: v.service_line, _size: v.size_tier ?? 1, _cadence: 'monthly', _tier: null, _surcharge: false, _visit_kind: v.visit_kind });
-    const pb = await persistPhotos(db, v.id, 'before', before); const pa = await persistPhotos(db, v.id, 'after', after);
+    const pb = await persistPhotos(db, v.id, 'before', before, completedAt); const pa = await persistPhotos(db, v.id, 'after', after, completedAt);
     if (pb.failed + pa.failed) await alert(db, `photo_copy_fail:${v.jobber_visit_id}`, 'Visit photos could not be copied to Tidy storage', `${v.title}: ${pb.failed + pa.failed} photo(s) kept as Connecteam links only.`, 'digest');
     await db.from('jobber_visits').update({ report_submission_id: sid, before_photos: pb.stored, after_photos: pa.stored, checklist_done: checklist, locked_up: locked,
       issues: issues || null, completed_at: completedAt, status: 'complete', pro_pay_cents: pay ?? null, updated_at: new Date().toISOString() }).eq('id', v.id);
@@ -830,6 +835,91 @@ async function auditMatrix(db: SupabaseClient, testUser: string) {
   });
 }
 
+async function auditOnsite(db: SupabaseClient) {
+  const key = Deno.env.get('STRIPE_TEST_SECRET_KEY');
+  if (!key?.startsWith('sk_test_')) throw new Error('test_key_required');
+  const stripe = new Stripe(key, {apiVersion:'2024-12-18.acacia',httpClient:Stripe.createFetchHttpClient()});
+  const password = `Audit-${crypto.randomUUID()}-aA1`;
+  const email = `agent-test+onsite-${crypto.randomUUID()}@example.com`;
+  const {data:account,error:authError} = await db.auth.admin.createUser({email,password,email_confirm:true});
+  if (authError || !account.user) throw new Error(authError?.message ?? 'test_user_missing');
+  const uid = account.user.id;
+  let customerId: string | null = null;
+  let applicantId: string | null = null;
+  let siteSub: string | null = null;
+  let mirrorId: string | null = null;
+  let path: string | null = null;
+  try {
+    const visa = await stripe.paymentMethods.create({type:'card',card:{token:'tok_visa'}});
+    const customer = await stripe.customers.create({email,payment_method:visa.id,invoice_settings:{default_payment_method:visa.id},metadata:{tidy_audit:'onsite'}});customerId=customer.id;
+    const {data:sub,error:se}=await db.from('subscriptions').insert({user_id:uid,stripe_customer_id:customer.id,status:'canceled',is_test:true,services:['cleaning'],monthly_total_cents:13900}).select('id').single();
+    if(se)throw se;siteSub=sub.id;
+    const {data:ap,error:ae}=await db.from('applicants').insert({first_name:'Audit',last_name:'Onsite',email,phone:'2025550198',is_test_row:true,contractor_id:uid}).select('id').single();
+    if(ae)throw ae;applicantId=ap.id;
+    const {error:linkError}=await db.from('applicants').update({contractor_id:uid}).eq('id',ap.id).eq('is_test_row',true);if(linkError)throw linkError;
+    const {error:pe}=await db.from('pro_pay_profiles').insert({connecteam_user_id:CT_OWNER_USER_ID,name:'Audit only',email,is_test:true,applicant_id:ap.id,active:false});if(pe)throw pe;
+    const userClient = (await import('https://esm.sh/@supabase/supabase-js@2.45.4')).createClient(Deno.env.get('SUPABASE_URL') ?? '',Deno.env.get('SUPABASE_ANON_KEY') ?? '',{auth:{persistSession:false}});
+    const login=await userClient.auth.signInWithPassword({email,password});if(login.error||!login.data.session)throw login.error??new Error('no_test_session');
+    const token=login.data.session.access_token;
+    const call=async(name:string,body:any)=>{const r=await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/${name}`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:r.status,body:await r.json()};};
+    return await withTestClient(db,'Onsite audit',async propertyId=>{
+      const start=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+      const spec=buildSpecs({plan_lines:[{service:'cleaning',size_tier:1,cadence:'monthly'}]},new Date())[0];
+      const job=await createJob(db,propertyId,spec,start,windowFrom('9 AM - 12 PM'),'TEST on-site add-on audit — no notifications');
+      let visit:any=null;
+      for(let i=0;i<6;i++){const j=await gql(db,`query($id:EncodedId!){job(id:$id){visits(first:1){nodes{${VISIT_FIELDS}}}}}`,{id:job});visit=j.job.visits.nodes[0];if(visit)break;await new Promise(r=>setTimeout(r,2000));}
+      if(!visit)throw new Error('job_visits_not_ready');
+      const m=await upsertVisit(db,visit,await proMap(db),CT_OWNER_USER_ID,true);mirrorId=m.visit.id;
+      path=`${uid}/audit.png`;
+      const bytes=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8WQAAAAASUVORK5CYII='),c=>c.charCodeAt(0));
+      await db.storage.from('job-condition-photos').upload(path,bytes,{contentType:'image/png',upsert:true});
+      const {error:mirrorError}=await db.from('jobber_visits').update({user_id:uid,subscription_id:siteSub,connecteam_user_id:CT_OWNER_USER_ID,start_at:new Date(Date.now()-60000).toISOString(),end_at:new Date(Date.now()+3600000).toISOString(),before_photos:[`storage:${path}`]}).eq('id',mirrorId);
+      if(mirrorError)throw mirrorError;
+      const {data:addon}=await db.from('addon_catalog').select('addon_key,price_cents,display_name').eq('is_active',true).gt('price_cents',0).contains('services',['cleaning']).neq('addon_key','deep_clean').limit(1).single();
+      if(!addon)throw new Error('no_cleaning_addon');
+      const request=await call('request-addon',{job_id:mirrorId,addon_key:addon.addon_key,photo_path:path,condition_note:'TEST ONLY outside scope'});
+      if(!request.body.ok){
+        const a=await db.from('applicants').select('id,contractor_id').eq('contractor_id',uid).maybeSingle();
+        const p=await db.from('pro_pay_profiles').select('connecteam_user_id,applicant_id').eq('applicant_id',applicantId).maybeSingle();
+        const v=await db.from('jobber_visits').select('connecteam_user_id,user_id').eq('id',mirrorId).maybeSingle();
+        throw new Error(`request:${JSON.stringify(request)} mapping:${JSON.stringify({a:a.data,ae:a.error,p:p.data,pe:p.error,v:v.data})}`);
+      }
+      const approvalToken=String(request.body.approval_url).split('/').pop();
+      const approved=await call('addon-request-respond',{token:approvalToken,action:'approve'});
+      const duplicate=await call('addon-request-respond',{token:approvalToken,action:'approve'});
+      const {data:row}=await db.from('addon_requests').select('id,stripe_payment_intent_id,pro_pay_cents,status').eq('id',request.body.request_id).single();
+      if(!row?.stripe_payment_intent_id)throw new Error(`approval:${JSON.stringify(approved)}`);
+      const pi=await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id);
+      const reread=(await gql(db,`query($id:EncodedId!){visit(id:$id){${VISIT_FIELDS}}}`,{id:visit.id})).visit;
+      const mirror=await upsertVisit(db,reread,await proMap(db),CT_OWNER_USER_ID,true);
+      const refreshed=(await gql(db,`query($id:EncodedId!){visit(id:$id){${VISIT_FIELDS}}}`,{id:visit.id})).visit;
+      const second=await upsertVisit(db,refreshed,await proMap(db),CT_OWNER_USER_ID,true);
+      const sh=JSON.stringify(await getShift(String(second.visit.connecteam_shift_id)));
+      const expectedPay=Math.round(addon.price_cents*.4);
+      const result:any={request_id:row.id,payment_intent:pi.id,job_id:job,visit_id:visit.id,shift_id:mirror.visit.connecteam_shift_id,approved:approved.body.ok,amount:pi.amount,expected:addon.price_cents,pro_pay:row.pro_pay_cents,expected_pay:expectedPay,duplicate_blocked:duplicate.status===409,jobber_line:refreshed.lineItems.nodes.some((l:any)=>String(l.name).includes(addon.display_name)&&Number(l.unitPrice)===addon.price_cents/100),shift_note:sh.includes(addon.display_name),no_messages:!request.body.sms_sent&&!request.body.email_sent};
+      await stripe.refunds.create({payment_intent:pi.id});
+      for(const action of ['decline','expire']){
+        const ins=await db.from('addon_requests').insert({job_id:mirrorId,pro_id:uid,customer_id:uid,addon_name:addon.display_name,addon_key:addon.addon_key,amount_cents:addon.price_cents,expires_at:new Date(Date.now()+(action==='expire'?-60000:600000)).toISOString()}).select('id,token').single();if(ins.error)throw ins.error;
+        const response=await call('addon-request-respond',{token:ins.data.token,action:action==='expire'?'approve':'decline'});
+        const rr=await db.from('addon_requests').select('status,stripe_payment_intent_id').eq('id',ins.data.id).single();
+        result[action]={status:rr.data?.status,no_charge:!rr.data?.stripe_payment_intent_id,response:response.status};
+      }
+      result.pass=result.approved&&pi.status==='succeeded'&&pi.amount===addon.price_cents&&row.pro_pay_cents===expectedPay&&result.duplicate_blocked&&result.jobber_line&&result.shift_note&&result.no_messages&&result.decline.no_charge&&result.expire.no_charge;
+      return result;
+    });
+  } finally {
+    await db.from('addon_requests').delete().eq('customer_id',uid);
+    await db.from('addon_attaches').delete().eq('user_id',uid);
+    if(mirrorId)await db.from('jobber_visits').delete().eq('id',mirrorId).eq('is_test',true);
+    if(path)await db.storage.from('job-condition-photos').remove([path]);
+    await db.from('pro_pay_profiles').delete().eq('email',email).eq('is_test',true);
+    if(applicantId)await db.from('applicants').delete().eq('id',applicantId).eq('is_test_row',true);
+    if(siteSub)await db.from('subscriptions').delete().eq('id',siteSub).eq('is_test',true);
+    if(customerId)await stripe.customers.del(customerId);
+    await db.auth.admin.deleteUser(uid);
+  }
+}
+
 // ---------- Sync health: DB vs Stripe vs Jobber vs Connecteam, per member/visit ----------
 // Safe repairs only (missing Jobber job for an active plan → sync_subscription; missing shift → upsertVisit).
 // Anything about money or a closed/foreign job is reported with the exact diff and an urgent owner alert.
@@ -934,6 +1024,7 @@ Deno.serve(withCronCompletion(async (req) => {
       case 'list_shifts': { const { ct } = await import('../_shared/connecteam.ts'); return jsonResponse(await ct('GET', `/scheduler/v1/schedulers/20735999/shifts?startTime=${body.from}&endTime=${body.to}&limit=200`)); }
       case 'audit_matrix': { const r = await auditMatrix(db, body.test_user_id); await log(db, 'audit_matrix', (r as any).result?.pass ? 'success' : 'error', JSON.stringify(r).slice(0, 1900), { audit: r }); return jsonResponse({ ok: true, result: r }); }
       case 'audit_profile': return jsonResponse({ ok: true, result: await auditProfile(db, body.subscription_id) });
+      case 'audit_onsite': return jsonResponse({ok:true,result:await auditOnsite(db)});
       case 'test_e2e': return jsonResponse({ ok: true, result: await testE2E(db) });
       case 'gql': return jsonResponse(await gql(db, body.query, body.variables ?? {}));
       default: return jsonResponse({ error: 'unknown action' }, 400);

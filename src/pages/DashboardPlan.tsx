@@ -124,6 +124,15 @@ export default function DashboardPlan() {
           if (mounted) setCheckingSub(false);
           return;
         }
+        const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', uid).maybeSingle();
+        await supabase.rpc('claim_member_reservations', {});
+        if (mounted && profile && !claim) setState(prev => ({
+          ...prev, email: sessionData.session?.user.email ?? '',
+          firstName: profile.first_name ?? '', lastName: profile.last_name ?? '', phone: profile.phone ?? '',
+          address: profile.address_line1 ?? '', city: profile.city ?? '', zip: profile.zip ?? '',
+          accessNotes: profile.special_instructions ?? '', preferredDay: profile.preferred_day ?? '', preferredTime: profile.preferred_time ?? '',
+          smsConsent: profile.sms_opt_in === true,
+        }));
         const { data: row } = await supabase
           .from("subscriptions")
           .select("status, stripe_subscription_id")

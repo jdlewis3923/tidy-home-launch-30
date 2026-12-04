@@ -4,7 +4,7 @@ import SeoHead from "@/components/landing/SeoHead";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const Privacy = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <div className="min-h-screen bg-background">
       <SeoHead
@@ -71,6 +71,11 @@ const Privacy = () => {
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Security")}</h2>
             <p>{t("Industry-standard security measures. No transmission method is 100% secure.")}</p>
+          </section>
+          <section>
+            <h2 className="text-lg font-bold text-foreground">{language === 'es' ? 'Fotos de las visitas' : 'Visit photos'}</h2>
+            <p>{language === 'es' ? 'Las fotos de tus visitas están disponibles en tu cuenta durante 30 días; Tidy conserva una copia segura para los registros de calidad y servicio.' : 'Your visit photos are available in your account for 30 days; Tidy keeps a secure copy for quality and service records.'}</p>
+            <p>{language === 'es' ? 'La copia interna se conserva de forma permanente con acceso restringido. Solo publicamos fotos en Google con tu permiso opcional; retiramos datos identificativos antes de publicarlas. Puedes retirar tu permiso para futuras publicaciones en tu cuenta.' : 'The internal copy is retained permanently with restricted access. We only publish photos on Google with your optional permission; identifying details are removed before publication. You can withdraw permission for future posts in your account.'}</p>
           </section>
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Cookies & Tracking")}</h2>
