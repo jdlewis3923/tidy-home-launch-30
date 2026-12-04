@@ -7,7 +7,8 @@
 - [x] Publish, then apply the loaded Founding hero font family/weights to header/navigation text and controls site-wide without Arial/system fallback.
 - [x] Publish, then add a subtle 18–24s compositor-only hero drift after first paint, reduced-motion aware and paused offscreen.
 - [x] Publish, then replace the three process images with authentic licensed photography, consistent warm grading/crop/shadow, optimized lazy sources and required credits.
-- [ ] Measure three live mobile Founding runs (target >=90, LCP <=2.5s), capture before/after hero and steps at 390px; no real messages or charges.
+- [x] Three live mobile runs and inspected 390px hero/step comparisons completed; LCP 2.02/2.05/2.06s, scores 86/77/85, CLS 0.00090/0/0; no messages or charges.
+- [ ] Three consecutive >=90 scores remain unachieved: variable main-thread blocking (502/941/574ms); sharp photo/font/breeze/step changes are published and verified.
 
 # Readiness continuation — Dec 3 05:23 UTC
 - [x] Checkout flows (Dec 3 13:48–13:58 UTC, isolated agent-test account, Stripe test only): embedded pay → webhook → active $82 lawn plan on dashboard; hosted session cs_test created (hCaptcha blocks automated completion); pause/resume/cancel/undo each processed by webhook. Zaps suppressed, 0 notifications.
