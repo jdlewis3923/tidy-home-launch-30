@@ -54,13 +54,13 @@ import reserve1200Webp from "@/assets/founding-step-reserve-1200.webp";
 import reserve1200Avif from "@/assets/founding-step-reserve-1200.avif";
 import reserve600Webp from "@/assets/founding-step-reserve-600.webp";
 import reserve600Avif from "@/assets/founding-step-reserve-600.avif";
-import pro1200WebpAsset from "@/assets/founding-step-cleaning-1200.webp.asset.json";
+import pro1200WebpAsset from "@/assets/founding-step-pro-navy-1200.webp.asset.json";
 const pro1200Webp = pro1200WebpAsset.url;
-import pro1200AvifAsset from "@/assets/founding-step-cleaning-1200.avif.asset.json";
+import pro1200AvifAsset from "@/assets/founding-step-pro-navy-1200.avif.asset.json";
 const pro1200Avif = pro1200AvifAsset.url;
-import pro600WebpAsset from "@/assets/founding-step-cleaning-600.webp.asset.json";
+import pro600WebpAsset from "@/assets/founding-step-pro-navy-600.webp.asset.json";
 const pro600Webp = pro600WebpAsset.url;
-import pro600AvifAsset from "@/assets/founding-step-cleaning-600.avif.asset.json";
+import pro600AvifAsset from "@/assets/founding-step-pro-navy-600.avif.asset.json";
 const pro600Avif = pro600AvifAsset.url;
 import relax1200Webp from "@/assets/founding-step-relax-1200.webp";
 import relax1200Avif from "@/assets/founding-step-relax-1200.avif";
@@ -130,8 +130,22 @@ export default function Founding() {
     let frame = 0;
     let visible = true;
     const pause = () => { hero.dataset.offscreen = !visible || document.hidden ? 'true' : 'false'; };
+    const fx = hero.querySelector<HTMLElement>('.founding-hero-fx');
+    // Map the overlay to the photo's painted rect (object-fit: cover) so palms/headlights line up.
+    const place = () => {
+      if (!fx) return;
+      const w = hero.clientWidth, h = hero.clientHeight, s = Math.max(w / 1536, h / 1024);
+      const [px, py] = getComputedStyle(photo).objectPosition.split(' ').map(v => (parseFloat(v) || 50) / 100);
+      const dw = 1536 * s, dh = 1024 * s;
+      Object.assign(fx.style, { width: `${dw}px`, height: `${dh}px`, left: `${(w - dw) * px}px`, top: `${(h - dh) * py}px` });
+    };
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    ro?.observe(hero);
     const start = () => {
       if (disposed) return;
+      const copy = fx?.querySelector<HTMLImageElement>('img');
+      if (copy && photo.currentSrc) copy.src = photo.currentSrc;
+      place();
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => { if (!disposed) hero.dataset.breezeReady = 'true'; });
       });
@@ -148,6 +162,7 @@ export default function Founding() {
       disposed = true;
       cancelAnimationFrame(frame);
       io?.disconnect();
+      ro?.disconnect();
       document.removeEventListener('visibilitychange', pause);
     };
   }, []);
@@ -382,7 +397,7 @@ export default function Founding() {
       </Helmet>
 
       <header className="founding-landing-hero text-primary-foreground">
-        <picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Avif.url} 828w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`} /><source media="(max-width:767px)" type="image/webp" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Webp.url} 828w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${mobile1536Webp.url} 1536w`} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
+        <picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Avif.url} 828w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`} /><source media="(max-width:767px)" type="image/webp" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Webp.url} 828w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${mobile1536Webp.url} 1536w`} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture><div className="founding-hero-fx" aria-hidden="true"><div className="founding-hero-palms"><img alt="" decoding="async" /></div><span className="founding-hero-light" style={{ left: "68.2%", top: "69%" }} /><span className="founding-hero-light" style={{ left: "78.4%", top: "69.5%" }} /></div>
         <div className="founding-hero-shade" />
         <div className="founding-hero-shell">
           <div className="founding-topbar">
@@ -685,7 +700,6 @@ export default function Founding() {
                 <li key={h} style={{ animationDelay: `${i * 130}ms`, ["--i" as string]: i }}><div className="founding-step-image"><picture><source type="image/avif" srcSet={`${avifSmall} 600w, ${avif} 1200w`} sizes="(max-width: 767px) 90vw, 360px" /><img src={image} srcSet={`${small} 600w, ${image} 1200w`} sizes="(max-width: 767px) 90vw, 360px" alt="" width={1200} height={900} loading="lazy" decoding="async" /></picture><span>{i + 1}</span></div><strong>{t(h)}</strong><p>{t(d)}</p></li>
               ))}
           </ol>
-          <p className="founding-step-credit">{t("Photos: Helena Lopes, Tima Miroshnichenko and Gustavo Fring / Pexels")}</p>
           </div>
         </Reveal>
 
