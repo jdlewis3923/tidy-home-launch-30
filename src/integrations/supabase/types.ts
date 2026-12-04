@@ -3564,10 +3564,12 @@ export type Database = {
       founding_events: {
         Row: {
           created_at: string
+          detail: NonNullable<Json>
           event: string
           id: string
           is_test: boolean
           lang: string | null
+          ms: number | null
           reservation_id: string | null
           session_id: string
           src: string | null
@@ -3577,10 +3579,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          detail?: NonNullable<Json>
           event: string
           id?: string
           is_test?: boolean
           lang?: string | null
+          ms?: number | null
           reservation_id?: string | null
           session_id: string
           src?: string | null
@@ -3589,10 +3593,12 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          detail?: NonNullable<Json>
           event?: string
           id?: string
           is_test?: boolean
           lang?: string | null
+          ms?: number | null
           reservation_id?: string | null
           session_id?: string
           src?: string | null
@@ -3650,6 +3656,70 @@ export type Database = {
           seal_updated_at?: string | null
           status?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      founding_partial_leads: {
+        Row: {
+          converted_reservation_id: string | null
+          created_at: string
+          email: string | null
+          email_consent: boolean
+          first_name: string | null
+          followed_up_at: string | null
+          id: string
+          is_test: boolean
+          lang: string | null
+          last_name: string | null
+          last_step: string | null
+          phone: string | null
+          services: string[]
+          session_id: string
+          sms_consent: boolean
+          src: string | null
+          updated_at: string
+          zip: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          converted_reservation_id?: string | null
+          created_at?: string
+          email?: string | null
+          email_consent?: boolean
+          first_name?: string | null
+          followed_up_at?: string | null
+          id?: string
+          is_test?: boolean
+          lang?: string | null
+          last_name?: string | null
+          last_step?: string | null
+          phone?: string | null
+          services?: string[]
+          session_id: string
+          sms_consent?: boolean
+          src?: string | null
+          updated_at?: string
+          zip?: string | null
+        }
+        Update: {
+          converted_reservation_id?: string | null
+          created_at?: string
+          email?: string | null
+          email_consent?: boolean
+          first_name?: string | null
+          followed_up_at?: string | null
+          id?: string
+          is_test?: boolean
+          lang?: string | null
+          last_name?: string | null
+          last_step?: string | null
+          phone?: string | null
+          services?: string[]
+          session_id?: string
+          sms_consent?: boolean
+          src?: string | null
+          updated_at?: string
+          zip?: string | null
         }
         Relationships: []
       }
@@ -12340,6 +12410,10 @@ export type Database = {
         Args: { _email: string; _from: string; _to: string }
         Returns: Json
       }
+      admin_founding_dropoff: {
+        Args: { _since?: string; _until?: string }
+        Returns: Json
+      }
       admin_founding_override: {
         Args: { _reason: string; _subscription: string; _target: number }
         Returns: string
@@ -12394,6 +12468,10 @@ export type Database = {
       admin_hanger_funnel: {
         Args: { _campaign_start?: string; _now?: string }
         Returns: Json
+      }
+      admin_hanger_scans_today: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       admin_jobber_route_households: {
         Args: { _from: string; _to: string }
@@ -12967,6 +13045,23 @@ export type Database = {
           already: boolean
           homes: number
         }[]
+      }
+      founding_save_partial: {
+        Args: {
+          _email: string
+          _email_consent: boolean
+          _first: string
+          _lang: string
+          _last: string
+          _phone: string
+          _services: string[]
+          _session: string
+          _sms_consent: boolean
+          _src: string
+          _step: string
+          _zip: string
+        }
+        Returns: boolean
       }
       founding_spot_counts: {
         Args: Record<PropertyKey, never>

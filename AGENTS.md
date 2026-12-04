@@ -62,3 +62,4 @@
 - Definer fns: anon EXECUTE only for public/token use (0344).
 - Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
 - Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
+- /founding funnel: `foundingTracker` → founding_events (allowlisted detail, no typed values, bots `qa-bot-`); causes only from `admin_founding_dropoff`; prices served from saved list — why: one definition, privacy, no Stripe-latency fallbacks.

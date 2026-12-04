@@ -1,4 +1,5 @@
 import "@/styles/route-surfaces.css";
+import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
@@ -101,7 +102,11 @@ const blank = (zip: string, src: string): State => ({
 function sessionId() {
   try {
     let s = sessionStorage.getItem(SID);
-    if (!s) { s = crypto.randomUUID(); sessionStorage.setItem(SID, s); }
+    if (!s) {
+      // Speed tests, crawlers and automated browsers are tagged so the database marks them as test visits.
+      const bot = navigator.webdriver || /HeadlessChrome|Lighthouse|PageSpeed|bot|crawl|spider|preview/i.test(navigator.userAgent);
+      s = (bot ? "qa-bot-" : "") + crypto.randomUUID(); sessionStorage.setItem(SID, s);
+    }
     return s;
   } catch { return "nostorage-" + Math.random().toString(36).slice(2, 12); }
 }
@@ -116,10 +121,7 @@ function logEvent(event: string, s: Partial<State>, lang: string, step?: string)
 function usePrices() {
   const [prices, setPrices] = useState<Record<string, number> | null>(null);
   useEffect(() => {
-    supabase.functions.invoke("founding-prices").then(({ data, error }) => {
-      if (!error && data?.prices && Object.keys(data.prices).length) setPrices(data.prices);
-      else setPrices({});
-    });
+    void fetchFoundingPrices(() => supabase.functions.invoke("founding-prices")).then(setPrices);
   }, []);
   return prices;
 }
@@ -289,7 +291,6 @@ export default function Founding() {
   const anyQuote = lines.some((l) => l?.quote);
   const giftCount = s.services.length >= 3 ? 2 : s.services.length === 2 ? 1 : 0;
   const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => s.services.includes(a.service));
-  useEffect(() => { if (prices && Object.keys(prices).length === 0) logEvent("price_fallback", s, language); }, [prices]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── submit ──
   const [busy, setBusy] = useState(false);
@@ -303,6 +304,26 @@ export default function Founding() {
     const timer = setTimeout(() => { void supabase.functions.invoke('lifecycle-capture', { body: { event: 'RES_STARTED', email: s.email, phone: phoneOk ? s.phone : undefined, first_name: s.first, zip: s.zip, lang, sms_service: s.sms } }); }, 1200);
     return () => clearTimeout(timer);
   }, [emailOk, phoneOk, s.step, s.email, s.phone, s.first, s.zip, s.sms, lang]);
+  const fieldValidity = useRef<Record<string, boolean>>({});
+  fieldValidity.current = { "f-first": !!s.first.trim(), "f-last": !!s.last.trim(), "f-email": emailOk, "f-phone": phoneOk, "f-street": s.street.trim().length >= 5 };
+  useEffect(() => { setTrackerContext({ session: sessionId(), src: s.src, zip: s.zip, lang: language, step: s.step }); }, [s.src, s.zip, language, s.step]);
+  useEffect(() => {
+    const root = motionRoot.current;
+    if (!root) return;
+    void supabase.auth.getSession().then(({ data }) => setTrackerToken(data.session?.access_token ?? null)).catch(() => {});
+    return installFoundingTracker(root, () => fieldValidity.current);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Partial reservation: name + email or phone typed but not submitted → saved as a lead (no auto-texts).
+  useEffect(() => {
+    if (s.step !== "reserve" || !s.first.trim() || !(emailOk || phoneOk)) return;
+    const timer = setTimeout(() => {
+      void supabase.rpc("founding_save_partial", {
+        _session: sessionId(), _first: s.first, _last: s.last, _email: emailOk ? s.email : null, _phone: phoneOk ? s.phone : null,
+        _zip: s.zip, _services: s.services, _step: s.step, _src: s.src || null, _lang: lang, _email_consent: false, _sms_consent: s.sms,
+      }).then(({ data }) => { if (data) track("partial_saved", {}); });
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [s.step, s.first, s.last, s.email, s.phone, s.sms, emailOk, phoneOk]); // eslint-disable-line react-hooks/exhaustive-deps
   const formOk = s.first.trim() && s.last.trim() && emailOk && phoneOk && s.street.trim().length >= 5 && s.day && isZip(s.zip) && validHeardFrom(s.heardFrom);
 
   const scopeGroups = useMemo(() => groupsFor(s.services), [s.services]);
@@ -316,11 +337,12 @@ export default function Founding() {
     if (!scopeOk) { validateBookingConsents(); return; }
     if (!formOk || busy) return;
     setBusy(true); setErr("");
+    track("submit_attempt", {});
     const acc = await recordScopeAcceptance({
       groups: scopeGroups, email: s.email, language: language === "es" ? "es" : "en", surface: "founding",
       checkboxText: Object.fromEntries(scopeGroups.map((g) => [g, checkboxText(g, language)])),
     });
-    if (!acc.ok) { setBusy(false); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
+    if (!acc.ok) { track("submit_failed", { reason: "scope acceptance not saved" }); setBusy(false); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
     const body = {
       page: "founding", first_name: s.first, last_name: s.last, email: s.email, phone: s.phone, sms_consent: s.sms,
       services: s.services, street: s.street, city: "Miami", zip: s.zip, preferred_day: s.day, preferred_time: s.time,
@@ -337,7 +359,7 @@ export default function Founding() {
     };
     const { data, error } = await supabase.functions.invoke("reservation-submit", { body });
     setBusy(false);
-    if (error || !data?.ok) { setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
+    if (error || !data?.ok) { track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
     setResult({ updated: !!data.updated, founding: data.founding !== false });
     void counts.refetch();
     go("done");

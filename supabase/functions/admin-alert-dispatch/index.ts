@@ -27,6 +27,7 @@ import { comingUp as roadmapComingUp, kickoffText, milestoneLine, type Initiativ
 import { paperworkDigest } from '../_shared/paperwork-rules.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
 import { hangerDigestLines, type HangerReport } from '../_shared/hanger-funnel.ts';
+import { foundingDropoffLines, type FoundingDropoff } from '../_shared/founding-dropoff.ts';
 
 const SITE = 'https://jointidy.co';
 const OWNER_EMAIL = 'hello@jointidy.co';
@@ -180,9 +181,10 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   if (resetError) throw resetError;
   const baseline = typeof reset?.value === 'string' ? reset.value : dayStart;
   const scans = await count('qr_scans', 'created_at', (q) => q.gte('created_at', baseline));
-  const [launch, hanger] = await Promise.all([
+  const [launch, hanger, dropoff] = await Promise.all([
     loadLaunchConfig(admin as never),
     admin.rpc('admin_hanger_funnel'),
+    admin.rpc('admin_founding_dropoff', { _since: new Date(Date.now() - 12 * 3600_000).toISOString() }),
   ]);
   if (hanger.error) throw new Error(`hanger funnel: ${hanger.error.message}`);
   const hangerReport = hanger.data as HangerReport;
@@ -207,6 +209,12 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   const sections: { title: string; red?: boolean; items: { text: string; url?: string; label?: string; copyReady?: boolean }[] }[] = [
     { title: 'Door hangers', items: hangerDigestLines(hangerReport).map((text) => ({ text, url: `${SITE}/admin/command`, label: 'Open live hanger report' })) },
   ];
+  if (!dropoff.error && dropoff.data) {
+    const lines = foundingDropoffLines(dropoff.data as FoundingDropoff);
+    sections.push({ title: 'Founding funnel · last 12h', red: (dropoff.data as FoundingDropoff).tech_failures > 0, items: lines.map((text) => ({ text, url: `${SITE}/admin/funnel`, label: 'Open funnel' })) });
+  } else if (dropoff.error) {
+    sections.push({ title: 'Founding funnel · last 12h', red: true, items: [{ text: `Funnel report failed: ${dropoff.error.message}`, url: `${SITE}/admin/funnel`, label: 'Open funnel' }] });
+  }
   const {data:estateReservations,error:estateError}=await admin.from('reservations').select('id,first_name,last_name,zip,cleaning_team_id,cleaning_selected_size,cleaning_verified_size').eq('is_test_row',false).in('status',['reserved','invited']).contains('services',['cleaning']);
   if(estateError)throw new Error(estateError.message);
   const needsTeam=[];

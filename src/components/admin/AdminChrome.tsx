@@ -35,6 +35,15 @@ export default function AdminChrome() {
   const [time, setTime] = useState(() => new Date());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openAlerts, setOpenAlerts] = useState(0);
+  const [scansToday, setScansToday] = useState(0);
+  useEffect(() => {
+    if (!isAdminRoute) return;
+    let alive = true;
+    const load = () => { void supabase.rpc("admin_hanger_scans_today").then(({ data }) => { if (alive && typeof data === "number") setScansToday(data); }); };
+    load();
+    const id = window.setInterval(load, 60_000);
+    return () => { alive = false; window.clearInterval(id); };
+  }, [isAdminRoute]);
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [siteMode, setSiteMode] = useState<"loading" | "dark" | "waitlist" | "live">("loading");
   const currentGroup = useMemo(() => GROUPS.find((group) => group.items.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`)))?.label, [pathname]);
@@ -97,7 +106,7 @@ export default function AdminChrome() {
           {open && <div className="admin-nav-group__items">{group.items.map(({ to, label, icon: Icon, badge: itemBadge }) => {
             const base=to.split('#')[0]; const active = pathname === base || pathname.startsWith(`${base}/`);
             return <Link key={to} to={to} className={`admin-hud-rail__item ${active ? "is-active" : ""}`} aria-current={active ? "page" : undefined}>
-              <Icon className="h-5 w-5" /><span>{label}</span>{itemBadge === "alerts" && openAlerts > 0 && <span className="admin-nav-badge">{openAlerts}</span>}
+              <Icon className="h-5 w-5" /><span>{label}</span>{itemBadge === "alerts" && openAlerts > 0 && <span className="admin-nav-badge">{openAlerts}</span>}{itemBadge === "scans" && scansToday > 0 && <span className="admin-nav-badge" title="Door-hanger scans today">{scansToday}</span>}
             </Link>;
           })}</div>}
         </div>;

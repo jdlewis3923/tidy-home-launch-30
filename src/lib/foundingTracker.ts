@@ -1,0 +1,123 @@
+/**
+ * /founding visit tracker. Batches rows into founding_events; never records typed values —
+ * only field ids, valid/invalid, button labels (page copy), timings and outcomes.
+ */
+type Ctx = { session: string; src: string | null; zip: string | null; lang: string; step: string };
+type Row = { session_id: string; event: string; step: string | null; src: string | null; zip: string | null; lang: string; detail: Record<string, unknown>; ms: number | null };
+
+const URL_BASE = import.meta.env.VITE_SUPABASE_URL as string;
+const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+let ctx: Ctx | null = null;
+let queue: Row[] = [];
+let timer: number | undefined;
+let stepAt = Date.now();
+let pageAt = Date.now();
+const focusAt = new Map<string, number>();
+let installed = false;
+let errorsSent = 0;
+let bearer: string | null = null;
+/** Signed-in visitors (admins) send their token so the database marks their rows as test. */
+export function setTrackerToken(token: string | null) { bearer = token; }
+
+function flush(keepalive = false) {
+  if (timer) { clearTimeout(timer); timer = undefined; }
+  if (!queue.length || !URL_BASE) return;
+  const rows = queue.splice(0, 50);
+  void fetch(`${URL_BASE}/rest/v1/founding_events`, {
+    method: "POST", keepalive,
+    headers: { apikey: KEY, Authorization: `Bearer ${bearer ?? KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(rows),
+  }).catch(() => {});
+  if (queue.length) flush(keepalive);
+}
+
+export function track(event: string, detail: Record<string, unknown> = {}, ms: number | null = null, stepOverride?: string) {
+  if (!ctx) return;
+  queue.push({ session_id: ctx.session, event, step: (stepOverride ?? ctx.step)?.slice(0, 40) || null, src: ctx.src, zip: ctx.zip, lang: ctx.lang, detail, ms: ms == null ? null : Math.round(ms) });
+  if (event === "js_error" || event === "submit_failed" || event === "price_fallback" || event === "page_leave") flush(event === "page_leave");
+  else if (!timer) timer = window.setTimeout(() => flush(), 3000);
+}
+
+/** Called on every render-relevant change; logs step_leave with time on the previous step. */
+export function setTrackerContext(next: Ctx) {
+  const prevStep = ctx?.step;
+  ctx = { ...next, src: next.src?.slice(0, 60) || null, zip: next.zip && /^\d{5}$/.test(next.zip) ? next.zip : null };
+  if (prevStep && prevStep !== next.step) {
+    track("step_leave", { from: prevStep, to: next.step }, Date.now() - stepAt, prevStep);
+    stepAt = Date.now();
+  }
+}
+
+const labelOf = (el: Element) => (el.getAttribute("data-track") || el.getAttribute("aria-label") || (el as HTMLElement).innerText || "").replace(/\s+/g, " ").trim().slice(0, 60);
+const fieldOf = (el: Element) => (el.id || el.getAttribute("name") || "").slice(0, 40);
+
+/** Installs delegated listeners on the page root. Returns cleanup. */
+export function installFoundingTracker(root: HTMLElement, validity: () => Record<string, boolean>) {
+  if (installed) return () => {};
+  installed = true; pageAt = Date.now(); stepAt = Date.now();
+  const onClick = (e: Event) => {
+    const el = (e.target as Element | null)?.closest("button, a, [role=button], [role=radio], [role=checkbox], label, summary");
+    if (!el || !root.contains(el) || el.closest("form input, textarea")) return;
+    const label = labelOf(el);
+    if (label) track("click", { label });
+  };
+  const onFocus = (e: Event) => {
+    const el = e.target as Element;
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) return;
+    const f = fieldOf(el); if (!f || f === "website") return;
+    focusAt.set(f, Date.now()); track("field_focus", { field: f });
+  };
+  const onBlur = (e: Event) => {
+    const el = e.target as Element;
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) return;
+    const f = fieldOf(el); if (!f || f === "website") return;
+    const v = validity();
+    const valid = f in v ? v[f] : (el as HTMLInputElement).checkValidity?.() ?? true;
+    track("field_blur", { field: f, valid }, focusAt.has(f) ? Date.now() - (focusAt.get(f) as number) : null);
+  };
+  const onError = (ev: ErrorEvent | PromiseRejectionEvent) => {
+    const msg = "reason" in ev ? String((ev.reason as Error)?.message ?? ev.reason) : ev.message;
+    if (!msg || /ResizeObserver loop|Script error\.?$/i.test(msg) || errorsSent >= 3) return;
+    errorsSent++; track("js_error", { message: msg.slice(0, 160) });
+  };
+  const onHide = () => {
+    if (document.visibilityState !== "hidden") return;
+    const v = validity();
+    const missing = Object.entries(v).filter(([, ok]) => !ok).map(([k]) => k).join(",");
+    track("page_leave", ctx?.step === "reserve" ? { missing } : {}, Date.now() - pageAt);
+  };
+  root.addEventListener("click", onClick, true);
+  root.addEventListener("focusin", onFocus);
+  root.addEventListener("focusout", onBlur);
+  addEventListener("error", onError);
+  addEventListener("unhandledrejection", onError);
+  document.addEventListener("visibilitychange", onHide);
+  addEventListener("pagehide", onHide);
+  return () => {
+    installed = false;
+    root.removeEventListener("click", onClick, true); root.removeEventListener("focusin", onFocus); root.removeEventListener("focusout", onBlur);
+    removeEventListener("error", onError); removeEventListener("unhandledrejection", onError);
+    document.removeEventListener("visibilitychange", onHide); removeEventListener("pagehide", onHide);
+    flush(true);
+  };
+}
+
+/** Price lookup with one retry; records outcome, source, reason and latency. */
+export async function fetchFoundingPrices(invoke: () => Promise<{ data: { prices?: Record<string, number>; source?: string } | null; error: unknown }>) {
+  const t0 = performance.now();
+  let reason = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const { data, error } = await invoke();
+      if (!error && data?.prices && Object.keys(data.prices).length) {
+        track("price_fetch", { outcome: attempt === 1 ? "ok" : "retry_ok", source: data.source ?? "", attempt, reason }, performance.now() - t0);
+        return data.prices;
+      }
+      reason = error ? String((error as Error)?.message ?? error).slice(0, 120) : "empty price list";
+    } catch (e) { reason = String((e as Error)?.message ?? e).slice(0, 120); }
+    if (attempt === 1) await new Promise((r) => setTimeout(r, 600));
+  }
+  track("price_fetch", { outcome: "fallback", reason, attempt: 2 }, performance.now() - t0);
+  track("price_fallback", { reason }, performance.now() - t0);
+  return {};
+}

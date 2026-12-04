@@ -2500,6 +2500,20 @@
       "when": 1796393947436,
       "tag": "0356_door_hanger_funnel_reporting",
       "breakpoints": true
+    },
+    {
+      "idx": 357,
+      "version": "7",
+      "when": 1796403210314,
+      "tag": "0357_founding_dropoff_instrumentation",
+      "breakpoints": true
+    },
+    {
+      "idx": 358,
+      "version": "7",
+      "when": 1796403553293,
+      "tag": "0358_founding_dropoff_count_all_sessions",
+      "breakpoints": true
     }
   ]
 }
