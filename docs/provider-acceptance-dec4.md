@@ -41,4 +41,4 @@ The deferred schedule run cleaned its own user, Stripe customer/subscription, Jo
 
 ## Automated tests
 
-Focused retry, reschedule, payment-transition, pay and cron-registry tests pass. Full-suite result is recorded after the final rerun in this turn.
+All **929/929 tests in 131 files passed**. The completed basic security checks found no issues. Publication completed at 2026-12-04 14:09 UTC; `https://jointidy.co/admin/sync-health` returned the live `index-Bii1lurh.js` bundle.
