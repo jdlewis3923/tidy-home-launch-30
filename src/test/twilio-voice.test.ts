@@ -33,8 +33,17 @@ describe('date-aware missed-call greeting', () => {
     expect(xml).toContain('el siguiente día laborable.');
   });
 
-  it('keeps the 25-second dial and adds signed recording and transcription handlers', () => {
-    const xml = voiceTwiml({ ...args, now: new Date('2026-12-04T15:00:00Z') });
+  it('goes straight to the bilingual greeting and recording in every period', () => {
+    for (const now of ['2026-12-04T15:00:00Z', '2026-12-08T13:00:00Z', '2026-12-08T23:00:00Z']) {
+      const xml = voiceTwiml({ ...args, now: new Date(now) });
+      expect(xml).not.toContain('<Dial');
+      expect(xml.indexOf('<Say voice="Polly.Joanna"')).toBeLessThan(xml.indexOf('<Say voice="Polly.Lupe"'));
+      expect(xml.indexOf('<Say voice="Polly.Lupe"')).toBeLessThan(xml.indexOf('<Record'));
+    }
+  });
+
+  it('keeps the optional 25-second dial behind one disabled-by-default switch', () => {
+    const xml = voiceTwiml({ ...args, ringFirst: true, now: new Date('2026-12-04T15:00:00Z') });
     expect(xml).toContain('<Dial timeout="25" callerId="+13055550100">+17868291141</Dial>');
     expect(xml).toContain('<Record maxLength="120" playBeep="true" transcribe="true"');
     expect(xml).toContain('recordingStatusCallback="https://example.test/functions/v1/twilio-voice?handler=recording"');

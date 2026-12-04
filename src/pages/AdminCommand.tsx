@@ -10,6 +10,7 @@ import BookingAttribution from '@/components/admin/BookingAttribution';
  * metric is null the UI renders an em dash + "no data yet".
  */
 import FoundingFunnelPanel from "@/components/admin/FoundingFunnelPanel";
+import HangerFunnelPanel from "@/components/admin/HangerFunnelPanel";
 import ViewSequenceLink from "@/components/admin/ViewSequenceLink";
 import ReservationsForecast from "@/components/admin/ReservationsForecast";
 import SmsQueueLine from "@/components/admin/SmsQueueLine";
@@ -370,6 +371,7 @@ export default function AdminCommand() {
           </section>
 
           <BookingAttribution />
+          <HangerFunnelPanel />
           <FoundingFunnelPanel />
           <MessagingReadinessBanner />
           <SmsQueueLine />

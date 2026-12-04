@@ -1,7 +1,8 @@
 import '../_shared/http.ts';
 /**
- * twilio-voice — calls to the Tidy number ring Justin's phone (JUSTIN_ALERT_PHONE).
- *   Twilio webhook (form POST)   → TwiML <Dial>, then bilingual voicemail.
+ * twilio-voice — calls to the Tidy number go straight to bilingual voicemail.
+ *   Twilio webhook (form POST)   → greeting, then signed voicemail callbacks.
+ *   RING_FIRST in _shared/twilio-voice.ts can restore the optional 25-second dial.
  *   ?handler=recording           → signed recording callback; creates one alert.
  *   ?handler=transcribe          → signed transcription callback; updates that alert.
  *   POST JSON {action:'setup'}   → admin only: points the Tidy number's voice URL here.

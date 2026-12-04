@@ -475,12 +475,14 @@ Deno.serve(withCronCompletion(async (req) => {
   try {
     const c = await loadConstants(supabase);
     const p = await profitBlock(supabase, c);
-    const [cap, fun, tr, pl] = await Promise.all([
+    const [cap, fun, tr, pl, hangers] = await Promise.all([
       capacityBlock(supabase, c, p._subs),
       funnelBlock(supabase, c, p._drops),
       trustBlock(supabase),
       plumbingBlock(supabase),
+      supabase.rpc('admin_hanger_funnel'),
     ]);
+    if (hangers.error) throw hangers.error;
 
     // ── composites ──
     const svc = cap.capacity.services as Record<string, Row>;
@@ -507,6 +509,7 @@ Deno.serve(withCronCompletion(async (req) => {
       ...p.profit && { profit: p.profit },
       ...cap,
       ...fun,
+      door_hangers: hangers.data,
       ...(p.profit.prelaunch ? { trust: { named_5star_30d: null, avg_rating_30d: null, completed_jobs_30d: 0, pros: [] } } : tr),
       ...pl,
       composites: {
@@ -521,7 +524,7 @@ Deno.serve(withCronCompletion(async (req) => {
     };
 
     // Dry run: compute every metric, store nothing.
-    if (body.dry_run === true) return jsonResponse({ ok: true, dry_run: true, window: win, metric_groups: Object.keys(metrics).length });
+    if (body.dry_run === true) return jsonResponse({ ok: true, dry_run: true, window: win, metric_groups: Object.keys(metrics).length, door_hangers: hangers.data });
 
     const { data: snap, error } = await supabase.from('kpi_snapshot')
       .insert({ window: win, metrics, computed_by: 'kpi-rollup' })

@@ -26,6 +26,7 @@ import { visibleDigestAlerts, realCompletedApplications, candidateTextActivity }
 import { comingUp as roadmapComingUp, kickoffText, milestoneLine, type Initiative as RInitiative } from '../_shared/roadmap-rules.ts';
 import { paperworkDigest } from '../_shared/paperwork-rules.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
+import { hangerDigestLines, type HangerReport } from '../_shared/hanger-funnel.ts';
 
 const SITE = 'https://jointidy.co';
 const OWNER_EMAIL = 'hello@jointidy.co';
@@ -179,7 +180,12 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   if (resetError) throw resetError;
   const baseline = typeof reset?.value === 'string' ? reset.value : dayStart;
   const scans = await count('qr_scans', 'created_at', (q) => q.gte('created_at', baseline));
-  const launch = await loadLaunchConfig(admin as never);
+  const [launch, hanger] = await Promise.all([
+    loadLaunchConfig(admin as never),
+    admin.rpc('admin_hanger_funnel'),
+  ]);
+  if (hanger.error) throw new Error(`hanger funnel: ${hanger.error.message}`);
+  const hangerReport = hanger.data as HangerReport;
   const conversionOpen = !!launch.cleaning?.conversion_date && today >= launch.cleaning.conversion_date;
   const operationsOpen = !!launch.cleaning?.first_visit_date && today >= launch.cleaning.first_visit_date;
   const visitsDone = operationsOpen ? await count('visits', 'completed_at', (q) => q.eq('is_sample', false)) : 0;
@@ -198,7 +204,9 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   const numbers = [`${reservations} reservations`, `${scans} QR scans`, `$${(revenue / 100).toFixed(0)} revenue`, `${visitsDone} visits done`];
   const anyNumbers = reservations + scans + revenue + visitsDone > 0;
 
-  const sections: { title: string; red?: boolean; items: { text: string; url?: string; label?: string; copyReady?: boolean }[] }[] = [];
+  const sections: { title: string; red?: boolean; items: { text: string; url?: string; label?: string; copyReady?: boolean }[] }[] = [
+    { title: 'Door hangers', items: hangerDigestLines(hangerReport).map((text) => ({ text, url: `${SITE}/admin/command`, label: 'Open live hanger report' })) },
+  ];
   const {data:estateReservations,error:estateError}=await admin.from('reservations').select('id,first_name,last_name,zip,cleaning_team_id,cleaning_selected_size,cleaning_verified_size').eq('is_test_row',false).in('status',['reserved','invited']).contains('services',['cleaning']);
   if(estateError)throw new Error(estateError.message);
   const needsTeam=[];

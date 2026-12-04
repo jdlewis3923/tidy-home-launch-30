@@ -1,6 +1,8 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 export const WEEKEND_CUTOFF_ISO = '2026-12-07T13:00:00.000Z'; // Monday Dec 7, 8:00 AM America/New_York.
+// Single switch for the optional first ring. Voicemail is the default while hangers are on doors.
+export const RING_FIRST = false;
 
 const WEEKEND_EN = 'Thank you for calling Tidy Home Concierge. Our member team is away this weekend and back Monday at 8 A M. You can reserve your founding home anytime at join tidy dot co. Or leave your name, number and ZIP code after the tone, and we\'ll call you Monday.';
 const WEEKEND_ES = 'Gracias por llamar a Tidy Home Concierge. Nuestro equipo regresa el lunes a las 8 de la mañana. Deje su nombre, número y código postal después del tono y le llamaremos el lunes.';
@@ -28,15 +30,19 @@ export function voiceTwiml(args: {
   caller?: string;
   voiceUrl: string;
   now?: Date;
+  ringFirst?: boolean;
 }): string {
   const period = voicePeriod(args.now);
   const [english, spanish] = period === 'founding_weekend'
     ? [WEEKEND_EN, WEEKEND_ES]
     : period === 'today' ? [TODAY_EN, TODAY_ES] : [NEXT_DAY_EN, NEXT_DAY_ES];
   const callerId = /^\+?\d{8,15}$/.test(args.caller ?? '') ? ` callerId="${escapeXml(args.caller!)}"` : '';
+  const dial = (args.ringFirst ?? RING_FIRST)
+    ? `<Dial timeout="25"${callerId}>${escapeXml(args.forwardTo)}</Dial>`
+    : '';
   const recordingCallback = `${args.voiceUrl}?handler=recording`;
   const transcribeCallback = `${args.voiceUrl}?handler=transcribe`;
-  return `<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeout="25"${callerId}>${escapeXml(args.forwardTo)}</Dial><Say voice="Polly.Joanna">${escapeXml(english)}</Say><Say voice="Polly.Lupe" language="es-US">${escapeXml(spanish)}</Say><Record maxLength="120" playBeep="true" transcribe="true" recordingStatusCallback="${escapeXml(recordingCallback)}" recordingStatusCallbackMethod="POST" recordingStatusCallbackEvent="completed" transcribeCallback="${escapeXml(transcribeCallback)}" transcribeCallbackMethod="POST"/></Response>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><Response>${dial}<Say voice="Polly.Joanna">${escapeXml(english)}</Say><Say voice="Polly.Lupe" language="es-US">${escapeXml(spanish)}</Say><Record maxLength="120" playBeep="true" transcribe="true" recordingStatusCallback="${escapeXml(recordingCallback)}" recordingStatusCallbackMethod="POST" recordingStatusCallbackEvent="completed" transcribeCallback="${escapeXml(transcribeCallback)}" transcribeCallbackMethod="POST"/></Response>`;
 }
 
 export function validateTwilioSignature(

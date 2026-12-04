@@ -3566,6 +3566,7 @@ export type Database = {
           created_at: string
           event: string
           id: string
+          is_test: boolean
           lang: string | null
           reservation_id: string | null
           session_id: string
@@ -3578,6 +3579,7 @@ export type Database = {
           created_at?: string
           event: string
           id?: string
+          is_test?: boolean
           lang?: string | null
           reservation_id?: string | null
           session_id: string
@@ -3589,6 +3591,7 @@ export type Database = {
           created_at?: string
           event?: string
           id?: string
+          is_test?: boolean
           lang?: string | null
           reservation_id?: string | null
           session_id?: string
@@ -12387,6 +12390,10 @@ export type Database = {
           gifts: number
           month: string
         }[]
+      }
+      admin_hanger_funnel: {
+        Args: { _campaign_start?: string; _now?: string }
+        Returns: Json
       }
       admin_jobber_route_households: {
         Args: { _from: string; _to: string }

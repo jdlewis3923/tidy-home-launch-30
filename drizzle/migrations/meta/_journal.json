@@ -2493,6 +2493,13 @@
       "when": 1796392787040,
       "tag": "0355_provider_acceptance_wake_on_enqueue",
       "breakpoints": true
+    },
+    {
+      "idx": 356,
+      "version": "7",
+      "when": 1796393947436,
+      "tag": "0356_door_hanger_funnel_reporting",
+      "breakpoints": true
     }
   ]
 }
