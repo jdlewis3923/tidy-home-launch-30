@@ -5,5 +5,5 @@ it('review request is ungated and suggests naming the Pro in both languages', ()
   expect(en.body).toContain('mention Ana'); expect(es.body).toContain('mencione a Ana');
   expect(en.body).toContain('good or bad'); expect(es.body).toContain('buena o mala');
   expect(reviewRequestCopy(false, null).body).not.toContain('mention');
-  expect(GOOGLE_REVIEW_URL).toMatch(/^https:\/\/g\.page\/r\//);
+  expect(GOOGLE_REVIEW_URL).toBe('https://search.google.com/local/writereview?placeid=ChIJnbnfZCB-_kgR3v4jPoehurM');
 });
