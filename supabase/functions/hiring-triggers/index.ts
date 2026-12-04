@@ -161,6 +161,8 @@ async function tick() {
   const changes: string[] = [];
   const nowIso = new Date().toISOString();
   for (const s of report.services) {
+    // No Pro / no capacity yet: percentages don't exist, so never alert with blank numbers.
+    if (!Number.isFinite(s.saturation_pct as number) || !Number.isFinite(s.forecast_pct as number)) continue;
     const items: { key: string; color: TriggerColor; title: string; body: string }[] = [{
       key: s.service, color: s.color as TriggerColor,
       title: s.color === 'yellow' ? `Start recruiting ${s.label}` : s.color === 'orange' ? `Advance a bench candidate for ${s.label}` : s.color === 'red' ? `Waitlist on — ${s.label}` : `${s.label}: hiring trigger back to green`,
