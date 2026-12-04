@@ -1,0 +1,5 @@
+CREATE TABLE public.member_size_changes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, subscription_id uuid NOT NULL REFERENCES public.subscriptions(id), service text NOT NULL CHECK(service IN ('cleaning','detailing')), selected_size smallint NOT NULL, proposed_size smallint NOT NULL CHECK(proposed_size BETWEEN 1 AND 5), lookup_key text NOT NULL, monthly_cents integer NOT NULL, status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','confirmed','applied','declined')), confirmed_at timestamptz, applied_at timestamptz, apply_error text, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.member_size_changes TO authenticated;GRANT ALL ON public.member_size_changes TO service_role;
+ALTER TABLE public.member_size_changes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Members and admins read size proposals" ON public.member_size_changes FOR SELECT TO authenticated USING(user_id=auth.uid() OR public.has_role(auth.uid(),'admin'));
+CREATE UNIQUE INDEX member_size_changes_one_open ON public.member_size_changes(subscription_id,service) WHERE status IN ('pending','confirmed');

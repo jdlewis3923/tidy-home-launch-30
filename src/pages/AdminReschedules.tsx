@@ -24,9 +24,11 @@ function Row({ item, onDone }: { item: Item; onDone: () => void }) {
   const [note, setNote] = useState("");
   const open = item.status === "open";
   const move = async () => {
-    const { data, error } = await supabase.rpc("admin_move_visit", { _visit: item.visit_id!, _date: date, _window: null as unknown as string, _reason: reason });
+    if (!item.visit_id) return;
+    const { data, error } = await supabase.functions.invoke('customer-move-visit', { body: { visit_id: item.visit_id, date, reason } });
     if (error) { toast.error(schedError(error)); return; }
-    toast.success((data as { over_capacity: boolean }).over_capacity ? "Moved over capacity — override logged." : "Moved. The customer has been told.");
+    if (data?.error) { toast.error(data.error); return; }
+    toast.success('Visit moved; schedule updated.');
     onDone();
   };
   const resolve = async () => {

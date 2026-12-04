@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { ScopeBlock, VisitRulesList } from "@/components/scope/ServiceScope";
 import { GROUP_SCOPES, groupsFor, useScopeAtVersions, type ScopeService } from "@/lib/serviceScope";
 import ScopeChangeNotice from './ScopeChangeNotice';
+import MemberSizeChanges from '@/components/dashboard/MemberSizeChanges';
 
 /** Account page: "Your plan includes" at the version each member is held to, plus "How visits work". */
 export function PlanScope({ services, carWash, monthlyLawn, weekly }: { services: string[]; carWash?: boolean; monthlyLawn?: boolean; weekly?: boolean }) {
@@ -62,16 +63,23 @@ export function SizeReviewPrompt() {
     },
   });
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const answer = async (id: string, confirm: boolean) => {
-    setBusy(true);
-    await supabase.rpc("member_size_review_respond", { _review: id, _confirm: confirm });
+    setBusy(true); setError(null);
+    const consent = await supabase.rpc('member_size_review_respond', { _review: id, _confirm: confirm });
+    if (consent.error) { setError(consent.error.message); setBusy(false); return; }
+    if (confirm) {
+      const applied = await supabase.functions.invoke('member-size-change', { body: { review_id: id } });
+      if (applied.error || !applied.data?.ok) setError(es ? 'Guardamos su aprobación. El cambio necesita revisión; no vuelva a confirmar.' : 'Your approval is saved. The change needs review; do not confirm again.');
+    }
     setBusy(false);
     void q.refetch();
   };
-  if (!q.data?.length) return null;
   return (
     <>
-      {q.data.map((r) => (
+      <MemberSizeChanges />
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {(q.data ?? []).map((r) => (
         <div key={r.id} className="rounded-2xl border-2 border-primary/40 bg-white p-6">
           <h2 className="text-base font-black text-ink">{es ? "Revise el tamaño de su plan" : "Check your plan size"}</h2>
           <p className="mt-2 text-sm text-ink">

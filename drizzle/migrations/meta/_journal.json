@@ -2437,6 +2437,41 @@
       "when": 1796373676519,
       "tag": "0347_isolated_auth_audit_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 348,
+      "version": "7",
+      "when": 1796387798479,
+      "tag": "0348_member_provider_change_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 349,
+      "version": "7",
+      "when": 1796388103924,
+      "tag": "0349_payment_schedule_hold_shared_transition",
+      "breakpoints": true
+    },
+    {
+      "idx": 350,
+      "version": "7",
+      "when": 1796388138760,
+      "tag": "0350_jobber_member_size_proposals",
+      "breakpoints": true
+    },
+    {
+      "idx": 351,
+      "version": "7",
+      "when": 1796388301649,
+      "tag": "0351_provider_aware_reschedule_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 352,
+      "version": "7",
+      "when": 1796388625930,
+      "tag": "0352_subscription_provider_sync_lease",
+      "breakpoints": true
     }
   ]
 }

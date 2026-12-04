@@ -1,5 +1,8 @@
 import '../_shared/http.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
+import { memberMovePolicy, miamiDate } from '../_shared/member-move-policy.ts';
+import { teamBaseCents } from '../_shared/pro-pay-rules.ts';
+import { auditMemberChanges, cleanupMemberChangeAudit } from '../_shared/member-change-audit.ts';
 // jobber-sync — Jobber is the schedule of record; Connecteam is the Pro app.
 //
 // actions:
@@ -90,7 +93,7 @@ export function buildSpecs(sub: any, start: Date): JobSpec[] {
   }
   return specs;
 }
-const sig = (s: JobSpec) => `${s.rrule}|${s.items.map((i) => i.name).join(',')}`;
+const sig = (s: JobSpec) => `${s.rrule}|${s.items.map((i) => `${i.name}:${i.price ?? 'catalog'}`).join(',')}`;
 
 // ---------- member → Jobber ----------
 async function memberContext(db: SupabaseClient, sub: any) {
@@ -154,6 +157,9 @@ async function ensureClient(db: SupabaseClient, sub: any, prof: any, email: stri
 async function closeJob(db: SupabaseClient, jobId: string) {
   await gql(db, `mutation($j:EncodedId!,$i:JobCloseInput!){jobClose(jobId:$j,input:$i){job{id jobStatus} userErrors{message path}}}`,
     { j: jobId, i: { modifyIncompleteVisitsBy: 'COMPLETE_PAST_DESTROY_FUTURE' } });
+  const { data: future, error } = await db.from('jobber_visits').select('jobber_visit_id').eq('jobber_job_id', jobId).neq('status', 'complete').gte('start_at', new Date().toISOString());
+  if (error) throw error;
+  for (const v of future ?? []) await removeVisit(db, v.jobber_visit_id);
 }
 
 export async function createJob(db: SupabaseClient, propertyId: string, spec: JobSpec, startDate: string, win: { start: string; minutes: number; label: string }, instructions: string) {
@@ -214,13 +220,63 @@ async function auditProfile(db: SupabaseClient, subId: string) {
   return out;
 }
 
+async function jobVisits(db: SupabaseClient, jobId: string): Promise<any[]> {
+  const visits:any[]=[];let after:string|null=null;
+  for(let page=0;page<20;page++){
+    const d=await gql(db,`query($id:EncodedId!,$a:String){job(id:$id){visits(first:8,after:$a){nodes{${VISIT_FIELDS}} pageInfo{hasNextPage endCursor}}}}`,{id:jobId,a:after});
+    visits.push(...d.job.visits.nodes);if(!d.job.visits.pageInfo.hasNextPage)return visits;after=d.job.visits.pageInfo.endCursor;
+  }
+  throw new Error('job_visit_pagination_limit');
+}
+
+/** Update job and all future visit lines in place; gifts and reschedules retain their IDs. */
+async function resizeJob(db: SupabaseClient, jobId: string, spec: JobSpec) {
+  const cat = await loadCatalog(db);
+  const job = (await gql(db, `query($id:EncodedId!){job(id:$id){lineItems(first:20){nodes{id name}}}}`, { id: jobId })).job;
+  const visits = await jobVisits(db,jobId);
+  const base = (job.lineItems.nodes ?? []).filter((l:any) => !l.name.startsWith('Add-on:'));
+  if (base.length !== spec.items.length) throw new Error('size change: unexpected job lines');
+  const lines = spec.items.map((it, i) => {
+    const product = cat.get(it.name); if (!product) throw new Error(`catalog_missing:${it.name}`);
+    return { lineItemId: base[i].id, name: it.name, quantity: it.qty, unitPrice: it.price ?? product.price };
+  });
+  await gql(db, `mutation($j:EncodedId!,$i:JobEditLineItemsInput!){jobEditLineItems(jobId:$j,input:$i){userErrors{message}}}`, { j: jobId, i: { lineItems: lines } });
+  await gql(db, `mutation($j:EncodedId!,$i:JobEditInput!){jobEdit(jobId:$j,input:$i){userErrors{message}}}`, { j: jobId, i: { title: spec.title } });
+  for (const visit of visits) {
+    if (visit.isComplete || Date.parse(visit.startAt) < Date.now()) continue;
+    const vb = visit.lineItems.nodes.filter((l:any) => !l.name.startsWith('Add-on:'));
+    if (vb.length !== lines.length) throw new Error(`size change: unexpected visit lines:${visit.id}`);
+    await gql(db, `mutation($v:EncodedId!,$i:VisitEditLineItemsInput!){visitEditLineItems(visitId:$v,input:$i){userErrors{message}}}`, { v: visit.id, i: { lineItems: lines.map((l,i) => ({ ...l, lineItemId: vb[i].id })) } });
+  }
+}
+
 async function syncSubscription(db: SupabaseClient, subId: string, opts: { allowTest?: boolean } = {}) {
+  const token=crypto.randomUUID();let claimed=false;
+  for(let i=0;i<30;i++){
+    const r=await db.rpc('claim_subscription_sync',{_subscription:subId,_token:token});if(r.error)throw r.error;
+    if(r.data===true){claimed=true;break;}await new Promise(resolve=>setTimeout(resolve,1000));
+  }
+  if(!claimed)return {errors:['sync_in_progress_retry'],pending:true};
+  try{return await syncSubscriptionUnlocked(db,subId,opts);}finally{await db.rpc('release_subscription_sync',{_subscription:subId,_token:token});}
+}
+async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts: { allowTest?: boolean } = {}) {
   const { data: sub } = await db.from('subscriptions').select('*').eq('id', subId).maybeSingle();
   if (!sub) return { skipped: 'not_found' };
   const ctx = await memberContext(db, sub);
+  if (opts.allowTest && (!sub.is_test || !/^agent-test\+[a-z0-9-]+@example\.com$/i.test(ctx.email))) throw new Error('isolated_test_required');
   if (!opts.allowTest && (sub.is_test || EXCLUDED_EMAIL.test(ctx.email))) {
     await log(db, 'skipped_test', 'success', 'sync_subscription skipped: ' + (sub.is_test ? 'test subscription' : 'owner account'), { subscription_id: sub.id });
     return { skipped: 'test_or_owner' };
+  }
+  if (sub.payment_schedule_hold && sub.stripe_subscription_id) {
+    const key = await stripeSecretKeyForUser(db, sub.user_id); if (!key) throw new Error('stripe_not_configured');
+    const stripe = new Stripe(key, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
+    await stripe.subscriptions.update(sub.stripe_subscription_id, { pause_collection: { behavior: 'void' }, metadata: { tidy_payment_hold: '1' } });
+  } else if (sub.stripe_subscription_id && sub.schedule_resume_on) {
+    const key = await stripeSecretKeyForUser(db, sub.user_id); if (!key) throw new Error('stripe_not_configured');
+    const stripe = new Stripe(key, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
+    const current = await stripe.subscriptions.retrieve(sub.stripe_subscription_id);
+    if (current.metadata.tidy_payment_hold === '1') await stripe.subscriptions.update(sub.stripe_subscription_id, { pause_collection: '', metadata: { tidy_payment_hold: '' } });
   }
   const jobs: Record<string, any> = (sub.jobber_job_ids && typeof sub.jobber_job_ids === 'object' && !Array.isArray(sub.jobber_job_ids)) ? { ...sub.jobber_job_ids } : {};
   const active = sub.status === 'active' && !sub.pause_collection && !(sub.paused_until && new Date(sub.paused_until) > new Date());
@@ -236,20 +292,22 @@ async function syncSubscription(db: SupabaseClient, subId: string, opts: { allow
   }
   const { clientId, propertyId } = await ensureClient(db, sub, ctx.prof, ctx.email);
   if (sub.stripe_customer_id) { const e = await pushStripeCustomer(db, sub, ctx.prof, ctx.email); if (e) errors.push(e); }
-  const startDate = ctx.firstVisit?.visit_date ?? new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const { data: launch } = await db.from('launch_config').select('first_visit_date').eq('scope',sub.services?.includes('lawn') ? 'lawn' : sub.services?.includes('cleaning') ? 'cleaning' : 'car').maybeSingle();
+  const requestedStart = sub.schedule_resume_on ?? ctx.firstVisit?.visit_date ?? sub.next_billing_date ?? launch?.first_visit_date ?? new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const startDate = launch?.first_visit_date && requestedStart < launch.first_visit_date ? launch.first_visit_date : requestedStart;
   const win = windowFrom(ctx.firstVisit?.time_window ?? ctx.prof?.preferred_time);
   const specs = buildSpecs(sub, new Date(`${startDate}T12:00:00Z`));
   const wanted = new Set(specs.map((s) => s.key));
   for (const [k, v] of Object.entries(jobs)) {
     const spec = specs.find((s) => s.key === k);
-    if (!spec || (v as any).sig !== sig(spec)) {
+    if (!spec || String((v as any).sig ?? '').split('|')[0] !== spec.rrule) {
       try { await closeJob(db, (v as any).job_id ?? v); delete jobs[k]; } catch (e) { errors.push(`close ${k}: ${(e as Error).message}`); }
     }
   }
   for (const spec of specs) {
     const notes=memberJobNotes(spec.service,ctx.prof,sub,ctx.home,ctx.car,ctx.preferred,win.label);
     if (jobs[spec.key]) {
-      try { await gql(db, `mutation($j:EncodedId!,$i:JobEditInput!){jobEdit(jobId:$j,input:$i){job{id} userErrors{message path}}}`, { j: jobs[spec.key].job_id, i: { instructions: notes } }); } catch (e) { errors.push(`edit ${spec.key}: ${(e as Error).message}`); }
+      try { if (jobs[spec.key].sig !== sig(spec)) { await resizeJob(db, jobs[spec.key].job_id, spec); jobs[spec.key] = { ...jobs[spec.key], sig: sig(spec), size: spec.size }; }  await gql(db, `mutation($j:EncodedId!,$i:JobEditInput!){jobEdit(jobId:$j,input:$i){job{id} userErrors{message path}}}`, { j: jobs[spec.key].job_id, i: { instructions: notes } }); } catch (e) { errors.push(`edit ${spec.key}: ${(e as Error).message}`); }
       continue;
     }
     try { jobs[spec.key] = { job_id: await createJob(db, propertyId, spec, startDate, win, notes), sig: sig(spec), service: spec.service, size: spec.size }; }
@@ -259,8 +317,12 @@ async function syncSubscription(db: SupabaseClient, subId: string, opts: { allow
   await db.from('subscriptions').update({ jobber_job_ids: jobs, jobber_client_id: clientId }).eq('id', sub.id);
   await log(db, 'create_job', errors.length ? 'error' : 'success', errors.join('; ') || `jobs: ${Object.keys(jobs).join(',')}`, { subscription_id: sub.id, jobs });
   if (errors.length) await alert(db, `jobber_sync_fail:${sub.id}:${new Date().toISOString().slice(0, 10)}`, `Jobber sync failed for a member plan`, errors.join('\n'), 'digest', { subscription_id: sub.id });
-  const {data:upcoming}=await db.from('jobber_visits').select('jobber_visit_id').eq('subscription_id',sub.id).is('deleted_at',null).neq('status','complete').gte('start_at',new Date().toISOString());
-  for(const visit of upcoming??[]){try{await syncVisit(db,visit.jobber_visit_id);}catch(e){errors.push(`shift update: ${(e as Error).message}`);}}
+  for (const entry of Object.values(jobs)) {
+    try {
+      const upcoming = await jobVisits(db,entry.job_id);
+      for (const v of upcoming) if (!v.isComplete && Date.parse(v.startAt) >= Date.now() && Date.parse(v.startAt) < Date.now() + 45*86400000) await upsertVisit(db,v,await proMap(db),opts.allowTest ? CT_OWNER_USER_ID : undefined,opts.allowTest);
+    } catch(e) { errors.push(`shift update: ${(e as Error).message}`); }
+  }
   if(errors.length)await alert(db,`member_shift_sync:${sub.id}`,'Member details could not reach upcoming shifts',errors.join('\n'),'digest');
   return { client_id: clientId, property_id: propertyId, jobs, errors };
 }
@@ -268,7 +330,7 @@ async function syncSubscription(db: SupabaseClient, subId: string, opts: { allow
 // ---------- Jobber visits → mirror → Connecteam ----------
 const VISIT_FIELDS = `id title startAt endAt isComplete visitStatus instructions
   client{id firstName lastName emails{address}} property{address{street1 street2 city postalCode}}
-  job{id title} lineItems(first:50){nodes{id name unitPrice totalPrice quantity}}`;
+  job{id title} lineItems(first:20){nodes{id name unitPrice totalPrice quantity}}`;
 
 function serviceOf(names: string[]): { service: string; size: number; kind: string } {
   const n = names.join(' | ');
@@ -338,6 +400,7 @@ async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro
     service_line: svc.service, size_tier: svc.size, visit_kind: svc.kind, title, start_at: v.startAt, end_at: v.endAt ?? v.startAt,
     address, customer_first_name: first, raw: v, updated_at: new Date().toISOString(), deleted_at: null,
     is_test: isTest || existing?.is_test || false,
+    ...(!existing?.completed_at ? { pro_pay_cents: teamBaseCents(svc.service,svc.size,svc.kind) } : {}),
   };
   if (v.isComplete && !existing?.completed_at) row.status = 'complete';
   const { data: saved, error } = await db.from('jobber_visits').upsert(row, { onConflict: 'jobber_visit_id' }).select('*').single();
@@ -614,6 +677,40 @@ async function skipVisit(db: SupabaseClient, mirrorId: string) {
   if (m.connecteam_shift_id) await deleteShift(m.connecteam_shift_id);
   await db.from('jobber_visits').update({ customer_skipped_at: new Date().toISOString(), deleted_at: new Date().toISOString(), status: 'canceled', connecteam_shift_id: null }).eq('id', m.id);
   return { skipped: true, jobber_visit_id: m.jobber_visit_id };
+}
+
+// Same provider-aware move is used by member and owner controls.
+async function moveVisit(db: SupabaseClient, id: string, date: string, opts: { admin?: boolean; reason?: string; actor?: string; now?: number } = {}) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('invalid_date');
+  const { data: m } = await db.from('jobber_visits').select('*').eq('id',id).single();
+  if (!m || m.deleted_at || m.status !== 'scheduled') throw new Error('visit_not_movable');
+  const v = (await gql(db, `query($id:EncodedId!){visit(id:$id){${VISIT_FIELDS}}}`, { id: m.jobber_visit_id })).visit;
+  const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(v.startAt));
+  const wall = Date.parse(`${date}T${parts}Z`);
+  let start = wall;
+  for (let i=0;i<3;i++) {
+    const local = new Date(start).toLocaleString('sv-SE',{timeZone:'America/New_York'}).replace(' ','T');
+    start += wall - Date.parse(`${local}Z`);
+  }
+  const target = new Date(start).toISOString();
+  const policy = opts.admin ? { used: false } : memberMovePolicy(v.startAt,target,opts.now);
+  if (policy.error) throw new Error(policy.error);
+  if (policy.used) {
+    await gql(db, `mutation($v:EncodedId!,$i:VisitCompleteInput){visitComplete(visitId:$v,input:$i){userErrors{message}}}`, {v:v.id,i:{completedAt:new Date().toISOString()}});
+    if(m.connecteam_shift_id) await deleteShift(m.connecteam_shift_id);
+    await db.from('jobber_visits').update({status:'complete',completed_at:new Date().toISOString(),pay_outcome:'late_cancel',customer_skipped_at:new Date().toISOString(),connecteam_shift_id:null,pro_pay_cents:Math.round(teamBaseCents(m.service_line,m.size_tier,m.visit_kind)*.5)}).eq('id',m.id);
+    return {used:true,jobber_visit_id:v.id};
+  }
+  if (m.connecteam_user_id) {
+    const { data: busy } = await db.from('jobber_visits').select('id').eq('connecteam_user_id',m.connecteam_user_id).is('deleted_at',null).neq('id',m.id).lt('start_at',new Date(start+Date.parse(v.endAt)-Date.parse(v.startAt)).toISOString()).gt('end_at',target).neq('status','complete');
+    if(busy?.length) throw new Error('pro_not_available');
+  }
+  const localEnd = new Date(start+Date.parse(v.endAt)-Date.parse(v.startAt)).toLocaleString('sv-SE',{timeZone:'America/New_York'}).replace(' ','T');
+  await gql(db, `mutation($id:EncodedId!,$i:VisitEditScheduleInput!){visitEditSchedule(id:$id,input:$i){userErrors{message}}}`, {id:v.id,i:{startAt:{date,time:parts,timezone:'America/New_York'},endAt:{date:localEnd.slice(0,10),time:localEnd.slice(11),timezone:'America/New_York'}}});
+  const updated = (await gql(db, `query($id:EncodedId!){visit(id:$id){${VISIT_FIELDS}}}`,{id:v.id})).visit;
+  const mirror = await upsertVisit(db,updated,await proMap(db),m.connecteam_user_id ?? undefined,m.is_test);
+  if(opts.admin) await log(db,'admin_move_visit','success',opts.reason??'Owner move',{actor:opts.actor,jobber_visit_id:v.id,from:v.startAt,to:updated.startAt});
+  return {used:false,jobber_visit_id:v.id,shift_id:mirror.visit.connecteam_shift_id,start_at:updated.startAt,pro_pay_cents:mirror.visit.pro_pay_cents};
 }
 
 // ---------- throwaway client helper ----------
@@ -1005,7 +1102,7 @@ Deno.serve(withCronCompletion(async (req) => {
   const db = admin();
   try {
     switch (body.action) {
-      case 'sync_subscription': return jsonResponse({ ok: true, result: await syncSubscription(db, body.subscription_id) });
+      case 'sync_subscription': return jsonResponse({ ok: true, result: await syncSubscription(db, body.subscription_id, { allowTest: body.allow_test === true }) });
       case 'backfill': return jsonResponse({ ok: true, result: await backfill(db) });
       case 'reconcile': { const r = await reconcile(db, body.days ?? 21); const health = await syncHealth(db).catch((e) => ({ error: (e as Error).message })); return jsonResponse({ ok: true, result: r, health }); }
       case 'sync_health': return jsonResponse({ ok: true, result: await syncHealth(db, { repair: body.repair !== false }) });
@@ -1017,6 +1114,7 @@ Deno.serve(withCronCompletion(async (req) => {
       }
       case 'poll_reports': return jsonResponse({ ok: true, result: await pollReports(db) });
       case 'register_webhooks': return jsonResponse({ ok: true, result: await registerWebhooks(db) });
+      case 'move_visit': return jsonResponse({ok:true,result:await moveVisit(db,body.mirror_id,body.date,{admin:body.admin_override===true,reason:body.reason,actor:body.actor})});
       case 'skip_visit': return jsonResponse({ ok: true, result: await skipVisit(db, body.mirror_id) });
       case 'test_report': return jsonResponse({ ok: true, result: await testReport(db) });
       case 'test_member_notes': return jsonResponse({ok:true,result:await testMemberNotes(db)});
@@ -1024,6 +1122,8 @@ Deno.serve(withCronCompletion(async (req) => {
       case 'list_shifts': { const { ct } = await import('../_shared/connecteam.ts'); return jsonResponse(await ct('GET', `/scheduler/v1/schedulers/20735999/shifts?startTime=${body.from}&endTime=${body.to}&limit=200`)); }
       case 'audit_matrix': { const r = await auditMatrix(db, body.test_user_id); await log(db, 'audit_matrix', (r as any).result?.pass ? 'success' : 'error', JSON.stringify(r).slice(0, 1900), { audit: r }); return jsonResponse({ ok: true, result: r }); }
       case 'audit_profile': return jsonResponse({ ok: true, result: await auditProfile(db, body.subscription_id) });
+      case 'audit_cleanup_changes': return jsonResponse({ok:true,result:await cleanupMemberChangeAudit(db,body.subscription_id)});
+      case 'audit_member_changes': return jsonResponse({ok:true,result:await auditMemberChanges(db,id=>syncSubscription(db,id,{allowTest:true}),(id,date,opts)=>moveVisit(db,id,date,opts),{service:['cleaning','lawn','detailing'].includes(body.service)?body.service:'cleaning',flow:body.flow==='schedule'?'schedule':'size'})});
       case 'audit_onsite': return jsonResponse({ok:true,result:await auditOnsite(db)});
       case 'test_e2e': return jsonResponse({ ok: true, result: await testE2E(db) });
       case 'gql': return jsonResponse(await gql(db, body.query, body.variables ?? {}));

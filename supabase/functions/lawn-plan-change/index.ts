@@ -19,6 +19,8 @@ import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { stripeSecretKey, stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
 import { visitsPerMonthFor, type CanonCadence } from '../_shared/pricing-canon.ts';
+import { savePlanLines, type PlanLine } from '../_shared/plan-lines.ts';
+import { resyncSubscription } from '../_shared/subscription-resync.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const admin = createClient(URL_, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -81,7 +83,7 @@ async function member(userId: string) {
 async function tell(change: any, v: any) {
   const m = await member(change.user_id);
   const n = notice(v.kind, m.es, v);
-  if (!n || !m.email) return 'skipped';
+  if (!n || !m.email || /^agent-test\+[a-z0-9-]+@example\.com$/i.test(m.email)) return 'skipped';
   const { data: row } = await admin.from('lawn_plan_notices').insert({ change_id: change.id, kind: v.kind, email: m.email, subject: n.subject, body: n.text }).select('id').single();
   try {
     const sent = await sendBrevoEmail({ to: { email: m.email, name: m.first_name }, marketing: false, subject: n.subject, label: 'lawn-size-notice',
@@ -104,7 +106,7 @@ async function applyChange(changeId: string, remove = false): Promise<{ ok: bool
     const key = await stripeSecretKeyForUser(admin, c.user_id);
     if (!key) throw new Error('stripe_not_configured');
     const stripe = new Stripe(key, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
-    const { data: sub } = await admin.from('subscriptions').select('id, stripe_subscription_id, services, plan_lines, sizes_json').eq('id', c.subscription_id).single();
+    const { data: sub } = await admin.from('subscriptions').select('id, user_id, is_test, stripe_subscription_id, services, plan_lines, sizes_json').eq('id', c.subscription_id).single();
     if (!sub?.stripe_subscription_id) throw new Error('subscription_not_found');
     const current = await stripe.subscriptions.retrieve(sub.stripe_subscription_id, { expand: ['items.data.price'] });
     const lawnItem = current.items.data.find((i) => (i.price.lookup_key ?? '').startsWith('lawn_'));
@@ -131,9 +133,11 @@ async function applyChange(changeId: string, remove = false): Promise<{ ok: bool
       services = [...services, 'lawn'];
       sizes.lawn = Number(c.verified_size);
     }
+    const snapshot = await savePlanLines(admin, { userId: sub.user_id, lines: lines as PlanLine[], source: 'lawn-plan-change' });
+    if (!snapshot) throw new Error('snapshot_write_failed');
     const updated = await stripe.subscriptions.update(sub.stripe_subscription_id, {
       items, proration_behavior: 'none', payment_behavior: 'error_if_incomplete',
-      metadata: { ...current.metadata, sizes_json: JSON.stringify(sizes) },
+      metadata: { ...current.metadata, plan_lines_id: snapshot, sizes_json: JSON.stringify(sizes), services_json: JSON.stringify(lines.map(l => ({ service: l.service, size: l.size_tier, frequency: l.cadence }))) },
     });
     const total = updated.items.data.reduce((s, i) => s + (i.price.unit_amount ?? 0) * (i.quantity ?? 1), 0);
     const { error: upErr } = await admin.from('subscriptions').update({
@@ -141,17 +145,9 @@ async function applyChange(changeId: string, remove = false): Promise<{ ok: bool
       lawn_measured_sqft: remove ? null : c.measured_sqft,
     }).eq('id', sub.id);
     if (upErr) throw new Error(`local_update_failed:${upErr.message}`);
+    await resyncSubscription(sub.id, sub.is_test === true);
     if (!remove) {
-      // Upcoming lawn visits move to the verified size and its Pro pay.
-      const { data: visits } = await admin.from('visits').select('id, cadence').eq('subscription_id', sub.id).eq('service_type', 'lawn').in('status', ['scheduled']);
-      for (const v of visits ?? []) {
-        const { data: pay } = await admin.rpc('contractor_visit_pay_cents', { _service: 'lawn', _size: Number(c.verified_size), _cadence: v.cadence ?? c.cadence });
-        await admin.from('visits').update({ size_tier: Number(c.verified_size), contractor_pay_cents: pay }).eq('id', v.id);
-      }
-      await admin.rpc('generate_recurring_visits', { _subscription_id: sub.id, _horizon_days: 45 });
       await admin.from('lawn_plan_changes').update({ status: 'applied', applied_at: new Date().toISOString(), apply_error: null }).eq('id', c.id);
-    } else {
-      await admin.from('visits').update({ status: 'canceled' }).eq('subscription_id', sub.id).eq('service_type', 'lawn').eq('status', 'scheduled');
     }
     return { ok: true };
   } catch (e) {

@@ -13,6 +13,7 @@ import { withLogging } from "../_shared/withLogging.ts";
 import { resolveStripeCurrentPeriodEnd } from "../_shared/resolve-stripe-current-period-end.ts";
 import { cancelRefundCents, monthsUsed } from "../_shared/prepaid-year.ts";
 import { stripeSecretKey, stripeSecretKeyFor, stripeModeFor } from "../_shared/stripe-mode.ts";
+import { resyncSubscription } from '../_shared/subscription-resync.ts';
 
 // Mode-aware: in test mode this is STRIPE_TEST_SECRET_KEY. Reading
 // STRIPE_SECRET_KEY directly made cancel and pause 500 on a test-mode plan.
@@ -98,8 +99,9 @@ Deno.serve(async (req) => {
       fn: async () => {
         const { data: sub, error: subErr } = await supabase
           .from("subscriptions")
-          .select("id, stripe_subscription_id, status, cancel_at_period_end, pause_collection, billing_period, current_period_start, monthly_total_cents")
+          .select("id, stripe_subscription_id, status, cancel_at_period_end, pause_collection, billing_period, current_period_start, monthly_total_cents, is_test, payment_schedule_hold")
           .eq("user_id", userId)
+          .in('status', ['active', 'paused'])
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
@@ -218,8 +220,9 @@ Deno.serve(async (req) => {
             localPatch = { pause_collection: "void", status: "paused" };
             break;
           case "resume":
+            if (sub.payment_schedule_hold) return { ok: false as const, error: 'Please settle the failed payment before resuming visits.' };
             stripeParams = { pause_collection: "" };
-            localPatch = { pause_collection: null, status: "active", paused_until: null };
+            localPatch = { pause_collection: null, status: "active", paused_until: null, schedule_resume_on: new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) };
             break;
         }
 
@@ -240,6 +243,7 @@ Deno.serve(async (req) => {
           .eq("id", sub.id);
         if (upErr) throw new Error(upErr.message);
 
+        if (action === 'pause' || action === 'resume') await resyncSubscription(sub.id, sub.is_test === true);
         return {
           ok: true as const,
           action,

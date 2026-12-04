@@ -1,4 +1,6 @@
 # Dec 4 — six remaining acceptance flows
+- [ ] Dec 4 12:32: repair size changes for all services (next bill/no proration/consent), pause/resume and failed-payment provider retirement, provider-aware reschedule policy; actual API readback and cleanup; publish.
+- [ ] Verify connected Google account/location/photo count read-only; consent-gated sanitized dry-run preview in admin, correct location review URL; no public photo posts.
 - [x] Email change passes original two-link browser flow and API readback; regenerated admin email-change tokens were invalidating each other. Account USER_UPDATED no longer remounts the edit form. Dedicated confirmation route and recovery initialization preserve one-time tokens.
 - [x] Connecteam on-site add-on API readback passes: c155c9dc, pi_3UisCw, visit 2425011224. $55 test charge/$22 pay; duplicate blocked; decline/expiry no charge; refunded, client archived/shifts removed. False failure was HTML-escaped ampersand, not missing notes; non-404 provider errors now propagate.
 - [ ] Final three audit items: repair and exercise member size change, pause/resume and reschedule end to end; read back Jobber jobs/visits/line items/prices, Connecteam shifts, Stripe subscription/proration and Pro pay with no duplicates/orphans, then clean all new test records and publish.

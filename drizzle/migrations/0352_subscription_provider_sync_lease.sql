@@ -1,0 +1,6 @@
+CREATE TABLE public.subscription_sync_leases (subscription_id uuid PRIMARY KEY, token uuid NOT NULL, expires_at timestamptz NOT NULL);
+GRANT ALL ON public.subscription_sync_leases TO service_role;ALTER TABLE public.subscription_sync_leases ENABLE ROW LEVEL SECURITY;
+CREATE OR REPLACE FUNCTION public.claim_subscription_sync(_subscription uuid,_token uuid) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE n int;BEGIN
+ INSERT INTO public.subscription_sync_leases(subscription_id,token,expires_at) VALUES(_subscription,_token,now()+interval '4 minutes') ON CONFLICT(subscription_id) DO UPDATE SET token=excluded.token,expires_at=excluded.expires_at WHERE subscription_sync_leases.expires_at<now();GET DIAGNOSTICS n=ROW_COUNT;RETURN n=1;END $$;
+CREATE OR REPLACE FUNCTION public.release_subscription_sync(_subscription uuid,_token uuid) RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$ DELETE FROM public.subscription_sync_leases WHERE subscription_id=_subscription AND token=_token $$;
+REVOKE ALL ON FUNCTION public.claim_subscription_sync(uuid,uuid),public.release_subscription_sync(uuid,uuid) FROM PUBLIC,anon,authenticated;GRANT EXECUTE ON FUNCTION public.claim_subscription_sync(uuid,uuid),public.release_subscription_sync(uuid,uuid) TO service_role;

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { addDays, schedError } from "@/lib/scheduling";
+import { Button } from '@/components/ui/button';
 
 export default function MoveVisit({ visitId, visitDate }: { visitId: string; visitDate: string }) {
   const { language } = useLanguage();
@@ -13,19 +14,19 @@ export default function MoveVisit({ visitId, visitDate }: { visitId: string; vis
   const [busy, setBusy] = useState(false);
   const submit = async () => {
     setBusy(true); setMsg(null);
-    const { error } = await supabase.rpc("customer_move_visit", { _visit: visitId, _date: date });
+    const { data, error } = await supabase.functions.invoke('customer-move-visit', { body: { visit_id: visitId, date } });
     setBusy(false);
-    if (error) { setMsg(schedError(error)); return; }
-    setMsg(es ? "Visita movida." : "Visit moved."); setTimeout(() => window.location.reload(), 800);
+    if (error || data?.error) { setMsg(schedError(error ?? data.error)); return; }
+    setMsg(data?.result?.used ? (es ? 'Esta visita cuenta como usada.' : 'This visit counts as used.') : (es ? 'Visita movida.' : 'Visit moved.')); setTimeout(() => window.location.reload(), 800);
   };
-  if (!open) return <button type="button" className="text-[11px] font-semibold text-[hsl(var(--primary))]" onClick={() => setOpen(true)}>{es ? "Mover esta visita" : "Move this visit"}</button>;
+  if (!open) return <Button variant="link" size="sm" onClick={() => setOpen(true)}>{es ? "Mover esta visita" : "Move this visit"}</Button>;
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2">
       <input type="date" min={addDays(visitDate, -7)} max={addDays(visitDate, 7)} value={date} onChange={(e) => setDate(e.target.value)}
         className="rounded-lg border border-[hsl(var(--hairline))] px-2 py-1 text-sm" />
-      <button type="button" disabled={!date || busy} onClick={() => void submit()} className="rounded-lg bg-[hsl(var(--primary))] px-3 py-1 text-xs font-bold text-primary-foreground disabled:opacity-50">
+      <Button size="sm" disabled={!date || busy} onClick={() => void submit()}>
         {es ? "Mover" : "Move"}
-      </button>
+      </Button>
       {msg && <p className="w-full text-[11px] text-ink-soft">{msg}</p>}
     </div>
   );

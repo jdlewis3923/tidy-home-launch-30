@@ -6249,6 +6249,63 @@ export type Database = {
         }
         Relationships: []
       }
+      member_size_changes: {
+        Row: {
+          applied_at: string | null
+          apply_error: string | null
+          confirmed_at: string | null
+          created_at: string
+          id: string
+          lookup_key: string
+          monthly_cents: number
+          proposed_size: number
+          selected_size: number
+          service: string
+          status: string
+          subscription_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string | null
+          apply_error?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          lookup_key: string
+          monthly_cents: number
+          proposed_size: number
+          selected_size: number
+          service: string
+          status?: string
+          subscription_id: string
+          user_id: string
+        }
+        Update: {
+          applied_at?: string | null
+          apply_error?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          lookup_key?: string
+          monthly_cents?: number
+          proposed_size?: number
+          selected_size?: number
+          service?: string
+          status?: string
+          subscription_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_size_changes_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       member_visit_checkins: {
         Row: {
           is_test: boolean
@@ -10099,6 +10156,8 @@ export type Database = {
       size_reviews: {
         Row: {
           admin_note: string | null
+          applied_at: string | null
+          apply_error: string | null
           booked_size: number | null
           created_at: string
           customer_responded_at: string | null
@@ -10124,6 +10183,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           admin_note?: string | null
+          applied_at?: string | null
+          apply_error?: string | null
           booked_size?: number | null
           created_at?: string
           customer_responded_at?: string | null
@@ -10148,6 +10209,8 @@ export type Database = {
         }
         Update: {
           admin_note?: string | null
+          applied_at?: string | null
+          apply_error?: string | null
           booked_size?: number | null
           created_at?: string
           customer_responded_at?: string | null
@@ -10858,6 +10921,25 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_sync_leases: {
+        Row: {
+          expires_at: string
+          subscription_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          subscription_id: string
+          token: string
+        }
+        Update: {
+          expires_at?: string
+          subscription_id?: string
+          token?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           annual_notice_sent_for: string | null
@@ -10903,9 +10985,11 @@ export type Database = {
           next_billing_date: string | null
           pause_collection: string | null
           paused_until: string | null
+          payment_schedule_hold: boolean
           plan_lines: NonNullable<Json>
           preferred_pro_id: string | null
           rate_card_version: number | null
+          schedule_resume_on: string | null
           services: Database["public"]["Enums"]["service_type"][]
           size: number | null
           size_tier: number | null
@@ -10965,9 +11049,11 @@ export type Database = {
           next_billing_date?: string | null
           pause_collection?: string | null
           paused_until?: string | null
+          payment_schedule_hold?: boolean
           plan_lines?: NonNullable<Json>
           preferred_pro_id?: string | null
           rate_card_version?: number | null
+          schedule_resume_on?: string | null
           services?: Database["public"]["Enums"]["service_type"][]
           size?: number | null
           size_tier?: number | null
@@ -11026,9 +11112,11 @@ export type Database = {
           next_billing_date?: string | null
           pause_collection?: string | null
           paused_until?: string | null
+          payment_schedule_hold?: boolean
           plan_lines?: NonNullable<Json>
           preferred_pro_id?: string | null
           rate_card_version?: number | null
+          schedule_resume_on?: string | null
           services?: Database["public"]["Enums"]["service_type"][]
           size?: number | null
           size_tier?: number | null
@@ -12535,6 +12623,10 @@ export type Database = {
         Args: { _contractor_id: string; _kind: string; _scope: string }
         Returns: boolean
       }
+      claim_subscription_sync: {
+        Args: { _subscription: string; _token: string }
+        Returns: boolean
+      }
       claim_transactional_email: {
         Args: { _key: string; _recipient: string }
         Returns: Json
@@ -13266,6 +13358,10 @@ export type Database = {
       match_applicant_by_phone: { Args: { _phone: string }; Returns: string }
       member_checkin_send_time: { Args: { _at: string }; Returns: string }
       member_guide_accepted: { Args: { _user: string }; Returns: boolean }
+      member_move_policy: {
+        Args: { _start: string; _target: string }
+        Returns: string
+      }
       member_ops_tick: { Args: Record<PropertyKey, never>; Returns: Json }
       member_rate_card_version: { Args: { _user: string }; Returns: number }
       member_scope_version: {
@@ -13789,6 +13885,10 @@ export type Database = {
         Args: { _at: string; _member: string; _test?: boolean }
         Returns: boolean
       }
+      release_subscription_sync: {
+        Args: { _subscription: string; _token: string }
+        Returns: undefined
+      }
       repoint_cron_to_helper: { Args: { _job_name: string }; Returns: string }
       reserve_cleaning_walkthrough: {
         Args: { _reservation: string; _slot: string }
@@ -14130,6 +14230,10 @@ export type Database = {
       }
       set_my_gate_code: { Args: { _code: string }; Returns: undefined }
       set_my_language: { Args: { _lang: string }; Returns: string }
+      set_payment_schedule_hold: {
+        Args: { _hold: boolean; _subscription: string }
+        Returns: undefined
+      }
       set_photo_sharing_consent: {
         Args: { _granted: boolean; _language?: string }
         Returns: boolean
