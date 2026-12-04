@@ -34,6 +34,13 @@ describe('vendor timeouts', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('forwards an explicit longer budget to the bounded global wrapper', async () => {
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+    await vendorFetch('https://anything-else.example.com/sync', { timeoutMs: 140_000 });
+    const init = spy.mock.calls[0][1] as RequestInit & { timeoutMs?: number };
+    expect(init.timeoutMs).toBe(140_000);
+  });
+
   it('passes an unbounded call straight through with no signal', async () => {
     const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
     await vendorFetch('https://ai.gateway.lovable.dev/v1/chat/completions', { method: 'POST' });

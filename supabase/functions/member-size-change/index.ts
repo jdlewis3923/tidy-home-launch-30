@@ -57,7 +57,7 @@ Deno.serve(async req => {
   }
   if(!lookup)return json({error:'rate_card_price_missing'},409);
   try{
-   const result=await applyMemberSize(db,sub,service,size,lookup,r.id);
+    const result=await applyMemberSize(db,sub,service,size,lookup,r.id,{skipConnecteam:sub.is_test===true&&req.headers.get('x-audit-skip-connecteam')==='true'});
    await db.from(table).update({applied_at:new Date().toISOString(),apply_error:null,...(!legacy?{status:'applied'}:{})}).eq('id',id);
    return json({ok:true,result});
   }catch(error){await db.from(table).update({apply_error:String(error)}).eq('id',id);throw error;}

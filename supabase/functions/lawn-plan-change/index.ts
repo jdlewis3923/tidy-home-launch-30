@@ -98,7 +98,7 @@ async function tell(change: any, v: any) {
 }
 
 /** Swap (or add, or remove) the lawn item on the member's Stripe subscription. Lookup_key only. */
-async function applyChange(changeId: string, remove = false): Promise<{ ok: boolean; error?: string }> {
+async function applyChange(changeId: string, remove = false, auditSkipConnecteam = false): Promise<{ ok: boolean; error?: string }> {
   const { data: c } = await admin.from('lawn_plan_changes').select('*').eq('id', changeId).single();
   if (!c) return { ok: false, error: 'not_found' };
   if (!remove && c.status !== 'ready_to_apply') return { ok: false, error: `not_ready:${c.status}` };
@@ -145,7 +145,7 @@ async function applyChange(changeId: string, remove = false): Promise<{ ok: bool
       lawn_measured_sqft: remove ? null : c.measured_sqft,
     }).eq('id', sub.id);
     if (upErr) throw new Error(`local_update_failed:${upErr.message}`);
-    await resyncSubscription(sub.id, sub.is_test === true);
+    await resyncSubscription(sub.id, sub.is_test === true, sub.is_test === true && auditSkipConnecteam);
     if (!remove) {
       await admin.from('lawn_plan_changes').update({ status: 'applied', applied_at: new Date().toISOString(), apply_error: null }).eq('id', c.id);
     }
@@ -165,7 +165,7 @@ async function verifyAndAct(req: Request, changeId: string, measured: number, as
   if (error) return { ok: false, error: error.message, status: error.code === '42501' ? 403 : 400 };
   const { data: change } = await admin.from('lawn_plan_changes').select('*').eq('id', changeId).single();
   let applied = null;
-  if (v.status === 'ready_to_apply') applied = await applyChange(changeId);
+  if (v.status === 'ready_to_apply') applied = await applyChange(changeId, false, req.headers.get('x-audit-skip-connecteam') === 'true');
   const email_status = await tell(change, v);
   return { ok: true, result: { ...v, token: undefined }, applied, email_status };
 }
@@ -229,10 +229,10 @@ Deno.serve(async (req) => {
   const { data, error } = await admin.rpc('lawn_plan_respond', { _token: b.token, _accept: b.accept });
   if (error || !data?.ok) return jsonResponse({ ok: false, error: 'respond_failed' }, 500);
   if (data.result === 'confirmed') {
-    const applied = await applyChange(data.id);
+    const applied = await applyChange(data.id, false, req.headers.get('x-audit-skip-connecteam') === 'true');
     return jsonResponse({ ok: applied.ok, result: 'confirmed', error: applied.ok ? undefined : 'apply_failed' });
   }
   // Declining a size-up never shrinks the visit: a correction ends the lawn service; an add simply doesn't happen.
-  if (data.result === 'declined' && data.kind === 'correction') await applyChange(data.id, true);
+  if (data.result === 'declined' && data.kind === 'correction') await applyChange(data.id, true, req.headers.get('x-audit-skip-connecteam') === 'true');
   return jsonResponse(data);
 });

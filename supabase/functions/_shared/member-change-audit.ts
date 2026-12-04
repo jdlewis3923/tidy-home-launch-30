@@ -4,9 +4,11 @@ import { gql } from './jobber.ts';
 import { getShift, deleteShift } from './connecteam.ts';
 import { savePlanLines, loadPlanLines, type PlanLine } from './plan-lines.ts';
 import { teamBaseCents } from './pro-pay-rules.ts';
+import { vendorFetch } from './http.ts';
 
 /** Real providers, one isolated no-charge trial, no notification transports. Cleanup runs even on failure. */
-export async function auditMemberChanges(db: any, sync: (id:string)=>Promise<any>, move: (id:string,date:string,opts?:any)=>Promise<any>, opts: { service: string; flow: string } = { service: 'cleaning', flow: 'size' }) {
+export async function auditMemberChanges(db: any, sync: (id:string,skipConnecteam?:boolean)=>Promise<any>, move: (id:string,date:string,opts?:any)=>Promise<any>, opts: { service: string; flow: string; skipConnecteam?: boolean } = { service: 'cleaning', flow: 'size' }) {
+  if(opts.skipConnecteam&&opts.flow!=='size')throw new Error('partial_schedule_audit_not_supported');
   const key=Deno.env.get('STRIPE_TEST_SECRET_KEY'); if(!key?.startsWith('sk_test_'))throw new Error('test_key_required');
   const stripe=new Stripe(key,{apiVersion:'2024-12-18.acacia',httpClient:Stripe.createFetchHttpClient()});
   const email=`agent-test+changes-${crypto.randomUUID()}@example.com`,password=`Aa1-${crypto.randomUUID()}`;
@@ -20,7 +22,7 @@ export async function auditMemberChanges(db: any, sync: (id:string)=>Promise<any
     const login=await user.auth.signInWithPassword({email,password});if(login.error)throw login.error;
     const token=login.data.session?.access_token;if(!token)throw new Error('session_missing');
     const call=async(name:string,body:any,service=false)=>{
-      const response=await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/${name}`,{method:'POST',headers:{Authorization:`Bearer ${service ? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') : token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const response=await vendorFetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/${name}`,{method:'POST',timeoutMs:140000,headers:{Authorization:`Bearer ${service ? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') : token}`,'Content-Type':'application/json','x-audit-skip-connecteam':opts.skipConnecteam===true?'true':'false'},body:JSON.stringify(body)});
       const text=await response.text();let bodyOut:any;try{bodyOut=JSON.parse(text);}catch{bodyOut={error:text};}return {status:response.status,body:bodyOut};
     };
     const customer=await stripe.customers.create({email,metadata:{tidy_audit:'member_changes'}});customerId=customer.id;
@@ -39,7 +41,7 @@ export async function auditMemberChanges(db: any, sync: (id:string)=>Promise<any
       const mirrors=(await db.from('jobber_visits').select('*').eq('subscription_id',sid).is('deleted_at',null).eq('status','scheduled')).data??[];
       mirrors.forEach((m:any)=>{if(m.connecteam_shift_id)shifts.add(m.connecteam_shift_id);});return {sub,mirrors};
     };
-    const initial=await sync(sid);if(initial.errors?.length)throw new Error(JSON.stringify(initial.errors));
+    const initial=await sync(sid,opts.skipConnecteam===true);if(initial.errors?.length)throw new Error(JSON.stringify(initial.errors));
     let state=await collect();record('initial schedule',state.mirrors.length>0,{jobs:[...jobs],visits:state.mirrors.map((v:any)=>({id:v.jobber_visit_id,shift:v.connecteam_shift_id}))});
     for(const service of opts.flow==='size' ? [opts.service] : []){
       let response:any;
@@ -62,12 +64,13 @@ export async function auditMemberChanges(db: any, sync: (id:string)=>Promise<any
       const details:any[]=[];
       for(const v of future){
         const read=(await gql(db,'query($id:EncodedId!){visit(id:$id){id startAt lineItems(first:50){nodes{name unitPrice}}}}',{id:v.jobber_visit_id})).visit;
-        const sh=await getShift(v.connecteam_shift_id);
-        details.push({visit:v.jobber_visit_id,job:v.jobber_job_id,shift:v.connecteam_shift_id,size:v.size_tier,pay:v.pro_pay_cents,expected_pay:teamBaseCents(service,2,v.visit_kind),lines:read.lineItems.nodes,shift_seen:!!sh,notes:sh?.shifts?.[0]?.notes??sh?.notes,start:read.startAt});
+        const sh=opts.skipConnecteam?null:await getShift(v.connecteam_shift_id);
+        details.push({visit:v.jobber_visit_id,job:v.jobber_job_id,shift:v.connecteam_shift_id,size:v.size_tier,pay:v.pro_pay_cents,expected_pay:teamBaseCents(service,2,v.visit_kind),lines:read.lineItems.nodes,shift_seen:opts.skipConnecteam?undefined:!!sh,notes:opts.skipConnecteam?undefined:(sh?.shifts?.[0]?.notes??sh?.notes),start:read.startAt});
       }
       const legacy=await db.from('visits').select('id',{count:'exact',head:true}).eq('subscription_id',sid);
       const pending=await stripe.invoiceItems.list({customer:customer.id,pending:true});
-      record(`${service} size change`,response.body?.ok===true&&line?.size_tier===2&&!!item&&future.length>0&&details.every(d=>d.size===2&&d.pay===d.expected_pay&&d.shift_seen&&JSON.stringify(d.notes).includes('Size 2'))&&(legacy.count??0)===0&&pending.data.length===0,{response,snapshot_id:billing.metadata.plan_lines_id,price:item?.price.id,amount:item?.price.unit_amount,pending_prorations:pending.data.length,legacy_visits:legacy.count,details});
+      const shiftsOk=opts.skipConnecteam?details.every(d=>!d.shift):details.every(d=>d.shift_seen&&JSON.stringify(d.notes).includes('Size 2'));
+      record(`${service} size change${opts.skipConnecteam?' (Jobber/Stripe only)':''}`,response.body?.ok===true&&line?.size_tier===2&&!!item&&future.length>0&&details.every(d=>d.size===2&&d.pay===d.expected_pay)&&shiftsOk&&(legacy.count??0)===0&&pending.data.length===0,{response,snapshot_id:billing.metadata.plan_lines_id,price:item?.price.id,amount:item?.price.unit_amount,pending_prorations:pending.data.length,legacy_visits:legacy.count,connecteam:opts.skipConnecteam?'not_exercised_daily_quota':'verified',details});
     }
     if(opts.flow==='schedule') {
     state=await collect();const oldShifts=state.mirrors.map((v:any)=>v.connecteam_shift_id);const oldJobs=Object.values(state.sub.jobber_job_ids).map((j:any)=>j.job_id);
@@ -90,25 +93,19 @@ export async function auditMemberChanges(db: any, sync: (id:string)=>Promise<any
     const after=state.mirrors.find((v:any)=>v.id===target.id);const shift=await getShift(beforeShift);const billingAfter=await stripe.subscriptions.retrieve(ss.id);
     record('reschedule',moved.body?.ok&&!!after&&after.connecteam_shift_id===beforeShift&&after.pro_pay_cents===beforePay&&after.start_at.slice(0,10)===date&&JSON.stringify(beforeItems)===JSON.stringify(billingAfter.items.data.map(i=>({id:i.id,price:i.price.id})))&&!!shift,{response:moved,visit:target.jobber_visit_id,shift:beforeShift,shift_readback:shift,before_pay:beforePay,after_pay:after?.pro_pay_cents,stripe_items_unchanged:JSON.stringify(beforeItems)===JSON.stringify(billingAfter.items.data.map(i=>({id:i.id,price:i.price.id})))});
     }
-    const again=await sync(sid);state=await collect();record('idempotency',!again.errors?.length&&new Set(state.mirrors.map((v:any)=>v.jobber_visit_id)).size===state.mirrors.length&&new Set(state.mirrors.map((v:any)=>v.connecteam_shift_id)).size===state.mirrors.length,{visits:state.mirrors.length,jobs:Object.keys(state.sub.jobber_job_ids).length});
+    const again=await sync(sid,opts.skipConnecteam===true);state=await collect();const shiftsUnique=opts.skipConnecteam?state.mirrors.every((v:any)=>!v.connecteam_shift_id):new Set(state.mirrors.map((v:any)=>v.connecteam_shift_id)).size===state.mirrors.length;record('idempotency',!again.errors?.length&&new Set(state.mirrors.map((v:any)=>v.jobber_visit_id)).size===state.mirrors.length&&shiftsUnique,{visits:state.mirrors.length,jobs:Object.keys(state.sub.jobber_job_ids).length,connecteam:opts.skipConnecteam?'not_exercised_daily_quota':'verified'});
     const charges=await stripe.charges.list({customer:customer.id});result.no_charges=charges.data.length===0;
   }catch(error){result.error=String(error);}finally{
     if(sid){
-      const state=(await db.from('subscriptions').select('jobber_client_id,jobber_job_ids').eq('id',sid).single()).data;
-      Object.values(state?.jobber_job_ids??{}).forEach((j:any)=>jobs.add(j.job_id));
-      const ms=(await db.from('jobber_visits').select('connecteam_shift_id').eq('subscription_id',sid)).data??[];ms.forEach((v:any)=>{if(v.connecteam_shift_id)shifts.add(v.connecteam_shift_id);});
-      for(const id of shifts)await deleteShift(id);
-      for(const id of jobs)await gql(db,'mutation($id:EncodedId!,$i:JobCloseInput!){jobClose(jobId:$id,input:$i){userErrors{message}}}',{id,i:{modifyIncompleteVisitsBy:'COMPLETE_PAST_DESTROY_FUTURE'}});
-      if(state?.jobber_client_id)await gql(db,'mutation($id:EncodedId!){clientArchive(clientId:$id){userErrors{message}}}',{id:state.jobber_client_id});
-      await db.from('member_size_changes').delete().eq('subscription_id',sid);await db.from('size_reviews').delete().eq('subscription_id',sid);await db.from('lawn_plan_changes').delete().eq('subscription_id',sid);
-      await db.from('jobber_visits').delete().eq('subscription_id',sid).eq('is_test',true);await db.from('subscriptions').delete().eq('id',sid).eq('is_test',true);
-      result.cleanup.client_archived=state?.jobber_client_id;result.cleanup.jobs_closed=[...jobs];result.cleanup.shifts_deleted=[...shifts];
+      try{result.cleanup=await cleanupMemberChangeAudit(db,sid);}catch(error){result.cleanup={cleaned:false,error:String(error),user_id:uid,stripe_customer_id:customerId,stripe_subscription_id:stripeId,jobs:[...jobs],shifts:[...shifts]};}
+    }else{
+      if(stripeId)await stripe.subscriptions.cancel(stripeId).catch(()=>{});if(customerId)await stripe.customers.del(customerId).catch(()=>{});
+      if(uid){await db.from('plan_line_sets').delete().eq('user_id',uid);await db.auth.admin.deleteUser(uid);}
+      result.cleanup={cleaned:true,user_deleted:uid,stripe_customer_deleted:customerId,stripe_subscription_canceled:stripeId};
     }
-    if(stripeId)await stripe.subscriptions.cancel(stripeId);if(customerId)await stripe.customers.del(customerId);
-    if(uid){await db.from('plan_line_sets').delete().eq('user_id',uid);await db.auth.admin.deleteUser(uid);}
-    result.cleanup.user_deleted=uid;result.cleanup.stripe_customer_deleted=customerId;result.cleanup.stripe_subscription_canceled=stripeId;
   }
-  result.pass=!result.error&&result.no_charges&&result.flows.every((f:any)=>f.pass);return result;
+  result.partial_pass=!result.error&&result.no_charges&&result.cleanup.cleaned===true&&result.flows.every((f:any)=>f.pass);
+  result.pass=result.partial_pass&&!opts.skipConnecteam;if(opts.skipConnecteam)result.connecteam='not_exercised_daily_quota';return result;
 }
 /** Cleanup after a interrupted audit; refuses any non-isolated account or live billing key. */
 export async function cleanupMemberChangeAudit(db:any,subscriptionId:string){
@@ -117,13 +114,22 @@ export async function cleanupMemberChangeAudit(db:any,subscriptionId:string){
  const key=Deno.env.get('STRIPE_TEST_SECRET_KEY');if(!key?.startsWith('sk_test_'))throw new Error('test_key_required');
  const stripe=new Stripe(key,{apiVersion:'2024-12-18.acacia',httpClient:Stripe.createFetchHttpClient()});
  const mirrors=(await db.from('jobber_visits').select('*').eq('subscription_id',sub.id).eq('is_test',true)).data??[];
- for(const m of mirrors)if(m.connecteam_shift_id)await deleteShift(m.connecteam_shift_id);
  const jobs=Object.values(sub.jobber_job_ids??{}).map((j:any)=>j.job_id);
- for(const id of jobs)await gql(db,'mutation($id:EncodedId!,$i:JobCloseInput!){jobClose(jobId:$id,input:$i){userErrors{message}}}',{id,i:{modifyIncompleteVisitsBy:'COMPLETE_PAST_DESTROY_FUTURE'}});
- if(sub.jobber_client_id)await gql(db,'mutation($id:EncodedId!){clientArchive(clientId:$id){userErrors{message}}}',{id:sub.jobber_client_id});
- if(sub.stripe_subscription_id){const s=await stripe.subscriptions.retrieve(sub.stripe_subscription_id);if(s.livemode)throw new Error('live_subscription_forbidden');if(s.status!=='canceled')await stripe.subscriptions.cancel(s.id);}
- if(sub.stripe_customer_id)await stripe.customers.del(sub.stripe_customer_id);
+ const errors:string[]=[],failedShifts:string[]=[],deletedShifts:string[]=[];
+ for(const m of mirrors)if(m.connecteam_shift_id){
+  try{await deleteShift(m.connecteam_shift_id);deletedShifts.push(m.connecteam_shift_id);await db.from('jobber_visits').update({connecteam_shift_id:null}).eq('id',m.id);}
+  catch(error){failedShifts.push(m.connecteam_shift_id);errors.push(String(error));}
+ }
+ for(const id of jobs)try{await gql(db,'mutation($id:EncodedId!,$i:JobCloseInput!){jobClose(jobId:$id,input:$i){userErrors{message}}}',{id,i:{modifyIncompleteVisitsBy:'COMPLETE_PAST_DESTROY_FUTURE'}});}catch(error){errors.push(String(error));}
+ if(sub.jobber_client_id)try{await gql(db,'mutation($id:EncodedId!){clientArchive(clientId:$id){userErrors{message}}}',{id:sub.jobber_client_id});}catch(error){errors.push(String(error));}
+ if(sub.stripe_subscription_id)try{const s=await stripe.subscriptions.retrieve(sub.stripe_subscription_id);if(s.livemode)throw new Error('live_subscription_forbidden');if(s.status!=='canceled')await stripe.subscriptions.cancel(s.id);}catch(error){if(!/No such (subscription|customer)/i.test(String(error)))errors.push(String(error));}
+ if(sub.stripe_customer_id)try{await stripe.customers.del(sub.stripe_customer_id);}catch(error){if(!/No such customer/i.test(String(error)))errors.push(String(error));}
+ if(errors.length){
+  await db.from('subscriptions').update({status:'canceled',cancel_at_period_end:false,canceled_at:new Date().toISOString()}).eq('id',sub.id).eq('is_test',true);
+  await db.from('jobber_visits').update({status:'canceled',deleted_at:new Date().toISOString()}).eq('subscription_id',sub.id).eq('is_test',true);
+  return {cleaned:false,user:sub.user_id,client:sub.jobber_client_id,jobs,shifts_deleted:deletedShifts,pending_shift_deletions:failedShifts,errors};
+ }
  await db.from('member_size_changes').delete().eq('subscription_id',sub.id);await db.from('size_reviews').delete().eq('subscription_id',sub.id);await db.from('lawn_plan_changes').delete().eq('subscription_id',sub.id);
  await db.from('jobber_visits').delete().eq('subscription_id',sub.id).eq('is_test',true);await db.from('subscriptions').delete().eq('id',sub.id).eq('is_test',true);await db.from('plan_line_sets').delete().eq('user_id',sub.user_id);await db.from('subscription_sync_leases').delete().eq('subscription_id',sub.id);await db.auth.admin.deleteUser(sub.user_id);
- return {cleaned:true,user:sub.user_id,client:sub.jobber_client_id,jobs,shifts:mirrors.map((m:any)=>m.connecteam_shift_id).filter(Boolean)};
+ return {cleaned:true,user:sub.user_id,client:sub.jobber_client_id,jobs,shifts_deleted:deletedShifts};
 }

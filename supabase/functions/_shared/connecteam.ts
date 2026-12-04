@@ -28,6 +28,11 @@ export async function ct<T = any>(method: string, path: string, body?: unknown):
         const err = new Error(`connecteam ${method} ${path} [${res.status}] ${text.slice(0, 400)}`);
         if (res.status === 429) {
           last = err;
+          const dailyReset = Number(res.headers.get('x-ratelimit-day-reset'));
+          if (res.headers.get('x-ratelimit-day-remaining') === '0') {
+            last = new Error(`connecteam_daily_limit_exceeded${dailyReset > 0 ? `; reset ${new Date(dailyReset * 1000).toISOString()}` : ''}`);
+            break; // Retrying for minutes cannot restore a daily quota and causes gateway timeouts.
+          }
           const retryAfter = Number(res.headers.get('Retry-After'));
           // Respect Retry-After when Connecteam sends it; otherwise back off exponentially.
           await sleep(Math.min(60000, retryAfter > 0 ? retryAfter * 1000 : 5000 * 2 ** attempt));

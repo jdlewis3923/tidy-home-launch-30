@@ -42,3 +42,19 @@ No Google writes occurred. The new consent-gated sanitized posting-payload/admin
 ## Remaining work
 
 Complete provider acceptance after Jobber/Connecteam throttling clears, confirm cleanup, and implement/verify Google dry-run photo preview. These are agent tasks, not owner setup. No real messages or live charges were requested or made.
+
+## Continuation results — 13:40 UTC
+
+- **Cleaning size — Jobber/Stripe PASS, full flow NOT PASSED.** Member consent was required (HTTP 409 before consent); approved Size 2 updated Stripe lookup price to $189.00 with zero pending prorations, retained Jobber visit `Z2lkOi8vSm9iYmVyL1Zpc2l0LzI0MjUwOTY4NTQ=`, updated its line to House Cleaning — Size 2 / $189, set Pro pay to $76.00, created no legacy visits and passed a second idempotent sync. Snapshot `1ac3ad91-26e2-4008-9be8-ce56cf94cd24`; test user/client/job deleted, canceled or archived.
+- **Lawn size — Jobber/Stripe PASS, full flow NOT PASSED.** 6,000 sq ft required customer consent at $65 instead of $45; acceptance updated Stripe to $65 with zero pending prorations, Jobber visit `Z2lkOi8vSm9iYmVyL1Zpc2l0LzI0MjUwOTcyMjU=` to Lawn Care — Size 2 / $65 and Pro pay to $26.00. Snapshot `e9f37825-d9ab-4b40-a5e7-6e2f021cc86b`; email suppressed, no legacy visits, idempotency and cleanup passed.
+- **Car size — Jobber/Stripe PASS, full flow NOT PASSED.** Consent was required; approved Size 2 updated Stripe to $179 with zero proration. Four future Jobber visits retained their IDs: three Shine Complete visits at $179 / $26 Pro pay and the six-month Full Detail at $0 / $115 Pro pay. Snapshot `79a73233-1067-427d-a802-6a66e7c72797`; idempotency and cleanup passed.
+- The first car attempt exposed the internal 25-second timeout while two jobs were updated. Explicit sync budgets now reach 140 seconds while individual vendor requests retain their existing limits; regression tests pass.
+- **Connecteam is not marked passed for any of these size flows.** Its API returned `x-ratelimit-day-remaining: 0`; reset is 2026-12-05 00:00 UTC. Daily exhaustion now fails fast instead of producing a 150-second gateway timeout.
+- **Pause/resume, failed-payment pause and reschedule remain unexercised in this continuation.** Their member, admin, shared database-policy and failed-payment paths were read; no pass is claimed.
+- Cleanup no longer stops at the first failed shift deletion. It closes Jobber jobs, archives the client and cancels/deletes Stripe test billing, then retains only a canceled fixture for failed shift deletions. The earlier fixture `32c038fe-c7e9-496a-b26d-33981295a182` is canceled with six pending test shift deletions; no active test subscription from these runs remains.
+
+## Google photo dry run — PASS
+
+`google-photo-preview` is admin-only for previews and service-only for its isolated self-test. It requires a completed visit, internal before/after photos, current member consent and explicit admin privacy review. It builds two allowlisted Google media requests for verified location `locations/16355841415349531484`, with no member fields and expiring opaque photo URLs. There is no publish action.
+
+The deployed self-test proved missing consent is blocked, missing privacy review is blocked, both requests target the correct location, opaque photo readback returns the private image, an invalid token returns 403, and all test records/photos are deleted. The admin Sync health page displays the photo pair and exact sanitized request bodies. No Google write, public post, message or charge occurred. The review link remains `https://search.google.com/local/writereview?placeid=ChIJnbnfZCB-_kgR3v4jPoehurM`.

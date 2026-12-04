@@ -5,7 +5,7 @@ import { resyncSubscription } from './subscription-resync.ts';
 import { visitsPerMonthFor, type CanonCadence } from './pricing-canon.ts';
 
 /** Only call with a server-verified proposal/consent, never a browser-supplied price. */
-export async function applyMemberSize(db: any, sub: any, service: string, size: number, lookupKey: string, operationId: string) {
+export async function applyMemberSize(db: any, sub: any, service: string, size: number, lookupKey: string, operationId: string, opts: { skipConnecteam?: boolean } = {}) {
   const key = await stripeSecretKeyForUser(db, sub.user_id);
   if (!key || !sub.stripe_subscription_id) throw new Error('billing_not_configured');
   const stripe = new Stripe(key, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
@@ -30,6 +30,6 @@ export async function applyMemberSize(db: any, sub: any, service: string, size: 
   }, { idempotencyKey: `size:${operationId}` });
   const { error } = await db.from('subscriptions').update({ plan_lines: next, sizes_json: sizes, monthly_total_cents: next.reduce((s,l) => s+l.monthly_cents,0) }).eq('id',sub.id);
   if (error) throw error;
-  await resyncSubscription(sub.id, sub.is_test === true);
+  await resyncSubscription(sub.id, sub.is_test === true, sub.is_test === true && opts.skipConnecteam === true);
   return { snapshot_id: snapshotId, price_id: price.id, monthly_cents: monthly, proration: 'none' };
 }

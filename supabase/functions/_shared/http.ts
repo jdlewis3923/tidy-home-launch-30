@@ -91,7 +91,7 @@ export async function vendorFetch(
   }
   const timer = setTimeout(() => controller.abort(new HttpTimeoutError(url, budget)), budget);
   try {
-    return await fetch(input as RequestInfo, { ...rest, signal: controller.signal });
+    return await fetch(input as RequestInfo, { ...rest, signal: controller.signal, ...(timeoutMs === undefined ? {} : { timeoutMs }) } as RequestInit);
   } catch (e) {
     if (controller.signal.aborted && controller.signal.reason instanceof HttpTimeoutError) {
       throw controller.signal.reason;
@@ -123,18 +123,20 @@ export function installGlobalFetchTimeout(): void {
       : input instanceof URL
         ? input.toString()
         : (input as Request).url;
-    const budget = timeoutForUrl(url);
+    const custom = (init as (RequestInit & { timeoutMs?: number }) | undefined)?.timeoutMs;
+    const budget = custom === undefined ? timeoutForUrl(url) : (custom > 0 ? custom : null);
+    const { timeoutMs: _ignored, ...rest } = (init ?? {}) as RequestInit & { timeoutMs?: number };
     // An explicit caller signal means the caller owns cancellation already,
     // but we still add our own deadline on top of it.
-    if (budget === null) return native(input as RequestInfo, init);
+    if (budget === null) return native(input as RequestInfo, rest);
     const controller = new AbortController();
-    const outer = init?.signal;
+    const outer = rest.signal;
     if (outer) {
       if (outer.aborted) controller.abort(outer.reason);
       else outer.addEventListener('abort', () => controller.abort(outer.reason), { once: true });
     }
     const timer = setTimeout(() => controller.abort(new HttpTimeoutError(url, budget)), budget);
-    return native(input as RequestInfo, { ...(init ?? {}), signal: controller.signal })
+    return native(input as RequestInfo, { ...rest, signal: controller.signal })
       .catch((e) => {
         if (controller.signal.aborted && controller.signal.reason instanceof HttpTimeoutError) {
           throw controller.signal.reason;

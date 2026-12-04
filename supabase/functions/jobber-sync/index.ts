@@ -250,7 +250,7 @@ async function resizeJob(db: SupabaseClient, jobId: string, spec: JobSpec) {
   }
 }
 
-async function syncSubscription(db: SupabaseClient, subId: string, opts: { allowTest?: boolean } = {}) {
+async function syncSubscription(db: SupabaseClient, subId: string, opts: { allowTest?: boolean; skipConnecteam?: boolean } = {}) {
   const token=crypto.randomUUID();let claimed=false;
   for(let i=0;i<30;i++){
     const r=await db.rpc('claim_subscription_sync',{_subscription:subId,_token:token});if(r.error)throw r.error;
@@ -259,7 +259,8 @@ async function syncSubscription(db: SupabaseClient, subId: string, opts: { allow
   if(!claimed)return {errors:['sync_in_progress_retry'],pending:true};
   try{return await syncSubscriptionUnlocked(db,subId,opts);}finally{await db.rpc('release_subscription_sync',{_subscription:subId,_token:token});}
 }
-async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts: { allowTest?: boolean } = {}) {
+async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts: { allowTest?: boolean; skipConnecteam?: boolean } = {}) {
+  if (opts.skipConnecteam && !opts.allowTest) throw new Error('connecteam_skip_requires_test');
   const { data: sub } = await db.from('subscriptions').select('*').eq('id', subId).maybeSingle();
   if (!sub) return { skipped: 'not_found' };
   const ctx = await memberContext(db, sub);
@@ -320,7 +321,7 @@ async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts:
   for (const entry of Object.values(jobs)) {
     try {
       const upcoming = await jobVisits(db,entry.job_id);
-      for (const v of upcoming) if (!v.isComplete && Date.parse(v.startAt) >= Date.now() && Date.parse(v.startAt) < Date.now() + 45*86400000) await upsertVisit(db,v,await proMap(db),opts.allowTest ? CT_OWNER_USER_ID : undefined,opts.allowTest);
+      for (const v of upcoming) if (!v.isComplete && Date.parse(v.startAt) >= Date.now() && Date.parse(v.startAt) < Date.now() + 45*86400000) await upsertVisit(db,v,await proMap(db),opts.allowTest ? CT_OWNER_USER_ID : undefined,opts.allowTest,opts.skipConnecteam===true);
     } catch(e) { errors.push(`shift update: ${(e as Error).message}`); }
   }
   if(errors.length)await alert(db,`member_shift_sync:${sub.id}`,'Member details could not reach upcoming shifts',errors.join('\n'),'digest');
@@ -377,7 +378,7 @@ async function syncVisitAddons(db: SupabaseClient, jobberVisitId: string, items:
   return live;
 }
 
-async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro[]>, overrideUser?: number, isTest = false) {
+async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro[]>, overrideUser?: number, isTest = false, skipConnecteam = false) {
   const names = (v.lineItems?.nodes ?? []).map((x: any) => x.name).filter((n: string) => !String(n).startsWith('Add-on: '));
   const svc = serviceOf(names.length ? names : [v.job?.title ?? v.title ?? '']);
   const a = v.property?.address ?? {};
@@ -411,6 +412,10 @@ async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro
   saved.connecteam_user_id = ctUser;
   if (saved.status === 'complete' || !v.startAt) return { visit: saved, shift: 'skipped' };
   const addonNames = await syncVisitAddons(db, v.id, v.lineItems?.nodes ?? []);
+  if (skipConnecteam) {
+    if (!isTest) throw new Error('connecteam_skip_requires_test');
+    return { visit: saved, shift: 'audit_skipped' };
+  }
   const win = windowFrom(String(v.instructions ?? '').match(/Arrival window:\s*([^\n]+)/)?.[1]);
   let instructions=String(v.instructions??'').replace(/^Gate code:.*(?:\n|$)/gmi,'');let access='';let shiftAddress=address;
   if(subRow?.id){const {data:sub}=await db.from('subscriptions').select('*').eq('id',subRow.id).single();if(sub){const ctx=await memberContext(db,sub);instructions=memberJobNotes(svc.service,ctx.prof,sub,ctx.home,ctx.car,ctx.preferred,win.label);const {data:gate,error:gateError}=await db.rpc('jobber_member_shift_access',{_user:sub.user_id});if(gateError)throw gateError;access=shiftAccessNotes(gate);shiftAddress=[ctx.prof?.address_line1,ctx.prof?.address_line2,ctx.prof?.city,'FL',ctx.prof?.zip].filter(Boolean).join(', ');}}
@@ -1102,7 +1107,7 @@ Deno.serve(withCronCompletion(async (req) => {
   const db = admin();
   try {
     switch (body.action) {
-      case 'sync_subscription': return jsonResponse({ ok: true, result: await syncSubscription(db, body.subscription_id, { allowTest: body.allow_test === true }) });
+      case 'sync_subscription': return jsonResponse({ ok: true, result: await syncSubscription(db, body.subscription_id, { allowTest: body.allow_test === true, skipConnecteam: body.allow_test === true && body.skip_connecteam === true }) });
       case 'backfill': return jsonResponse({ ok: true, result: await backfill(db) });
       case 'reconcile': { const r = await reconcile(db, body.days ?? 21); const health = await syncHealth(db).catch((e) => ({ error: (e as Error).message })); return jsonResponse({ ok: true, result: r, health }); }
       case 'sync_health': return jsonResponse({ ok: true, result: await syncHealth(db, { repair: body.repair !== false }) });
@@ -1123,7 +1128,7 @@ Deno.serve(withCronCompletion(async (req) => {
       case 'audit_matrix': { const r = await auditMatrix(db, body.test_user_id); await log(db, 'audit_matrix', (r as any).result?.pass ? 'success' : 'error', JSON.stringify(r).slice(0, 1900), { audit: r }); return jsonResponse({ ok: true, result: r }); }
       case 'audit_profile': return jsonResponse({ ok: true, result: await auditProfile(db, body.subscription_id) });
       case 'audit_cleanup_changes': return jsonResponse({ok:true,result:await cleanupMemberChangeAudit(db,body.subscription_id)});
-      case 'audit_member_changes': return jsonResponse({ok:true,result:await auditMemberChanges(db,id=>syncSubscription(db,id,{allowTest:true}),(id,date,opts)=>moveVisit(db,id,date,opts),{service:['cleaning','lawn','detailing'].includes(body.service)?body.service:'cleaning',flow:body.flow==='schedule'?'schedule':'size'})});
+      case 'audit_member_changes': return jsonResponse({ok:true,result:await auditMemberChanges(db,(id,skipConnecteam)=>syncSubscription(db,id,{allowTest:true,skipConnecteam:skipConnecteam===true}),(id,date,opts)=>moveVisit(db,id,date,opts),{service:['cleaning','lawn','detailing'].includes(body.service)?body.service:'cleaning',flow:body.flow==='schedule'?'schedule':'size',skipConnecteam:body.skip_connecteam===true})});
       case 'audit_onsite': return jsonResponse({ok:true,result:await auditOnsite(db)});
       case 'test_e2e': return jsonResponse({ ok: true, result: await testE2E(db) });
       case 'gql': return jsonResponse(await gql(db, body.query, body.variables ?? {}));
