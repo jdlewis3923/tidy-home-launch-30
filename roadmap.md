@@ -2,7 +2,7 @@
 - [x] Replace missed-call text prompt with date-aware bilingual voicemail; signed recording/transcription callbacks, one deduplicated owner email, no SMS; inbox playback/transcript; simulated webhook proof; deploy and publish immediately.
 
 # Ordered mobile Founding updates (Dec 4)
-- [ ] Dec 4 continuation: verify actual 828/1170/1290 native-resolution candidates and matching preload; loaded navigation weights; after-paint/offscreen motion; requested reserve/Pro/relax photo order; publish each and save fresh 390px comparisons.
+- [x] Dec 4 continuation: native 828×552/1170×780/1290×860 candidates plus 1536×1024 cap, matched preload, loaded Poppins, reduced-motion/offscreen checks and requested phone/Pro/relax sequence verified; live 390px comparisons saved.
 - [x] After voicemail publication, serve sharp DPR-aware AVIF/WebP hero candidates (828/1170/1290), preload the correct mobile image, remove residual blur, preserve LCP.
 - [x] Publish, then apply the loaded Founding hero font family/weights to header/navigation text and controls site-wide without Arial/system fallback.
 - [x] Publish, then add a subtle 18–24s compositor-only hero drift after first paint, reduced-motion aware and paused offscreen.
