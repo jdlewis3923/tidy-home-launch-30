@@ -731,3 +731,13 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 @keyframes fa-tick{0%,88%,100%{transform:translateY(0);opacity:1}92%{transform:translateY(-3px);opacity:.6}}
 @keyframes fa-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce){.founding-anim *,.founding-anim *::before,.founding-anim *::after,.founding-anim{animation:none!important}}
+
+/* Founding hero "breeze": compositor-only drift, starts after first paint, paused offscreen. */
+.tidy-site-nav, .tidy-site-nav a, .tidy-site-nav button { font-family: "Poppins", system-ui, sans-serif; }
+@keyframes founding-breeze { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.04) translate3d(-6px,-4px,0); } }
+@media (prefers-reduced-motion: no-preference) {
+  header.founding-landing-hero .founding-hero-photo { will-change: transform; animation: founding-breeze 21s ease-in-out 1.2s infinite alternate both; }
+  header.founding-landing-hero[data-offscreen="true"] .founding-hero-photo { animation-play-state: paused; }
+}
+.founding-step-image img { box-shadow: 0 14px 32px -18px hsl(var(--navy) / .45); }
+.founding-step-credit { margin-top: 18px; font-size: .68rem; opacity: .55; text-align: center; }

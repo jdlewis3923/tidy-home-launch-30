@@ -77,6 +77,7 @@ const translations: Record<string, string> = {
   "you're reserving at standard terms.": "estás reservando en términos estándar.",
   "Your price": "Tu precio",
   "See your price in 60 seconds. No card. No account.": "Mira tu precio en 60 segundos. Sin tarjeta. Sin cuenta.",
+  "Photos: Helena Lopes and Gustavo Fring / Pexels": "Fotos: Helena Lopes y Gustavo Fring / Pexels",
   "Your ZIP code": "Tu código postal",
   "Pinecrest": "Pinecrest",
   "Kendall": "Kendall",

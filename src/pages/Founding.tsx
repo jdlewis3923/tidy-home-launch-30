@@ -36,20 +36,24 @@ import exteriorSmall from "@/assets/founding-exterior-reference-600.webp";
 import exteriorAvifSmall from '@/assets/founding-exterior-600.avif.asset.json';
 import exteriorAvifMedium from '@/assets/founding-exterior-1000.avif.asset.json';
 import exteriorAvifLarge from '@/assets/founding-exterior-1536.avif.asset.json';
-import exteriorMobileAvif from '@/assets/founding-exterior-480.avif.asset.json';
-import exteriorMobileWebp from '@/assets/founding-exterior-480.webp.asset.json';
 import livingRoom from "@/assets/founding-living-room-600.webp";
 import tropicalLawn from "@/assets/founding-tropical-lawn-600.webp";
 import suvThumb from "@/assets/founding-suv-thumb-600.webp";
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
 import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users } from "lucide-react";
 import { usePageOpen } from "@/hooks/usePageOpen";
-import scanImage from "@/assets/founding-how-scan-1200.webp";
-import scanSmall from "@/assets/founding-how-scan-600.webp";
-import calendarImage from "@/assets/founding-how-calendar-1200.webp";
-import calendarSmall from "@/assets/founding-how-calendar-600.webp";
-import proImage from "@/assets/founding-pro-step-1200.webp";
-import proSmall from "@/assets/founding-pro-step-600.webp";
+import reserve1200Webp from "@/assets/founding-step-reserve-1200.webp";
+import reserve1200Avif from "@/assets/founding-step-reserve-1200.avif";
+import reserve600Webp from "@/assets/founding-step-reserve-600.webp";
+import reserve600Avif from "@/assets/founding-step-reserve-600.avif";
+import pro1200Webp from "@/assets/founding-step-pro-1200.webp";
+import pro1200Avif from "@/assets/founding-step-pro-1200.avif";
+import pro600Webp from "@/assets/founding-step-pro-600.webp";
+import pro600Avif from "@/assets/founding-step-pro-600.avif";
+import relax1200Webp from "@/assets/founding-step-relax-1200.webp";
+import relax1200Avif from "@/assets/founding-step-relax-1200.avif";
+import relax600Webp from "@/assets/founding-step-relax-600.webp";
+import relax600Avif from "@/assets/founding-step-relax-600.avif";
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 
 type Svc = "cleaning" | "lawn" | "detailing";
@@ -105,6 +109,14 @@ function usePrices() {
 }
 
 export default function Founding() {
+  // Pause the hero breeze while the hero is scrolled out of view.
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>('header.founding-landing-hero:not(#tidy-static-hero header)');
+    if (!hero || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => { hero.dataset.offscreen = e.isIntersecting ? 'false' : 'true'; });
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
   // The static hero painted by index.html stays on top until this page's own photo is ready.
   useEffect(() => {
     const shell = document.getElementById('tidy-static-hero');
@@ -337,7 +349,7 @@ export default function Founding() {
       </Helmet>
 
       <header className="founding-landing-hero text-primary-foreground">
-        <picture><source media="(max-width:767px)" type="image/avif" srcSet={exteriorMobileAvif.url} /><source media="(max-width:767px)" type="image/webp" srcSet={exteriorMobileWebp.url} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
+        <picture><source media="(max-width:767px)" type="image/avif" sizes="100vw" srcSet="/hero/founding-exterior-m576.avif 576w, /hero/founding-exterior-m768.avif 768w" /><source media="(max-width:767px)" type="image/webp" sizes="100vw" srcSet="/hero/founding-exterior-m576.webp 576w, /hero/founding-exterior-m768.webp 768w" /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
         <div className="founding-hero-shade" />
         <div className="founding-hero-shell">
           <div className="founding-topbar">
@@ -633,13 +645,14 @@ export default function Founding() {
             <ol className="founding-how-grid" data-fx-progress>
               <span className="founding-how-rail" aria-hidden="true"><span /></span>
               {[
-                { h: "Scan", d: "See your price in 60 seconds. No account, no call.", image: scanImage, small: scanSmall },
-                { h: "Pick your day", d: "Any weekday or Saturday, mornings or afternoons.", image: calendarImage, small: calendarSmall },
-                { h: "Meet your Pro", d: "The same background-checked pro for each service, every visit.", image: proImage, small: proSmall },
-              ].map(({ h, d, image, small }, i) => (
-                <li key={h} style={{ animationDelay: `${i * 130}ms`, ["--i" as string]: i }}><div className="founding-step-image"><img src={image} srcSet={`${small} 600w, ${image} 1200w`} sizes="(max-width: 767px) 90vw, 360px" alt="" width={1200} height={900} loading="lazy" /><span>{i + 1}</span></div><strong>{t(h)}</strong><p>{t(d)}</p></li>
+                { h: "Scan", d: "See your price in 60 seconds. No account, no call.", image: reserve1200Webp, small: reserve600Webp, avif: reserve1200Avif, avifSmall: reserve600Avif },
+                { h: "Pick your day", d: "Any weekday or Saturday, mornings or afternoons.", image: relax1200Webp, small: relax600Webp, avif: relax1200Avif, avifSmall: relax600Avif },
+                { h: "Meet your Pro", d: "The same background-checked pro for each service, every visit.", image: pro1200Webp, small: pro600Webp, avif: pro1200Avif, avifSmall: pro600Avif },
+              ].map(({ h, d, image, small, avif, avifSmall }, i) => (
+                <li key={h} style={{ animationDelay: `${i * 130}ms`, ["--i" as string]: i }}><div className="founding-step-image"><picture><source type="image/avif" srcSet={`${avifSmall} 600w, ${avif} 1200w`} sizes="(max-width: 767px) 90vw, 360px" /><img src={image} srcSet={`${small} 600w, ${image} 1200w`} sizes="(max-width: 767px) 90vw, 360px" alt="" width={1200} height={900} loading="lazy" decoding="async" /></picture><span>{i + 1}</span></div><strong>{t(h)}</strong><p>{t(d)}</p></li>
               ))}
           </ol>
+          <p className="founding-step-credit">{t("Photos: Helena Lopes and Gustavo Fring / Pexels")}</p>
           </div>
         </Reveal>
 

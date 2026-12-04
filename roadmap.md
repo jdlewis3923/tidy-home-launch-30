@@ -1,11 +1,11 @@
 # Priority — door-hanger voicemail (Dec 4)
-- [ ] Replace missed-call text prompt with date-aware bilingual voicemail; signed recording/transcription callbacks, one deduplicated owner email, no SMS; inbox playback/transcript; simulated webhook proof; deploy and publish immediately.
+- [x] Replace missed-call text prompt with date-aware bilingual voicemail; signed recording/transcription callbacks, one deduplicated owner email, no SMS; inbox playback/transcript; simulated webhook proof; deploy and publish immediately.
 
 # Ordered mobile Founding updates (Dec 4)
-- [ ] After voicemail publication, serve sharp DPR-aware AVIF/WebP hero candidates (828/1170/1290), preload the correct mobile image, remove residual blur, preserve LCP.
-- [ ] Publish, then apply the loaded Founding hero font family/weights to header/navigation text and controls site-wide without Arial/system fallback.
-- [ ] Publish, then add a subtle 18–24s compositor-only hero drift after first paint, reduced-motion aware and paused offscreen.
-- [ ] Publish, then replace the three process images with authentic licensed photography, consistent warm grading/crop/shadow, optimized lazy sources and required credits.
+- [x] After voicemail publication, serve sharp DPR-aware AVIF/WebP hero candidates (828/1170/1290), preload the correct mobile image, remove residual blur, preserve LCP.
+- [x] Publish, then apply the loaded Founding hero font family/weights to header/navigation text and controls site-wide without Arial/system fallback.
+- [x] Publish, then add a subtle 18–24s compositor-only hero drift after first paint, reduced-motion aware and paused offscreen.
+- [x] Publish, then replace the three process images with authentic licensed photography, consistent warm grading/crop/shadow, optimized lazy sources and required credits.
 - [ ] Measure three live mobile Founding runs (target >=90, LCP <=2.5s), capture before/after hero and steps at 390px; no real messages or charges.
 
 # Readiness continuation — Dec 3 05:23 UTC
