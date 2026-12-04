@@ -37,6 +37,7 @@ type Alert = {
   id: string; alert_type: string; level: string; category: string | null; title: string; body: string | null;
   action_label: string | null; action_url: string | null; due_date: string | null; created_at: string;
   tier: string | null; night_ok: boolean; what: string | null; why_today: string | null; if_ignored: string | null;
+  dedupe_key: string | null;
   notified_at: string | null; reminded_at: string | null; resolved_at: string | null; snoozed_until: string | null;
   context?: Record<string, unknown> | null;
 };
@@ -112,6 +113,36 @@ async function sendUrgent(admin: SupabaseClient, a: Alert, reminder: boolean) {
   const result = `sms:${sms};email:${mail.sent ? 'sent' : `failed:${(mail as { reason?: string }).reason}`}`;
   await admin.from('admin_alerts').update(reminder ? { reminded_at: new Date().toISOString(), notify_result: result } : { notified_at: new Date().toISOString(), notify_result: result }).eq('id', a.id);
   return result;
+}
+
+/** Voicemails email Justin once and never enter the owner SMS path. */
+async function sendVoicemail(admin: SupabaseClient, a: Alert) {
+  const c = a.context ?? {};
+  const caller = String(c.caller_number ?? 'Unknown caller');
+  const transcript = String(c.transcript ?? '').trim();
+  const inboxUrl = `${SITE}${a.action_url ?? '/admin/inbox'}`;
+  const mail = await sendBrevoEmail({
+    to: OWNER_EMAIL,
+    marketing: false,
+    adminChannel: 'urgent',
+    label: 'voicemail',
+    idempotencyKey: `voicemail-owner:${a.dedupe_key ?? a.id}`,
+    subject: `New voicemail from ${caller}`.slice(0, 150),
+    htmlContent: ownerEmail({
+      date: et().date,
+      edition: 'New voicemail',
+      attention: [{ text: `${caller} left a voicemail.`, url: inboxUrl, label: 'Listen in the customer inbox' }],
+      sections: [{ title: 'Transcript', items: [{ text: transcript || 'Transcription is pending. The recording is ready in the customer inbox.' }] }],
+    }),
+    tags: ['voicemail'],
+  }).catch((e) => ({ sent: false, reason: (e as Error).message }));
+  const sent = mail.sent || mail.alreadySent === true;
+  const result = mail.sent ? 'email:sent' : mail.alreadySent ? 'email:already_sent' : `email:failed:${mail.reason ?? 'unknown'}`;
+  await admin.from('admin_alerts').update({
+    notified_at: sent ? new Date().toISOString() : null,
+    notify_result: result,
+  }).eq('id', a.id);
+  return { sent, result };
 }
 
 const canSendNow = (_a: Alert) => isDaytime();
@@ -371,6 +402,19 @@ Deno.serve(withCronCompletion(async (req) => {
   const admin = createClient(URL_, KEY, { auth: { persistSession: false } });
   const body = await req.json().catch(() => ({})) as { mode?: string; alert_id?: string; edition?: 'today' | 'tonight' };
   const mode = body.mode ?? 'hourly';
+
+  if (mode === 'voicemail' && body.alert_id) {
+    const { data } = await admin.from('admin_alerts').select('*').eq('id', body.alert_id).maybeSingle();
+    const a = data as Alert | null;
+    if (!a || a.alert_type !== 'voicemail') return json({ ok: false, error: 'voicemail_not_found' }, 404);
+    if (a.context?.is_test === true) {
+      await admin.from('admin_alerts').update({ notify_result: 'email:test_suppressed' }).eq('id', a.id);
+      return json({ ok: true, test: true, email: 'suppressed' });
+    }
+    if (a.notified_at) return json({ ok: true, skipped: 'already_sent' });
+    const result = await sendVoicemail(admin, a);
+    return json({ ok: result.sent, result: result.result }, result.sent ? 200 : 502);
+  }
 
   if (mode === 'urgent' && body.alert_id) {
     const { data } = await admin.from('admin_alerts').select('*').eq('id', body.alert_id).maybeSingle();

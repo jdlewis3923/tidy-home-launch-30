@@ -1,3 +1,13 @@
+# Priority — door-hanger voicemail (Dec 4)
+- [ ] Replace missed-call text prompt with date-aware bilingual voicemail; signed recording/transcription callbacks, one deduplicated owner email, no SMS; inbox playback/transcript; simulated webhook proof; deploy and publish immediately.
+
+# Ordered mobile Founding updates (Dec 4)
+- [ ] After voicemail publication, serve sharp DPR-aware AVIF/WebP hero candidates (828/1170/1290), preload the correct mobile image, remove residual blur, preserve LCP.
+- [ ] Publish, then apply the loaded Founding hero font family/weights to header/navigation text and controls site-wide without Arial/system fallback.
+- [ ] Publish, then add a subtle 18–24s compositor-only hero drift after first paint, reduced-motion aware and paused offscreen.
+- [ ] Publish, then replace the three process images with authentic licensed photography, consistent warm grading/crop/shadow, optimized lazy sources and required credits.
+- [ ] Measure three live mobile Founding runs (target >=90, LCP <=2.5s), capture before/after hero and steps at 390px; no real messages or charges.
+
 # Readiness continuation — Dec 3 05:23 UTC
 - [x] Checkout flows (Dec 3 13:48–13:58 UTC, isolated agent-test account, Stripe test only): embedded pay → webhook → active $82 lawn plan on dashboard; hosted session cs_test created (hCaptcha blocks automated completion); pause/resume/cancel/undo each processed by webhook. Zaps suppressed, 0 notifications.
 - [x] Pro journey (Dec 3 14:30 UTC): rollback-only `pro_journey_regression()` passed — unprivileged application, provisioning, unverified/lapsed COI blocked, assign, 150 m GPS, photo+12-key checklist gates, complete, pay locked $40, payout week Fri Dec 25; 0 rows retained. Found and fixed duplicate Pro number (TIDY-0003) that would have blocked the next real signing.

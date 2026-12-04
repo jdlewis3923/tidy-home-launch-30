@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ArrowLeft, Loader2, RotateCcw, Clock, Send, MessageCircle, Smartphone, User, Bot, Shield, Search } from "lucide-react";
+import { ArrowLeft, Loader2, RotateCcw, Clock, Send, MessageCircle, Smartphone, User, Bot, Shield, Search, Voicemail as VoicemailIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -43,6 +43,19 @@ type Message = {
   created_at: string;
 };
 
+type VoicemailAlert = {
+  id: string;
+  title: string;
+  created_at: string;
+  resolved_at: string | null;
+  context: {
+    caller_number?: string;
+    call_sid?: string;
+    recording_url?: string;
+    transcript?: string;
+  } | null;
+};
+
 type Filter = "all" | "open" | "escalated" | "resolved";
 
 function senderIcon(t: SenderType) {
@@ -73,6 +86,7 @@ export default function AdminInbox() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [authed, setAuthed] = useState<"checking" | "yes" | "no">("checking");
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [voicemails, setVoicemails] = useState<VoicemailAlert[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [activeId, setActiveId] = useState<string | null>(searchParams.get("c"));
   const [filter, setFilter] = useState<Filter>("all");
@@ -114,10 +128,31 @@ export default function AdminInbox() {
     setConversations((data || []) as Conversation[]);
   }, []);
 
+  const loadVoicemails = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("admin_alerts")
+      .select("id,title,created_at,resolved_at,context")
+      .eq("alert_type", "voicemail")
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) {
+      toast.error("Couldn't load voicemails: " + error.message);
+      return;
+    }
+    setVoicemails((data || []) as VoicemailAlert[]);
+  }, []);
+
+  const resolveVoicemail = useCallback(async (id: string) => {
+    const { error } = await supabase.from("admin_alerts").update({ resolved_at: new Date().toISOString() }).eq("id", id);
+    if (error) toast.error(error.message);
+    else loadVoicemails();
+  }, [loadVoicemails]);
+
   useEffect(() => {
     if (authed !== "yes") return;
     loadConversations();
-  }, [authed, loadConversations]);
+    loadVoicemails();
+  }, [authed, loadConversations, loadVoicemails]);
 
   // Realtime: refresh list on any conversation change
   useEffect(() => {
@@ -129,11 +164,16 @@ export default function AdminInbox() {
         { event: "*", schema: "public", table: "support_conversations" },
         () => loadConversations(),
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "admin_alerts", filter: "alert_type=eq.voicemail" },
+        () => loadVoicemails(),
+      )
       .subscribe();
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [authed, loadConversations]);
+  }, [authed, loadConversations, loadVoicemails]);
 
   // Load messages for active conversation
   const loadMessages = useCallback(async (id: string) => {
@@ -328,6 +368,32 @@ export default function AdminInbox() {
                 />
               </div>
             </div>
+            {voicemails.length > 0 && (
+              <details className="border-b" open={searchParams.get("voicemail") ? true : undefined}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-3 text-xs font-semibold">
+                  <span className="flex items-center gap-2"><VoicemailIcon className="h-4 w-4" />Voicemails</span>
+                  <Badge variant="outline">{voicemails.filter((v) => !v.resolved_at).length}</Badge>
+                </summary>
+                <div className="max-h-80 space-y-3 overflow-y-auto px-3 pb-3">
+                  {voicemails.map((v) => {
+                    const recordingUrl = v.context?.recording_url;
+                    return (
+                      <article key={v.id} id={`voicemail-${v.context?.call_sid ?? v.id}`} className="rounded-lg border p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-semibold">{v.context?.caller_number ?? v.title}</div>
+                            <div className="mt-0.5 text-[11px] text-muted-foreground">{format(new Date(v.created_at), "MMM d, h:mm a")}</div>
+                          </div>
+                          {!v.resolved_at && <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-[11px]" onClick={() => resolveVoicemail(v.id)}>Done</Button>}
+                        </div>
+                        {recordingUrl && <audio className="mt-2 h-8 w-full" controls preload="none" src={recordingUrl.endsWith(".mp3") ? recordingUrl : `${recordingUrl}.mp3`} />}
+                        <p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{v.context?.transcript || "Transcript pending."}</p>
+                      </article>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
             <ScrollArea className="flex-1">
               {filtered.length === 0 ? (
                 <div className="p-6 text-center text-xs text-muted-foreground">
