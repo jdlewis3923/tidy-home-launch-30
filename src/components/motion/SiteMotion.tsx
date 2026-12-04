@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MOTION, useReducedMotion } from '@/lib/motion';
 
@@ -8,9 +8,19 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const reduced = useReducedMotion();
   const enabled = !pathname.startsWith('/admin');
+  // Founding owns its after-paint hero breeze. The full-page decoration pass
+  // waits for interaction so it does not compete with photo decode/first paint.
+  const [interacted, setInteracted] = useState(false);
+  useEffect(() => {
+    if (pathname !== '/founding' || interacted) return;
+    const start = () => setInteracted(true);
+    const events = ['pointerdown', 'keydown', 'scroll'] as const;
+    events.forEach(event => window.addEventListener(event, start, { once: true, passive: true }));
+    return () => events.forEach(event => window.removeEventListener(event, start));
+  }, [pathname, interacted]);
   useEffect(() => {
     const node = root.current;
-    if (!node || !enabled) return;
+    if (!node || !enabled || (pathname === '/founding' && !interacted)) return;
     const seen = new WeakSet<Element>();
     // Phones skip scroll parallax: per-frame style writes cost more than they add.
     const parallax = !reduced && !window.matchMedia('(pointer: coarse)').matches;
@@ -119,7 +129,7 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
       observer.disconnect(); classify.disconnect(); photoObserver.disconnect(); resizeObserver.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame); cancelAnimationFrame(prepareFrame);
       window.removeEventListener('scroll', scroll); window.removeEventListener('resize', measure); node.removeEventListener('invalid', invalid, true);
     };
-  }, [pathname, reduced, enabled]);
+  }, [pathname, reduced, enabled, interacted]);
   return <div ref={root} className={enabled ? 'tidy-motion' : undefined} data-reduced-motion={reduced || undefined}>
     {enabled && <div className="tidy-scroll-progress" aria-hidden="true" />}
     {children}
