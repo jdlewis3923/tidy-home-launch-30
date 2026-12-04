@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type Svc = { service: string; label: string; color: string; saturation_pct: number; forecast_pct: number; next_action: string };
+type Svc = { service: string; label: string; color: string; saturation_pct: number | null; forecast_pct: number | null; next_action: string };
 const RANK: Record<string, number> = { green: 0, yellow: 1, orange: 2, red: 3 };
 
 export default function CapacityBanner() {
@@ -22,7 +22,7 @@ export default function CapacityBanner() {
     const load = async () => {
       const { data, error } = await supabase.functions.invoke("hiring-triggers", { body: { action: "report" } });
       if (cancelled || error || !data?.services) return;
-      const list = (data.services as Svc[]).filter((s) => (RANK[s.color] ?? 0) > 0);
+      const list = (data.services as Svc[]).filter((s) => (RANK[s.color] ?? 0) > 0 && Number.isFinite(s.saturation_pct) && Number.isFinite(s.forecast_pct));
       list.sort((a, b) => (RANK[b.color] ?? 0) - (RANK[a.color] ?? 0));
       setWorst(list[0] ?? null);
     };
