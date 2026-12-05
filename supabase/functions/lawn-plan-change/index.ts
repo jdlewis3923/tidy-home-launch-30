@@ -153,7 +153,9 @@ async function applyChange(changeId: string, remove = false, auditSkipConnecteam
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (!remove) await admin.from('lawn_plan_changes').update({ status: 'failed', apply_error: msg }).eq('id', c.id);
-    await writeAlert(admin, { level: 'critical', category: 'reservations', title: 'Lawn plan change did not apply', body: `The measured lawn size could not be applied to a member's plan: ${msg}. The measurement is saved; retry from lawn verification.`, action_label: 'Open lawn verification', action_url: '/admin/lawn-verification', dedupe_key: `lawn_plan_apply:${c.id}`, context: { change_id: c.id } });
+    const {data:failedSub}=await admin.from('subscriptions').select('is_test').eq('id',c.subscription_id).maybeSingle();
+    const testMember=await member(c.user_id);
+    if(failedSub?.is_test!==true&&!/^agent-test\+/i.test(testMember.email??''))await writeAlert(admin, { level: 'critical', category: 'reservations', title: 'Lawn plan change did not apply', body: `The measured lawn size could not be applied to a member's plan: ${msg}. The measurement is saved; retry from lawn verification.`, action_label: 'Open lawn verification', action_url: '/admin/lawn-verification', dedupe_key: `lawn_plan_apply:${c.id}`, context: { change_id: c.id } });
     return { ok: false, error: msg };
   }
 }

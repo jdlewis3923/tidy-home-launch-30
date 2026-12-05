@@ -8,3 +8,4 @@
 - Cron completion identity maps only authenticated established scheduled actions; public/admin requests cannot create completion evidence — why: telemetry must reflect real scheduled work, not manual probes.
 - MAP raw intake precedes AI extraction; transactional preparation and per-action claims own matching/deduplication, and existing transports own consent/windows/receipts — why: calls survive inference failure without duplicate replies or candidate SMS.
 - Visit photos remain internal permanently; member readers and email signers share visit-photo-access, and Google writes require hasPhotoSharingConsent plus sanitization — why: expiry hides customer access without destroying quality evidence.
+- Provider acceptance accepts authenticated cron only on its queue action, recovers expired leases, spaces steps and records shift/time/notes/pay checks; audit errors never alert — why: durable tests resume quietly and cannot claim unverified passes.

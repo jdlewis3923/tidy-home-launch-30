@@ -1,5 +1,6 @@
 import '../_shared/http.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
+import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { memberMovePolicy, miamiDate } from '../_shared/member-move-policy.ts';
 import { teamBaseCents } from '../_shared/pro-pay-rules.ts';
 import { auditMemberChanges, cleanupMemberChangeAudit } from '../_shared/member-change-audit.ts';
@@ -37,6 +38,12 @@ const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&a
 
 // ---------- alerts ----------
 async function alert(db: SupabaseClient, key: string, title: string, body: string, tier: 'digest' | 'urgent' = 'digest', extra: Record<string, unknown> = {}) {
+  if (extra.is_test === true) return;
+  const subscriptionId = extra.subscription_id ?? key.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
+  if (typeof subscriptionId === 'string') {
+    const {data:subscription}=await db.from('subscriptions').select('is_test').eq('id',subscriptionId).maybeSingle();
+    if (subscription?.is_test === true) return;
+  }
   await db.from('admin_alerts').upsert({
     dedupe_key: key, alert_type: 'jobber_connecteam_sync', title: title.slice(0, 200), body: body.slice(0, 3000),
     level: tier === 'urgent' ? 'critical' : 'warning', tier, context: extra,
@@ -327,7 +334,7 @@ async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts:
       for (const v of upcoming) if (!v.isComplete && Date.parse(v.startAt) >= Date.now() && Date.parse(v.startAt) < Date.now() + 45*86400000) await upsertVisit(db,v,await proMap(db),opts.allowTest ? CT_OWNER_USER_ID : undefined,opts.allowTest,opts.skipConnecteam===true);
     } catch(e) { errors.push(`shift update: ${(e as Error).message}`); }
   }
-  if(errors.length)await alert(db,`member_shift_sync:${sub.id}`,'Member details could not reach upcoming shifts',errors.join('\n'),'digest');
+  if(errors.length&&!sub.is_test)await alert(db,`member_shift_sync:${sub.id}`,'Member details could not reach upcoming shifts',errors.join('\n'),'digest');
   return { client_id: clientId, property_id: propertyId, jobs, errors };
 }
 
@@ -1117,9 +1124,12 @@ async function backfill(db: SupabaseClient) {
 
 Deno.serve(withCronCompletion(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
-  const auth = await requireServiceOrAdmin(req);
-  if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
   const body = await req.json().catch(() => ({}));
+  // Cron dispatch sends x-cron-key, not an admin Bearer session. Only the
+  // isolated queue action may use this alternative authenticated entry.
+  const queueCron = body.action === 'audit_acceptance_worker' && await isCronAuthorized(req);
+  const auth = await requireServiceOrAdmin(req);
+  if (!queueCron && !auth.ok) return jsonResponse({ error: auth.error }, auth.status);
   const db = admin();
   try {
     switch (body.action) {
@@ -1149,7 +1159,8 @@ Deno.serve(withCronCompletion(async (req) => {
       case 'audit_acceptance_status': return jsonResponse({ok:true,result:await memberChangeAcceptanceStatus(db,body.run_id)});
       case 'audit_acceptance_tick': return jsonResponse({ok:true,result:await tickMemberChangeAcceptance(db,body.run_id,{sync:(id,skip)=>syncSubscription(db,id,{allowTest:true,skipConnecteam:skip===true}),syncVisit:id=>syncAuditVisit(db,id)})});
       case 'audit_acceptance_worker': {
-        const {data:next}=await db.from('provider_acceptance_runs').select('id').in('status',['queued','waiting']).lte('next_run_at',new Date().toISOString()).order('next_run_at').limit(1).maybeSingle();
+        const now=new Date().toISOString();
+        const {data:next,error}=await db.from('provider_acceptance_runs').select('id').in('status',['queued','waiting','running']).lte('next_run_at',now).or(`lease_expires_at.is.null,lease_expires_at.lte.${now}`).order('next_run_at').limit(1).maybeSingle();if(error)throw error;
         if(!next){await db.rpc('finish_provider_acceptance_worker');return jsonResponse({ok:true,result:{done:true}});}
         return jsonResponse({ok:true,result:await tickMemberChangeAcceptance(db,next.id,{sync:(id,skip)=>syncSubscription(db,id,{allowTest:true,skipConnecteam:skip===true}),syncVisit:id=>syncAuditVisit(db,id)})});
       }
@@ -1162,6 +1173,7 @@ Deno.serve(withCronCompletion(async (req) => {
   } catch (e) {
     const msg = (e as Error).message;
     await log(db, body.action ?? 'jobber-sync', 'error', msg);
+    if (/^(audit_|test_)/.test(String(body.action??''))) return jsonResponse({ok:false,error:msg},500);
     if (e instanceof ConnecteamMissingKey) await alert(db, 'connecteam_key_missing', 'Connecteam key missing', 'Add CONNECTEAM_API_KEY so visits can become Connecteam shifts.', 'digest');
     else await alert(db, `jobber_sync_crash:${body.action}:${new Date().toISOString().slice(0, 13)}`, `Jobber sync (${body.action}) failed`, msg, 'digest');
     return jsonResponse({ ok: false, error: msg }, 500);
