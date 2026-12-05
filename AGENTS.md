@@ -1,5 +1,5 @@
 - Onboarding sequence: stages/gates/email inventory live in `_shared/onboarding-sequence.ts` (mirrored to `src/lib/onboardingSequence.ts`, parity-tested); stage moves only via `sequence-advance`, and every Pro email passes `sendProEmail`'s guard — why: one definition, one door, auditable order.
-- Launch dates live only in `launch_config` (edited at /admin/launch-dates, logged); `src/lib/launch.ts` (mirrored to `_shared/launch.ts`, parity-tested) only formats them. An empty car date means closed (SQL-enforced); car dates are set only by `admin_approve_car_launch` after demand + an Active car Pro Customer copy shows dates only when `launch_config.global.start_date_public` is true (via `startsLine`/`publicLaunchDate`/`renderTemplate` datesPublic; lifecycle SQL omits date tokens) — why: one place to move a date; no promised start date before the owner sets one.
+- Launch dates live only in `launch_config` (edited at /admin/launch-dates, logged); `src/lib/launch.ts` (mirrored to `_shared/launch.ts`, parity-tested) only formats them. An empty car date means closed (SQL-enforced); car dates are set only by `admin_approve_car_launch` after demand + an Active car Pro Customers see dates only if `global.start_date_public` (startsLine/publicLaunchDate) — why: one place to move a date; no unset promises.
 - Reservations never touch Stripe; the paid subscription marks a reservation converted by email match (DB trigger) — why: Stripe products stay frozen.
 - Pricing/homepage FAQ share `src/lib/frequency-faq.ts` — why: identical EN/ES answers.
 - Hero media: portrait <768px, else widescreen — why: viewport sets composition.
@@ -44,7 +44,7 @@
 
 - Candidate appointments create urgent owner alerts transactionally from hiring_slots changes; admin displays read all booked slots in Miami time, and original Indeed résumés live in an admin-only source-text table — why: no sender path can omit a booking alert or replace original résumé content with scoring summaries.
 
-- Packs: signing-day audits/guarded sends, current templates — why: gates.
+- Packs: guarded signing-day sends — why: gates.
 - Redo locks history; replies lock phone/SID; profile reads guard assignment — why: privacy.
 - Deep Clean uses catalog quotes, one-time invoices, unique capacity/photo/team-pay guarded attachments and server-checked review — why: no duplicate billing or bypass.
 - Visitor links use `openOrFounding`/`usePageOpen`; `/reserve/confirm/` + session claim open checkout; signed-in users reach `MEMBER_OPEN_PREFIXES` while site is off — why: no ComingSoon dead-ends.
