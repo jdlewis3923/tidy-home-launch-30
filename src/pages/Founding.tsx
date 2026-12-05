@@ -35,6 +35,8 @@ import { Switch } from "@/components/ui/switch";
 import mobile1536Avif from "@/assets/founding-exterior-mobile-1536.avif.asset.json";
 import mobile1536Webp from "@/assets/founding-exterior-mobile-1536.webp.asset.json";
 import mobile828Avif from "@/assets/founding-exterior-mobile-828.avif.asset.json";
+import mobile1080Avif from "@/assets/founding-exterior-mobile-1080.avif.asset.json";
+import mobile1080Webp from "@/assets/founding-exterior-mobile-1080.webp.asset.json";
 import mobile1170Avif from "@/assets/founding-exterior-mobile-1170.avif.asset.json";
 import mobile1290Avif from "@/assets/founding-exterior-mobile-1290.avif.asset.json";
 import mobile828Webp from "@/assets/founding-exterior-mobile-828.webp.asset.json";
@@ -430,7 +432,7 @@ export default function Founding() {
       </Helmet>
 
       <header className="founding-landing-hero text-primary-foreground">
-        <picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Avif.url} 828w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`} /><source media="(max-width:767px)" type="image/webp" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Webp.url} 828w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${mobile1536Webp.url} 1536w`} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture><div className="founding-hero-fx" aria-hidden="true"><div className="founding-hero-palms"><img alt="" decoding="async" /></div><span className="founding-hero-light" style={{ left: "68.2%", top: "69%" }} /><span className="founding-hero-light" style={{ left: "78.4%", top: "69.5%" }} /></div>
+        <picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Avif.url} 828w, ${mobile1080Avif.url} 1080w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`} /><source media="(max-width:767px)" type="image/webp" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Webp.url} 828w, ${mobile1080Webp.url} 1080w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${mobile1536Webp.url} 1536w`} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Miami home with tropical landscaping and a parked car")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture><div className="founding-hero-fx" aria-hidden="true"><div className="founding-hero-palms"><img alt="" decoding="async" /></div><span className="founding-hero-light" style={{ left: "68.2%", top: "69%" }} /><span className="founding-hero-light" style={{ left: "78.4%", top: "69.5%" }} /></div>
         <div className="founding-hero-shade" />
         <div className="founding-hero-shell">
           <div className="founding-topbar">
@@ -616,7 +618,7 @@ export default function Founding() {
                   </fieldset>
                 )}
 
-<TextMyPrice zip={s.zip} services={s.services} src={s.src} lang={lang} step={s.step} />
+<TextMyPrice zip={s.zip} services={s.services} src={s.src} lang={lang} step={s.step} total={total} />
                 <Button className={`${primaryBtn} founding-continue`} disabled={!ready} onClick={() => go("reserve")}>{language === 'es' ? 'Continuar a fecha y hora' : 'Continue to Date & Time'} <ChevronRight /></Button>
                 <Button variant="link" className="founding-back" onClick={() => go("sizes")}>← {t("Back")}</Button>
               </div>
@@ -790,8 +792,8 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   return <div><label htmlFor={id} className="text-xs font-semibold">{label}</label>{children}{error && <p className="mt-1 text-xs text-destructive">{error}</p>}</div>;
 }
 
-/** "Text me my price": consented phone capture saved as a follow-up lead (never auto-sent from the page). */
-function TextMyPrice({ zip, services, src, lang, step }: { zip: string; services: string[]; src?: string; lang: "en" | "es"; step: string }) {
+/** "Text me my price": consented phone capture; the server queues one price text (8 AM–9 PM ET) and one 48h follow-up. */
+function TextMyPrice({ zip, services, src, lang, step, total }: { zip: string; services: string[]; src?: string; lang: "en" | "es"; step: string; total: number }) {
   const es = lang === "es";
   const [open, setOpen] = useState(false);
   const [first, setFirst] = useState("");
@@ -800,15 +802,16 @@ function TextMyPrice({ zip, services, src, lang, step }: { zip: string; services
   const [state, setState] = useState<"idle" | "busy" | "saved" | "error">("idle");
   const digits = phone.replace(/\D/g, "");
   const ok = first.trim().length > 0 && (digits.length === 10 || (digits.length === 11 && digits.startsWith("1"))) && consent;
-  if (state === "saved") return <p className="founding-text-price-done" role="status">{es ? "Listo. Te enviaremos tu precio por texto en horario permitido (8 AM–9 PM)." : "Done. We'll text your price during allowed hours (8 AM–9 PM)."}</p>;
+  if (state === "saved") return <p className="founding-text-price-done" role="status">{es ? "Listo. Te enviamos tu precio por texto (o a las 8 AM si es tarde)." : "Done. Your price is on its way by text (or at 8 AM if it's late)."}</p>;
   if (!open) return <Button variant="link" type="button" className="founding-text-price-toggle" onClick={() => { setOpen(true); track("text_my_price_open", {}); }}>{es ? "¿No es buen momento? Envíame mi precio por texto" : "Not now? Text me my price"}</Button>;
   return (
     <form className="founding-text-price" noValidate onSubmit={async (e) => {
       e.preventDefault(); if (!ok || state === "busy") return; setState("busy");
-      const { data, error } = await supabase.rpc("founding_save_partial", {
-        _session: sessionId(), _first: first, _last: null, _email: null, _phone: digits,
-        _zip: zip, _services: services, _step: `text_my_price:${step}`, _src: src || null, _lang: lang, _email_consent: false, _sms_consent: true,
+      const { data, error } = await supabase.rpc("founding_text_my_price", {
+        _session: sessionId(), _first: first, _phone: digits, _zip: zip, _services: services,
+        _step: `text_my_price:${step}`, _src: src || null, _lang: lang, _price_cents: Math.round(total * 100),
       });
+      if (!error && data) void supabase.functions.invoke("price-text-send", { body: { session: sessionId() } });
       if (error || !data) { setState("error"); track("text_my_price_failed", { reason: String(error?.message ?? "not saved").slice(0, 80) }); return; }
       track("text_my_price_saved", {}); setState("saved");
     }}>

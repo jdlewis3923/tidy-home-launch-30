@@ -3673,6 +3673,7 @@ export type Database = {
           last_name: string | null
           last_step: string | null
           phone: string | null
+          price_cents: number | null
           services: string[]
           session_id: string
           sms_consent: boolean
@@ -3694,6 +3695,7 @@ export type Database = {
           last_name?: string | null
           last_step?: string | null
           phone?: string | null
+          price_cents?: number | null
           services?: string[]
           session_id: string
           sms_consent?: boolean
@@ -3714,6 +3716,7 @@ export type Database = {
           last_name?: string | null
           last_step?: string | null
           phone?: string | null
+          price_cents?: number | null
           services?: string[]
           session_id?: string
           sms_consent?: boolean
@@ -13049,6 +13052,15 @@ export type Database = {
           homes: number
         }[]
       }
+      founding_price_text_body: {
+        Args: {
+          _first: string
+          _kind: string
+          _lang: string
+          _price_cents: number
+        }
+        Returns: string
+      }
       founding_save_partial: {
         Args: {
           _email: string
@@ -13075,6 +13087,20 @@ export type Database = {
         }[]
       }
       founding_spots_left: { Args: { _zip: string }; Returns: number }
+      founding_text_my_price: {
+        Args: {
+          _first: string
+          _lang: string
+          _phone: string
+          _price_cents: number
+          _services: string[]
+          _session: string
+          _src: string
+          _step: string
+          _zip: string
+        }
+        Returns: boolean
+      }
       gen_intake_token: { Args: Record<PropertyKey, never>; Returns: string }
       gen_onboarding_token: {
         Args: Record<PropertyKey, never>
@@ -14452,6 +14478,7 @@ export type Database = {
         Args: { _reason: string; _sub: string }
         Returns: undefined
       }
+      tidy_price_text_window: { Args: { _ts: string }; Returns: string }
       user_lang: { Args: { _uid: string }; Returns: string }
       verify_pro_badge: {
         Args: { _token: string }

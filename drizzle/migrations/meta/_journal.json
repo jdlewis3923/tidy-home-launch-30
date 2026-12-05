@@ -2549,6 +2549,13 @@
       "when": 1796484414206,
       "tag": "0363_launch_config_start_date_public_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 364,
+      "version": "7",
+      "when": 1796486096181,
+      "tag": "0364_founding_price_text_auto",
+      "breakpoints": true
     }
   ]
 }

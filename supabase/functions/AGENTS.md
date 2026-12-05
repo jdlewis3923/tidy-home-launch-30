@@ -46,3 +46,4 @@
 - Jobber mutations never auto-retry except on 429; token refresh retries 5xx and re-reads a rotated token — why: no duplicate jobs, no false disconnects.
 - `sync_health` (nightly with reconcile) diffs DB/Stripe/Jobber/Connecteam, repairs only schedule gaps, alerts on money diffs — why: safe auto-repair.
 - Owner-requested Connecteam user archives go through service/admin-only `connecteam-archive-user` (archive only, never messages; PII-free result in integration_logs) — why: queued retries know when to stop after a rate-limit reset.
+- "Text me my price" is queued only by `founding_text_my_price` (server-built GSM-7 body <160 chars, 8 AM–9 PM ET via `tidy_price_text_window`, one 48h follow-up cancelled on reservation, test leads stored as dry_run) and released fast by `price-text-send` — why: the browser never chooses text or recipient beyond its own session, and tests never send.
