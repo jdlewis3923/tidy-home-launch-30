@@ -17,7 +17,7 @@ import { Helmet } from "react-helmet-async";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useFoundingCounts } from "@/hooks/useFoundingCounts";
 import { useGoogleListing, shortName, pickReview, formatRating } from "@/lib/googleReviews";
-import { FOUNDING_ZIPS, FOUNDING_CAP, FOUNDING_BENEFITS, startsLine, fmtLaunchDate } from "@/lib/launch";
+import { FOUNDING_ZIPS, FOUNDING_CAP, FOUNDING_BENEFITS, startsLine, publicLaunchDate } from "@/lib/launch";
 import { useLaunchConfig } from "@/hooks/useLaunchConfig";
 import { LAWN_GRASS_ONLY_NOTE, LAWN_OVER_OPTION, lookupKeyFor, cleaningSizeFromRange, cleaningAnnualCents, CLEANING_MONTHLY, cleaningBand, VISITS_PER_MONTH, BILLED_MONTHLY, SIZE_PRICES, type CleaningSize, type CanonCadence, type CanonSize, type SizeSelection } from "@/lib/pricing-canon";
 import CleaningSizePicker from '@/components/CleaningSizePicker';
@@ -405,7 +405,7 @@ export default function Founding() {
   const completionReady = (step: Step): boolean => step === 'done';
   const doneNextSteps = () => {
     const es = language === "es";
-    const conv = fmtLaunchDate(launchCfg?.cleaning?.conversion_date ?? launchCfg?.lawn?.conversion_date, lang, "long");
+    const conv = publicLaunchDate(launchCfg, launchCfg?.cleaning?.conversion_date ?? launchCfg?.lawn?.conversion_date, lang, "long");
     const num = result?.founding && result.number ? (es ? `Eres el Hogar Fundador #${result.number} en ${s.zip}. ` : `You're Founding Home #${result.number} in ${s.zip}. `) : "";
     const confirm = conv ? (es ? `El ${conv} te enviamos el enlace para confirmar y agregar tu tarjeta; tu primer mes se cobra al confirmar.` : `On ${conv} we'll send your link to confirm and add your card; your first month is charged when you confirm.`) : (es ? "Confirma y agrega tu tarjeta. Tu primer mes se cobra al confirmar." : "Confirm and add your card. Your first month is charged when you confirm.");
     return `${num}${confirm} ${es ? "Te enviamos la confirmación por correo" : "Your confirmation is on its way by email"}${s.sms ? (es ? " y texto." : " and text.") : "."}`;

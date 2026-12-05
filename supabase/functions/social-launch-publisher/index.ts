@@ -58,7 +58,7 @@ Deno.serve(withCronCompletion(async req=>{
   const result=await response.json();if(result.error)throw new Error(`Meta: ${JSON.stringify(result.error)}`);return result;
  };
  const cfg=await loadLaunchConfig(sb);
- const render=(p:Post)=>renderTemplate(p.template_copy??p.caption,{launch:cfg.cleaning?.first_visit_date??null,conversion:cfg.cleaning?.conversion_date??null,carLaunch:cfg.car?.first_visit_date??null,hangerDrop1:(cfg.global?.hanger_drops??[]).map(d=>d.start).sort()[0]??null},etDate(p.scheduled_for??new Date().toISOString()));
+ const render=(p:Post)=>renderTemplate(p.template_copy??p.caption,{launch:cfg.cleaning?.first_visit_date??null,conversion:cfg.cleaning?.conversion_date??null,carLaunch:cfg.car?.first_visit_date??null,hangerDrop1:(cfg.global?.hanger_drops??[]).map(d=>d.start).sort()[0]??null,datesPublic:cfg.global?.start_date_public===true},etDate(p.scheduled_for??new Date().toISOString()));
  const platforms=(c:string)=>c==='meta_combined'?['facebook','instagram']:[c];
   try{
    if(action==='status'){

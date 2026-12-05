@@ -1,0 +1,2 @@
+ALTER TABLE public.launch_config ADD COLUMN IF NOT EXISTS start_date_public boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN public.launch_config.start_date_public IS 'When false, no customer-facing surface may render an exact start/first-visit/conversion date.';

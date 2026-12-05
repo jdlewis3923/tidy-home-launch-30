@@ -75,7 +75,7 @@
   "drop_if_bumped": false,
   "A": "2026-10-22",
   "B": "2026-10-22",
-  "template_copy": "Hi neighbors, I'm Justin, founder of Tidy. Cleaning, lawn and car care: one monthly bill and the same Pro for each service. Founding rates are capped at 25 homes per ZIP. Main launch December 7; founding paid visits start the week of December 14. Reserve now with no card.\n\n— — —\n\nHola vecinos, soy Justin, fundador de Tidy. Limpieza, grama y cuidado del carro: una factura mensual y el mismo Pro para cada servicio. Las tarifas fundadoras están limitadas a 25 hogares por código postal. Lanzamiento principal el 7 de diciembre; visitas pagadas fundadoras desde la semana del 14 de diciembre. Reserva sin tarjeta.\n\njointidy.co/founding",
+  "template_copy": "Hi neighbors, I'm Justin, founder of Tidy. Cleaning, lawn and car care: one monthly bill and the same Pro for each service. Founding rates are capped at 25 homes per ZIP. Service begins this December. We'll confirm your exact first visit date and time before you're ever charged. Reserve now with no card.\n\n— — —\n\nHola vecinos, soy Justin, fundador de Tidy. Limpieza, grama y cuidado del carro: una factura mensual y el mismo Pro para cada servicio. Las tarifas fundadoras están limitadas a 25 hogares por código postal. El servicio comienza este diciembre. Confirmaremos la fecha exacta de su primera visita antes de cualquier cobro. Reserva sin tarjeta.\n\njointidy.co/founding",
   "is_spare": false,
   "post_number": 5
  },
@@ -187,7 +187,7 @@
   "drop_if_bumped": false,
   "A": "2026-11-05",
   "B": "2026-11-05",
-  "template_copy": "Founding first paid visits start the week of December 14. Reserve with no card; we confirm your service day and Pro before payment. Door-hanger distribution dates are still TBC with our distributor. Every visit has our 48-hour come-back guarantee.\n\n— — —\n\nLas primeras visitas pagadas fundadoras comienzan la semana del 14 de diciembre. Reserva sin tarjeta; confirmamos tu día y Pro antes del pago. Las fechas de distribución de colgantes siguen por confirmar con el distribuidor. Cada visita tiene nuestra garantía de volver en 48 horas.\n\njointidy.co/founding",
+  "template_copy": "Service begins this December. We'll confirm your exact first visit date and time before you're ever charged. Reserve with no card; we confirm your service day and Pro before payment. Door-hanger distribution dates are still TBC with our distributor. Every visit has our 48-hour come-back guarantee.\n\n— — —\n\nEl servicio comienza este diciembre. Confirmaremos la fecha exacta de su primera visita antes de cualquier cobro. Reserva sin tarjeta; confirmamos tu día y Pro antes del pago. Las fechas de distribución de colgantes siguen por confirmar con el distribuidor. Cada visita tiene nuestra garantía de volver en 48 horas.\n\njointidy.co/founding",
   "is_spare": false,
   "post_number": 12
  },
@@ -203,7 +203,7 @@
   "drop_if_bumped": false,
   "A": "2026-11-13",
   "B": "2026-11-13",
-  "template_copy": "Reserve now with no charge today. Main launch December 7; founding first paid visits the week of December 14. We confirm your day and Pro before payment.\n\n— — —\n\nReserva ahora sin pagar hoy. Lanzamiento principal el 7 de diciembre; primeras visitas pagadas fundadoras la semana del 14 de diciembre. Confirmamos tu día y Pro antes del pago.\n\njointidy.co/founding",
+  "template_copy": "Reserve now with no charge today. Service begins this December. We'll confirm your exact first visit date and time before you're ever charged. We confirm your day and Pro before payment.\n\n— — —\n\nReserva ahora sin pagar hoy. El servicio comienza este diciembre. Confirmaremos la fecha exacta de su primera visita antes de cualquier cobro. Confirmamos tu día y Pro antes del pago.\n\njointidy.co/founding",
   "is_spare": false,
   "post_number": 13
  },
@@ -251,7 +251,7 @@
   "drop_if_bumped": false,
   "A": "2026-11-20",
   "B": "2026-11-20",
-  "template_copy": "Monday December 7 is our main launch. Founding first paid visits begin the week of December 14. Direct bookings can start from November 23 on days covered by a hired Pro. Car care opens on confirmed demand.\n\n— — —\n\nEl lunes 7 de diciembre es nuestro lanzamiento principal. Las primeras visitas pagadas fundadoras comienzan la semana del 14 de diciembre. Las reservas directas pueden empezar desde el 23 de noviembre en días cubiertos por un Pro contratado. El cuidado del carro abre según la demanda confirmada.\n\njointidy.co/founding",
+  "template_copy": "Service begins this December. We'll confirm your exact first visit date and time before you're ever charged. Car care opens on confirmed demand.\n\n— — —\n\nEl servicio comienza este diciembre. Confirmaremos la fecha exacta de su primera visita antes de cualquier cobro. El cuidado del carro abre según la demanda confirmada.\n\njointidy.co/founding",
   "is_spare": false,
   "post_number": 16
  },
@@ -267,7 +267,7 @@
   "drop_if_bumped": false,
   "A": "2026-11-23",
   "B": "2026-11-23",
-  "template_copy": "Main launch: December 7. Founding first paid visits: the week of December 14. Reserve in Pinecrest, Kendall and Kendall West. Car care opens when demand and a hired Pro are confirmed.\n\n— — —\n\nLanzamiento principal: 7 de diciembre. Primeras visitas pagadas fundadoras: la semana del 14 de diciembre. Reserva en Pinecrest, Kendall y Kendall West. El cuidado del carro abre cuando se confirman la demanda y un Pro contratado.\n\njointidy.co/founding",
+  "template_copy": "Service begins this December. We'll confirm your exact first visit date and time before you're ever charged. Reserve in Pinecrest, Kendall and Kendall West. Car care opens when demand and a hired Pro are confirmed.\n\n— — —\n\nEl servicio comienza este diciembre. Confirmaremos la fecha exacta de su primera visita antes de cualquier cobro. Reserva en Pinecrest, Kendall y Kendall West. El cuidado del carro abre cuando se confirman la demanda y un Pro contratado.\n\njointidy.co/founding",
   "is_spare": false,
   "post_number": 17
  },
@@ -644,7 +644,7 @@
   "channel": "meta_combined",
   "image_kind": "card",
   "image_subject": "Reserve in a minute",
-  "template_copy": "Reserve a founding spot with no card and no charge today. Main launch: December 7. First paid visits for founding reservations: the week of December 14.\n\n— — —\n\nReserva un lugar fundador sin tarjeta y sin pagar hoy. Lanzamiento principal: 7 de diciembre. Primeras visitas pagadas para reservas fundadoras: la semana del 14 de diciembre.\n\njointidy.co/founding",
+  "template_copy": "Reserve a founding spot with no card and no charge today. Service begins this December. We'll confirm your exact first visit date and time before you're ever charged.\n\n— — —\n\nReserva un lugar fundador sin tarjeta y sin pagar hoy. El servicio comienza este diciembre. Confirmaremos la fecha exacta de su primera visita antes de cualquier cobro.\n\njointidy.co/founding",
   "is_spare": true,
   "post_number": 102,
   "anchor_type": null,

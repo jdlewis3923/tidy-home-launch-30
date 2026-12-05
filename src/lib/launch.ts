@@ -19,6 +19,8 @@ export interface LaunchRow {
   pro_ready_by: string | null;
   late_first_visit_week: string | null;
   hanger_drops: { start: string; end: string }[] | null;
+  /** Global row: while not true, customers never see an exact start/first-visit/conversion date. */
+  start_date_public?: boolean | null;
 }
 export type LaunchConfig = Partial<Record<LaunchScope | 'global', LaunchRow>>;
 
@@ -33,6 +35,20 @@ export function fmtLaunchDate(iso: string | null | undefined, lang: 'en' | 'es' 
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
   if (style === 'month') return d.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { month: 'long', timeZone: 'UTC' });
   return d.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: style === 'short' ? 'short' : 'long', day: 'numeric', timeZone: 'UTC' });
+}
+
+/** Customer wording while exact start dates are not public. No final period: callers add it. */
+export const START_PENDING_LINE = {
+  en: "Service begins this December. We'll confirm your exact first visit date and time before you're ever charged",
+  es: 'El servicio comienza este diciembre. Confirmaremos la fecha exacta de su primera visita antes de cualquier cobro',
+} as const;
+/** True only when the owner has set launch_config.global.start_date_public. */
+export function startDatePublic(cfg: LaunchConfig | undefined): boolean {
+  return cfg?.global?.start_date_public === true;
+}
+/** A customer-facing date: '' unless start dates are public. */
+export function publicLaunchDate(cfg: LaunchConfig | undefined, iso: string | null | undefined, lang: 'en' | 'es' = 'en', style: 'long' | 'short' | 'month' = 'long'): string {
+  return startDatePublic(cfg) ? fmtLaunchDate(iso, lang, style) : '';
 }
 
 export function firstVisitFor(cfg: LaunchConfig | undefined, service: string): string | null {
@@ -67,6 +83,7 @@ export function startsLine(cfg: LaunchConfig | undefined, lang: 'en' | 'es' = 'e
   const homeP = weekOf ? `${lang === 'es' ? 'la semana del ' : 'the week of '}${home}` : `${lang === 'es' ? 'el ' : ''}${home}`;
   const hasHome = scopes.has('cleaning') || scopes.has('lawn');
   const hasCar = scopes.has('car');
+  if (!startDatePublic(cfg)) return !hasHome && hasCar && !car ? CAR_OPENS_LINE[lang] : START_PENDING_LINE[lang];
   if (hasHome && hasCar) {
     if (!car) {
       return lang === 'es'

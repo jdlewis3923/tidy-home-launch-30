@@ -1,5 +1,5 @@
 // Reservation confirmation + convert-invite copy. Dates come from launch_config (passed in as cfg).
-import { RESERVATION_SERVICE_LABEL, CAR_OPENS_LINE, fmtLaunchDate, firstVisitOn, launchScope, startsLine, type LaunchConfig, type ReservableService } from './launch.ts';
+import { RESERVATION_SERVICE_LABEL, CAR_OPENS_LINE, START_PENDING_LINE, startDatePublic, fmtLaunchDate, firstVisitOn, launchScope, startsLine, type LaunchConfig, type ReservableService } from './launch.ts';
 import { tidyEmailShell, TIDY_SITE } from './email-brand.ts';
 import { reservationV2Html, escapeEmail, type ReservationEmailPlan, type EmailScopeRow } from './reservation-email-v2.ts';
 
@@ -24,7 +24,7 @@ export function confirmationWeek(cfg: LaunchConfig, services: string[], now = ne
   return date >= today ? date : null;
 }
 function conversionMonth(cfg: LaunchConfig, services: string[], lang: 'en' | 'es' = 'en'): string {
-  const week = confirmationWeek(cfg, services);
+  const week = startDatePublic(cfg) ? confirmationWeek(cfg, services) : null;
   return week ? fmtLaunchDate(week, lang, 'short') : '';
 }
 export function nextSteps(cfg: LaunchConfig, services: string[]) {
@@ -78,7 +78,7 @@ export function convertEmail(r: ReservationEmailPlan & { assigned_day: string; a
   const startIso = firstDate(cfg, services);
   const actual = startIso ? firstVisitOn(startIso, r.assigned_day, blackouts) : null;
   const start = fmtLaunchDate(actual ?? startIso, es ? 'es' : 'en');
-  const heading = es ? `Tu servicio Tidy empieza ${start}` : `Your Tidy service starts ${start}`;
+  const heading = startDatePublic(cfg) && start ? (es ? `Tu servicio Tidy empieza ${start}` : `Your Tidy service starts ${start}`) : (es ? 'Confirma tu servicio Tidy' : 'Confirm your Tidy service');
   const car = carWaiting ? (es ? ` El cuidado del auto empieza después: ${CAR_OPENS_LINE.es}. Lo añadiremos a la misma factura cuando empiece.` : ` Car care starts later: ${CAR_OPENS_LINE.en}. We'll add it to this same bill when it starts.`) : '';
   // Checkout currently collects the first invoice when the member confirms payment.
   const payment = es ? 'Confirma y añade tu tarjeta. Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes.' : 'Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.';

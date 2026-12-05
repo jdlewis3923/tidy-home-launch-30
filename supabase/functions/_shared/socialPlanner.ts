@@ -25,6 +25,8 @@ export type PlanAnchors = {
   carLaunch: string | null; // car first_visit_date
   conversion: string | null; // cleaning conversion_date
   hangerDrop1: string | null; // first day of first hanger drop
+  /** false = launch_config start dates are internal only: captions never name an exact date. */
+  datesPublic?: boolean;
 };
 
 export type PlanResult = { id: string; date: string | null; scheduled_for: string | null; waiting: null | string };
@@ -131,6 +133,12 @@ export function carLine(carLaunch: string | null, today: string): string {
   return "Car care is live.";
 }
 export function renderTemplate(tpl: string, a: PlanAnchors, today: string): string {
+  if (a.datesPublic === false) {
+    return tpl
+      .replace(/\{LAUNCH\}/g, "this December")
+      .replace(/\{CONVERT\}/g, "before your first visit")
+      .replace(/\{CAR_LINE\}/g, carLine(null, today));
+  }
   return tpl
     .replace(/\{LAUNCH\}/g, a.launch ? longDay(a.launch) : "{LAUNCH}")
     .replace(/\{CONVERT\}/g, a.conversion ? dayMonth(a.conversion) : "{CONVERT}")

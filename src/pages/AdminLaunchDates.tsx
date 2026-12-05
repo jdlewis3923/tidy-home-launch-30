@@ -28,7 +28,7 @@ export default function AdminLaunchDates() {
   const rows = useQuery({
     queryKey: ["launch_config_admin"], enabled: !!hasRole,
     queryFn: async () => {
-      const { data, error } = await supabase.from("launch_config").select("scope, first_visit_date, conversion_date, pro_callback_date, pro_ready_by, late_first_visit_week, hanger_drops, updated_at, car_launch_threshold, car_proposed_first_visit, car_proposed_conversion, car_proposed_at, car_proposed_for, car_threshold_reached_at");
+      const { data, error } = await supabase.from("launch_config").select("scope, first_visit_date, conversion_date, pro_callback_date, pro_ready_by, late_first_visit_week, hanger_drops, start_date_public, updated_at, car_launch_threshold, car_proposed_first_visit, car_proposed_conversion, car_proposed_at, car_proposed_for, car_threshold_reached_at");
       if (error) throw error;
       return Object.fromEntries(((data ?? []) as unknown as LaunchRow[]).map((r) => [r.scope, r])) as Record<string, LaunchRow>;
     },
@@ -67,6 +67,20 @@ export default function AdminLaunchDates() {
         <h1 className="mt-2 text-3xl font-bold text-foreground">Launch dates</h1>
         <p className="mt-1 text-sm text-muted-foreground">One place for every launch date. The site, emails, texts, chatbot, scheduler and hire alerts all read these.</p>
       </header>
+
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="text-lg font-bold text-foreground">Show start dates to customers</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {rows.data?.global?.start_date_public
+            ? "On: the site, emails, texts, chatbot and social captions show the dates below."
+            : "Off: customers see \"Service begins this December. We'll confirm your exact first visit date and time before you're ever charged.\" The dates below stay internal."}
+        </p>
+        <button type="button" disabled={busy === "global.start_date_public"}
+          onClick={() => save("global", "start_date_public", rows.data?.global?.start_date_public ? "false" : "true")}
+          className="mt-3 rounded-md border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50">
+          {rows.data?.global?.start_date_public ? "Hide dates from customers" : "Show dates to customers"}
+        </button>
+      </section>
 
       {SCOPES.map(([scope, label]) => (
         <section key={scope} className="rounded-xl border border-border bg-card p-5">

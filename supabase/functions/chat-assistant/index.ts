@@ -1,7 +1,7 @@
 // Tidy chatbot — Lovable AI Gateway, streaming, knowledge-base grounded.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { loadLaunchConfig } from "../_shared/launch-config.ts";
-import { CAR_OPENS_LINE, fmtLaunchDate } from "../_shared/launch.ts";
+import { CAR_OPENS_LINE, START_PENDING_LINE, fmtLaunchDate } from "../_shared/launch.ts";
 import { vendorFetch } from '../_shared/http.ts';
 import { loadServiceScopeKnowledge } from '../_shared/service-scope-knowledge.ts';
 import { MEMBER_GUIDE } from '../_shared/member-guide.ts';
@@ -51,6 +51,13 @@ Deno.serve(async (req) => {
     let launchFacts = "";
     try {
       const cfg = await loadLaunchConfig(supabase);
+      if (cfg.global?.start_date_public !== true) {
+        launchFacts = `\n\nSTART DATES (authoritative — always follow):
+- Exact start, first-visit and payment dates are NOT public yet. Never give, guess or confirm any specific date or week for when service starts, first visits, conversion or payment.
+- When asked when Tidy starts, say exactly: "${START_PENDING_LINE.en}." In Spanish: "${START_PENDING_LINE.es}."
+- Car Care: "${CAR_OPENS_LINE.en}." In Spanish: "${CAR_OPENS_LINE.es}."
+- Reservations made now are free; we confirm the day, window and Pro and set up payment before the first visit.`;
+      } else
       launchFacts = `\n\nLAUNCH DATES (authoritative — always use these):
 - House cleaning: founding/door-hanger reservations start the week of ${fmtLaunchDate(cfg.cleaning?.first_visit_date)}. Direct bookings can start ${fmtLaunchDate((cfg.cleaning as any)?.soft_start_date)} on days a Pro covers your area.
 - Lawn care: founding/door-hanger reservations start the week of ${fmtLaunchDate(cfg.lawn?.first_visit_date)}. Direct bookings can start ${fmtLaunchDate((cfg.lawn as any)?.soft_start_date)} on days a Pro covers your area.

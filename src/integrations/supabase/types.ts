@@ -5369,6 +5369,7 @@ export type Database = {
           pro_ready_by: string | null
           scope: string
           soft_start_date: string | null
+          start_date_public: boolean
           updated_at: string
           updated_by: string | null
         }
@@ -5389,6 +5390,7 @@ export type Database = {
           pro_ready_by?: string | null
           scope: string
           soft_start_date?: string | null
+          start_date_public?: boolean
           updated_at?: string
           updated_by?: string | null
         }
@@ -5408,6 +5410,7 @@ export type Database = {
           pro_ready_by?: string | null
           scope?: string
           soft_start_date?: string | null
+          start_date_public?: boolean
           updated_at?: string
           updated_by?: string | null
         }

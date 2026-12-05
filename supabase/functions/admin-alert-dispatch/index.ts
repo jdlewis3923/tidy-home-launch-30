@@ -303,7 +303,7 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
       .gte('scheduled_for', etMidnightUtc(today)).lt('scheduled_for', etMidnightUtc(addDays(today, 1)));
     if (ndError) throw new Error(ndError.message);
     const lc = await loadLaunchConfig(admin as never);
-    const anchors = { launch: lc.cleaning?.first_visit_date ?? null, conversion: lc.cleaning?.conversion_date ?? null, carLaunch: lc.car?.first_visit_date ?? null, hangerDrop1: (lc.global?.hanger_drops ?? []).map((d) => d.start).sort()[0] ?? null };
+    const anchors = { launch: lc.cleaning?.first_visit_date ?? null, conversion: lc.cleaning?.conversion_date ?? null, carLaunch: lc.car?.first_visit_date ?? null, hangerDrop1: (lc.global?.hanger_drops ?? []).map((d) => d.start).sort()[0] ?? null, datesPublic: lc.global?.start_date_public === true };
     sections.push({ title: 'Post to Nextdoor today (6 PM)', items: (nd ?? []).map((p) => {
       const copy = renderTemplate((p.template_copy ?? p.caption ?? '').trim(), anchors, today);
       return {

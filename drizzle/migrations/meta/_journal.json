@@ -2521,6 +2521,34 @@
       "when": 1796404293832,
       "tag": "0359_founding_alert_test_suppression",
       "breakpoints": true
+    },
+    {
+      "idx": 360,
+      "version": "7",
+      "when": 1796483680909,
+      "tag": "0360_launch_start_date_public_flag",
+      "breakpoints": true
+    },
+    {
+      "idx": 361,
+      "version": "7",
+      "when": 1796483886628,
+      "tag": "0361_lifecycle_no_public_start_dates",
+      "breakpoints": true
+    },
+    {
+      "idx": 362,
+      "version": "7",
+      "when": 1796484057522,
+      "tag": "0362_social_captions_no_start_dates",
+      "breakpoints": true
+    },
+    {
+      "idx": 363,
+      "version": "7",
+      "when": 1796484414206,
+      "tag": "0363_launch_config_start_date_public_admin",
+      "breakpoints": true
     }
   ]
 }

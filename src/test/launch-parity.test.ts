@@ -7,7 +7,7 @@ describe("launch canon", () => {
     expect(readFileSync("supabase/functions/_shared/launch.ts", "utf8")).toBe(readFileSync("src/lib/launch.ts", "utf8"));
   });
   const row = (first: string) => ({ first_visit_date: first }) as LaunchConfig["cleaning"];
-  const cfg: LaunchConfig = { cleaning: row("2026-11-16"), lawn: row("2026-11-16"), car: row("2026-11-30") };
+  const cfg: LaunchConfig = { cleaning: row("2026-11-16"), lawn: row("2026-11-16"), car: row("2026-11-30"), global: { start_date_public: true } as LaunchConfig["global"] };
   it("formats launch_config dates", () => {
     expect(fmtLaunchDate("2026-11-16")).toBe("Monday, November 16");
     expect(fmtLaunchDate("2026-11-16", "en", "short")).toBe("Monday, Nov 16");
