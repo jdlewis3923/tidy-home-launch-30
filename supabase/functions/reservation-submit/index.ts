@@ -196,5 +196,6 @@ Deno.serve(async (req) => {
   const rt = (globalThis as any).EdgeRuntime;
   if (rt?.waitUntil) rt.waitUntil(job);
 
-  return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, waitlist: [] });
+  const { data: grant } = await admin.from('founding_grants').select('founding_number').eq('reservation_id', row.id).is('cancelled_at', null).maybeSingle();
+  return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, founding_number: grant?.founding_number ?? null, waitlist: [] });
 });

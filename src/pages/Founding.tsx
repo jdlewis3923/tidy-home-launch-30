@@ -17,7 +17,7 @@ import { Helmet } from "react-helmet-async";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useFoundingCounts } from "@/hooks/useFoundingCounts";
 import { useGoogleListing, shortName, pickReview, formatRating } from "@/lib/googleReviews";
-import { FOUNDING_ZIPS, FOUNDING_CAP, FOUNDING_BENEFITS, startsLine } from "@/lib/launch";
+import { FOUNDING_ZIPS, FOUNDING_CAP, FOUNDING_BENEFITS, startsLine, fmtLaunchDate } from "@/lib/launch";
 import { useLaunchConfig } from "@/hooks/useLaunchConfig";
 import { LAWN_GRASS_ONLY_NOTE, LAWN_OVER_OPTION, lookupKeyFor, cleaningSizeFromRange, cleaningAnnualCents, CLEANING_MONTHLY, cleaningBand, VISITS_PER_MONTH, BILLED_MONTHLY, SIZE_PRICES, type CleaningSize, type CanonCadence, type CanonSize, type SizeSelection } from "@/lib/pricing-canon";
 import CleaningSizePicker from '@/components/CleaningSizePicker';
@@ -55,13 +55,13 @@ import reserve1200Webp from "@/assets/founding-step-reserve-1200.webp";
 import reserve1200Avif from "@/assets/founding-step-reserve-1200.avif";
 import reserve600Webp from "@/assets/founding-step-reserve-600.webp";
 import reserve600Avif from "@/assets/founding-step-reserve-600.avif";
-import pro1200WebpAsset from "@/assets/founding-step-pro-kitchen-1200.webp.asset.json";
+import pro1200WebpAsset from "@/assets/founding-step-pro-vest-1200.webp.asset.json";
 const pro1200Webp = pro1200WebpAsset.url;
-import pro1200AvifAsset from "@/assets/founding-step-pro-kitchen-1200.avif.asset.json";
+import pro1200AvifAsset from "@/assets/founding-step-pro-vest-1200.avif.asset.json";
 const pro1200Avif = pro1200AvifAsset.url;
-import pro600WebpAsset from "@/assets/founding-step-pro-kitchen-600.webp.asset.json";
+import pro600WebpAsset from "@/assets/founding-step-pro-vest-600.webp.asset.json";
 const pro600Webp = pro600WebpAsset.url;
-import pro600AvifAsset from "@/assets/founding-step-pro-kitchen-600.avif.asset.json";
+import pro600AvifAsset from "@/assets/founding-step-pro-vest-600.avif.asset.json";
 const pro600Avif = pro600AvifAsset.url;
 import relax1200WebpAsset from "@/assets/founding-step-relax-veranda-1200.webp.asset.json";
 const relax1200Webp = relax1200WebpAsset.url;
@@ -295,7 +295,7 @@ export default function Founding() {
   // ── submit ──
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [result, setResult] = useState<{ updated: boolean; founding: boolean } | null>(null);
+  const [result, setResult] = useState<{ updated: boolean; founding: boolean; number?: number | null } | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const phoneOk = /^\+?1?\D*\d{3}\D*\d{3}\D*\d{4}\D*$/.test(s.phone);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email);
@@ -360,7 +360,7 @@ export default function Founding() {
     const { data, error } = await supabase.functions.invoke("reservation-submit", { body });
     setBusy(false);
     if (error || !data?.ok) { track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
-    setResult({ updated: !!data.updated, founding: data.founding !== false });
+    setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null });
     void counts.refetch();
     go("done");
     try { sessionStorage.removeItem(KEY); } catch { /* ok */ }
@@ -403,7 +403,14 @@ export default function Founding() {
   };
 
   const completionReady = (step: Step): boolean => step === 'done';
-  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:startsLine(launchCfg,lang,s.services,'long',true),preferred:`${t(s.day)} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
+  const doneNextSteps = () => {
+    const es = language === "es";
+    const conv = fmtLaunchDate(launchCfg?.cleaning?.conversion_date ?? launchCfg?.lawn?.conversion_date, lang, "long");
+    const num = result?.founding && result.number ? (es ? `Eres el Hogar Fundador #${result.number} en ${s.zip}. ` : `You're Founding Home #${result.number} in ${s.zip}. `) : "";
+    const confirm = conv ? (es ? `El ${conv} te enviamos el enlace para confirmar y agregar tu tarjeta; tu primer mes se cobra al confirmar.` : `On ${conv} we'll send your link to confirm and add your card; your first month is charged when you confirm.`) : (es ? "Confirma y agrega tu tarjeta. Tu primer mes se cobra al confirmar." : "Confirm and add your card. Your first month is charged when you confirm.");
+    return `${num}${confirm} ${es ? "Te enviamos la confirmación por correo" : "Your confirmation is on its way by email"}${s.sms ? (es ? " y texto." : " and text.") : "."}`;
+  };
+  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:startsLine(launchCfg,lang,s.services,'long',true),nextSteps:doneNextSteps(),preferred:`${t(s.day)} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className="founding-landing min-h-screen bg-background text-ink">
       <div className="founding-scroll-progress" aria-hidden="true" />
@@ -440,7 +447,7 @@ export default function Founding() {
             {listing && <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><span>★★★★★</span> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a>}
             <div data-testid="founding-left" className="founding-cap-pill"><Users aria-hidden="true" /><div>
               {!isZip(s.zip) || left === null
-                ? <>{FOUNDING_CAP} {t("founding homes per ZIP")} · {FOUNDING_ZIPS.join(" · ")}</>
+                ? <>{FOUNDING_CAP} {t("founding homes per ZIP")} · {language === "es" ? "tu precio nunca sube" : "your price never rises"}</>
                 : left > 0
                   ? <><strong>{left} {t("of")} {FOUNDING_CAP}</strong> {t("founding homes left in")} {s.zip}{left === FOUNDING_CAP ? <> · {t("Founding pricing is open now.")}</> : null}</>
                   : <>{t("Founding homes are fully reserved in")} {s.zip}</>}
@@ -609,6 +616,7 @@ export default function Founding() {
                   </fieldset>
                 )}
 
+<TextMyPrice zip={s.zip} services={s.services} src={s.src} lang={lang} step={s.step} />
                 <Button className={`${primaryBtn} founding-continue`} disabled={!ready} onClick={() => go("reserve")}>{language === 'es' ? 'Continuar a fecha y hora' : 'Continue to Date & Time'} <ChevronRight /></Button>
                 <Button variant="link" className="founding-back" onClick={() => go("sizes")}>← {t("Back")}</Button>
               </div>
@@ -726,7 +734,6 @@ export default function Founding() {
                 <li key={h} style={{ animationDelay: `${i * 130}ms`, ["--i" as string]: i }}><div className="founding-step-image"><picture><source type="image/avif" srcSet={`${avifSmall} 600w, ${avif} 1200w`} sizes="(max-width: 767px) 90vw, 360px" /><img src={image} srcSet={`${small} 600w, ${image} 1200w`} sizes="(max-width: 767px) 90vw, 360px" alt="" width={1200} height={900} loading="lazy" decoding="async" /></picture><span>{i + 1}</span></div><strong>{t(h)}</strong><p>{t(d)}</p></li>
               ))}
           </ol>
-          <p className="founding-step-credit">{t("Photos: Helena Lopes, Jep Gambardella and Armin Rimoldi / Pexels")}</p>
           </div>
         </Reveal>
 
@@ -750,10 +757,13 @@ export default function Founding() {
         </Reveal>
       </main>
       {isPhone && !quoteVisible && s.step !== "done" && (
-        <Button variant="ghost" type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={scrollQuoteIntoView}>
-          <span>{t("See your price — 60 seconds")}</span>
-          {isZip(s.zip) && left !== null && <small>{left} {t("of")} {FOUNDING_CAP} {t("founding homes left in")} {s.zip}</small>}
-        </Button>
+        <div className="founding-sticky-bar">
+          <Button variant="ghost" type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={scrollQuoteIntoView}>
+            <span>{t("See your price — 60 seconds")}</span>
+            {isZip(s.zip) && left !== null && <small>{left} {t("of")} {FOUNDING_CAP} {t("founding homes left in")} {s.zip}</small>}
+          </Button>
+          <a className="founding-sticky-call" href={`tel:${PHONE_TEL}`} aria-label={`${language === "es" ? "Llamar" : "Call"} ${PHONE_DISPLAY}`} onClick={() => logEvent("tap_to_call", s, language)}>{language === "es" ? "Llamar" : "Call"}</a>
+        </div>
       )}
     </div>
   );
@@ -778,4 +788,37 @@ function Ticker({ n, suffix = "" }: { n: number; suffix?: string }) {
 }
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return <div><label htmlFor={id} className="text-xs font-semibold">{label}</label>{children}{error && <p className="mt-1 text-xs text-destructive">{error}</p>}</div>;
+}
+
+/** "Text me my price": consented phone capture saved as a follow-up lead (never auto-sent from the page). */
+function TextMyPrice({ zip, services, src, lang, step }: { zip: string; services: string[]; src?: string; lang: "en" | "es"; step: string }) {
+  const es = lang === "es";
+  const [open, setOpen] = useState(false);
+  const [first, setFirst] = useState("");
+  const [phone, setPhone] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [state, setState] = useState<"idle" | "busy" | "saved" | "error">("idle");
+  const digits = phone.replace(/\D/g, "");
+  const ok = first.trim().length > 0 && (digits.length === 10 || (digits.length === 11 && digits.startsWith("1"))) && consent;
+  if (state === "saved") return <p className="founding-text-price-done" role="status">{es ? "Listo. Te enviaremos tu precio por texto en horario permitido (8 AM–9 PM)." : "Done. We'll text your price during allowed hours (8 AM–9 PM)."}</p>;
+  if (!open) return <Button variant="link" type="button" className="founding-text-price-toggle" onClick={() => { setOpen(true); track("text_my_price_open", {}); }}>{es ? "¿No es buen momento? Envíame mi precio por texto" : "Not now? Text me my price"}</Button>;
+  return (
+    <form className="founding-text-price" noValidate onSubmit={async (e) => {
+      e.preventDefault(); if (!ok || state === "busy") return; setState("busy");
+      const { data, error } = await supabase.rpc("founding_save_partial", {
+        _session: sessionId(), _first: first, _last: null, _email: null, _phone: digits,
+        _zip: zip, _services: services, _step: `text_my_price:${step}`, _src: src || null, _lang: lang, _email_consent: false, _sms_consent: true,
+      });
+      if (error || !data) { setState("error"); track("text_my_price_failed", { reason: String(error?.message ?? "not saved").slice(0, 80) }); return; }
+      track("text_my_price_saved", {}); setState("saved");
+    }}>
+      <label htmlFor="tmp-first" className="text-xs font-semibold">{es ? "Nombre" : "First name"}</label>
+      <input id="tmp-first" autoComplete="given-name" className="founding-text-price-input" value={first} onChange={(e) => setFirst(e.target.value)} />
+      <label htmlFor="tmp-phone" className="text-xs font-semibold">{es ? "Celular" : "Mobile"}</label>
+      <input id="tmp-phone" type="tel" inputMode="tel" autoComplete="tel-national" className="founding-text-price-input" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <label className="founding-text-price-consent"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>{es ? "Acepto recibir un texto de Tidy con mi precio. Pueden aplicar tarifas. Responde STOP para cancelar." : "Text me my price from Tidy. Msg & data rates may apply. Reply STOP to opt out."}</span></label>
+      {state === "error" && <p role="alert" className="text-xs text-destructive">{es ? "No se pudo guardar. Inténtalo de nuevo o llámanos." : "Couldn't save that. Try again or call us."}</p>}
+      <Button type="submit" variant="outline" disabled={!ok || state === "busy"}>{es ? "Envíame mi precio" : "Text me my price"}</Button>
+    </form>
+  );
 }

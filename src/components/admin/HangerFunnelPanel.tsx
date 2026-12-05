@@ -75,6 +75,17 @@ export default function HangerFunnelPanel() {
     },
   });
 
+  const drops = useQuery({
+    queryKey: ["admin-hanger-drops"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("hanger_drop").select("quantity, cost");
+      if (error) throw error;
+      return (data ?? []).reduce((a, d) => ({ doors: a.doors + (d.quantity ?? 0), cost: a.cost + Number(d.cost ?? 0) }), { doors: 0, cost: 0 });
+    },
+  });
+  const doors = drops.data?.doors ?? 0;
+  const scans = q.data?.campaign.unique_scans ?? 0;
+
   return (
     <section className="admin-page-surface rounded-lg border p-4 space-y-4" aria-label="Door hangers">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -94,6 +105,12 @@ export default function HangerFunnelPanel() {
             <PeriodTable title="Last 12 hours" period={q.data.last_12h} />
             <PeriodTable title="Campaign to date" period={q.data.campaign} />
           </div>
+          {doors > 0 && (
+            <p className="text-sm">
+              Doors delivered {doors.toLocaleString("en-US")} · {scans} scans = <strong>{((scans / doors) * 1000).toFixed(2)} per 1,000 doors</strong>
+              {drops.data && drops.data.cost > 0 && scans > 0 && <> · ${(drops.data.cost / scans).toFixed(2)} per scan</>}
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">Printed codes: hanger-foot = TOP reserve card · hanger-front = BOTTOM navy bar · hanger-ref = back referral QR. Placement totals can overlap when one session scans more than one code.</p>
         </>
       )}

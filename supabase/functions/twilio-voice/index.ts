@@ -1,8 +1,9 @@
 import '../_shared/http.ts';
 /**
- * twilio-voice — calls to the Tidy number go straight to bilingual voicemail.
- *   Twilio webhook (form POST)   → greeting, then signed voicemail callbacks.
- *   RING_FIRST in _shared/twilio-voice.ts can restore the optional 25-second dial.
+ * twilio-voice — calls forward to the live answering service (FORWARD_TO_NUMBER,
+ * FORWARD_ENABLED=false turns it off); unanswered/failed dials fall back to voicemail.
+ *   Twilio webhook (form POST)   → <Dial> with action ?handler=dial_status.
+ *   ?handler=dial_status         → signed; hangup if answered, else greeting + Record.
  *   ?handler=recording           → signed recording callback; creates one alert.
  *   ?handler=transcribe          → signed transcription callback; updates that alert.
  *   POST JSON {action:'setup'}   → admin only: points the Tidy number's voice URL here.
@@ -10,12 +11,12 @@ import '../_shared/http.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { vendorFetch } from '../_shared/http.ts';
-import { validateTwilioSignature, voiceTwiml } from '../_shared/twilio-voice.ts';
+import { dialStatusTwiml, forwardConfig, validateTwilioSignature, voiceTwiml } from '../_shared/twilio-voice.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin = createClient(URL_, KEY, { auth: { persistSession: false } });
-const FORWARD_TO = Deno.env.get('JUSTIN_ALERT_PHONE') ?? '+17868291141';
+const FORWARD = () => forwardConfig((k) => Deno.env.get(k));
 const VOICE_URL = Deno.env.get('TWILIO_VOICE_URL') ?? `${URL_}/functions/v1/twilio-voice`;
 const esc = (s: string) => s.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const TEST_CALL_SID = 'CA00000000000000000000000000000000';
@@ -109,7 +110,7 @@ Deno.serve(async (req) => {
     });
     const uj = await upd.json().catch(() => ({}));
     if (!upd.ok) return jsonResponse({ error: 'update_failed', status: upd.status, details: uj }, 502);
-    return jsonResponse({ ok: true, voice_url: uj.voice_url, previous: num.voice_url ?? null, forward_to_last4: FORWARD_TO.slice(-4) });
+    return jsonResponse({ ok: true, voice_url: uj.voice_url, previous: num.voice_url ?? null, forward_to_last4: FORWARD().to.slice(-4), forward_enabled: FORWARD().enabled });
   }
 
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
@@ -118,7 +119,7 @@ Deno.serve(async (req) => {
   const requestUrl = new URL(req.url);
   const handler = requestUrl.searchParams.get('handler');
 
-  if (handler === 'recording' || handler === 'transcribe') {
+  if (handler === 'recording' || handler === 'transcribe' || handler === 'dial_status') {
     const token = Deno.env.get('TWILIO_AUTH_TOKEN') ?? '';
     const signature = req.headers.get('x-twilio-signature') ?? '';
     const signedUrl = `${VOICE_URL}${requestUrl.search}`;
@@ -126,11 +127,16 @@ Deno.serve(async (req) => {
       console.warn(`[twilio-voice] invalid ${handler} callback signature`);
       return new Response('invalid signature', { status: 403 });
     }
+    if (handler === 'dial_status') {
+      return new Response(dialStatusTwiml({ dialCallStatus: params.DialCallStatus, voiceUrl: VOICE_URL }), {
+        headers: { 'Content-Type': 'text/xml' },
+      });
+    }
     return handleVoicemail(handler, params);
   }
 
   const caller = String(params.From ?? '');
-  return new Response(voiceTwiml({ forwardTo: FORWARD_TO, caller, voiceUrl: VOICE_URL }), {
+  return new Response(voiceTwiml({ forwardTo: FORWARD().to, forwardEnabled: FORWARD().enabled, caller, voiceUrl: VOICE_URL }), {
     headers: { 'Content-Type': 'text/xml' },
   });
 });

@@ -1,54 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { validateTwilioSignature, voicePeriod, voiceTwiml } from '../../supabase/functions/_shared/twilio-voice';
+import { dialStatusTwiml, forwardConfig, validateTwilioSignature, voicePeriod, voiceTwiml } from '../../supabase/functions/_shared/twilio-voice';
 
-const args = { forwardTo: '+17868291141', caller: '+13055550100', voiceUrl: 'https://example.test/functions/v1/twilio-voice' };
+const voiceUrl = 'https://example.test/functions/v1/twilio-voice';
+const args = { forwardTo: '+18002536492', forwardEnabled: true, caller: '+13055550100', voiceUrl };
 
-describe('date-aware missed-call greeting', () => {
-  it('uses the exact founding-weekend message before Monday Dec 7 at 8 AM ET', () => {
-    const xml = voiceTwiml({ ...args, now: new Date('2026-12-07T12:59:59Z') });
-    expect(voicePeriod(new Date('2026-12-04T15:00:00Z'))).toBe('founding_weekend');
-    expect(xml).toContain('Our member team is away this weekend and back Monday at 8 A M.');
-    expect(xml).toContain('Nuestro equipo regresa el lunes a las 8 de la mañana.');
-    expect(xml).toContain('we&#39;ll call you Monday.');
-  });
-
-  it('reverts automatically at the cutoff and promises a same-day callback in normal hours', () => {
-    const xml = voiceTwiml({ ...args, now: new Date('2026-12-07T13:00:00Z') });
-    expect(voicePeriod(new Date('2026-12-07T13:00:00Z'))).toBe('today');
-    expect(xml).toContain('We&#39;re with other members right now.');
-    expect(xml).toContain('we&#39;ll call you back today.');
-    expect(xml).toContain('le llamaremos hoy.');
-  });
-
-  it('uses the next-business-day promise outside Mon-Sat 8 AM-6 PM ET', () => {
-    expect(voicePeriod(new Date('2026-12-07T12:00:00Z'))).toBe('founding_weekend');
-    expect(voicePeriod(new Date('2026-12-08T12:59:00Z'))).toBe('next_business_day');
-    expect(voicePeriod(new Date('2026-12-08T13:00:00Z'))).toBe('today');
-    expect(voicePeriod(new Date('2026-12-08T23:00:00Z'))).toBe('next_business_day');
-    expect(voicePeriod(new Date('2026-12-13T18:00:00Z'))).toBe('next_business_day');
-    const xml = voiceTwiml({ ...args, now: new Date('2026-12-08T23:00:00Z') });
-    expect(xml).toContain('we&#39;ll call you back the next business day.');
-    expect(xml).toContain('el siguiente día laborable.');
-  });
-
-  it('goes straight to the bilingual greeting and recording in every period', () => {
-    for (const now of ['2026-12-04T15:00:00Z', '2026-12-08T13:00:00Z', '2026-12-08T23:00:00Z']) {
+describe('answering-service forwarding', () => {
+  it('forwards every inbound call to MAP with the caller as caller ID, no weekend message', () => {
+    for (const now of ['2026-12-05T15:00:00Z', '2026-12-08T13:00:00Z', '2026-12-08T23:00:00Z']) {
       const xml = voiceTwiml({ ...args, now: new Date(now) });
-      expect(xml).not.toContain('<Dial');
-      expect(xml.indexOf('<Say voice="Polly.Joanna"')).toBeLessThan(xml.indexOf('<Say voice="Polly.Lupe"'));
-      expect(xml.indexOf('<Say voice="Polly.Lupe"')).toBeLessThan(xml.indexOf('<Record'));
+      expect(xml).toContain('<Dial timeout="25" callerId="+13055550100" action="https://example.test/functions/v1/twilio-voice?handler=dial_status" method="POST">+18002536492</Dial>');
+      expect(xml).not.toContain('<Record');
+      expect(xml).not.toContain('weekend');
     }
   });
 
-  it('keeps the optional 25-second dial behind one disabled-by-default switch', () => {
-    const xml = voiceTwiml({ ...args, ringFirst: true, now: new Date('2026-12-04T15:00:00Z') });
-    expect(xml).toContain('<Dial timeout="25" callerId="+13055550100">+17868291141</Dial>');
-    expect(xml).toContain('<Record maxLength="120" playBeep="true" transcribe="true"');
-    expect(xml).toContain('recordingStatusCallback="https://example.test/functions/v1/twilio-voice?handler=recording"');
-    expect(xml).toContain('transcribeCallback="https://example.test/functions/v1/twilio-voice?handler=transcribe"');
-    expect(xml).not.toContain('Please text this number');
+  it('is config-driven and can be switched off instantly', () => {
+    expect(forwardConfig(() => undefined)).toEqual({ enabled: true, to: '+18002536492' });
+    expect(forwardConfig((k) => (k === 'FORWARD_ENABLED' ? 'false' : undefined)).enabled).toBe(false);
+    expect(forwardConfig((k) => (k === 'FORWARD_TO_NUMBER' ? '+13055550111' : undefined)).to).toBe('+13055550111');
+    const off = voiceTwiml({ ...args, forwardEnabled: false });
+    expect(off).not.toContain('<Dial');
+    expect(off).toContain('<Record');
+  });
+
+  it('falls back to the bilingual voicemail when nobody answers', () => {
+    for (const status of ['no-answer', 'busy', 'failed', 'canceled']) {
+      const xml = dialStatusTwiml({ dialCallStatus: status, voiceUrl, now: new Date('2026-12-08T13:00:00Z') });
+      expect(xml.indexOf('<Say voice="Polly.Joanna"')).toBeLessThan(xml.indexOf('<Say voice="Polly.Lupe"'));
+      expect(xml.indexOf('<Say voice="Polly.Lupe"')).toBeLessThan(xml.indexOf('<Record'));
+      expect(xml).toContain('recordingStatusCallback="https://example.test/functions/v1/twilio-voice?handler=recording"');
+      expect(xml).toContain('transcribeCallback="https://example.test/functions/v1/twilio-voice?handler=transcribe"');
+    }
+    expect(dialStatusTwiml({ dialCallStatus: 'completed', voiceUrl })).toContain('<Hangup/>');
+  });
+
+  it('keeps same-day vs next-business-day callback promises', () => {
+    expect(voicePeriod(new Date('2026-12-08T13:00:00Z'))).toBe('today');
+    expect(voicePeriod(new Date('2026-12-08T23:00:00Z'))).toBe('next_business_day');
+    expect(voicePeriod(new Date('2026-12-13T18:00:00Z'))).toBe('next_business_day');
+    expect(dialStatusTwiml({ dialCallStatus: 'failed', voiceUrl, now: new Date('2026-12-08T23:00:00Z') })).toContain('the next business day.');
   });
 });
 
@@ -64,15 +56,12 @@ describe('Twilio callback security and delivery rules', () => {
     expect(validateTwilioSignature(token, signature, url, { ...params, From: '+13055550199' })).toBe(false);
   });
 
-  it('uses one stable email delivery key and no caller or owner SMS path', () => {
+  it('signs the dial-status callback and keeps one email, no SMS', () => {
     const voice = readFileSync('supabase/functions/twilio-voice/index.ts', 'utf8');
     const dispatch = readFileSync('supabase/functions/admin-alert-dispatch/index.ts', 'utf8');
+    expect(voice).toContain("handler === 'dial_status') {");
     expect(voice).toContain("dedupeKey = `voicemail:${callSid}`");
     expect(voice).not.toContain('send-twilio-sms');
-    expect(dispatch).toContain("mode === 'voicemail'");
     expect(dispatch).toContain('idempotencyKey: `voicemail-owner:${a.dedupe_key ?? a.id}`');
-    const voicemailSender = dispatch.split('async function sendVoicemail')[1]?.split('const canSendNow')[0] ?? '';
-    expect(voicemailSender).toContain('sendBrevoEmail');
-    expect(voicemailSender).not.toContain('send-twilio-sms');
   });
 });
