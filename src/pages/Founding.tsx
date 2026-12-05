@@ -407,12 +407,10 @@ export default function Founding() {
   const completionReady = (step: Step): boolean => step === 'done';
   const doneNextSteps = () => {
     const es = language === "es";
-    const conv = publicLaunchDate(launchCfg, launchCfg?.cleaning?.conversion_date ?? launchCfg?.lawn?.conversion_date, lang, "long");
     const num = result?.founding && result.number ? (es ? `Eres el Hogar Fundador #${result.number} en ${s.zip}. ` : `You're Founding Home #${result.number} in ${s.zip}. `) : "";
-    const confirm = conv ? (es ? `El ${conv} te enviamos el enlace para confirmar y agregar tu tarjeta; tu primer mes se cobra al confirmar.` : `On ${conv} we'll send your link to confirm and add your card; your first month is charged when you confirm.`) : (es ? "Confirma y agrega tu tarjeta. Tu primer mes se cobra al confirmar." : "Confirm and add your card. Your first month is charged when you confirm.");
-    return `${num}${confirm} ${es ? "Te enviamos la confirmación por correo" : "Your confirmation is on its way by email"}${s.sms ? (es ? " y texto." : " and text.") : "."}`;
+    return `${num}${es ? "Tu tarifa fundadora está asegurada. Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Your founding rate is locked. Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
   };
-  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:startsLine(launchCfg,lang,s.services,'long',true),nextSteps:doneNextSteps(),preferred:`${t(s.day)} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
+  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),preferred:`${t(s.day)} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className="founding-landing min-h-screen bg-background text-ink">
       <div className="founding-scroll-progress" aria-hidden="true" />
