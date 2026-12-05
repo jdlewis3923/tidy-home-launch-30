@@ -50,7 +50,7 @@
 - Visitor links use `openOrFounding`/`usePageOpen`; `/reserve/confirm/` + session claim open checkout; signed-in users reach `MEMBER_OPEN_PREFIXES` while site is off — why: no ComingSoon dead-ends.
 - Owner SMS holds apply only to administrative messages and cancel outbox retries without claiming delivery; member transactions use explicit purpose-aware routing — why: digest policy must not swallow payment confirmation.
 - Webhook delivery uses `_shared/webhook-delivery.ts` to count actual callback events, not provider API calls; explicit tests are excluded — why: checkout retries are not failed webhooks.
-- Card-expiry mail rechecks active non-test saved-card facts through `_shared/card-expiry.ts` before provider/lifecycle sends and derives expiry tokens from those facts — why: reservations and blank caller fields cannot trigger expiry warnings.
+- Card-expiry mail rechecks active non-test saved-card facts via `_shared/card-expiry.ts` before any send — why: reservations and blank fields cannot trigger warnings.
 - Stripe mode is server-set (unset = live); only `agent-test+<id>@example.com` get test keys/prices via `stripeModeFor`; webhook suppresses their Zaps/dunning — why: test checkout without touching live members.
 - Customer "Text us" entries open the in-site chat via `openTidyChat(context)`; payment-error chats always notify the owner — why: help stays on the page with context.
 - Routes and payment steps remain dynamic imports; Stripe uses the pure loader, animation uses LazyMotion/domAnimation, and scroll geometry is cached outside scroll handlers — why: preserve interactions without blocking customer first paint.
