@@ -300,6 +300,7 @@ export default function Founding() {
   const anyQuote = lines.some((l) => l?.quote);
   const giftCount = s.services.length >= 3 ? 2 : s.services.length === 2 ? 1 : 0;
   const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => s.services.includes(a.service));
+  const BEST_VALUE_GIFTS = new Set(['interior_windows', 'blinds_shutters', 'patio_lanai_furniture', 'leaf_debris_cleanup']);
   const showPlanBar = !!s.priceSeen && (s.step === "services" || s.step === "sizes" || s.step === "price");
 
   // One exit-save prompt per browser session; the reservation itself never triggers it.
@@ -578,6 +579,10 @@ export default function Founding() {
               <div>
                 <Button variant="link" className="p-0" onClick={() => go("zip")}>{s.zip} · {t("Change ZIP")}</Button>
                 <h2 className="founding-services-heading">{t("Pick your services")}</h2>
+                {(() => { const n = s.services.length; const es = language === 'es'; return <div className={`founding-bundle-callout ${n >= 2 ? 'is-unlocked' : ''}`} role="status" aria-live="polite">
+                  {n >= 2 ? <Check aria-hidden="true" /> : <Gift aria-hidden="true" />}
+                  <span>{n >= 3 ? (es ? 'Dos add-ons premium gratis desbloqueados' : 'Two free premium add-ons unlocked') : n === 2 ? (es ? 'Add-on premium gratis desbloqueado' : 'Free premium add-on unlocked') : (es ? 'Agrega un 2º servicio → recibe un add-on premium gratis cada mes (valor hasta $55). Agrega los 3 → recibe dos.' : 'Add a 2nd service → get a free premium add-on every month (up to $55 value). Add all 3 → get two.')}</span>
+                </div>; })()}
                 <div className="founding-service-list">
                   {SVCS.map(svc => <div key={svc} className="founding-service-row">
                     <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
@@ -646,7 +651,7 @@ export default function Founding() {
                         const picked = s.gifts.includes(a.key);
                         return <Button key={a.key} variant="outline" type="button" aria-pressed={picked} className={`founding-addon-choice ${picked ? 'is-selected' : ''}`} onClick={() => set({ gifts: picked ? s.gifts.filter(g => g !== a.key) : [...s.gifts, a.key].slice(-giftCount) })}>
                           <img src={addonPhotos[`/src/assets/founding-addons/${a.key}.jpg`]} alt="" width={88} height={66} loading="lazy" />
-                          <span><strong>{t(a.name)}</strong><small>{money(a.price)} {t("value")}</small></span><span className="founding-choice-check">{picked && <Check aria-hidden="true" />}</span>
+                          <span><strong>{t(a.name)}</strong><small>{money(a.price)} {t("value")}</small>{BEST_VALUE_GIFTS.has(a.key) && <em className="founding-best-value">{language === 'es' ? 'Mejor valor' : 'Best value'}</em>}</span><span className="founding-choice-check">{picked && <Check aria-hidden="true" />}</span>
                         </Button>;
                       })}
                     </div>
@@ -654,7 +659,7 @@ export default function Founding() {
                 )}
 
 <TextMyPrice zip={s.zip} services={s.services} src={s.src} lang={lang} step={s.step} total={total} />
-                <Button className={`${primaryBtn} founding-continue`} disabled={!ready} onClick={() => go("reserve")}>{language === 'es' ? 'Continuar a fecha y hora' : 'Continue to Date & Time'} <ChevronRight /></Button>
+                {!showPlanBar && <Button className={`${primaryBtn} founding-continue`} disabled={!ready} onClick={() => go("reserve")}>{language === 'es' ? 'Continuar a fecha y hora' : 'Continue to Date & Time'} <ChevronRight /></Button>}
                 <Button variant="link" className="founding-back" onClick={() => go("sizes")}>← {t("Back")}</Button>
               </div>
             )}
