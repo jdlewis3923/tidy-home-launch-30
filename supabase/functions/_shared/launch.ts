@@ -39,8 +39,8 @@ export function fmtLaunchDate(iso: string | null | undefined, lang: 'en' | 'es' 
 
 /** Customer wording while exact start dates are not public. No final period: callers add it. */
 export const START_PENDING_LINE = {
-  en: "Service begins this December. We'll confirm your exact first visit date and time before you're ever charged",
-  es: 'El servicio comienza este diciembre. Confirmaremos la fecha exacta de su primera visita antes de cualquier cobro',
+  en: "We'll confirm your Pro, day and first visit before anything is charged",
+  es: 'Confirmaremos su Pro, el día y su primera visita antes de cualquier cobro',
 } as const;
 /** True only when the owner has set launch_config.global.start_date_public. */
 export function startDatePublic(cfg: LaunchConfig | undefined): boolean {

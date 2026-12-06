@@ -497,7 +497,8 @@ export default function Founding() {
   const doneNextSteps = () => {
     const es = language === "es";
     const num = result?.founding && result.number ? (es ? `Eres el Hogar Fundador #${result.number} en ${s.zip}. ` : `You're Founding Home #${result.number} in ${s.zip}. `) : "";
-    return `${num}${es ? "Tu tarifa fundadora está asegurada. Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Your founding rate is locked. Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
+    const locked = num ? (es ? "Tu tarifa fundadora está asegurada. " : "Your founding rate is locked. ") : "";
+    return `${num}${locked}${es ? "Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
   };
   const priceStartLine = startsLine(launchCfg, lang, s.services, 'long', true);
   if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),welcome:hood?(language==='es'?`Bienvenido a Tidy, ${hood}.`:`Welcome to Tidy, ${hood}.`):undefined,note:partner?partnerBanner(partner.name,language==='es'):undefined,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;

@@ -73,7 +73,7 @@ export default function AdminLaunchDates() {
         <p className="mt-1 text-sm text-muted-foreground">
           {rows.data?.global?.start_date_public
             ? "On: the site, emails, texts, chatbot and social captions show the dates below."
-            : "Off: customers see \"Service begins this December. We'll confirm your exact first visit date and time before you're ever charged.\" The dates below stay internal."}
+            : "Off: customers see \"We'll confirm your Pro, day and first visit before anything is charged.\" The dates below stay internal."}
         </p>
         <button type="button" disabled={busy === "global.start_date_public"}
           onClick={() => save("global", "start_date_public", rows.data?.global?.start_date_public ? "false" : "true")}

@@ -135,7 +135,7 @@ export function carLine(carLaunch: string | null, today: string): string {
 export function renderTemplate(tpl: string, a: PlanAnchors, today: string): string {
   if (a.datesPublic === false) {
     return tpl
-      .replace(/\{LAUNCH\}/g, "this December")
+      .replace(/\{LAUNCH\}/g, "soon")
       .replace(/\{CONVERT\}/g, "before your first visit")
       .replace(/\{CAR_LINE\}/g, carLine(null, today));
   }

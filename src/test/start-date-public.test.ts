@@ -22,6 +22,6 @@ describe('exact start dates stay internal until the owner makes them public', ()
   });
   it('social captions never render a launch date while hidden', () => {
     const a = { launch: '2026-12-14', conversion: '2026-12-07', carLaunch: null, hangerDrop1: null, datesPublic: false };
-    expect(renderTemplate('First visits begin {LAUNCH}.', a, '2026-12-05')).toBe('First visits begin this December.');
+    expect(renderTemplate('First visits begin {LAUNCH}.', a, '2026-12-05')).toBe('First visits begin soon.');
   });
 });
