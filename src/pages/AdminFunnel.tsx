@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { useHasRoleState } from "@/hooks/useHasRole";
 import HangerFunnelPanel from "@/components/admin/HangerFunnelPanel";
+import { Switch } from "@/components/ui/switch";
 import { FIELD_LABEL, RANGES, SRC_LABEL, rangeStart, secs, stepRates, type FunnelReport, type RangeKey } from "@/lib/foundingFunnel";
 
 type Partial = { id: string; first_name: string | null; last_name: string | null; email: string | null; phone: string | null; zip: string | null; services: string[]; last_step: string | null; src: string | null; sms_consent: boolean; created_at: string; updated_at: string; followed_up_at: string | null };
@@ -15,11 +16,12 @@ export default function AdminFunnel() {
   const { hasRole, isLoading } = useHasRoleState("admin");
   const [params, setParams] = useSearchParams();
   const range = (params.get("range") as RangeKey) in RANGES ? (params.get("range") as RangeKey) : "today";
+  const includeBots = params.get("bots") === "1";
   const report = useQuery({
-    queryKey: ["founding-dropoff", range],
+    queryKey: ["founding-dropoff", range, includeBots],
     enabled: hasRole, refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("admin_founding_dropoff", { _since: rangeStart(range) });
+      const { data, error } = await supabase.rpc("admin_founding_dropoff", { _since: rangeStart(range), _until: new Date().toISOString(), _include_bots: includeBots });
       if (error) throw error;
       return data as unknown as FunnelReport;
     },
@@ -42,7 +44,11 @@ export default function AdminFunnel() {
       <Helmet><title>Funnel · Tidy Admin</title><meta name="robots" content="noindex,nofollow" /></Helmet>
       <header className="admin-page-header px-4 py-6 sm:px-6">
         <h1 className="text-2xl font-semibold sm:text-3xl">Founding funnel</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Every /founding visit, where it stopped and why. Test and admin visits are excluded. Updates every minute.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Real visitors by default. Test and admin visits are always excluded. Updates every minute.</p>
+        <label className="mt-4 flex w-fit min-h-[40px] items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium">
+          <Switch checked={includeBots} onCheckedChange={(checked) => setParams((p) => { const n = new URLSearchParams(p); if (checked) n.set("bots", "1"); else n.delete("bots"); return n; })} />
+          Include bots
+        </label>
         <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Time range">
           {(Object.keys(RANGES) as RangeKey[]).map((k) => (
             <button key={k} role="tab" aria-selected={range === k} onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set("range", k); return n; })}
@@ -55,7 +61,7 @@ export default function AdminFunnel() {
         {!r && !report.isError && <p className="text-muted-foreground">Loading…</p>}
         {r && (<>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Hanger scans today" value={r.hanger_scans_today} />
+            <Stat label={includeBots ? "Hanger scans incl. bots" : "Real hanger scans today"} value={r.hanger_scans_today} />
             <Stat label="Unfinished reservations" value={r.partial_leads} />
             <Stat label="Technical failures" value={r.tech_failures} danger={r.tech_failures > 0} />
             <Stat label="Live price checks" value={r.prices ? `${r.prices.ok + r.prices.retry_ok}/${r.prices.fetches}` : "—"} sub={r.prices ? `median ${secs(r.prices.p50_ms)} · ${r.prices.fallback} backup` : undefined} />
@@ -130,7 +136,7 @@ export default function AdminFunnel() {
           </ul>
         </section>
 
-        <HangerFunnelPanel />
+        <HangerFunnelPanel includeBots={includeBots} />
       </div>
     </main>
   );

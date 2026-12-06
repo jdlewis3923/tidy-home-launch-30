@@ -64,12 +64,12 @@ function PeriodTable({ title, period }: { title: string; period: Period }) {
   );
 }
 
-export default function HangerFunnelPanel() {
+export default function HangerFunnelPanel({ includeBots = false }: { includeBots?: boolean }) {
   const q = useQuery({
-    queryKey: ["admin-hanger-funnel"],
+    queryKey: ["admin-hanger-funnel", includeBots],
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("admin_hanger_funnel");
+      const { data, error } = await supabase.rpc("admin_hanger_funnel", { _campaign_start: null, _now: new Date().toISOString(), _include_bots: includeBots });
       if (error) throw error;
       return data as unknown as Report;
     },
@@ -91,7 +91,7 @@ export default function HangerFunnelPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold">Door hangers</h2>
-          <p className="text-xs text-muted-foreground">Real unique sessions; test and admin activity excluded.</p>
+          <p className="text-xs text-muted-foreground">{includeBots ? "Unique sessions including bots; test and admin activity excluded." : "Real unique sessions; bots, test and admin activity excluded."}</p>
         </div>
         {q.data && <p className="text-xs text-muted-foreground">Updated {new Date(q.data.generated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</p>}
       </div>

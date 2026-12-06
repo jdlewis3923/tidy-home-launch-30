@@ -1,3 +1,12 @@
+# /founding conversion fixes — Dec 6
+- [x] Keep Reserve reachable with a running-total bar after the first price.
+- [x] Preserve multi-service context with editable chips, bundle gift line, and combined-price Back.
+- [x] Add the once-per-session exit price-text sheet using the existing consented flow.
+- [x] Make ZIP choices full-width and separate the other-ZIP link.
+- [x] Store bot signals, backfill burst bots, and default admin counts to real visitors with an include-bots toggle.
+- [x] Test rules and review EN/ES at 375px and desktop; confirm prices and owner alerts are unchanged.
+- [x] Commit and publish the verified changes.
+
 # Priority — live hanger response and phone intake (Dec 4)
 - [x] Calls skip the optional 25-second dial by default (`RING_FIRST=false`), play EN then ES, record voicemail, preserve signed callbacks/alert/one-owner-email behavior; deployed twilio-voice and simulated POST returned no Dial with signed Record callbacks.
 - [x] One shared admin_hanger_funnel report powers 9 AM/9 PM digests, KPI rollup and the actual AdminToday Command route: last 12h + campaign-to-date unique sessions, corrected placement labels, ZIP/price/reservation funnel and attributed real reservations; test/admin sessions excluded.

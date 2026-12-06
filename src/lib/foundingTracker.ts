@@ -3,7 +3,7 @@
  * only field ids, valid/invalid, button labels (page copy), timings and outcomes.
  */
 type Ctx = { session: string; src: string | null; zip: string | null; lang: string; step: string };
-type Row = { session_id: string; event: string; step: string | null; src: string | null; zip: string | null; lang: string; detail: Record<string, unknown>; ms: number | null };
+type Row = { session_id: string; event: string; step: string | null; src: string | null; zip: string | null; lang: string; detail: Record<string, unknown>; ms: number | null; user_agent: string };
 
 const URL_BASE = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -33,7 +33,7 @@ function flush(keepalive = false) {
 
 export function track(event: string, detail: Record<string, unknown> = {}, ms: number | null = null, stepOverride?: string) {
   if (!ctx) return;
-  queue.push({ session_id: ctx.session, event, step: (stepOverride ?? ctx.step)?.slice(0, 40) || null, src: ctx.src, zip: ctx.zip, lang: ctx.lang, detail, ms: ms == null ? null : Math.round(ms) });
+  queue.push({ session_id: ctx.session, event, step: (stepOverride ?? ctx.step)?.slice(0, 40) || null, src: ctx.src, zip: ctx.zip, lang: ctx.lang, detail, ms: ms == null ? null : Math.round(ms), user_agent: navigator.userAgent.slice(0, 300) });
   if (event === "js_error" || event === "submit_failed" || event === "price_fallback" || event === "page_leave") flush(event === "page_leave");
   else if (!timer) timer = window.setTimeout(() => flush(), 3000);
 }

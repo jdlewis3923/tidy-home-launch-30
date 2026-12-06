@@ -3567,6 +3567,7 @@ export type Database = {
           detail: NonNullable<Json>
           event: string
           id: string
+          is_bot: boolean
           is_test: boolean
           lang: string | null
           ms: number | null
@@ -3574,6 +3575,7 @@ export type Database = {
           session_id: string
           src: string | null
           step: string | null
+          user_agent: string | null
           zip: string | null
         }
         ComputedFields: never
@@ -3582,6 +3584,7 @@ export type Database = {
           detail?: NonNullable<Json>
           event: string
           id?: string
+          is_bot?: boolean
           is_test?: boolean
           lang?: string | null
           ms?: number | null
@@ -3589,6 +3592,7 @@ export type Database = {
           session_id: string
           src?: string | null
           step?: string | null
+          user_agent?: string | null
           zip?: string | null
         }
         Update: {
@@ -3596,6 +3600,7 @@ export type Database = {
           detail?: NonNullable<Json>
           event?: string
           id?: string
+          is_bot?: boolean
           is_test?: boolean
           lang?: string | null
           ms?: number | null
@@ -3603,6 +3608,7 @@ export type Database = {
           session_id?: string
           src?: string | null
           step?: string | null
+          user_agent?: string | null
           zip?: string | null
         }
         Relationships: []
@@ -12416,10 +12422,12 @@ export type Database = {
         Args: { _email: string; _from: string; _to: string }
         Returns: Json
       }
-      admin_founding_dropoff: {
-        Args: { _since?: string; _until?: string }
-        Returns: Json
-      }
+      admin_founding_dropoff:
+        | { Args: { _since?: string; _until?: string }; Returns: Json }
+        | {
+            Args: { _include_bots: boolean; _since: string; _until: string }
+            Returns: Json
+          }
       admin_founding_override: {
         Args: { _reason: string; _subscription: string; _target: number }
         Returns: string
@@ -12471,10 +12479,16 @@ export type Database = {
           month: string
         }[]
       }
-      admin_hanger_funnel: {
-        Args: { _campaign_start?: string; _now?: string }
-        Returns: Json
-      }
+      admin_hanger_funnel:
+        | { Args: { _campaign_start?: string; _now?: string }; Returns: Json }
+        | {
+            Args: {
+              _campaign_start: string
+              _include_bots: boolean
+              _now: string
+            }
+            Returns: Json
+          }
       admin_hanger_scans_today: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -13037,6 +13051,7 @@ export type Database = {
         Args: { _street: string; _zip: string }
         Returns: string
       }
+      founding_event_is_bot_ua: { Args: { ua: string }; Returns: boolean }
       founding_home_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -13060,6 +13075,10 @@ export type Database = {
           _price_cents: number
         }
         Returns: string
+      }
+      founding_refresh_burst_bots: {
+        Args: { _session: string }
+        Returns: undefined
       }
       founding_save_partial: {
         Args: {

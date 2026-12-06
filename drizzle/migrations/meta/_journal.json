@@ -2556,6 +2556,20 @@
       "when": 1796486096181,
       "tag": "0364_founding_price_text_auto",
       "breakpoints": true
+    },
+    {
+      "idx": 365,
+      "version": "7",
+      "when": 1796586607405,
+      "tag": "0365_founding_conversion_bot_filtering",
+      "breakpoints": true
+    },
+    {
+      "idx": 366,
+      "version": "7",
+      "when": 1796586820242,
+      "tag": "0366_founding_bot_marker_permissions",
+      "breakpoints": true
     }
   ]
 }

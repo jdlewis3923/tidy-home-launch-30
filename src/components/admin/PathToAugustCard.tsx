@@ -22,12 +22,12 @@ export default function PathToAugustCard() {
     queryKey: ["path-to-august-neighbor"],
     queryFn: async () => {
       const [ev, res] = await Promise.all([
-        supabase.from("founding_events").select("session_id, created_at").eq("src", "neighbor"),
+        supabase.from("founding_events").select("session_id, created_at, is_bot").eq("src", "neighbor"),
         supabase.from("reservations").select("created_at").eq("src", "neighbor").eq("is_test_row", false),
       ]);
       const m = new Map<string, { scans: Set<string>; res: number }>();
       const get = (t: string) => { const k = `${t.slice(0, 7)}-01`; if (!m.has(k)) m.set(k, { scans: new Set(), res: 0 }); return m.get(k)!; };
-      for (const e of ev.data ?? []) get(e.created_at).scans.add(e.session_id ?? e.created_at);
+      for (const e of ev.data ?? []) if (!e.is_bot) get(e.created_at).scans.add(e.session_id ?? e.created_at);
       for (const r of res.data ?? []) get(r.created_at).res++;
       return m;
     },
