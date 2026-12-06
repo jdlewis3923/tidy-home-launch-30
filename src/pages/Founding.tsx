@@ -95,6 +95,7 @@ const KEY = "tidy.founding.v1";
 const SID = "tidy.founding.sid";
 const PRICE_PROMPT_KEY = "tidy.founding.pricePromptShown";
 const RESERVATION_KEY = "tidy.founding.reservationComplete";
+const BUNDLE_SHIMMER_KEY = "tidy.founding.bundleShimmer";
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SVCS: Svc[] = ["cleaning", "lawn", "detailing"];
 const SVC_LABEL: Record<Svc, string> = { cleaning: "House Cleaning", lawn: "Lawn Care", detailing: "Car Care" };
@@ -105,6 +106,20 @@ const blank = (zip: string, src: string): State => ({
   zip, src, step: zip ? "services" : "zip", services: [], beds: "", baths: "", lawn: null, car: null,
   cadence: { cleaning: "biweekly", lawn: "biweekly" }, gifts: [], first: "", last: "", email: "", phone: "", street: "", sms: false, day: "", time: "morning",
 });
+
+/** Step-2 gift callout. The shimmer plays once per visit; the flag lives in sessionStorage. */
+function FoundingBundleCallout({ n, es }: { n: number; es: boolean }) {
+  const played = useMemo(() => {
+    try { return sessionStorage.getItem(BUNDLE_SHIMMER_KEY) === "1"; } catch { return false; }
+  }, []);
+  useEffect(() => {
+    if (!played) { try { sessionStorage.setItem(BUNDLE_SHIMMER_KEY, "1"); } catch { /* ok */ } }
+  }, [played]);
+  return <div className={`founding-bundle-callout ${n >= 2 ? 'is-unlocked' : ''}${played ? ' is-shimmer-once' : ''}`} role="status" aria-live="polite">
+    {n >= 2 ? <Check aria-hidden="true" /> : <Gift aria-hidden="true" />}
+    <span>{n >= 3 ? (es ? 'Dos add-ons premium gratis desbloqueados' : 'Two free premium add-ons unlocked') : n === 2 ? (es ? 'Add-on premium gratis desbloqueado' : 'Free premium add-on unlocked') : (es ? 'Agrega un 2º servicio → recibe un add-on premium gratis cada mes (valor hasta $55). Agrega los 3 → recibe dos.' : 'Add a 2nd service → get a free premium add-on every month (up to $55 value). Add all 3 → get two.')}</span>
+  </div>;
+}
 
 function sessionId() {
   try {
@@ -300,7 +315,7 @@ export default function Founding() {
   const anyQuote = lines.some((l) => l?.quote);
   const giftCount = s.services.length >= 3 ? 2 : s.services.length === 2 ? 1 : 0;
   const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => s.services.includes(a.service));
-  const BEST_VALUE_GIFTS = new Set(['interior_windows', 'blinds_shutters', 'patio_lanai_furniture', 'leaf_debris_cleanup']);
+  const BEST_VALUE_GIFTS = new Set(['interior_windows', 'blinds_shutters', 'patio_lanai_furniture', 'leaf_debris_cleanup', 'interior_protect_condition']);
   const showPlanBar = !!s.priceSeen && (s.step === "services" || s.step === "sizes" || s.step === "price");
 
   // One exit-save prompt per browser session; the reservation itself never triggers it.
@@ -579,10 +594,7 @@ export default function Founding() {
               <div>
                 <Button variant="link" className="p-0" onClick={() => go("zip")}>{s.zip} · {t("Change ZIP")}</Button>
                 <h2 className="founding-services-heading">{t("Pick your services")}</h2>
-                {(() => { const n = s.services.length; const es = language === 'es'; return <div className={`founding-bundle-callout ${n >= 2 ? 'is-unlocked' : ''}`} role="status" aria-live="polite">
-                  {n >= 2 ? <Check aria-hidden="true" /> : <Gift aria-hidden="true" />}
-                  <span>{n >= 3 ? (es ? 'Dos add-ons premium gratis desbloqueados' : 'Two free premium add-ons unlocked') : n === 2 ? (es ? 'Add-on premium gratis desbloqueado' : 'Free premium add-on unlocked') : (es ? 'Agrega un 2º servicio → recibe un add-on premium gratis cada mes (valor hasta $55). Agrega los 3 → recibe dos.' : 'Add a 2nd service → get a free premium add-on every month (up to $55 value). Add all 3 → get two.')}</span>
-                </div>; })()}
+                <FoundingBundleCallout n={s.services.length} es={language === 'es'} />
                 <div className="founding-service-list">
                   {SVCS.map(svc => <div key={svc} className="founding-service-row">
                     <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
