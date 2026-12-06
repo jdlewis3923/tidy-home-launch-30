@@ -472,6 +472,7 @@ export default function Founding() {
     const num = result?.founding && result.number ? (es ? `Eres el Hogar Fundador #${result.number} en ${s.zip}. ` : `You're Founding Home #${result.number} in ${s.zip}. `) : "";
     return `${num}${es ? "Tu tarifa fundadora está asegurada. Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Your founding rate is locked. Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
   };
+  const priceStartLine = startsLine(launchCfg, lang, s.services, 'long', true);
   if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),preferred:`${t(s.day)} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className={`founding-landing min-h-screen bg-background text-ink ${showPlanBar ? "founding-has-plan-bar" : ""}`}>
@@ -533,9 +534,11 @@ export default function Founding() {
             {s.step !== "price" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">
                 <span aria-hidden="true" />
-                {left > 0
-                  ? <><strong>{left} {t("of")} {FOUNDING_CAP}</strong> {t("founding homes left in")} {s.zip}{left === FOUNDING_CAP ? <> · {t("Founding pricing is open now.")}</> : null}</>
-                  : <>{t("Founding homes are fully reserved in")} {s.zip}</>}
+                <div className="founding-live-count-message">
+                  {left > 0
+                    ? <><strong>{left} {t("of")} {FOUNDING_CAP}</strong> {t("founding homes left in")} {s.zip}{left === FOUNDING_CAP ? <> · {t("Founding pricing is open now.")}</> : null}</>
+                    : <>{t("Founding homes are fully reserved in")} {s.zip}</>}
+                </div>
               </div>
             )}
 
@@ -646,7 +649,7 @@ export default function Founding() {
                   </div>
                   {s.yearly && priced.filter(l => l.service === 'cleaning').map(l => <p key={l.service} className="font-bold text-foreground">{language === 'es' ? 'Limpieza · pago anual' : 'Cleaning · yearly payment'}: ${(cleaningAnnualCents(l.size as CleaningSize, l.cadence) / 100).toLocaleString(language === 'es' ? 'es-US' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>)}
                 </div>}
-                <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{startsLine(launchCfg, lang, s.services, 'long', true)}.</p>
+                {priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
                 <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? We come back within 48 hours, free.")}</p>
                 </div>
                 <div className="founding-services-title"><h2>{language === 'es' ? 'Tus servicios' : 'Your Services'}</h2><Button variant="link" onClick={() => go('services')}>{language === 'es' ? 'Cambiar servicios' : 'Change services'}</Button></div>
@@ -825,7 +828,7 @@ export default function Founding() {
       </main>
       {showPlanBar && (
         <aside className="founding-plan-bar" data-testid="founding-plan-bar" aria-label={language === "es" ? "Tu plan" : "Your plan"}>
-          <div className="founding-plan-bar-total">
+          <div className="founding-plan-bar-total min-w-0">
             <span>{language === "es" ? "Tu plan" : "Your plan"}</span>
             <strong>{money(total)}<small>{per}</small></strong>
             {giftCount > 0 && <p>{language === "es"
