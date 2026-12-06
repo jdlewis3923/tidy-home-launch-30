@@ -663,7 +663,8 @@ export default function Founding() {
                         const picked = s.gifts.includes(a.key);
                         return <Button key={a.key} variant="outline" type="button" aria-pressed={picked} className={`founding-addon-choice ${picked ? 'is-selected' : ''}`} onClick={() => set({ gifts: picked ? s.gifts.filter(g => g !== a.key) : [...s.gifts, a.key].slice(-giftCount) })}>
                           <img src={addonPhotos[`/src/assets/founding-addons/${a.key}.jpg`]} alt="" width={88} height={66} loading="lazy" />
-                          <span><strong>{t(a.name)}</strong><small>{money(a.price)} {t("value")}</small>{BEST_VALUE_GIFTS.has(a.key) && <em className="founding-best-value">{language === 'es' ? 'Mejor valor' : 'Best value'}</em>}</span><span className="founding-choice-check">{picked && <Check aria-hidden="true" />}</span>
+                          {BEST_VALUE_GIFTS.has(a.key) && <em className="founding-best-value">{language === 'es' ? 'Mejor valor' : 'Best value'}</em>}
+                          <span><strong>{t(a.name)}</strong><small>{money(a.price)} {t("value")}</small></span><span className="founding-choice-check">{picked && <Check aria-hidden="true" />}</span>
                         </Button>;
                       })}
                     </div>
