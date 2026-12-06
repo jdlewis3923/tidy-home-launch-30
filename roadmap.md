@@ -1,3 +1,9 @@
+# Founding ZIP typography revision — Dec 6
+- [x] Replace both rejected label fonts and make ZIPs larger, bold, and less cramped.
+- [x] Give city names a sophisticated, slightly extended treatment.
+- [x] Review English and Spanish at 375px and desktop and run focused checks.
+- [x] Commit the verified typography revision.
+
 # Founding visual refinements — Dec 6
 - [x] Double the hero headlight-flash frequency without changing the hero composition.
 - [x] Refine the city/ZIP typography within the existing ZIP-card design.

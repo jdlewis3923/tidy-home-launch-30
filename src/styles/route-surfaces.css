@@ -67,8 +67,8 @@
 .founding-sticky-quote span { font-size: .86rem; font-weight: 800; }
 .founding-sticky-quote small { max-width: 46%; color: hsl(var(--gold)); font-size: .7rem; font-weight: 700; line-height: 1.25; text-align: right; }
 .founding-zip-choice { display: grid; grid-template-columns: 74px 1fr; align-items: center; text-align: left; }
-.founding-landing .founding-zip-choice strong { color: hsl(var(--primary)); font-family: "Inter", system-ui, sans-serif; font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .09em; }
-.founding-zip-choice span { color: hsl(var(--navy)); font-family: "Poppins", system-ui, sans-serif; font-size: .92rem; font-weight: 500; letter-spacing: -.015em; }
+.founding-landing .founding-zip-choice strong { color: hsl(var(--primary)); font-family: "Archivo Variable", "Archivo", sans-serif; font-size: .98rem; font-weight: 800; font-stretch: 100%; font-variant-numeric: tabular-nums; letter-spacing: .045em; }
+.founding-zip-choice span { color: hsl(var(--navy)); font-family: "Archivo Variable", "Archivo", sans-serif; font-size: .96rem; font-weight: 500; font-stretch: 110%; letter-spacing: .015em; }
 .founding-other-zip summary { min-height: 40px; cursor: pointer; color: hsl(var(--text-mid)); font-size: .75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .founding-has-plan-bar { padding-bottom: 112px; }
 .founding-plan-bar { position: fixed; right: 0; bottom: 16px; left: 0; z-index: 70; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; width: min(calc(100% - 32px), 720px); margin: 0 auto; border: 1px solid hsl(var(--gold) / .38); border-radius: 14px; background: hsl(var(--navy) / .97); padding: 14px 14px 14px 20px; box-shadow: 0 -10px 34px hsl(var(--navy) / .22), 0 14px 36px hsl(var(--navy) / .24); backdrop-filter: blur(16px); animation: founding-sticky-enter 280ms cubic-bezier(.22,1,.36,1) both; }
@@ -180,8 +180,8 @@
   .founding-quote-card > p:first-child { margin-bottom: 8px; font-size: .7rem; }
   .founding-zip-grid { grid-template-columns: minmax(0, 1fr); gap: 8px !important; }
   .founding-zip-grid .founding-zip-choice { display: flex; width: 100%; min-height: 64px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 9px 12px; text-align: center; }
-  .founding-zip-grid .founding-zip-choice strong { font-size: .8rem; line-height: 1.1; }
-  .founding-zip-grid .founding-zip-choice span { font-size: .95rem; line-height: 1.2; }
+  .founding-zip-grid .founding-zip-choice strong { font-size: 1rem; line-height: 1.15; }
+  .founding-zip-grid .founding-zip-choice span { font-size: 1rem; line-height: 1.2; }
   .founding-quote-card button, .founding-quote-card input, .founding-quote-card select { min-height: 44px; }
   .founding-quote-card > div > button:last-child, .founding-quote-card form > button:not([type="button"]) { min-height: 52px; }
   .founding-quote-card fieldset { margin-bottom: 8px; }
@@ -836,8 +836,8 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .founding-quote-card > p:first-child { margin-bottom: 8px; font-size: .7rem; }
   .founding-zip-grid { grid-template-columns: minmax(0, 1fr); gap: 8px !important; }
   .founding-zip-grid .founding-zip-choice { display: flex; width: 100%; min-height: 64px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 9px 12px; text-align: center; }
-  .founding-zip-grid .founding-zip-choice strong { font-size: .8rem; line-height: 1.1; }
-  .founding-zip-grid .founding-zip-choice span { font-size: .95rem; line-height: 1.2; }
+  .founding-zip-grid .founding-zip-choice strong { font-size: 1rem; line-height: 1.15; }
+  .founding-zip-grid .founding-zip-choice span { font-size: 1rem; line-height: 1.2; }
   .founding-quote-card button, .founding-quote-card input, .founding-quote-card select { min-height: 44px; }
   .founding-quote-card > div > button:last-child, .founding-quote-card form > button:not([type="button"]) { min-height: 52px; }
   .founding-quote-card fieldset { margin-bottom: 8px; }
