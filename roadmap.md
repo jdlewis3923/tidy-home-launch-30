@@ -1,3 +1,8 @@
+# Updated stacked Founding mockup — Dec 6
+- [x] Compact branded header on steps 2–5; stacked Home/Lawn/Car size sections and live inclusions.
+- [x] Preserve canonical pricing, custom quotes, sticky bar, exit sheet and analytics.
+- [x] Verify 375/390px and desktop in EN/ES, commit and request publication.
+
 # Approved Founding size-step mockup — Dec 6
 - [x] Generate and optimize 13 consistent size illustrations.
 - [x] Apply the shared single-service editor, cards, bathrooms and cadence controls without changing catalog values.

@@ -11,3 +11,7 @@ export function sizeEditorReady(service: CanonService, size: SizeSelection | nul
 export function nextSizeEditor(services: CanonService[], completed: CanonService[], current: CanonService): CanonService | null {
   return services.find(service => service !== current && !completed.includes(service)) ?? null;
 }
+
+export function firstMissingSizeService(services: CanonService[], sizeFor: (service: CanonService) => SizeSelection | null, frequencyFor: (service: CanonService) => CanonCadence | null, bathrooms: string): CanonService | null {
+  return (['cleaning', 'lawn', 'detailing'] as const).find(service => services.includes(service) && !sizeEditorReady(service, sizeFor(service), frequencyFor(service), bathrooms)) ?? null;
+}

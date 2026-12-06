@@ -21,7 +21,7 @@ import { FOUNDING_ZIPS, FOUNDING_CAP, FOUNDING_BENEFITS, startsLine, publicLaunc
 import { useLaunchConfig } from "@/hooks/useLaunchConfig";
 import { lookupKeyFor, cleaningSizeFromRange, cleaningAnnualCents, CLEANING_MONTHLY, cleaningBand, VISITS_PER_MONTH, BILLED_MONTHLY, SIZE_PRICES, type CleaningSize, type CanonCadence, type CanonSize, type SizeSelection } from "@/lib/pricing-canon";
 import FoundingSizeEditor from '@/components/FoundingSizeEditor';
-import { nextSizeEditor } from '@/lib/foundingSizeEditor';
+import FoundingCompactHeader from '@/components/FoundingCompactHeader';
 import CleaningWalkthroughSlots from '@/components/CleaningWalkthroughSlots';
 import { Button } from '@/components/ui/button';
 import { GIFT_ELIGIBLE_ADDONS } from "@/lib/addon-catalog";
@@ -255,7 +255,7 @@ export default function Founding() {
   const motionRoot = useRef<HTMLDivElement>(null);
   // Every step change requests a scroll; the effect below runs after React has rendered the new step.
   const [scrollRequest, setScrollRequest] = useState(0);
-  const scrollQuoteIntoView = () => quoteCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollQuoteIntoView = () => (document.querySelector<HTMLElement>('.founding-compact-header') ?? quoteCardRef.current)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const go = (step: Step, patch: Partial<State> = {}) => {
     set({ ...patch, step });
     setScrollRequest((n) => n + 1);
@@ -468,9 +468,8 @@ export default function Founding() {
     go("sizes", { ...serviceAddition(service), editingService: service });
   };
 
-  const activeService = s.editingService && s.services.includes(s.editingService) ? s.editingService : s.services[0];
   const sizeChosen = (service: Svc) => s.sizeChoices?.includes(service) || (s.priceSeen && s.completedSizes === undefined);
-  const frequencyFor = (service: Svc): CanonCadence | null => service === 'detailing' ? null : (s.frequencyChoices?.includes(service) || (s.priceSeen && s.completedSizes === undefined)) ? s.cadence[service] : null;
+  const frequencyFor = (service: Svc): CanonCadence | null => service === 'detailing' ? null : s.cadence[service];
 
   const completionReady = (step: Step): boolean => step === 'done';
   const doneNextSteps = () => {
@@ -481,7 +480,7 @@ export default function Founding() {
   const priceStartLine = startsLine(launchCfg, lang, s.services, 'long', true);
   if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),preferred:`${t(s.day)} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
-    <div ref={motionRoot} className={`founding-landing min-h-screen bg-background text-ink ${showPlanBar ? "founding-has-plan-bar" : ""}`}>
+    <div ref={motionRoot} className={`founding-landing min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
       <Helmet>
         <html lang={language} />
@@ -525,19 +524,20 @@ export default function Founding() {
         </div>
       </header>
 
+      {s.step !== "zip" && <FoundingCompactHeader current={["zip", "services", "sizes", "price", "reserve"].indexOf(s.step)} language={language} />}
       <main className="founding-landing-main">
         <div className="founding-quote-wrap">
-          <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""}`}>
-            {s.step !== "done" && (() => {
+          <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
+            {s.step !== "done" && s.step !== "sizes" && (() => {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
               const es = language === "es";
               const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reserva"] : ["ZIP", "Services", "Size", "Price", "Reserve"];
               const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", "Tu precio fundador", "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", "Your founding price", "Reserve your spot"];
               const cur = Math.max(0, order.indexOf(s.step));
-              return <><CheckoutStepper labels={labels} current={cur} />{s.step === "sizes" ? <h2 className="founding-size-title"><span>{es ? "Tamaño" : "Size"}</span>{es ? " y frecuencia" : " and frequency"}</h2> : <CheckoutBand level={2} title={titles[cur]} />}</>;
+              return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} />}<CheckoutBand level={2} title={titles[cur]} /></>;
             })()}
-            {s.step !== "done" && s.step !== "price" && <p className={`founding-fine mb-3 text-xs text-ink-faint ${s.step === "sizes" ? "founding-size-subtitle" : "text-center"}`}>{t("See your price in 60 seconds. No card. No account.")}</p>}
-            {s.step !== "price" && isZip(s.zip) && left !== null && (
+            {s.step !== "done" && s.step !== "price" && s.step !== "sizes" && <p className="founding-fine mb-3 text-xs text-ink-faint text-center">{t("See your price in 60 seconds. No card. No account.")}</p>}
+            {s.step !== "price" && s.step !== "sizes" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">
                 <span aria-hidden="true" />
                 <div className="founding-live-count-message">
@@ -548,7 +548,7 @@ export default function Founding() {
               </div>
             )}
 
-            {isZip(s.zip) && left !== null && <div className="tidy-capacity-track" role="progressbar" aria-label={t("founding homes reserved")} aria-valuemin={0} aria-valuemax={FOUNDING_CAP} aria-valuenow={FOUNDING_CAP - left}><span style={{ transform: `scaleX(${(FOUNDING_CAP - left) / FOUNDING_CAP})` }} /></div>}
+            {s.step !== "sizes" && isZip(s.zip) && left !== null && <div className="tidy-capacity-track" role="progressbar" aria-label={t("founding homes reserved")} aria-valuemin={0} aria-valuemax={FOUNDING_CAP} aria-valuenow={FOUNDING_CAP - left}><span style={{ transform: `scaleX(${(FOUNDING_CAP - left) / FOUNDING_CAP})` }} /></div>}
 
             {/* ZIP is always the dedicated first step. QR codes carry source attribution only. */}
             {s.step === "zip" && (
@@ -589,21 +589,13 @@ export default function Founding() {
               </div>
             )}
 
-            {s.step === "sizes" && activeService && (
-              <FoundingSizeEditor language={language} services={s.services} active={activeService}
-                size={sizeChosen(activeService) ? (activeService === 'cleaning' ? s.cleaningRange ?? null : sizeOf(activeService)) : null}
-                cadence={frequencyFor(activeService)} bathrooms={s.baths} t={t}
-                frequencyFor={frequencyFor} sizeFor={service => sizeChosen(service) ? sizeOf(service) : null}
-                onService={editingService => set({ editingService })}
-                onSize={size => set({ ...(activeService === 'cleaning' ? { cleaningRange: size } : activeService === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), activeService])] })}
-                onCadence={cadence => { if (activeService !== 'detailing') set({ cadence: { ...s.cadence, [activeService]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), activeService])] }); }}
+            {s.step === "sizes" && s.services.length > 0 && (
+              <FoundingSizeEditor language={language} services={s.services} bathrooms={s.baths}
+                frequencyFor={frequencyFor} sizeFor={service => sizeChosen(service) ? (service === 'cleaning' ? s.cleaningRange ?? null : sizeOf(service)) : null}
+                onSize={(service, size) => set({ ...(service === 'cleaning' ? { cleaningRange: size } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] })}
+                onCadence={(service, cadence) => { if (service !== 'detailing') set({ cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
                 onBathrooms={baths => set({ baths })}
-                onContinue={() => {
-                  const completedSizes = [...new Set([...(s.completedSizes ?? []), activeService])];
-                  const next = nextSizeEditor(s.services, completedSizes, activeService);
-                  if (next) { set({ editingService: next, completedSizes }); setScrollRequest(n => n + 1); }
-                  else go('price', { completedSizes });
-                }}
+                onContinue={() => go('price', { completedSizes: [...s.services] })}
                 onBack={() => go(s.priceSeen ? 'price' : 'services')} />
             )}
 

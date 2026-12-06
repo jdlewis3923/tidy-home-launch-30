@@ -1504,3 +1504,104 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-size-editor > .founding-back { align-self: flex-start; margin-top: -14px; padding: 0; }
 @media (min-width: 768px) { .founding-landing .founding-size-title { font-size: 36px; } .founding-size-option img { height: 110px; } .founding-quote-card .founding-size-option { min-height: 205px; padding: 16px; } .founding-size-option > strong { font-size: 17px; } .founding-size-range { font-size: 13px; } .founding-size-hint { font-size: 12px; } .founding-editor-chip strong { font-size: 13px; } .founding-quote-card .founding-frequency-option { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .founding-size-option { transition: none; } }
+
+/* Second approved Founding mockup: one continuous, canonical-state editor. */
+.founding-compact-flow { --size-card-selected: 47 100% 92%; --size-chip-paper: 213 76% 96%; }
+.founding-compact-flow > .founding-landing-hero { display: none; }
+.founding-compact-header { --navy: var(--booking-navy); position: relative; min-height: 0; overflow: clip; background: hsl(var(--navy)); color: hsl(var(--primary-foreground)); padding: 22px 0 46px; }
+.founding-compact-inner { width: min(100% - 40px, 844px); margin: auto; position: relative; }
+.founding-compact-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.founding-compact-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.founding-compact-brand .tidy-logo-lockup img { height: 48px; }
+.founding-brand-divider { height: 36px; width: 1px; flex: none; background: hsl(var(--primary-foreground) / .4); }
+.founding-compact-brand strong { font-size: 23px; line-height: 1.2; font-weight: 800; display: block; }
+.founding-compact-brand small { display: block; font-size: 9px; font-weight: 500; line-height: 1.7; }
+.founding-compact-right { display: flex; align-items: center; gap: 18px; }
+.founding-compact-services { font-size: 11px; font-weight: 650; white-space: nowrap; }
+.founding-compact-services b { color: hsl(var(--gold)); padding: 0 3px; }
+.founding-header-palm { position: absolute; right: -10px; top: -20px; width: 130px; height: 130px; opacity: .12; transform: rotate(-35deg); pointer-events: none; }
+.founding-compact-header .checkout-steps { padding: 26px 0 8px; background: transparent; color: hsl(var(--primary-foreground)); }
+.founding-compact-header .checkout-step-circle { background: hsl(var(--card)); color: hsl(var(--navy)); border-color: hsl(var(--card)); }
+.founding-compact-header .is-complete .checkout-step-circle { border: 2px solid hsl(var(--primary-foreground)); }
+.founding-compact-header .is-current .checkout-step-circle { background: hsl(var(--gold)); border-color: hsl(var(--gold)); }
+.founding-compact-header .checkout-step-label { color: hsl(var(--primary-foreground)); }
+.founding-compact-header .is-current .checkout-step-label { color: hsl(var(--gold)); }
+.founding-compact-header .checkout-step-line { background: hsl(var(--primary-foreground) / .3); }
+.founding-compact-header .checkout-step-line span { background: hsl(var(--gold)); }
+.founding-compact-flow .founding-quote-wrap { margin-top: -28px; }
+.founding-compact-flow .founding-quote-card { border-radius: 28px 28px 18px 18px; }
+.founding-compact-flow .founding-quote-overview { background: hsl(var(--card)); padding: 20px 14px; box-shadow: var(--founding-shadow); }
+.founding-quote-card.founding-stacked-card { --card: var(--primary-foreground); overflow: clip; background: hsl(var(--card)); }
+.founding-size-editor { --navy: var(--booking-navy); gap: 0; }
+.founding-stacked-title { position: relative; isolation: isolate; padding: 4px 0 24px; }
+.founding-stacked-title > img { position: absolute; z-index: -1; top: -28px; right: -28px; width: 45%; height: 180px; object-fit: cover; opacity: .27; mask-image: linear-gradient(to left, hsl(var(--card)), transparent), linear-gradient(to bottom, hsl(var(--card)) 45%, transparent); mask-composite: intersect; pointer-events: none; }
+.founding-stacked-title .founding-size-title { margin-top: 14px; }
+.founding-stacked-title .founding-size-subtitle { font-size: 12px; color: hsl(var(--ink-faint)); margin: 0; max-width: 75%; }
+.founding-stacked-service { min-width: 0; padding: 26px 0; border-top: 1px solid hsl(var(--border)); scroll-margin-top: 22px; transition: background var(--motion-ui); }
+.founding-stacked-service-header { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-height: 60px; margin-bottom: 20px; }
+.founding-stacked-service-header > img { position: absolute; z-index: -1; top: -12px; right: -12px; width: 36%; height: 86px; object-fit: cover; opacity: .35; mask-image: linear-gradient(to left, hsl(var(--card)), transparent), linear-gradient(to bottom, transparent, hsl(var(--card)) 20% 60%, transparent); mask-composite: intersect; pointer-events: none; }
+.founding-editor-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; background: hsl(var(--size-chip-paper)); color: hsl(var(--navy)); }
+.founding-editor-icon svg { width: 24px; height: 24px; stroke-width: 1.8; }
+.founding-stacked-service-header h3 { font-size: 21px; font-weight: 800; line-height: 1.3; color: hsl(var(--navy)); margin: 0; }
+.founding-stacked-service-header p, .founding-frequency-heading p { font-size: 11px; line-height: 1.5; color: hsl(var(--ink-faint)); margin-top: 3px; }
+.founding-size-grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.founding-size-grid-three .founding-size-option { padding: 9px; min-height: 157px; }
+.founding-size-grid-three .founding-size-option img { width: 100%; height: 68px; margin-left: 0; }
+.founding-size-grid-three .founding-size-option strong { font-size: 12px; }
+.founding-size-grid-three .founding-size-range { font-size: 9px; }
+.founding-size-grid-three .founding-size-radio { width: 18px; height: 18px; top: 8px; right: 8px; }
+.founding-stacked-block { margin-top: 24px; }
+.founding-stacked-subheading { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 750; margin-bottom: 14px; color: hsl(var(--navy)); }
+.founding-stacked-subheading svg { width: 20px; height: 20px; }
+.founding-bathroom-segments { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.founding-quote-card .founding-bathroom-segments .founding-frequency-option[aria-checked=true] { background: hsl(var(--size-card-selected)); color: hsl(var(--navy)); border-width: 2px; }
+.founding-quote-card .founding-frequency-option[aria-checked=true] { color: hsl(var(--gold)); }
+.founding-bathroom-note { display: flex; align-items: flex-start; gap: 7px; }
+.founding-bathroom-note svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+.founding-frequency-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.founding-frequency-heading h4 { font-size: 17px; font-weight: 750; color: hsl(var(--navy)); }
+.founding-quote-card .founding-lawn-custom { display: flex; justify-content: flex-start; width: 100%; height: auto; gap: 10px; padding: 13px; border-radius: 12px; margin-top: 16px; background: hsl(var(--size-chip-paper)); color: hsl(var(--navy)); white-space: normal; text-align: left; font-size: 11px; line-height: 1.5; }
+.founding-lawn-custom svg { width: 20px; height: 20px; flex: none; }
+.founding-lawn-custom[aria-pressed=true] { outline: 2px solid hsl(var(--gold)); }
+.founding-car-inclusion > span { flex: 1; }
+.founding-included-box { margin-top: 24px; border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 14px; background: hsl(var(--founding-soft)); }
+.founding-included-heading { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 12px; margin-bottom: 12px; }
+.founding-included-heading h4 { font-size: 14px; font-weight: 750; color: hsl(var(--navy)); }
+.founding-included-box ul { display: grid; gap: 8px; list-style: none; }
+.founding-included-box li { position: relative; padding-left: 15px; font-size: 11px; line-height: 1.55; color: hsl(var(--navy)); }
+.founding-included-box li::before { content: ''; position: absolute; left: 0; top: .5em; width: 5px; height: 5px; border-radius: 50%; background: hsl(var(--gold)); }
+.founding-quote-card .founding-included-link { display: block; max-width: 100%; min-height: 44px; height: auto; padding: 12px 0 0; color: hsl(var(--primary)); text-decoration: underline; text-decoration-color: hsl(var(--primary)); text-align: left; white-space: normal; font-size: 11px; line-height: 1.6; box-shadow: none; }
+.founding-editor-footer { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; padding-top: 22px; border-top: 1px solid hsl(var(--border)); }
+.founding-quote-card .founding-editor-back { height: auto; min-height: 54px; border: 1px solid hsl(var(--border)); border-radius: 999px; background: hsl(var(--card)); color: hsl(var(--navy)); font-size: 13px; gap: 6px; box-shadow: var(--size-card-shadow); }
+.founding-editor-back svg { width: 16px; }
+.founding-quote-card .founding-editor-continue { font-size: 14px; padding: 12px; height: auto; white-space: normal; }
+.founding-quote-card .founding-editor-continue[aria-disabled=true] { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); box-shadow: none; }
+.founding-section-missing { background: hsl(var(--gold) / .09); outline: 2px solid hsl(var(--gold) / .4); outline-offset: 6px; }
+.founding-editor-scope-sheet { max-height: 88dvh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 24px; }
+.founding-editor-scope-sheet > div:first-child { margin-bottom: 24px; }
+@media (max-width: 767px) {
+  .founding-compact-inner { width: calc(100% - 32px); }
+  .founding-compact-header { padding-top: 16px; }
+  .founding-compact-brand { gap: 8px; }
+  .founding-compact-brand .tidy-logo-lockup img { height: 38px; }
+  .founding-compact-brand strong { font-size: 19px; }
+  .founding-compact-brand small { font-size: 7px; }
+  .founding-compact-right { flex-direction: column; align-items: flex-end; gap: 5px; }
+  .founding-compact-services { font-size: 8px; }
+  .founding-compact-services b { padding: 0 1px; }
+  .founding-compact-right .founding-language button { padding: 2px 6px; min-height: 28px; height: 28px; font-size: 9px; }
+  .founding-compact-flow .founding-quote-wrap { width: calc(100% - 20px); }
+  .founding-stacked-card { padding: 20px 14px; }
+  .founding-stacked-title .founding-size-title { font-size: 29px; }
+  .founding-stacked-title .founding-size-subtitle { max-width: 90%; }
+}
+@media (min-width: 768px) {
+  .founding-stacked-service { padding: 32px 0; }
+  .founding-size-grid-three .founding-size-option { min-height: 195px; padding: 16px; }
+  .founding-size-grid-three .founding-size-option img { height: 105px; }
+  .founding-size-grid-three .founding-size-option strong { font-size: 16px; }
+  .founding-size-grid-three .founding-size-range { font-size: 12px; }
+  .founding-included-box { display: grid; grid-template-columns: 190px 1fr; gap: 22px; }
+  .founding-included-heading { border-bottom: 0; border-right: 1px solid hsl(var(--border)); padding-bottom: 0; margin-bottom: 0; }
+  .founding-included-box li, .founding-included-link { font-size: 12px; }
+}
