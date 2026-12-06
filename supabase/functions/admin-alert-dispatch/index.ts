@@ -87,21 +87,23 @@ async function alertPerson(admin: SupabaseClient, a: Alert): Promise<string | nu
   return [name || 'Unknown name', phone.length === 10 ? `(…${phone.slice(-4)})` : ''].join(' ').trim();
 }
 
+import { isQaOwnerItem, ownerDigestSms } from '../_shared/owner-digest.ts';
 async function sendUrgent(admin: SupabaseClient, a: Alert, reminder: boolean) {
   // Test/agent/admin sessions must never notify the owner (email, SMS or push).
-  if (a.context?.is_test === true) {
+  if (a.context?.is_test === true || isQaOwnerItem(`${a.title ?? ''} ${a.what ?? ''}`)) {
     await admin.from('admin_alerts').update({ notify_result: 'test_suppressed', resolved_at: new Date().toISOString() }).eq('id', a.id);
     return { sms: 'test_suppressed', email: 'test_suppressed' };
   }
   const f = fourLines(a);
   const prefix = reminder ? 'STILL OPEN' : 'URGENT';
   const who = await alertPerson(admin, a).catch(() => null);
-  const smsBody = `Tidy ${prefix}\n${who ? `WHO: ${who}\n` : ''}WHAT: ${f.what}\nWHY TODAY: ${f.why}\nIF IGNORED: ${f.ifIgnored}\nDO: ${f.doUrl}`;
+  const short = typeof a.context?.sms_short === 'string' ? String(a.context.sms_short).slice(0, 160) : null;
+  const smsBody = short ?? `Tidy ${prefix}\n${who ? `WHO: ${who}\n` : ''}WHAT: ${f.what}\nWHY TODAY: ${f.why}\nIF IGNORED: ${f.ifIgnored}\nDO: ${f.doUrl}`;
   let sms = 'not_sent';
   try {
     const res = await vendorFetch(`${URL_}/functions/v1/send-twilio-sms`, {
       method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to_phone_e164: OWNER_PHONE, body: smsBody.slice(0, 600), idempotency_key: `admin-alert:${a.id}:${reminder ? 'r' : 'n'}`, template_name: 'admin_urgent_alert', triggered_by: 'admin-alert-dispatch', skip_window: true, admin_channel: 'urgent' }),
+      body: JSON.stringify({ to_phone_e164: OWNER_PHONE, body: short ? smsBody : smsBody.slice(0, 600), idempotency_key: `admin-alert:${a.id}:${reminder ? 'r' : 'n'}`, template_name: 'admin_urgent_alert', triggered_by: 'admin-alert-dispatch', skip_window: true, admin_channel: 'urgent' }),
     });
     const out = await res.json().catch(() => ({}));
     sms = out?.sent ? 'sent' : `failed:${out?.error ?? res.status}`;
@@ -153,7 +155,7 @@ async function sendVoicemail(admin: SupabaseClient, a: Alert) {
 }
 
 const canSendNow = (_a: Alert) => isDaytime();
-const open = (a: Alert) => a.context?.is_test !== true && !a.resolved_at && !(a.snoozed_until && Date.parse(a.snoozed_until) > Date.now());
+const open = (a: Alert) => a.context?.is_test !== true && !isQaOwnerItem(`${a.title ?? ''} ${a.what ?? ''}`) && !a.resolved_at && !(a.snoozed_until && Date.parse(a.snoozed_until) > Date.now());
 
 async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force = false, preview = false) {
   if (!preview && !ownerAlertWindowOpen()) return {skipped: 'outside_owner_hours'};
@@ -170,7 +172,7 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   ]);
   if (alertError || testPError || testAError) throw new Error(alertError?.message ?? testPError?.message ?? testAError?.message);
   const testIds = new Set<string>([...(testP ?? []).map((p) => p.applicant_id), ...(testA ?? []).map((a) => a.id)]);
-  const all = visibleDigestAlerts((alerts ?? []) as Alert[], testIds);
+  const all = visibleDigestAlerts((alerts ?? []) as Alert[], testIds).filter((a) => !isQaOwnerItem(`${a.title ?? ''} ${a.what ?? ''}`));
   const urgentOpen = all.filter((a) => a.tier === 'urgent');
   const recent = all.filter((a) => a.tier !== 'urgent' && a.created_at >= since);
   const mustDo = all.filter((a) => a.tier !== 'urgent' && ((a.due_date && a.due_date <= today) || a.level === 'action') && a.created_at >= since);
@@ -394,11 +396,9 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
     : { sent: false, reason: 'empty' };
   let sms = 'skipped';
   if (edition === 'today') {
-    const line1 = nothing ? 'Nothing needs you today.' : `${mustDo.length} to do today${needsTeam.length?` · ${needsTeam.length} Estate Plus need teams`:''}`;
-    const line2 = urgentOpen.length ? `${urgentOpen.length} unresolved urgent` : (anyNumbers ? `Yesterday: ${numbers.slice(0, 2).join(', ')}` : 'No unresolved urgent items');
     const res = await vendorFetch(`${URL_}/functions/v1/send-twilio-sms`, {
       method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to_phone_e164: OWNER_PHONE, body: `Tidy Today\n${line1}\n${line2}\nCandidate texts sent: ${textSent.length}${textSent.length ? ` · ${[...new Set(textSent.map(t => t.name))].join(', ')}` : ''}\nFull names and times in your email.\n${SITE}/admin/alerts`.slice(0,1600), idempotency_key: `admin-digest:${today}${force ? `:${Date.now()}` : ''}`, template_name: 'admin_digest_today', triggered_by: 'admin-alert-dispatch', skip_window: true, admin_channel: 'digest' }),
+      body: JSON.stringify({ to_phone_e164: OWNER_PHONE, body: ownerDigestSms('9AM', [...urgentOpen.map((a) => ({ severity: 'urgent', title: a.what ?? a.title })), ...mustDo.map((a) => ({ severity: 'high', title: a.what ?? a.title }))]), idempotency_key: `admin-digest:${today}${force ? `:${Date.now()}` : ''}`, template_name: 'admin_digest_today', triggered_by: 'admin-alert-dispatch', skip_window: true, admin_channel: 'digest' }),
     }).catch(() => null);
     const out = res ? await res.json().catch(() => ({})) : {};
     sms = out?.sent ? 'sent' : `failed:${out?.error ?? res?.status ?? 'network'}`;

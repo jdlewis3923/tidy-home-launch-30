@@ -2182,6 +2182,28 @@ export type Database = {
         }
         Relationships: []
       }
+      connecteam_readback: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          payload?: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       contacts: {
         Row: {
           created_at: string

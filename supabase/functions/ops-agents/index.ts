@@ -12,6 +12,7 @@ const URL_ = Deno.env.get('SUPABASE_URL') ?? '';
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 type DB = ReturnType<typeof createClient>;
 type Exc = { severity: 'urgent' | 'high' | 'normal' | 'info'; title: string; detail?: string; action_label?: string; action_url?: string; dedupe_key?: string };
+import { cleanDigest, isQaOwnerItem, ownerDigestSms } from '../_shared/owner-digest.ts';
 type Ctx = { db: DB; test: boolean; now: Date; et: { hour: number; minute: number; dow: number; date: string } };
 type Result = { checked: number; log: string[]; exceptions: Exc[] };
 
@@ -187,7 +188,7 @@ const AGENTS: Record<string, (c: Ctx) => Promise<Result>> = {
     if (total >= 20 && failed / total > 0.05) ex.push({ severity: 'urgent', title: `Text failures ${Math.round(failed / total * 100)}% this week`, dedupe_key: 'sms:fail' });
     const { count: unconf } = await db.from('social_launch_posts').select('id', { count: 'exact', head: true }).eq('status', 'unconfirmed');
     log.push(`Social posts unconfirmed: ${unconf ?? 0}`);
-    if (unconf) ex.push({ severity: 'high', title: `${unconf} social posts not confirmed live`, detail: 'Not resent automatically.', action_url: '/admin/social', action_label: 'Review', dedupe_key: `social:unconf:${unconf}` });
+    if (unconf) ex.push({ severity: 'high', title: `Social: ${unconf} posts not confirmed live`, detail: 'Not resent automatically.', action_url: '/admin/social', action_label: 'Review', dedupe_key: 'social:unconf' });
     const hr = new Date(now.getTime() - 3.6e6).toISOString();
     const { count: bad } = await db.from('cron_runs').select('id', { count: 'exact', head: true }).gte('scheduled_at', hr).or('timed_out.eq.true,http_status.gte.400');
     log.push(`Failed scheduled jobs last hour: ${bad ?? 0}`);
@@ -196,11 +197,11 @@ const AGENTS: Record<string, (c: Ctx) => Promise<Result>> = {
   },
 
   async digests({ db, test, et }) {
-    const { data } = must(await db.from('ops_agent_exceptions').select('severity,title,action_url').is('resolved_at', null).eq('is_test', test));
-    const order = { urgent: 0, high: 1, normal: 2, info: 3 } as Record<string, number>;
-    const list = (data ?? []).sort((a: any, b: any) => order[a.severity] - order[b.severity]);
+    const { data } = must(await db.from('ops_agent_exceptions').select('severity,title,action_url,is_test').is('resolved_at', null).eq('is_test', test));
+    const list = test ? (data ?? []) : cleanDigest(data ?? []);
     if (!test && list.length) {
-      await db.from('admin_alerts').insert({ alert_type: 'ops_digest', level: list.some((x: any) => x.severity === 'urgent') ? 'critical' : 'action', category: 'operations', title: `${et.hour < 12 ? '9 AM' : '9 PM'} ops digest: ${list.length} open`, body: list.slice(0, 25).map((x: any) => `• [${x.severity}] ${x.title}`).join('\n'), action_label: 'Open agents', action_url: '/admin/agents', dedupe_key: `ops_digest:${et.date}:${et.hour}` });
+      const edition = et.hour < 12 ? '9AM' : '9PM';
+      await db.from('admin_alerts').insert({ context: { sms_short: ownerDigestSms(edition, list) }, alert_type: 'ops_digest', level: list.some((x: any) => x.severity === 'urgent') ? 'critical' : 'action', category: 'operations', title: `${et.hour < 12 ? '9 AM' : '9 PM'} ops digest: ${list.length} open`, body: list.slice(0, 25).map((x: any) => `• [${x.severity}] ${x.title}`).join('\n'), action_label: 'Open agents', action_url: '/admin/agents', dedupe_key: `ops_digest:${et.date}:${et.hour}` });
     }
     return { checked: list.length, log: [`${list.length} open exceptions in digest`], exceptions: [] };
   },
@@ -214,6 +215,12 @@ async function runAgent(c: Ctx, key: string) {
     res.exceptions.push({ severity: 'info', title: `Example exception (test run): ${key.replace(/_/g, ' ')}`, detail: 'No test records needed action; this shows how an exception appears.', dedupe_key: `example:${key}:${Date.now()}` });
   }
   let inserted = 0;
+  // QA/test/e2e items never reach the owner's digest or urgent alerts.
+  if (!c.test) res.exceptions = res.exceptions.filter((e) => !isQaOwnerItem(e.title));
+  if (!c.test && res.exceptions.some((e) => e.dedupe_key === 'social:unconf')) {
+    await c.db.from('ops_agent_exceptions').update({ resolved_at: new Date().toISOString() }).is('resolved_at', null).eq('is_test', false).like('title', '%social posts not confirmed live');
+    await c.db.from('ops_agent_exceptions').update({ resolved_at: new Date().toISOString() }).is('resolved_at', null).eq('is_test', false).like('title', 'Social: %');
+  }
   for (const e of res.exceptions) {
     const { error: ie } = await c.db.from('ops_agent_exceptions').insert({ ...e, agent_key: key, run_id: run?.id, is_test: c.test });
     if (!ie) inserted++;

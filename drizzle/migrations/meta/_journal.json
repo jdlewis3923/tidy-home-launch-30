@@ -2605,6 +2605,13 @@
       "when": 1796598079014,
       "tag": "0371_reservation_partner_credit",
       "breakpoints": true
+    },
+    {
+      "idx": 372,
+      "version": "7",
+      "when": 1796600783485,
+      "tag": "0372_connecteam_readback",
+      "breakpoints": true
     }
   ]
 }

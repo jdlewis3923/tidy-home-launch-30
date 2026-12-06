@@ -61,6 +61,8 @@ export interface ShiftInput {
   address: string;
   notesHtml: string;
   assignedUserId: number | null;
+  /** Default true. Readback tests pass false so no Pro ever sees the shift. */
+  published?: boolean;
 }
 
 function shiftBody(s: ShiftInput, forUpdate = false) {
@@ -73,7 +75,7 @@ function shiftBody(s: ShiftInput, forUpdate = false) {
     isOpenShift: open,
     // Connecteam V1 update rejects open_spots; it is only sent on create.
     ...(open ? (forUpdate ? { assignedUserIds: [] } : { openSpots: 1 }) : { assignedUserIds: [s.assignedUserId] }),
-    isPublished: true,
+    isPublished: s.published !== false,
     locationData: { isReferencedToJob: false, gps: { address: s.address } },
     notes: [{ type: 'html', html: s.notesHtml }],
   };

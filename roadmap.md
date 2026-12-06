@@ -2,7 +2,7 @@
 - [x] Store 100 bilingual checklists and verify the admin editor with scope-gap flags.
 - [x] Build private service profiles, change/24-hour refresh triggers, secure open shifts, and report-note writeback.
 - [x] Verify isolated cleaning + oven gift, lawn and car-wash notes in EN/ES; deliver samples and form questions.
-- [ ] Provider-read back the current form name/questions and one updated shift after Connecteam's daily API limit resets at 00:00 UTC Dec 7. Shift-task support is not offered by the Scheduler API; the exact manual form list is documented.
+- [ ] Provider readback scheduled 00:05 UTC Dec 7 (one-off job); results land in connecteam_readback. Shift tasks unsupported by the Scheduler API.
 
 # Updated stacked Founding mockup — Dec 6
 - [x] Compact branded header on steps 2–5; stacked Home/Lawn/Car size sections and live inclusions.

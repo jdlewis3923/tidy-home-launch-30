@@ -911,6 +911,83 @@ async function testShiftNotes(db: SupabaseClient, testUserId: string) {
   }
 }
 
+// ---------- one-off Connecteam readback (form + unpublished open QA shifts) ----------
+async function ctReadback(db: SupabaseClient, testUserId: string) {
+  const { ct, createShift, updateShift, getShift, deleteShift } = await import('../_shared/connecteam.ts');
+  const save = (key: string, payload: unknown) => db.from('connecteam_readback').insert({ key, payload });
+  try {
+    const form: any = await ct('GET', `/forms/v1/forms/${CT_VISIT_REPORT_FORM_ID}`);
+    const f = form?.data ?? form;
+    await save('visit_report_form', { form_id: CT_VISIT_REPORT_FORM_ID, name: f?.name ?? f?.title ?? null, questions: f?.questions ?? f?.formQuestions ?? null, raw: form });
+  } catch (e) { await save('visit_report_form_error', { error: (e as Error).message }); }
+
+  const { data: authData } = await db.auth.admin.getUserById(testUserId);
+  if (!/^qa\..*@tidytestmail\.com$/i.test(authData.user?.email ?? '')) { await save('error', { error: 'isolated_qa_member_required' }); return; }
+  const { data: sub } = await db.from('subscriptions').select('*').eq('user_id', testUserId).eq('is_test', true).order('updated_at', { ascending: false }).limit(1).maybeSingle();
+  if (!sub) { await save('error', { error: 'test_subscription_required' }); return; }
+  const { data: access } = await db.rpc('jobber_member_shift_access', { _user: testUserId });
+  const secret = String(access ?? '').trim();
+  const stamp = Date.now();
+  const configs = [
+    { key: 'cleaning', service_line: 'cleaning', visit_kind: 'standard', title: 'QA House Cleaning' },
+    { key: 'lawn', service_line: 'lawn', visit_kind: 'standard', title: 'QA Lawn Care' },
+    { key: 'car_wash', service_line: 'detailing', visit_kind: 'maintenance', title: 'QA Car Wash' },
+  ];
+  const visitIds = configs.map((c) => `qa-readback-${stamp}-${c.key}`);
+  const shiftIds: string[] = [];
+  const checks: Record<string, boolean> = {};
+  const strip = (h: string) => h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
+  try {
+    const start = Date.now() + 30 * 86400000;
+    const { error: ve } = await db.from('jobber_visits').insert(configs.map((c, i) => ({
+      jobber_visit_id: visitIds[i], subscription_id: sub.id, user_id: testUserId, service_line: c.service_line, size_tier: 2, visit_kind: c.visit_kind,
+      title: c.title, start_at: new Date(start + i * 86400000).toISOString(), end_at: new Date(start + i * 86400000 + 3 * 3600000).toISOString(),
+      address: '9999 SW Test Ln, Miami, FL 33156', customer_first_name: 'QA', status: 'scheduled', is_test: true, connecteam_user_id: null,
+      raw: { client: { firstName: 'QA', lastName: 'Blocker' }, instructions: 'Arrival window: 9 AM - 12 PM' },
+    })));
+    if (ve) throw ve;
+    const { data: cat } = await db.from('addon_catalog').select('addon_key,display_name,price_cents,contractor_pay_cents,stripe_price_id').eq('addon_key', 'inside_oven_clean').single();
+    await db.from('addon_attaches').insert({ user_id: testUserId, jobber_visit_id: visitIds[0], addon_key: cat!.addon_key, addon_name: cat!.display_name, addon_price_cents: cat!.price_cents, contractor_pay_cents: cat!.contractor_pay_cents, stripe_addon_price_id: cat!.stripe_price_id ?? 'qa_test_only', status: 'pending_visit', is_free: true, service_type: 'cleaning' });
+    for (const [i, c] of configs.entries()) {
+      const { data: visit } = await db.from('jobber_visits').select('*').eq('jobber_visit_id', visitIds[i]).single();
+      for (const lang of ['en', 'es'] as const) {
+        const built = await buildVisitShiftNotes(db, visit, { language: lang, windowLabel: '9 AM – 12 PM' });
+        const input = { title: `[QA readback] ${c.title} ${lang.toUpperCase()}`, startTime: Math.floor(Date.parse(visit.start_at) / 1000), endTime: Math.floor(Date.parse(visit.end_at) / 1000), address: visit.address, notesHtml: '<p>pending</p>', assignedUserId: null, published: false };
+        const id = await createShift(input); shiftIds.push(id);
+        await updateShift(id, { ...input, notesHtml: built.html }); // rebuild with the new builder
+        const back: any = await getShift(id);
+        const shift = back?.shifts?.[0] ?? back;
+        const html = (shift?.notes ?? []).map((n: any) => n.html ?? n.text ?? '').join('\n');
+        const textBack = strip(html);
+        const L = lang === 'en'
+          ? { order: ['HOME PROFILE', 'CHECKLIST', 'ARRIVE', 'FINISH', 'OUT OF SCOPE'], released: 'Entry details released when assigned', addons: 'BOOKED ADD-ONS', gift: 'GIFT' }
+          : { order: ['PERFIL DEL HOGAR', 'LISTA DE TRABAJO', 'LLEGADA', 'FINAL', 'FUERA DEL ALCANCE'], released: '', addons: '', gift: '' };
+        const pos = L.order.map((h) => textBack.indexOf(h));
+        const k = `${c.key}_${lang}`;
+        checks[`${k}:sections_in_order`] = pos.every((p, j) => p >= 0 && (j === 0 || p > pos[j - 1]));
+        checks[`${k}:no_entry_code_on_open_shift`] = !(secret && textBack.includes(secret)) && shift?.isOpenShift !== false;
+        checks[`${k}:unpublished`] = shift?.isPublished === false;
+        checks[`${k}:matches_builder`] = textBack.replace(/\s+/g, ' ').includes(strip(built.html).replace(/\s+/g, ' ').slice(0, 80));
+        if (c.key === 'cleaning') {
+          checks[`${k}:only_booked_addon_with_gift`] = /oven|horno/i.test(textBack) && (lang === 'es' || textBack.includes('GIFT'));
+        } else {
+          checks[`${k}:no_addons`] = !/oven|horno/i.test(textBack) && (lang === 'es' || !textBack.includes('BOOKED ADD-ONS'));
+        }
+        await save(`shift_notes:${k}`, { shift_id: id, language: lang, service: c.key, text: textBack, html, built_text: built.text });
+      }
+    }
+  } catch (e) { await save('error', { error: (e as Error).message }); }
+  finally {
+    const deleted: Record<string, string> = {};
+    for (const id of shiftIds) { try { await deleteShift(id); deleted[id] = 'deleted'; } catch (e) { deleted[id] = (e as Error).message; } }
+    await db.from('addon_attaches').delete().eq('jobber_visit_id', visitIds[0]).eq('user_id', testUserId);
+    await db.from('jobber_visits').delete().in('jobber_visit_id', visitIds).eq('is_test', true);
+    await db.from('member_service_profile').delete().eq('user_id', testUserId);
+    const pass = Object.values(checks).length > 0 && Object.values(checks).every(Boolean);
+    await save('checks', { pass, checks, deleted, messages_sent: false });
+  }
+}
+
 const TEST_PHOTO = (n: string) => `https://jointidy.co/og-founding.jpg?test=${n}`;
 async function testReport(db: SupabaseClient) {
   const steps: Record<string, unknown> = {};
@@ -1266,6 +1343,13 @@ Deno.serve(withCronCompletion(async (req) => {
       case 'inspect_connecteam': {
         const form = await ct('GET', `/forms/v1/forms/${CT_VISIT_REPORT_FORM_ID}`);
         return jsonResponse({ ok: true, result: { form, shiftTasks: { supported: false, reason: 'The Scheduler shift create/update API has no shift-task field; Quick Tasks are separate task-board objects.' } } });
+      }
+      case 'ct_readback': {
+        // Service-role/cron only; runs after responding so the scheduler's HTTP timeout cannot cut it off.
+        if (auth.ok && auth.kind !== 'service_role') return jsonResponse({ error: 'service_role_only' }, 403);
+        const job = ctReadback(db, String(body.test_user_id ?? '')).catch((e) => db.from('connecteam_readback').insert({ key: 'error', payload: { error: String(e) } }));
+        (globalThis as any).EdgeRuntime?.waitUntil?.(job);
+        return jsonResponse({ ok: true, started: true });
       }
       case 'test_shift_notes': return jsonResponse({ ok: true, result: await testShiftNotes(db, body.test_user_id) });
       case 'register_webhooks': return jsonResponse({ ok: true, result: await registerWebhooks(db) });
