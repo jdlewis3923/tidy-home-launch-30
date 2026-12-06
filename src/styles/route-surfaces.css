@@ -1618,3 +1618,16 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .founding-quote-card .founding-addon-choice > span:not(.founding-choice-check) { align-self: stretch; padding-top: 20px; justify-content: space-between; padding-bottom: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .founding-bundle-callout::after { animation: none; opacity: 0; } }
+
+/* Booking agreements: real checkboxes — white box, navy fill + white check when checked. */
+.booking-consent .booking-consent-label .booking-consent-box.booking-consent-box { width:22px !important; height:22px !important; min-width:22px; min-height:0 !important; max-height:22px; padding:0; align-self:flex-start; margin-top:1px; border:2px solid hsl(var(--booking-navy)) !important; border-radius:5px; background:#fff !important; color:#fff !important; box-shadow:none; }
+.booking-consent .booking-consent-label .booking-consent-box.booking-consent-box[data-state=checked] { background:hsl(var(--booking-navy)) !important; color:#fff !important; }
+.booking-consent .booking-consent-label .booking-consent-box.booking-consent-box svg { width:15px; height:15px; stroke-width:3.5; stroke:#fff !important; color:#fff !important; animation:none; }
+.booking-consent .booking-consent-label .booking-consent-box.booking-consent-box:disabled { opacity:.5; }
+.booking-consent-error { margin-left:34px; }
+
+/* Partner sign courtesy banner and credit line. */
+.founding-partner-banner { display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:8px 12px; border-radius:10px; background:hsl(var(--booking-yellow)); color:hsl(var(--booking-navy)); font-size:13px; font-weight:700; line-height:1.35; }
+.founding-partner-banner svg, .founding-partner-credit svg { width:16px; height:16px; flex:none; }
+.founding-partner-credit { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:14px; font-weight:700; color:hsl(var(--booking-navy)); }
+.founding-hero-copy .founding-hero-serving { margin-bottom:6px; font-weight:600; }

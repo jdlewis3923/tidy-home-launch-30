@@ -1,2 +1,2 @@
 - All booking agreements use ConsentCheckbox and ConsentContinue; keeping validation and accessible interaction together prevents one checkout path from bypassing consent.
-- Service content comes from useServiceScope; keep the existing read-through gate and optional SMS opt-in separate from required booking agreements.
+- Service content comes from useServiceScope; show a short included summary with a full included/not-included expander (no scroll gate, Justin Dec 6) and keep the optional SMS opt-in separate from required booking agreements.

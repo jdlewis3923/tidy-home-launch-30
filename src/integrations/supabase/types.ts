@@ -9360,6 +9360,9 @@ export type Database = {
           lawn_verified_size: string | null
           lines: NonNullable<Json>
           monthly_cents: number
+          partner_credit_cents: number | null
+          partner_key: string | null
+          partner_name: string | null
           phone: string
           preferred_day: string
           preferred_time: string
@@ -9441,6 +9444,9 @@ export type Database = {
           lawn_verified_size?: string | null
           lines?: NonNullable<Json>
           monthly_cents?: number
+          partner_credit_cents?: number | null
+          partner_key?: string | null
+          partner_name?: string | null
           phone: string
           preferred_day: string
           preferred_time: string
@@ -9519,6 +9525,9 @@ export type Database = {
           lawn_verified_size?: string | null
           lines?: NonNullable<Json>
           monthly_cents?: number
+          partner_credit_cents?: number | null
+          partner_key?: string | null
+          partner_name?: string | null
           phone?: string
           preferred_day?: string
           preferred_time?: string

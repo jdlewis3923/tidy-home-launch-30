@@ -6,6 +6,7 @@ import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { writeAlert } from '../_shared/alerts.ts';
+import { partnerFor, heardFromSrc } from '../_shared/partners.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell, TIDY_OWNER_EMAIL } from '../_shared/email-brand.ts';
 import { queueSms, isWindowOpen, nextOpenWindow } from '../_shared/sms-window.ts';
@@ -35,8 +36,8 @@ const Body = z.object({
   lines: z.array(Line).max(3), quote: z.record(z.unknown()),
   street: z.string().trim().min(3).max(200), city: z.string().trim().max(80).default(''),
   zip: z.string().trim().regex(/^\d{5}$/),
-  preferred_day: z.enum(DAYS), preferred_time: z.enum(['morning', 'afternoon']),
-  heard_from: z.enum(['door_hanger', 'google', 'nextdoor', 'facebook_instagram', 'referral', 'other']), heard_other: z.string().trim().max(200).optional(),
+  preferred_day: z.union([z.enum(DAYS), z.literal('No preference')]).default('No preference'), preferred_time: z.enum(['morning', 'afternoon']),
+  heard_from: z.enum(['door_hanger', 'google', 'nextdoor', 'facebook_instagram', 'referral', 'other']).optional(), heard_other: z.string().trim().max(200).optional(),
   lang: z.enum(['en', 'es']).default('en'), is_test: z.boolean().optional(),
   // /founding extras
   src: z.string().trim().max(60).optional(), session_id: z.string().trim().min(8).max(64).optional(),
@@ -72,7 +73,7 @@ async function notify(row: any, isUpdate: boolean, page: string) {
     const scopeHtml = await scopeEmailHtml(admin, groupsFor(row.services ?? []), row.lang === 'es' ? 'es' : 'en', { monthlyLawn }).catch(() => '');
     const cfg = await loadLaunchConfig(admin);
     const em = page === 'founding'
-      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []))
+      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null)
       : reservationConfirmEmail(row, cfg, scopeHtml);
     const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
     if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, em.subject, sent, 'reservation-submit');
@@ -82,16 +83,16 @@ async function notify(row: any, isUpdate: boolean, page: string) {
     const phone = toE164(row.phone);
     if (!phone || !row.sms_consent) return;
     const now = new Date();
-    const r = await queueSms(admin, { to_phone_e164: phone, body: reservationConfirmSms(row.first_name, await loadLaunchConfig(admin), row.services ?? [], row.lang === 'es' ? 'es' : 'en'), idempotency_key: `reservation_confirm:${row.id}:${row.update_count}`, template_name: 'reservation_confirm', triggered_by: 'reservation-submit' }, 'reservation_confirm', isWindowOpen(now) ? now : nextOpenWindow(now));
+    const r = await queueSms(admin, { to_phone_e164: phone, body: reservationConfirmSms(row.first_name, await loadLaunchConfig(admin), row.services ?? [], row.lang === 'es' ? 'es' : 'en', row.partner_name), idempotency_key: `reservation_confirm:${row.id}:${row.update_count}`, template_name: 'reservation_confirm', triggered_by: 'reservation-submit' }, 'reservation_confirm', isWindowOpen(now) ? now : nextOpenWindow(now));
     if (!r.queued) throw new Error(String(r.error ?? 'queue failed'));
   });
   const lines = (row.lines ?? []) as Array<{ service: string; size: unknown; cadence: string | null; monthly: number }>;
-  const summary = `${row.services.map(svcLabel).join(', ')} · ${row.zip} · ${row.preferred_day} ${row.preferred_time}`;
+  const summary = `${row.services.map(svcLabel).join(', ')} · ${row.zip} · ${row.preferred_day} ${row.preferred_time}${row.partner_name ? ` · ${row.partner_name} $${row.partner_credit_cents / 100} credit` : ''}`;
   await step('owner email', async () => {
     const detail = lines.map((l) => `${esc(svcLabel(l.service))} · size ${esc(String(l.size))}${l.service !== 'detailing' && l.cadence ? ` · ${esc(l.cadence)}` : ''} · ${l.size === 'quote' ? 'CUSTOM QUOTE — price manually' : `$${Math.round(l.monthly)}/mo`}`).join('<br>');
     const subject = `${isUpdate ? 'Updated' : 'New'} reservation — ${row.first_name} · ${summary}`;
     const sent = await sendBrevoEmail({ to: TIDY_OWNER_EMAIL, marketing: false, subject, label: 'reservation-owner',
-      htmlContent: tidyEmailShell({ heading: isUpdate ? 'A reservation was updated' : 'A new founding reservation', eyebrow: 'Reservations', bodyHtml: `<p><b>${esc(row.first_name)} ${esc(row.last_name)}</b> · ${esc(row.email)} · ${esc(row.phone)}</p><p>${detail}</p><p>${esc(summary)}<br>${esc(row.street)} ${esc(row.zip)}<br>${row.custom_quote ? 'Includes a custom quote' : `Monthly total $${(row.monthly_cents / 100).toFixed(2)}`} · ${row.founding ? 'FOUNDING' : 'standard terms'} · src ${esc(row.src ?? '—')} · lang ${esc(row.lang)}${row.gift_addons?.length ? `<br>Free add-on(s): ${esc(row.gift_addons.join(', '))}` : ''}</p>`, ctaUrl: 'https://jointidy.co/admin/reservations', ctaLabel: 'Open reservations' }) });
+      htmlContent: tidyEmailShell({ heading: isUpdate ? 'A reservation was updated' : 'A new founding reservation', eyebrow: 'Reservations', bodyHtml: `<p><b>${esc(row.first_name)} ${esc(row.last_name)}</b> · ${esc(row.email)} · ${esc(row.phone)}</p><p>${detail}</p><p>${esc(summary)}<br>${esc(row.street)} ${esc(row.zip)}<br>${row.custom_quote ? 'Includes a custom quote' : `Monthly total $${(row.monthly_cents / 100).toFixed(2)}`} · ${row.founding ? 'FOUNDING' : 'standard terms'} · src ${esc(row.src ?? '—')} · lang ${esc(row.lang)}${row.gift_addons?.length ? `<br>Free add-on(s): ${esc(row.gift_addons.join(', '))}` : ''}${row.partner_name ? `<br><b>Partner: ${esc(row.partner_name)} — $${(row.partner_credit_cents / 100).toFixed(0)} member credit on first month (apply at conversion)</b>` : ''}</p>`, ctaUrl: 'https://jointidy.co/admin/reservations', ctaLabel: 'Open reservations' }) });
     await logEmail(admin, 'reservation-owner', TIDY_OWNER_EMAIL, subject, sent, 'reservation-submit');
     if (!sent.sent) throw new Error(sent.reason ?? 'send failed');
   });
@@ -155,11 +156,15 @@ Deno.serve(async (req) => {
     .eq('is_test_row', !!b.is_test).neq('status', 'canceled').or(`email.eq.${email},and(zip.eq.${b.zip},street.ilike.${b.street.replace(/[,()%*]/g, ' ').trim()})`).order('created_at').limit(1);
   const existing = dupes?.[0];
 
+  // Partner credit and attribution are derived from the link, never trusted from the browser.
+  const partner = partnerFor(b.src);
+  const heardFrom = b.heard_from ?? heardFromSrc(b.src) ?? 'not_answered';
   const record = {
     first_name: b.first_name, last_name: b.last_name, email, phone: b.phone, sms_consent: b.sms_consent,
     services, waitlist_services: [] as string[], quote: b.quote, lines, monthly_cents: monthlyCents,
     street: b.street, city: b.city, zip: b.zip, preferred_day: b.preferred_day, preferred_time: b.preferred_time,
-    heard_from: b.heard_from, heard_other: b.heard_from === 'other' ? (b.heard_other || null) : null,
+    heard_from: heardFrom, heard_other: heardFrom === 'other' ? (b.heard_other || null) : partner ? partner.name : null,
+    partner_key: partner?.key ?? null, partner_name: partner?.name ?? null, partner_credit_cents: partner?.creditCents ?? null,
     lang: b.lang, is_test_row: !!b.is_test, src: b.src ?? null, session_id: b.session_id ?? null,
     gift_addons: b.gift_addons, custom_quote: customQuote,
     scope_acceptance_ref: b.scope_acceptance_ref ?? null, spigot_at_parking: services.includes('detailing') ? b.spigot_at_parking ?? null : null,

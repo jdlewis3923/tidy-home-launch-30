@@ -1,5 +1,5 @@
 import "@/styles/route-surfaces.css";
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConsentCheckbox } from './ConsentCheckbox';
@@ -22,22 +22,9 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
 }) {
   const { language, t } = useLanguage(); const es = language === 'es';
   const scope = useServiceScope(); const catalog = useAddonCatalog();
-  const ref = useRef<HTMLDivElement>(null); const [unlocked, setUnlocked] = useState(false);
   const scopes = GROUP_SCOPES[group].filter(s => s !== 'cleaning_deep_clean');
   const rows = (scope.data ?? []).filter(r => scopes.some(s => s === r.service));
   const name = GROUP_NAME[group][es ? 1 : 0];
-  useEffect(() => {
-    setUnlocked(false);
-    const el = ref.current; if (!el || !rows.length || scope.isFetching) return;
-    let visible = false; let elapsed = 0;
-    const observer = new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); }, { threshold: 0.8 });
-    observer.observe(el);
-    const timer = window.setInterval(() => {
-      if (!visible || document.visibilityState !== 'visible' || el.scrollHeight > el.clientHeight + 2) { elapsed = 0; return; }
-      elapsed += 250; if (elapsed >= 6000) setUnlocked(true);
-    }, 250);
-    return () => { observer.disconnect(); window.clearInterval(timer); };
-  }, [group, scope.data, scope.isFetching]);
   const service = group === 'cleaning' ? 'cleaning' : group === 'lawn' ? 'lawn' : 'detail';
   const addons = (catalog.data ?? []).filter(a => a.services.includes(service))
     .map(a => ({ a, q: addonQuote(a, cleaningSize ?? null) })).filter(x => x.q);
@@ -46,8 +33,10 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
   const toggle = (key: string) => onAddonsChange?.(selectedAddons.includes(key) ? selectedAddons.filter(k => k !== key) : [...selectedAddons, key]);
   return <article className="rounded-lg border border-border bg-card p-4">
     <h3 className="mb-3 text-lg font-bold text-foreground">{name}</h3>
-    <div ref={ref} tabIndex={0} aria-label={name} className="max-h-[460px] space-y-5 overflow-y-auto pr-2"
-      onScroll={e => { const el = e.currentTarget; if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) setUnlocked(true); }}>
+    {!scope.isError && rows.length > 0 && <ul className="space-y-1.5">{rows.filter(r => r.section === 'included').slice(0, 3).map(r => <li key={r.id} className="flex gap-2 text-sm text-foreground"><Check className="mt-1 h-4 w-4 shrink-0 text-success" />{txt(r, language).split(', ')[0]}</li>)}</ul>}
+    <details className="mt-3 group">
+      <summary className="cursor-pointer text-sm font-semibold text-primary underline">{es ? 'Ver todo lo incluido y no incluido' : 'See everything included and not included'}</summary>
+    <div className="mt-3 space-y-5">
       {scope.isError ? <p role="alert" className="text-destructive">{es ? 'No se pudo cargar el alcance.' : 'Could not load what is included.'}</p> : !rows.length ? <p>{es ? 'Cargando…' : 'Loading…'}</p> : <>
         {(['included', 'not_included'] as const).map(section => <section key={section} className="space-y-2">
           <h4 className="font-semibold text-foreground">{section === 'included' ? es ? 'Cada visita incluye' : 'Every visit includes' : es ? 'No incluido' : 'Not included'}</h4>
@@ -74,8 +63,8 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
         </section>}
       </>}
     </div>
-    {!unlocked && <p className="mt-3 text-xs text-muted-foreground">{es ? 'Desplázate para leer todo y continuar.' : 'Scroll to read everything to continue.'}</p>}
-    <div className="mt-4"><ConsentCheckbox disabled={!unlocked || scope.isError} checked={checked} onCheckedChange={onCheck}>{checkboxText(group, language)}</ConsentCheckbox></div>
+    </details>
+    <div className="mt-4"><ConsentCheckbox disabled={scope.isError} checked={checked} onCheckedChange={onCheck}>{checkboxText(group, language)}</ConsentCheckbox></div>
   </article>;
 }
 export default function BeforeYouBook({ groups, checked, onChange, ...props }: ReviewProps) {

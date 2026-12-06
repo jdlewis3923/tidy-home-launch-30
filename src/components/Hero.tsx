@@ -120,7 +120,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
         <div className="inline-flex items-center bg-primary/20 border border-primary/30 rounded-full px-3 py-1 md:px-4 md:py-1.5 md:mb-6">
           <span className="w-2 h-2 rounded-full bg-success mr-2 animate-pulse-dot" />
           <span className="text-[11px] md:text-xs font-medium text-primary-foreground">
-            {t("Now accepting homes in Kendall & Pinecrest · Limited spots")}
+            {t("Serving Pinecrest, Kendall & Kendall West · Limited founding spots")}
           </span>
         </div>
 
@@ -132,7 +132,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
           </h1>
 
           <p className="text-base md:text-xl font-medium tracking-tight text-primary-foreground drop-shadow-md max-w-2xl mx-auto mb-4 md:mb-8 leading-snug antialiased">
-            {t("Pick your services. Set how often. Never think about it again.")}
+            {t("The household-staff experience for Pinecrest and Kendall homes — cleaning, lawn and car care in one membership. From $45 a month.")}
           </p>
         </div>
 

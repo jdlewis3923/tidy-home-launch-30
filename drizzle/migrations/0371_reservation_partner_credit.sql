@@ -1,0 +1,4 @@
+ALTER TABLE public.reservations ADD COLUMN IF NOT EXISTS partner_key text, ADD COLUMN IF NOT EXISTS partner_name text, ADD COLUMN IF NOT EXISTS partner_credit_cents integer;
+ALTER TABLE public.reservations DROP CONSTRAINT IF EXISTS reservations_heard_from_check;
+ALTER TABLE public.reservations ADD CONSTRAINT reservations_heard_from_check CHECK (heard_from = ANY (ARRAY['door_hanger','google','nextdoor','facebook_instagram','referral','other','not_answered']));
+ALTER TABLE public.reservations ADD CONSTRAINT reservations_partner_credit_check CHECK (partner_credit_cents IS NULL OR (partner_credit_cents >= 0 AND partner_credit_cents <= 10000));

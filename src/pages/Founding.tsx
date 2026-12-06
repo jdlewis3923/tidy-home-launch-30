@@ -76,6 +76,7 @@ import relax600AvifAsset from "@/assets/founding-step-family-clean-home-600.avif
 const relax600Avif = relax600AvifAsset.url;
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion";
+import { partnerFor, hoodFor, heardFromSrc, partnerBanner } from "@/lib/partners";
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -403,7 +404,12 @@ export default function Founding() {
     }, 2500);
     return () => clearTimeout(timer);
   }, [s.step, s.first, s.last, s.email, s.phone, s.sms, emailOk, phoneOk]); // eslint-disable-line react-hooks/exhaustive-deps
-  const formOk = s.first.trim() && s.last.trim() && emailOk && phoneOk && s.street.trim().length >= 5 && s.day && isZip(s.zip) && validHeardFrom(s.heardFrom);
+  const formOk = s.first.trim() && s.last.trim() && emailOk && phoneOk && s.street.trim().length >= 5 && isZip(s.zip) && (!s.heardFrom || validHeardFrom(s.heardFrom));
+  const partner = partnerFor(s.src);
+  const hood = hoodFor(s.zip);
+  const srcHeard = heardFromSrc(s.src);
+  const esL = language === "es";
+  const partnerCreditLine = partner ? (esL ? `Crédito de ${partner.name}: −$${partner.creditCents / 100} en su primer mes` : `${partner.name} credit: −$${partner.creditCents / 100} on your first month`) : "";
 
   const scopeGroups = useMemo(() => groupsFor(s.services), [s.services]);
   const [scopeChecked, setScopeChecked] = useState<Partial<Record<ScopeGroup, boolean>>>({});
@@ -424,8 +430,8 @@ export default function Founding() {
     if (!acc.ok) { track("submit_failed", { reason: "scope acceptance not saved" }); setBusy(false); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
     const body = {
       page: "founding", first_name: s.first, last_name: s.last, email: s.email, phone: s.phone, sms_consent: s.sms,
-      services: s.services, street: s.street, city: "Miami", zip: s.zip, preferred_day: s.day, preferred_time: s.time,
-      heard_from: s.heardFrom,
+      services: s.services, street: s.street, city: "Miami", zip: s.zip, preferred_day: s.day || "No preference", preferred_time: s.time,
+      heard_from: s.heardFrom || undefined,
        lang: language, src: s.src || undefined, session_id: sessionId(),
       gift_addons: s.gifts.slice(0, giftCount), website: honeypot.current?.value || "",
       lines: lines.flatMap((l) => l ? [{ service: l.service, size: l.size, cadence: l.service === "detailing" ? null : l.cadence, monthly: l.monthly, visits_per_month: l.visits }] : []),
@@ -494,7 +500,7 @@ export default function Founding() {
     return `${num}${es ? "Tu tarifa fundadora está asegurada. Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Your founding rate is locked. Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
   };
   const priceStartLine = startsLine(launchCfg, lang, s.services, 'long', true);
-  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),preferred:`${t(s.day)} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
+  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),welcome:hood?(language==='es'?`Bienvenido a Tidy, ${hood}.`:`Welcome to Tidy, ${hood}.`):undefined,note:partner?partnerBanner(partner.name,language==='es'):undefined,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className={`founding-landing min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
@@ -527,13 +533,14 @@ export default function Founding() {
                 {line.split(" ").map((w, wi, ws) => <span key={wi}><span className="founding-word" style={{ ["--w" as string]: li * 2 + wi }}>{w}</span>{wi < ws.length - 1 ? " " : ""}</span>)}
               </span>
             ))}</h1>
+            {s.step === "zip" && <p className="founding-hero-serving">{esL ? "Atendemos Pinecrest, Kendall y Kendall West." : "Serving Pinecrest, Kendall & Kendall West."}<br />{esL ? "La experiencia de personal del hogar, en una sola membresía." : "The household-staff experience, as one membership."}</p>}
             <p>{t("Three services. One subscription.")}<br />{t("More life for you.")}</p>
             {listing && <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><span>★★★★★</span> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a>}
             <div data-testid="founding-left" className="founding-cap-pill"><Users aria-hidden="true" /><div>
               {!isZip(s.zip) || left === null
                 ? <>{FOUNDING_CAP} {t("founding homes per ZIP")} · {language === "es" ? "tu precio nunca sube" : "your price never rises"}</>
                 : left > 0
-                  ? <><strong>{left} {t("of")} {FOUNDING_CAP}</strong> {t("founding homes left in")} {s.zip}{left === FOUNDING_CAP ? <> · {t("Founding pricing is open now.")}</> : null}</>
+                  ? (hood ? <>{esL ? `Precio fundador para hogares en ${hood}` : `Founding pricing for ${hood} homes`} · <strong>{esL ? `quedan ${left} de ${FOUNDING_CAP}` : `${left} of ${FOUNDING_CAP} left`}</strong></> : <><strong>{left} {t("of")} {FOUNDING_CAP}</strong> {t("founding homes left in")} {s.zip}</>)
                   : <>{t("Founding homes are fully reserved in")} {s.zip}</>}
             </div></div>
           </div>
@@ -548,11 +555,12 @@ export default function Founding() {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
               const es = language === "es";
               const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reserva"] : ["ZIP", "Services", "Size", "Price", "Reserve"];
-              const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", "Tu precio fundador", "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", "Your founding price", "Reserve your spot"];
+              const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", hood ? `Su precio fundador en ${hood}` : "Tu precio fundador", hood ? `Reserve su lugar fundador en ${hood}` : "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", hood ? `Your ${hood} founding price` : "Your founding price", hood ? `Reserve your ${hood} founding spot` : "Reserve your spot"];
               const cur = Math.max(0, order.indexOf(s.step));
               return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} />}<CheckoutBand level={2} title={titles[cur]} /></>;
             })()}
-            {s.step !== "done" && s.step !== "price" && s.step !== "sizes" && <p className="founding-fine mb-3 text-xs text-ink-faint text-center">{t("See your price in 60 seconds. No card. No account.")}</p>}
+            {partner && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-partner-banner"><Gift aria-hidden="true" />{partnerBanner(partner.name, esL)}</p>}
+            {s.step !== "done" && s.step !== "price" && s.step !== "sizes" && s.step !== "reserve" && <p className="founding-fine mb-3 text-xs text-ink-faint text-center">{t("See your price in 60 seconds. No card. No account.")}</p>}
             {s.step !== "price" && s.step !== "sizes" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">
                 <span aria-hidden="true" />
@@ -593,7 +601,7 @@ export default function Founding() {
             {s.step === "services" && (
               <div>
                 <Button variant="link" className="p-0" onClick={() => go("zip")}>{s.zip} · {t("Change ZIP")}</Button>
-                <h2 className="founding-services-heading">{t("Pick your services")}</h2>
+                <h2 className="founding-services-heading">{hood ? (esL ? `¿Qué atendemos en su hogar de ${hood}?` : `What should we handle at your ${hood} home?`) : t("Pick your services")}</h2>
                 <FoundingBundleCallout n={s.services.length} es={language === 'es'} />
                 <div className="founding-service-list">
                   {SVCS.map(svc => <div key={svc} className="founding-service-row">
@@ -634,6 +642,7 @@ export default function Founding() {
                   {s.yearly && priced.filter(l => l.service === 'cleaning').map(l => <p key={l.service} className="font-bold text-foreground">{language === 'es' ? 'Limpieza · pago anual' : 'Cleaning · yearly payment'}: ${(cleaningAnnualCents(l.size as CleaningSize, l.cadence) / 100).toLocaleString(language === 'es' ? 'es-US' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>)}
                 </div>}
                 {priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
+                {partner && <p className="founding-partner-credit" data-testid="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
                 <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? We come back within 48 hours, free.")}</p>
                 </div>
                 <div className="founding-services-title"><h2>{language === 'es' ? 'Tus servicios' : 'Your Services'}</h2><Button variant="link" onClick={() => go('services')}>{language === 'es' ? 'Cambiar servicios' : 'Change services'}</Button></div>
@@ -691,18 +700,18 @@ export default function Founding() {
                 <Field id="f-zip" label={t("ZIP")}>
                   <select id="f-zip" className={input} value={s.zip} onChange={(e) => set({ zip: e.target.value })}>{FOUNDING_ZIPS.map((z) => <option key={z}>{z}</option>)}</select>
                 </Field>
-                <Field id="f-day" label={t("Preferred day")}>
-                  <select id="f-day" className={input} value={s.day} onChange={(e) => set({ day: e.target.value })} required>
-                    <option value="">{t("Choose a day")}</option>{DAYS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
+                <Field id="f-day" label={`${t("Preferred day")} (${esL ? "opcional" : "optional"})`}>
+                  <select id="f-day" className={input} value={s.day} onChange={(e) => set({ day: e.target.value })}>
+                    <option value="">{esL ? "Sin preferencia" : "No preference"}</option>{DAYS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
                   </select>
                 </Field>
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("Time of day")}>
                   {(["morning", "afternoon"] as const).map((v) => <Button variant="ghost" key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</Button>)}
                 </div>
                 <p className="text-xs text-ink-faint">{t("Mon–Sat, 8:00 AM – 6:00 PM ET.")}</p>
-                <HeardFromField value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />
+                {!srcHeard && <HeardFromField optional value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />}
                 <ConsentCheckbox required={false} checked={s.sms} onCheckedChange={v => set({ sms: v })}>
-                  {t("Text me about my reservation. Msg & data rates may apply. Reply STOP to opt out.")}
+                  {esL ? "Envíenme por texto mi confirmación y novedades. Pueden aplicar tarifas de mensajes y datos. Responda STOP para cancelar." : "Text me my confirmation and updates. Msg & data rates may apply. Reply STOP to opt out."}
                 </ConsentCheckbox>
                 {s.services.includes("detailing") && (
                   <div className="space-y-3">
@@ -712,9 +721,9 @@ export default function Founding() {
                 )}
                 <ScopeAcceptChecks groups={scopeGroups} checked={scopeChecked} onChange={setScopeChecked} cleaningSize={typeof cleanSize === 'number' ? cleanSize : null} />
                 {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
-                <p className="founding-reserve-launch">{startsLine(launchCfg, lang, s.services, 'long', true)}. {t("No charge today — we'll confirm your day and your Pro the week before, and set up payment then.")}</p>
+                {partner && <p className="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
+                <p className="founding-reserve-launch">{(l => l ? `${l}. ` : "")(startsLine(launchCfg, lang, s.services, 'long', true))}{t("No charge today — we'll confirm your day and your Pro the week before, and set up payment then.")}</p>
                 <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!formOk || !scopeOk || busy}>{busy ? t("Saving…") : t("Reserve my spot — no charge")}</Button></ConsentContinue>
-                <p className="text-center text-xs text-ink-faint">{t("By reserving you agree to our")} <Link to="/terms" className="underline">{t("Terms")}</Link> {t("and")} <Link to="/privacy" className="underline">{t("Privacy Policy")}</Link>.</p>
                 <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={() => go("price")}>← {t("Back to my price")}</Button>
               </form>
             )}

@@ -289,6 +289,8 @@ const translations: Record<string, string> = {
   "Your Home. Handled.": "Tu Hogar. Resuelto.",
   "Your Home.": "Tu Hogar.",
   "On Autopilot.": "En Piloto Automático.",
+  "Serving Pinecrest, Kendall & Kendall West · Limited founding spots": "Atendemos Pinecrest, Kendall y Kendall West · Lugares fundadores limitados",
+  "The household-staff experience for Pinecrest and Kendall homes — cleaning, lawn and car care in one membership. From $45 a month.": "La experiencia de personal del hogar para casas en Pinecrest y Kendall — limpieza, césped y cuidado del auto en una sola membresía. Desde $45 al mes.",
   "Every Month.": "Cada Mes.",
   "Pick your services. Set how often. Never think about it again.": "Elige tus servicios. Define la frecuencia. No vuelvas a pensar en ello.",
   "No contracts · Cancel anytime · From $45 a month": "Sin contratos · Cancela cuando quieras · Desde $45 al mes",

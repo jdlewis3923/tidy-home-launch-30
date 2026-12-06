@@ -12,6 +12,12 @@ export default function FoundingCounter({ tone = 'light', zip }: { tone?: 'light
   const known = !!zip && (FOUNDING_ZIPS as readonly string[]).includes(zip);
   const n = known ? data.byZip[zip ?? ""] : data.total;
   const cap = known ? FOUNDING_CAP : FOUNDING_CAP * FOUNDING_ZIPS.length;
+  // A low count reads as nobody joined; show the cap until 10+ homes are reserved.
+  if (!(known && n >= FOUNDING_CAP) && n < 10) return (
+    <p data-testid="founding-counter" data-count={n} data-zip={known ? zip : 'all'} className={`text-center text-xs ${muted}`}>
+      <span className={`font-semibold ${strong}`}>{FOUNDING_CAP} {t('founding homes per ZIP')}</span> · {FOUNDING_ZIPS.join(' · ')}
+    </p>
+  );
   return (
     <p data-testid="founding-counter" data-count={n} data-zip={known ? zip : 'all'} className={`text-center text-xs ${muted}`}>
       {known && n >= FOUNDING_CAP
