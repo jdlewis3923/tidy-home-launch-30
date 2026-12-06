@@ -2577,6 +2577,27 @@
       "when": 1796590966048,
       "tag": "0367_founding_size_click_details",
       "breakpoints": true
+    },
+    {
+      "idx": 368,
+      "version": "7",
+      "when": 1796596530298,
+      "tag": "0368_create_pro_checklists_and_member_service_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 369,
+      "version": "7",
+      "when": 1796596572313,
+      "tag": "0369_add_jobber_visit_next_visit_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 370,
+      "version": "7",
+      "when": 1796597347943,
+      "tag": "0370_extend_shift_notes_refresh_triggers",
+      "breakpoints": true
     }
   ]
 }

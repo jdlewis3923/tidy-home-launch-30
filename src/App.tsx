@@ -111,6 +111,7 @@ const AdminSiteStatus = lazy(() => import("./pages/AdminSiteStatus.tsx"));
 const AdminLaunchDates = lazy(() => import("./pages/AdminLaunchDates.tsx"));
 const AdminRoadmap = lazy(() => import("./pages/AdminRoadmap.tsx"));
 const AdminServiceScope = lazy(() => import("./pages/AdminServiceScope.tsx"));
+const AdminProChecklists = lazy(() => import("./pages/AdminProChecklists.tsx"));
 const AdminSizeReview = lazy(() => import("./pages/AdminSizeReview.tsx"));
 const AdminEvidencePack = lazy(() => import("./pages/AdminEvidencePack.tsx"));
 const AdminSocial = lazy(() => import("./pages/AdminSocial.tsx"));
@@ -436,6 +437,7 @@ const App = () => (
                   <Route path="/admin/launch-dates" element={<AdminLaunchDates />} />
                   <Route path="/admin/roadmap" element={<AdminRoadmap />} />
                   <Route path="/admin/service-scope" element={<AdminServiceScope />} />
+                  <Route path="/admin/pro-checklists" element={<AdminProChecklists />} />
                   <Route path="/admin/size-review" element={<AdminSizeReview />} />
                   <Route path="/admin/evidence-pack" element={<AdminEvidencePack />} />
                   <Route path="/admin/documents" element={<AdminDocuments />} />

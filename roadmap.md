@@ -1,8 +1,8 @@
 # Connecteam checklists and member profiles — Dec 6
-- [ ] Store bilingual checklists and add an admin editor with scope-gap flags.
-- [ ] Build private service profiles and refresh assigned shift notes through the existing mirror.
-- [ ] Inspect Connecteam task/form support and wire next-visit report notes.
-- [ ] Verify isolated cleaning + oven gift, lawn and car-wash notes in EN/ES; deliver samples and form questions.
+- [x] Store 100 bilingual checklists and verify the admin editor with scope-gap flags.
+- [x] Build private service profiles, change/24-hour refresh triggers, secure open shifts, and report-note writeback.
+- [x] Verify isolated cleaning + oven gift, lawn and car-wash notes in EN/ES; deliver samples and form questions.
+- [ ] Provider-read back the current form name/questions and one updated shift after Connecteam's daily API limit resets at 00:00 UTC Dec 7. Shift-task support is not offered by the Scheduler API; the exact manual form list is documented.
 
 # Updated stacked Founding mockup — Dec 6
 - [x] Compact branded header on steps 2–5; stacked Home/Lawn/Car size sections and live inclusions.

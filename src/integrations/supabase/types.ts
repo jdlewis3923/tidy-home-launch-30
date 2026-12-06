@@ -4645,6 +4645,7 @@ export type Database = {
           jobber_job_id: string | null
           jobber_visit_id: string
           locked_up: boolean | null
+          next_visit_notes: string | null
           no_report_alerted_at: string | null
           pay_outcome: string | null
           pro_pay_cents: number | null
@@ -4652,6 +4653,9 @@ export type Database = {
           raw: Json | null
           report_submission_id: string | null
           service_line: string | null
+          shift_notes_refresh_requested_at: string | null
+          shift_notes_rendered_at: string | null
+          shift_notes_text: string | null
           size_tier: number | null
           start_at: string | null
           status: string
@@ -4683,6 +4687,7 @@ export type Database = {
           jobber_job_id?: string | null
           jobber_visit_id: string
           locked_up?: boolean | null
+          next_visit_notes?: string | null
           no_report_alerted_at?: string | null
           pay_outcome?: string | null
           pro_pay_cents?: number | null
@@ -4690,6 +4695,9 @@ export type Database = {
           raw?: Json | null
           report_submission_id?: string | null
           service_line?: string | null
+          shift_notes_refresh_requested_at?: string | null
+          shift_notes_rendered_at?: string | null
+          shift_notes_text?: string | null
           size_tier?: number | null
           start_at?: string | null
           status?: string
@@ -4720,6 +4728,7 @@ export type Database = {
           jobber_job_id?: string | null
           jobber_visit_id?: string
           locked_up?: boolean | null
+          next_visit_notes?: string | null
           no_report_alerted_at?: string | null
           pay_outcome?: string | null
           pro_pay_cents?: number | null
@@ -4727,6 +4736,9 @@ export type Database = {
           raw?: Json | null
           report_submission_id?: string | null
           service_line?: string | null
+          shift_notes_refresh_requested_at?: string | null
+          shift_notes_rendered_at?: string | null
+          shift_notes_text?: string | null
           size_tier?: number | null
           start_at?: string | null
           status?: string
@@ -6334,6 +6346,43 @@ export type Database = {
         }
         Relationships: []
       }
+      member_service_profile: {
+        Row: {
+          created_at: string
+          id: string
+          profile_data: NonNullable<Json>
+          redo_history: NonNullable<Json>
+          refreshed_at: string
+          report_notes: NonNullable<Json>
+          service: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          profile_data?: NonNullable<Json>
+          redo_history?: NonNullable<Json>
+          refreshed_at?: string
+          report_notes?: NonNullable<Json>
+          service: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          profile_data?: NonNullable<Json>
+          redo_history?: NonNullable<Json>
+          refreshed_at?: string
+          report_notes?: NonNullable<Json>
+          service?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       member_size_changes: {
         Row: {
           applied_at: string | null
@@ -7454,6 +7503,52 @@ export type Database = {
           pro_user_id?: string
           updated_at?: string
           weekday?: number
+        }
+        Relationships: []
+      }
+      pro_checklist_items: {
+        Row: {
+          active: boolean
+          created_at: string
+          howto_en: string
+          howto_es: string
+          id: string
+          photo_required: boolean
+          section: string
+          service: string
+          sort_order: number
+          title_en: string
+          title_es: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          howto_en?: string
+          howto_es?: string
+          id?: string
+          photo_required?: boolean
+          section: string
+          service: string
+          sort_order?: number
+          title_en: string
+          title_es: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          howto_en?: string
+          howto_es?: string
+          id?: string
+          photo_required?: boolean
+          section?: string
+          service?: string
+          sort_order?: number
+          title_en?: string
+          title_es?: string
+          updated_at?: string
         }
         Relationships: []
       }

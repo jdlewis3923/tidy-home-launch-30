@@ -1,0 +1,1 @@
+ALTER TABLE public.jobber_visits ADD COLUMN next_visit_notes text;

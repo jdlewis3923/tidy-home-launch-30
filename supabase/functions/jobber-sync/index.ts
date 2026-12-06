@@ -19,7 +19,9 @@ import { deleteQueuedFixtureShift, memberChangeAcceptanceStatus, startMemberChan
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { admin, gql, log } from '../_shared/jobber.ts';
-import { createShift, updateShift, deleteShift, getShift, listSubmissions, ConnecteamMissingKey, CT_OWNER_USER_ID, type ShiftInput } from '../_shared/connecteam.ts';
+import { createShift, updateShift, deleteShift, getShift, listSubmissions, ConnecteamMissingKey, CT_OWNER_USER_ID, CT_VISIT_REPORT_FORM_ID, ct, type ShiftInput } from '../_shared/connecteam.ts';
+import { buildVisitShiftNotes, seedProChecklists } from '../_shared/member-service-profiles.ts';
+import { shouldAlertJobberAction } from '../_shared/jobber-alert-policy.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { parseCarWashKey, pickPro, type PoolPro } from '../_shared/jobber-rules.ts';
@@ -28,7 +30,7 @@ import { CLEANING_PER_VISIT, PER_VISIT_PRICES } from '../_shared/pricing-canon.t
 import { reviewRequestCopy } from '../_shared/review-request.ts';
 import { memberPhotoSeconds } from '../_shared/visit-photo-access.ts';
 import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
-import {memberJobNotes,shiftAccessNotes} from '../_shared/member-job-notes.ts';
+import {memberJobNotes} from '../_shared/member-job-notes.ts';
 import {jobberVisitRemoved} from '../_shared/jobber-removed.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 
@@ -388,6 +390,51 @@ async function syncVisitAddons(db: SupabaseClient, jobberVisitId: string, items:
   return live;
 }
 
+async function refreshMirroredShiftNotes(db: SupabaseClient, mirror: any) {
+  if (!mirror.connecteam_shift_id) return { skipped: 'no_shift' as const };
+  const raw = mirror.raw ?? {};
+  const win = windowFrom(String(raw.instructions ?? '').match(/Arrival window:\s*([^\n]+)/)?.[1]);
+  const built = await buildVisitShiftNotes(db, mirror, { windowLabel: win.label });
+  const startTime = Math.floor(new Date(mirror.start_at).getTime() / 1000);
+  const endTime = Math.floor(new Date(mirror.end_at ?? mirror.start_at).getTime() / 1000) || startTime + win.minutes * 60;
+  const shift: ShiftInput = {
+    title: mirror.title,
+    address: built.model.address || mirror.address,
+    startTime,
+    endTime: Math.max(endTime, startTime + win.minutes * 60),
+    assignedUserId: mirror.connecteam_user_id ? Number(mirror.connecteam_user_id) : null,
+    notesHtml: built.html,
+  };
+  await updateShift(mirror.connecteam_shift_id, shift);
+  const renderedAt = new Date().toISOString();
+  const { error } = await db.from('jobber_visits').update({ shift_notes_text: built.text, shift_notes_rendered_at: renderedAt, shift_notes_refresh_requested_at: null, updated_at: renderedAt }).eq('id', mirror.id);
+  if (error) throw error;
+  return { refreshed: true as const, language: built.language, notes: built.text };
+}
+
+async function refreshNotes(db: SupabaseClient, filter: { userId?: string; jobberVisitId?: string; connecteamUserId?: number; limit?: number } = {}) {
+  let query = db.from('jobber_visits').select('*').is('deleted_at', null).neq('status', 'complete').not('connecteam_shift_id', 'is', null)
+    .gte('start_at', new Date(Date.now() - 86400000).toISOString()).order('start_at').limit(100);
+  if (filter.userId) query = query.eq('user_id', filter.userId);
+  if (filter.jobberVisitId) query = query.eq('jobber_visit_id', filter.jobberVisitId);
+  if (filter.connecteamUserId) query = query.eq('connecteam_user_id', filter.connecteamUserId);
+  const { data, error } = await query;
+  if (error) throw error;
+  const now = Date.now();
+  const due = (data ?? []).filter((visit: any) => {
+    if (filter.userId || filter.jobberVisitId || filter.connecteamUserId) return true;
+    if (visit.shift_notes_refresh_requested_at) return true;
+    if (Date.parse(visit.start_at) > now + 25 * 3600000) return false;
+    return !visit.shift_notes_rendered_at || Date.parse(visit.shift_notes_rendered_at) < now - 20 * 3600000;
+  }).slice(0, filter.limit ?? 20);
+  const results: any[] = [];
+  for (const visit of due) {
+    try { results.push({ id: visit.id, ...(await refreshMirroredShiftNotes(db, visit)) }); }
+    catch (e) { results.push({ id: visit.id, is_test: visit.is_test, error: (e as Error).message }); }
+  }
+  return { checked: data?.length ?? 0, refreshed: results.filter((result) => result.refreshed).length, results };
+}
+
 async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro[]>, overrideUser?: number, isTest = false, skipConnecteam = false) {
   const names = (v.lineItems?.nodes ?? []).map((x: any) => x.name).filter((n: string) => !String(n).startsWith('Add-on: '));
   const svc = serviceOf(names.length ? names : [v.job?.title ?? v.title ?? '']);
@@ -421,21 +468,19 @@ async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro
   ctUser = assigned === null ? null : Number(assigned);
   saved.connecteam_user_id = ctUser;
   if (saved.status === 'complete' || !v.startAt) return { visit: saved, shift: 'skipped' };
-  const addonNames = await syncVisitAddons(db, v.id, v.lineItems?.nodes ?? []);
+  await syncVisitAddons(db, v.id, v.lineItems?.nodes ?? []);
   if (skipConnecteam) {
     if (!isTest) throw new Error('connecteam_skip_requires_test');
     return { visit: saved, shift: 'audit_skipped' };
   }
   const win = windowFrom(String(v.instructions ?? '').match(/Arrival window:\s*([^\n]+)/)?.[1]);
-  let instructions=String(v.instructions??'').replace(/^Gate code:.*(?:\n|$)/gmi,'');let access='';let shiftAddress=address;
-  if(subRow?.id){const {data:sub}=await db.from('subscriptions').select('*').eq('id',subRow.id).single();if(sub){const ctx=await memberContext(db,sub);instructions=memberJobNotes(svc.service,ctx.prof,sub,ctx.home,ctx.car,ctx.preferred,win.label);const {data:gate,error:gateError}=await db.rpc('jobber_member_shift_access',{_user:sub.user_id});if(gateError)throw gateError;access=shiftAccessNotes(gate);shiftAddress=[ctx.prof?.address_line1,ctx.prof?.address_line2,ctx.prof?.city,'FL',ctx.prof?.zip].filter(Boolean).join(', ');}}
+  const built = await buildVisitShiftNotes(db, { ...saved, raw: v, connecteam_user_id: ctUser }, { windowLabel: win.label });
   const shift: ShiftInput = {
-    title, address:shiftAddress,
+    title, address: built.model.address || address,
     startTime: Math.floor(new Date(v.startAt).getTime() / 1000),
     endTime: Math.floor(new Date(v.endAt ?? v.startAt).getTime() / 1000) || Math.floor(new Date(v.startAt).getTime() / 1000) + win.minutes * 60,
     assignedUserId: ctUser,
-    notesHtml: `<p><b>Arrival window:</b> ${esc(win.label)}</p><p>${esc(instructions).replace(/\n/g, '<br>')}</p>${ctUser&&access?`<p>${esc(access)}</p>`:''}`
-      + `<p><b>Services/add-ons:</b> ${esc([...names,...addonNames].join(', '))}</p><p><b>Fill the Tidy Visit Report before you leave.</b></p>`,
+    notesHtml: built.html,
   };
   if (shift.endTime <= shift.startTime) shift.endTime = shift.startTime + win.minutes * 60;
   if (saved.connecteam_shift_id) await updateShift(saved.connecteam_shift_id, shift);
@@ -447,6 +492,10 @@ async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro
     const { data: now } = await db.from('jobber_visits').select('deleted_at').eq('id', saved.id).single();
     if (now?.deleted_at) { await deleteShift(id); await db.from('jobber_visits').update({ connecteam_shift_id: null }).eq('id', saved.id); return { visit: saved, shift: 'removed' }; }
   }
+  const renderedAt = new Date().toISOString();
+  await db.from('jobber_visits').update({ shift_notes_text: built.text, shift_notes_rendered_at: renderedAt, shift_notes_refresh_requested_at: null, updated_at: renderedAt }).eq('id', saved.id);
+  saved.shift_notes_text = built.text;
+  saved.shift_notes_rendered_at = renderedAt;
   if (!ctUser && !isTest) await alert(db, `ct_open_shift:${v.id}`, `Open shift: no ${SERVICE_LABEL[svc.service]} Pro free`, `${title} on ${v.startAt} is an open shift in Connecteam — no ${svc.service} Pro in the list is free for that window. Add a Pro or move the visit.`, 'digest');
   return { visit: saved, shift: saved.connecteam_shift_id };
 }
@@ -506,8 +555,11 @@ async function syncVisit(db: SupabaseClient, id: string) {
 }
 
 // ---------- Visit Report → close the loop ----------
-const Q = { service: 'e1e393dc', customer: 'cb8b9d3b', before: '50f5908c', checklist: '4362411d', after: '21a07a18', locked: 'c061e4da', issues: '4566420b', issuePhotos: 'ae469575' };
-function answer(sub: any, prefix: string) { return (sub.answers ?? []).find((a: any) => String(a.questionId ?? '').startsWith(prefix)); }
+const Q = { service: 'e1e393dc', customer: 'cb8b9d3b', before: '50f5908c', checklist: '4362411d', after: '21a07a18', locked: 'c061e4da', issues: '4566420b', issuePhotos: 'ae469575', nextNotes: Deno.env.get('CONNECTEAM_VISIT_NOTES_QUESTION_ID') ?? '', visitId: Deno.env.get('CONNECTEAM_VISIT_ID_QUESTION_ID') ?? '' };
+function answer(sub: any, prefix: string) { return prefix ? (sub.answers ?? []).find((a: any) => String(a.questionId ?? '').startsWith(prefix)) : undefined; }
+function answerNamed(sub: any, pattern: RegExp) {
+  return (sub.answers ?? []).find((a: any) => pattern.test(String(a.question ?? a.questionText ?? a.title ?? a.label ?? '')));
+}
 const urlsIn = (a: any) => a ? [...JSON.stringify(a).matchAll(/https?:\/\/[^"\\\s]+/g)].map((m) => m[0]) : [];
 function yesNo(a: any): boolean | null {
   if (!a) return null; const s = JSON.stringify(a);
@@ -519,6 +571,11 @@ function textOf(a: any): string { if (!a) return ''; return String(a.value ?? a.
 const tokens = (s: string) => new Set(String(s).toLowerCase().match(/[a-z0-9]+/g) ?? []);
 
 export function matchVisit(sub: any, candidates: any[]): any | null {
+  const directId = textOf(answer(sub, Q.visitId)) || textOf(answerNamed(sub, /^(jobber )?visit id$/i));
+  if (directId) {
+    const direct = candidates.find((candidate) => candidate.jobber_visit_id === directId || candidate.id === directId);
+    if (direct) return direct;
+  }
   const user = Number(sub.submittingUserId ?? sub.userId);
   const ts = Number(sub.submissionTimestamp ?? sub.submittingTimestamp ?? sub.createdAt ?? 0) * 1000;
   const day = new Date(ts).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
@@ -563,9 +620,10 @@ async function pollReports(db: SupabaseClient) {
     await alert(db, `visit_no_report:${l.jobber_visit_id}`, `No Visit Report: ${l.title}`, `The window ended ${l.end_at} and no Tidy Visit Report has come in.`, 'digest');
     await db.from('jobber_visits').update({ no_report_alerted_at: new Date().toISOString() }).eq('id', l.id);
   }
-  await log(db, 'poll_reports', 'success', `submissions ${subs.length}, matched ${matched}, unmatched ${unmatched.length}, late ${late?.length ?? 0}`);
+  const noteRefresh = await refreshNotes(db, { limit: 8 });
+  await log(db, 'poll_reports', 'success', `submissions ${subs.length}, matched ${matched}, unmatched ${unmatched.length}, late ${late?.length ?? 0}, shift notes refreshed ${noteRefresh.refreshed}`);
   if (unmatched.length) await alert(db, `visit_report_unmatched:${unmatched.sort().join(',').slice(0, 150)}`, 'Visit Report did not match a visit', `Submission ids: ${unmatched.join(', ')}`, 'digest');
-  return { submissions: subs.length, matched, unmatched, late: late?.length ?? 0 };
+  return { submissions: subs.length, matched, unmatched, late: late?.length ?? 0, shift_notes_refreshed: noteRefresh.refreshed, shift_note_errors: noteRefresh.results.filter((result) => result.error && !result.is_test) };
 }
 
 // Copy Connecteam report photos into Tidy storage so a Connecteam link expiry never loses them.
@@ -594,12 +652,17 @@ async function persistPhotos(db: SupabaseClient, mirrorId: string, kind: string,
 async function processReport(db: SupabaseClient, s: any, sid: string, v: any, opts: { emailTo?: string } = {}) {
     const before = urlsIn(answer(s, Q.before)); const after = urlsIn(answer(s, Q.after)); const issuePhotos = urlsIn(answer(s, Q.issuePhotos));
     const checklist = yesNo(answer(s, Q.checklist)); const locked = yesNo(answer(s, Q.locked)); const issues = textOf(answer(s, Q.issues));
+    const nextNotes = textOf(answer(s, Q.nextNotes)) || textOf(answerNamed(s, /notes for next visit|notas para la próxima visita/i));
     const completedAt = new Date(Number(s.submissionTimestamp ?? Date.now() / 1000) * 1000).toISOString();
     const { data: pay } = await db.rpc('contractor_visit_pay_cents', { _service: v.service_line, _size: v.size_tier ?? 1, _cadence: 'monthly', _tier: null, _surcharge: false, _visit_kind: v.visit_kind });
     const pb = await persistPhotos(db, v.id, 'before', before, completedAt); const pa = await persistPhotos(db, v.id, 'after', after, completedAt);
     if (pb.failed + pa.failed) await alert(db, `photo_copy_fail:${v.jobber_visit_id}`, 'Visit photos could not be copied to Tidy storage', `${v.title}: ${pb.failed + pa.failed} photo(s) kept as Connecteam links only.`, 'digest');
     await db.from('jobber_visits').update({ report_submission_id: sid, before_photos: pb.stored, after_photos: pa.stored, checklist_done: checklist, locked_up: locked,
-      issues: issues || null, completed_at: completedAt, status: 'complete', pro_pay_cents: pay ?? null, updated_at: new Date().toISOString() }).eq('id', v.id);
+      issues: issues || null, next_visit_notes: nextNotes || null, completed_at: completedAt, status: 'complete', pro_pay_cents: pay ?? null, updated_at: new Date().toISOString() }).eq('id', v.id);
+    if (v.user_id) {
+      try { await buildVisitShiftNotes(db, { ...v, next_visit_notes: nextNotes || null, status: 'complete' }, { storageOnly: true }); }
+      catch (e) { await log(db, 'next_visit_profile', 'error', (e as Error).message, { jobber_visit_id: v.jobber_visit_id, is_test: v.is_test === true }); }
+    }
     let jobberErr = '';
     try { await gql(db, `mutation($v:EncodedId!,$i:VisitCompleteInput){visitComplete(visitId:$v,input:$i){visit{id isComplete} userErrors{message path}}}`, { v: v.jobber_visit_id, i: { completedAt } }); }
     catch (e) { jobberErr = (e as Error).message; await alert(db, `jobber_complete_fail:${v.jobber_visit_id}`, 'Could not mark Jobber visit complete', `${v.title}: ${jobberErr}`, 'digest'); }
@@ -794,6 +857,60 @@ async function testMemberNotes(db:SupabaseClient){
   return {checks,address_updated:property.client.properties.some((p:any)=>p.id===propertyId&&p.address.street1==='9998 SW Test Ln')};
  });
 }
+async function testShiftNotes(db: SupabaseClient, testUserId: string) {
+  const { data: authData } = await db.auth.admin.getUserById(testUserId);
+  const email = authData.user?.email ?? '';
+  if (!/^(qa\..*@tidytestmail\.com|agent-test\+.*@example\.com)$/i.test(email)) throw new Error('isolated_qa_member_required');
+  const { data: sub } = await db.from('subscriptions').select('*').eq('user_id', testUserId).eq('is_test', true).order('updated_at', { ascending: false }).limit(1).maybeSingle();
+  if (!sub) throw new Error('test_subscription_required');
+  const { data: profile } = await db.from('profiles').select('first_name,last_name').eq('user_id', testUserId).maybeSingle();
+  const stamp = Date.now();
+  const configs = [
+    { key: 'cleaning', service_line: 'cleaning', size_tier: 2, visit_kind: 'standard', title: 'QA House Cleaning' },
+    { key: 'lawn', service_line: 'lawn', size_tier: 2, visit_kind: 'standard', title: 'QA Lawn Care' },
+    { key: 'car_wash', service_line: 'detailing', size_tier: 2, visit_kind: 'maintenance', title: 'QA Car Wash' },
+  ];
+  const visitIds = configs.map((config) => `qa-checklist-${stamp}-${config.key}`);
+  const samples: Record<string, string> = {};
+  try {
+    const rows = configs.map((config, index) => ({
+      jobber_visit_id: visitIds[index], subscription_id: sub.id, user_id: testUserId,
+      service_line: config.service_line, size_tier: config.size_tier, visit_kind: config.visit_kind,
+      title: config.title, start_at: new Date(Date.now() + (7 + index) * 86400000).toISOString(), end_at: new Date(Date.now() + (7 + index) * 86400000 + 3 * 3600000).toISOString(),
+      address: '9999 SW Test Ln, Miami, FL 33156', customer_first_name: profile?.first_name ?? 'QA', status: 'scheduled', is_test: true,
+      connecteam_user_id: CT_OWNER_USER_ID,
+      raw: { client: { firstName: profile?.first_name ?? 'QA', lastName: profile?.last_name ?? 'Blocker' }, instructions: 'Arrival window: 9 AM - 12 PM' },
+    }));
+    const { error: visitError } = await db.from('jobber_visits').insert(rows);
+    if (visitError) throw visitError;
+    const { data: catalog, error: catalogError } = await db.from('addon_catalog').select('addon_key,display_name,display_name_es,price_cents,contractor_pay_cents,stripe_price_id').eq('addon_key', 'inside_oven_clean').eq('is_active', true).single();
+    if (catalogError) throw catalogError;
+    const { error: addonError } = await db.from('addon_attaches').insert({
+      user_id: testUserId, jobber_visit_id: visitIds[0], addon_key: catalog.addon_key, addon_name: catalog.display_name,
+      addon_price_cents: catalog.price_cents, contractor_pay_cents: catalog.contractor_pay_cents, stripe_addon_price_id: catalog.stripe_price_id ?? 'qa_test_only',
+      status: 'pending_visit', is_free: true, service_type: 'cleaning',
+    });
+    if (addonError) throw addonError;
+    for (const [index, config] of configs.entries()) {
+      const { data: visit } = await db.from('jobber_visits').select('*').eq('jobber_visit_id', visitIds[index]).single();
+      for (const language of ['en', 'es'] as const) {
+        const built = await buildVisitShiftNotes(db, visit, { language, windowLabel: '9 AM – 12 PM' });
+        samples[`${config.key}_${language}`] = built.text;
+      }
+    }
+    const pass = samples.cleaning_en.includes('Size 2') && samples.cleaning_en.includes('Inside Oven Clean · GIFT [PHOTO]')
+      && samples.cleaning_es.includes('Limpieza interior del horno') && samples.lawn_en.includes('Mow all turf')
+      && samples.lawn_es.includes('Corte todo el césped') && samples.car_wash_en.includes('Hand wash')
+      && samples.car_wash_es.includes('Lavado a mano');
+    if (!pass) throw new Error('rendered_note_assertion_failed');
+    return { pass, provider_writes: false, messages_sent: false, samples };
+  } finally {
+    await db.from('addon_attaches').delete().eq('jobber_visit_id', visitIds[0]).eq('user_id', testUserId);
+    await db.from('jobber_visits').delete().in('jobber_visit_id', visitIds).eq('is_test', true);
+    await db.from('member_service_profile').delete().eq('user_id', testUserId);
+  }
+}
+
 const TEST_PHOTO = (n: string) => `https://jointidy.co/og-founding.jpg?test=${n}`;
 async function testReport(db: SupabaseClient) {
   const steps: Record<string, unknown> = {};
@@ -1144,6 +1261,13 @@ Deno.serve(withCronCompletion(async (req) => {
         return jsonResponse({ ok: true, result: await reconcile(db, 21) });
       }
       case 'poll_reports': return jsonResponse({ ok: true, result: await pollReports(db) });
+      case 'refresh_notes': return jsonResponse({ ok: true, result: await refreshNotes(db, { userId: body.user_id, jobberVisitId: body.jobber_visit_id, connecteamUserId: body.connecteam_user_id, limit: body.limit }) });
+      case 'seed_checklists': return jsonResponse({ ok: true, result: await seedProChecklists(db) });
+      case 'inspect_connecteam': {
+        const form = await ct('GET', `/forms/v1/forms/${CT_VISIT_REPORT_FORM_ID}`);
+        return jsonResponse({ ok: true, result: { form, shiftTasks: { supported: false, reason: 'The Scheduler shift create/update API has no shift-task field; Quick Tasks are separate task-board objects.' } } });
+      }
+      case 'test_shift_notes': return jsonResponse({ ok: true, result: await testShiftNotes(db, body.test_user_id) });
       case 'register_webhooks': return jsonResponse({ ok: true, result: await registerWebhooks(db) });
       case 'move_visit': return jsonResponse({ok:true,result:await moveVisit(db,body.mirror_id,body.date,{admin:body.admin_override===true,reason:body.reason,actor:body.actor,skipConnecteam:body.skip_connecteam===true})});
       case 'skip_visit': return jsonResponse({ ok: true, result: await skipVisit(db, body.mirror_id) });
@@ -1173,7 +1297,7 @@ Deno.serve(withCronCompletion(async (req) => {
   } catch (e) {
     const msg = (e as Error).message;
     await log(db, body.action ?? 'jobber-sync', 'error', msg);
-    if (/^(audit_|test_)/.test(String(body.action??''))) return jsonResponse({ok:false,error:msg},500);
+    if (!shouldAlertJobberAction(body.action)) return jsonResponse({ok:false,error:msg},500);
     if (e instanceof ConnecteamMissingKey) await alert(db, 'connecteam_key_missing', 'Connecteam key missing', 'Add CONNECTEAM_API_KEY so visits can become Connecteam shifts.', 'digest');
     else await alert(db, `jobber_sync_crash:${body.action}:${new Date().toISOString().slice(0, 13)}`, `Jobber sync (${body.action}) failed`, msg, 'digest');
     return jsonResponse({ ok: false, error: msg }, 500);
