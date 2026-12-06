@@ -1,3 +1,9 @@
+# Connecteam checklists and member profiles — Dec 6
+- [ ] Store bilingual checklists and add an admin editor with scope-gap flags.
+- [ ] Build private service profiles and refresh assigned shift notes through the existing mirror.
+- [ ] Inspect Connecteam task/form support and wire next-visit report notes.
+- [ ] Verify isolated cleaning + oven gift, lawn and car-wash notes in EN/ES; deliver samples and form questions.
+
 # Updated stacked Founding mockup — Dec 6
 - [x] Compact branded header on steps 2–5; stacked Home/Lawn/Car size sections and live inclusions.
 - [x] Preserve canonical pricing, custom quotes, sticky bar, exit sheet and analytics.
