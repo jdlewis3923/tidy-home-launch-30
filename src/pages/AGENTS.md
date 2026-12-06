@@ -1,1 +1,2 @@
 - Founding hero candidates and static-shell preload use identical native-size source sets; image breeze starts after decode/two paint frames and pauses offscreen — why: sharp high-density photos without duplicate downloads or first-paint animation work.
+- FoundingSizeEditor is presentation-only; wizard state owns session completion and pricing-canon owns bands and quotes — why: one editor for all services without a second pricing path.

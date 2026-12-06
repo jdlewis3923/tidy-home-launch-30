@@ -2570,6 +2570,13 @@
       "when": 1796586820242,
       "tag": "0366_founding_bot_marker_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 367,
+      "version": "7",
+      "when": 1796590966048,
+      "tag": "0367_founding_size_click_details",
+      "breakpoints": true
     }
   ]
 }

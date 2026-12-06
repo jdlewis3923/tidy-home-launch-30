@@ -1,3 +1,9 @@
+# Approved Founding size-step mockup — Dec 6
+- [x] Generate and optimize 13 consistent size illustrations.
+- [x] Apply the shared single-service editor, cards, bathrooms and cadence controls without changing catalog values.
+- [x] Verify service progression, custom-quote gates, analytics and EN/ES at 375/390px and desktop.
+- [x] Commit and request publication.
+
 # Founding service controls and typography — Dec 6
 - [x] Start every step-two service unselected and make grey-off/yellow-on states obvious.
 - [x] Use the sharper step-two service-name font for non-heading text, keeping Poppins only for suitable headings/titles.

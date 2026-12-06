@@ -19,8 +19,9 @@ import { useFoundingCounts } from "@/hooks/useFoundingCounts";
 import { useGoogleListing, shortName, pickReview, formatRating } from "@/lib/googleReviews";
 import { FOUNDING_ZIPS, FOUNDING_CAP, FOUNDING_BENEFITS, startsLine, publicLaunchDate } from "@/lib/launch";
 import { useLaunchConfig } from "@/hooks/useLaunchConfig";
-import { LAWN_GRASS_ONLY_NOTE, LAWN_OVER_OPTION, lookupKeyFor, cleaningSizeFromRange, cleaningAnnualCents, CLEANING_MONTHLY, cleaningBand, VISITS_PER_MONTH, BILLED_MONTHLY, SIZE_PRICES, type CleaningSize, type CanonCadence, type CanonSize, type SizeSelection } from "@/lib/pricing-canon";
-import CleaningSizePicker from '@/components/CleaningSizePicker';
+import { lookupKeyFor, cleaningSizeFromRange, cleaningAnnualCents, CLEANING_MONTHLY, cleaningBand, VISITS_PER_MONTH, BILLED_MONTHLY, SIZE_PRICES, type CleaningSize, type CanonCadence, type CanonSize, type SizeSelection } from "@/lib/pricing-canon";
+import FoundingSizeEditor from '@/components/FoundingSizeEditor';
+import { nextSizeEditor } from '@/lib/foundingSizeEditor';
 import CleaningWalkthroughSlots from '@/components/CleaningWalkthroughSlots';
 import { Button } from '@/components/ui/button';
 import { GIFT_ELIGIBLE_ADDONS } from "@/lib/addon-catalog";
@@ -85,6 +86,7 @@ type State = {
   cleaningRange?: SizeSelection | null; yearly?: boolean;
   walkthroughSlot?: string;
   heardFrom?: string; priceSeen?: boolean;
+  editingService?: Svc; sizeChoices?: Svc[]; frequencyChoices?: Svc[]; completedSizes?: Svc[];
   cadence: Record<"cleaning" | "lawn", CanonCadence>; gifts: string[];
   first: string; last: string; email: string; phone: string; street: string; sms: boolean;
   day: string; time: "morning" | "afternoon";
@@ -463,8 +465,12 @@ export default function Founding() {
   };
   const addServiceAtPrice = (service: Svc) => {
     // Starting size is preselected so the "from" price stays truthful; the visitor confirms it on the sizes step.
-    go("sizes", serviceAddition(service));
+    go("sizes", { ...serviceAddition(service), editingService: service });
   };
+
+  const activeService = s.editingService && s.services.includes(s.editingService) ? s.editingService : s.services[0];
+  const sizeChosen = (service: Svc) => s.sizeChoices?.includes(service) || (s.priceSeen && s.completedSizes === undefined);
+  const frequencyFor = (service: Svc): CanonCadence | null => service === 'detailing' ? null : (s.frequencyChoices?.includes(service) || (s.priceSeen && s.completedSizes === undefined)) ? s.cadence[service] : null;
 
   const completionReady = (step: Step): boolean => step === 'done';
   const doneNextSteps = () => {
@@ -528,9 +534,9 @@ export default function Founding() {
               const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reserva"] : ["ZIP", "Services", "Size", "Price", "Reserve"];
               const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", "Tu precio fundador", "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", "Your founding price", "Reserve your spot"];
               const cur = Math.max(0, order.indexOf(s.step));
-              return <><CheckoutStepper labels={labels} current={cur} /><CheckoutBand level={2} title={titles[cur]} /></>;
+              return <><CheckoutStepper labels={labels} current={cur} />{s.step === "sizes" ? <h2 className="founding-size-title"><span>{es ? "Tamaño" : "Size"}</span>{es ? " y frecuencia" : " and frequency"}</h2> : <CheckoutBand level={2} title={titles[cur]} />}</>;
             })()}
-            {s.step !== "done" && s.step !== "price" && <p className="founding-fine mb-3 text-center text-xs text-ink-faint">{t("See your price in 60 seconds. No card. No account.")}</p>}
+            {s.step !== "done" && s.step !== "price" && <p className={`founding-fine mb-3 text-xs text-ink-faint ${s.step === "sizes" ? "founding-size-subtitle" : "text-center"}`}>{t("See your price in 60 seconds. No card. No account.")}</p>}
             {s.step !== "price" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">
                 <span aria-hidden="true" />
@@ -583,53 +589,22 @@ export default function Founding() {
               </div>
             )}
 
-            {s.step === "sizes" && (
-              <div className="space-y-5">
-                {lines.some(Boolean) && <div className="founding-configured-chips" aria-label={language === "es" ? "Servicios configurados" : "Configured services"}>
-                  {lines.map((line) => line && <Button key={line.service} type="button" variant="outline" className="founding-configured-chip" aria-label={`${language === "es" ? "Editar" : "Edit"} ${t(SVC_LABEL[line.service])}`} onClick={() => document.getElementById(`founding-size-${line.service}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-                    <span>{configuredLineLabel(line, language, t)}</span><Check aria-hidden="true" />
-                  </Button>)}
-                </div>}
-                {s.services.includes("cleaning") && (
-                  <fieldset id="founding-size-cleaning" className="founding-size-section">
-                    <CleaningSizePicker value={s.cleaningRange ?? null} onChange={cleaningRange => set({ cleaningRange })} />
-                    <p className="mt-3 text-xs font-semibold">{t("Bathrooms")}</p>
-                    <div className="mt-1 grid grid-cols-4 gap-2 sm:grid-cols-6">
-                      {["1", "2", "2.5", "3", "3.5", "4", "5", "5.5", "6", "6.5", "7"].map((v) => <Button key={v} variant="outline" type="button" aria-pressed={s.baths === v} className={`${chip} ${s.baths === v ? on : off}`} onClick={() => set({ baths: v })}>{v === '7' ? '7+' : v}</Button>)}
-                    </div>
-                    <p className="mt-2 text-xs text-muted-foreground">{language === 'es' ? 'Más baños de los permitidos suben tu casa un tamaño.' : 'More bathrooms than your size allows moves your home up one size.'}</p>
-                    <Cadence value={s.cadence.cleaning} onChange={(c) => set({ cadence: { ...s.cadence, cleaning: c } })} t={t} chip={chip} on={on} off={off} />
-                  </fieldset>
-                )}
-                {s.services.includes("lawn") && (
-                  <fieldset id="founding-size-lawn" className="founding-size-section">
-                    <legend className="text-sm font-bold">{t("Lawn Care")} — {t("yard size")}</legend>
-                    <div className="mt-2 grid grid-cols-3 gap-2">
-                      {([[1, "Small", "up to 3,000 sq ft of lawn"], [2, "Standard", "3,000 – 7,000 sq ft of lawn"], [3, "Large", "7,000 – 12,000 sq ft of lawn"]] as const).map(([v, l, h]) => <Button variant="ghost" key={v} type="button" aria-pressed={s.lawn === v} className={`${chip} ${s.lawn === v ? on : off} flex flex-col items-start text-left leading-tight`} onClick={() => set({ lawn: v })}><span>{t(l)}</span><span className="mt-0.5 text-[11px] font-medium opacity-80">{t(h)}</span></Button>)}
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-ink-soft">{t(LAWN_GRASS_ONLY_NOTE)}</p>
-                    <Button variant="ghost" type="button" aria-pressed={s.lawn === "quote"} className={`mt-2 w-full rounded-xl border-2 border-dashed px-3 py-2 text-left text-sm font-semibold ${s.lawn === "quote" ? "border-gold bg-gold/10 text-ink" : "border-border text-ink-soft hover:border-primary/50"}`} onClick={() => set({ lawn: "quote" })}>{t(LAWN_OVER_OPTION)} →</Button>
-                    {s.lawn !== "quote" && (<>
-                    <Cadence value={s.cadence.lawn} onChange={(c) => set({ cadence: { ...s.cadence, lawn: c } })} t={t} chip={chip} on={on} off={off} />
-                    <ScopeSummary compact group="lawn" monthlyLawn={s.cadence.lawn === "monthly"} />
-                    </>)}
-                  </fieldset>
-                )}
-                {s.services.includes("detailing") && (
-                  <fieldset id="founding-size-detailing" className="founding-size-section">
-                    <legend className="text-sm font-bold">{t("Car Care")} — {t("your vehicle")}</legend>
-                    <div className="mt-2 grid grid-cols-3 gap-2">
-                      {([[1, "Sedan"], [2, "SUV"], [3, "Truck, 3-row or van"]] as const).map(([v, l]) => <Button variant="ghost" key={v} type="button" aria-pressed={s.car === v} className={`${chip} ${s.car === v ? on : off}`} onClick={() => set({ car: v })}>{t(l)}</Button>)}
-                    </div>
-                    <p className="mt-2 text-xs text-ink-faint">{t("Shine Complete: 3 maintenance washes a month plus 2 full details a year. One flat monthly price.")}</p>
-                    <ScopeSummary compact group="car_care" />
-                  </fieldset>
-                )}
-                <div className="flex gap-2">
-                  <Button variant="ghost" type="button" className={`${chip} ${off}`} onClick={() => go(s.priceSeen ? "price" : "services")}>← {t("Back")}</Button>
-                  <Button variant="ghost" className={primaryBtn} disabled={!ready} onClick={() => go("price")}>{t("See my price")} →</Button>
-                </div>
-              </div>
+            {s.step === "sizes" && activeService && (
+              <FoundingSizeEditor language={language} services={s.services} active={activeService}
+                size={sizeChosen(activeService) ? (activeService === 'cleaning' ? s.cleaningRange ?? null : sizeOf(activeService)) : null}
+                cadence={frequencyFor(activeService)} bathrooms={s.baths} t={t}
+                frequencyFor={frequencyFor} sizeFor={service => sizeChosen(service) ? sizeOf(service) : null}
+                onService={editingService => set({ editingService })}
+                onSize={size => set({ ...(activeService === 'cleaning' ? { cleaningRange: size } : activeService === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), activeService])] })}
+                onCadence={cadence => { if (activeService !== 'detailing') set({ cadence: { ...s.cadence, [activeService]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), activeService])] }); }}
+                onBathrooms={baths => set({ baths })}
+                onContinue={() => {
+                  const completedSizes = [...new Set([...(s.completedSizes ?? []), activeService])];
+                  const next = nextSizeEditor(s.services, completedSizes, activeService);
+                  if (next) { set({ editingService: next, completedSizes }); setScrollRequest(n => n + 1); }
+                  else go('price', { completedSizes });
+                }}
+                onBack={() => go(s.priceSeen ? 'price' : 'services')} />
             )}
 
             {s.step === "price" && (
@@ -660,7 +635,7 @@ export default function Founding() {
                     return <div key={svc} className="founding-service-row">
                       <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
                       <Switch aria-label={t(SVC_LABEL[svc])} checked={selected} onCheckedChange={picked => picked ? addServiceAtPrice(svc) : set({ services: s.services.filter(x => x !== svc) })} />
-                      <Button variant="ghost" className="founding-service-detail" onClick={() => selected ? go('sizes') : addServiceAtPrice(svc)}>
+                      <Button variant="ghost" className="founding-service-detail" onClick={() => selected ? go('sizes', { editingService: svc }) : addServiceAtPrice(svc)}>
                         <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{line?.service === 'cleaning' && typeof line.size === 'number' ? `${language === 'es' ? cleaningBand(line.size)?.name.replace('Size','Tamaño').replace('Estate','Residencia') : cleaningBand(line.size)?.name} · ` : ''}{svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL[selected ? s.cadence[svc] : 'monthly'])}</small></span>
                         <b>{line?.quote ? t('Custom quote') : `${!selected ? t('from') + ' ' : ''}${money(line?.monthly ?? SIZE_PRICES[svc][1])}${per}`}</b><ChevronRight aria-hidden="true" />
                       </Button>
@@ -862,30 +837,6 @@ export default function Founding() {
   );
 }
 
-function configuredLineLabel(line: { service: Svc; size: SizeSelection; cadence: CanonCadence }, language: string, t: (s: string) => string) {
-  let size = "";
-  if (line.service === "cleaning" && typeof line.size === "number") {
-    const name = cleaningBand(line.size as CleaningSize)?.name ?? `${language === "es" ? "Tamaño" : "Size"} ${line.size}`;
-    size = language === "es" ? name.replace("Size", "Tamaño").replace("Estate", "Residencia") : name;
-  } else if (line.service === "lawn") {
-    size = line.size === "quote" ? t("Custom quote") : `${language === "es" ? "Tamaño" : "Size"} ${line.size}`;
-  } else if (line.service === "detailing") {
-    size = line.size === 1 ? t("Sedan") : line.size === 2 ? t("SUV") : t("Truck, 3-row or van");
-  }
-  const cadence = line.service === "detailing" ? t("3 washes a month") : t(CAD_LABEL[line.cadence]);
-  return `${t(SVC_LABEL[line.service])} · ${size} · ${cadence}`;
-}
-
-function Cadence({ value, onChange, t, chip, on, off }: { value: CanonCadence; onChange: (c: CanonCadence) => void; t: (s: string) => string; chip: string; on: string; off: string }) {
-  return (
-    <div className="mt-3">
-      <p className="text-xs font-semibold">{t("How often")}</p>
-      <div className="mt-1 grid grid-cols-3 gap-2">
-        {(["monthly", "biweekly", "weekly"] as CanonCadence[]).map((c) => <Button variant="ghost" key={c} type="button" aria-pressed={value === c} className={`${chip} ${value === c ? on : off}`} onClick={() => onChange(c)}>{t(CAD_LABEL[c])}</Button>)}
-      </div>
-    </div>
-  );
-}
 function Stat({ label, value, big, className = "" }: { label: string; value: React.ReactNode; big?: boolean; className?: string }) {
   return <div className={`founding-price-stat rounded-xl bg-accent p-2 ${className}`}><p className={`${big ? "text-xl" : "text-lg"} whitespace-nowrap font-extrabold`}>{value}</p><p className="founding-fine text-[11px] text-ink-faint">{label}</p></div>;
 }

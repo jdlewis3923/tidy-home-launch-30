@@ -59,7 +59,15 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
     const el = (e.target as Element | null)?.closest("button, a, [role=button], [role=radio], [role=checkbox], label, summary");
     if (!el || !root.contains(el) || el.closest("form input, textarea")) return;
     const label = labelOf(el);
-    if (label) track("click", { label });
+    const editor = el.closest('.founding-size-editor');
+    const detail: Record<string, unknown> = { label };
+    if (editor) {
+      for (const key of ['service', 'size', 'frequency']) {
+        detail[key] = el.getAttribute(`data-${key}`) ?? editor.getAttribute(`data-${key}`) ?? '';
+      }
+      if (el.getAttribute('data-track')?.startsWith('Bathrooms ')) detail.bathrooms = el.getAttribute('data-track')?.slice(10);
+    }
+    if (label) track("click", detail);
   };
   const onFocus = (e: Event) => {
     const el = e.target as Element;
