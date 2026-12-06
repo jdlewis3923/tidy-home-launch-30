@@ -58,8 +58,13 @@ async function serviceCount(svc: string) {
 }
 
 // deno-lint-ignore no-explicit-any
-async function notify(row: any, isUpdate: boolean, page: string) {
-  if (row.is_test_row) return;
+// Owner-approved live pipeline test: Tidy's own inbox + phone + first name "TEST…" → test row, real sends, [TEST] prefix.
+export function isLiveTestIdentity(email: string, phone: string, first: string) {
+  return email.trim().toLowerCase() === 'hello@jointidy.co' && phone.replace(/\D/g, '').replace(/^1/, '') === '3052404465' && /^TEST/.test(first.trim());
+}
+async function notify(row: any, isUpdate: boolean, page: string, liveTest = false) {
+  if (row.is_test_row && !liveTest) return;
+  const T = liveTest ? '[TEST] ' : '';
   const step = async (name: string, fn: () => Promise<unknown>) => {
     try { await fn(); } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -75,22 +80,22 @@ async function notify(row: any, isUpdate: boolean, page: string) {
     const em = page === 'founding'
       ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null)
       : reservationConfirmEmail(row, cfg, scopeHtml);
-    const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
-    if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, em.subject, sent, 'reservation-submit');
+    const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: T + em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
+    if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, T + em.subject, sent, 'reservation-submit');
     if (!sent.sent) throw new Error(sent.reason ?? 'send failed');
   });
   await step('member text', async () => {
     const phone = toE164(row.phone);
     if (!phone || !row.sms_consent) return;
     const now = new Date();
-    const r = await queueSms(admin, { to_phone_e164: phone, body: reservationConfirmSms(row.first_name, await loadLaunchConfig(admin), row.services ?? [], row.lang === 'es' ? 'es' : 'en', row.partner_name), idempotency_key: `reservation_confirm:${row.id}:${row.update_count}`, template_name: 'reservation_confirm', triggered_by: 'reservation-submit' }, 'reservation_confirm', isWindowOpen(now) ? now : nextOpenWindow(now));
+    const r = await queueSms(admin, { to_phone_e164: phone, body: T + reservationConfirmSms(row.first_name, await loadLaunchConfig(admin), row.services ?? [], row.lang === 'es' ? 'es' : 'en', row.partner_name), idempotency_key: `reservation_confirm:${row.id}:${row.update_count}`, template_name: 'reservation_confirm', triggered_by: 'reservation-submit' }, 'reservation_confirm', isWindowOpen(now) ? now : nextOpenWindow(now));
     if (!r.queued) throw new Error(String(r.error ?? 'queue failed'));
   });
   const lines = (row.lines ?? []) as Array<{ service: string; size: unknown; cadence: string | null; monthly: number }>;
   const summary = `${row.services.map(svcLabel).join(', ')} · ${row.zip} · ${row.preferred_day} ${row.preferred_time}${row.partner_name ? ` · ${row.partner_name} $${row.partner_credit_cents / 100} credit` : ''}`;
   await step('owner email', async () => {
     const detail = lines.map((l) => `${esc(svcLabel(l.service))} · size ${esc(String(l.size))}${l.service !== 'detailing' && l.cadence ? ` · ${esc(l.cadence)}` : ''} · ${l.size === 'quote' ? 'CUSTOM QUOTE — price manually' : `$${Math.round(l.monthly)}/mo`}`).join('<br>');
-    const subject = `${isUpdate ? 'Updated' : 'New'} reservation — ${row.first_name} · ${summary}`;
+    const subject = `${T}${isUpdate ? 'Updated' : 'New'} reservation — ${row.first_name} · ${summary}`;
     const sent = await sendBrevoEmail({ to: TIDY_OWNER_EMAIL, marketing: false, subject, label: 'reservation-owner',
       htmlContent: tidyEmailShell({ heading: isUpdate ? 'A reservation was updated' : 'A new founding reservation', eyebrow: 'Reservations', bodyHtml: `<p><b>${esc(row.first_name)} ${esc(row.last_name)}</b> · ${esc(row.email)} · ${esc(row.phone)}</p><p>${detail}</p><p>${esc(summary)}<br>${esc(row.street)} ${esc(row.zip)}<br>${row.custom_quote ? 'Includes a custom quote' : `Monthly total $${(row.monthly_cents / 100).toFixed(2)}`} · ${row.founding ? 'FOUNDING' : 'standard terms'} · src ${esc(row.src ?? '—')} · lang ${esc(row.lang)}${row.gift_addons?.length ? `<br>Free add-on(s): ${esc(row.gift_addons.join(', '))}` : ''}${row.partner_name ? `<br><b>Partner: ${esc(row.partner_name)} — $${(row.partner_credit_cents / 100).toFixed(0)} member credit on first month (apply at conversion)</b>` : ''}</p>`, ctaUrl: 'https://jointidy.co/admin/reservations', ctaLabel: 'Open reservations' }) });
     await logEmail(admin, 'reservation-owner', TIDY_OWNER_EMAIL, subject, sent, 'reservation-submit');
@@ -99,7 +104,7 @@ async function notify(row: any, isUpdate: boolean, page: string) {
   await step('workday entry', async () => {
     await admin.from('admin_workday_events').insert({ event_type: 'reservation_new', actor_type: 'customer', title: `${isUpdate ? 'Updated' : 'New'} reservation · ${row.first_name} ${row.last_name?.[0] ?? ''}.`, detail: summary + (row.custom_quote ? ' · custom quote needed' : ''), action_label: 'Open reservations', action_url: '/admin/reservations', metadata: { reservation_id: row.id, is_test: row.is_test_row } });
   });
-  if (isUpdate) return;
+  if (isUpdate || row.is_test_row) return;
   await step('hiring trigger', async () => {
     for (const s of row.services as string[]) {
       const total = await serviceCount(s);
@@ -124,7 +129,9 @@ Deno.serve(async (req) => {
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return jsonResponse({ ok: false, error: 'invalid_body', details: parsed.error.flatten().fieldErrors }, 400);
   const b = parsed.data;
-  if (b.is_test) {
+  const liveTest = isLiveTestIdentity(b.email, b.phone, b.first_name);
+  if (liveTest) b.is_test = true;
+  else if (b.is_test) {
     const auth = await requireServiceOrAdmin(req);
     if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status);
   }
@@ -196,7 +203,7 @@ Deno.serve(async (req) => {
   }
 
   // Notifications run after the response; they can never fail the reservation.
-  const job = notify(row, !!existing, b.page).catch((e) => console.error('[reservation-submit] notify crashed', e));
+  const job = notify(row, !!existing, b.page, liveTest).catch((e) => console.error('[reservation-submit] notify crashed', e));
   // deno-lint-ignore no-explicit-any
   const rt = (globalThis as any).EdgeRuntime;
   if (rt?.waitUntil) rt.waitUntil(job);
