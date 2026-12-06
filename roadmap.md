@@ -1,3 +1,9 @@
+# Founding service controls and typography — Dec 6
+- [x] Start every step-two service unselected and make grey-off/yellow-on states obvious.
+- [x] Use the sharper step-two service-name font for non-heading text, keeping Poppins only for suitable headings/titles.
+- [x] Review service, size, and price steps in English and Spanish at 375px and desktop; test every switch.
+- [x] Commit the verified control and typography updates.
+
 # Founding ZIP typography revision — Dec 6
 - [x] Replace both rejected label fonts and make ZIPs larger, bold, and less cramped.
 - [x] Give city names a sophisticated, slightly extended treatment.
