@@ -1,3 +1,10 @@
+# Founding visual refinements — Dec 6
+- [x] Double the hero headlight-flash frequency without changing the hero composition.
+- [x] Refine the city/ZIP typography within the existing ZIP-card design.
+- [x] Replace step 3 with a photorealistic crisp clean home and a family relaxing.
+- [x] Review all three changes on phone and desktop and run focused checks.
+- [x] Commit the verified visual changes.
+
 # /founding conversion fixes — Dec 6
 - [x] Keep Reserve reachable with a running-total bar after the first price.
 - [x] Preserve multi-service context with editable chips, bundle gift line, and combined-price Back.

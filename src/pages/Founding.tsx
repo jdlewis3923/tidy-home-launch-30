@@ -65,13 +65,13 @@ import pro600WebpAsset from "@/assets/founding-step-pro-badge-600.webp.asset.jso
 const pro600Webp = pro600WebpAsset.url;
 import pro600AvifAsset from "@/assets/founding-step-pro-badge-600.avif.asset.json";
 const pro600Avif = pro600AvifAsset.url;
-import relax1200WebpAsset from "@/assets/founding-step-relax-veranda-1200.webp.asset.json";
+import relax1200WebpAsset from "@/assets/founding-step-family-clean-home-1200.webp.asset.json";
 const relax1200Webp = relax1200WebpAsset.url;
-import relax1200AvifAsset from "@/assets/founding-step-relax-veranda-1200.avif.asset.json";
+import relax1200AvifAsset from "@/assets/founding-step-family-clean-home-1200.avif.asset.json";
 const relax1200Avif = relax1200AvifAsset.url;
-import relax600WebpAsset from "@/assets/founding-step-relax-veranda-600.webp.asset.json";
+import relax600WebpAsset from "@/assets/founding-step-family-clean-home-600.webp.asset.json";
 const relax600Webp = relax600WebpAsset.url;
-import relax600AvifAsset from "@/assets/founding-step-relax-veranda-600.avif.asset.json";
+import relax600AvifAsset from "@/assets/founding-step-family-clean-home-600.avif.asset.json";
 const relax600Avif = relax600AvifAsset.url;
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion";
