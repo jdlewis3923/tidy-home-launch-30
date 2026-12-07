@@ -56,7 +56,8 @@ const SIZES = [...VEST_SIZES];
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SERVICES = ["House Cleaning", "Lawn Care", "Car Care"];
 
-const wantsMagnets = (v: Values) => v.magnets_opt_in === "yes";
+// Car door magnets are required on the job (owner decision, Dec 7 2026): there is no opt-in question.
+const wantsMagnets = (_v: Values) => true;
 
 const STEPS: Step[] = [
   {
@@ -103,19 +104,12 @@ const STEPS: Step[] = [
     ],
   },
   {
-    title: "Vehicle advertising",
-    titleEs: "Publicidad en su vehículo",
+    title: "Car door magnets",
+    titleEs: "Imanes para las puertas del auto",
     short: "Magnets",
-    note: "Optional. Your car sits in a customer's driveway for hours, so the magnets are worth something to us — that is why we pay for them.",
-    noteEs: "Opcional. Su carro pasa horas en la entrada de un cliente, así que los imanes valen algo para nosotros; por eso los pagamos.",
+    note: `Tidy car door magnets are required on the job: put them on before you arrive at a visit. Tidy provides them at no cost and adds a $${MAGNET_CREDIT_MONTHLY_USD}/month vehicle advertising credit to your Friday deposit.`,
+    noteEs: `Los imanes de Tidy para las puertas del auto son obligatorios durante el trabajo: colóquelos antes de llegar a una visita. Tidy se los entrega sin costo y agrega un crédito de publicidad de $${MAGNET_CREDIT_MONTHLY_USD} al mes a su depósito del viernes.`,
     fields: [
-      {
-        name: "magnets_opt_in",
-        label: `Would you like Tidy magnets for your vehicle? They're optional, and we add a $${MAGNET_CREDIT_MONTHLY_USD}/month credit to your Friday deposit while they're on.`,
-        labelEs: `¿Quiere imanes de Tidy para su vehículo? Son opcionales y agregamos un crédito de $${MAGNET_CREDIT_MONTHLY_USD} al mes a su depósito del viernes mientras estén puestos.`,
-        type: "bool",
-        required: true,
-      },
       { name: "vehicle_year", label: "Vehicle year", labelEs: "Año del vehículo", type: "text", required: true, placeholder: "2019", showIf: wantsMagnets },
       { name: "vehicle_make", label: "Make", labelEs: "Marca", type: "text", required: true, placeholder: "Toyota", showIf: wantsMagnets },
       { name: "vehicle_model", label: "Model", labelEs: "Modelo", type: "text", required: true, placeholder: "Tacoma", showIf: wantsMagnets },
@@ -226,6 +220,7 @@ export default function ProIntake() {
       else if (f.type === "bool") patch[f.name] = v === "yes" ? true : v === "no" ? false : null;
       else patch[f.name] = v ?? "";
     }
+    if (fields.some((f) => f.name === "magnet_test")) patch.magnets_opt_in = true; // required, never asked
     return patch;
   }, [values]);
 
@@ -321,7 +316,7 @@ export default function ProIntake() {
   if (state === "done") {
     const contents = kitContentsLine(String(values.service_line ?? ""));
     const contentsEs = kitContentsLine(String(values.service_line ?? ""), "es");
-    const magnets = values.magnets_opt_in === "yes";
+    const magnets = true;
     return (
       <Shell>
         <div className="py-6 text-center">
@@ -420,17 +415,17 @@ export default function ProIntake() {
                   <div className="mt-3 rounded-xl border-2 border-amber-500 bg-amber-50 p-4 text-sm text-amber-900">
                     <strong className="block">
                       {magnetWillNotHold
-                        ? "We'll skip magnets for that vehicle."
+                        ? "We'll call you about that vehicle before your first visit."
                         : "Please test it before we order."}
                     </strong>
                     Aluminium and composite doors will not hold a magnet, and nothing is ever taped or
-                    adhered to your car. Everything else about your work stays the same.
+                    adhered to your car. Magnets are required on the job, so we will work it out with you.
                     <span className="mt-1 block text-amber-800">
                       {magnetWillNotHold
-                        ? "No pondremos imanes en ese vehículo."
+                        ? "Le llamaremos sobre ese vehículo antes de su primera visita."
                         : "Pruébelo antes de que hagamos el pedido."}{" "}
                       El aluminio y los paneles compuestos no sostienen un imán, y nunca se pega nada a su
-                      carro. Todo lo demás en su trabajo sigue igual.
+                      carro. Los imanes son obligatorios durante el trabajo, así que lo resolveremos con usted.
                     </span>
                   </div>
                 )}

@@ -127,10 +127,10 @@ function kitSection(l: Lang, svc?: Svc): DocSection {
     table([t("Service", "Servicio"), t("Tidy provides, free", "Tidy entrega, gratis")], svcs.map((s) => [SVC_NAME[s][l === "en" ? 0 : 1], kitContentsLine(KIT_SVC[s], l)])),
     list([
       t("Navy vests are premium, lightweight, not mesh, with an embroidered logo. Lawn vests are hi-vis.", "Los chalecos azul marino son premium, livianos, no de malla, con logo bordado. Los de grama son de alta visibilidad."),
-      t("Vests are optional and worn over your own clothes. No polos, no tees, no names on garments.", "Los chalecos son opcionales y van sobre tu propia ropa. Sin polos, sin camisetas, sin nombres en la ropa."),
+      t("Vests are worn over your own clothes on every visit. No polos, no tees, no names on garments.", "Los chalecos van sobre tu propia ropa en cada visita. Sin polos, sin camisetas, sin nombres en la ropa."),
       t("The photo ID badge clips to the vest so members know who is at the door.", "La credencial con foto va en el chaleco para que el miembro sepa quién llegó."),
       t(`Vest sizes: ${VEST_SIZES.join(", ")}.`, `Tallas de chaleco: ${VEST_SIZES.join(", ")}.`),
-      t(`Vehicle magnets are optional, with a ${$(MAGNET_CREDIT_MONTHLY_USD)}/month credit under a separate agreement.`, `Los imanes del vehículo son opcionales, con un crédito de ${$(MAGNET_CREDIT_MONTHLY_USD)}/mes bajo un acuerdo aparte.`),
+      t(`Car door magnets are required on the job, with a ${$(MAGNET_CREDIT_MONTHLY_USD)}/month credit under the vehicle advertising agreement.`, `Los imanes para las puertas del auto son obligatorios durante el trabajo, con un crédito de ${$(MAGNET_CREDIT_MONTHLY_USD)}/mes bajo el acuerdo de publicidad en vehículo.`),
     ]));
 }
 

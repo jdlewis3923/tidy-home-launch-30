@@ -1,16 +1,16 @@
 /**
  * Tidy — the Pro kit standard. Single source of truth for the front end.
  *
- * Copy rules: Tidy provides, the Pro chooses. Pros are 1099 independent
- * contractors, so nothing here is ever phrased as a requirement of
- * appearance, and no wording implies they work for Tidy as staff.
+ * Copy rules: Tidy provides the kit. Pros are 1099 independent contractors,
+ * and no wording implies they work for Tidy as staff. Vests are worn over the
+ * Pro's own clothes on every visit (owner canon, Dec 7 2026).
  *
  * Kit per service, provided at no cost to the Pro:
  *  · House cleaning — 2 navy vests + photo ID badge
  *  · Lawn care     — 2 hi-vis vests + photo ID badge
  *  · Car care      — 2 navy vests + photo ID badge
  *
- * Vehicle magnets are offered on all three services, always opt-in, with a
+ * Car door magnets are required on the job on all three services, with a
  * $15/month vehicle advertising credit paid with the Friday deposit under a
  * short separate vehicle advertising agreement.
  */
@@ -131,7 +131,7 @@ export function kitOrderSummary(k: KitOrderSource): string {
   lines.push("");
   for (const item of kitItemsFor(key)) {
     let size = "";
-    if (item.sized === "vest") size = ` — size ${k.vest_size || "?"} (optional, over own clothes; no names)`;
+    if (item.sized === "vest") size = ` — size ${k.vest_size || "?"} (over own clothes; no names)`;
     lines.push(`${item.qty} × ${item.en}${size}`);
   }
   if (k.cap && !/declin/i.test(k.cap)) lines.push(`1 × Cap — ${k.cap}`);
@@ -142,14 +142,14 @@ export function kitOrderSummary(k: KitOrderSource): string {
     const vehicle = [k.vehicle_year, k.vehicle_make, k.vehicle_model].filter(Boolean).join(" ")
       || "vehicle not given";
     const holds = magnetTestHolds(k.magnet_test);
-    lines.push(`Vehicle magnets: YES (opt-in) — 2 × door magnet`);
+    lines.push(`Car door magnets: REQUIRED — 2 × door magnet`);
     lines.push(`Vehicle: ${vehicle}${k.vehicle_color ? `, ${k.vehicle_color}` : ""}`);
     lines.push(`Magnet test on driver's door: ${k.magnet_test || "not answered"}`);
     if (!holds) lines.push(`HOLD MAGNETS — the door will not hold a magnet. Nothing is taped to any vehicle.`);
     lines.push(`Vehicle advertising agreement: ${k.vehicle_ad_signed_at ? `signed ${k.vehicle_ad_signed_at.slice(0, 10)}` : "NOT SIGNED — do not order yet"}`);
     lines.push(`$${MAGNET_CREDIT_MONTHLY_USD}/month vehicle advertising credit starts with the Friday deposit once magnets are on.`);
   } else {
-    lines.push("Vehicle magnets: no (opted out — nothing else changes)");
+    lines.push("Car door magnets: REQUIRED — vehicle details not on file yet. Get vehicle, door test and signed agreement before ordering.");
   }
 
   lines.push("");

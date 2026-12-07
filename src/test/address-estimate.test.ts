@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bathOption, cleaningRangeFromSqFt, lawnSizeFromTurf, toEstimate } from '@/lib/addressEstimate';
+import { bathOption, cleaningRangeFromSqFt, lawnSizeFromTurf, toEstimate, withTurfCheck } from '@/lib/addressEstimate';
 
 describe('address-first sizing', () => {
   it('living sq ft picks the cleaning band', () => {
@@ -24,5 +24,11 @@ describe('address-first sizing', () => {
     const e = toEstimate({ ok: true, found: true, exact: true, confidence: 0.85, living_sqft: 1850, baths: 2, turf_sqft: 4200, lot_sqft: 7500, folio: '30' }, '1 SW 1 ST', '33186')!;
     expect(e).toMatchObject({ source: 'miami_dade_property_appraiser', cleaning_range: 2, cleaning_baths: '2', lawn_size: 2, street: '1 SW 1 ST' });
     expect(toEstimate({ ok: true, found: false }, 'x', '33186')).toBeNull();
+  });
+  it("quick yard check re-bands the lawn from the server's own options", () => {
+    const e = toEstimate({ ok: true, found: true, exact: true, living_sqft: 1850, turf_sqft: 4000, turf_method: 'formula', turf_confidence: 0.6, turf_ask: true, turf_options: { mostly_grass: 4000, some_patio: 2800, mostly_patio: 1400 } }, '1 SW 1 ST', '33186')!;
+    expect(e).toMatchObject({ lawn_size: 2, turf_ask: true, turf_method: 'formula' });
+    expect(withTurfCheck(e, 'some_patio')).toMatchObject({ turf_sqft: 2800, lawn_size: 1, turf_check: 'some_patio' });
+    expect(withTurfCheck(e, 'mostly_grass')).toMatchObject({ turf_sqft: 4000, lawn_size: 2 });
   });
 });

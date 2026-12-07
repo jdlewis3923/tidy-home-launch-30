@@ -81,7 +81,7 @@ import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion
 import { partnerFor, hoodFor, heardFromSrc, partnerBanner } from "@/lib/partners";
 import { priceLine, totalLine, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
 import { parseFoundingLink, linkIsPriced } from "@/lib/foundingLink";
-import { toEstimate, ESTIMATE_NOTE, type AddressEstimate } from "@/lib/addressEstimate";
+import { toEstimate, withTurfCheck, ESTIMATE_NOTE, TURF_CHECKS, TURF_CHECK_QUESTION, type AddressEstimate } from "@/lib/addressEstimate";
 import { useCarBooking } from "@/hooks/useCarBooking";
 import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
 import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
@@ -532,7 +532,7 @@ export default function Founding() {
     if (estimate.lawn_size) { patch.lawn = estimate.lawn_size as Lawn; picked.push("lawn"); }
     patch.sizeChoices = [...new Set([...(s.sizeChoices ?? []), ...picked])];
     set(patch);
-    track("address_estimate", { outcome: "found", source: estimate.source });
+    track("address_estimate", { outcome: "found", source: estimate.source, turf_method: estimate.turf_method ?? null, turf_check: estimate.turf_check ?? null });
   };
   const addServiceAtPrice = (service: Svc) => {
     // Starting size is preselected so the "from" price stays truthful; the visitor confirms it on the sizes step.
@@ -1046,7 +1046,7 @@ function AddressEstimateField({ zip, street, es, estimate, onStreet, onEstimate 
         <Button type="button" variant="outline" disabled={street.trim().length < 5 || state === "busy"} onClick={() => void lookup()}>{state === "busy" ? (es ? "Buscando…" : "Looking up…") : (es ? "Estimar tamaños" : "Estimate my sizes")}</Button>
       </div>
       {current
-        ? <p className="founding-address-note is-found" role="status"><Check aria-hidden="true" />{[current.living_sqft ? `${current.living_sqft.toLocaleString("en-US")} ${es ? "pies² de casa" : "sq ft home"}` : "", current.turf_sqft ? `${es ? "aprox." : "about"} ${current.turf_sqft.toLocaleString("en-US")} ${es ? "pies² de grama" : "sq ft of grass"}` : ""].filter(Boolean).join(" · ")}. {ESTIMATE_NOTE[es ? "es" : "en"]}</p>
+        ? <><p className="founding-address-note is-found" role="status"><Check aria-hidden="true" />{[current.living_sqft ? `${current.living_sqft.toLocaleString("en-US")} ${es ? "pies² de casa" : "sq ft home"}` : "", current.turf_sqft ? `${es ? "aprox." : "about"} ${current.turf_sqft.toLocaleString("en-US")} ${es ? "pies² de grama" : "sq ft of grass"}` : ""].filter(Boolean).join(" · ")}. {ESTIMATE_NOTE[es ? "es" : "en"]}</p>{current.turf_ask && <fieldset className="founding-turf-check" data-testid="founding-turf-check"><legend>{TURF_CHECK_QUESTION[es ? "es" : "en"]}</legend><div>{TURF_CHECKS.map(o => <button key={o.key} type="button" aria-pressed={current.turf_check === o.key} onClick={() => onEstimate(withTurfCheck(current, o.key))}>{es ? o.es : o.en}</button>)}</div></fieldset>}</>
         : state === "missed"
           ? <p className="founding-address-note" role="status">{es ? "No encontramos esa dirección en los registros del condado. Elige tus tamaños en el siguiente paso." : "We couldn't find that address in county records. Pick your sizes on the next step."}</p>
           : <p className="founding-address-note">{es ? "Usamos registros del condado para preseleccionar tus tamaños. Puedes omitirlo." : "We use county records to pre-select your sizes. You can skip this."}</p>}

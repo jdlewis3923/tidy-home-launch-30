@@ -46,7 +46,7 @@ const GROUPS: { title: string; fields: Field[] }[] = [
   ] },
   { title: "Kit and vehicle", fields: [
     { key: "vest_size", label: "Vest size / Talla de chaleco", kind: "select", options: ["S", "M", "L", "XL", "2XL", "3XL"], table: "kit" },
-    { key: "magnets_opt_in", label: "Magnet opt-in", kind: "bool", table: "kit" },
+    { key: "magnets_opt_in", label: "Magnets on file (required)", kind: "bool", table: "kit" },
     { key: "vehicle_year", label: "Vehicle year", kind: "text", table: "kit" }, { key: "vehicle_make", label: "Vehicle make", kind: "text", table: "kit" },
     { key: "vehicle_model", label: "Vehicle model", kind: "text", table: "kit" }, { key: "vehicle_color", label: "Vehicle color", kind: "text", table: "kit" },
     { key: "expected_delivery_date", label: "Kit expected delivery", kind: "date", table: "kit" },

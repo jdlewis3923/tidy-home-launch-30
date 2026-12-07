@@ -6,7 +6,6 @@ import { Columns2, Check, RotateCcw, X } from "lucide-react";
 import { orientationImage } from "@/lib/orientation-design";
 import { ORIENTATION_STANDARDS } from "@/lib/orientation-standards";
 
-export const SECTION_IMAGES = ["PRO-1", "PRO-3", "PRO-4", "PRO-6"];
 export function OrientationImages({ block, eager = false, interactive = false }: { block: OrientationBlock; eager?: boolean; interactive?: boolean }) {
   const [mode, setMode] = useState<"both" | "right" | "wrong">("both");
   const image = (name: string, alt: string) => <img src={orientationImage(name)} loading={eager ? "eager" : "lazy"} width={1344} height={768} alt={alt} className="orientation-photo" />;
@@ -17,13 +16,13 @@ export function OrientationImages({ block, eager = false, interactive = false }:
       <figure hidden={mode === "right"}>{image(`${block.pair}-W`, "Result to rework")}<figcaption className="orientation-rework"><X aria-hidden="true" /> REWORK / CORREGIR</figcaption><ul className="orientation-result-direction"><li>{standard.wrong}<p lang="es">{standard.wrongEs}</p></li></ul></figure>
     </div></div>;
   }
-  return block.image ? image(block.image, block.title) : null;
+  return block.image && orientationImage(block.image) ? image(block.image, block.title) : null;
 }
 export function OrientationContent({ block }: { block: OrientationBlock }) {
   return <section className={`orientation-reading-block ${block.pair ? "has-pair" : ""}`}>
     <div className="orientation-reading-copy"><h2>{block.title}</h2><p className="orientation-body">{block.body}</p><div className="orientation-spanish" lang="es"><h3>{block.esTitle}</h3><p>{block.es}</p></div></div>
     <OrientationImages block={block} interactive />
-    {block.image === "PRO-5" && <p className="orientation-kit-note">Illustrated kit options vary by service. Car magnet optional.<br /><span lang="es">Las opciones del kit varían según el servicio. Imán para auto opcional.</span></p>}
+    {block.title === "Your kit" && <p className="orientation-kit-note">Car door magnets required on the job.<br /><span lang="es">Imanes para las puertas del auto: obligatorios durante el trabajo.</span></p>}
   </section>;
 }
-export function OrientationFooter() { return <footer className="orientation-footer">Images are illustrations of the standard.<br /><span lang="es">Las imágenes ilustran el estándar.</span></footer>; }
+export function OrientationFooter() { return <footer className="orientation-footer">Result pictures are illustrations of the standard.<br /><span lang="es">Las imágenes de resultados ilustran el estándar.</span></footer>; }

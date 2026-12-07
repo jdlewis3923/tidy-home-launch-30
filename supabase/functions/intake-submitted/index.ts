@@ -60,7 +60,7 @@ const SECTIONS: { title: string; fields: [string, string][] }[] = [
   {
     title: 'Vehicle advertising',
     fields: [
-      ['magnets_opt_in', 'Wants magnets'],
+      ['magnets_opt_in', 'Magnets on file (required)'],
       ['vehicle_year', 'Vehicle year'],
       ['vehicle_make', 'Make'],
       ['vehicle_model', 'Model'],
@@ -167,7 +167,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const magnetHold = kit.magnets_opt_in === true && !magnetTestHolds(kit.magnet_test);
+  const magnetHold = !magnetTestHolds(kit.magnet_test); // magnets are required: any door that fails or was not tested holds the order
   const adminLink = `${SITE}/admin/pro-kits?kit=${kit.id}`;
 
   const rows = SECTIONS.map((s) => `
@@ -194,7 +194,6 @@ Deno.serve(async (req) => {
 
   const contentsEn = kitContentsLine(serviceKey);
   const contentsEs = kitContentsLine(serviceKey, 'es');
-  const magnetsYes = kit.magnets_opt_in === true;
   const itemList = kitItemsFor(serviceKey)
     .map((i) => `<li style="margin:4px 0">${i.qty} × ${esc(i.en)} / ${esc(i.es)}</li>`)
     .join('');
@@ -206,13 +205,10 @@ Deno.serve(async (req) => {
     <p style="margin:0 0 10px;font:14px Arial,sans-serif;color:#64748b">Tidy le entrega esto sin ningún costo para usted:</p>
     <ul style="margin:0 0 6px;padding-left:20px;font:15px Arial,sans-serif;color:#334155">${itemList}</ul>
     <p style="margin:0 0 18px;font:13px Arial,sans-serif;color:#94a3b8">${esc(contentsEn)} / ${esc(contentsEs)}</p>
-    ${magnetsYes ? `<p style="margin:0 0 18px;font:14px Arial,sans-serif;color:#334155">
-      You chose vehicle magnets, so a $${MAGNET_CREDIT_MONTHLY_USD}/month vehicle advertising credit goes out with your Friday deposit while they are on your car. You can take them off at any time.<br/>
-      <span style="color:#64748b">Eligió los imanes, así que un crédito de $${MAGNET_CREDIT_MONTHLY_USD} al mes sale con su depósito del viernes mientras estén en su carro. Puede quitarlos cuando quiera.</span>
-    </p>` : `<p style="margin:0 0 18px;font:14px Arial,sans-serif;color:#334155">
-      You chose not to have vehicle magnets. Nothing else about your work changes, and you can change your mind any time.<br/>
-      <span style="color:#64748b">Eligió no llevar imanes. Nada más en su trabajo cambia, y puede cambiar de opinión cuando quiera.</span>
-    </p>`}
+    <p style="margin:0 0 18px;font:14px Arial,sans-serif;color:#334155">
+      Car door magnets are required on the job: put them on before you arrive at each visit. A $${MAGNET_CREDIT_MONTHLY_USD}/month vehicle advertising credit goes out with your Friday deposit.<br/>
+      <span style="color:#64748b">Los imanes para las puertas del auto son obligatorios durante el trabajo: colóquelos antes de llegar a cada visita. Un crédito de publicidad de $${MAGNET_CREDIT_MONTHLY_USD} al mes sale con su depósito del viernes.</span>
+    </p>
     <p style="margin:0 0 6px;font:15px Arial,sans-serif;color:#0f172a"><strong>One thing left: your badge photo.</strong></p>
     <p style="margin:0 0 10px;font:14px Arial,sans-serif;color:#334155">
       Head and shoulders, wearing your Tidy vest, plain background.<br/>

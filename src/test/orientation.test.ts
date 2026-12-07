@@ -25,29 +25,33 @@ describe("orientation preview preserves content and stage gates", () => {
       expect(slide.block.title && slide.block.esTitle).toBeTruthy();
       if (!["Cleaning scope", "Lawn scope", "Car care scope"].includes(slide.block.title)) expect(slide.block.body && slide.block.es).toBeTruthy();
     }
-    expect(slides.filter(s => s.block.pair)).toHaveLength(15);
+    expect(slides.filter(s => s.block.pair)).toHaveLength(14);
   });
-  it("uses reference compositions, a photographic opener and all 44 reference photos once", () => {
+  it("uses graphic layouts where pictures showed shirts: no cover, kit, badge or Pro photos", () => {
     const slides = orientationSlides(ORIENTATION_SECTIONS);
     const visuals = slides.map(s => orientationVisual(s.block, s.section.id, s.index));
     expect(new Set(visuals.map(v => v.tone)).size).toBe(4);
-    expect(new Set(visuals.map(v => v.layout)).size).toBeGreaterThanOrEqual(18);
     expect(visuals[0].layout).toBe("opener");
-    expect(visuals[0].image).toContain("reference-welcome");
-    for (const layout of ["opener", "pillars", "relationship", "gates", "coverage", "kit", "comparison", "timeline", "philosophy", "purpose", "finale"]) {
+    for (const layout of ["opener", "pillars", "relationship", "gates", "coverage", "kit", "badge", "comparison", "timeline", "philosophy"]) {
       expect(visuals.some(v => v.layout === layout)).toBe(true);
     }
-    const images = visuals.flatMap((v,i) => slides[i].block.pair ? [orientationImage(`${slides[i].block.pair}-R`),orientationImage(`${slides[i].block.pair}-W`)] : v.image ? [v.image] : []);
-    expect(new Set(images).size).toBe(images.length);
-    const referenceImages = visuals.flatMap((v,i) => slides[i].block.pair ? [orientationImage(`${slides[i].block.pair}-R`),orientationImage(`${slides[i].block.pair}-W`)] : v.references);
-    expect(referenceImages).toHaveLength(44);
-    expect(new Set(referenceImages).size).toBe(44);
-    expect(orientationImage("PRO-5")).toContain("complete-kit");
-    expect(orientationImage("PRO-1")).toContain("reference-welcome");
+    expect(visuals.every(v => v.image === undefined)).toBe(true);
+    for (const title of ["Welcome to TIDY", "Your kit", "Your badge", "Communication", "Cleaning scope", "Lawn scope", "Car care scope", "Your photo record", "Scenario: no access", "At the door", "Independent contractor relationship"]) {
+      const i = slides.findIndex(s => s.block.title === title);
+      expect(i).toBeGreaterThanOrEqual(0);
+      expect(visuals[i].references).toHaveLength(0);
+      expect(slides[i].block.image).toBeUndefined();
+      expect(slides[i].block.pair).toBeUndefined();
+    }
+    const pictures = visuals.flatMap((v,i) => slides[i].block.pair ? [orientationImage(`${slides[i].block.pair}-R`),orientationImage(`${slides[i].block.pair}-W`)] : v.references);
+    expect(pictures.every(Boolean)).toBe(true);
+    expect(new Set(pictures).size).toBe(pictures.length);
+    expect(pictures.join(" ")).not.toMatch(/welcome|kit|portrait|ARRIVAL|magnet|ref-0[134]|ref-09|ref-1[012]|photo-record|no-access/);
+    for (let i = 1; i <= 6; i++) expect(orientationImage(`PRO-${i}`)).toBeUndefined();
   });
-  it("includes bilingual acceptance and rework instructions for all 15 comparisons", () => {
+  it("includes bilingual acceptance and rework instructions for all 14 comparisons", () => {
     const pairs = orientationSlides(ORIENTATION_SECTIONS).filter(s => s.block.pair);
-    expect(Object.keys(ORIENTATION_STANDARDS)).toHaveLength(15);
+    expect(Object.keys(ORIENTATION_STANDARDS)).toHaveLength(14);
     for (const { block } of pairs) {
       if (!block.pair) throw new Error("Comparison requires a pair");
       const directions = ORIENTATION_STANDARDS[block.pair];
@@ -55,7 +59,6 @@ describe("orientation preview preserves content and stage gates", () => {
       expect(orientationImage(`${block.pair}-R`)).toContain("/hd/");
       expect(orientationImage(`${block.pair}-W`)).toContain("/hd/");
     }
-    for (let i = 1; i <= 6; i++) expect(orientationImage(`PRO-${i}`)).toContain("/hd/");
   });
 });
 describe("orientation policy copy", () => {
@@ -63,6 +66,10 @@ describe("orientation policy copy", () => {
   it("uses square-foot cleaning pay and current rules", () => {
     for (const v of ["$56", "$76", "$112", "$170", "$238", "$119", "$255 / $357", "(786) 829-1141", "2121 Biscayne Blvd #1562"]) expect(all).toContain(v);
     expect(all).not.toMatch(/bedroom|dormitorio/i);
+  });
+  it("car pay slides use the Dec 3 2026 rates", () => {
+    expect(all).toContain("Car wash: $22 / $26 / $34 for a sedan / SUV / truck, 3-row or van. Full detail: $100 / $115 / $160.");
+    expect(all).not.toMatch(/\$16 \/ \$20 \/ \$26|\$78 \/ \$88 \/ \$115/);
   });
   it("carries the Dec 7 uniform, pay, policy and work-flow rules in both languages", () => {
     for (const v of ["$18 small, $26 standard, $40 large", "40% of the visit price", "still pay you the full 40%", "every Friday", "+10% on everything at 50+ visits, a 4.8+ rating and 60+ days", "$25: one per member, ever", "$50 a month for your first 3 months", "50% of the visit rate", "one paid redo per member every 60 days",

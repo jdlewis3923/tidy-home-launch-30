@@ -29,7 +29,7 @@ describe("pro kit standard", () => {
     expect(kitIncludesVest("Car Care")).toBe(true);
   });
 
-  it("offers magnets on cleaning too, and holds the order when the door will not hold", () => {
+  it("requires magnets on cleaning too, and holds the order when the door will not hold", () => {
     const yes = kitOrderSummary({
       service_line: "House Cleaning",
       shirt_size: "L",
@@ -40,12 +40,13 @@ describe("pro kit standard", () => {
       vehicle_model: "CR-V",
       vehicle_ad_signed_at: "2026-09-23T00:00:00Z",
     });
-    expect(yes).toMatch(/Vehicle magnets: YES/);
+    expect(yes).toMatch(/Car door magnets: REQUIRED — 2 × door magnet/);
     expect(yes).toMatch(/HOLD MAGNETS/);
     expect(yes).toMatch(/\$15\/month vehicle advertising credit/);
 
     const no = kitOrderSummary({ service_line: "House Cleaning", shirt_size: "L", magnets_opt_in: false });
-    expect(no).toMatch(/Vehicle magnets: no \(opted out/);
+    expect(no).toMatch(/Car door magnets: REQUIRED — vehicle details not on file/);
+    expect(no).not.toMatch(/opted out|optional/i);
     expect(no).not.toMatch(/HOLD MAGNETS/);
   });
 

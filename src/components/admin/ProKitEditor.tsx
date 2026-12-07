@@ -187,8 +187,8 @@ export default function ProKitEditor({ kit, onSaved }: { kit: ProKitRow; onSaved
         </ul>
         <p className="mt-2 text-xs text-muted-foreground">
           {magnets
-            ? `Magnets opted in — $${MAGNET_CREDIT_MONTHLY_USD}/month vehicle advertising credit with the Friday deposit.`
-            : "Magnets declined — nothing else changes."}
+            ? `Car door magnets required — $${MAGNET_CREDIT_MONTHLY_USD}/month vehicle advertising credit with the Friday deposit.`
+            : "Car door magnets are required on the job — vehicle details not on file yet."}
         </p>
         {magnetBlocked && (
           <p className="mt-2 rounded-lg admin-state-critical px-3 py-2 text-xs font-bold">
@@ -269,8 +269,8 @@ export default function ProKitEditor({ kit, onSaved }: { kit: ProKitRow; onSaved
           onChange={(e) => set("magnets_opt_in", e.target.value === "yes" ? true : e.target.value === "no" ? false : null)}
         >
           <option value="">Not answered</option>
-          <option value="yes">Opted in</option>
-          <option value="no">Declined</option>
+          <option value="yes">On file (required)</option>
+          <option value="no">Not on file yet</option>
         </select>
       </div>
 

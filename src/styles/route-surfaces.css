@@ -1655,6 +1655,12 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-address-row input:focus-visible { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 4px hsl(var(--gold) / .6); }
 .founding-address-row button { min-height: 44px; flex-shrink: 0; border-radius: 12px; font-weight: 700; white-space: nowrap; }
 .founding-address-note { margin-top: 6px; font-size: .72rem; line-height: 1.4; color: hsl(var(--ink-faint)); }
+.founding-turf-check { margin-top: 10px; border: 0; padding: 0; min-width: 0; }
+.founding-turf-check legend { font-size: .78rem; font-weight: 700; color: hsl(var(--ink)); padding: 0; }
+.founding-turf-check > div { display: grid; gap: 8px; margin-top: 6px; }
+.founding-turf-check button { min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--ink)); font-size: .82rem; font-weight: 600; text-align: left; }
+.founding-turf-check button[aria-pressed="true"] { border-color: hsl(var(--tidy-yellow, 48 92% 52%)); background: hsl(var(--tidy-yellow, 48 92% 52%) / .18); }
+@media (min-width: 640px) { .founding-turf-check > div { grid-template-columns: repeat(3, 1fr); } }
 .founding-address-note.is-found { color: hsl(var(--ink)); font-weight: 600; }
 .founding-address-note svg { display: inline; width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; color: hsl(var(--success, 142 71% 35%)); }
 .founding-estimate-note { margin: 0 0 10px; }

@@ -19,7 +19,7 @@ import { FOUNDING_ZIPS, FOUNDING_CAP, FOUNDING_BENEFITS } from "@/lib/launch";
 import { BILLED_MONTHLY, CLEANING_BANDS, CLEANING_MONTHLY, LAWN_BANDS, VISITS_PER_MONTH, cleaningBand, cleaningSizeFromRange, lookupKeyFor, type CanonCadence, type CanonSize, type CleaningSize } from "@/lib/pricing-canon";
 import { CADENCE_WORDS, perVisitPrice, priceLine, totalLine, visitsLabel, visitsPerMonth } from "@/lib/priceDisplay";
 import { buildFoundingLink } from "@/lib/foundingLink";
-import { BATH_OPTIONS, toEstimate, type AddressEstimate } from "@/lib/addressEstimate";
+import { BATH_OPTIONS, toEstimate, withTurfCheck, TURF_CHECKS, type AddressEstimate } from "@/lib/addressEstimate";
 import CallBackButton from "@/components/admin/CallBackButton";
 
 type Svc = "cleaning" | "lawn" | "detailing";
@@ -150,7 +150,8 @@ export default function AdminQuote() {
           <label className="mt-3 block text-sm font-bold" htmlFor="q-street">Street address</label>
           <div className="flex gap-2"><input id="q-street" className={input} value={street} onChange={e => setStreet(e.target.value)} placeholder="12345 SW 120 St" autoComplete="off" />
             <Button type="button" variant="outline" className="mt-1 min-h-[44px] shrink-0" disabled={street.trim().length < 5 || lookup === "busy"} onClick={() => void lookUp()}>{lookup === "busy" ? "Looking…" : "Look up"}</Button></div>
-          {estimate && <p className="mt-2 text-xs" data-testid="quote-estimate"><b>County records:</b> {estimate.living_sqft ? `${estimate.living_sqft.toLocaleString()} sq ft living` : "no living area"}{estimate.baths ? ` · ${estimate.baths} baths` : ""}{estimate.turf_sqft ? ` · about ${estimate.turf_sqft.toLocaleString()} sq ft grass` : ""}{estimate.lot_sqft ? ` (lot ${estimate.lot_sqft.toLocaleString()})` : ""}. Sizes pre-selected; we confirm before anything is charged.{estimate.parcel_url && <> <a className="text-primary underline" href={estimate.parcel_url} target="_blank" rel="noreferrer">Parcel</a></>}</p>}
+          {estimate && <p className="mt-2 text-xs" data-testid="quote-estimate"><b>County records:</b> {estimate.living_sqft ? `${estimate.living_sqft.toLocaleString()} sq ft living` : "no living area"}{estimate.baths ? ` · ${estimate.baths} baths` : ""}{estimate.turf_sqft ? ` · about ${estimate.turf_sqft.toLocaleString()} sq ft grass only (${estimate.turf_method === "aerial" ? "aerial photo" : "county formula"}${estimate.turf_confidence ? `, ${Math.round(estimate.turf_confidence * 100)}% confidence` : ""}${estimate.turf_high_sqft && estimate.turf_high_sqft > estimate.turf_sqft ? `, up to ${estimate.turf_high_sqft.toLocaleString()} with shaded areas` : ""})` : ""}{estimate.lot_sqft ? ` (lot ${estimate.lot_sqft.toLocaleString()})` : ""}. Sizes pre-selected; we confirm before anything is charged.{estimate.parcel_url && <> <a className="text-primary underline" href={estimate.parcel_url} target="_blank" rel="noreferrer">Parcel</a></>}</p>}
+          {estimate?.turf_ask && <fieldset className="mt-2" data-testid="quote-turf-check"><legend className="text-xs font-bold">Low confidence. Ask the caller: what is the yard like?</legend><div className="mt-1 flex flex-wrap gap-2">{TURF_CHECKS.map(o => <button key={o.key} type="button" aria-pressed={estimate.turf_check === o.key} className={chip(estimate.turf_check === o.key)} onClick={() => { const next = withTurfCheck(estimate, o.key); setEstimate(next); if (next.lawn_size && next.lawn_size !== "quote") setLawn(next.lawn_size as CanonSize); }}>{o.en}</button>)}</div></fieldset>}
           {lookup === "missed" && <p className="mt-2 text-xs text-muted-foreground">No county record found for that address. Pick sizes by hand.</p>}
         </section>
 
