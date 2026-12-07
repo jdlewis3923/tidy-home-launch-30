@@ -64,4 +64,11 @@ describe("orientation policy copy", () => {
     for (const v of ["$56", "$76", "$112", "$170", "$238", "$119", "$255 / $357", "(786) 829-1141", "2121 Biscayne Blvd #1562"]) expect(all).toContain(v);
     expect(all).not.toMatch(/bedroom|dormitorio/i);
   });
+  it("carries the Dec 7 uniform, pay, policy and work-flow rules in both languages", () => {
+    for (const v of ["$18 small, $26 standard, $40 large", "40% of the visit price", "still pay you the full 40%", "every Friday", "+10% on everything at 50+ visits, a 4.8+ rating and 60+ days", "$25: one per member, ever", "$50 a month for your first 3 months", "50% of the visit rate", "one paid redo per member every 60 days",
+      "over your own clothes", "within 7 days of leaving Tidy, or $50 per vest", "clipped to the vest", "Car door magnets are required", "wait 15 minutes", "within 7 days before or after", "same week only", "pause up to 60 days", "Same Pro every visit", "never do it",
+      "100-item", "released once the visit is assigned", "10-question Visit Report", "Notes for next visit", "Issue found?", "Before and after photos are required", "member's water and power", "1099",
+      "son obligatorios durante el trabajo", "$50 por chaleco", "Reporte de visita de 10 preguntas", "El mismo Pro en cada visita", "el agua y la electricidad del miembro"]) expect(all).toContain(v);
+    expect(all).not.toMatch(/employee|emplead|optional|opcional/i);
+  });
 });

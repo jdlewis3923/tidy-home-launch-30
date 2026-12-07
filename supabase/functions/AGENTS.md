@@ -52,5 +52,5 @@
 - Connecteam readback (`jobber-sync` `ct_readback`, service role) uses unpublished open QA shifts, stores results in `connecteam_readback`, and deletes the shifts — why: provider evidence without any Pro seeing or being notified.
 
 - Phone sign-ups wait in `assisted_reservations` and become reservations only through `assisted-reservation` confirm → `reservation-submit` — why: nothing is counted or numbered before the customer confirms, and there is one reservation door.
-- Every text leaves through `toGsm` in send-twilio-sms (`_shared/gsm.ts`) — why: one non-GSM character doubles the billed segments.
+- Every text leaves through `toGsm` in send-twilio-sms (`_shared/gsm.ts`): English is made GSM-7, Spanish (`looksSpanish` or an explicit lang) keeps its accents — why: English stays cheap; the owner accepts extra segments for correct Spanish.
 - Owner call backs go only through `call-back` and are logged in `callback_calls` — why: the customer always sees the Tidy number and every call is auditable.

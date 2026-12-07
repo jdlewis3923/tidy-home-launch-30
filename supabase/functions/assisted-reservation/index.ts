@@ -33,7 +33,7 @@ type Row = { id: string; token: string; first_name: string; email: string; phone
 export function confirmSms(first: string, total: number, url: string, es: boolean, reminder = false) {
   return toGsm(es
     ? `Tidy: ${first}, ${reminder ? 'recuerda confirmar' : 'confirma'} tu reserva (${totalLine(total, true)}), sin tarjeta: ${url} Responde STOP para cancelar.`
-    : `Tidy: ${first}, ${reminder ? 'a reminder to confirm' : 'confirm'} your reservation (${totalLine(total)}), no card: ${url} Reply STOP to opt out.`);
+    : `Tidy: ${first}, ${reminder ? 'a reminder to confirm' : 'confirm'} your reservation (${totalLine(total)}), no card: ${url} Reply STOP to opt out.`, es ? 'es' : 'en');
 }
 
 async function send(row: Row, reminder: boolean): Promise<{ email: string; sms: string }> {

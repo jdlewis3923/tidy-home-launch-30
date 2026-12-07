@@ -28,7 +28,7 @@ export function quoteSms(first: string, total: number, url: string, es: boolean)
   const hi = first ? `${first}, ` : '';
   return toGsm(es
     ? `Tidy: ${hi}tu precio es ${totalLine(total, true)}. Míralo y reserva sin tarjeta: ${url} Responde STOP para cancelar.`
-    : `Tidy: ${hi}your price is ${totalLine(total)}. See it and reserve, no card: ${url} Reply STOP to opt out.`);
+    : `Tidy: ${hi}your price is ${totalLine(total)}. See it and reserve, no card: ${url} Reply STOP to opt out.`, es ? 'es' : 'en');
 }
 
 Deno.serve(async (req) => {

@@ -17,6 +17,7 @@ import ChatbotMount from "@/components/chatbot/ChatbotMount";
 import HomeButton from "@/components/HomeButton";
 import AppInstallHead from "@/components/AppInstallHead";
 const AdminServiceHandoff=lazy(()=>import('@/components/admin/AdminServiceHandoff'));
+const ProOrientationPreview=lazy(()=>import('@/pages/pro/ProOrientationPreview'));
 const AdminToday=lazy(()=>import('@/pages/AdminToday'));
 const AdminFunnel=lazy(()=>import('@/pages/AdminFunnel'));
 const AdminPaperwork=lazy(()=>import('@/pages/AdminPaperwork'));
@@ -447,7 +448,7 @@ const App = () => (
                   <Route path="/admin/documents/:slug" element={<AdminLivingDocument />} />
                   <Route path="/admin/applicants" element={<AdminServiceHandoff />} />
                   <Route path="/admin/orientations" element={<AdminServiceHandoff />} />
-                  <Route path="/admin/orientations/preview" element={<AdminServiceHandoff />} />
+                  <Route path="/admin/orientations/preview" element={<ProOrientationPreview />} />
                   <Route path="/admin/social" element={<AdminSocial />} />
                   <Route path="/admin/demand" element={<AdminDemand />} />
                   <Route path="/admin/social-launch" element={<Navigate to="/admin/social" replace />} />
