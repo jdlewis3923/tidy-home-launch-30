@@ -3949,7 +3949,7 @@ export type Database = {
       }
       hanger_drop: {
         Row: {
-          cost: number
+          cost: number | null
           created_at: string
           distributor: string | null
           dropped_on: string
@@ -3961,7 +3961,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          cost?: number
+          cost?: number | null
           created_at?: string
           distributor?: string | null
           dropped_on?: string
@@ -3972,7 +3972,7 @@ export type Database = {
           zip?: string | null
         }
         Update: {
-          cost?: number
+          cost?: number | null
           created_at?: string
           distributor?: string | null
           dropped_on?: string

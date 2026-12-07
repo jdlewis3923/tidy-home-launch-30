@@ -2633,6 +2633,13 @@
       "when": 1796616045983,
       "tag": "0375_recovery_link_compact_services",
       "breakpoints": true
+    },
+    {
+      "idx": 376,
+      "version": "7",
+      "when": 1796655493504,
+      "tag": "0376_allow_pending_hanger_drop_cost",
+      "breakpoints": true
     }
   ]
 }

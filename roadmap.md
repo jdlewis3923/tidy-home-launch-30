@@ -1,9 +1,10 @@
 # Current batch — Dec 7
 - [x] Verify 100 bilingual checklist items, admin editor/scope coverage, member profiles, form mapping, shift-task limitation and cleaning/lawn provider-readback samples.
 - [ ] Connecteam car-wash EN/ES provider readback and final QA sweep: scheduled Dec 8 after the daily API reset (ct-d8-car, ct-d8-sweep2).
-- [ ] Fix and verify lawn size changes, pause/resume and reschedule across Jobber, Connecteam, Stripe and Pro pay; clean fixtures.
-- [ ] Enable MAP call forwarding with bilingual voicemail fallback and test-safe TwiML checks.
-- [ ] Add the two approved hanger_drop rows.
+- [x] Confirm source fixes for lawn snapshots/no legacy visits, automatic pause shift retirement/resume state, Jobber-aware feed/moves; strengthen acceptance to forbid test-side shift mutations and assert exact price/pay/state (42 focused tests).
+- [ ] Fresh provider acceptance: lawn size run e54048ae waits for Connecteam's Dec 8 reset; cleaning pause/resume/reschedule queued for 01:00 UTC; worker must finish and clean fixtures.
+- [x] Configure and deploy MAP forwarding (+18002536492, 25 seconds, caller ID), bilingual voicemail fallback, no weekend message; 6 tests and live inbound TwiML pass, no test alert/call.
+- [x] Record both hanger drops; allow the 33156 cost to remain blank for Justin.
 - [ ] Run focused/full checks, commit and publish; report open provider items.
 
 # Founding Reserve and neighborhood tailoring — Dec 7

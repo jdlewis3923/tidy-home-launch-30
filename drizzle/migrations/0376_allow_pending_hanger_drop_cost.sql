@@ -1,0 +1,1 @@
+ALTER TABLE public.hanger_drop ALTER COLUMN cost DROP NOT NULL;

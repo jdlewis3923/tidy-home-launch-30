@@ -61,7 +61,10 @@ describe('Twilio callback security and delivery rules', () => {
     const dispatch = readFileSync('supabase/functions/admin-alert-dispatch/index.ts', 'utf8');
     expect(voice).toContain("handler === 'dial_status') {");
     expect(voice).toContain("dedupeKey = `voicemail:${callSid}`");
+    expect(voice).toContain('is_test: callSid === TEST_CALL_SID');
     expect(voice).not.toContain('send-twilio-sms');
     expect(dispatch).toContain('idempotencyKey: `voicemail-owner:${a.dedupe_key ?? a.id}`');
+    expect(dispatch).toContain('if (a.context?.is_test === true)');
+    expect(dispatch).toContain("email: 'suppressed'");
   });
 });
