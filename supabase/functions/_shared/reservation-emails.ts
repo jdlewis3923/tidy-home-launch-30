@@ -115,7 +115,7 @@ export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig,
  const es = r.lang === 'es';
  const line = startsLine(cfg, es ? 'es' : 'en', (r.lines ?? []).map(l=>l.service), 'long', true);
  const pStyle = 'margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937';
- const paragraphs = partner ? `<p class="f" style="${pStyle}">${es?'Sin cargo hoy.':'No charge today.'} ${esc(line)}${line ? '.' : ''}</p><p class="f" style="${pStyle}"><b>${esc(es?`Cortesía de ${partner.name}: crédito de miembro de $${partner.creditCents/100} en su primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`)}</b></p>` : undefined;
+ const paragraphs = partner ? `<p class="f" style="${pStyle}">${es?'Sin cargo hoy.':'No charge today.'} ${esc(line)}${line ? '.' : ''}</p><p class="f" style="${pStyle}"><b>${esc(es?`Cortesía de ${partner.name}: $${partner.creditCents/100} de crédito en tu primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`)}</b></p>` : undefined;
  return { subject: es ? `${r.first_name}, tu lugar está reservado` : `${r.first_name}, you're reserved`,
  html: reservationV2Html(r, {preview:line, starts:line, heading:es?'Tu lugar está reservado.':"You're reserved.", paragraphs, eyebrow:r.founding?(es?'RESERVA FUNDADORA':'FOUNDING RESERVATION'):(es?'RESERVA':'RESERVATION'), scopeRows}) };
 }

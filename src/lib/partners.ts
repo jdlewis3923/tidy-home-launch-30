@@ -23,7 +23,7 @@ export function heardFromSrc(src: string | null | undefined): 'door_hanger' | 'g
   if (s.startsWith('hanger')) return 'door_hanger';
   if (s.startsWith('pt-')) return 'referral';
   if (s.startsWith('google')) return 'google';
-  if (s.startsWith('meta') || s.startsWith('facebook') || s.startsWith('instagram') || s === 'fb' || s === 'ig') return 'facebook_instagram';
+  if (s.startsWith('meta') || s.startsWith('facebook') || s.startsWith('fbg-') || s.startsWith('instagram') || s === 'fb' || s === 'ig') return 'facebook_instagram';
   return null;
 }
-export const partnerBanner = (name: string, es: boolean) => es ? `Cortesía de ${name}: crédito de miembro de $50 en su primer mes` : `Courtesy of ${name}: $50 member credit on your first month`;
+export const partnerBanner = (name: string, es: boolean) => es ? `Cortesía de ${name}: $50 de crédito en tu primer mes` : `Courtesy of ${name}: $50 member credit on your first month`;

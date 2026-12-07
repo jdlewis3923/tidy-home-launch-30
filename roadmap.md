@@ -1,3 +1,10 @@
+# Founding Reserve and neighborhood tailoring — Dec 7
+- [x] Audit accessible consent, optional attribution/day, neighborhood copy, and all 15 partner mappings.
+- [x] Correct remaining Spanish/tú and fbg-* attribution details; 28 focused tests pass.
+- [x] Verify every Founding step at 375/390px and desktop in EN/ES; review home and consent screenshots.
+- [x] Approved test reservation 4a47aa72: thank-you rendered, both emails sent, owner event logged, no founding number; SMS 52da6fed queued for 8 AM ET under Sunday quiet hours.
+- [ ] Commit and publish.
+
 # Connecteam checklists and member profiles — Dec 6
 - [x] Store 100 bilingual checklists and verify the admin editor with scope-gap flags.
 - [x] Build private service profiles, change/24-hour refresh triggers, secure open shifts, and report-note writeback.

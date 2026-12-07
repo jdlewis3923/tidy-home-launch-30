@@ -409,7 +409,7 @@ export default function Founding() {
   const hood = hoodFor(s.zip);
   const srcHeard = heardFromSrc(s.src);
   const esL = language === "es";
-  const partnerCreditLine = partner ? (esL ? `Crédito de ${partner.name}: −$${partner.creditCents / 100} en su primer mes` : `${partner.name} credit: −$${partner.creditCents / 100} on your first month`) : "";
+  const partnerCreditLine = partner ? (esL ? `Crédito de ${partner.name}: −$${partner.creditCents / 100} en tu primer mes` : `${partner.name} credit: −$${partner.creditCents / 100} on your first month`) : "";
 
   const scopeGroups = useMemo(() => groupsFor(s.services), [s.services]);
   const [scopeChecked, setScopeChecked] = useState<Partial<Record<ScopeGroup, boolean>>>({});
@@ -534,7 +534,7 @@ export default function Founding() {
                 {line.split(" ").map((w, wi, ws) => <span key={wi}><span className="founding-word" style={{ ["--w" as string]: li * 2 + wi }}>{w}</span>{wi < ws.length - 1 ? " " : ""}</span>)}
               </span>
             ))}</h1>
-            {s.step === "zip" && <p className="founding-hero-serving">{esL ? "Atendemos Pinecrest, Kendall y Kendall West." : "Serving Pinecrest, Kendall & Kendall West."}<br />{esL ? "La experiencia de personal del hogar, en una sola membresía." : "The household-staff experience, as one membership."}</p>}
+            {s.step === "zip" && <p className="founding-hero-serving">{esL ? "Servimos Pinecrest, Kendall y Kendall West." : "Serving Pinecrest, Kendall & Kendall West."}<br />{esL ? "La experiencia de personal del hogar, en una sola membresía." : "The household-staff experience, as one membership."}</p>}
             <p>{t("Three services. One subscription.")}<br />{t("More life for you.")}</p>
             {listing && <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><span>★★★★★</span> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a>}
             <div data-testid="founding-left" className="founding-cap-pill"><Users aria-hidden="true" /><div>
@@ -556,7 +556,7 @@ export default function Founding() {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
               const es = language === "es";
               const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reserva"] : ["ZIP", "Services", "Size", "Price", "Reserve"];
-              const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", hood ? `Su precio fundador en ${hood}` : "Tu precio fundador", hood ? `Reserve su lugar fundador en ${hood}` : "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", hood ? `Your ${hood} founding price` : "Your founding price", hood ? `Reserve your ${hood} founding spot` : "Reserve your spot"];
+              const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", hood ? `Tu precio fundador en ${hood}` : "Tu precio fundador", hood ? `Reserva tu lugar fundador en ${hood}` : "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", hood ? `Your ${hood} founding price` : "Your founding price", hood ? `Reserve your ${hood} founding spot` : "Reserve your spot"];
               const cur = Math.max(0, order.indexOf(s.step));
               return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} />}<CheckoutBand level={2} title={titles[cur]} /></>;
             })()}
@@ -602,7 +602,7 @@ export default function Founding() {
             {s.step === "services" && (
               <div>
                 <Button variant="link" className="p-0" onClick={() => go("zip")}>{s.zip} · {t("Change ZIP")}</Button>
-                <h2 className="founding-services-heading">{hood ? (esL ? `¿Qué atendemos en su hogar de ${hood}?` : `What should we handle at your ${hood} home?`) : t("Pick your services")}</h2>
+                <h2 className="founding-services-heading">{hood ? (esL ? `¿Qué atendemos en tu hogar de ${hood}?` : `What should we handle at your ${hood} home?`) : t("Pick your services")}</h2>
                 <FoundingBundleCallout n={s.services.length} es={language === 'es'} />
                 <div className="founding-service-list">
                   {SVCS.map(svc => <div key={svc} className="founding-service-row">
@@ -712,7 +712,7 @@ export default function Founding() {
                 <p className="text-xs text-ink-faint">{t("Mon–Sat, 8:00 AM – 6:00 PM ET.")}</p>
                 {!srcHeard && <HeardFromField optional value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />}
                 <ConsentCheckbox required={false} checked={s.sms} onCheckedChange={v => set({ sms: v })}>
-                  {esL ? "Envíenme por texto mi confirmación y novedades. Pueden aplicar tarifas de mensajes y datos. Responda STOP para cancelar." : "Text me my confirmation and updates. Msg & data rates may apply. Reply STOP to opt out."}
+                  {esL ? "Envíame por texto mi confirmación y actualizaciones. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar." : "Text me my confirmation and updates. Msg & data rates may apply. Reply STOP to opt out."}
                 </ConsentCheckbox>
                 {s.services.includes("detailing") && (
                   <div className="space-y-3">
