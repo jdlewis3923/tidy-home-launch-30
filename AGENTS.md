@@ -62,3 +62,4 @@
 - Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
 - Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
 - Test/agent/admin sessions never alert the owner (trigger skip + `sendUrgent` `context.is_test` guard); verify by rolled-back dry run — why: false customer alarms.
+- Dec 7 quote/phone tools: rules in src/lib and supabase/functions AGENTS.md — why: one price wording, one reservation door.

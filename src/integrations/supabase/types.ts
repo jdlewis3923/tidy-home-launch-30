@@ -1422,6 +1422,85 @@ export type Database = {
           },
         ]
       }
+      assisted_reservations: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string
+          created_by: string | null
+          email: string
+          expires_at: string
+          first_name: string
+          id: string
+          is_test: boolean
+          lang: string
+          last_name: string
+          monthly_cents: number
+          payload: NonNullable<Json>
+          phone: string
+          reminded_at: string | null
+          reservation_id: string | null
+          sent_at: string | null
+          src: string
+          status: string
+          street: string
+          text_ok: boolean
+          token: string
+          updated_at: string
+          zip: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          email: string
+          expires_at?: string
+          first_name: string
+          id?: string
+          is_test?: boolean
+          lang?: string
+          last_name: string
+          monthly_cents?: number
+          payload: NonNullable<Json>
+          phone: string
+          reminded_at?: string | null
+          reservation_id?: string | null
+          sent_at?: string | null
+          src?: string
+          status?: string
+          street: string
+          text_ok?: boolean
+          token: string
+          updated_at?: string
+          zip: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          expires_at?: string
+          first_name?: string
+          id?: string
+          is_test?: boolean
+          lang?: string
+          last_name?: string
+          monthly_cents?: number
+          payload?: NonNullable<Json>
+          phone?: string
+          reminded_at?: string | null
+          reservation_id?: string | null
+          sent_at?: string | null
+          src?: string
+          status?: string
+          street?: string
+          text_ok?: boolean
+          token?: string
+          updated_at?: string
+          zip?: string
+        }
+        Relationships: []
+      }
       auto_decline_blocks: {
         Row: {
           applicant_id: string
@@ -1614,6 +1693,49 @@ export type Database = {
         }
         Relationships: []
       }
+      callback_calls: {
+        Row: {
+          call_sid: string | null
+          created_at: string
+          created_by: string | null
+          customer_name: string | null
+          customer_phone: string
+          error: string | null
+          id: string
+          is_test: boolean
+          status: string
+          target_id: string | null
+          target_kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          call_sid?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_name?: string | null
+          customer_phone: string
+          error?: string | null
+          id?: string
+          is_test?: boolean
+          status?: string
+          target_id?: string | null
+          target_kind: string
+        }
+        Update: {
+          call_sid?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_name?: string | null
+          customer_phone?: string
+          error?: string | null
+          id?: string
+          is_test?: boolean
+          status?: string
+          target_id?: string | null
+          target_kind?: string
+        }
+        Relationships: []
+      }
       candidate_faq: {
         Row: {
           a_en: string
@@ -1752,6 +1874,46 @@ export type Database = {
           id?: string
           reason?: string
           visit_id?: string
+        }
+        Relationships: []
+      }
+      car_waitlist: {
+        Row: {
+          created_at: string
+          first_name: string
+          id: string
+          is_test: boolean
+          lang: string
+          page: string | null
+          phone: string
+          src: string | null
+          vehicle: string
+          zip: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          first_name: string
+          id?: string
+          is_test?: boolean
+          lang?: string
+          page?: string | null
+          phone: string
+          src?: string | null
+          vehicle: string
+          zip: string
+        }
+        Update: {
+          created_at?: string
+          first_name?: string
+          id?: string
+          is_test?: boolean
+          lang?: string
+          page?: string | null
+          phone?: string
+          src?: string | null
+          vehicle?: string
+          zip?: string
         }
         Relationships: []
       }
@@ -9074,6 +9236,73 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_links: {
+        Row: {
+          channels: string[]
+          created_at: string
+          created_by: string | null
+          email: string | null
+          email_status: string | null
+          estimate: Json | null
+          first_name: string | null
+          id: string
+          is_test: boolean
+          lang: string
+          lines: NonNullable<Json>
+          map_message_id: string | null
+          partial_lead_id: string | null
+          phone: string | null
+          reservation_id: string | null
+          sms_status: string | null
+          total_cents: number | null
+          url: string
+          zip: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channels?: string[]
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          email_status?: string | null
+          estimate?: Json | null
+          first_name?: string | null
+          id?: string
+          is_test?: boolean
+          lang?: string
+          lines?: NonNullable<Json>
+          map_message_id?: string | null
+          partial_lead_id?: string | null
+          phone?: string | null
+          reservation_id?: string | null
+          sms_status?: string | null
+          total_cents?: number | null
+          url: string
+          zip?: string | null
+        }
+        Update: {
+          channels?: string[]
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          email_status?: string | null
+          estimate?: Json | null
+          first_name?: string | null
+          id?: string
+          is_test?: boolean
+          lang?: string
+          lines?: NonNullable<Json>
+          map_message_id?: string | null
+          partial_lead_id?: string | null
+          phone?: string | null
+          reservation_id?: string | null
+          sms_status?: string | null
+          total_cents?: number | null
+          url?: string
+          zip?: string | null
+        }
+        Relationships: []
+      }
       rate_cards: {
         Row: {
           is_current: boolean
@@ -9448,6 +9677,8 @@ export type Database = {
           scope_acceptance_ref: string | null
           services: string[]
           session_id: string | null
+          size_estimate: Json | null
+          size_estimate_source: string | null
           sms_consent: boolean
           spigot_at_parking: boolean | null
           src: string | null
@@ -9536,6 +9767,8 @@ export type Database = {
           scope_acceptance_ref?: string | null
           services: string[]
           session_id?: string | null
+          size_estimate?: Json | null
+          size_estimate_source?: string | null
           sms_consent?: boolean
           spigot_at_parking?: boolean | null
           src?: string | null
@@ -9621,6 +9854,8 @@ export type Database = {
           scope_acceptance_ref?: string | null
           services?: string[]
           session_id?: string | null
+          size_estimate?: Json | null
+          size_estimate_source?: string | null
           sms_consent?: boolean
           spigot_at_parking?: boolean | null
           src?: string | null
@@ -13511,6 +13746,18 @@ export type Database = {
         Returns: string
       }
       jobber_member_shift_access: { Args: { _user: string }; Returns: string }
+      join_car_waitlist: {
+        Args: {
+          _first: string
+          _lang: string
+          _page: string
+          _phone: string
+          _src: string
+          _vehicle: string
+          _zip: string
+        }
+        Returns: boolean
+      }
       kpi_latest_snapshot_rows: {
         Args: Record<PropertyKey, never>
         Returns: {

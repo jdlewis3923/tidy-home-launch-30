@@ -1646,3 +1646,29 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .checkout-step-button:disabled, .checkout-step-button[aria-current="step"] { cursor:default; }
 .checkout-step-button:focus-visible { outline:2px solid hsl(var(--gold)); outline-offset:4px; border-radius:10px; }
 .checkout-steps li:has(.checkout-step-button) .checkout-step-line { pointer-events:none; }
+
+/* Address-first sizing, clear price lines, FAQ links and the Car Care "opening soon" row (Dec 7). */
+.founding-address-estimate { margin: 10px 0 12px; text-align: left; }
+.founding-address-estimate label { display: block; font-size: .75rem; font-weight: 700; color: hsl(var(--ink)); }
+.founding-address-row { display: flex; gap: 8px; margin-top: 4px; }
+.founding-address-row input { flex: 1; min-width: 0; min-height: 44px; border: 2px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 0 12px; font-size: 16px; color: hsl(var(--ink)); }
+.founding-address-row input:focus-visible { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 4px hsl(var(--gold) / .6); }
+.founding-address-row button { min-height: 44px; flex-shrink: 0; border-radius: 12px; font-weight: 700; white-space: nowrap; }
+.founding-address-note { margin-top: 6px; font-size: .72rem; line-height: 1.4; color: hsl(var(--ink-faint)); }
+.founding-address-note.is-found { color: hsl(var(--ink)); font-weight: 600; }
+.founding-address-note svg { display: inline; width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; color: hsl(var(--success, 142 71% 35%)); }
+.founding-estimate-note { margin: 0 0 10px; }
+.founding-service-copy small.founding-price-line { color: hsl(var(--ink)); font-weight: 600; white-space: normal; }
+.founding-service-band { font-style: normal; font-weight: 500; color: hsl(var(--ink-faint)); }
+.founding-service-soon { opacity: 1; }
+.founding-service-soon img { filter: grayscale(1); opacity: .6; }
+.founding-service-soon .founding-service-copy strong { color: hsl(var(--ink-faint)); }
+.founding-service-soon .founding-service-copy small { color: hsl(var(--primary)); font-weight: 600; white-space: normal; }
+.founding-faq-link { display: block; min-height: 44px; margin: 4px auto 0; font-size: .85rem; }
+.founding-header-faq { min-height: 44px; padding: 0 6px; background: none; border: 0; color: hsl(var(--primary-foreground)); font-size: .75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.founding-nav-faq { display: block; width: 100%; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+@media (max-width: 420px) {
+  .founding-address-row { flex-direction: column; }
+  .founding-address-row button { width: 100%; }
+  .founding-compact-services { display: none; }
+}

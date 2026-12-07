@@ -97,6 +97,7 @@ const AdminSiteStatus = () => {
           <Switch checked={isLive} disabled={saving === "master" || isLoading} onCheckedChange={(v) => onMaster(!!v)} aria-label="Master site switch" />
         </div>
 
+        <CarBookingSwitch />
         <div className="mt-6 rounded-2xl bg-card border border-border shadow-sm divide-y divide-border">
           {TOGGLEABLE_PAGES.map((p) => {
             const r = rows[p.path];
@@ -140,3 +141,37 @@ const AdminSiteStatus = () => {
 };
 
 export default AdminSiteStatus;
+
+/** CAR_BOOKING_ENABLED: off shows Car Care as "Opening soon" with the priority list; on makes it bookable again. */
+function CarBookingSwitch() {
+  const qc = useQueryClient();
+  const [saving, setSaving] = useState(false);
+  const car = useQuery({
+    queryKey: ["car_booking_enabled"],
+    queryFn: async () => (await supabase.from("app_settings").select("value").eq("key", "car_booking_enabled").maybeSingle()).data?.value === true,
+  });
+  const waiting = useQuery({
+    queryKey: ["car-waitlist-count"],
+    queryFn: async () => (await supabase.from("car_waitlist").select("id", { count: "exact", head: true }).eq("is_test", false)).count ?? 0,
+  });
+  const flip = async (next: boolean) => {
+    if (next && !window.confirm("Turn Car Care booking ON? Customers will be able to select and reserve it.")) return;
+    setSaving(true);
+    const { data: authData } = await supabase.auth.getUser();
+    const { error } = await supabase.from("app_settings").upsert({ key: "car_booking_enabled", value: next, updated_by: authData.user?.id ?? null });
+    setSaving(false);
+    if (error) { toast({ title: "Could not update", description: error.message, variant: "destructive" }); return; }
+    toast({ title: next ? "Car Care booking ON" : "Car Care booking OFF" });
+    qc.invalidateQueries({ queryKey: ["car_booking_enabled"] });
+  };
+  return (
+    <div className="mt-6 rounded-2xl bg-card border border-border shadow-sm p-6 flex items-center justify-between gap-6" data-testid="car-booking-switch">
+      <div>
+        <div className="text-xs uppercase tracking-wider text-muted-foreground">Car Care booking (CAR_BOOKING_ENABLED)</div>
+        <div className="mt-1 text-2xl font-semibold">{car.isLoading ? "…" : car.data ? "On" : "Off"}</div>
+        <div className="mt-1 text-sm text-muted-foreground">{car.data ? "Car Care can be selected and reserved." : "Car Care shows as “Opening soon — join the priority list” and cannot be booked."} Priority list: {waiting.data ?? "…"}.</div>
+      </div>
+      <Switch checked={!!car.data} disabled={saving || car.isLoading} onCheckedChange={(v) => void flip(!!v)} aria-label="Car Care booking" />
+    </div>
+  );
+}

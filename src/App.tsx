@@ -102,6 +102,8 @@ const AdminFounding = lazy(() => import("./pages/AdminFounding.tsx"));
 const AdminEntitlements = lazy(() => import("./pages/AdminEntitlements.tsx"));
 const Reserved = lazy(() => import("./pages/Reserved.tsx"));
 const ReserveConfirm = lazy(() => import("./pages/ReserveConfirm.tsx"));
+const ReservePhoneConfirm = lazy(() => import("./pages/ReservePhoneConfirm.tsx"));
+const AdminQuote = lazy(() => import("./pages/AdminQuote.tsx"));
 const AdminAlertRules = lazy(() => import("./pages/AdminAlertRules.tsx"));
 const AdminAlerts = lazy(() => import("./pages/AdminAlerts.tsx"));
 const AdminAgents = lazy(() => import("./pages/AdminAgents.tsx"));
@@ -380,6 +382,7 @@ const App = () => (
                   {/* Phase 8 integration health dashboard. */}
                   <Route path="/admin/members" element={<AdminServiceHandoff />} />
                   <Route path="/admin/digest" element={<AdminDigest />} />
+                  <Route path="/admin/quote" element={<AdminQuote />} />
                   <Route path="/admin/qr" element={<AdminQr />} />
                   <Route path="/admin/health" element={<AdminHealth />} />
                   <Route path="/admin/pro-pay" element={<AdminProPay />} />
@@ -487,6 +490,7 @@ const App = () => (
                   <Route path="/rate" element={<Rate />} />
                   <Route path="/redo" element={<Redo />} />
                   <Route path="/reserved" element={<Reserved />} />
+                  <Route path="/reserve/confirm/phone/:token" element={<ReservePhoneConfirm />} />
                   <Route path="/reserve/confirm/:token" element={<ReserveConfirm />} />
                   <Route path="/lawn-size/:token" element={<LawnSizeConfirm />} />
                   <Route path="/cleaning-size/:token" element={<CleaningSizeConfirm />} />

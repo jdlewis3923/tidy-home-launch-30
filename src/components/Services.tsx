@@ -13,6 +13,9 @@ import { useServiceGates, type GateService } from "@/hooks/useServiceGates";
 import { ScopeSummary } from "@/components/scope/ServiceScope";
 import { useServiceScope, txt, type ScopeGroup } from "@/lib/serviceScope";
 import WaitlistCapture from "@/components/dashboard/WaitlistCapture";
+import { useState } from "react";
+import { useCarBooking } from "@/hooks/useCarBooking";
+import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
 
 const services = [
   {
@@ -66,6 +69,9 @@ const Services = () => {
   const { t, language } = useLanguage();
   const { data: scopeRows = [] } = useServiceScope();
   const { live } = useServiceGates();
+  const carEnabled = useCarBooking();
+  const [carListOpen, setCarListOpen] = useState(false);
+  const es = language === 'es';
   return (
     <section id="services" className="bg-background py-20 px-4">
       <div className="max-w-6xl mx-auto">
@@ -81,7 +87,17 @@ const Services = () => {
         </FadeIn>
 
         <div className="grid md:grid-cols-3 gap-8">
-          {services.map((s) => (
+          {services.map((s) => s.gate === 'car_care' && !carEnabled ? (
+            <div key={s.title} data-testid="home-car-soon" aria-disabled="true" className="bg-card border rounded-xl overflow-hidden border-t-4 border-t-muted h-full flex flex-col">
+              <div className="relative overflow-hidden"><img src={s.image} alt={t(s.title)} loading="lazy" className="w-full h-48 object-cover grayscale opacity-60" /></div>
+              <div className="p-6 flex-1 flex flex-col">
+                <h3 className="text-xl font-bold text-muted-foreground mb-3">{t(s.title)}</h3>
+                <div className="mb-4"><span className="bg-muted text-muted-foreground text-xs font-semibold px-3 py-1 rounded-full">{CAR_SOON[es ? 'es' : 'en']}</span></div>
+                <p className="text-sm text-text-mid mb-4">{es ? 'Car Care abre pronto. Únete a la lista prioritaria y te avisamos primero.' : 'Car Care opens soon. Join the priority list and you hear first.'}</p>
+                <div className="mt-auto pt-4"><button type="button" onClick={() => setCarListOpen(true)} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-deep transition-colors">{es ? 'Unirme a la lista prioritaria' : 'Join the priority list'}<ArrowRight className="w-4 h-4" /></button></div>
+              </div>
+            </div>
+          ) : (
             <div key={s.title} className={`bg-card border rounded-xl overflow-hidden border-t-4 ${s.accent} h-full flex flex-col hover-lift`}>
               <div className="relative overflow-hidden">
                 <img src={s.image} alt={t(s.title)} loading="lazy" className="w-full h-48 object-cover" />
@@ -151,6 +167,7 @@ const Services = () => {
             </div>
           ))}
         </div>
+        <CarWaitlist open={carListOpen} onOpenChange={setCarListOpen} language={language} page="home" />
       </div>
     </section>
   );

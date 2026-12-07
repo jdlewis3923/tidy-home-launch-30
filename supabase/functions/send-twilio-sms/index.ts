@@ -24,6 +24,7 @@
 //
 // Auth: service-role bearer OR an admin user's access token.
 
+import { toGsm } from '../_shared/gsm.ts';
 import { alertSmsFailure } from '../_shared/sms-failure.ts';
 import { canonicalSmsKey, deliverSmsOnce, smsDeliveryStore } from '../_shared/transactional-sms-delivery.ts';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
@@ -394,7 +395,8 @@ Deno.serve(async (req) => {
               form.set('ContentVariables', JSON.stringify(content_variables));
             }
           } else if (body) {
-            form.set('Body', body);
+            // GSM-7 punctuation only: one — or curly quote would bill the whole text as UCS-2 (70-char segments).
+            form.set('Body', toGsm(body));
           }
           // Delivery receipts → twilio-status-callback → sms_delivery_events.
           form.set('StatusCallback', `${SUPABASE_URL}/functions/v1/twilio-status-callback`);

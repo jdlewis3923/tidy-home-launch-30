@@ -46,6 +46,8 @@ const Body = z.object({
   page: z.enum(['founding', 'builder']).default('builder'),
   scope_acceptance_ref: z.string().trim().max(80).optional(),
   spigot_at_parking: z.boolean().optional(),
+  // County-records size estimate shown to the visitor (address-first sizing); stored with its source.
+  size_estimate: z.record(z.unknown()).optional(),
   cleaning_selected_size: z.enum(['1','2','3','4','5','custom']).optional(),
   cleaning_selected_range: z.string().max(60).optional(),
   cleaning_bathrooms: z.number().min(0).max(30).optional(),
@@ -140,6 +142,11 @@ Deno.serve(async (req) => {
   if (b.website && b.website.trim()) return jsonResponse({ ok: true, id: null, updated: false, founding: true });
 
   const services = Array.from(new Set(b.services));
+  // Car Care is bookable only while the owner's switch is on (app_settings.car_booking_enabled).
+  if (services.includes('detailing')) {
+    const { data: car } = await admin.from('app_settings').select('value').eq('key', 'car_booking_enabled').maybeSingle();
+    if (car?.value !== true) return jsonResponse({ ok: false, error: 'car_care_not_open' }, 400);
+  }
   const lines = b.lines.filter((l) => services.includes(l.service));
   const clean = lines.find(l => l.service === 'cleaning');
   if (clean && b.cleaning_selected_size) {
@@ -176,6 +183,7 @@ Deno.serve(async (req) => {
     ...(b.referred_by_code ? { referred_by_code: b.referred_by_code.toUpperCase() } : {}),
     lang: b.lang, is_test_row: !!b.is_test, src: b.src ?? null, session_id: b.session_id ?? null,
     gift_addons: b.gift_addons, custom_quote: customQuote,
+    ...(b.size_estimate ? { size_estimate: b.size_estimate, size_estimate_source: String(b.size_estimate.source ?? 'miami_dade_property_appraiser').slice(0, 60) } : {}),
     scope_acceptance_ref: b.scope_acceptance_ref ?? null, spigot_at_parking: services.includes('detailing') ? b.spigot_at_parking ?? null : null,
     ...(b.cleaning_selected_size ? { cleaning_selected_size: b.cleaning_selected_size, cleaning_selected_range: b.cleaning_selected_range, cleaning_bathrooms: b.cleaning_bathrooms ?? null } : {}),
   };

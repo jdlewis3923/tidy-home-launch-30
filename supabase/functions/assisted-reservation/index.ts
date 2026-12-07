@@ -1,0 +1,142 @@
+// Phone sign-ups. The owner enters a caller's plan (create, admin only); nothing is reserved, counted or
+// numbered until the customer confirms through their private link (get/confirm, by token). Confirming
+// hands the stored plan to reservation-submit, the same door every web reservation uses.
+// tick (service only, hourly): one reminder 24 hours after sending, expiry after 7 days.
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { handleCors, jsonResponse } from '../_shared/cors.ts';
+import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
+import { enforceRateLimit } from '../_shared/rate-limit.ts';
+import { sendBrevoEmail } from '../_shared/brevo-send.ts';
+import { tidyEmailShell } from '../_shared/email-brand.ts';
+import { queueSms, isWindowOpen, nextOpenWindow } from '../_shared/sms-window.ts';
+import { toE164 } from '../_shared/member-followups.ts';
+import { priceLine, totalLine } from '../_shared/price-display.ts';
+import { toGsm } from '../_shared/gsm.ts';
+
+const URL_ = Deno.env.get('SUPABASE_URL')!; const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const admin = createClient(URL_, KEY, { auth: { persistSession: false } });
+const SITE = 'https://jointidy.co';
+const Token = z.string().regex(/^[a-f0-9]{48}$/);
+const Line = z.object({ service: z.enum(['cleaning', 'lawn', 'detailing']), size: z.union([z.number(), z.string()]), cadence: z.string().nullable(), monthly: z.number().min(0).max(5000), visits_per_month: z.number().min(0).max(10) });
+const Payload = z.object({
+  first_name: z.string().trim().min(1).max(60), last_name: z.string().trim().max(60).default(''), email: z.string().trim().email().max(200), phone: z.string().trim().min(7).max(30),
+  services: z.array(z.enum(['cleaning', 'lawn', 'detailing'])).min(1).max(3), lines: z.array(Line).min(1).max(3),
+  street: z.string().trim().min(3).max(200), zip: z.string().regex(/^(33156|33183|33186)$/), lang: z.enum(['en', 'es']).default('en'),
+}).passthrough();
+const esc = (s: string) => s.replace(/[<>&"']/g, c => `&#${c.charCodeAt(0)};`);
+const NAME: Record<string, [string, string]> = { cleaning: ['House Cleaning', 'Limpieza del hogar'], lawn: ['Lawn Care', 'Cuidado de la grama'], detailing: ['Car Care', 'Cuidado del auto'] };
+const link = (token: string, es: boolean) => `${SITE}/reserve/confirm/phone/${token}${es ? '?lang=es' : ''}`;
+
+type Row = { id: string; token: string; first_name: string; email: string; phone: string; lang: string; payload: z.infer<typeof Payload>; monthly_cents: number; text_ok: boolean; is_test: boolean; status: string; expires_at: string };
+
+export function confirmSms(first: string, total: number, url: string, es: boolean, reminder = false) {
+  return toGsm(es
+    ? `Tidy: ${first}, ${reminder ? 'recuerda confirmar' : 'confirma'} tu reserva (${totalLine(total, true)}), sin tarjeta: ${url} Responde STOP para cancelar.`
+    : `Tidy: ${first}, ${reminder ? 'a reminder to confirm' : 'confirm'} your reservation (${totalLine(total)}), no card: ${url} Reply STOP to opt out.`);
+}
+
+async function send(row: Row, reminder: boolean): Promise<{ email: string; sms: string }> {
+  if (row.is_test) return { email: 'test_not_sent', sms: 'test_not_sent' };
+  const es = row.lang === 'es'; const url = link(row.token, es); const total = row.monthly_cents / 100;
+  const lines = row.payload.lines.map(l => `<p style="margin:0 0 8px"><b>${esc(NAME[l.service][es ? 1 : 0])}</b><br>${l.size === 'quote' ? (es ? 'Cotización personalizada' : 'Custom quote') : esc(priceLine(l.monthly, l.service === 'detailing' ? null : l.cadence as 'monthly' | 'biweekly' | 'weekly', es))}</p>`).join('');
+  const subject = es ? 'Confirma tu reserva de Tidy' : 'Confirm your Tidy reservation';
+  const html = tidyEmailShell({
+    heading: subject, eyebrow: es ? 'Reserva por teléfono' : 'Phone reservation',
+    bodyHtml: `<p>${es ? `Hola ${esc(row.first_name)}, gracias por llamar. Este es el plan que preparamos contigo:` : `Hi ${esc(row.first_name)}, thanks for calling. Here is the plan we set up with you:`}</p>${lines}<p><b>Total: ${esc(totalLine(total, es))}</b></p><p>${es ? 'Un toque lo confirma. Sin tarjeta. Confirmaremos tu Pro, el día y tu primera visita antes de cualquier cobro. Este enlace vence en 7 días.' : "One tap confirms it. No card. We'll confirm your Pro, day and first visit before anything is charged. This link expires in 7 days."}</p>`,
+    ctaUrl: url, ctaLabel: es ? 'Revisar y confirmar' : 'Review and confirm',
+  });
+  const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject, htmlContent: html, label: 'assisted-reservation', tags: ['reservation'], idempotencyKey: `assisted:${row.id}:${reminder ? 'reminder' : 'confirm'}` });
+  let sms = 'not_requested';
+  const phone = toE164(row.phone);
+  if (row.text_ok && phone) {
+    const now = new Date();
+    const r = await queueSms(admin, { to_phone_e164: phone, body: confirmSms(row.first_name, total, url, es, reminder), idempotency_key: `assisted:${row.id}:${reminder ? 'reminder' : 'confirm'}`, template_name: 'assisted_reservation', triggered_by: 'assisted-reservation', expires_at: row.expires_at }, 'assisted_reservation', isWindowOpen(now) ? now : nextOpenWindow(now));
+    sms = r.queued ? 'queued' : `error:${r.error ?? 'queue failed'}`;
+  }
+  return { email: sent.sent || sent.alreadySent ? 'sent' : `error:${sent.reason ?? 'send failed'}`, sms };
+}
+
+const publicView = (r: Row) => ({
+  status: r.status === 'pending_confirm' && new Date(r.expires_at) < new Date() ? 'expired' : r.status,
+  first_name: r.first_name, email: r.email, lang: r.lang, zip: r.payload.zip, street: r.payload.street,
+  services: r.payload.services, lines: r.payload.lines, monthly_cents: r.monthly_cents, expires_at: r.expires_at,
+});
+
+Deno.serve(async (req) => {
+  const pre = handleCors(req); if (pre) return pre;
+  if (req.method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, 405);
+  const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+  const action = String(body.action ?? '');
+
+  if (action === 'get' || action === 'confirm') {
+    const limited = await enforceRateLimit(req, { bucket: 'assisted-reservation', limit: 30, windowSeconds: 3600 });
+    if (limited) return limited;
+    const token = Token.safeParse(body.token);
+    if (!token.success) return jsonResponse({ error: 'not_found' }, 404);
+    const { data: row } = await admin.from('assisted_reservations').select('*').eq('token', token.data).maybeSingle();
+    if (!row) return jsonResponse({ error: 'not_found' }, 404);
+    if (action === 'get') return jsonResponse({ ok: true, ...publicView(row as Row) });
+    const view = publicView(row as Row);
+    if (view.status === 'confirmed') return jsonResponse({ ok: true, already: true, reservation_id: row.reservation_id });
+    if (view.status !== 'pending_confirm') return jsonResponse({ error: view.status }, 410);
+    if (body.terms !== true) return jsonResponse({ error: 'terms_required' }, 400);
+    const ref = typeof body.scope_acceptance_ref === 'string' ? body.scope_acceptance_ref.slice(0, 80) : undefined;
+    const submit = await fetch(`${URL_}/functions/v1/reservation-submit`, {
+      method: 'POST', headers: { Authorization: `Bearer ${KEY}`, apikey: KEY, 'Content-Type': 'application/json', 'x-forwarded-for': req.headers.get('x-forwarded-for') ?? `assisted-${row.id}` },
+      body: JSON.stringify({ ...row.payload, page: 'founding', src: 'phone', sms_consent: body.sms_consent === true, scope_acceptance_ref: ref, is_test: row.is_test || undefined }),
+    });
+    const out = await submit.json().catch(() => ({}));
+    if (!submit.ok || !out?.ok) {
+      console.error(`[assisted-reservation] confirm failed [${submit.status}]`, JSON.stringify(out).slice(0, 400));
+      return jsonResponse({ error: out?.error ?? 'confirm_failed', missing: out?.missing }, submit.status === 409 ? 409 : 502);
+    }
+    await admin.from('assisted_reservations').update({ status: 'confirmed', confirmed_at: new Date().toISOString(), reservation_id: out.id, updated_at: new Date().toISOString() }).eq('id', row.id).eq('status', 'pending_confirm');
+    return jsonResponse({ ok: true, reservation_id: out.id, founding: out.founding, founding_number: out.founding_number ?? null, referral_code: out.referral_code ?? null });
+  }
+
+  const auth = await requireServiceOrAdmin(req); if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
+
+  if (action === 'create') {
+    const parsed = Payload.safeParse(body.payload);
+    if (!parsed.success) return jsonResponse({ error: parsed.error.flatten().fieldErrors }, 400);
+    const p = parsed.data;
+    if (p.services.includes('detailing')) {
+      const { data: car } = await admin.from('app_settings').select('value').eq('key', 'car_booking_enabled').maybeSingle();
+      if (car?.value !== true) return jsonResponse({ error: 'car_care_not_open' }, 400);
+    }
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x => x.toString(16).padStart(2, '0')).join('');
+    const monthly = Math.round(p.lines.filter(l => l.size !== 'quote').reduce((n, l) => n + l.monthly, 0) * 100);
+    const isTest = body.is_test === true || /^test/i.test(p.first_name);
+    const { data: row, error } = await admin.from('assisted_reservations').insert({
+      created_by: auth.userId, token, first_name: p.first_name, last_name: p.last_name, email: p.email.toLowerCase(), phone: p.phone, street: p.street, zip: p.zip, lang: p.lang,
+      payload: p, monthly_cents: monthly, text_ok: body.text_ok === true, is_test: isTest,
+    }).select('*').single();
+    if (error) return jsonResponse({ error: error.message }, 500);
+    const sent = await send(row as Row, false);
+    await admin.from('assisted_reservations').update({ sent_at: new Date().toISOString() }).eq('id', row.id);
+    return jsonResponse({ ok: true, id: row.id, url: link(token, p.lang === 'es'), ...sent, is_test: isTest });
+  }
+
+  if (action === 'cancel') {
+    const id = z.string().uuid().safeParse(body.id);
+    if (!id.success) return jsonResponse({ error: 'id required' }, 400);
+    await admin.from('assisted_reservations').update({ status: 'canceled', updated_at: new Date().toISOString() }).eq('id', id.data).eq('status', 'pending_confirm');
+    return jsonResponse({ ok: true });
+  }
+
+  if (action === 'tick') {
+    const now = new Date();
+    const { data: expired } = await admin.from('assisted_reservations').update({ status: 'expired', updated_at: now.toISOString() }).eq('status', 'pending_confirm').lt('expires_at', now.toISOString()).select('id');
+    const { data: due } = await admin.from('assisted_reservations').select('*').eq('status', 'pending_confirm').is('reminded_at', null).lt('sent_at', new Date(now.getTime() - 24 * 3600 * 1000).toISOString()).gt('expires_at', now.toISOString()).limit(50);
+    let reminded = 0;
+    for (const row of due ?? []) {
+      // Claim first so two ticks can never send the same reminder.
+      const { data: claimed } = await admin.from('assisted_reservations').update({ reminded_at: now.toISOString() }).eq('id', row.id).is('reminded_at', null).select('id');
+      if (!claimed?.length) continue;
+      try { await send(row as Row, true); reminded++; } catch (e) { console.error('[assisted-reservation] reminder failed', String(e)); }
+    }
+    return jsonResponse({ ok: true, expired: expired?.length ?? 0, reminded });
+  }
+  return jsonResponse({ error: 'unknown action' }, 400);
+});

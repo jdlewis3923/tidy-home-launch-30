@@ -50,3 +50,7 @@
 - reservation-submit treats hello@jointidy.co + +13052404465 + first name TEST… as a test row that still runs the real confirmation/owner sends with a [TEST] prefix — why: owner-approved live pipeline test without consuming founding numbers.
 - Owner digest/urgent texts go through `_shared/owner-digest.ts`: QA/test items are dropped, social-post lines collapse into one, and digest SMS is one ≤160-char segment (detail stays in email) — why: owner texts must be short and never about test data.
 - Connecteam readback (`jobber-sync` `ct_readback`, service role) uses unpublished open QA shifts, stores results in `connecteam_readback`, and deletes the shifts — why: provider evidence without any Pro seeing or being notified.
+
+- Phone sign-ups wait in `assisted_reservations` and become reservations only through `assisted-reservation` confirm → `reservation-submit` — why: nothing is counted or numbered before the customer confirms, and there is one reservation door.
+- Every text leaves through `toGsm` in send-twilio-sms (`_shared/gsm.ts`) — why: one non-GSM character doubles the billed segments.
+- Owner call backs go only through `call-back` and are logged in `callback_calls` — why: the customer always sees the Tidy number and every call is auditable.

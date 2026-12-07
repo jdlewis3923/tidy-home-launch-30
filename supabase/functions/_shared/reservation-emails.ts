@@ -54,7 +54,7 @@ export function reservationConfirmEmail(r: { first_name: string; services: strin
 
 /** Give $50 / Get $50 personal link for a reservation's own referral code. */
 export const referralLink = (code: string) => `jointidy.co/refer?ref=${code}`;
-export const referralLine = (code: string, lang: 'en' | 'es') => lang === 'es' ? `Da $50, recibe $50: comparte tu enlace ${referralLink(code)}` : `Give $50, get $50 — share your link: ${referralLink(code)}`;
+export const referralLine = (code: string, lang: 'en' | 'es') => lang === 'es' ? `Da $50, recibe $50: comparte tu enlace ${referralLink(code)}` : `Give $50, get $50. Share your link: ${referralLink(code)}`;
 export function reservationConfirmSms(first: string, cfg: LaunchConfig, services: string[], lang: 'en' | 'es' = 'en', partner?: string | null, referralCode?: string | null) {
   const withPartner = reservationConfirmSmsPartner(first, cfg, services, lang, partner);
   return referralCode ? `${withPartner} ${referralLine(referralCode, lang)}` : withPartner;
@@ -68,20 +68,20 @@ function reservationConfirmSmsBase(first: string, cfg: LaunchConfig, services: s
   const month = conversionMonth(cfg, services, lang);
   if (!firstDate(cfg, services)) {
     return lang === 'es'
-      ? `Tidy: ${first}, tu lugar está reservado — nada que pagar ahora. ${CAR_OPENS_LINE.es}. Preguntas: (786) 829-1141`
-      : `Tidy: ${first}, you're reserved — nothing to pay now. ${CAR_OPENS_LINE.en}. Questions: (786) 829-1141`;
+      ? `Tidy: ${first}, tu lugar está reservado. Nada que pagar ahora. ${CAR_OPENS_LINE.es}. Preguntas: (786) 829-1141`
+      : `Tidy: ${first}, you're reserved. Nothing to pay now. ${CAR_OPENS_LINE.en}. Questions: (786) 829-1141`;
   }
   const timing = month
     ? (lang === 'es' ? `la semana del ${month}` : `the week of ${month}`)
     : (lang === 'es' ? 'antes de tu primera visita' : 'before your first visit');
   if (!startDatePublic(cfg)) {
     return lang === 'es'
-      ? `Tidy: ${first}, tu lugar está reservado — nada que pagar ahora. ${START_PENDING_LINE.es}. Preguntas: (786) 829-1141`
-      : `Tidy: ${first}, you're reserved — nothing to pay now. ${START_PENDING_LINE.en}. Questions: (786) 829-1141`;
+      ? `Tidy: ${first}, tu lugar está reservado. Nada que pagar ahora. ${START_PENDING_LINE.es}. Preguntas: (786) 829-1141`
+      : `Tidy: ${first}, you're reserved. Nothing to pay now. ${START_PENDING_LINE.en}. Questions: (786) 829-1141`;
   }
   return lang === 'es'
-    ? `Tidy: ${first}, tu lugar está reservado. Confirmaremos tu profesional, día y horario ${timing} — nada que pagar ahora. ${startsLine(cfg, 'es', services, 'long', true)}. Preguntas: (786) 829-1141`
-    : `Tidy: ${first}, you're reserved. We'll confirm your pro, day and time ${timing} — nothing to pay now. ${startsLine(cfg, 'en', services, 'long', true)}. Questions: (786) 829-1141`;
+    ? `Tidy: ${first}, tu lugar está reservado. Confirmaremos tu profesional, día y horario ${timing}. Nada que pagar ahora. ${startsLine(cfg, 'es', services, 'long', true)}. Preguntas: (786) 829-1141`
+    : `Tidy: ${first}, you're reserved. We'll confirm your pro, day and time ${timing}. Nothing to pay now. ${startsLine(cfg, 'en', services, 'long', true)}. Questions: (786) 829-1141`;
 }
 
 /**

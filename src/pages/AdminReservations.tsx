@@ -10,6 +10,7 @@ import { RESERVATION_SERVICE_LABEL, type ReservableService } from "@/lib/launch"
 import CleaningWalkthroughCalendar from '@/components/admin/CleaningWalkthroughCalendar';
 import CleaningVerification from '@/components/admin/CleaningVerification';
 import CleaningTeamStaffing from '@/components/admin/CleaningTeamStaffing';
+import CallBackButton from '@/components/admin/CallBackButton';
 
 const SIZE_WORD: Record<string, string> = { "1": "S1", "2": "S2", "3": "S3", "4": "Estate", "5": "Estate Plus", quote: "walkthrough" };
 const HEARD: Record<string, string> = { door_hanger: "Door hanger", nextdoor: "Nextdoor", google: "Google", facebook_instagram: "Facebook-Instagram", referral: "Friend or neighbor", other: "Other" };
@@ -34,7 +35,7 @@ export default function AdminReservations() {
               {(rows ?? []).map((r, i) => (
                 <tr key={r.id} className="border-t border-border align-top" data-testid="reservation-row">
                   <td className="px-3 py-2 tabular-nums text-muted-foreground">{i + 1}</td>
-                  <td className="px-3 py-2"><div className="font-semibold">{r.first_name} {r.last_name}{r.is_test_row && <span className="ml-1 text-xs text-destructive">TEST</span>}</div><div className="text-xs text-muted-foreground">{r.email} · {r.phone}</div><div className="text-xs text-muted-foreground">{r.street}</div></td>
+                  <td className="px-3 py-2"><div className="font-semibold">{r.first_name} {r.last_name}{r.is_test_row && <span className="ml-1 text-xs text-destructive">TEST</span>}</div><div className="text-xs text-muted-foreground">{r.email} · {r.phone}</div><div className="text-xs text-muted-foreground">{r.street}</div><div className="mt-1"><CallBackButton phone={r.phone} name={r.first_name} kind="reservation" id={r.id} /></div></td>
                   <td className="px-3 py-2 text-xs">{r.services.map((s) => {
                     const l = r.lines.find((x) => x.service === s);
                     return <div key={s}>{RESERVATION_SERVICE_LABEL[s as ReservableService] ?? s} · {l?.size != null ? SIZE_WORD[String(l.size)] ?? l.size : "—"} · {l?.cadence ?? "—"}{s === 'cleaning' && r.cleaning_selected_range && <div className="text-muted-foreground">{r.cleaning_selected_range} · {r.cleaning_bathrooms} baths · {r.cleaning_verified_at ? 'Size verified' : 'Verify size'}{l?.size === 5 && !r.cleaning_team_ready ? ' · Needs team' : ''}</div>}{r.waitlist_services.includes(s) && <span className="ml-1 font-semibold text-destructive">waitlist</span>}</div>;

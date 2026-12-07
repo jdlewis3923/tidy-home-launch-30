@@ -79,6 +79,12 @@ const relax600Avif = relax600AvifAsset.url;
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion";
 import { partnerFor, hoodFor, heardFromSrc, partnerBanner } from "@/lib/partners";
+import { priceLine, totalLine, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
+import { parseFoundingLink, linkIsPriced } from "@/lib/foundingLink";
+import { toEstimate, ESTIMATE_NOTE, type AddressEstimate } from "@/lib/addressEstimate";
+import { useCarBooking } from "@/hooks/useCarBooking";
+import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
+import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -88,7 +94,7 @@ type State = {
   beds: string; baths: string; lawn: Lawn | null; car: CanonSize | null;
   cleaningRange?: SizeSelection | null; yearly?: boolean;
   walkthroughSlot?: string;
-  heardFrom?: string; priceSeen?: boolean;
+  heardFrom?: string; priceSeen?: boolean; estimate?: AddressEstimate | null;
   editingService?: Svc; sizeChoices?: Svc[]; frequencyChoices?: Svc[]; completedSizes?: Svc[];
   cadence: Record<"cleaning" | "lawn", CanonCadence>; gifts: string[];
   first: string; last: string; email: string; phone: string; street: string; sms: boolean; emailOpt?: boolean;
@@ -100,16 +106,25 @@ const PRICE_PROMPT_KEY = "tidy.founding.pricePromptShown";
 const RESERVATION_KEY = "tidy.founding.reservationComplete";
 const REF_KEY = "tidy.ref";
 const isHangerSrc = (src: string) => /^hanger-/i.test(src);
-/** Recovery links carry ZIP + services so the visitor lands back on their sizes and price. */
+/** Recovery and quote links: ZIP + services open the sizes; cadence and sizes (cad, cs, cb, ls) open the price. */
 function fromLink(params: URLSearchParams, src: string): State | null {
-  const zip = params.get("zip") ?? "";
-  if (!(FOUNDING_ZIPS as readonly string[]).includes(zip)) return null;
-  const code: Record<string, Svc> = { c: "cleaning", l: "lawn", d: "detailing", cleaning: "cleaning", lawn: "lawn", detailing: "detailing" };
-  const services = Array.from(new Set((params.get("svc") ?? "").split(",").map((x) => code[x]).filter(Boolean)));
-  const base = blank(zip, src);
+  const link = parseFoundingLink(params, FOUNDING_ZIPS as readonly string[]);
+  if (!link) return null;
+  const base = blank(link.zip, src);
+  const services = link.services as Svc[];
   if (!services.length) return base;
-  return { ...base, services, step: "sizes", cleaningRange: services.includes("cleaning") ? 1 : undefined, baths: services.includes("cleaning") ? "1" : "", lawn: services.includes("lawn") ? 1 : null, car: services.includes("detailing") ? 1 : null };
+  const has = (svc: Svc) => services.includes(svc);
+  const priced = linkIsPriced(link);
+  return {
+    ...base, services, step: priced ? "price" : "sizes", street: link.street ?? "",
+    cleaningRange: has("cleaning") ? link.cleaningRange ?? 1 : undefined, baths: has("cleaning") ? link.baths ?? "1" : "",
+    lawn: has("lawn") ? link.lawn ?? 1 : null, car: has("detailing") ? link.car ?? 1 : null,
+    cadence: { cleaning: link.cadence.cleaning ?? base.cadence.cleaning, lawn: link.cadence.lawn ?? base.cadence.lawn },
+    ...(priced ? { sizeChoices: services, frequencyChoices: services, completedSizes: services, priceSeen: true } : {}),
+  };
 }
+/** A quote link (it names sizes or cadence) always wins over an older saved visit in this tab. */
+const isQuoteLink = (params: URLSearchParams) => ["cad", "cs", "ls", "ds"].some(k => params.has(k));
 const BUNDLE_SHIMMER_KEY = "tidy.founding.bundleShimmer";
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SVCS: Svc[] = ["cleaning", "lawn", "detailing"];
@@ -123,7 +138,7 @@ const blank = (zip: string, src: string): State => ({
 });
 
 /** Step-2 gift callout. The shimmer plays once per visit; the flag lives in sessionStorage. */
-function FoundingBundleCallout({ n, es }: { n: number; es: boolean }) {
+function FoundingBundleCallout({ n, es, car = true }: { n: number; es: boolean; car?: boolean }) {
   const played = useMemo(() => {
     try { return sessionStorage.getItem(BUNDLE_SHIMMER_KEY) === "1"; } catch { return false; }
   }, []);
@@ -132,7 +147,7 @@ function FoundingBundleCallout({ n, es }: { n: number; es: boolean }) {
   }, [played]);
   return <div className={`founding-bundle-callout ${n >= 2 ? 'is-unlocked' : ''}${played ? ' is-shimmer-once' : ''}`} role="status" aria-live="polite">
     {n >= 2 ? <Check aria-hidden="true" /> : <Gift aria-hidden="true" />}
-    <span>{n >= 3 ? (es ? 'Dos add-ons premium gratis desbloqueados' : 'Two free premium add-ons unlocked') : n === 2 ? (es ? 'Add-on premium gratis desbloqueado' : 'Free premium add-on unlocked') : (es ? 'Agrega un 2º servicio → recibe un add-on premium gratis cada mes (valor hasta $55). Agrega los 3 → recibe dos.' : 'Add a 2nd service → get a free premium add-on every month (up to $55 value). Add all 3 → get two.')}</span>
+    <span>{n >= 3 ? (es ? 'Dos add-ons premium gratis desbloqueados' : 'Two free premium add-ons unlocked') : n === 2 ? (es ? 'Add-on premium gratis desbloqueado' : 'Free premium add-on unlocked') : (es ? `Agrega un 2º servicio → recibe un add-on premium gratis cada mes (valor hasta $55).${car ? ' Agrega los 3 → recibe dos.' : ''}` : `Add a 2nd service → get a free premium add-on every month (up to $55 value).${car ? ' Add all 3 → get two.' : ''}`)}</span>
   </div>;
 }
 
@@ -233,7 +248,7 @@ export default function Founding() {
         const base = saved ?? blank("", urlSrc);
         return { ...base, src: urlSrc || base.src, services: base.services.includes("lawn") ? base.services : [...base.services, "lawn"], lawn: "quote", step: isZip(base.zip) ? "sizes" : "zip" };
       }
-      const linked = !saved ? fromLink(params, urlSrc) : null;
+      const linked = !saved || isQuoteLink(params) ? fromLink(params, urlSrc) : null;
       if (linked) return linked;
       if (saved) return { ...saved, src: urlSrc || saved.src, step: saved.step === "done" ? (isZip(saved.zip) ? "services" : "zip") : (!isZip(saved.zip) ? "zip" : saved.step) };
     } catch { /* fresh */ }
@@ -280,6 +295,12 @@ export default function Founding() {
   useEffect(() => { if (lastStep.current !== s.step) { lastStep.current = s.step; logEvent("step", s, language, s.step); } }, [s.step]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (s.step === "price" && !s.priceSeen) set({ priceSeen: true }); }, [s.step, s.priceSeen]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const carEnabled = useCarBooking();
+  const [carListOpen, setCarListOpen] = useState(false);
+  const [faqOpen, setFaqOpen] = useState(false);
+  const openFaq = (from: string) => { setFaqOpen(true); track("faq_open", { source: from }); };
+  // Car Care is not bookable while the owner's switch is off: it leaves the plan and every price.
+  const services = useMemo(() => carEnabled ? s.services : s.services.filter(x => x !== "detailing"), [carEnabled, s.services]);
   const counts = useFoundingCounts();
   const homes = s.zip && counts.data ? counts.data.byZip[s.zip] ?? 0 : null;
   const left = homes === null ? null : Math.max(0, FOUNDING_CAP - homes);
@@ -320,7 +341,7 @@ export default function Founding() {
   // ── quote math (each line its own Stripe price, quantity 1, no discounts) ──
   const cleanSize: SizeSelection | null = s.cleaningRange === 'quote' ? 'quote' : s.cleaningRange && s.baths ? cleaningSizeFromRange(s.cleaningRange, Number(s.baths)) : null;
   const sizeOf = (svc: Svc): SizeSelection | null => (svc === "cleaning" ? cleanSize : svc === "lawn" ? s.lawn : s.car);
-  const lines = useMemo(() => s.services.map((svc) => {
+  const lines = useMemo(() => services.map((svc) => {
     const size = sizeOf(svc);
     const cadence: CanonCadence = svc === "detailing" ? "monthly" : s.cadence[svc];
     if (size === null) return null;
@@ -330,13 +351,14 @@ export default function Founding() {
     const monthly = svc === 'cleaning' ? CLEANING_MONTHLY[size][cadence] : cents ? cents / 100 : BILLED_MONTHLY[svc][size as CanonSize][cadence];
     return { service: svc, size, cadence, monthly, visits: svc === "detailing" ? 3 : VISITS_PER_MONTH[cadence], quote: false, key };
   }), [s, prices, cleanSize]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ready = s.services.length > 0 && lines.every(Boolean);
+  const ready = services.length > 0 && lines.every(Boolean);
   const priced = lines.filter((l) => l && !l.quote) as NonNullable<(typeof lines)[number]>[];
   const total = priced.reduce((n, l) => n + l.monthly, 0);
   const visits = priced.reduce((n, l) => n + l.visits, 0);
+  const visitsShown = priced.reduce((n, l) => n + visitsPerMonth(l.service === 'detailing' ? null : l.cadence), 0);
   const anyQuote = lines.some((l) => l?.quote);
-  const giftCount = s.services.length >= 3 ? 2 : s.services.length === 2 ? 1 : 0;
-  const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => s.services.includes(a.service));
+  const giftCount = services.length >= 3 ? 2 : services.length === 2 ? 1 : 0;
+  const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => services.includes(a.service));
   const BEST_VALUE_GIFTS = new Set(['interior_windows', 'blinds_shutters', 'patio_lanai_furniture', 'leaf_debris_cleanup', 'interior_protect_condition']);
   const showPlanBar = !!s.priceSeen && (s.step === "services" || s.step === "sizes" || s.step === "price");
 
@@ -413,7 +435,7 @@ export default function Founding() {
     const timer = setTimeout(() => {
       void supabase.rpc("founding_save_partial", {
         _session: sessionId(), _first: s.first, _last: s.last, _email: emailOk ? s.email : null, _phone: phoneOk ? s.phone : null,
-        _zip: s.zip, _services: s.services, _step: s.step, _src: s.src || null, _lang: lang, _email_consent: !!s.emailOpt, _sms_consent: s.sms,
+        _zip: s.zip, _services: services, _step: s.step, _src: s.src || null, _lang: lang, _email_consent: !!s.emailOpt, _sms_consent: s.sms,
       }).then(({ data }) => { if (data) track("partial_saved", {}); });
     }, 2500);
     return () => clearTimeout(timer);
@@ -425,11 +447,11 @@ export default function Founding() {
   const esL = language === "es";
   const partnerCreditLine = partner ? (esL ? `Crédito de ${partner.name}: −$${partner.creditCents / 100} en tu primer mes` : `${partner.name} credit: −$${partner.creditCents / 100} on your first month`) : "";
 
-  const scopeGroups = useMemo(() => groupsFor(s.services), [s.services]);
+  const scopeGroups = useMemo(() => groupsFor(services), [services]);
   const [scopeChecked, setScopeChecked] = useState<Partial<Record<ScopeGroup, boolean>>>({});
   const [outlet, setOutlet] = useState<boolean | null>(null);
   const [spigot, setSpigot] = useState<boolean | null>(null);
-  const scopeOk = allScopeChecked(scopeGroups, scopeChecked) && (!s.services.includes("detailing") || (spigot !== null && outlet !== null));
+  const scopeOk = allScopeChecked(scopeGroups, scopeChecked) && (!services.includes("detailing") || (spigot !== null && outlet !== null));
 
   async function reserve(e: React.FormEvent) {
     e.preventDefault();
@@ -444,7 +466,7 @@ export default function Founding() {
     if (!acc.ok) { track("submit_failed", { reason: "scope acceptance not saved" }); setBusy(false); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
     const body = {
       page: "founding", first_name: s.first, last_name: s.last, email: s.email, phone: s.phone, sms_consent: s.sms,
-      services: s.services, street: s.street, city: "Miami", zip: s.zip, preferred_day: s.day || "No preference", preferred_time: s.time,
+      services: services, street: s.street, city: "Miami", zip: s.zip, preferred_day: s.day || "No preference", preferred_time: s.time,
       heard_from: s.heardFrom || undefined,
        lang: language, src: s.src || undefined, session_id: sessionId(),
       gift_addons: s.gifts.slice(0, giftCount), website: honeypot.current?.value || "",
@@ -455,7 +477,8 @@ export default function Founding() {
       cleaning_bathrooms: s.baths ? Number(s.baths) : undefined,
       cleaning_walkthrough_slot_id: cleanSize === 'quote' ? s.walkthroughSlot || undefined : undefined,
       referred_by_code: (() => { try { return sessionStorage.getItem(REF_KEY) || undefined; } catch { return undefined; } })(),
-      scope_acceptance_ref: acc.ref, spigot_at_parking: s.services.includes("detailing") ? spigot ?? undefined : undefined,
+      size_estimate: s.estimate ?? undefined,
+      scope_acceptance_ref: acc.ref, spigot_at_parking: services.includes("detailing") ? spigot ?? undefined : undefined,
     };
     const { data, error } = await supabase.functions.invoke("reservation-submit", { body });
     setBusy(false);
@@ -490,15 +513,26 @@ export default function Founding() {
   const featuredReview = useMemo(() => {
     if (!listing) return null;
     const complete = listing.reviews.filter((review) => !/(?:…|\.\.\.)\s*$/.test(review.text.trim()));
-    return pickReview(complete, s.services);
-  }, [listing, s.services]);
+    return pickReview(complete, services);
+  }, [listing, services]);
   const reviewName = featuredReview ? (featuredReview.author?.trim().includes(" ") ? shortName(featuredReview.author) : t("Google reviewer")) : "";
   const serviceAddition = (service: Svc): Partial<State> => {
-    const additions: Partial<State> = { services: s.services.includes(service) ? s.services : [...s.services, service] };
+    const additions: Partial<State> = { services: services.includes(service) ? services : [...services, service] };
     if (service === "cleaning") { additions.cleaningRange = s.cleaningRange || 1; additions.baths = s.baths || "1"; }
     if (service === "lawn") additions.lawn = s.lawn ?? 1;
     if (service === "detailing") additions.car = s.car ?? 1;
     return additions;
+  };
+  // County-records estimate: pre-selects sizes; the visitor can still change them and Tidy confirms before any charge.
+  const applyEstimate = (estimate: AddressEstimate | null) => {
+    if (!estimate) { set({ estimate: null }); track("address_estimate", { outcome: "not_found" }); return; }
+    const picked: Svc[] = [];
+    const patch: Partial<State> = { estimate, street: estimate.street };
+    if (estimate.cleaning_range) { patch.cleaningRange = estimate.cleaning_range; if (estimate.cleaning_baths) patch.baths = estimate.cleaning_baths; picked.push("cleaning"); }
+    if (estimate.lawn_size) { patch.lawn = estimate.lawn_size as Lawn; picked.push("lawn"); }
+    patch.sizeChoices = [...new Set([...(s.sizeChoices ?? []), ...picked])];
+    set(patch);
+    track("address_estimate", { outcome: "found", source: estimate.source });
   };
   const addServiceAtPrice = (service: Svc) => {
     // Starting size is preselected so the "from" price stays truthful; the visitor confirms it on the sizes step.
@@ -512,13 +546,13 @@ export default function Founding() {
 
   // ── step navigation: indicator taps, Back buttons and the browser back gesture share one path ──
   const stepIdx = (FOUNDING_STEPS as readonly string[]).indexOf(s.step);
-  const sizesDone = s.services.length > 0 && !firstMissingSizeService(s.services, sizeForEditor, frequencyFor, s.baths) && ready;
-  const furthest = furthestOpenStep({ zip: isZip(s.zip), services: s.services.length > 0, sizes: sizesDone, price: ready });
+  const sizesDone = services.length > 0 && !firstMissingSizeService(services, sizeForEditor, frequencyFor, s.baths) && ready;
+  const furthest = furthestOpenStep({ zip: isZip(s.zip), services: services.length > 0, sizes: sizesDone, price: ready });
   const jumpTo = (index: number, via: 'stepper' | 'back' | 'history' = 'stepper') => {
     if (!canOpenStep(index, stepIdx, furthest)) return;
     track("step_jump", { from: s.step, to: FOUNDING_STEPS[index], source: via });
     // Sizes already answered stay answered when the visitor moves past that step again.
-    go(FOUNDING_STEPS[index], index > 2 ? { completedSizes: [...s.services] } : {});
+    go(FOUNDING_STEPS[index], index > 2 ? { completedSizes: [...services] } : {});
   };
   const back = () => jumpTo(stepIdx - 1, 'back');
   const nav = useRef({ stepIdx, furthest, jumpTo, canPrompt: false, openPrompt: openPriceTextPrompt });
@@ -569,8 +603,8 @@ export default function Founding() {
     const locked = num ? (es ? "Tu tarifa fundadora está asegurada. " : "Your founding rate is locked. ") : "";
     return `${num}${locked}${es ? "Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
   };
-  const priceStartLine = startsLine(launchCfg, lang, s.services, 'long', true);
-  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),welcome:hood?(language==='es'?`Bienvenido a Tidy, ${hood}.`:`Welcome to Tidy, ${hood}.`):undefined,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
+  const priceStartLine = startsLine(launchCfg, lang, services, 'long', true);
+  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:hood?(language==='es'?`Bienvenido a Tidy, ${hood}.`:`Welcome to Tidy, ${hood}.`):undefined,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className={`founding-landing min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
@@ -595,7 +629,7 @@ export default function Founding() {
         <div className="founding-hero-shell">
           <div className="founding-topbar">
             <TidyLogo size="md" priority />
-            <div className="founding-header-actions"><div className="founding-language"><LanguageToggle /></div><details className="founding-nav"><summary aria-label={language === 'es' ? 'Menú' : 'Menu'}><Menu /></summary><nav><Link to="/">{t("Home")}</Link>{isPageOpen("/member-guide") && <Link to="/member-guide">{language === 'es' ? 'Guía del miembro' : 'Member Guide'}</Link>}<Link to="/login">{t("Login")}</Link></nav></details></div>
+            <div className="founding-header-actions"><div className="founding-language"><LanguageToggle /></div><details className="founding-nav"><summary aria-label={language === 'es' ? 'Menú' : 'Menu'}><Menu /></summary><nav><Link to="/">{t("Home")}</Link><button type="button" className="founding-nav-faq" onClick={() => openFaq('menu')}>{esL ? '¿Preguntas?' : 'Questions?'}</button>{isPageOpen("/member-guide") && <Link to="/member-guide">{language === 'es' ? 'Guía del miembro' : 'Member Guide'}</Link>}<Link to="/login">{t("Login")}</Link></nav></details></div>
           </div>
           <div className="founding-hero-copy">
             <h1>{[t("More life."), t("Less chores.")].map((line, li) => (
@@ -617,7 +651,7 @@ export default function Founding() {
         </div>
       </header>
 
-      {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} />}
+      {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
       <main className="founding-landing-main">
         <div className="founding-quote-wrap">
           <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
@@ -673,25 +707,30 @@ export default function Founding() {
               <div>
                 <Button variant="link" className="p-0" onClick={() => go("zip")}>{s.zip} · {t("Change ZIP")}</Button>
                 <h2 className="founding-services-heading">{hood ? (esL ? `¿Qué atendemos en tu hogar de ${hood}?` : `What should we handle at your ${hood} home?`) : t("Pick your services")}</h2>
-                <FoundingBundleCallout n={s.services.length} es={language === 'es'} />
+                <AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} />
+                <FoundingBundleCallout n={services.length} es={language === 'es'} car={carEnabled} />
                 <div className="founding-service-list">
-                  {SVCS.map(svc => <div key={svc} className="founding-service-row">
+                  {SVCS.map(svc => svc === 'detailing' && !carEnabled ? <div key={svc} className="founding-service-row founding-service-soon" data-testid="founding-car-soon">
+                    <img src={suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
+                    <Button variant="ghost" className="founding-service-detail" onClick={() => setCarListOpen(true)}><span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{CAR_SOON[lang]}</small></span><ChevronRight aria-hidden="true" /></Button>
+                  </div> : <div key={svc} className="founding-service-row">
                     <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
-                    <Switch aria-label={t(SVC_LABEL[svc])} checked={s.services.includes(svc)} onCheckedChange={picked => set(picked ? serviceAddition(svc) : { services: s.services.filter(x => x !== svc) })} />
+                    <Switch aria-label={t(SVC_LABEL[svc])} checked={services.includes(svc)} onCheckedChange={picked => set(picked ? serviceAddition(svc) : { services: services.filter(x => x !== svc) })} />
                     <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{t("from")} {money(SIZE_PRICES[svc][1])}{per}</small></span>
                   </div>)}
                 </div>
-                <Button className={`${primaryBtn} mt-4`} disabled={!s.services.length} onClick={() => go("sizes")}>{t("Next")} <ChevronRight /></Button>
+                <Button className={`${primaryBtn} mt-4`} disabled={!services.length} onClick={() => go("sizes")}>{t("Next")} <ChevronRight /></Button>
               </div>
             )}
 
-            {s.step === "sizes" && s.services.length > 0 && (
-              <FoundingSizeEditor language={language} services={s.services} bathrooms={s.baths}
+            {s.step === "sizes" && services.length > 0 && (
+              <FoundingSizeEditor language={language} services={services} bathrooms={s.baths}
                 frequencyFor={frequencyFor} sizeFor={sizeForEditor}
                 onSize={(service, size) => set({ ...(service === 'cleaning' ? { cleaningRange: size } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] })}
                 onCadence={(service, cadence) => { if (service !== 'detailing') set({ cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
                 onBathrooms={baths => set({ baths })}
-                onContinue={() => go('price', { completedSizes: [...s.services] })}
+                estimateNote={s.estimate ? { cleaning: s.estimate.living_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.living_sqft.toLocaleString('en-US')} ${esL ? 'pies² habitables' : 'sq ft living area'}. ${ESTIMATE_NOTE[lang]}` : undefined, lawn: s.estimate.turf_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.turf_sqft.toLocaleString('en-US')} ${esL ? 'pies² de grama' : 'sq ft of grass'}. ${ESTIMATE_NOTE[lang]}` : undefined } : undefined}
+                onContinue={() => go('price', { completedSizes: [...services] })}
                 onBack={back} />
             )}
 
@@ -701,8 +740,8 @@ export default function Founding() {
                 {priced.length > 0 && (
                   <div className="founding-price-stats text-center">
                     <Stat label={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? (language === 'es' ? 'Pago anual' : 'Yearly payment') : t("Monthly total")} value={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? `$${(cleaningAnnualCents(priced[0].size as CleaningSize,priced[0].cadence)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}` : <Ticker n={total} suffix={per} />} big className="founding-price-total" />
-                    <Stat label={t("Visits a month")} value={String(visits)} />
-                    <Stat label={t("Per visit")} value={visits ? money(total / visits) : "—"} />
+                    <Stat label={t("Visits a month")} value={visitsLabel(Math.round(visitsShown * 10) / 10)} />
+                    <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
                 )}
 
@@ -720,13 +759,21 @@ export default function Founding() {
                 <div className="founding-service-list">
                   {SVCS.map(svc => {
                     const line = lines.find(l => l?.service === svc);
-                    const selected = s.services.includes(svc);
+                    const selected = services.includes(svc);
+                    const img = <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />;
+                    if (svc === 'detailing' && !carEnabled) return <div key={svc} className="founding-service-row founding-service-soon" data-testid="founding-car-soon">{img}
+                      <Button variant="ghost" className="founding-service-detail" onClick={() => setCarListOpen(true)}><span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{CAR_SOON[lang]}</small></span><ChevronRight aria-hidden="true" /></Button>
+                    </div>;
+                    const band = line?.service === 'cleaning' && typeof line.size === 'number' ? (language === 'es' ? cleaningBand(line.size)?.name.replace('Size','Tamaño').replace('Estate','Residencia') : cleaningBand(line.size)?.name) : '';
+                    const priced1 = selected && line && !line.quote;
                     return <div key={svc} className="founding-service-row">
-                      <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
-                      <Switch aria-label={t(SVC_LABEL[svc])} checked={selected} onCheckedChange={picked => picked ? addServiceAtPrice(svc) : set({ services: s.services.filter(x => x !== svc) })} />
+                      {img}
+                      <Switch aria-label={t(SVC_LABEL[svc])} checked={selected} onCheckedChange={picked => picked ? addServiceAtPrice(svc) : set({ services: services.filter(x => x !== svc) })} />
                       <Button variant="ghost" className="founding-service-detail" onClick={() => selected ? go('sizes', { editingService: svc }) : addServiceAtPrice(svc)}>
-                        <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{line?.service === 'cleaning' && typeof line.size === 'number' ? `${language === 'es' ? cleaningBand(line.size)?.name.replace('Size','Tamaño').replace('Estate','Residencia') : cleaningBand(line.size)?.name} · ` : ''}{svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL[selected ? s.cadence[svc] : 'monthly'])}</small></span>
-                        <b>{line?.quote ? t('Custom quote') : `${!selected ? t('from') + ' ' : ''}${money(line?.monthly ?? SIZE_PRICES[svc][1])}${per}`}</b><ChevronRight aria-hidden="true" />
+                        <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}{band ? <em className="founding-service-band"> · {band}</em> : null}</strong>
+                          {priced1 ? <small className="founding-price-line" data-testid={`founding-price-line-${svc}`}>{priceLine(line.monthly, svc === 'detailing' ? null : line.cadence, esL)}</small>
+                            : <small>{svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL[selected ? s.cadence[svc] : 'monthly'])}</small>}</span>
+                        {!priced1 && <b>{line?.quote ? t('Custom quote') : `${t('from')} ${money(SIZE_PRICES[svc][1])}${per}`}</b>}<ChevronRight aria-hidden="true" />
                       </Button>
                     </div>;
                   })}
@@ -751,7 +798,8 @@ export default function Founding() {
                   </fieldset>
                 )}
 
-<TextMyPrice zip={s.zip} services={s.services} src={s.src} lang={lang} step={s.step} total={total} />
+<TextMyPrice zip={s.zip} services={services} src={s.src} lang={lang} step={s.step} total={total} />
+                <Button variant="link" type="button" className="founding-faq-link" data-testid="founding-faq-link" onClick={() => openFaq('price')}>{esL ? '¿Preguntas?' : 'Questions?'}</Button>
                 {!showPlanBar && <Button className={`${primaryBtn} founding-continue`} disabled={!ready} onClick={() => go("reserve")}>{language === 'es' ? 'Continuar a fecha y hora' : 'Continue to Date & Time'} <ChevronRight /></Button>}
                 <Button variant="link" className="founding-back" onClick={back}>← {t("Back")}</Button>
               </div>
@@ -787,7 +835,7 @@ export default function Founding() {
                 <ConsentCheckbox required={false} checked={!!s.emailOpt} onCheckedChange={v => set({ emailOpt: v })}>
                   {esL ? "Envíame mi precio guardado por correo." : "Email me my saved price."}
                 </ConsentCheckbox>
-                {s.services.includes("detailing") && (
+                {services.includes("detailing") && (
                   <div className="space-y-3">
                     <SpigotQuestion value={spigot} onChange={setSpigot} />
                     <OutletQuestion value={outlet} onChange={setOutlet} />
@@ -796,7 +844,7 @@ export default function Founding() {
                 <ScopeAcceptChecks groups={scopeGroups} checked={scopeChecked} onChange={setScopeChecked} cleaningSize={typeof cleanSize === 'number' ? cleanSize : null} />
                 {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
                 {partner && <p className="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
-                <p className="founding-reserve-launch">{(l => l ? `${l}. ` : "")(startsLine(launchCfg, lang, s.services, 'long', true))}{t("No charge today — we'll confirm your day and your Pro the week before, and set up payment then.")}</p>
+                <p className="founding-reserve-launch">{(l => l ? `${l}. ` : "")(startsLine(launchCfg, lang, services, 'long', true))}{t("No charge today — we'll confirm your day and your Pro the week before, and set up payment then.")}</p>
                 <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!formOk || !scopeOk || busy}>{busy ? t("Saving…") : t("Reserve my spot — no charge")}</Button></ConsentContinue>
                 <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={back}>← {t("Back to my price")}</Button>
               </form>
@@ -807,7 +855,7 @@ export default function Founding() {
                 <StarBurst />
                 <h2 className="text-2xl font-extrabold">{t("You're reserved. No charge today.")}</h2>
                 {result?.updated && <p className="mt-1 text-sm font-semibold text-primary">{t("We found your earlier reservation and updated it.")}</p>}
-                <p className="mt-2 font-semibold">{startsLine(launchCfg, lang, s.services, 'long', true)}.</p>
+                <p className="mt-2 font-semibold">{startsLine(launchCfg, lang, services, 'long', true)}.</p>
                 <p className="mt-2 text-sm">{t("We'll contact you about a week before your first visit to confirm your day, your window and your Pro, and to set up payment then.")}</p>
                 <p className="mt-2 text-sm">{t("Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.")}</p>
                 {!result?.founding && <p className="mt-2 text-sm">{t("Founding homes are fully reserved in")} {s.zip} — {t("you're reserving at standard terms.")}</p>}
@@ -851,7 +899,7 @@ export default function Founding() {
               ].map(({ svc, label, price, image, Icon, tone }, index) => (
                 <li key={label} className="founding-plan-card" style={{ animationDelay: `${index * 120}ms` }}>
                   <picture data-fx-progress><img src={image} alt="" width={1365} height={768} loading="lazy" /></picture>
-                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}</strong><small>{t("from")} ${price} {t("a month")}</small></span><Button variant="ghost" type="button" aria-label={`${t("Add")} ${t(label)}`} onClick={() => isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
+                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}</strong><small>{svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : <>{t("from")} ${price} {t("a month")}</>}</small></span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
                 </li>
               ))}
             </ul>
@@ -908,12 +956,14 @@ export default function Founding() {
           </Button>
         </aside>
       )}
+      <FoundingFaqDrawer open={faqOpen} onOpenChange={setFaqOpen} language={language} onQuestion={id => track("faq_question", { label: id })} />
+      <CarWaitlist open={carListOpen} onOpenChange={setCarListOpen} language={language} zip={s.zip} src={s.src} page="founding" onJoined={() => track("car_waitlist_joined", {})} />
       {pricePromptOpen && (
         <div className="founding-price-prompt-backdrop" onPointerDown={(event) => { if (event.target === event.currentTarget) dismissPriceTextPrompt(); }}>
           <section className="founding-price-prompt" role="dialog" aria-modal="true" aria-labelledby="founding-price-prompt-title">
             <Button ref={pricePromptCloseRef} type="button" variant="ghost" className="founding-price-prompt-close" aria-label={language === "es" ? "Cerrar" : "Close"} onClick={dismissPriceTextPrompt}><X aria-hidden="true" /></Button>
             <h2 id="founding-price-prompt-title">{language === "es" ? "¿Quieres tu precio para después?" : "Want your price for later?"}</h2>
-            <TextMyPrice zip={s.zip} services={s.services} src={s.src} lang={lang} step={s.step} total={total} startOpen idPrefix="exit-tmp" onSaved={completePriceTextPrompt} />
+            <TextMyPrice zip={s.zip} services={services} src={s.src} lang={lang} step={s.step} total={total} startOpen idPrefix="exit-tmp" onSaved={completePriceTextPrompt} />
           </section>
         </div>
       )}
@@ -972,5 +1022,34 @@ function TextMyPrice({ zip, services, src, lang, step, total, startOpen = false,
       {state === "error" && <p role="alert" className="text-xs text-destructive">{es ? "No se pudo guardar. Inténtalo de nuevo o llámanos." : "Couldn't save that. Try again or call us."}</p>}
       <Button type="submit" variant="outline" disabled={!ok || state === "busy"}>{es ? "Envíame mi precio" : "Text me my price"}</Button>
     </form>
+  );
+}
+
+/** Optional street address right after the ZIP: county records pre-select the sizes. Skipping is always allowed. */
+function AddressEstimateField({ zip, street, es, estimate, onStreet, onEstimate }: { zip: string; street: string; es: boolean; estimate: AddressEstimate | null; onStreet: (street: string) => void; onEstimate: (estimate: AddressEstimate | null) => void }) {
+  const [state, setState] = useState<"idle" | "busy" | "missed">("idle");
+  const current = estimate && estimate.zip === zip && estimate.street === street.trim() ? estimate : null;
+  const lookup = async () => {
+    const value = street.trim();
+    if (value.length < 5 || state === "busy") return;
+    setState("busy");
+    const { data, error } = await supabase.functions.invoke("address-estimate", { body: { street: value, zip } });
+    const found = error ? null : toEstimate(data, value, zip);
+    onEstimate(found);
+    setState(found ? "idle" : "missed");
+  };
+  return (
+    <div className="founding-address-estimate" data-testid="founding-address-estimate">
+      <label htmlFor="fa-street">{es ? "Dirección (opcional)" : "Street address (optional)"}</label>
+      <div className="founding-address-row">
+        <input id="fa-street" autoComplete="street-address" placeholder={es ? "Ej. 12345 SW 120 St" : "e.g. 12345 SW 120 St"} value={street} onChange={e => { onStreet(e.target.value); if (state === "missed") setState("idle"); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void lookup(); } }} />
+        <Button type="button" variant="outline" disabled={street.trim().length < 5 || state === "busy"} onClick={() => void lookup()}>{state === "busy" ? (es ? "Buscando…" : "Looking up…") : (es ? "Estimar tamaños" : "Estimate my sizes")}</Button>
+      </div>
+      {current
+        ? <p className="founding-address-note is-found" role="status"><Check aria-hidden="true" />{[current.living_sqft ? `${current.living_sqft.toLocaleString("en-US")} ${es ? "pies² de casa" : "sq ft home"}` : "", current.turf_sqft ? `${es ? "aprox." : "about"} ${current.turf_sqft.toLocaleString("en-US")} ${es ? "pies² de grama" : "sq ft of grass"}` : ""].filter(Boolean).join(" · ")}. {ESTIMATE_NOTE[es ? "es" : "en"]}</p>
+        : state === "missed"
+          ? <p className="founding-address-note" role="status">{es ? "No encontramos esa dirección en los registros del condado. Elige tus tamaños en el siguiente paso." : "We couldn't find that address in county records. Pick your sizes on the next step."}</p>
+          : <p className="founding-address-note">{es ? "Usamos registros del condado para preseleccionar tus tamaños. Puedes omitirlo." : "We use county records to pre-select your sizes. You can skip this."}</p>}
+    </div>
   );
 }

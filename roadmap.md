@@ -1,3 +1,17 @@
+# Combined batch — Dec 7 (call follow-ups)
+- [x] A1 Per-line price display "$82/mo · Every 2 weeks · about $38 per visit" on price step + summary; total "$221/mo".
+- [x] A4 Prefill links: cad/cs/ls params land on the price step.
+- [x] A3 Address-first auto sizing from Miami-Dade Property Appraiser; estimate + source stored on reservation.
+- [x] A2 /admin/quote calculator with Send quote link (logged on lead).
+- [x] B Car Care off: disabled card + car_waitlist on / and /founding; CAR_BOOKING_ENABLED admin toggle.
+- [x] C FAQ: 10-question accordion + schema on /; drawer on /founding with faq_open / faq_question.
+- [x] D1 Assisted phone reservation (pending_confirm, src=phone), confirm link, +24h reminder, 7-day expiry.
+- [ ] D2 One-tap Call back bridge built, admin-gated, dry-run path only; first real call must be tapped by Justin (no live test call placed).
+- [x] E1 GSM-7 customer SMS templates.
+- [ ] E2 Real-photos audit written (/mnt/documents/photo-audit-dec7.md); replacements NOT done — needs a dedicated pass and Justin's pick of replacement order.
+- [ ] E3 Full test suite run this turn; Connecteam runs ct-d8-* fire 00:05–00:20 UTC Dec 8 (not yet run) — confirm results and fixture cleanup after.
+- [x] Verify 375/390/desktop EN/ES, commit, publish.
+
 # Current batch — Dec 7
 - [x] Verify 100 bilingual checklist items, admin editor/scope coverage, member profiles, form mapping, shift-task limitation and cleaning/lawn provider-readback samples.
 - [ ] Connecteam car-wash EN/ES provider readback and final QA sweep: scheduled Dec 8 after the daily API reset (ct-d8-car, ct-d8-sweep2).

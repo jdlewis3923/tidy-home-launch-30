@@ -40,6 +40,7 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
   // --- money / contractor ---
   { name: 'referral-bonus-check-daily', schedule: '0 9 * * *', kind: 'http', fn: 'referral-bonus-check', purpose: 'Credits referral bonuses once the referred plan qualifies.' },
   { name: 'sms-outbox-release', schedule: '*/15 * * * *', kind: 'http', fn: 'sms-outbox-release', purpose: 'Releases parked texts once the send window opens.' },
+  { name: 'assisted-reservation-tick', schedule: '12 * * * *', kind: 'http', fn: 'assisted-reservation', purpose: 'Phone sign-ups: one reminder 24 hours after the confirm link, expiry after 7 days.' },
   { name: 'expire-addon-requests', schedule: '* * * * *', kind: 'http', fn: 'expire-addon-requests', purpose: 'Expires unanswered add-on requests so nobody is charged late.' },
   { name: 'pro-demand-report', schedule: '15 13 * * 1', kind: 'http', fn: 'pro-demand-report', purpose: 'Weekly demand/capacity report for the Pro fleet.' },
 

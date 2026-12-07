@@ -24,6 +24,8 @@ type Props = {
   onSize: (service: CanonService, size: SizeSelection) => void;
   onCadence: (service: CanonService, cadence: CanonCadence) => void;
   onBathrooms: (value: string) => void; onContinue: () => void; onBack: () => void;
+  /** Shown under a service's heading when its size was pre-selected from county records. */
+  estimateNote?: Partial<Record<CanonService, string | undefined>>;
 };
 
 export default function FoundingSizeEditor(p: Props) {
@@ -68,6 +70,7 @@ export default function FoundingSizeEditor(p: Props) {
           <span className="founding-editor-icon"><Icon aria-hidden="true" /></span>
           <div><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu auto')}</h3><p>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu jardín?') : local('What do you drive?', '¿Qué vehículo tienes?')}</p></div>
         </div>
+        {p.estimateNote?.[service] && <p className="founding-editor-note founding-estimate-note" data-testid={`founding-estimate-${service}`}><Info aria-hidden="true" />{p.estimateNote[service]}</p>}
         <div className={`founding-size-grid ${service !== 'cleaning' ? 'founding-size-grid-three' : ''}`} role="radiogroup" aria-label={service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño de la grama') : local('Vehicle size', 'Tamaño del vehículo')}>
           {options.map(option => <Button key={option.value} type="button" variant="ghost" role="radio" aria-checked={size === option.value} className="founding-size-option" data-track={option.title} data-size={option.value} onClick={() => p.onSize(service, option.value)}>
             <img src={option.image} alt="" width={360} height={240} loading="lazy" decoding="async" /><span className="founding-size-radio" aria-hidden="true">{size === option.value && <Check />}</span>

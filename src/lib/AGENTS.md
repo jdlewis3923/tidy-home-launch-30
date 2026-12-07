@@ -9,3 +9,9 @@
 - Email health deduplicates provider IDs and separates acceptance from delivery receipts; empty rates are unknown — why: a successful send request cannot certify inbox delivery.
 - Startup code reaches the backend client only through `loadSupabase()` (supabase-lazy) — why: keeps the client out of the startup script so first paint isn't blocked.
 - /founding funnel: `foundingTracker` → founding_events (allowlisted detail, no typed values, bots `qa-bot-`); causes only from `admin_founding_dropoff`; prices served from saved list — why: one definition, privacy, no Stripe-latency fallbacks.
+
+- Customer price wording comes only from `priceDisplay` (mirrored to `_shared/price-display.ts`, parity-tested): monthly charge, cadence, then an approximate per-visit figure — why: a cadence price must never read like a per-visit price.
+- Prefilled /founding links are built and parsed only by `foundingLink`; a link naming sizes or cadence overrides a saved visit and lands on the price — why: the admin quote and the visitor's page must agree.
+- Address-first sizing: `address-estimate` (shared `_shared/parcel-lookup.ts` with lawn-auto-measure) returns county square footage only; `addressEstimate` maps it to canon bands and the estimate with its source is stored on the reservation — why: one lookup, no second pricing path, no owner data exposed.
+- Car Care booking is gated by `app_settings.car_booking_enabled` (`useCarBooking`, enforced again in reservation-submit and assisted-reservation); while off the card only feeds `car_waitlist` — why: the owner's switch, not the page, decides whether car can be reserved.
+- The ten customer questions live in `src/lib/faq.ts`; inclusion answers render from service_scope — why: home accordion, /founding drawer and FAQPage markup stay identical.

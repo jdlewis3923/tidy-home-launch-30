@@ -1,3 +1,4 @@
+import CallBackButton from "@/components/admin/CallBackButton";
 import "@/styles/area-utilities.css";
 /**
  * Admin Leads & Requests — /admin/leads
@@ -246,7 +247,7 @@ const AdminLeads = () => {
                   : chatbot.map((r) => (
                       <TableRow key={r.id}>
                         <TableCell className="font-medium">{r.name ?? "—"}</TableCell>
-                        <TableCell className="whitespace-nowrap">{r.phone}</TableCell>
+                        <TableCell className="whitespace-nowrap">{r.phone}<div className="mt-1 flex flex-wrap items-center gap-2"><CallBackButton phone={r.phone} name={r.name} kind="lead" id={r.id} /><Link className="text-xs underline" to={`/admin/quote?first=${encodeURIComponent(r.name ?? "")}&phone=${encodeURIComponent(r.phone ?? "")}`}>Quote</Link></div></TableCell>
                         <TableCell className="max-w-md whitespace-pre-wrap break-words">
                           {r.question ?? "—"}
                         </TableCell>
