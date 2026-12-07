@@ -16,15 +16,34 @@ export const CHECKOUT_LABELS = ['Plan', 'Add-ons', 'Details', 'Review', 'Payment
 const LABELS_ES = ['Plan', 'Extras', 'Datos', 'Revisión', 'Pago', 'Listo'];
 
 /** Numbered checkout stepper; reused by the founding flow, reservations and member menus. */
-export function CheckoutStepper({ labels, current }: { labels: string[]; current: number }) {
+export function CheckoutStepper({ labels, current, onSelect, furthest = current }: {
+  labels: string[]; current: number;
+  /** When given, each step is a button: completed and unlocked steps call it with their index. */
+  onSelect?: (index: number) => void;
+  /** Highest step index the visitor may open; later steps stay locked. */
+  furthest?: number;
+}) {
   const { language } = useLanguage();
   const es = language === 'es';
+  const stepLabel = (label: string, index: number) => {
+    const base = es ? `Paso ${index + 1} de ${labels.length}: ${label}` : `Step ${index + 1} of ${labels.length}: ${label}`;
+    if (index === current) return `${base} — ${es ? 'paso actual' : 'current step'}`;
+    if (index > furthest) return `${base} — ${es ? 'bloqueado' : 'locked'}`;
+    return `${base} — ${index < current ? (es ? 'completado, volver a este paso' : 'completed, go back to this step') : (es ? 'ir a este paso' : 'go to this step')}`;
+  };
   return <nav className="checkout-steps" aria-label={es ? 'Progreso' : 'Checkout progress'}>
-    <ol style={{ gridTemplateColumns: `repeat(${labels.length},minmax(0,1fr))` }}>{labels.map((label, index) => <li key={label} className={index < current ? 'is-complete' : index === current ? 'is-current' : ''} aria-current={index === current ? 'step' : undefined}>
-      <span className="checkout-step-circle">{index < current ? <Check aria-label={es ? 'Completado' : 'Completed'} size={16} /> : index + 1}</span>
-      <span className="checkout-step-label">{label}</span>
-      {index < labels.length - 1 && <span className="checkout-step-line" aria-hidden><span /></span>}
-    </li>)}</ol>
+    <ol style={{ gridTemplateColumns: `repeat(${labels.length},minmax(0,1fr))` }}>{labels.map((label, index) => {
+      const body = <>
+        <span className="checkout-step-circle">{index < current ? <Check aria-label={es ? 'Completado' : 'Completed'} size={16} /> : index + 1}</span>
+        <span className="checkout-step-label">{label}</span>
+      </>;
+      return <li key={label} className={index < current ? 'is-complete' : index === current ? 'is-current' : ''} aria-current={!onSelect && index === current ? 'step' : undefined}>
+        {onSelect
+          ? <button type="button" className="checkout-step-button" data-step-index={index} aria-label={stepLabel(label, index)} aria-current={index === current ? 'step' : undefined} disabled={index !== current && index > furthest} onClick={() => { if (index !== current) onSelect(index); }}>{body}</button>
+          : body}
+        {index < labels.length - 1 && <span className="checkout-step-line" aria-hidden><span /></span>}
+      </li>;
+    })}</ol>
   </nav>;
 }
 

@@ -22,6 +22,8 @@ import { useLaunchConfig } from "@/hooks/useLaunchConfig";
 import { lookupKeyFor, cleaningSizeFromRange, cleaningAnnualCents, CLEANING_MONTHLY, cleaningBand, VISITS_PER_MONTH, BILLED_MONTHLY, SIZE_PRICES, type CleaningSize, type CanonCadence, type CanonSize, type SizeSelection } from "@/lib/pricing-canon";
 import FoundingSizeEditor from '@/components/FoundingSizeEditor';
 import FoundingCompactHeader from '@/components/FoundingCompactHeader';
+import { FOUNDING_STEPS, furthestOpenStep, canOpenStep, stepHash } from '@/lib/foundingSteps';
+import { firstMissingSizeService } from '@/lib/foundingSizeEditor';
 import CleaningWalkthroughSlots from '@/components/CleaningWalkthroughSlots';
 import { Button } from '@/components/ui/button';
 import { GIFT_ELIGIBLE_ADDONS } from "@/lib/addon-catalog";
@@ -369,18 +371,11 @@ export default function Founding() {
     const onMouseOut = (event: MouseEvent) => {
       if (!isPhone && event.clientY <= 0 && !event.relatedTarget) openPriceTextPrompt();
     };
-    const onBack = () => {
-      openPriceTextPrompt();
-      history.pushState({ tidyPriceExit: true }, "");
-    };
     document.addEventListener("visibilitychange", onVisibility);
     document.addEventListener("mouseout", onMouseOut);
-    if (!history.state?.tidyPriceExit) history.pushState({ tidyPriceExit: true }, "");
-    addEventListener("popstate", onBack);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       document.removeEventListener("mouseout", onMouseOut);
-      removeEventListener("popstate", onBack);
     };
   }, [s.priceSeen, pricePromptShown, reservationComplete, isPhone, openPriceTextPrompt]);
   useEffect(() => {
@@ -513,6 +508,60 @@ export default function Founding() {
   const sizeChosen = (service: Svc) => s.sizeChoices?.includes(service) || (s.priceSeen && s.completedSizes === undefined);
   const frequencyFor = (service: Svc): CanonCadence | null => service === 'detailing' ? null : s.cadence[service];
 
+  const sizeForEditor = (service: Svc): SizeSelection | null => sizeChosen(service) ? (service === 'cleaning' ? s.cleaningRange ?? null : sizeOf(service)) : null;
+
+  // ── step navigation: indicator taps, Back buttons and the browser back gesture share one path ──
+  const stepIdx = (FOUNDING_STEPS as readonly string[]).indexOf(s.step);
+  const sizesDone = s.services.length > 0 && !firstMissingSizeService(s.services, sizeForEditor, frequencyFor, s.baths) && ready;
+  const furthest = furthestOpenStep({ zip: isZip(s.zip), services: s.services.length > 0, sizes: sizesDone, price: ready });
+  const jumpTo = (index: number, via: 'stepper' | 'back' | 'history' = 'stepper') => {
+    if (!canOpenStep(index, stepIdx, furthest)) return;
+    track("step_jump", { from: s.step, to: FOUNDING_STEPS[index], source: via });
+    // Sizes already answered stay answered when the visitor moves past that step again.
+    go(FOUNDING_STEPS[index], index > 2 ? { completedSizes: [...s.services] } : {});
+  };
+  const back = () => jumpTo(stepIdx - 1, 'back');
+  const nav = useRef({ stepIdx, furthest, jumpTo, canPrompt: false, openPrompt: openPriceTextPrompt });
+  nav.current = { stepIdx, furthest, jumpTo, canPrompt: canShowPriceTextPrompt(!!s.priceSeen, pricePromptShown, reservationComplete), openPrompt: openPriceTextPrompt };
+  const selfMove = useRef(false);
+  // Browser history mirrors the steps: one entry per step above a guard entry, so the back gesture moves one step.
+  useEffect(() => {
+    if (stepIdx < 0) return;
+    const at = typeof history.state?.tidyStep === 'number' ? history.state.tidyStep as number : null;
+    const url = (i: number) => `${location.pathname}${location.search}${stepHash(i)}`;
+    if (at === null) {
+      history.replaceState({ ...(history.state ?? {}), tidyStep: -1 }, "", url(0));
+      for (let i = 0; i <= stepIdx; i++) history.pushState({ tidyStep: i }, "", url(i));
+    } else if (stepIdx > at) {
+      for (let i = at + 1; i <= stepIdx; i++) history.pushState({ tidyStep: i }, "", url(i));
+    } else if (stepIdx < at) {
+      selfMove.current = true;
+      history.go(stepIdx - at);
+    }
+  }, [stepIdx]);
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const at = event.state?.tidyStep;
+      if (typeof at !== 'number') return;
+      const mine = selfMove.current;
+      selfMove.current = false;
+      const n = nav.current;
+      // Thank-you screen: back leaves the page instead of reopening the form.
+      if (n.stepIdx < 0) { if (at >= 0) history.go(-(at + 2)); return; }
+      if (at === -1) {
+        // Leaving from the first step: offer the saved-price sheet once, otherwise let the visitor go.
+        if (n.canPrompt) { n.openPrompt(); history.pushState({ tidyStep: n.stepIdx }, "", `${location.pathname}${location.search}${stepHash(n.stepIdx)}`); }
+        else history.back();
+        return;
+      }
+      if (mine || at === n.stepIdx) return;
+      if (at > n.furthest) { selfMove.current = true; history.go(n.furthest - at); n.jumpTo(n.furthest, 'history'); return; }
+      n.jumpTo(at, 'history');
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+
   const completionReady = (step: Step): boolean => step === 'done';
   const doneNextSteps = () => {
     const es = language === "es";
@@ -568,7 +617,7 @@ export default function Founding() {
         </div>
       </header>
 
-      {s.step !== "zip" && <FoundingCompactHeader current={["zip", "services", "sizes", "price", "reserve"].indexOf(s.step)} language={language} />}
+      {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} />}
       <main className="founding-landing-main">
         <div className="founding-quote-wrap">
           <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
@@ -578,7 +627,7 @@ export default function Founding() {
               const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reserva"] : ["ZIP", "Services", "Size", "Price", "Reserve"];
               const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", hood ? `Tu precio fundador en ${hood}` : "Tu precio fundador", hood ? `Reserva tu lugar fundador en ${hood}` : "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", hood ? `Your ${hood} founding price` : "Your founding price", hood ? `Reserve your ${hood} founding spot` : "Reserve your spot"];
               const cur = Math.max(0, order.indexOf(s.step));
-              return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} />}<CheckoutBand level={2} title={titles[cur]} /></>;
+              return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} onSelect={i => jumpTo(i)} furthest={furthest} />}<CheckoutBand level={2} title={titles[cur]} /></>;
             })()}
             {isHangerSrc(s.src) && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
             {partner && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-partner-banner"><Gift aria-hidden="true" />{partnerBanner(partner.name, esL)}</p>}
@@ -638,12 +687,12 @@ export default function Founding() {
 
             {s.step === "sizes" && s.services.length > 0 && (
               <FoundingSizeEditor language={language} services={s.services} bathrooms={s.baths}
-                frequencyFor={frequencyFor} sizeFor={service => sizeChosen(service) ? (service === 'cleaning' ? s.cleaningRange ?? null : sizeOf(service)) : null}
+                frequencyFor={frequencyFor} sizeFor={sizeForEditor}
                 onSize={(service, size) => set({ ...(service === 'cleaning' ? { cleaningRange: size } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] })}
                 onCadence={(service, cadence) => { if (service !== 'detailing') set({ cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
                 onBathrooms={baths => set({ baths })}
                 onContinue={() => go('price', { completedSizes: [...s.services] })}
-                onBack={() => go(s.priceSeen ? 'price' : 'services')} />
+                onBack={back} />
             )}
 
             {s.step === "price" && (
@@ -704,7 +753,7 @@ export default function Founding() {
 
 <TextMyPrice zip={s.zip} services={s.services} src={s.src} lang={lang} step={s.step} total={total} />
                 {!showPlanBar && <Button className={`${primaryBtn} founding-continue`} disabled={!ready} onClick={() => go("reserve")}>{language === 'es' ? 'Continuar a fecha y hora' : 'Continue to Date & Time'} <ChevronRight /></Button>}
-                <Button variant="link" className="founding-back" onClick={() => go("sizes")}>← {t("Back")}</Button>
+                <Button variant="link" className="founding-back" onClick={back}>← {t("Back")}</Button>
               </div>
             )}
 
@@ -749,7 +798,7 @@ export default function Founding() {
                 {partner && <p className="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
                 <p className="founding-reserve-launch">{(l => l ? `${l}. ` : "")(startsLine(launchCfg, lang, s.services, 'long', true))}{t("No charge today — we'll confirm your day and your Pro the week before, and set up payment then.")}</p>
                 <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!formOk || !scopeOk || busy}>{busy ? t("Saving…") : t("Reserve my spot — no charge")}</Button></ConsentContinue>
-                <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={() => go("price")}>← {t("Back to my price")}</Button>
+                <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={back}>← {t("Back to my price")}</Button>
               </form>
             )}
 

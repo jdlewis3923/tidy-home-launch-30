@@ -1641,3 +1641,8 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .mockup-complete .founding-referral-share p, .mockup-complete .founding-referral-link { color:#fff; }
 .mockup-complete .founding-referral-share svg { color:hsl(var(--booking-yellow, 47 91% 52%)); }
 .mockup-complete .founding-referral-link { margin-bottom:0; opacity:0.85; }
+/* Tappable step indicator: same look, 44px touch target. */
+.checkout-step-button { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:9px; min-width:44px; min-height:44px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.checkout-step-button:disabled, .checkout-step-button[aria-current="step"] { cursor:default; }
+.checkout-step-button:focus-visible { outline:2px solid hsl(var(--gold)); outline-offset:4px; border-radius:10px; }
+.checkout-steps li:has(.checkout-step-button) .checkout-step-line { pointer-events:none; }
