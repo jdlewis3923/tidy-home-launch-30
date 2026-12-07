@@ -298,7 +298,7 @@ function onboardingPacket(svc: Svc): DocDef {
           t("1. Pro Intake — identity, emergency contact, vest size, vehicle, availability.", "1. Ficha del Pro — identidad, contacto de emergencia, talla de chaleco, vehículo, disponibilidad."),
           t("2. Insurance guide — $1M / $2M general liability, how to get a quote.", "2. Guía de seguro — responsabilidad civil $1M / $2M, cómo cotizar."),
           t("3. Background check — Checkr invite, paid by Tidy.", "3. Verificación de antecedentes — invitación de Checkr, pagada por Tidy."),
-          t(`4. ${perService(svc).en} agreement — signed digitally in the app. No paper W-9: tax info goes through Stripe.`, `4. Acuerdo de ${perService(svc).es} — se firma digitalmente en la app. Sin W-9 en papel: los datos fiscales van por Stripe.`),
+          t(`4. ${perService(svc).en} agreement — signed digitally. The W-9 is signed once, in Connecteam on signing day.`, `4. Acuerdo de ${perService(svc).es} — se firma digitalmente. El W-9 se firma una sola vez, en Connecteam el día de la firma.`),
           t("5. Pro app link — orientation, Stripe payout setup and first assignment.", "5. Enlace a la app del Pro — orientación, configuración de pagos en Stripe y primera asignación."),
         ])),
         sec(t("Orientation sections", "Secciones de la orientación"), table([t("Section", "Sección"), t("Unlocks when", "Se abre cuando")], ORIENTATION_SECTIONS.map((s) => [l === "en" ? s.title : s.es, l === "en" ? s.unlock : s.unlockEs]))),
@@ -367,7 +367,7 @@ export const LIVING_DOCS: DocDef[] = [
   {
     slug: "hiring-playbook", category: "HR", title: ["Interview guide and hiring playbook", "Guía de entrevista y proceso de contratación"],
     build: (_s, l) => { const t = T(l); return [sec(t("The 8-stage hiring order", "Las 8 etapas de contratación"), list(["applied", "screened", "proof", "agreement", "ins_quote", "background", "insured", "active"].map((s, i) => `${i + 1}. ${({ applied: t("Applied", "Aplicó"), screened: t("Phone screen", "Llamada"), proof: t("Equipment proof", "Prueba de equipo"), agreement: t("Agreement signed digitally", "Acuerdo firmado digitalmente"), ins_quote: t("Insurance quote", "Cotización de seguro"), background: t("Background check", "Verificación de antecedentes"), insured: t("Insurance on file", "Seguro registrado"), active: t("Active", "Activo") } as Record<string, string>)[s]}`))),
-      sec(t("In-person conversation", "Conversación en persona"), list([t("Gauge interest, check equipment, sign if suitable, and show the Pro app.", "Ver interés, revisar equipo, firmar si encaja y mostrar la app del Pro."), t("No paper W-9: tax info goes through Stripe.", "Sin W-9 en papel: los datos fiscales van por Stripe."), t("Kit: vests and photo ID badge only, optional.", "Kit: solo chalecos y credencial con foto, opcional.")]))]; },
+      sec(t("In-person conversation", "Conversación en persona"), list([t("Gauge interest, check equipment, sign if suitable, and show the Pro app.", "Ver interés, revisar equipo, firmar si encaja y mostrar la app del Pro."), t("The W-9 is signed once, in Connecteam on signing day, with the agreement.", "El W-9 se firma una sola vez, en Connecteam el día de la firma, junto con el acuerdo."), t("Kit: vests, photo ID badge and car door magnets, all required on the job.", "Kit: chalecos, credencial con foto e imanes para el auto, todos obligatorios en el trabajo.")]))]; },
   },
   {
     slug: "pro-intake", category: "Onboarding", title: ["Pro intake and kit order", "Ficha del Pro y pedido del kit"],

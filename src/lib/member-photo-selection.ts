@@ -23,19 +23,19 @@ export function upcomingPhoto(visit?: { service?: string | null; visit_kind?: st
 
 export function memberPhotoAlt(topic: MemberPhotoTopic, es: boolean): string {
  const labels: Record<MemberPhotoTopic, [string, string]> = {
-  'complete-lawn': ['Freshly mowed striped lawn with an edged walkway', 'Grama recién cortada con franjas y sendero bordeado'],
+  'complete-lawn': ['Freshly mowed lawn in the sun', 'Grama recién cortada bajo el sol'],
   'hero-lawn': ['Manicured lawn after lawn care', 'Jardín cuidado después del servicio de grama'],
-  'complete-cleaning': ['Sunlit spotless kitchen and living room', 'Cocina y sala impecables iluminadas por el sol'],
+  'complete-cleaning': ['Sunlit spotless kitchen', 'Cocina impecable iluminada por el sol'],
   'hero-cleaning': ['Freshly cleaned sunlit living room', 'Sala recién limpiada e iluminada por el sol'],
-  'complete-car': ['Freshly detailed car in a driveway', 'Auto recién detallado en la entrada'],
-  'hero-car': ['Gleaming clean car after car care', 'Auto reluciente después del servicio'],
-  'complete-bundle': ['Tidy home with a manicured lawn and clean car', 'Hogar cuidado con grama impecable y auto limpio'],
-  'hero-bundle': ['Cared-for home exterior, lawn and car', 'Exterior del hogar, jardín y auto cuidados'],
-  'arrival-lawn': ['Lawn Pro arriving with a mower and trimmer', 'Pro de grama llegando con cortadora y desbrozadora'],
-  'arrival-cleaning': ['Cleaning Pro arriving with cleaning supplies and vacuum', 'Pro de limpieza llegando con productos y aspiradora'],
-  'arrival-car': ['Car care Pro arriving with detailing equipment', 'Pro de cuidado del auto llegando con equipo de detallado'],
-  planner: ['Open planner on a sunny kitchen counter', 'Agenda abierta sobre una encimera soleada'],
-  leisure: ['Family enjoying a weekend picnic together', 'Familia disfrutando un pícnic de fin de semana'],
+  'complete-car': ['Clean, shining car wheel and bodywork', 'Rin y carrocería limpios y relucientes'],
+  'hero-car': ['Clean SUV parked in front of a home garage', 'SUV limpio estacionado frente al garaje de una casa'],
+  'complete-bundle': ['Home with a manicured front lawn', 'Hogar con grama delantera impecable'],
+  'hero-bundle': ['White home with palm trees and a trimmed lawn', 'Hogar blanco con palmeras y grama recortada'],
+  'arrival-lawn': ['String trimmer edging a green lawn', 'Desbrozadora bordeando una grama verde'],
+  'arrival-cleaning': ['Mop, bucket and cleaning supplies ready for a visit', 'Trapeador, cubeta y productos de limpieza listos para la visita'],
+  'arrival-car': ['Hand washing a car wheel with a cloth', 'Lavado a mano de un rin con un paño'],
+  planner: ['Open planner on a desk', 'Agenda abierta sobre un escritorio'],
+  leisure: ['Picnic table in a sunny green park', 'Mesa de pícnic en un parque verde y soleado'],
  };
  return labels[topic][es ? 1 : 0];
 }

@@ -205,7 +205,7 @@ const Neighbor = () => {
             <source media="(max-width: 767px)" srcSet={heroMobileAsset.url} type="image/png" />
             <img
               src={heroAsset.url}
-              alt="A landscaped Miami home entrance with palm trees at sunset"
+              alt="Palm trees at sunset"
               width={1600}
               height={1195}
               loading="eager"

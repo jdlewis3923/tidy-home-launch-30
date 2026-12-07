@@ -43,7 +43,9 @@ describe("orientation preview preserves content and stage gates", () => {
       expect(slides[i].block.image).toBeUndefined();
       expect(slides[i].block.pair).toBeUndefined();
     }
-    const pictures = visuals.flatMap((v,i) => slides[i].block.pair ? [orientationImage(`${slides[i].block.pair}-R`),orientationImage(`${slides[i].block.pair}-W`)] : v.references);
+    // Real photos only (Dec 7 2026): comparison slides carry text standards, no generated pictures.
+    for (const s of slides) if (s.block.pair) { expect(orientationImage(`${s.block.pair}-R`)).toBeUndefined(); expect(orientationImage(`${s.block.pair}-W`)).toBeUndefined(); }
+    const pictures = visuals.flatMap(v => v.references);
     expect(pictures.every(Boolean)).toBe(true);
     expect(new Set(pictures).size).toBe(pictures.length);
     expect(pictures.join(" ")).not.toMatch(/welcome|kit|portrait|ARRIVAL|magnet|ref-0[134]|ref-09|ref-1[012]|photo-record|no-access/);
@@ -56,8 +58,6 @@ describe("orientation preview preserves content and stage gates", () => {
       if (!block.pair) throw new Error("Comparison requires a pair");
       const directions = ORIENTATION_STANDARDS[block.pair];
       for (const text of Object.values(directions)) expect(text.length).toBeGreaterThan(40);
-      expect(orientationImage(`${block.pair}-R`)).toContain("/hd/");
-      expect(orientationImage(`${block.pair}-W`)).toContain("/hd/");
     }
   });
 });
@@ -77,5 +77,15 @@ describe("orientation policy copy", () => {
       "100-item", "released once the visit is assigned", "10-question Visit Report", "Notes for next visit", "Issue found?", "Before and after photos are required", "member's water and power", "1099",
       "son obligatorios durante el trabajo", "$50 por chaleco", "Reporte de visita de 10 preguntas", "El mismo Pro en cada visita", "el agua y la electricidad del miembro"]) expect(all).toContain(v);
     expect(all).not.toMatch(/employee|emplead|optional|opcional/i);
+  });
+});
+
+describe("W-9 is asked once", () => {
+  it("readiness slide points the W-9 to Connecteam on signing day, in both languages", async () => {
+    const { readFileSync } = await import("node:fs");
+    const copy = readFileSync("src/lib/orientation.ts", "utf8");
+    expect(copy).toContain("Your W-9 is signed in Connecteam on signing day.");
+    expect(copy).toContain("Tu W-9 se firma en Connecteam el día de la firma.");
+    expect(copy).not.toMatch(/no paper W-9|tax info goes to Stripe|datos fiscales van a Stripe/i);
   });
 });

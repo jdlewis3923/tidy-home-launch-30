@@ -1,0 +1,1 @@
+- Photos are real stock only; every photo's source page is listed in `PHOTO-CREDITS.md`, and email photos live in storage under `brand/email/real/` (PHOTO_BASE in `_shared/email-brand.ts`). No generated images, renders or videos; where no real photo fits, use icons or text layouts — why: owner rule (7 Dec 2026), and a picture without a listed source is treated as AI.

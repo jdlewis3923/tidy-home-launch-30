@@ -215,7 +215,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     expect(html).not.toMatch(/background\s*:\s*#0f172a/i);
     expect(html).toContain('Dark block</p>');
     expect(html).toContain('Hero banner: navy panel + photo');
-    expect(html).toContain('email%2Fvisit.jpg');
+    expect(html).toContain('email%2Freal%2Fvisit.jpg');
   });
 
   it('does not nest an already branded email', async () => {

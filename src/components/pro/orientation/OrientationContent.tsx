@@ -8,7 +8,7 @@ import { ORIENTATION_STANDARDS } from "@/lib/orientation-standards";
 
 export function OrientationImages({ block, eager = false, interactive = false }: { block: OrientationBlock; eager?: boolean; interactive?: boolean }) {
   const [mode, setMode] = useState<"both" | "right" | "wrong">("both");
-  const image = (name: string, alt: string) => <img src={orientationImage(name)} loading={eager ? "eager" : "lazy"} width={1344} height={768} alt={alt} className="orientation-photo" />;
+  const image = (name: string, alt: string) => !orientationImage(name) ? null : <img src={orientationImage(name)} loading={eager ? "eager" : "lazy"} width={1344} height={768} alt={alt} className="orientation-photo" />;
   if (block.pair) {
     const standard = ORIENTATION_STANDARDS[block.pair];
     return <div className="orientation-comparison">{interactive && <div className="orientation-comparison-controls" role="group" aria-label="Compare results / Comparar resultados">{([['both', Columns2, 'Both / Ambos'], ['right', Check, 'Right / Correcto'], ['wrong', RotateCcw, 'Rework / Corregir']] as const).map(([value, Icon, label]) => <Button key={value} size="sm" variant="outline" aria-pressed={mode === value} onClick={() => setMode(value)}><Icon />{label}</Button>)}</div>}<div key={mode} className={`orientation-pair ${mode !== "both" ? "single-result" : ""}`}>

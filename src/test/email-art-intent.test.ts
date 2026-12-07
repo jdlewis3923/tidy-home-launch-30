@@ -22,6 +22,6 @@ describe('email intent artwork', () => {
     ['A founding spot opened', 'community'],
     ['res started email', 'home'],
   ])('%s has congruent artwork', (topic, filename) => {
-    expect(pickEmailArt(topic).image).toContain(`email%2F${filename}.jpg`);
+    expect(pickEmailArt(topic).image).toContain(`email%2Freal%2F${filename}.jpg`);
   });
 });

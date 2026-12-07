@@ -385,7 +385,8 @@ const translations: Record<string, string> = {
   "Homeowners Who Travel": "Propietarios que Viajan",
   "Away for the week or the season? Your home still gets serviced on schedule, and you see the photos after every visit.":
     "¿Fuera por una semana o por la temporada? Tu hogar sigue recibiendo servicio a tiempo y ves las fotos después de cada visita.",
-  "Family relaxing together in their home": "Familia descansando junta en su hogar",
+  "Bright, comfortable family living room": "Sala familiar luminosa y cómoda",
+  "Modern home with a landscaped walkway at dusk": "Hogar moderno con sendero ajardinado al atardecer",
 
   // Testimonials
   Reviews: "Reseñas",

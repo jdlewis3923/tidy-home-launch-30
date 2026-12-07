@@ -27,7 +27,7 @@ const WhoItsFor = () => {
     <section className="who-showcase">
       <div className="who-showcase-grid">
         <div className="who-showcase-photo">
-          <img src={familyPhoto.url} alt={t("Family relaxing together in their home")} loading="lazy" />
+          <img src={familyPhoto.url} alt={t("Bright, comfortable family living room")} loading="lazy" />
         </div>
         <div className="who-showcase-copy">
           <FadeIn>

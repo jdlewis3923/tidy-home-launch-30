@@ -10,8 +10,7 @@ import homePhoto from '@/assets/founding-exterior-reference-600.webp';
 import lawnPhoto from '@/assets/founding-tropical-lawn-600.webp';
 import carPhoto from '@/assets/founding-suv-thumb-600.webp';
 
-const assets = import.meta.glob<{ url: string }>('/src/assets/founding-sizes/*-framed.webp.asset.json', { eager: true, import: 'default' });
-const art = (group: string, index: number) => assets[`/src/assets/founding-sizes/${group}-${index}-framed.webp.asset.json`]?.url;
+// Size cards use plain icons that grow with the size: no renders or generated pictures (real photos only rule).
 const icons = { cleaning: House, lawn: Leaf, detailing: CarFront };
 const photos = { cleaning: homePhoto, lawn: lawnPhoto, detailing: carPhoto };
 const scopeGroups: Record<CanonService, ScopeGroup> = { cleaning: 'cleaning', lawn: 'lawn', detailing: 'car_care' };
@@ -59,10 +58,10 @@ export default function FoundingSizeEditor(p: Props) {
       const size = p.sizeFor(service);
       const cadence = p.frequencyFor(service);
       const group = scopeGroups[service];
-      const options: { value: SizeSelection; title: string; range: string; hint?: string; image?: string }[] = service === 'cleaning'
-        ? [...CLEANING_BANDS.map(band => ({ value: band.size, title: es ? band.name.replace('Size', 'Tamaño').replace('Estate', 'Residencia') : band.name, range: es ? band.range.replace('Up to', 'Hasta').replace('sq ft', 'pies²') : band.range, hint: es ? band.hint.replace('Usually', 'Generalmente').replace('bedrooms', 'habitaciones') : band.hint, image: art('house', band.size) })), { value: 'quote', title: local('Over 7,000 sq ft', 'Más de 7,000 pies²'), range: local("Let's get a custom quote", 'Solicitemos una cotización personalizada'), image: art('house', 6) }]
-        : service === 'lawn' ? LAWN_BANDS.map((band, i) => ({ value: band.size, title: es ? ['Pequeño', 'Estándar', 'Grande'][i] : band.name, range: i === 0 ? local(`Up to ${band.maxSqFt.toLocaleString('en-US')} sq ft`, `Hasta ${band.maxSqFt.toLocaleString('en-US')} pies²`) : `${LAWN_BANDS[i - 1]?.maxSqFt.toLocaleString('en-US')} – ${band.maxSqFt.toLocaleString('en-US')} ${local('sq ft', 'pies²')}`, image: art('lawn', band.size) }))
-          : [1, 2, 3].map(n => ({ value: n as 1 | 2 | 3, title: local(['Sedan', 'SUV', 'Truck · 3-row · Van'][n - 1], ['Sedán', 'SUV', 'Camioneta · 3 filas · Van'][n - 1]), range: '', image: art('car', n) }));
+      const options: { value: SizeSelection; title: string; range: string; hint?: string; step: number }[] = service === 'cleaning'
+        ? [...CLEANING_BANDS.map(band => ({ value: band.size, title: es ? band.name.replace('Size', 'Tamaño').replace('Estate', 'Residencia') : band.name, range: es ? band.range.replace('Up to', 'Hasta').replace('sq ft', 'pies²') : band.range, hint: es ? band.hint.replace('Usually', 'Generalmente').replace('bedrooms', 'habitaciones') : band.hint, step: band.size })), { value: 'quote', title: local('Over 7,000 sq ft', 'Más de 7,000 pies²'), range: local("Let's get a custom quote", 'Solicitemos una cotización personalizada'), step: 6 }]
+        : service === 'lawn' ? LAWN_BANDS.map((band, i) => ({ value: band.size, title: es ? ['Pequeño', 'Estándar', 'Grande'][i] : band.name, range: i === 0 ? local(`Up to ${band.maxSqFt.toLocaleString('en-US')} sq ft`, `Hasta ${band.maxSqFt.toLocaleString('en-US')} pies²`) : `${LAWN_BANDS[i - 1]?.maxSqFt.toLocaleString('en-US')} – ${band.maxSqFt.toLocaleString('en-US')} ${local('sq ft', 'pies²')}`, step: band.size + 1 }))
+          : [1, 2, 3].map(n => ({ value: n as 1 | 2 | 3, title: local(['Sedan', 'SUV', 'Truck · 3-row · Van'][n - 1], ['Sedán', 'SUV', 'Camioneta · 3 filas · Van'][n - 1]), range: '', step: n + 1 }));
       const included = rows.filter(row => row.service === GROUP_SCOPES[group][0] && row.section === 'included').slice(0, 4);
       return <section key={service} ref={node => { sections.current[service] = node; }} className={`founding-stacked-service ${missing === service ? 'founding-section-missing' : ''}`} data-service={service} data-size={size ?? ''} data-frequency={service === 'detailing' ? 'none' : cadence ?? ''} aria-labelledby={`founding-${service}-heading`}>
         <div className="founding-stacked-service-header">
@@ -73,7 +72,7 @@ export default function FoundingSizeEditor(p: Props) {
         {p.estimateNote?.[service] && <p className="founding-editor-note founding-estimate-note" data-testid={`founding-estimate-${service}`}><Info aria-hidden="true" />{p.estimateNote[service]}</p>}
         <div className={`founding-size-grid ${service !== 'cleaning' ? 'founding-size-grid-three' : ''}`} role="radiogroup" aria-label={service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño de la grama') : local('Vehicle size', 'Tamaño del vehículo')}>
           {options.map(option => <Button key={option.value} type="button" variant="ghost" role="radio" aria-checked={size === option.value} className="founding-size-option" data-track={option.title} data-size={option.value} onClick={() => p.onSize(service, option.value)}>
-            <img src={option.image} alt="" width={360} height={240} loading="lazy" decoding="async" /><span className="founding-size-radio" aria-hidden="true">{size === option.value && <Check />}</span>
+            <span className="founding-size-icon" aria-hidden="true"><Icon style={{ width: 26 + Number(option.step) * 7, height: 26 + Number(option.step) * 7 }} /></span><span className="founding-size-radio" aria-hidden="true">{size === option.value && <Check />}</span>
             <strong>{option.title}</strong>{option.range && <span className="founding-size-range">{option.range}</span>}{option.hint && <span className="founding-size-hint">{option.hint}</span>}
           </Button>)}
         </div>
