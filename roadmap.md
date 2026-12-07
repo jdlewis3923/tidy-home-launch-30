@@ -1,3 +1,11 @@
+# Current batch — Dec 7
+- [x] Verify 100 bilingual checklist items, admin editor/scope coverage, member profiles, form mapping, shift-task limitation and cleaning/lawn provider-readback samples.
+- [ ] Connecteam car-wash EN/ES provider readback and final QA sweep: scheduled Dec 8 after the daily API reset (ct-d8-car, ct-d8-sweep2).
+- [ ] Fix and verify lawn size changes, pause/resume and reschedule across Jobber, Connecteam, Stripe and Pro pay; clean fixtures.
+- [ ] Enable MAP call forwarding with bilingual voicemail fallback and test-safe TwiML checks.
+- [ ] Add the two approved hanger_drop rows.
+- [ ] Run focused/full checks, commit and publish; report open provider items.
+
 # Founding Reserve and neighborhood tailoring — Dec 7
 - [x] Audit accessible consent, optional attribution/day, neighborhood copy, and all 15 partner mappings.
 - [x] Correct remaining Spanish/tú and fbg-* attribution details; 28 focused tests pass.
@@ -9,8 +17,8 @@
 # Connecteam checklists and member profiles — Dec 6
 - [x] Store 100 bilingual checklists and verify the admin editor with scope-gap flags.
 - [x] Build private service profiles, change/24-hour refresh triggers, secure open shifts, and report-note writeback.
-- [x] Verify isolated cleaning + oven gift, lawn and car-wash notes in EN/ES; deliver samples and form questions.
-- [ ] Provider readback scheduled 00:05 UTC Dec 7 (one-off job); results land in connecteam_readback. Shift tasks unsupported by the Scheduler API.
+- [x] Verify isolated cleaning + oven gift and lawn notes in EN/ES; deliver samples and form questions.
+- [ ] Car-wash EN/ES provider readback remains scheduled after Connecteam's Dec 8 daily reset. Shift tasks unsupported by the Scheduler API.
 
 # Updated stacked Founding mockup — Dec 6
 - [x] Compact branded header on steps 2–5; stacked Home/Lawn/Car size sections and live inclusions.

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {acceptanceDue,acceptancePass,cleanupShiftPhase,connecteamReadback} from '../../supabase/functions/_shared/acceptance-checks';
+import {acceptanceDue,acceptancePass,cleanupShiftPhase,connecteamReadback,SCHEDULE_ACCEPTANCE_STEPS,SIZE_ACCEPTANCE_STEPS} from '../../supabase/functions/_shared/acceptance-checks';
 describe('isolated acceptance queue',()=>{
   const now=Date.parse('2026-12-05T01:32:00Z');
   it('picks up the reset-time waiting run',()=>expect(acceptanceDue({status:'waiting',next_run_at:'2026-12-05T00:00:00Z'},now)).toBe(true));
@@ -24,6 +24,16 @@ describe('isolated acceptance queue',()=>{
     expect(acceptancePass([timeout],true,false)).toBe(false);
     expect(acceptancePass([timeout,{step:'other',pass:true}],true,false)).toBe(false);
     expect(acceptancePass([timeout,{step:'apply_size',pass:true}],true,false)).toBe(true);
+  });
+  it('verifies automatic Connecteam results without test-side shift mutations',()=>{
+    for(const step of ['connecteam_pause_remove','connecteam_hold_remove','connecteam_resume','connecteam_release','connecteam_move','connecteam_after_size']){
+      expect(SCHEDULE_ACCEPTANCE_STEPS).not.toContain(step);
+      expect(SIZE_ACCEPTANCE_STEPS).not.toContain(step);
+    }
+    expect(SCHEDULE_ACCEPTANCE_STEPS.indexOf('verify_pause_connecteam')).toBeGreaterThan(SCHEDULE_ACCEPTANCE_STEPS.indexOf('pause'));
+    expect(SCHEDULE_ACCEPTANCE_STEPS.indexOf('verify_resume_connecteam')).toBeGreaterThan(SCHEDULE_ACCEPTANCE_STEPS.indexOf('resume'));
+    expect(SCHEDULE_ACCEPTANCE_STEPS.indexOf('verify_move_connecteam')).toBeGreaterThan(SCHEDULE_ACCEPTANCE_STEPS.indexOf('move_visit'));
+    expect(SIZE_ACCEPTANCE_STEPS.indexOf('verify_connecteam')).toBeGreaterThan(SIZE_ACCEPTANCE_STEPS.indexOf('apply_size'));
   });
   it('deletes and reads back exactly six leftover shifts in separate phases',()=>{
     expect(Array.from({length:12},(_,i)=>cleanupShiftPhase(i))).toEqual(Array.from({length:6},(_,index)=>[{index,verify:false},{index,verify:true}]).flat());

@@ -5,11 +5,11 @@ import { deleteShift, getShift } from './connecteam.ts';
 import { loadPlanLines, savePlanLines, type PlanLine } from './plan-lines.ts';
 import { teamBaseCents } from './pro-pay-rules.ts';
 import { exponentialBackoffMs, ProviderThrottleError } from './provider-retry.ts';
-import { acceptanceDue, acceptancePass, cleanupShiftPhase, connecteamReadback } from './acceptance-checks.ts';
+import { acceptanceDue, acceptancePass, cleanupShiftPhase, connecteamReadback, SIZE_ACCEPTANCE_STEPS, SCHEDULE_ACCEPTANCE_STEPS } from './acceptance-checks.ts';
 import { vendorFetch } from './http.ts';
 
-const SIZE_STEPS = ['account','customer','price','trial','local_plan','stripe_metadata','jobber_setup','connecteam_setup','propose','consent_guard','apply_size','collect_after_size','connecteam_after_size','verify_stripe','verify_jobber','verify_connecteam','verify_proration','verify_no_orphans','verify_no_charges'];
-const SCHEDULE_STEPS = ['account','customer','price','trial','local_plan','stripe_metadata','jobber_setup','connecteam_setup','pause','verify_pause_stripe','verify_pause_jobber','connecteam_pause_remove','verify_pause_connecteam','resume','collect_resume','connecteam_resume','verify_resume_stripe','verify_resume_jobber','verify_resume_connecteam','payment_hold','payment_hold_sync','verify_hold_stripe','verify_hold_jobber','connecteam_hold_remove','verify_hold_connecteam','payment_release','payment_release_sync','collect_release','connecteam_release','verify_release_stripe','prepare_move','move_visit','connecteam_move','verify_move_stripe','verify_move_jobber','verify_move_connecteam','verify_no_orphans','verify_no_charges'];
+const SIZE_STEPS = SIZE_ACCEPTANCE_STEPS;
+const SCHEDULE_STEPS = SCHEDULE_ACCEPTANCE_STEPS;
 const CLEANUP_STEPS = ['cleanup_shifts','cleanup_jobs','cleanup_client','cleanup_stripe_subscription','cleanup_stripe_customer','cleanup_local'];
 
 type Callbacks = {
@@ -41,13 +41,13 @@ export async function memberChangeAcceptanceStatus(db:any,id:string){
   const {data,error}=await db.from('provider_acceptance_runs').select('*').eq('id',id).single();if(error)throw error;return publicRun(data as Run);
 }
 
-async function callFunction(run:Run,name:string,body:any,service=false){
+async function callFunction(run:Run,name:string,body:any,service=false,skipConnecteam=true){
   const s=run.state;let token=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'';
   if(!service){
     const user=createClient(Deno.env.get('SUPABASE_URL')??'',Deno.env.get('SUPABASE_ANON_KEY')??'',{auth:{persistSession:false}});
     const login=await user.auth.signInWithPassword({email:s.email,password:s.password});if(login.error)throw login.error;token=login.data.session?.access_token??'';
   }
-  const response=await vendorFetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/${name}`,{method:'POST',timeoutMs:140000,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json','x-audit-skip-connecteam':'true'},body:JSON.stringify(body)});
+  const response=await vendorFetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/${name}`,{method:'POST',timeoutMs:140000,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json','x-audit-skip-connecteam':skipConnecteam?'true':'false'},body:JSON.stringify(body)});
   const text=await response.text();let parsed:any;try{parsed=JSON.parse(text);}catch{parsed={error:text.slice(0,500)};}
   return {status:response.status,body:parsed};
 }
@@ -105,17 +105,23 @@ async function execute(run:Run,db:any,cb:Callbacks,name:string){
     case 'consent_guard':{if(run.service==='lawn'){evidence(run,name,s.consentRequired===true,{consent_required:s.consentRequired});return;}const r=await callFunction(run,'member-size-change',{change_id:s.changeId});evidence(run,name,r.status===409,{status:r.status});if(r.status!==409)throw new Error('size_applied_without_member_consent');return;}
     case 'apply_size':{
       const body=run.service==='lawn'?{action:'respond',token:s.confirmToken,accept:true}:{action:'respond',change_id:s.changeId,accept:true};
-      const r=await callFunction(run,run.service==='lawn'?'lawn-plan-change':'member-size-change',body);if(r.status!==200||r.body.ok!==true)throw new Error(JSON.stringify(r.body));evidence(run,name,true,{response:r.body});return;
+      const r=await callFunction(run,run.service==='lawn'?'lawn-plan-change':'member-size-change',body,false,false);if(r.status!==200||r.body.ok!==true)throw new Error(JSON.stringify(r.body));evidence(run,name,true,{response:r.body,automatic_connecteam:true});return;
     }
-    case 'collect_after_size':case 'collect_resume':case 'collect_release':{await refresh(run,db);if(!s.visits.length)throw new Error('active_visits_missing');if(name==='collect_after_size'){s.oldShifts=s.all_shifts.filter((id:string)=>!s.visits.some((v:any)=>v.connecteam_shift_id===id));if(!run.steps.some(x=>x.name==='connecteam_retire_previous'))run.steps.splice(run.current_step+1,0,...['connecteam_retire_previous','verify_retired_connecteam'].map(name=>({name,status:'pending',attempts:0})));}if(name==='collect_release'&&!run.steps.some(x=>x.name==='verify_release_connecteam')){const release=run.steps.findIndex(x=>x.name==='connecteam_release');run.steps.splice(release+1,0,{name:'verify_release_connecteam',status:'pending',attempts:0});}evidence(run,name,true,{visits:s.visits.length});return;}
+    case 'collect_after_size':case 'collect_resume':case 'collect_release':{await refresh(run,db);if(!s.visits.length)throw new Error('active_visits_missing');if(name==='collect_after_size')s.oldShifts=s.all_shifts.filter((id:string)=>!s.visits.some((v:any)=>v.connecteam_shift_id===id));evidence(run,name,true,{visits:s.visits.length});return;}
     case 'verify_stripe':{
       const sub=await stripe.subscriptions.retrieve(s.stripeId),snapshot=await loadPlanLines(db,sub.metadata),line=snapshot.find((l:PlanLine)=>l.service===run.service),item=sub.items.data.find(x=>x.price.id===line?.stripe_price_id);
-      const pass=line?.size_tier===2&&line.lookup_key===sizeLookupFor(run.service)&&!!item;evidence(run,name,pass,{price_id:item?.price.id,amount:item?.price.unit_amount,snapshot_id:sub.metadata.plan_lines_id});if(!pass)throw new Error('stripe_size_readback_failed');s.stripeItems=sub.items.data.map(x=>({id:x.id,price:x.price.id}));return;
+      const expected=(await stripe.prices.list({lookup_keys:[sizeLookupFor(run.service)],active:true,limit:1})).data[0];
+      const {data:local}=await db.from('subscriptions').select('plan_lines,sizes_json,monthly_total_cents').eq('id',s.sid).single();
+      const localLine=(local?.plan_lines??[]).find((l:PlanLine)=>l.service===run.service);
+      const sizes=JSON.parse(sub.metadata.sizes_json??'{}');
+      const pass=line?.size_tier===2&&line.lookup_key===sizeLookupFor(run.service)&&line.stripe_price_id===expected?.id&&line.monthly_cents===expected?.unit_amount&&item?.price.id===expected?.id&&item.price.unit_amount===expected?.unit_amount&&Number(sizes[run.service])===2&&localLine?.size_tier===2&&localLine?.stripe_price_id===expected?.id&&localLine?.monthly_cents===expected?.unit_amount&&local?.monthly_total_cents===expected?.unit_amount;
+      s.expectedJobberUnitPrice=(line?.per_visit_cents??0)/100;
+      evidence(run,name,pass,{price_id:item?.price.id,amount:item?.price.unit_amount,expected_amount:expected?.unit_amount,snapshot_id:sub.metadata.plan_lines_id,local_size:localLine?.size_tier,local_amount:localLine?.monthly_cents});if(!pass)throw new Error('stripe_size_readback_failed');s.stripeItems=sub.items.data.map(x=>({id:x.id,price:x.price.id}));return;
     }
     case 'verify_jobber':{
       const visits=s.visits??[];if(i>=visits.length){s.cursor=0;evidence(run,name,true,{visits:visits.length});return;}const v=visits[i];
       const d=await gql(db,'query($id:EncodedId!){visit(id:$id){id startAt lineItems(first:50){nodes{name unitPrice}}}}',{id:v.jobber_visit_id});
-      const lines=d.visit.lineItems.nodes,pass=lines.some((l:any)=>l.name.includes('Size 2'));s.stepResults=[...(s.stepResults??[]),{visit:v.jobber_visit_id,pass,lines}];s.cursor=i+1;
+      const lines=d.visit.lineItems.nodes,pass=lines.some((l:any)=>l.name.includes('Size 2')&&(run.service==='detailing'||Number(l.unitPrice)===s.expectedJobberUnitPrice));s.stepResults=[...(s.stepResults??[]),{visit:v.jobber_visit_id,pass,expected_unit_price:s.expectedJobberUnitPrice,lines}];s.cursor=i+1;
       if(!pass)throw new Error(`jobber_size_readback_failed:${v.jobber_visit_id}`);return;
     }
     case 'verify_connecteam':case 'verify_resume_connecteam':case 'verify_release_connecteam':{
@@ -137,38 +143,33 @@ async function execute(run:Run,db:any,cb:Callbacks,name:string){
     }
     case 'verify_no_charges':{const charges=await stripe.charges.list({customer:s.customerId});evidence(run,name,charges.data.length===0,{charges:charges.data.length});if(charges.data.length)throw new Error('unexpected_test_charge');return;}
     case 'pause':{
-      await refresh(run,db);s.oldJobs=[...s.all_jobs];s.oldShifts=[...s.all_shifts];s.pauseStripeItems=undefined;
-      const r=await callFunction(run,'customer-subscription-manage',{action:'pause',resume_on:'2026-12-28'});if(r.status!==200||!r.body.ok)throw new Error(JSON.stringify(r.body));await refresh(run,db);evidence(run,name,r.body.ok===true&&s.visits.length===0,{remaining_visits:s.visits.length});return;
+      await refresh(run,db);s.oldJobs=[...s.all_jobs];s.oldShifts=[...s.all_shifts];s.pauseStripeItems=undefined;s.resumeOn=new Date(Date.now()+14*86400000).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+      const r=await callFunction(run,'customer-subscription-manage',{action:'pause',resume_on:s.resumeOn},false,false);if(r.status!==200||!r.body.ok)throw new Error(JSON.stringify(r.body));await refresh(run,db);evidence(run,name,r.body.ok===true&&s.visits.length===0,{remaining_visits:s.visits.length,automatic_connecteam:true});return;
     }
-    case 'verify_pause_stripe':case 'verify_hold_stripe':{const sub=await stripe.subscriptions.retrieve(s.stripeId),pass=sub.pause_collection?.behavior==='void';evidence(run,name,pass,{pause_collection:sub.pause_collection});if(!pass)throw new Error('stripe_pause_missing');return;}
+    case 'verify_pause_stripe':case 'verify_hold_stripe':{const sub=await stripe.subscriptions.retrieve(s.stripeId);const {data:local}=await db.from('subscriptions').select('status,paused_until,pause_collection').eq('id',s.sid).single();const pass=sub.pause_collection?.behavior==='void'&&local?.status==='paused'&&local?.pause_collection==='void'&&(name==='verify_hold_stripe'||local?.paused_until?.slice(0,10)===s.resumeOn);evidence(run,name,pass,{pause_collection:sub.pause_collection,local_status:local?.status,paused_until:local?.paused_until,expected_resume:s.resumeOn});if(!pass)throw new Error('stripe_pause_missing');return;}
     case 'verify_pause_jobber':case 'verify_hold_jobber':{
       const jobs=s.oldJobs??[];if(i>=jobs.length){s.cursor=0;evidence(run,name,true,{jobs:jobs.length});return;}
       const d=await gql(db,'query($id:EncodedId!){job(id:$id){id visits(first:100){nodes{id startAt isComplete}}}}',{id:jobs[i]}),future=d.job.visits.nodes.filter((v:any)=>!v.isComplete&&Date.parse(v.startAt)>=Date.now());
       if(future.length)throw new Error(`future_jobber_visits_remain:${jobs[i]}`);s.cursor=i+1;return;
     }
-    case 'connecteam_pause_remove':case 'connecteam_hold_remove':case 'connecteam_retire_previous':{
-      const shifts=s.oldShifts??[];if(i>=shifts.length){s.cursor=0;await refresh(run,db);evidence(run,name,true,{shifts:shifts.length});return;}
-      await deleteShift(shifts[i]);await db.from('jobber_visits').update({connecteam_shift_id:null}).eq('subscription_id',s.sid).eq('connecteam_shift_id',shifts[i]);s.cursor=i+1;return;
-    }
     case 'verify_pause_connecteam':case 'verify_hold_connecteam':case 'verify_retired_connecteam':{
       const shifts=s.oldShifts??[];if(i>=shifts.length){s.cursor=0;evidence(run,name,true,{shifts:shifts.length});return;}const shift=await getShift(shifts[i]);if(shift)throw new Error(`shift_not_retired:${shifts[i]}`);evidence(run,`${name}:${i}`,true,{shift_id:shifts[i],absent:true});s.cursor=i+1;return;
     }
-    case 'resume':{const r=await callFunction(run,'customer-subscription-manage',{action:'resume'});if(r.status!==200||!r.body.ok)throw new Error(JSON.stringify(r.body));await refresh(run,db);evidence(run,name,r.body.ok===true&&s.visits.length>0,{visits:s.visits.length});return;}
-    case 'verify_resume_stripe':case 'verify_release_stripe':{const sub=await stripe.subscriptions.retrieve(s.stripeId),pass=!sub.pause_collection;s.stripeItems=sub.items.data.map(x=>({id:x.id,price:x.price.id}));evidence(run,name,pass,{pause_collection:sub.pause_collection});if(!pass)throw new Error('stripe_collection_not_resumed');return;}
+    case 'resume':{const r=await callFunction(run,'customer-subscription-manage',{action:'resume'},false,false);if(r.status!==200||!r.body.ok)throw new Error(JSON.stringify(r.body));await refresh(run,db);evidence(run,name,r.body.ok===true&&s.visits.length>0,{visits:s.visits.length,automatic_connecteam:true});return;}
+    case 'verify_resume_stripe':case 'verify_release_stripe':{const sub=await stripe.subscriptions.retrieve(s.stripeId);const {data:local}=await db.from('subscriptions').select('status,paused_until,pause_collection,schedule_resume_on').eq('id',s.sid).single();const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});const pass=!sub.pause_collection&&local?.status==='active'&&local?.pause_collection===null&&local?.paused_until===null&&(name==='verify_release_stripe'||local?.schedule_resume_on===today);s.stripeItems=sub.items.data.map(x=>({id:x.id,price:x.price.id}));evidence(run,name,pass,{pause_collection:sub.pause_collection,local_status:local?.status,paused_until:local?.paused_until,schedule_resume_on:local?.schedule_resume_on});if(!pass)throw new Error('stripe_collection_not_resumed');return;}
     case 'verify_resume_jobber':{
       const visits=s.visits??[];if(i>=visits.length){s.cursor=0;evidence(run,name,true,{visits:visits.length});return;}const v=visits[i],d=await gql(db,'query($id:EncodedId!){visit(id:$id){id startAt isComplete}}',{id:v.jobber_visit_id});
       if(!d.visit||d.visit.isComplete)throw new Error(`resumed_visit_missing:${v.jobber_visit_id}`);s.cursor=i+1;return;
     }
     case 'payment_hold':{const r=await db.rpc('set_payment_schedule_hold',{_subscription:s.sid,_hold:true});if(r.error)throw r.error;await refresh(run,db);s.oldJobs=[...s.all_jobs];s.oldShifts=[...s.all_shifts];evidence(run,name,true,{hold:true});return;}
-    case 'payment_hold_sync':{const out=await cb.sync(s.sid,true);if(out.errors?.length)throw new Error(JSON.stringify(out.errors));await refresh(run,db);evidence(run,name,s.visits.length===0,{remaining_visits:s.visits.length});return;}
+    case 'payment_hold_sync':{const out=await cb.sync(s.sid,false);if(out.errors?.length)throw new Error(JSON.stringify(out.errors));await refresh(run,db);evidence(run,name,s.visits.length===0,{remaining_visits:s.visits.length,automatic_connecteam:true});return;}
     case 'payment_release':{const r=await db.rpc('set_payment_schedule_hold',{_subscription:s.sid,_hold:false});if(r.error)throw r.error;evidence(run,name,true,{hold:false});return;}
-    case 'payment_release_sync':{const out=await cb.sync(s.sid,true);if(out.errors?.length)throw new Error(JSON.stringify(out.errors));await refresh(run,db);evidence(run,name,s.visits.length>0,{visits:s.visits.length});return;}
+    case 'payment_release_sync':{const out=await cb.sync(s.sid,false);if(out.errors?.length)throw new Error(JSON.stringify(out.errors));await refresh(run,db);evidence(run,name,s.visits.length>0,{visits:s.visits.length,automatic_connecteam:true});return;}
     case 'prepare_move':{
       const target=s.visits.find((v:any)=>Date.parse(v.start_at)>Date.now()+4*86400000);if(!target)throw new Error('future_move_visit_missing');const next=new Date(target.start_at);next.setUTCDate(next.getUTCDate()+1);if(next.getUTCDay()===0)next.setUTCDate(next.getUTCDate()+1);
       s.move={mirror_id:target.id,jobber_visit_id:target.jobber_visit_id,date:next.toISOString().slice(0,10),before_pay:target.pro_pay_cents,before_shift:target.connecteam_shift_id};evidence(run,name,true,s.move);return;
     }
-    case 'move_visit':{const r=await callFunction(run,'customer-move-visit',{visit_id:s.move.mirror_id,date:s.move.date});if(r.status!==200||!r.body.ok)throw new Error(JSON.stringify(r.body));await refresh(run,db);evidence(run,name,true,{response:r.body});return;}
-    case 'connecteam_move':{await cb.syncVisit(s.move.mirror_id);await refresh(run,db);evidence(run,name,true,{mirror_id:s.move.mirror_id});return;}
+    case 'move_visit':{const r=await callFunction(run,'customer-move-visit',{visit_id:s.move.mirror_id,date:s.move.date},false,false);if(r.status!==200||!r.body.ok)throw new Error(JSON.stringify(r.body));await refresh(run,db);evidence(run,name,true,{response:r.body,automatic_connecteam:true});return;}
     case 'verify_move_stripe':{const sub=await stripe.subscriptions.retrieve(s.stripeId),items=sub.items.data.map(x=>({id:x.id,price:x.price.id})),pass=JSON.stringify(items)===JSON.stringify(s.stripeItems);evidence(run,name,pass,{unchanged:pass});if(!pass)throw new Error('reschedule_changed_billing');return;}
     case 'verify_move_jobber':{const d=await gql(db,'query($id:EncodedId!){visit(id:$id){id startAt}}',{id:s.move.jobber_visit_id}),pass=d.visit.startAt.slice(0,10)===s.move.date;evidence(run,name,pass,{start_at:d.visit.startAt,expected:s.move.date});if(!pass)throw new Error('jobber_move_readback_failed');return;}
     case 'verify_move_connecteam':{const v=s.visits.find((x:any)=>x.id===s.move.mirror_id);if(!v?.connecteam_shift_id)throw new Error('moved_shift_missing');const check=connecteamReadback(await getShift(v.connecteam_shift_id),{start_at:v.start_at,size:v.size_tier,pay:v.pro_pay_cents,expectedPay:s.move.before_pay,names:[]}),pass=check.pass&&v.connecteam_shift_id===s.move.before_shift&&new Date(check.start*1000).toISOString().slice(0,10)===s.move.date;evidence(run,name,pass,{...check,before_shift:s.move.before_shift,before_pay:s.move.before_pay});if(!pass)throw new Error('connecteam_move_readback_failed');return;}

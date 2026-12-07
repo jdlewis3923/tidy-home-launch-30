@@ -1,3 +1,8 @@
+export const SIZE_ACCEPTANCE_STEPS = ['account','customer','price','trial','local_plan','stripe_metadata','jobber_setup','connecteam_setup','propose','consent_guard','apply_size','collect_after_size','verify_stripe','verify_jobber','verify_connecteam','verify_proration','verify_no_orphans','verify_no_charges'];
+// Only initial setup may synchronize visits manually. Every member action must
+// prove its own automatic Connecteam result before cleanup begins.
+export const SCHEDULE_ACCEPTANCE_STEPS = ['account','customer','price','trial','local_plan','stripe_metadata','jobber_setup','connecteam_setup','pause','verify_pause_stripe','verify_pause_jobber','verify_pause_connecteam','resume','collect_resume','verify_resume_stripe','verify_resume_jobber','verify_resume_connecteam','payment_hold','payment_hold_sync','verify_hold_stripe','verify_hold_jobber','verify_hold_connecteam','payment_release','payment_release_sync','collect_release','verify_release_stripe','verify_release_connecteam','prepare_move','move_visit','verify_move_stripe','verify_move_jobber','verify_move_connecteam','verify_no_orphans','verify_no_charges'];
+
 /** Queue claims use server time and recover abandoned leases, never active ones. */
 export function acceptanceDue(run: {status:string; next_run_at:string; lease_expires_at?:string|null}, now=Date.now()) {
   if (!['queued','waiting','running'].includes(run.status) || Date.parse(run.next_run_at)>now) return false;
