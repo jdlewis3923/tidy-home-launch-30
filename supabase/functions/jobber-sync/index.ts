@@ -19,7 +19,7 @@ import { deleteQueuedFixtureShift, memberChangeAcceptanceStatus, startMemberChan
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { admin, gql, log } from '../_shared/jobber.ts';
-import { createShift, updateShift, deleteShift, getShift, listSubmissions, ConnecteamMissingKey, CT_OWNER_USER_ID, CT_VISIT_REPORT_FORM_ID, ct, type ShiftInput } from '../_shared/connecteam.ts';
+import { createShift, updateShift, deleteShift, getShift, listSubmissions, ConnecteamMissingKey, CT_OWNER_USER_ID, CT_VISIT_REPORT_FORM_ID, CT_SCHEDULER_ID, ct, type ShiftInput } from '../_shared/connecteam.ts';
 import { buildVisitShiftNotes, seedProChecklists } from '../_shared/member-service-profiles.ts';
 import { shouldAlertJobberAction } from '../_shared/jobber-alert-policy.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
@@ -405,7 +405,8 @@ async function refreshMirroredShiftNotes(db: SupabaseClient, mirror: any) {
     assignedUserId: mirror.connecteam_user_id ? Number(mirror.connecteam_user_id) : null,
     notesHtml: built.html,
   };
-  await updateShift(mirror.connecteam_shift_id, shift);
+  const shiftId = await updateShift(mirror.connecteam_shift_id, shift);
+  if (shiftId !== mirror.connecteam_shift_id) { await db.from('jobber_visits').update({ connecteam_shift_id: shiftId }).eq('id', mirror.id); mirror.connecteam_shift_id = shiftId; }
   const renderedAt = new Date().toISOString();
   const { error } = await db.from('jobber_visits').update({ shift_notes_text: built.text, shift_notes_rendered_at: renderedAt, shift_notes_refresh_requested_at: null, updated_at: renderedAt }).eq('id', mirror.id);
   if (error) throw error;
@@ -483,7 +484,10 @@ async function upsertVisit(db: SupabaseClient, v: any, pros: Map<string, PoolPro
     notesHtml: built.html,
   };
   if (shift.endTime <= shift.startTime) shift.endTime = shift.startTime + win.minutes * 60;
-  if (saved.connecteam_shift_id) await updateShift(saved.connecteam_shift_id, shift);
+  if (saved.connecteam_shift_id) {
+    const shiftId = await updateShift(saved.connecteam_shift_id, shift);
+    if (shiftId !== saved.connecteam_shift_id) { await db.from('jobber_visits').update({ connecteam_shift_id: shiftId }).eq('id', saved.id); saved.connecteam_shift_id = shiftId; }
+  }
   else {
     const id = await createShift(shift);
     await db.from('jobber_visits').update({ connecteam_shift_id: id }).eq('id', saved.id);
@@ -906,16 +910,25 @@ async function testShiftNotes(db: SupabaseClient, testUserId: string) {
     return { pass, provider_writes: false, messages_sent: false, samples };
   } finally {
     await db.from('addon_attaches').delete().eq('jobber_visit_id', visitIds[0]).eq('user_id', testUserId);
-    await db.from('jobber_visits').delete().in('jobber_visit_id', visitIds).eq('is_test', true);
+    await db.from('jobber_visits').delete().in('jobber_visit_id', [...visitIds, ...visitIds.map((v) => `${v}-prior`)]).eq('is_test', true);
     await db.from('member_service_profile').delete().eq('user_id', testUserId);
   }
 }
 
 // ---------- one-off Connecteam readback (form + unpublished open QA shifts) ----------
-async function ctReadback(db: SupabaseClient, testUserId: string) {
+async function ctReadback(db: SupabaseClient, testUserId: string, only?: string) {
   const { ct, createShift, updateShift, getShift, deleteShift } = await import('../_shared/connecteam.ts');
   const save = (key: string, payload: unknown) => db.from('connecteam_readback').insert({ key, payload });
+  // Sweep any QA readback shift a cut-off earlier run left behind (unpublished, open, never seen by a Pro).
   try {
+    const now = Math.floor(Date.now() / 1000);
+    const list: any = await ct('GET', `/scheduler/v1/schedulers/${CT_SCHEDULER_ID}/shifts?startTime=${now}&endTime=${now + 60 * 86400}&limit=500`);
+    const stale = (list?.data?.shifts ?? []).filter((x: any) => String(x.title ?? '').startsWith('[QA readback]'));
+    const swept: string[] = [];
+    for (const x of stale) { try { await deleteShift(String(x.id)); swept.push(String(x.id)); } catch { /* keep going */ } }
+    if (swept.length) await save('swept_stale_qa_shifts', { swept });
+  } catch (e) { await save('sweep_error', { error: (e as Error).message }); }
+  if (!only) try {
     const form: any = await ct('GET', `/forms/v1/forms/${CT_VISIT_REPORT_FORM_ID}`);
     const f = form?.data ?? form;
     await save('visit_report_form', { form_id: CT_VISIT_REPORT_FORM_ID, name: f?.name ?? f?.title ?? null, questions: f?.questions ?? f?.formQuestions ?? null, raw: form });
@@ -932,7 +945,8 @@ async function ctReadback(db: SupabaseClient, testUserId: string) {
     { key: 'cleaning', service_line: 'cleaning', visit_kind: 'standard', title: 'QA House Cleaning' },
     { key: 'lawn', service_line: 'lawn', visit_kind: 'standard', title: 'QA Lawn Care' },
     { key: 'car_wash', service_line: 'detailing', visit_kind: 'maintenance', title: 'QA Car Wash' },
-  ];
+  ].filter((c) => !only || c.key === only);
+  if (!configs.length) { await save('error', { error: `unknown_service:${only}` }); return; }
   const visitIds = configs.map((c) => `qa-readback-${stamp}-${c.key}`);
   const shiftIds: string[] = [];
   const checks: Record<string, boolean> = {};
@@ -946,32 +960,54 @@ async function ctReadback(db: SupabaseClient, testUserId: string) {
       raw: { client: { firstName: 'QA', lastName: 'Blocker' }, instructions: 'Arrival window: 9 AM - 12 PM' },
     })));
     if (ve) throw ve;
+    const prior = new Date(Date.now() - 7 * 86400000).toISOString();
+    const { error: pe } = await db.from('jobber_visits').insert(configs.map((c, i) => ({
+      jobber_visit_id: `${visitIds[i]}-prior`, subscription_id: sub.id, user_id: testUserId, service_line: c.service_line, size_tier: 2, visit_kind: c.visit_kind,
+      title: `${c.title} (prior)`, start_at: prior, end_at: prior, completed_at: prior, address: '9999 SW Test Ln, Miami, FL 33156', customer_first_name: 'QA',
+      status: 'complete', is_test: true, connecteam_user_id: null, next_visit_notes: `QA last-visit note (${c.key}): dog stays in back room.`, raw: {},
+    })));
+    if (pe) throw pe;
+    if (configs[0].key === 'cleaning') {
     const { data: cat } = await db.from('addon_catalog').select('addon_key,display_name,price_cents,contractor_pay_cents,stripe_price_id').eq('addon_key', 'inside_oven_clean').single();
     await db.from('addon_attaches').insert({ user_id: testUserId, jobber_visit_id: visitIds[0], addon_key: cat!.addon_key, addon_name: cat!.display_name, addon_price_cents: cat!.price_cents, contractor_pay_cents: cat!.contractor_pay_cents, stripe_addon_price_id: cat!.stripe_price_id ?? 'qa_test_only', status: 'pending_visit', is_free: true, service_type: 'cleaning' });
+    const { data: paid } = await db.from('addon_catalog').select('addon_key,display_name,price_cents,contractor_pay_cents,stripe_price_id').eq('addon_key', 'inside_fridge_clean').single();
+    await db.from('addon_attaches').insert({ user_id: testUserId, jobber_visit_id: visitIds[0], addon_key: paid!.addon_key, addon_name: paid!.display_name, addon_price_cents: paid!.price_cents, contractor_pay_cents: paid!.contractor_pay_cents, stripe_addon_price_id: paid!.stripe_price_id ?? 'qa_test_only', status: 'pending_visit', is_free: false, service_type: 'cleaning' });
+    }
     for (const [i, c] of configs.entries()) {
       const { data: visit } = await db.from('jobber_visits').select('*').eq('jobber_visit_id', visitIds[i]).single();
       for (const lang of ['en', 'es'] as const) {
         const built = await buildVisitShiftNotes(db, visit, { language: lang, windowLabel: '9 AM – 12 PM' });
         const input = { title: `[QA readback] ${c.title} ${lang.toUpperCase()}`, startTime: Math.floor(Date.parse(visit.start_at) / 1000), endTime: Math.floor(Date.parse(visit.end_at) / 1000), address: visit.address, notesHtml: '<p>pending</p>', assignedUserId: null, published: false };
-        const id = await createShift(input); shiftIds.push(id);
-        await updateShift(id, { ...input, notesHtml: built.html }); // rebuild with the new builder
+        const created = await createShift(input); shiftIds.push(created);
+        const id = await updateShift(created, { ...input, notesHtml: built.html }); // proves notes are editable
+        if (id !== created) shiftIds.push(id);
         const back: any = await getShift(id);
         const shift = back?.shifts?.[0] ?? back;
         const html = (shift?.notes ?? []).map((n: any) => n.html ?? n.text ?? '').join('\n');
         const textBack = strip(html);
-        const L = lang === 'en'
-          ? { order: ['HOME PROFILE', 'CHECKLIST', 'ARRIVE', 'FINISH', 'OUT OF SCOPE'], released: 'Entry details released when assigned', addons: 'BOOKED ADD-ONS', gift: 'GIFT' }
-          : { order: ['PERFIL DEL HOGAR', 'LISTA DE TRABAJO', 'LLEGADA', 'FINAL', 'FUERA DEL ALCANCE'], released: '', addons: '', gift: '' };
-        const pos = L.order.map((h) => textBack.indexOf(h));
+        const es = lang === 'es';
+        const H = es ? { profile: 'PERFIL DEL HOGAR', notes: 'NOTAS DE VISITAS ANTERIORES', checklist: 'LISTA DE TRABAJO', arrive: /LLEGADA/, finish: /\bFINAL\b/g, addons: 'ADICIONALES RESERVADOS', gift: 'REGALO', out: 'FUERA DEL ALCANCE' }
+          : { profile: 'HOME PROFILE', notes: 'NOTES FROM LAST VISITS', checklist: 'CHECKLIST', arrive: /ARRIV/, finish: /FINISH/g, addons: 'BOOKED ADD-ONS', gift: 'GIFT', out: 'OUT OF SCOPE' };
         const k = `${c.key}_${lang}`;
-        checks[`${k}:sections_in_order`] = pos.every((p, j) => p >= 0 && (j === 0 || p > pos[j - 1]));
-        checks[`${k}:no_entry_code_on_open_shift`] = !(secret && textBack.includes(secret)) && shift?.isOpenShift !== false;
+        const ck = textBack.indexOf(H.checklist), out = textBack.indexOf(H.out);
+        const lines = (ck >= 0 ? textBack.slice(ck, out > ck ? out : undefined) : '').split('\n').map((l) => l.trim());
+        const body = lines.join('\n');
+        const isArrive = (l: string) => (es ? /^LLEGADA/ : /^(Arrive|Wash arrival)$/i).test(l);
+        const isFinish = (l: string) => (es ? /^FINAL/ : /^(Finish|.+ finish)$/i).test(l);
+        const arrive = lines.findIndex(isArrive);
+        const finish = lines.reduce((a, l, n) => (isFinish(l) ? n : a), -1);
+        const addonLine = lines.indexOf(H.addons);
+        checks[`${k}:member_profile_present`] = textBack.includes(H.profile) && textBack.includes('QA');
+        checks[`${k}:last_visit_notes_present`] = textBack.includes(H.notes) && textBack.includes(`QA last-visit note (${c.key})`);
+        checks[`${k}:order_arrive_service_addons_finish`] = arrive >= 0 && finish > arrive + 3 && (c.key !== 'cleaning' || (addonLine > arrive && addonLine < finish));
+        checks[`${k}:no_entry_codes_on_open_shift`] = !(secret && textBack.includes(secret)) && shift?.isOpenShift !== false;
+        checks[`${k}:single_spot`] = shift?.openSpots == null || Number(shift.openSpots) === 1;
         checks[`${k}:unpublished`] = shift?.isPublished === false;
-        checks[`${k}:matches_builder`] = textBack.replace(/\s+/g, ' ').includes(strip(built.html).replace(/\s+/g, ' ').slice(0, 80));
         if (c.key === 'cleaning') {
-          checks[`${k}:only_booked_addon_with_gift`] = /oven|horno/i.test(textBack) && (lang === 'es' || textBack.includes('GIFT'));
+          checks[`${k}:only_booked_addons`] = /oven|horno/i.test(textBack) && /fridge|refrigerador|nevera/i.test(textBack) && addonLine >= 0 && !/cabinet|gabinete|window|ventana/i.test(lines.slice(addonLine, finish).join(' '));
+          checks[`${k}:gift_marked`] = new RegExp(`(oven|horno)[^\\n]*${H.gift}`, 'i').test(textBack) && !new RegExp(`(fridge|refrigerador|nevera)[^\\n]*${H.gift}`, 'i').test(textBack);
         } else {
-          checks[`${k}:no_addons`] = !/oven|horno/i.test(textBack) && (lang === 'es' || !textBack.includes('BOOKED ADD-ONS'));
+          checks[`${k}:no_addons`] = !/oven|horno|fridge|refrigerador/i.test(textBack) && !textBack.includes(H.addons);
         }
         await save(`shift_notes:${k}`, { shift_id: id, language: lang, service: c.key, text: textBack, html, built_text: built.text });
       }
@@ -981,10 +1017,10 @@ async function ctReadback(db: SupabaseClient, testUserId: string) {
     const deleted: Record<string, string> = {};
     for (const id of shiftIds) { try { await deleteShift(id); deleted[id] = 'deleted'; } catch (e) { deleted[id] = (e as Error).message; } }
     await db.from('addon_attaches').delete().eq('jobber_visit_id', visitIds[0]).eq('user_id', testUserId);
-    await db.from('jobber_visits').delete().in('jobber_visit_id', visitIds).eq('is_test', true);
+    await db.from('jobber_visits').delete().in('jobber_visit_id', [...visitIds, ...visitIds.map((v) => `${v}-prior`)]).eq('is_test', true);
     await db.from('member_service_profile').delete().eq('user_id', testUserId);
     const pass = Object.values(checks).length > 0 && Object.values(checks).every(Boolean);
-    await save('checks', { pass, checks, deleted, messages_sent: false });
+    await save(only ? `checks:${only}` : 'checks', { pass, checks, deleted, messages_sent: false });
   }
 }
 
@@ -1347,7 +1383,7 @@ Deno.serve(withCronCompletion(async (req) => {
       case 'ct_readback': {
         // Service-role/cron only; runs after responding so the scheduler's HTTP timeout cannot cut it off.
         if (auth.ok && auth.kind !== 'service_role') return jsonResponse({ error: 'service_role_only' }, 403);
-        const job = ctReadback(db, String(body.test_user_id ?? '')).catch((e) => db.from('connecteam_readback').insert({ key: 'error', payload: { error: String(e) } }));
+        const job = ctReadback(db, String(body.test_user_id ?? ''), body.only ? String(body.only) : undefined).catch((e) => db.from('connecteam_readback').insert({ key: 'error', payload: { error: String(e) } }));
         (globalThis as any).EdgeRuntime?.waitUntil?.(job);
         return jsonResponse({ ok: true, started: true });
       }

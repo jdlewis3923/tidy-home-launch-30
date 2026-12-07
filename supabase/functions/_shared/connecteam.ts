@@ -88,8 +88,22 @@ export async function createShift(s: ShiftInput): Promise<string> {
   return String(id);
 }
 
-export async function updateShift(id: string, s: ShiftInput): Promise<void> {
-  await ct('PUT', `/scheduler/v1/schedulers/${CT_SCHEDULER_ID}/shifts?notifyUsers=false`, [{ shiftId: id, ...shiftBody(s, true) }]);
+/**
+ * Updates a shift and returns its (possibly new) id. Connecteam refuses to edit
+ * an open shift it treats as a multi-spot "root" open shift (400, code 1004), so
+ * such shifts are replaced by a fresh single-spot shift (openSpots: 1).
+ */
+export async function updateShift(id: string, s: ShiftInput): Promise<string> {
+  try {
+    await ct('PUT', `/scheduler/v1/schedulers/${CT_SCHEDULER_ID}/shifts?notifyUsers=false`, [{ shiftId: id, ...shiftBody(s, true) }]);
+    return id;
+  } catch (e) {
+    const msg = (e as Error).message ?? '';
+    if (!/1004|multiple open spots/i.test(msg)) throw e;
+    const fresh = await createShift(s);
+    try { await deleteShift(id); } catch { /* old shift already gone */ }
+    return fresh;
+  }
 }
 
 export async function deleteShift(id: string): Promise<void> {

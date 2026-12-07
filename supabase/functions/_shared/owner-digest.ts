@@ -1,7 +1,7 @@
 // Owner digest/urgent text rules. Mirrored test: src/test/owner-digest.test.ts.
 export type DigestItem = { severity: string; title: string; is_test?: boolean | null };
 
-const QA_RE = /(^|[\s:(·-])(QA|E2E|TEST|ZZ Sync)(?=$|[\s:)·,-])|qa-check|agent-test|\(test run\)|tidytestmail\.com|@example\.com/i;
+const QA_RE = /(^|[\s:(·-])(QA|E2E|TEST|ZZ Sync)(?=$|[\s:)·,-])|qa-check|qa readback|connecteam readback|agent-test|\(test run\)|tidytestmail\.com|@example\.com/i;
 /** True for QA/test/e2e/agent-test items, which never reach the owner. */
 export const isQaOwnerItem = (title: string, isTest?: boolean | null) => isTest === true || QA_RE.test(title ?? '');
 
