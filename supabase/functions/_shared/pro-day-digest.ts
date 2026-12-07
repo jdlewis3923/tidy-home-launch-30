@@ -53,7 +53,7 @@ export function addDays(day: string, n: number): string {
 }
 
 function visitLine(v: DigestVisit, es: boolean): string {
-  const labels: Record<string,string> = es ? {cleaning:'Limpieza',lawn:'Césped',detail:'Cuidado del Auto',detailing:'Cuidado del Auto'} : SERVICE_LABEL;
+  const labels: Record<string,string> = es ? {cleaning:'Limpieza',lawn:'Grama',detail:'Cuidado del Auto',detailing:'Cuidado del Auto'} : SERVICE_LABEL;
   const service = labels[(v.service_type ?? '').toLowerCase()] ?? (es ? 'Visita' : 'Visit');
   return `${etTime(v.scheduled_start)}${v.scheduled_end ? ` – ${etTime(v.scheduled_end)}` : ''} — ${service}${v.zip ? ` · ${v.zip}` : ''}`;
 }

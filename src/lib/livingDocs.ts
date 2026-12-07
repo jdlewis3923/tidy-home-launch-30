@@ -34,7 +34,7 @@ const GIFT_MAX = 55;
 
 type Svc = "cleaning" | "lawn" | "car";
 const SVC_NAME: Record<Svc, [string, string]> = {
-  cleaning: ["House Cleaning", "Limpieza del hogar"], lawn: ["Lawn Care", "Cuidado del césped"], car: ["Car Care", "Cuidado del Auto"],
+  cleaning: ["House Cleaning", "Limpieza del hogar"], lawn: ["Lawn Care", "Cuidado de la grama"], car: ["Car Care", "Cuidado del Auto"],
 };
 const ADDON_SVC: Record<Svc, AddonService> = { cleaning: "cleaning", lawn: "lawn", car: "detailing" };
 const SCOPE_SVC: Record<Svc, ScopeService[]> = { cleaning: ["cleaning"], lawn: ["lawn"], car: ["car_wash", "car_detail"] };
@@ -126,7 +126,7 @@ function kitSection(l: Lang, svc?: Svc): DocSection {
   return sec(t("Vests and badge", "Chalecos y credencial"),
     table([t("Service", "Servicio"), t("Tidy provides, free", "Tidy entrega, gratis")], svcs.map((s) => [SVC_NAME[s][l === "en" ? 0 : 1], kitContentsLine(KIT_SVC[s], l)])),
     list([
-      t("Navy vests are premium, lightweight, not mesh, with an embroidered logo. Lawn vests are hi-vis.", "Los chalecos azul marino son premium, livianos, no de malla, con logo bordado. Los de césped son de alta visibilidad."),
+      t("Navy vests are premium, lightweight, not mesh, with an embroidered logo. Lawn vests are hi-vis.", "Los chalecos azul marino son premium, livianos, no de malla, con logo bordado. Los de grama son de alta visibilidad."),
       t("Vests are optional and worn over your own clothes. No polos, no tees, no names on garments.", "Los chalecos son opcionales y van sobre tu propia ropa. Sin polos, sin camisetas, sin nombres en la ropa."),
       t("The photo ID badge clips to the vest so members know who is at the door.", "La credencial con foto va en el chaleco para que el miembro sepa quién llegó."),
       t(`Vest sizes: ${VEST_SIZES.join(", ")}.`, `Tallas de chaleco: ${VEST_SIZES.join(", ")}.`),
@@ -204,7 +204,7 @@ function windowsSection(l: Lang, svc: Svc): DocSection {
   if (svc === "lawn") return sec(t("Visit flow", "Flujo de la visita"), list([
     t("Routes are set by street. Each yard is cut on its scheduled day.", "Las rutas se arman por calle. Cada jardín se corta en su día."),
     t("Rain-outs move to the Friday catch-up day with at least 24 hours' notice.", "Los días de lluvia pasan al viernes de recuperación con al menos 24 horas de aviso."),
-    t("Clippings are mulched back into the lawn, never left in the street, gutters or drains.", "La grama cortada se tritura y queda en el césped, nunca en la calle, cunetas o desagües."),
+    t("Clippings are mulched back into the lawn, never left in the street, gutters or drains.", "La grama cortada se tritura y queda en la grama, nunca en la calle, cunetas o desagües."),
   ]));
   if (svc === "car") return sec(t("Visit flow", "Flujo de la visita"), list([
     t("Confirm water and parking notes on the job card before you start.", "Confirma las notas de agua y estacionamiento antes de empezar."),
@@ -352,13 +352,13 @@ export const LIVING_DOCS: DocDef[] = [
   {
     slug: "route-sop", category: "Operations", title: ["Route ownership SOP", "Procedimiento de propiedad de ruta"],
     build: (_s, l) => { const t = T(l); return [sec(t("Arrival windows", "Ventanas de llegada"), list([t("Cleaning: 8–10 AM, 11 AM–1 PM or 2–4 PM.", "Limpieza: 8–10 AM, 11 AM–1 PM o 2–4 PM."), t("Estate homes take a double window: morning + midday.", "Las casas Estate usan doble ventana: mañana + mediodía.")])),
-      sec(t("Routes", "Rutas"), list([t("Each Pro owns a route per service, ZIP and weekday.", "Cada Pro es dueño de una ruta por servicio, código postal y día."), t("Lawn routes are set by street.", "Las rutas de césped se arman por calle."), t("Friday is the catch-up day for rain-outs, with at least 24 hours' notice.", "El viernes es el día de recuperación por lluvia, con al menos 24 horas de aviso."), t("Capacity rule: when a route reaches 85% of its hours, the next Pro is recruited for it.", "Regla de capacidad: cuando una ruta llega al 85% de sus horas, se recluta al siguiente Pro.")])),
+      sec(t("Routes", "Rutas"), list([t("Each Pro owns a route per service, ZIP and weekday.", "Cada Pro es dueño de una ruta por servicio, código postal y día."), t("Lawn routes are set by street.", "Las rutas de grama se arman por calle."), t("Friday is the catch-up day for rain-outs, with at least 24 hours' notice.", "El viernes es el día de recuperación por lluvia, con al menos 24 horas de aviso."), t("Capacity rule: when a route reaches 85% of its hours, the next Pro is recruited for it.", "Regla de capacidad: cuando una ruta llega al 85% de sus horas, se recluta al siguiente Pro.")])),
       fiveAroundSection(l)]; },
   },
   {
     slug: "palm-frond", category: "Operations", title: ["Palm frond stipulation", "Estipulación de hojas de palma"],
     build: (_s, l) => { const t = T(l); const leaf = ADDON_CATALOG.find((a) => a.key === "leaf_debris_cleanup"); return [sec(t("Policy", "Política"), list([
-      t("Fallen palm fronds on the lawn are moved aside so the yard can be cut; that is part of the visit.", "Las hojas de palma caídas en el césped se apartan para poder cortar; eso es parte de la visita."),
+      t("Fallen palm fronds on the lawn are moved aside so the yard can be cut; that is part of the visit.", "Las hojas de palma caídas en la grama se apartan para poder cortar; eso es parte de la visita."),
       t(`A full frond and debris clear-up is the Leaf & Debris Cleanup add-on: ${leaf ? $(leaf.price) : "—"} member price, ${leaf ? $(leaf.price * 0.4) : "—"} Pro pay.`, `Limpiar todas las hojas y escombros es el adicional de Hojas y escombros: ${leaf ? $(leaf.price) : "—"} al miembro, ${leaf ? $(leaf.price * 0.4) : "—"} al Pro.`),
       t("No cutting fronds from trees, no tree work and no hauling away.", "No se cortan hojas de los árboles, no hay trabajo en árboles ni acarreo."),
     ]))]; },
@@ -371,7 +371,7 @@ export const LIVING_DOCS: DocDef[] = [
   },
   {
     slug: "pro-intake", category: "Onboarding", title: ["Pro intake and kit order", "Ficha del Pro y pedido del kit"],
-    build: (_s, l) => { const t = T(l); return [sec(t("Fill in", "Completar"), table([t("Field", "Campo"), t("Answer", "Respuesta")], [[t("Legal name", "Nombre legal"), "______________________"], [t("Badge name", "Nombre en credencial"), "______________________"], [t("Service", "Servicio"), t("Cleaning / Lawn / Car care", "Limpieza / Césped / Auto")], [t("Vest size", "Talla de chaleco"), VEST_SIZES.join(" · ")], [t("Vehicle magnets (optional)", "Imanes del vehículo (opcional)"), t("Yes / No", "Sí / No")], [t("Ship to", "Enviar a"), "______________________"]])), kitSection(l)]; },
+    build: (_s, l) => { const t = T(l); return [sec(t("Fill in", "Completar"), table([t("Field", "Campo"), t("Answer", "Respuesta")], [[t("Legal name", "Nombre legal"), "______________________"], [t("Badge name", "Nombre en credencial"), "______________________"], [t("Service", "Servicio"), t("Cleaning / Lawn / Car care", "Limpieza / Grama / Auto")], [t("Vest size", "Talla de chaleco"), VEST_SIZES.join(" · ")], [t("Vehicle magnets (optional)", "Imanes del vehículo (opcional)"), t("Yes / No", "Sí / No")], [t("Ship to", "Enviar a"), "______________________"]])), kitSection(l)]; },
   },
   {
     slug: "customer-service-sop", category: "Operations", title: ["Customer service SOP", "Procedimiento de atención al cliente"],

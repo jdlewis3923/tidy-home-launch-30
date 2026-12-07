@@ -44,28 +44,28 @@ function notice(kind: string, es: boolean, v: any): { subject: string; text: str
   const size = NAMES[v.verified_size]?.[es ? 'es' : 'en'] ?? '';
   const area = Number(v.measured_sqft).toLocaleString('en-US');
   if (kind === 'size_up') return {
-    subject: es ? 'Confirma el tamaño de tu césped' : 'Please confirm your lawn size',
+    subject: es ? 'Confirma el tamaño de tu grama' : 'Please confirm your lawn size',
     text: es
-      ? `Medimos tu césped desde arriba en unos ${area} pies², lo que lo coloca en nuestro tamaño ${size}. Tu plan de césped es ${money(v.new_cents)} al mes${v.old_cents != null ? ` en lugar de ${money(v.old_cents)}` : ''}. No se cobra nada hasta que lo confirmes.`
+      ? `Medimos tu grama desde arriba en unos ${area} pies², lo que lo coloca en nuestro tamaño ${size}. Tu plan de grama es ${money(v.new_cents)} al mes${v.old_cents != null ? ` en lugar de ${money(v.old_cents)}` : ''}. No se cobra nada hasta que lo confirmes.`
       : `We measured your lawn from above at about ${area} sq ft, which puts it in our ${size} size. Your lawn plan is ${money(v.new_cents)} a month${v.old_cents != null ? ` instead of ${money(v.old_cents)}` : ''}. Nothing is charged until you confirm.`,
     cta: `${SITE}/lawn-size/${v.token}?plan=1`,
   };
   if (kind === 'size_down') return {
-    subject: es ? 'Tu plan de césped bajó de precio' : 'Your lawn plan just got lower',
+    subject: es ? 'Tu plan de grama bajó de precio' : 'Your lawn plan just got lower',
     text: es
-      ? `Medimos tu césped desde arriba en unos ${area} pies², lo que lo coloca en nuestro tamaño ${size}. Tu plan de césped queda en ${money(v.new_cents)} al mes${v.old_cents != null ? ` (antes ${money(v.old_cents)})` : ''}. No tienes que hacer nada.`
+      ? `Medimos tu grama desde arriba en unos ${area} pies², lo que lo coloca en nuestro tamaño ${size}. Tu plan de grama queda en ${money(v.new_cents)} al mes${v.old_cents != null ? ` (antes ${money(v.old_cents)})` : ''}. No tienes que hacer nada.`
       : `We measured your lawn from above at about ${area} sq ft, which puts it in our ${size} size. Your lawn plan is now ${money(v.new_cents)} a month${v.old_cents != null ? ` (was ${money(v.old_cents)})` : ''}. Nothing for you to do.`,
   };
   if (kind === 'same' && v.change_kind === 'add_lawn') return {
-    subject: es ? 'Tu césped está confirmado' : 'Your lawn is confirmed',
+    subject: es ? 'Tu grama está confirmado' : 'Your lawn is confirmed',
     text: es
-      ? `Medimos tu césped desde arriba en unos ${area} pies² — tamaño ${size}, como elegiste. Lo agregamos a tu plan por ${money(v.new_cents)} al mes, en tu próxima factura combinada.`
+      ? `Medimos tu grama desde arriba en unos ${area} pies² — tamaño ${size}, como elegiste. Lo agregamos a tu plan por ${money(v.new_cents)} al mes, en tu próxima factura combinada.`
       : `We measured your lawn from above at about ${area} sq ft — ${size}, as you picked. It's on your plan at ${money(v.new_cents)} a month, starting on your next combined bill.`,
   };
   if (kind === 'quote') return {
-    subject: es ? 'Cotizaremos tu césped' : "We'll quote your lawn by hand",
+    subject: es ? 'Cotizaremos tu grama' : "We'll quote your lawn by hand",
     text: es
-      ? `Medimos tu césped desde arriba en unos ${area} pies², más de 12,000 pies². Lo cotizamos a mano y te llamamos antes de cualquier cambio. No se cobra nada.`
+      ? `Medimos tu grama desde arriba en unos ${area} pies², más de 12,000 pies². Lo cotizamos a mano y te llamamos antes de cualquier cambio. No se cobra nada.`
       : `We measured your lawn from above at about ${area} sq ft — larger than 12,000 sq ft. We'll quote it by hand and call you before anything changes. Nothing is charged.`,
   };
   return null;

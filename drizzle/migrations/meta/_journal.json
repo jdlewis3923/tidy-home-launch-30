@@ -2612,6 +2612,27 @@
       "when": 1796600783485,
       "tag": "0372_connecteam_readback",
       "breakpoints": true
+    },
+    {
+      "idx": 373,
+      "version": "7",
+      "when": 1796615781839,
+      "tag": "0373_founding_recovery_referrals_source_digest",
+      "breakpoints": true
+    },
+    {
+      "idx": 374,
+      "version": "7",
+      "when": 1796615802983,
+      "tag": "0374_referral_code_core_random",
+      "breakpoints": true
+    },
+    {
+      "idx": 375,
+      "version": "7",
+      "when": 1796616045983,
+      "tag": "0375_recovery_link_compact_services",
+      "breakpoints": true
     }
   ]
 }

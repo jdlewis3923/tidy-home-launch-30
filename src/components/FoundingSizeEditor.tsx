@@ -35,7 +35,7 @@ export default function FoundingSizeEditor(p: Props) {
   const sections = useRef<Partial<Record<CanonService, HTMLElement | null>>>({});
   const incomplete = firstMissingSizeService(p.services, p.sizeFor, p.frequencyFor, p.bathrooms);
   const selected = (['cleaning', 'lawn', 'detailing'] as const).filter(service => p.services.includes(service));
-  const subjects = selected.map(service => service === 'cleaning' ? local('home', 'hogar') : service === 'lawn' ? local('lawn', 'césped') : local('car', 'auto'));
+  const subjects = selected.map(service => service === 'cleaning' ? local('home', 'hogar') : service === 'lawn' ? local('lawn', 'grama') : local('car', 'auto'));
   const subjectLine = subjects.length === 1 ? subjects[0] : `${subjects.slice(0, -1).join(', ')} ${local('and', 'y')} ${subjects.at(-1)}`;
   const continueToPrice = () => {
     if (incomplete) {
@@ -66,9 +66,9 @@ export default function FoundingSizeEditor(p: Props) {
         <div className="founding-stacked-service-header">
           <img src={photos[service]} alt="" width={600} height={400} loading="lazy" decoding="async" />
           <span className="founding-editor-icon"><Icon aria-hidden="true" /></span>
-          <div><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu césped') : local('Your car', 'Tu auto')}</h3><p>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu jardín?') : local('What do you drive?', '¿Qué vehículo tienes?')}</p></div>
+          <div><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu auto')}</h3><p>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu jardín?') : local('What do you drive?', '¿Qué vehículo tienes?')}</p></div>
         </div>
-        <div className={`founding-size-grid ${service !== 'cleaning' ? 'founding-size-grid-three' : ''}`} role="radiogroup" aria-label={service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño del césped') : local('Vehicle size', 'Tamaño del vehículo')}>
+        <div className={`founding-size-grid ${service !== 'cleaning' ? 'founding-size-grid-three' : ''}`} role="radiogroup" aria-label={service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño de la grama') : local('Vehicle size', 'Tamaño del vehículo')}>
           {options.map(option => <Button key={option.value} type="button" variant="ghost" role="radio" aria-checked={size === option.value} className="founding-size-option" data-track={option.title} data-size={option.value} onClick={() => p.onSize(service, option.value)}>
             <img src={option.image} alt="" width={360} height={240} loading="lazy" decoding="async" /><span className="founding-size-radio" aria-hidden="true">{size === option.value && <Check />}</span>
             <strong>{option.title}</strong>{option.range && <span className="founding-size-range">{option.range}</span>}{option.hint && <span className="founding-size-hint">{option.hint}</span>}
@@ -82,12 +82,12 @@ export default function FoundingSizeEditor(p: Props) {
           <p className="founding-editor-note founding-bathroom-note"><Info aria-hidden="true" />{local('More bathrooms than your size allows moves your home up one size.', 'Más baños de los permitidos suben tu casa un tamaño.')}</p>
         </div>}
         {service === 'lawn' && <>
-          <p className="founding-editor-note">{local("That's grass only — we don't count your house, driveway or pool. Not sure? Pick your best guess. We check it from above and tell you before your first visit.", 'Es solo césped — no contamos tu casa, entrada ni piscina. ¿No estás seguro? Elige tu mejor estimación. Lo revisamos desde arriba y te avisamos antes de tu primera visita.')}</p>
+          <p className="founding-editor-note">{local("That's grass only — we don't count your house, driveway or pool. Not sure? Pick your best guess. We check it from above and tell you before your first visit.", 'Es solo grama — no contamos tu casa, entrada ni piscina. ¿No estás seguro? Elige tu mejor estimación. Lo revisamos desde arriba y te avisamos antes de tu primera visita.')}</p>
           <Button type="button" variant="ghost" className="founding-lawn-custom" data-track="Over 12,000 sq ft" data-size="quote" aria-pressed={size === 'quote'} onClick={() => p.onSize('lawn', 'quote')}><Ruler aria-hidden="true" /><span>{local('Larger than 12,000 sq ft — request a quote', 'Más de 12,000 pies² — solicita una cotización')} →</span></Button>
         </>}
         <div className="founding-stacked-block">
           {service === 'detailing' ? <div className="founding-car-inclusion"><LockKeyhole aria-hidden="true" /><span>{local('3 washes a month + 2 full details a year', '3 lavados al mes + 2 detalles completos al año')}</span><Check aria-hidden="true" /></div>
-            : <><div className="founding-frequency-heading"><span className="founding-editor-icon"><CalendarDays aria-hidden="true" /></span><div><h4>{local('How often?', '¿Con qué frecuencia?')}</h4><p>{service === 'cleaning' ? local('Choose your cleaning frequency.', 'Elige la frecuencia de limpieza.') : local('Choose your lawn care frequency.', 'Elige la frecuencia del cuidado del césped.')}</p></div></div>
+            : <><div className="founding-frequency-heading"><span className="founding-editor-icon"><CalendarDays aria-hidden="true" /></span><div><h4>{local('How often?', '¿Con qué frecuencia?')}</h4><p>{service === 'cleaning' ? local('Choose your cleaning frequency.', 'Elige la frecuencia de limpieza.') : local('Choose your lawn care frequency.', 'Elige la frecuencia del cuidado de la grama.')}</p></div></div>
               <div className="founding-editor-segments" role="radiogroup" aria-label={local('Frequency', 'Frecuencia')}>
                 {(['monthly', 'biweekly', 'weekly'] as const).map(value => <Button key={value} variant="ghost" type="button" role="radio" aria-checked={cadence === value} data-track={cadenceNames[value][es ? 1 : 0]} data-frequency={value} className="founding-frequency-option" onClick={() => p.onCadence(service, value)}>{cadenceNames[value][es ? 1 : 0]}{cadence === value && <span className="founding-pill-check"><Check /></span>}</Button>)}
               </div></>}

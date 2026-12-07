@@ -52,7 +52,7 @@ export default function StepFrequency({ state, onChange }: Props) {
         >
           <h3 className="text-sm font-semibold text-ink-soft flex items-center gap-2">
             <span>{serviceIcons[svc]}</span>
-            <span>{es ? ({cleaning:'Limpieza del Hogar',lawn:'Cuidado del Césped',detailing:'Cuidado del Auto'})[svc] : serviceLabels[svc]}</span>
+            <span>{es ? ({cleaning:'Limpieza del Hogar',lawn:'Cuidado de la Grama',detailing:'Cuidado del Auto'})[svc] : serviceLabels[svc]}</span>
           </h3>
 
           {serviceUnits[svc] === 'per_month' ? (

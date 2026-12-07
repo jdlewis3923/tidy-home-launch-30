@@ -17,11 +17,13 @@ export function partnerFor(src: string | null | undefined): { key: string; name:
 export const HOODS: Record<string, string> = { '33156': 'Pinecrest', '33183': 'Kendall', '33186': 'Kendall West' };
 export const hoodFor = (zip: string | null | undefined) => HOODS[zip ?? ''] ?? null;
 /** Attribution answer implied by the link a visitor arrived on; null = ask the visitor. */
-export function heardFromSrc(src: string | null | undefined): 'door_hanger' | 'google' | 'facebook_instagram' | 'referral' | null {
+export function heardFromSrc(src: string | null | undefined): 'door_hanger' | 'google' | 'nextdoor' | 'facebook_instagram' | 'referral' | null {
   const s = (src ?? '').trim().toLowerCase();
   if (!s) return null;
   if (s.startsWith('hanger')) return 'door_hanger';
   if (s.startsWith('pt-')) return 'referral';
+  if (s === 'refer' || s.startsWith('refer-')) return 'referral';
+  if (s.startsWith('nd-') || s.startsWith('nextdoor')) return 'nextdoor';
   if (s.startsWith('google')) return 'google';
   if (s.startsWith('meta') || s.startsWith('facebook') || s.startsWith('fbg-') || s.startsWith('instagram') || s === 'fb' || s === 'ig') return 'facebook_instagram';
   return null;

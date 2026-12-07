@@ -26,7 +26,7 @@ import { visibleDigestAlerts, realCompletedApplications, candidateTextActivity }
 import { comingUp as roadmapComingUp, kickoffText, milestoneLine, type Initiative as RInitiative } from '../_shared/roadmap-rules.ts';
 import { paperworkDigest } from '../_shared/paperwork-rules.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
-import { hangerDigestLines, type HangerReport } from '../_shared/hanger-funnel.ts';
+import { hangerDigestLines, sourceZipDigestLines, type HangerReport, type SourceZipCounts } from '../_shared/hanger-funnel.ts';
 import { foundingDropoffLines, type FoundingDropoff } from '../_shared/founding-dropoff.ts';
 
 const SITE = 'https://jointidy.co';
@@ -193,6 +193,7 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
     admin.rpc('admin_hanger_funnel'),
     admin.rpc('admin_founding_dropoff', { _since: new Date(Date.now() - 12 * 3600_000).toISOString() }),
   ]);
+  const sourceZips = await admin.rpc('admin_source_zip_counts', { _since: dayStart });
   if (hanger.error) throw new Error(`hanger funnel: ${hanger.error.message}`);
   const hangerReport = hanger.data as HangerReport;
   const conversionOpen = !!launch.cleaning?.conversion_date && today >= launch.cleaning.conversion_date;
@@ -215,6 +216,7 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
 
   const sections: { title: string; red?: boolean; items: { text: string; url?: string; label?: string; copyReady?: boolean }[] }[] = [
     { title: 'Door hangers', items: hangerDigestLines(hangerReport).map((text) => ({ text, url: `${SITE}/admin/command`, label: 'Open live hanger report' })) },
+    ...(!sourceZips.error && sourceZips.data ? [{ title: 'Sources by ZIP (scans / starts / reservations)', items: sourceZipDigestLines(sourceZips.data as SourceZipCounts).map((text) => ({ text, url: `${SITE}/admin/command`, label: 'Open live report' })) }] : []),
   ];
   if (!dropoff.error && dropoff.data) {
     const lines = foundingDropoffLines(dropoff.data as FoundingDropoff);

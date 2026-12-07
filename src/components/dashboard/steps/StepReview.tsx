@@ -14,7 +14,7 @@ export default function StepReview({ state, onEdit, onEditDetails }: Props) {
   const pricing = calculatePricing(state); const custom = hasCustomQuote(state);
   const catalog = useAddonCatalog();
   const founding = state.foundingMember === true;
-  const names = es ? { cleaning: 'Limpieza del Hogar', lawn: 'Cuidado del Césped', detailing: 'Cuidado del Auto' } : { cleaning: 'House Cleaning', lawn: 'Lawn Care', detailing: 'Car Care' };
+  const names = es ? { cleaning: 'Limpieza del Hogar', lawn: 'Cuidado de la Grama', detailing: 'Cuidado del Auto' } : { cleaning: 'House Cleaning', lawn: 'Lawn Care', detailing: 'Car Care' };
   const cadences = es ? { monthly: 'Una vez al mes', biweekly: 'Cada 2 semanas', weekly: 'Cada semana' } : { monthly: 'Once a month', biweekly: 'Every 2 weeks', weekly: 'Every week' };
   const day = es ? ({Monday:'Lunes',Tuesday:'Martes',Wednesday:'Miércoles',Thursday:'Jueves',Friday:'Viernes',Saturday:'Sábado'} as Record<string,string>)[state.preferredDay] ?? state.preferredDay : state.preferredDay;
   return <div className="space-y-4">

@@ -1631,3 +1631,13 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-partner-banner svg, .founding-partner-credit svg { width:16px; height:16px; flex:none; }
 .founding-partner-credit { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:14px; font-weight:700; color:hsl(var(--booking-navy)); }
 .founding-hero-copy .founding-hero-serving { margin-bottom:6px; font-weight:600; }
+.founding-referral-share { margin:16px 0 0; padding:14px; border-radius:14px; background:hsl(var(--booking-yellow) / 0.16); border:1.5px solid hsl(var(--booking-yellow)); text-align:left; }
+.founding-referral-share p { display:flex; align-items:center; gap:8px; margin:0; font-size:14px; color:hsl(var(--booking-navy)); }
+.founding-referral-share svg { width:16px; height:16px; flex:none; }
+.founding-referral-link { display:block; margin:6px 0 10px; font-size:13px; font-weight:600; color:hsl(var(--booking-navy)); overflow-wrap:anywhere; }
+.founding-referral-button { width:100%; min-height:44px; border-radius:999px; background:hsl(var(--booking-navy)); color:#fff; font-weight:800; }
+.founding-referral-button:hover { background:hsl(var(--booking-navy) / 0.92); color:#fff; }
+.mockup-complete .founding-referral-share { margin:18px 0 0; background:rgba(255,255,255,0.06); }
+.mockup-complete .founding-referral-share p, .mockup-complete .founding-referral-link { color:#fff; }
+.mockup-complete .founding-referral-share svg { color:hsl(var(--booking-yellow, 47 91% 52%)); }
+.mockup-complete .founding-referral-link { margin-bottom:0; opacity:0.85; }

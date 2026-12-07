@@ -43,7 +43,7 @@ export default function StepAddOns({ state, onChange }: Props) {
         <div key={group.service} className="space-y-3 animate-calm-in" style={{ animationDelay: `${gi * 70}ms` }}>
           <h3 className="text-sm font-semibold text-ink-soft flex items-center gap-2">
             <span>{serviceIcons[group.service]}</span>
-            <span>{es ? group.service === 'cleaning' ? 'Limpieza' : group.service === 'lawn' ? 'Césped' : 'Cuidado del Auto' : group.service === 'detailing' ? 'Car Care' : group.service === 'lawn' ? 'Lawn Care' : 'House Cleaning'}</span>
+            <span>{es ? group.service === 'cleaning' ? 'Limpieza' : group.service === 'lawn' ? 'Grama' : 'Cuidado del Auto' : group.service === 'detailing' ? 'Car Care' : group.service === 'lawn' ? 'Lawn Care' : 'House Cleaning'}</span>
           </h3>
           <div className="space-y-2">
             {group.addOns.map(({ a: addon, q }) => {

@@ -35,7 +35,7 @@ export const isCarGroup = (g: ScopeGroup) => g === "car_care" || g === "car_wash
 
 export const GROUP_NAME: Record<ScopeGroup, [string, string]> = {
   cleaning: ["House Cleaning", "Limpieza del hogar"],
-  lawn: ["Lawn Care", "Cuidado del césped"],
+  lawn: ["Lawn Care", "Cuidado de la grama"],
   car_care: ["Car Care", "Cuidado del Auto"],
   car_wash_addon: ["the Car Wash Add-On", "el lavado de auto adicional"],
 };

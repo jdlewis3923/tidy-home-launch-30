@@ -21,12 +21,12 @@ const SITE = 'https://jointidy.co';
 type Lang = 'en' | 'es';
 const SERVICE_MAP: Record<string, string> = {
   cleaning: 'cleaning', limpieza: 'cleaning',
-  lawn: 'lawn', césped: 'lawn', cesped: 'lawn',
+  lawn: 'lawn', grama: 'lawn', cesped: 'lawn',
   car: 'car_care', car_care: 'car_care', 'car care': 'car_care', auto: 'car_care',
 };
 const ROLE: Record<string, { en: string; es: string }> = {
   cleaning: { en: 'house cleaning', es: 'limpieza de casas' },
-  lawn: { en: 'lawn care', es: 'cuidado de césped' },
+  lawn: { en: 'lawn care', es: 'cuidado de grama' },
   car_care: { en: 'car care', es: 'cuidado de autos' },
 };
 

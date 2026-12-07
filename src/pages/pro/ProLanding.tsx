@@ -17,7 +17,7 @@ function ProLanding() {
   const es = language === "es";
   const reduce = useReducedMotion();
   const fade = (d: number) => reduce ? {} : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.3, delay: d, ease: EASE } };
-  const words = es ? ["Hogar.", "Césped.", "Auto.", "Resuelto."] : ["Home.", "Lawn.", "Car.", "Handled."];
+  const words = es ? ["Hogar.", "Grama.", "Auto.", "Resuelto."] : ["Home.", "Lawn.", "Car.", "Handled."];
   return (
     <div className="relative min-h-screen overflow-hidden bg-[hsl(var(--pro-deep))] font-sans">
       <ProHead title="Tidy Pro Portal" />

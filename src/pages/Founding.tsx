@@ -52,7 +52,7 @@ import livingRoom from "@/assets/founding-living-room-600.webp";
 import tropicalLawn from "@/assets/founding-tropical-lawn-600.webp";
 import suvThumb from "@/assets/founding-suv-thumb-600.webp";
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
-import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
+import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Home, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
 import { usePageOpen } from "@/hooks/usePageOpen";
 import reserve1200Webp from "@/assets/founding-step-reserve-1200.webp";
 import reserve1200Avif from "@/assets/founding-step-reserve-1200.avif";
@@ -89,13 +89,25 @@ type State = {
   heardFrom?: string; priceSeen?: boolean;
   editingService?: Svc; sizeChoices?: Svc[]; frequencyChoices?: Svc[]; completedSizes?: Svc[];
   cadence: Record<"cleaning" | "lawn", CanonCadence>; gifts: string[];
-  first: string; last: string; email: string; phone: string; street: string; sms: boolean;
+  first: string; last: string; email: string; phone: string; street: string; sms: boolean; emailOpt?: boolean;
   day: string; time: "morning" | "afternoon";
 };
 const KEY = "tidy.founding.v1";
 const SID = "tidy.founding.sid";
 const PRICE_PROMPT_KEY = "tidy.founding.pricePromptShown";
 const RESERVATION_KEY = "tidy.founding.reservationComplete";
+const REF_KEY = "tidy.ref";
+const isHangerSrc = (src: string) => /^hanger-/i.test(src);
+/** Recovery links carry ZIP + services so the visitor lands back on their sizes and price. */
+function fromLink(params: URLSearchParams, src: string): State | null {
+  const zip = params.get("zip") ?? "";
+  if (!(FOUNDING_ZIPS as readonly string[]).includes(zip)) return null;
+  const code: Record<string, Svc> = { c: "cleaning", l: "lawn", d: "detailing", cleaning: "cleaning", lawn: "lawn", detailing: "detailing" };
+  const services = Array.from(new Set((params.get("svc") ?? "").split(",").map((x) => code[x]).filter(Boolean)));
+  const base = blank(zip, src);
+  if (!services.length) return base;
+  return { ...base, services, step: "sizes", cleaningRange: services.includes("cleaning") ? 1 : undefined, baths: services.includes("cleaning") ? "1" : "", lawn: services.includes("lawn") ? 1 : null, car: services.includes("detailing") ? 1 : null };
+}
 const BUNDLE_SHIMMER_KEY = "tidy.founding.bundleShimmer";
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SVCS: Svc[] = ["cleaning", "lawn", "detailing"];
@@ -219,11 +231,18 @@ export default function Founding() {
         const base = saved ?? blank("", urlSrc);
         return { ...base, src: urlSrc || base.src, services: base.services.includes("lawn") ? base.services : [...base.services, "lawn"], lawn: "quote", step: isZip(base.zip) ? "sizes" : "zip" };
       }
+      const linked = !saved ? fromLink(params, urlSrc) : null;
+      if (linked) return linked;
       if (saved) return { ...saved, src: urlSrc || saved.src, step: saved.step === "done" ? (isZip(saved.zip) ? "services" : "zip") : (!isZip(saved.zip) ? "zip" : saved.step) };
     } catch { /* fresh */ }
     return blank("", urlSrc);
   });
   const set = (p: Partial<State>) => setS((o) => ({ ...o, ...p }));
+  // Give $50 / Get $50: a ?ref= code from a member's link is kept for this visit and stored on the reservation.
+  useEffect(() => {
+    const ref = (params.get("ref") ?? "").trim().toUpperCase();
+    if (/^TIDY-[A-Z0-9]{3,12}$/.test(ref)) { try { sessionStorage.setItem(REF_KEY, ref); } catch { /* ok */ } }
+  }, [params]);
   useEffect(() => {
     const token=params.get('lead');
     if(!token||!/^[a-f0-9]{48}$/.test(token)||urlSrc!=='map')return;
@@ -375,7 +394,7 @@ export default function Founding() {
   // ── submit ──
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [result, setResult] = useState<{ updated: boolean; founding: boolean; number?: number | null } | null>(null);
+  const [result, setResult] = useState<{ updated: boolean; founding: boolean; number?: number | null; referralCode?: string | null } | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const phoneOk = /^\+?1?\D*\d{3}\D*\d{3}\D*\d{4}\D*$/.test(s.phone);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email);
@@ -399,11 +418,11 @@ export default function Founding() {
     const timer = setTimeout(() => {
       void supabase.rpc("founding_save_partial", {
         _session: sessionId(), _first: s.first, _last: s.last, _email: emailOk ? s.email : null, _phone: phoneOk ? s.phone : null,
-        _zip: s.zip, _services: s.services, _step: s.step, _src: s.src || null, _lang: lang, _email_consent: false, _sms_consent: s.sms,
+        _zip: s.zip, _services: s.services, _step: s.step, _src: s.src || null, _lang: lang, _email_consent: !!s.emailOpt, _sms_consent: s.sms,
       }).then(({ data }) => { if (data) track("partial_saved", {}); });
     }, 2500);
     return () => clearTimeout(timer);
-  }, [s.step, s.first, s.last, s.email, s.phone, s.sms, emailOk, phoneOk]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.step, s.first, s.last, s.email, s.phone, s.sms, s.emailOpt, emailOk, phoneOk]); // eslint-disable-line react-hooks/exhaustive-deps
   const formOk = s.first.trim() && s.last.trim() && emailOk && phoneOk && s.street.trim().length >= 5 && isZip(s.zip) && (!s.heardFrom || validHeardFrom(s.heardFrom));
   const partner = partnerFor(s.src);
   const hood = hoodFor(s.zip);
@@ -440,12 +459,13 @@ export default function Founding() {
       cleaning_selected_range: typeof s.cleaningRange === 'number' ? cleaningBand(s.cleaningRange)?.range : s.cleaningRange === 'quote' ? 'Over 7,000 sq ft' : undefined,
       cleaning_bathrooms: s.baths ? Number(s.baths) : undefined,
       cleaning_walkthrough_slot_id: cleanSize === 'quote' ? s.walkthroughSlot || undefined : undefined,
+      referred_by_code: (() => { try { return sessionStorage.getItem(REF_KEY) || undefined; } catch { return undefined; } })(),
       scope_acceptance_ref: acc.ref, spigot_at_parking: s.services.includes("detailing") ? spigot ?? undefined : undefined,
     };
     const { data, error } = await supabase.functions.invoke("reservation-submit", { body });
     setBusy(false);
     if (error || !data?.ok) { track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
-    setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null });
+    setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null });
     setReservationComplete(true);
     void counts.refetch();
     go("done");
@@ -501,7 +521,7 @@ export default function Founding() {
     return `${num}${locked}${es ? "Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
   };
   const priceStartLine = startsLine(launchCfg, lang, s.services, 'long', true);
-  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),welcome:hood?(language==='es'?`Bienvenido a Tidy, ${hood}.`:`Welcome to Tidy, ${hood}.`):undefined,note:partner?partnerBanner(partner.name,language==='es'):undefined,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
+  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:s.services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,s.services,'long',true)),nextSteps:doneNextSteps(),welcome:hood?(language==='es'?`Bienvenido a Tidy, ${hood}.`:`Welcome to Tidy, ${hood}.`):undefined,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className={`founding-landing min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
@@ -560,6 +580,7 @@ export default function Founding() {
               const cur = Math.max(0, order.indexOf(s.step));
               return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} />}<CheckoutBand level={2} title={titles[cur]} /></>;
             })()}
+            {isHangerSrc(s.src) && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
             {partner && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-partner-banner"><Gift aria-hidden="true" />{partnerBanner(partner.name, esL)}</p>}
             {s.step !== "done" && s.step !== "price" && s.step !== "sizes" && s.step !== "reserve" && <p className="founding-fine mb-3 text-xs text-ink-faint text-center">{t("See your price in 60 seconds. No card. No account.")}</p>}
             {s.step !== "price" && s.step !== "sizes" && isZip(s.zip) && left !== null && (
@@ -580,7 +601,7 @@ export default function Founding() {
               <fieldset>
                 <legend className="text-sm font-bold">{t("Your ZIP code")}</legend>
                 <div className="founding-zip-grid mt-2 grid gap-2">
-                  {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <Button variant="ghost" key={z} type="button" aria-label={`${z} ${t(area)}`} aria-pressed={s.zip === z} className={`${chip} ${s.zip === z ? on : off} founding-zip-choice`} onClick={() => set({ zip: z })}><strong>{z}</strong><span>{t(area)}</span></Button>)}
+                  {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <Button variant="ghost" key={z} type="button" aria-label={`${z} ${t(area)}`} aria-pressed={s.zip === z} className={`${chip} ${s.zip === z ? on : off} founding-zip-choice`} onClick={() => isHangerSrc(s.src) ? go("services", { zip: z }) : set({ zip: z })}><strong>{z}</strong><span>{t(area)}</span></Button>)}
                 </div>
                 <details className="founding-other-zip mt-3">
                   <summary>{t("My ZIP isn't listed")}</summary>
@@ -713,6 +734,9 @@ export default function Founding() {
                 {!srcHeard && <HeardFromField optional value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />}
                 <ConsentCheckbox required={false} checked={s.sms} onCheckedChange={v => set({ sms: v })}>
                   {esL ? "Envíame por texto mi confirmación y actualizaciones. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar." : "Text me my confirmation and updates. Msg & data rates may apply. Reply STOP to opt out."}
+                </ConsentCheckbox>
+                <ConsentCheckbox required={false} checked={!!s.emailOpt} onCheckedChange={v => set({ emailOpt: v })}>
+                  {esL ? "Envíame mi precio guardado por correo." : "Email me my saved price."}
                 </ConsentCheckbox>
                 {s.services.includes("detailing") && (
                   <div className="space-y-3">

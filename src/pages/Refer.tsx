@@ -39,6 +39,13 @@ const ReferInner = () => {
   const { getCtaProps, openPopup, popupMode } = usePrimaryCta();
   const { t, language } = useLanguage();
   const listing = useGoogleListing();
+  // A neighbor's ?ref= link: keep the code for this visit so the reservation records who referred them.
+  const [inviteRef] = useState(() => {
+    const ref = (new URLSearchParams(window.location.search).get("ref") ?? "").trim().toUpperCase();
+    if (!/^TIDY-[A-Z0-9]{3,12}$/.test(ref)) return "";
+    try { sessionStorage.setItem("tidy.ref", ref); } catch { /* ok */ }
+    return ref;
+  });
 
   // Lazy-load Supabase only if dashboard auth is on, to avoid touching
   // the bundle when this page is browsed pre-launch.
@@ -159,7 +166,9 @@ const ReferInner = () => {
             </div>
           </div>
           <div className="offer-refer-action">
-            <Button asChild className="offer-refer-button cta-arrow cta-press"><a href="#referral-link">{t("Get your referral link")} <span className="arrow">→</span></a></Button>
+            {inviteRef
+              ? <Button asChild className="offer-refer-button cta-arrow cta-press"><a href={`/founding?src=refer&ref=${inviteRef}${language === "es" ? "&lang=es" : ""}`}>{language === "es" ? "Ver mi precio fundador" : "See my founding price"} <span className="arrow">→</span></a></Button>
+              : <Button asChild className="offer-refer-button cta-arrow cta-press"><a href="#referral-link">{t("Get your referral link")} <span className="arrow">→</span></a></Button>}
             <p>{t("No cap. No expiration. No fine print.")}</p>
           </div>
         </div>

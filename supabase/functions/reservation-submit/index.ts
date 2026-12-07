@@ -50,6 +50,7 @@ const Body = z.object({
   cleaning_selected_range: z.string().max(60).optional(),
   cleaning_bathrooms: z.number().min(0).max(30).optional(),
   cleaning_walkthrough_slot_id: z.string().uuid().optional(),
+  referred_by_code: z.string().trim().regex(/^TIDY-[A-Za-z0-9]{3,12}$/).optional(),
 });
 
 async function serviceCount(svc: string) {
@@ -78,7 +79,7 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
     const scopeHtml = await scopeEmailHtml(admin, groupsFor(row.services ?? []), row.lang === 'es' ? 'es' : 'en', { monthlyLawn }).catch(() => '');
     const cfg = await loadLaunchConfig(admin);
     const em = page === 'founding'
-      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null)
+      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null, row.referral_code)
       : reservationConfirmEmail(row, cfg, scopeHtml);
     const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: T + em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
     if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, T + em.subject, sent, 'reservation-submit');
@@ -88,11 +89,11 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
     const phone = toE164(row.phone);
     if (!phone || !row.sms_consent) return;
     const now = new Date();
-    const r = await queueSms(admin, { to_phone_e164: phone, body: T + reservationConfirmSms(row.first_name, await loadLaunchConfig(admin), row.services ?? [], row.lang === 'es' ? 'es' : 'en', row.partner_name), idempotency_key: `reservation_confirm:${row.id}:${row.update_count}`, template_name: 'reservation_confirm', triggered_by: 'reservation-submit' }, 'reservation_confirm', isWindowOpen(now) ? now : nextOpenWindow(now));
+    const r = await queueSms(admin, { to_phone_e164: phone, body: T + reservationConfirmSms(row.first_name, await loadLaunchConfig(admin), row.services ?? [], row.lang === 'es' ? 'es' : 'en', row.partner_name, row.referral_code), idempotency_key: `reservation_confirm:${row.id}:${row.update_count}`, template_name: 'reservation_confirm', triggered_by: 'reservation-submit' }, 'reservation_confirm', isWindowOpen(now) ? now : nextOpenWindow(now));
     if (!r.queued) throw new Error(String(r.error ?? 'queue failed'));
   });
   const lines = (row.lines ?? []) as Array<{ service: string; size: unknown; cadence: string | null; monthly: number }>;
-  const summary = `${row.services.map(svcLabel).join(', ')} · ${row.zip} · ${row.preferred_day} ${row.preferred_time}${row.partner_name ? ` · ${row.partner_name} $${row.partner_credit_cents / 100} credit` : ''}`;
+  const summary = `${row.services.map(svcLabel).join(', ')} · ${row.zip} · ${row.preferred_day} ${row.preferred_time}${row.partner_name ? ` · ${row.partner_name} $${row.partner_credit_cents / 100} credit` : ''}${row.referred_by_code ? ` · referred by ${row.referred_by_code}` : ''}`;
   await step('owner email', async () => {
     const detail = lines.map((l) => `${esc(svcLabel(l.service))} · size ${esc(String(l.size))}${l.service !== 'detailing' && l.cadence ? ` · ${esc(l.cadence)}` : ''} · ${l.size === 'quote' ? 'CUSTOM QUOTE — price manually' : `$${Math.round(l.monthly)}/mo`}`).join('<br>');
     const subject = `${T}${isUpdate ? 'Updated' : 'New'} reservation — ${row.first_name} · ${summary}`;
@@ -165,13 +166,14 @@ Deno.serve(async (req) => {
 
   // Partner credit and attribution are derived from the link, never trusted from the browser.
   const partner = partnerFor(b.src);
-  const heardFrom = b.heard_from ?? heardFromSrc(b.src) ?? 'not_answered';
+  const heardFrom = b.heard_from ?? heardFromSrc(b.src) ?? (b.referred_by_code ? 'referral' : 'not_answered');
   const record = {
     first_name: b.first_name, last_name: b.last_name, email, phone: b.phone, sms_consent: b.sms_consent,
     services, waitlist_services: [] as string[], quote: b.quote, lines, monthly_cents: monthlyCents,
     street: b.street, city: b.city, zip: b.zip, preferred_day: b.preferred_day, preferred_time: b.preferred_time,
     heard_from: heardFrom, heard_other: heardFrom === 'other' ? (b.heard_other || null) : partner ? partner.name : null,
     partner_key: partner?.key ?? null, partner_name: partner?.name ?? null, partner_credit_cents: partner?.creditCents ?? null,
+    ...(b.referred_by_code ? { referred_by_code: b.referred_by_code.toUpperCase() } : {}),
     lang: b.lang, is_test_row: !!b.is_test, src: b.src ?? null, session_id: b.session_id ?? null,
     gift_addons: b.gift_addons, custom_quote: customQuote,
     scope_acceptance_ref: b.scope_acceptance_ref ?? null, spigot_at_parking: services.includes('detailing') ? b.spigot_at_parking ?? null : null,
@@ -209,5 +211,5 @@ Deno.serve(async (req) => {
   if (rt?.waitUntil) rt.waitUntil(job);
 
   const { data: grant } = await admin.from('founding_grants').select('founding_number').eq('reservation_id', row.id).is('cancelled_at', null).maybeSingle();
-  return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, founding_number: grant?.founding_number ?? null, waitlist: [] });
+  return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, founding_number: grant?.founding_number ?? null, referral_code: row.referral_code ?? null, waitlist: [] });
 });

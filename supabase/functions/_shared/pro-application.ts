@@ -6,13 +6,13 @@ export type Field = { key: string; section: Section; type: FieldType; en: string
 
 export const SERVICE_LABEL: Record<Service, { en: string; es: string; position: string }> = {
   cleaning: { en: 'House Cleaning Pro', es: 'Pro de Limpieza de Casas', position: 'House Cleaning Pro' },
-  lawn: { en: 'Lawn Care Pro', es: 'Pro de Cuidado del Césped', position: 'Lawn Care Pro' },
+  lawn: { en: 'Lawn Care Pro', es: 'Pro de Cuidado de la Grama', position: 'Lawn Care Pro' },
   car: { en: 'Car Care Pro', es: 'Pro de Cuidado de Autos', position: 'Car Care Pro' },
 };
 
 export const EQUIPMENT: Record<Service, { key: string; en: string; es: string }[]> = {
   cleaning: [{ key: 'vacuum', en: 'Vacuum', es: 'Aspiradora' }, { key: 'mop_bucket', en: 'Mop and bucket', es: 'Trapeador y cubeta' }, { key: 'supplies', en: 'Cleaning supplies', es: 'Productos de limpieza' }],
-  lawn: [{ key: 'mower', en: 'Mower', es: 'Cortadora de césped' }, { key: 'trimmer', en: 'Trimmer', es: 'Recortadora' }, { key: 'edger', en: 'Edger', es: 'Bordeadora' }, { key: 'blower', en: 'Blower', es: 'Sopladora' }],
+  lawn: [{ key: 'mower', en: 'Mower', es: 'Cortadora de grama' }, { key: 'trimmer', en: 'Trimmer', es: 'Recortadora' }, { key: 'edger', en: 'Edger', es: 'Bordeadora' }, { key: 'blower', en: 'Blower', es: 'Sopladora' }],
   car: [{ key: 'pressure_washer', en: 'Pressure washer or wash kit', es: 'Hidrolavadora o kit de lavado' }, { key: 'shop_vac', en: 'Shop vac', es: 'Aspiradora de taller' }, { key: 'extractor', en: 'Extractor', es: 'Extractora' }, { key: 'polisher', en: 'Polisher', es: 'Pulidora' }],
 };
 
@@ -99,7 +99,7 @@ export function kitComplete(service: Service, answers: Record<string, unknown>, 
 export function serviceFrom(raw: string | null | undefined): Service | null {
   const s = (raw ?? '').toLowerCase();
   if (/clean|house|home|limpieza/.test(s)) return 'cleaning';
-  if (/lawn|yard|grass|cesped|césped|jardin/.test(s)) return 'lawn';
+  if (/lawn|yard|grass|cesped|grama|jardin/.test(s)) return 'lawn';
   if (/car|vehicle|wash|detail|auto/.test(s)) return 'car';
   return null;
 }

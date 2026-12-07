@@ -7,7 +7,7 @@ export async function checkoutErrorDetails(error: unknown, data?: { error?: stri
 }
 export function checkoutErrorMessage(code: string, lang: string): string {
   if (code === 'lawn_unverified' || code === 'lawn_requires_verification') return lang === 'es'
-    ? 'Necesitamos confirmar la medida de tu césped antes del pago. Tu reserva sigue guardada y no se hizo ningún cargo.'
+    ? 'Necesitamos confirmar la medida de tu grama antes del pago. Tu reserva sigue guardada y no se hizo ningún cargo.'
     : 'We need to confirm your lawn measurement before payment. Your reservation is still held and nothing has been charged.';
   if (code === 'member_guide_acceptance_required' || code === 'scope_acceptance_required') return lang === 'es'
     ? 'Confirma los acuerdos de servicio e inténtalo de nuevo.'

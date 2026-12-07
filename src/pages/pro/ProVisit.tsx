@@ -307,7 +307,7 @@ function ProVisit() {
           <motion.div initial={reduceMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.25, ease: EASE_V }} className="mt-5 rounded-[14px] bg-white p-3.5 text-left">
             <div className="flex items-center gap-3 border-b border-[hsl(var(--pro-line))] pb-3">
               <img src={img} alt="" className="h-11 w-14 rounded-[8px] object-cover" />
-              <div><p className="text-[13.5px] font-semibold text-[hsl(var(--pro-ink))]">{es ? (visit.service_type === "cleaning" ? "Limpieza del hogar" : visit.service_type === "lawn" ? "Césped" : "Cuidado del Auto") : (visit.service_type === "cleaning" ? "Home Cleaning" : visit.service_type === "lawn" ? "Lawn Care" : "Car Care")}</p><p className="text-[12px] text-[hsl(var(--pro-ink-soft))]">{dayLabel(visit.scheduled_start, language)} · {timeWindow(visit.scheduled_start, visit.scheduled_end, language)}</p></div>
+              <div><p className="text-[13.5px] font-semibold text-[hsl(var(--pro-ink))]">{es ? (visit.service_type === "cleaning" ? "Limpieza del hogar" : visit.service_type === "lawn" ? "Grama" : "Cuidado del Auto") : (visit.service_type === "cleaning" ? "Home Cleaning" : visit.service_type === "lawn" ? "Lawn Care" : "Car Care")}</p><p className="text-[12px] text-[hsl(var(--pro-ink-soft))]">{dayLabel(visit.scheduled_start, language)} · {timeWindow(visit.scheduled_start, visit.scheduled_end, language)}</p></div>
             </div>
             <ul className="mt-2 space-y-2">{items.map(([ok, l]) => <li key={l} className="flex items-center gap-2.5 text-[13px] text-[hsl(var(--pro-ink))]">{ok ? <CheckCircle2 className="h-5 w-5 text-[hsl(var(--pro-green))]" aria-hidden /> : <span className="h-5 w-5 rounded-full border-2 border-[hsl(var(--pro-line))]" />}{l}</li>)}</ul>
           </motion.div>
@@ -319,7 +319,7 @@ function ProVisit() {
   }
 
   return (
-    <ProShell title={es ? (visit.service_type === "cleaning" ? "Limpieza" : visit.service_type === "lawn" ? "Césped" : "Cuidado del Auto") : SERVICE_LABEL[visit.service_type ?? ""] ?? "Visit"} back="/pro/schedule" dark>
+    <ProShell title={es ? (visit.service_type === "cleaning" ? "Limpieza" : visit.service_type === "lawn" ? "Grama" : "Cuidado del Auto") : SERVICE_LABEL[visit.service_type ?? ""] ?? "Visit"} back="/pro/schedule" dark>
       <RedoPayLines proId={me?.pro_id} visitId={visit.id}/>
       {checkedIn && !visit.completed_at ? (
         <section className="px-4 pb-4 pt-1 text-center text-primary-foreground">

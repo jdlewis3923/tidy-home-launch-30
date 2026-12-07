@@ -56,7 +56,7 @@ const LABELS = {
     released: 'Entry details released when assigned', member: 'Member', deep: 'Quarterly Deep Clean due',
   },
   es: {
-    cleaning: 'Limpieza del hogar', lawn: 'Cuidado del césped', detailing: 'Cuidado del auto',
+    cleaning: 'Limpieza del hogar', lawn: 'Cuidado de la grama', detailing: 'Cuidado del auto',
     homeProfile: 'PERFIL DEL HOGAR', checklist: 'LISTA DE TRABAJO', arrive: 'LLEGADA', finish: 'FINAL',
     addons: 'ADICIONALES RESERVADOS', gift: 'REGALO', photo: 'FOTO', notes: 'NOTAS DE VISITAS ANTERIORES',
     redo: 'HISTORIAL DE CORRECCIONES / 48 HORAS', out: 'FUERA DEL ALCANCE',
@@ -109,7 +109,7 @@ function sectionLabel(section: string, lang: ProLanguage): string {
   return ({
     'Arrive': 'LLEGADA', 'Kitchen': 'COCINA', 'Bathrooms (each)': 'BAÑOS (CADA UNO)', 'Every room': 'TODAS LAS HABITACIONES',
     'Cleaning finish': 'FINAL DE LA LIMPIEZA', 'Quarterly Deep Clean': 'LIMPIEZA PROFUNDA TRIMESTRAL',
-    'Lawn care': 'CUIDADO DEL CÉSPED', 'Wash arrival': 'LLEGADA PARA EL LAVADO', 'Exterior': 'EXTERIOR',
+    'Lawn care': 'CUIDADO DE LA GRAMA', 'Wash arrival': 'LLEGADA PARA EL LAVADO', 'Exterior': 'EXTERIOR',
     'Interior clean': 'LIMPIEZA INTERIOR', 'Wash finish': 'FINAL DEL LAVADO', 'Full detail': 'DETALLADO COMPLETO', 'Finish': 'FINAL',
   } as Record<string, string>)[section] ?? section;
 }

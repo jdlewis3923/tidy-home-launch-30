@@ -40,7 +40,7 @@ const ART: Array<{ match: RegExp; art: TidyEmailArt }> = [
   { match: /(needs help|still open|support|urgent|alert|redo|damage|safety|no access|necesita ayuda|ayuda|problema)/i, art: photo('support-20261018', 'Tidy support', 'An illustrative Tidy support coordinator helping by phone') },
   { match: /(meet (?:the|your) team|meet (?:the|your) pro|your pro|team|equipo|conoce|pro.changed)/i, art: photo('team-20261018', 'Meet Tidy', 'An illustrative diverse team in blue Tidy uniforms') },
   { match: /(equipment|proof|loaded vehicle|work photos|herramientas|equipamiento)/i, art: photo('equipment-20261018', 'Equipment readiness', 'Illustrative cleaning, lawn and Car Care equipment in separate groups') },
-  { match: /(lawn size|turf|sqft|sq ft|césped|cesped)/i, art: photo('lawn', 'Lawn', 'A manicured lawn in front of a Miami home') },
+  { match: /(lawn size|turf|sqft|sq ft|grama|cesped)/i, art: photo('lawn', 'Lawn', 'A manicured lawn in front of a Miami home') },
   { match: /(payment|invoice|receipt|billing|payout|deposit|card exp|credit.card|price|quote|rate|\bbill\b|precio|cotización|pago|factura|tarjeta)/i, art: photo('billing', 'Billing', 'A card and receipt on a white desk') },
   { match: /(founding.full|waitlist|founding (?:spot|perks)|bundle|gift|regalo|lista de espera)/i, art: photo('community', 'Your Tidy community', 'Neighbors chatting over a white fence') },
   { match: /(digest|report|summary|kpi|metrics|snapshot|resumen)/i, art: photo('report', 'Your snapshot', 'A laptop with a soft chart by a window') },

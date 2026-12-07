@@ -12,7 +12,7 @@ export const canNudge = (submitted: boolean, answers: number) => !submitted && a
 export const canArchive = (submitted: boolean, now: Date) => !submitted && now.getTime() >= Date.parse(ARCHIVE_AT);
 export function inviteCopy(first: string, role: string, language: InviteLanguage, link: string, nudge = false) {
   const enRole = role === 'lawn' ? 'Lawn Care Pro' : 'House Cleaning Pro';
-  const esRole = role === 'lawn' ? 'Pro de Cuidado del Césped' : 'Pro de Limpieza de Casas';
+  const esRole = role === 'lawn' ? 'Pro de Cuidado de la Grama' : 'Pro de Limpieza de Casas';
   const en = nudge
     ? `Hi ${first}, it's Justin from Tidy Home Concierge. We haven't received your application yet: ${link}. The finish deadline was Friday, Oct 23 at 8:00 AM ET; your link remains open until Saturday, Oct 24 at 8:00 AM ET. If you're still interested, please finish today. Thank you!`
     : `Hi ${first}, it's Justin from Tidy Home Concierge. Thanks for applying on Indeed for our ${enRole} opening! Please complete your Tidy application by Friday, Oct 23 at 8:00 AM ET: ${link}. Your answers save as you go. After submitting, pick a time for a 30-minute phone screen, Monday-Friday. No in-person interviews this week. Questions? Reply here. Reply STOP to opt out.`;

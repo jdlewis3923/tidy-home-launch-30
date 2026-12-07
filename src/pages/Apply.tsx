@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 
 const CARDS: { key: ApplyService; icon: typeof House; en: string; es: string; pay: { en: string; es: string }[]; pitch?: { en: string; es: string } }[] = [
   { key: 'cleaning', icon: House, en: 'House Cleaning', es: 'Limpieza de casas', pay: [{ en: '$56–$112 per home', es: '$56–$112 por casa' }] },
-  { key: 'lawn', icon: Leaf, en: 'Lawn Care', es: 'Cuidado del césped', pay: [{ en: '$18–$40 per yard', es: '$18–$40 por jardín' }] },
+  { key: 'lawn', icon: Leaf, en: 'Lawn Care', es: 'Cuidado de la grama', pay: [{ en: '$18–$40 per yard', es: '$18–$40 por jardín' }] },
   { key: 'car', icon: Car, en: 'Car Care', es: 'Cuidado de autos', pay: [{ en: '$22–$34 per wash', es: '$22–$34 por lavado' }, { en: '$100–$160 per full detail', es: '$100–$160 por detallado completo' }], pitch: { en: 'As your route fills, a full day is 8 maintenance washes in one neighborhood, $175–270 a day, plus full details at $100–160 each. Same customers every month, no marketing, no chasing payments, paid every Friday. You start part-time while your route builds.', es: 'A medida que se llena tu ruta, un día completo son 8 lavados de mantenimiento en un solo vecindario, $175–270 al día, más detallados completos de $100–160 cada uno. Los mismos clientes cada mes, sin marketing, sin cobrar pagos, pago cada viernes. Empiezas a tiempo parcial mientras se forma tu ruta.' } },
 ];
 

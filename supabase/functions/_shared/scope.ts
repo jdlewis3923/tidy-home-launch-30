@@ -71,7 +71,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const TITLES: Record<string, [string, string]> = {
   cleaning: ['House Cleaning', 'Limpieza del hogar'],
   cleaning_deep_clean: ['Quarterly deep clean', 'Limpieza profunda trimestral'],
-  lawn: ['Lawn Care', 'Cuidado del césped'],
+  lawn: ['Lawn Care', 'Cuidado de la grama'],
   car_wash: ['Car Care — maintenance wash', 'Cuidado del Auto — lavado de mantenimiento'],
   car_detail: ['Car Care — full detail', 'Cuidado del Auto — detallado completo'],
 };

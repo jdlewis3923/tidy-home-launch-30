@@ -17,7 +17,7 @@ interface Props {
 
 const services: { id: ServiceType; Icon: typeof Home; img: string; en: string; es: string; subEn: string; subEs: string }[] = [
   { id: 'cleaning', Icon: Home, img: cleaningImg, en: 'House Cleaning', es: 'Limpieza del Hogar', subEn: 'A fresh, spotless home.', subEs: 'Un hogar fresco y reluciente.' },
-  { id: 'lawn', Icon: Leaf, img: lawnImg, en: 'Lawn Care', es: 'Cuidado del Césped', subEn: 'A clean, healthy lawn.', subEs: 'Un césped limpio y sano.' },
+  { id: 'lawn', Icon: Leaf, img: lawnImg, en: 'Lawn Care', es: 'Cuidado de la Grama', subEn: 'A clean, healthy lawn.', subEs: 'Una grama limpia y sano.' },
   { id: 'detailing', Icon: Car, img: carImg, en: 'Car Care', es: 'Cuidado del Auto', subEn: 'A showroom clean, at home.', subEs: 'Como de agencia, en tu casa.' },
 ];
 

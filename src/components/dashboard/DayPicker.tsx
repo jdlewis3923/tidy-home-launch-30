@@ -40,8 +40,8 @@ const T = {
     booked: (d: string, w: string, f: string, n: string) => `${d}${w ? `, ${w}` : ""}. Primera visita ${f}. Tu Pro es ${n}.`,
     losing: (d: string) => `Tu día cambia a partir del ${d}. Elige otro día abajo.`, offer: (d: string) => `Se abrió el ${d} para ti — reservado 48 horas.`,
     notice: "Cambiar tu día requiere 48 horas de aviso.", cancel: "Cancelar",
-    lawnAssigned: (d: string) => `Tu día de césped es el ${d.toLowerCase()} — listo antes de las 6 PM, no necesitas estar en casa.`, requestOther: "Pedir otro día",
-    assigning: "Buscando el día de césped de tu calle…", hold: (d: string) => `Tu número fundador y tu tarifa están reservados hasta el ${d}.`,
+    lawnAssigned: (d: string) => `Tu día de grama es el ${d.toLowerCase()} — listo antes de las 6 PM, no necesitas estar en casa.`, requestOther: "Pedir otro día",
+    assigning: "Buscando el día de grama de tu calle…", hold: (d: string) => `Tu número fundador y tu tarifa están reservados hasta el ${d}.`,
   },
 };
 const CADENCE_ES: Record<string, string> = { weekly: "semanal", biweekly: "cada dos semanas", monthly: "mensual" };

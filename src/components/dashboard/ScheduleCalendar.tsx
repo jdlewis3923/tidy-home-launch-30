@@ -169,7 +169,7 @@ function ScheduleCalendar({
 
       <div className="mt-4 flex items-center justify-center gap-5 text-[11px] text-ink-faint">
         <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full mockup-dot-lawn" /> {es?'Césped':'Lawn Care'}
+          <span className="h-1.5 w-1.5 rounded-full mockup-dot-lawn" /> {es?'Grama':'Lawn Care'}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full mockup-dot-cleaning" /> {es?'Limpieza':'House Cleaning'}

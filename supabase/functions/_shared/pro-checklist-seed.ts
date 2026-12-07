@@ -29,7 +29,7 @@ export const checklistSeed = [
     "title_en": "Arrival photo",
     "howto_en": "Front of the home (or the car/lawn) as you start.",
     "title_es": "Foto de llegada",
-    "howto_es": "Fotografíe el frente del hogar, el auto o el césped al comenzar.",
+    "howto_es": "Fotografíe el frente del hogar, el auto o la grama al comenzar.",
     "photo_required": true,
     "active": true
   },
@@ -557,7 +557,7 @@ export const checklistSeed = [
     "title_en": "Leaf & Debris Cleanup",
     "howto_en": "Blow/rake lawn and beds, bag, leave at curb bin.",
     "title_es": "Limpieza de hojas y residuos",
-    "howto_es": "Sople o rastrille el césped y los canteros; embolse y deje junto al contenedor de la acera.",
+    "howto_es": "Sople o rastrille la grama y los canteros; embolse y deje junto al contenedor de la acera.",
     "photo_required": true,
     "active": true
   },
@@ -568,7 +568,7 @@ export const checklistSeed = [
     "title_en": "Bed Edge Reset",
     "howto_en": "Re-cut crisp bed edges, remove cut sod.",
     "title_es": "Restauración de bordes de canteros",
-    "howto_es": "Vuelva a cortar bordes definidos y retire el césped recortado.",
+    "howto_es": "Vuelva a cortar bordes definidos y retire la grama recortada.",
     "photo_required": true,
     "active": true
   },
@@ -711,7 +711,7 @@ export const checklistSeed = [
     "title_en": "Before photo",
     "howto_en": "Front and back lawn.",
     "title_es": "Fotos antes del servicio",
-    "howto_es": "Fotografíe el césped del frente y de atrás.",
+    "howto_es": "Fotografíe la grama del frente y de atrás.",
     "photo_required": true,
     "active": true
   },
@@ -733,7 +733,7 @@ export const checklistSeed = [
     "title_en": "Pick up small debris by hand",
     "howto_en": "Sticks, litter, small branches off the turf before mowing.",
     "title_es": "Recoja residuos pequeños a mano",
-    "howto_es": "Retire palitos, basura y ramas pequeñas del césped antes de cortar.",
+    "howto_es": "Retire palitos, basura y ramas pequeñas de la grama antes de cortar.",
     "photo_required": false,
     "active": true
   },
@@ -743,7 +743,7 @@ export const checklistSeed = [
     "sort_order": 3,
     "title_en": "Mow all turf, front and back",
     "howto_en": "Consistent height for the season; overlap passes; no scalping; slow near beds.",
-    "title_es": "Corte todo el césped, delante y detrás",
+    "title_es": "Corte todo la grama, delante y detrás",
     "howto_es": "Mantenga altura uniforme según la temporada, superponga pasadas, no corte al ras y reduzca velocidad junto a canteros.",
     "photo_required": false,
     "active": true
@@ -776,8 +776,8 @@ export const checklistSeed = [
     "sort_order": 6,
     "title_en": "Clippings",
     "howto_en": "Mulch back into the lawn (no bagging or hauling).",
-    "title_es": "Césped cortado",
-    "howto_es": "Déjelo triturado en el césped; no lo embolse ni lo transporte.",
+    "title_es": "Grama cortada",
+    "howto_es": "Déjelo triturado en la grama; no lo embolse ni lo transporte.",
     "photo_required": false,
     "active": true
   },

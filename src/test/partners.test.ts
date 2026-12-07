@@ -33,3 +33,12 @@ describe('partner signs', () => {
     expect(readFileSync('supabase/functions/_shared/partners.ts', 'utf8')).toBe(readFileSync('src/lib/partners.ts', 'utf8'));
   });
 });
+
+describe("source attribution for Nextdoor and referral links", () => {
+  it("maps nd-* to Nextdoor and refer links to referral", async () => {
+    const { heardFromSrc } = await import("@/lib/partners");
+    expect(heardFromSrc("nd-pinecrest")).toBe("nextdoor");
+    expect(heardFromSrc("refer")).toBe("referral");
+    expect(heardFromSrc("hanger-front")).toBe("door_hanger");
+  });
+});

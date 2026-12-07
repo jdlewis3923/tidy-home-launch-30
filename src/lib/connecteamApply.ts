@@ -17,7 +17,7 @@ export function applyServiceFrom(raw: string | null | undefined): ApplyService |
   const s = (raw ?? '').toLowerCase();
   if (!s) return null;
   if (/clean|house|home|limpieza/.test(s)) return 'cleaning';
-  if (/lawn|yard|grass|cesped|césped|jardin/.test(s)) return 'lawn';
+  if (/lawn|yard|grass|cesped|grama|jardin/.test(s)) return 'lawn';
   if (/car|vehicle|wash|detail|auto/.test(s)) return 'car';
   return null;
 }

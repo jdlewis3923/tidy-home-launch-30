@@ -13,7 +13,7 @@ const SERVICE_EN: Record<string, string> = {
 
 const SERVICE_ES: Record<string, string> = {
   cleaning: "limpieza de casas",
-  lawn: "cuidado de césped",
+  lawn: "cuidado de grama",
   car_care: "lavado de autos",
   ops_coordinator: "coordinación de operaciones",
 };

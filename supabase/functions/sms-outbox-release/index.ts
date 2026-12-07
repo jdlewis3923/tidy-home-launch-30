@@ -17,6 +17,7 @@ import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { isWindowOpen, nextOpenWindow } from '../_shared/sms-window.ts';
 import { vendorFetch } from '../_shared/http.ts';
 import { alertSmsFailure } from '../_shared/sms-failure.ts';
+import { runFoundingRecovery } from '../_shared/founding-recovery.ts';
 import { proSmsAccepted, smsDigestHeld } from '../_shared/pro-sms-result.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
@@ -36,6 +37,8 @@ Deno.serve(withCronCompletion(async (req) => {
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  // Unfinished-scan recovery (consented +2h/+48h follow-ups); never blocks the outbox.
+  await runFoundingRecovery(admin).catch((e) => console.error('[sms-outbox-release] founding recovery', (e as Error).message));
 
   // ---- Expiry first: never deliver a message about a moment that has passed --
   //

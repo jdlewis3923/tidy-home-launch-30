@@ -391,7 +391,7 @@ export const V6_QUESTIONS = [
     "key": "v6.skill.lawn.mowing",
     "section": 3,
     "label_en": "Mowing: even cut, clean lines, no scalping",
-    "label_es": "Cortar el césped: corte uniforme, líneas definidas y sin cortar demasiado bajo",
+    "label_es": "Cortar la grama: corte uniforme, líneas definidas y sin cortar demasiado bajo",
     "type": "slider",
     "options": null,
     "service": "lawn",
@@ -607,7 +607,7 @@ export const V6_QUESTIONS = [
       {
         "value": "mower",
         "en": "Mower",
-        "es": "Cortadora de césped"
+        "es": "Cortadora de grama"
       },
       {
         "value": "trimmer",

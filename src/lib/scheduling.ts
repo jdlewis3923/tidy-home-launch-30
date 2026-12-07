@@ -10,7 +10,7 @@ export const DAY_NAME_ES: Record<number, string> = { 1: "Lunes", 2: "Martes", 3:
 export type SchedService = "cleaning" | "lawn" | "detailing";
 export const SCHED_SERVICES: SchedService[] = ["cleaning", "lawn", "detailing"];
 export const SERVICE_NAME: Record<string, string> = { cleaning: "Cleaning", lawn: "Lawn", detailing: "Car Care" };
-export const SERVICE_NAME_ES: Record<string, string> = { cleaning: "Limpieza", lawn: "Césped", detailing: "Cuidado del Auto" };
+export const SERVICE_NAME_ES: Record<string, string> = { cleaning: "Limpieza", lawn: "Grama", detailing: "Cuidado del Auto" };
 
 /** Pro claim hours: 8:00 am – 6:00 pm, whole hours. */
 export const HOUR_OPTIONS = Array.from({ length: 11 }, (_, i) => 8 + i);

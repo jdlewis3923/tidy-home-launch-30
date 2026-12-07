@@ -24,7 +24,7 @@ const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).f
 const NOTIF_KEY = "tidy-pro-stay-ready-dismissed";
 
 function serviceMeta(v: ProVisit, es: boolean) {
-  if (v.service_type === "lawn") return { label: es ? "Césped" : "Lawn Care", Icon: Leaf, tone: "--pro-green" };
+  if (v.service_type === "lawn") return { label: es ? "Grama" : "Lawn Care", Icon: Leaf, tone: "--pro-green" };
   if (v.service_type === "cleaning") return { label: es ? "Limpieza del hogar" : "Home Cleaning", Icon: HomeIcon, tone: "--pro-blue" };
   return { label: v.visit_kind === "car_wash" ? (es ? "Lavado adicional" : "Car Wash Add-On") : (es ? "Cuidado del Auto" : "Car Care"), Icon: Car, tone: "--pro-car" };
 }

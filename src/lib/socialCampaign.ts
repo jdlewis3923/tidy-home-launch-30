@@ -242,7 +242,7 @@ export const META_POSTS: CampaignPost[] = [
     title: "Lawn from $45 a month",
     zip: "33186",
     en: `Lawn care from $45 a month.\n\nMow, edge, trim, blow down. Hard surfaces blown clear; clippings mulched back into the lawn.`,
-    es: `Cuidado de grama desde $45 al mes.\n\nCortar, bordear, recortar y soplar. Superficies duras despejadas; la grama cortada se tritura y queda en el césped.`,
+    es: `Cuidado de grama desde $45 al mes.\n\nCortar, bordear, recortar y soplar. Superficies duras despejadas; la grama cortada se tritura y queda en la grama.`,
   },
   {
     post_number: 4,
@@ -446,7 +446,7 @@ export const META_POSTS: CampaignPost[] = [
     title: "Lawn care from $45 a month",
     zip: "33186",
     en: `Lawn care in ${N["33186"]}, from $45 a month.\n\nMow, edge, trim and blow down — hard surfaces blown clear, clippings mulched back into the lawn, every used gate closed and latched.\n\nAdd it to cleaning or car care and it's all one plan, one bill.`,
-    es: `Cuidado de grama en ${N["33186"]}, desde $45 al mes.\n\nCortamos, bordeamos, recortamos y soplamos — despejamos las superficies duras, trituramos la grama cortada y la dejamos en el césped, y cerramos y aseguramos cada portón usado.\n\nCombínalo con limpieza o cuidado del carro: un solo plan, una sola factura.`,
+    es: `Cuidado de grama en ${N["33186"]}, desde $45 al mes.\n\nCortamos, bordeamos, recortamos y soplamos — despejamos las superficies duras, trituramos la grama cortada y la dejamos en la grama, y cerramos y aseguramos cada portón usado.\n\nCombínalo con limpieza o cuidado del carro: un solo plan, una sola factura.`,
   },
   {
     post_number: 33,

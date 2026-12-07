@@ -38,7 +38,7 @@ export type KitItem = {
 
 export const KIT_SERVICE_LABEL: Record<KitServiceKey, { en: string; es: string }> = {
   cleaning: { en: "House cleaning", es: "Limpieza del hogar" },
-  lawn: { en: "Lawn care", es: "Cuidado del césped" },
+  lawn: { en: "Lawn care", es: "Cuidado de la grama" },
   car: { en: "Car care", es: "Cuidado del Auto" },
 };
 
@@ -62,7 +62,7 @@ export const KIT_BY_SERVICE: Record<KitServiceKey, KitItem[]> = {
 /** Normalizes any stored service string onto a kit service key. */
 export function kitServiceKey(service: string | null | undefined): KitServiceKey {
   const s = (service ?? "").toLowerCase();
-  if (s.includes("lawn") || s.includes("césped") || s.includes("cesped")) return "lawn";
+  if (s.includes("lawn") || s.includes("grama") || s.includes("cesped")) return "lawn";
   if (s.includes("car") || s.includes("detail") || s.includes("auto")) return "car";
   return "cleaning";
 }

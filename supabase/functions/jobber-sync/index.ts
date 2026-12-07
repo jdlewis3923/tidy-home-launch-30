@@ -571,6 +571,19 @@ function yesNo(a: any): boolean | null {
   if (/"yesNoOptionId"\s*:\s*0|"(text|value|answer)"\s*:\s*"Yes"/i.test(s)) return true;
   return null;
 }
+// Question ids for questions added in the Connecteam UI, resolved by title from the latest stored form read.
+let reportIdCache: { nextNotes: string; issueFound: string } | null = null;
+export function reportQuestionIdsFrom(questions: any[]): { nextNotes: string; issueFound: string } {
+  const find = (re: RegExp) => String((questions ?? []).find((q: any) => re.test(String(q?.title ?? '')))?.questionId ?? '');
+  return { nextNotes: find(/notes for next visit|notas para la pr[oó]xima visita/i), issueFound: find(/issue found|problema encontrado/i) };
+}
+async function reportQuestionIds(db: SupabaseClient) {
+  if (reportIdCache) return reportIdCache;
+  const { data } = await db.from('connecteam_readback').select('payload').eq('key', 'visit_report_form').order('created_at', { ascending: false }).limit(1).maybeSingle();
+  const p: any = data?.payload ?? {};
+  reportIdCache = reportQuestionIdsFrom(p.raw?.data?.questions ?? p.questions ?? []);
+  return reportIdCache;
+}
 function textOf(a: any): string { if (!a) return ''; return String(a.value ?? a.text ?? a.answer ?? a.openEndedAnswer ?? '').trim(); }
 const tokens = (s: string) => new Set(String(s).toLowerCase().match(/[a-z0-9]+/g) ?? []);
 
@@ -656,11 +669,14 @@ async function persistPhotos(db: SupabaseClient, mirrorId: string, kind: string,
 async function processReport(db: SupabaseClient, s: any, sid: string, v: any, opts: { emailTo?: string } = {}) {
     const before = urlsIn(answer(s, Q.before)); const after = urlsIn(answer(s, Q.after)); const issuePhotos = urlsIn(answer(s, Q.issuePhotos));
     const checklist = yesNo(answer(s, Q.checklist)); const locked = yesNo(answer(s, Q.locked)); const issues = textOf(answer(s, Q.issues));
-    const nextNotes = textOf(answer(s, Q.nextNotes)) || textOf(answerNamed(s, /notes for next visit|notas para la próxima visita/i));
+    const ids = await reportQuestionIds(db);
+    const nextNotes = textOf(answer(s, Q.nextNotes || ids.nextNotes)) || textOf(answerNamed(s, /notes for next visit|notas para la próxima visita/i));
+    const issueFound = yesNo(answer(s, ids.issueFound) ?? answerNamed(s, /issue found|problema encontrado/i));
+    const testOnly = { is_test: v.is_test === true };
     const completedAt = new Date(Number(s.submissionTimestamp ?? Date.now() / 1000) * 1000).toISOString();
     const { data: pay } = await db.rpc('contractor_visit_pay_cents', { _service: v.service_line, _size: v.size_tier ?? 1, _cadence: 'monthly', _tier: null, _surcharge: false, _visit_kind: v.visit_kind });
     const pb = await persistPhotos(db, v.id, 'before', before, completedAt); const pa = await persistPhotos(db, v.id, 'after', after, completedAt);
-    if (pb.failed + pa.failed) await alert(db, `photo_copy_fail:${v.jobber_visit_id}`, 'Visit photos could not be copied to Tidy storage', `${v.title}: ${pb.failed + pa.failed} photo(s) kept as Connecteam links only.`, 'digest');
+    if (pb.failed + pa.failed) await alert(db, `photo_copy_fail:${v.jobber_visit_id}`, 'Visit photos could not be copied to Tidy storage', `${v.title}: ${pb.failed + pa.failed} photo(s) kept as Connecteam links only.`, 'digest', testOnly);
     await db.from('jobber_visits').update({ report_submission_id: sid, before_photos: pb.stored, after_photos: pa.stored, checklist_done: checklist, locked_up: locked,
       issues: issues || null, next_visit_notes: nextNotes || null, completed_at: completedAt, status: 'complete', pro_pay_cents: pay ?? null, updated_at: new Date().toISOString() }).eq('id', v.id);
     if (v.user_id) {
@@ -669,12 +685,13 @@ async function processReport(db: SupabaseClient, s: any, sid: string, v: any, op
     }
     let jobberErr = '';
     try { await gql(db, `mutation($v:EncodedId!,$i:VisitCompleteInput){visitComplete(visitId:$v,input:$i){visit{id isComplete} userErrors{message path}}}`, { v: v.jobber_visit_id, i: { completedAt } }); }
-    catch (e) { jobberErr = (e as Error).message; await alert(db, `jobber_complete_fail:${v.jobber_visit_id}`, 'Could not mark Jobber visit complete', `${v.title}: ${jobberErr}`, 'digest'); }
+    catch (e) { jobberErr = (e as Error).message; await alert(db, `jobber_complete_fail:${v.jobber_visit_id}`, 'Could not mark Jobber visit complete', `${v.title}: ${jobberErr}`, 'digest', testOnly); }
     // Pay lines are built by pro-pay from completed visits (Friday statement).
-    if (checklist === false || locked === false || issues) {
+    if (checklist === false || locked === false || issues || issueFound === true) {
       await alert(db, `visit_report_problem:${v.jobber_visit_id}`, `Visit problem reported: ${v.title}`,
-        [checklist === false ? 'Checklist NOT done.' : '', locked === false ? 'Home/car NOT locked up.' : '', issues ? `Issues: ${issues}` : '', issuePhotos.length ? `Photos: ${issuePhotos.join(' ')}` : ''].filter(Boolean).join('\n'),
-        'urgent', { jobber_visit_id: v.jobber_visit_id });
+        [issueFound === true ? 'Pro answered: Issue found = YES.' : '', checklist === false ? 'Checklist NOT done.' : '', locked === false ? 'Home/car NOT locked up.' : '', issues ? `Issues: ${issues}` : '', issuePhotos.length ? `Photos: ${issuePhotos.join(' ')}` : ''].filter(Boolean).join('\n'),
+        'urgent', { jobber_visit_id: v.jobber_visit_id, ...testOnly });
+      if (v.is_test === true) await log(db, 'visit_report_problem', 'success', 'test visit: owner alert suppressed', { jobber_visit_id: v.jobber_visit_id, issue_found: issueFound, is_test: true });
     }
     // Every member (no rating gate, per Google policy) gets one review request after their 2nd completed visit.
     if (!v.is_test && v.user_id) {
@@ -697,7 +714,7 @@ async function emailCustomer(db: SupabaseClient, v: any, after: string[], forceT
   if (!email) { const { data: u } = await db.auth.admin.getUserById(v.user_id); email = u?.user?.email; if (!email || EXCLUDED_EMAIL.test(email)) return { sent: false, reason: 'excluded' }; }
   const { data: prof } = v.user_id ? await db.from('profiles').select('language, first_name').eq('user_id', v.user_id).maybeSingle() : { data: null as any };
   const es = String(prof?.language ?? 'en').trim() === 'es';
-  const svc = { cleaning: es ? 'limpieza' : 'cleaning', lawn: es ? 'césped' : 'lawn care', detailing: es ? 'cuidado del auto' : 'car care' }[v.service_line as string] ?? (es ? 'visita' : 'visit');
+  const svc = { cleaning: es ? 'limpieza' : 'cleaning', lawn: es ? 'grama' : 'lawn care', detailing: es ? 'cuidado del auto' : 'car care' }[v.service_line as string] ?? (es ? 'visita' : 'visit');
   const imgs = after.slice(0, 6).map((u) => `<img src="${esc(u)}" alt="" width="260" style="width:260px;max-width:48%;border-radius:10px;margin:4px;display:inline-block">`).join('');
   const res = await sendBrevoEmail({
     to: [{ email }], marketing: false,
@@ -904,7 +921,7 @@ async function testShiftNotes(db: SupabaseClient, testUserId: string) {
     }
     const pass = samples.cleaning_en.includes('Size 2') && samples.cleaning_en.includes('Inside Oven Clean · GIFT [PHOTO]')
       && samples.cleaning_es.includes('Limpieza interior del horno') && samples.lawn_en.includes('Mow all turf')
-      && samples.lawn_es.includes('Corte todo el césped') && samples.car_wash_en.includes('Hand wash')
+      && samples.lawn_es.includes('Corte todo la grama') && samples.car_wash_en.includes('Hand wash')
       && samples.car_wash_es.includes('Lavado a mano');
     if (!pass) throw new Error('rendered_note_assertion_failed');
     return { pass, provider_writes: false, messages_sent: false, samples };
@@ -917,13 +934,13 @@ async function testShiftNotes(db: SupabaseClient, testUserId: string) {
 
 // ---------- one-off Connecteam readback (form + unpublished open QA shifts) ----------
 async function ctReadback(db: SupabaseClient, testUserId: string, only?: string) {
-  const { ct, createShift, updateShift, getShift, deleteShift } = await import('../_shared/connecteam.ts');
+  const { ct, createShift, updateShift, getShift, deleteShift, CT_SCHEDULER_ID } = await import('../_shared/connecteam.ts');
   const save = (key: string, payload: unknown) => db.from('connecteam_readback').insert({ key, payload });
   // Sweep any QA readback shift a cut-off earlier run left behind (unpublished, open, never seen by a Pro).
   try {
     const now = Math.floor(Date.now() / 1000);
     const list: any = await ct('GET', `/scheduler/v1/schedulers/${CT_SCHEDULER_ID}/shifts?startTime=${now}&endTime=${now + 60 * 86400}&limit=500`);
-    const stale = (list?.data?.shifts ?? []).filter((x: any) => String(x.title ?? '').startsWith('[QA readback]'));
+    const stale = (list?.data?.shifts ?? []).filter((x: any) => /^\[QA readback\]/.test(String(x.title ?? '')) || /qa-readback-/.test(JSON.stringify(x.notes ?? '')));
     const swept: string[] = [];
     for (const x of stale) { try { await deleteShift(String(x.id)); swept.push(String(x.id)); } catch { /* keep going */ } }
     if (swept.length) await save('swept_stale_qa_shifts', { swept });
@@ -1022,6 +1039,39 @@ async function ctReadback(db: SupabaseClient, testUserId: string, only?: string)
     const pass = Object.values(checks).length > 0 && Object.values(checks).every(Boolean);
     await save(only ? `checks:${only}` : 'checks', { pass, checks, deleted, messages_sent: false });
   }
+}
+
+// One isolated test: a QA visit gets a simulated report with the two new questions answered.
+async function testReportFields(db: SupabaseClient, testUserId: string) {
+  const { data: u } = await db.auth.admin.getUserById(testUserId);
+  if (!/^qa\..*@tidytestmail\.com$/i.test(u.user?.email ?? '')) throw new Error('isolated_qa_member_required');
+  const { data: sub } = await db.from('subscriptions').select('id').eq('user_id', testUserId).eq('is_test', true).limit(1).maybeSingle();
+  reportIdCache = null; const ids = await reportQuestionIds(db);
+  const vid = `qa-reportfields-${Date.now()}`; const start = new Date(Date.now() - 3 * 3600000).toISOString();
+  await db.from('jobber_visits').insert({ jobber_visit_id: vid, subscription_id: sub?.id ?? null, user_id: testUserId, service_line: 'cleaning', size_tier: 2, visit_kind: 'standard', title: 'QA report fields', start_at: start, end_at: start, address: '9999 SW Test Ln, Miami, FL 33156', customer_first_name: 'QA', status: 'scheduled', is_test: true, raw: {} });
+  const { data: v } = await db.from('jobber_visits').select('*').eq('jobber_visit_id', vid).single();
+  const note = `QA test note ${new Date().toISOString().slice(11, 16)}: side gate sticks, lift to open.`;
+  const sub2 = { formSubmissionId: `sim-fields-${Date.now()}`, formId: CT_VISIT_REPORT_FORM_ID, submittingUserId: CT_OWNER_USER_ID, submissionTimestamp: Math.floor(Date.now() / 1000),
+    answers: [
+      { questionId: `${Q.checklist}-sim`, questionType: 'yesNo', yesNoOptionId: 0 }, { questionId: `${Q.locked}-sim`, questionType: 'yesNo', yesNoOptionId: 0 },
+      { questionId: ids.nextNotes, questionType: 'openEnded', value: note }, { questionId: ids.issueFound, questionType: 'yesNo', yesNoOptionId: 0 },
+    ] };
+  const t0 = new Date().toISOString();
+  await processReport(db, sub2, sub2.formSubmissionId, v);
+  const { data: after } = await db.from('jobber_visits').select('next_visit_notes,status').eq('id', v.id).single();
+  // Build the NEXT visit's shift notes (storage only, nothing sent to Connecteam) and look for the note there.
+  const nextVisit = { ...v, id: undefined, jobber_visit_id: `${vid}-next`, start_at: new Date(Date.now() + 2 * 86400000).toISOString(), connecteam_shift_id: null };
+  const nextEn = await buildVisitShiftNotes(db, nextVisit, { language: 'en', storageOnly: true }).catch((e) => ({ error: String(e) }));
+  const nextEs = await buildVisitShiftNotes(db, nextVisit, { language: 'es', storageOnly: true }).catch((e) => ({ error: String(e) }));
+  const prof = [nextEn, nextEs];
+  const { data: logs } = await db.from('integration_logs').select('event').gte('created_at', t0).eq('event', 'visit_report_problem');
+  const { count: realAlerts } = await db.from('admin_alerts').select('id', { count: 'exact', head: true }).like('dedupe_key', `%${vid}%`);
+  const result = { mapped_ids: ids, notes_saved_on_visit: after?.next_visit_notes === note, next_shift_notes_en_has_note: JSON.stringify(nextEn).includes(note), next_shift_notes_es_has_note: JSON.stringify(nextEs).includes(note), profile_has_note: JSON.stringify(prof).includes(note),
+    issue_alert_triggered: (logs ?? []).length > 0, owner_alerts_written_for_test: realAlerts ?? 0, note };
+  await db.from('jobber_visits').delete().eq('jobber_visit_id', vid).eq('is_test', true);
+  await db.from('member_service_profile').delete().eq('user_id', testUserId);
+  await db.from('connecteam_readback').insert({ key: 'report_fields_test', payload: result });
+  return result;
 }
 
 const TEST_PHOTO = (n: string) => `https://jointidy.co/og-founding.jpg?test=${n}`;
@@ -1386,6 +1436,34 @@ Deno.serve(withCronCompletion(async (req) => {
         const job = ctReadback(db, String(body.test_user_id ?? ''), body.only ? String(body.only) : undefined).catch((e) => db.from('connecteam_readback').insert({ key: 'error', payload: { error: String(e) } }));
         (globalThis as any).EdgeRuntime?.waitUntil?.(job);
         return jsonResponse({ ok: true, started: true });
+      }
+      case 'form_readback': {
+        if (auth.ok && auth.kind !== 'service_role') return jsonResponse({ error: 'service_role_only' }, 403);
+        const form: any = await ct('GET', `/forms/v1/forms/${CT_VISIT_REPORT_FORM_ID}`);
+        const questions = form?.data?.questions ?? [];
+        await db.from('connecteam_readback').insert({ key: 'visit_report_form', payload: { form_id: CT_VISIT_REPORT_FORM_ID, name: form?.data?.formName ?? null, questions, raw: form } });
+        reportIdCache = null;
+        return jsonResponse({ ok: true, result: { name: form?.data?.formName, questions: questions.map((q: any) => ({ id: q.questionId, type: q.questionType, required: q.submissionRequired, title: q.title })), mapped: reportQuestionIdsFrom(questions) } });
+      }
+      case 'sweep_qa_shifts': {
+        if (auth.ok && auth.kind !== 'service_role') return jsonResponse({ error: 'service_role_only' }, 403);
+        const now = Math.floor(Date.now() / 1000); const found: string[] = []; const deleted: string[] = [];
+        for (const pub of ['', '&isPublished=false', '&isPublished=true']) {
+          const list: any = await ct('GET', `/scheduler/v1/schedulers/${CT_SCHEDULER_ID}/shifts?startTime=${now - 86400}&endTime=${now + 90 * 86400}&limit=500${pub}`);
+          for (const x of list?.data?.shifts ?? []) {
+            if (!(/^\[QA readback\]/.test(String(x.title ?? '')) || /qa-readback-/.test(JSON.stringify(x.notes ?? '')))) continue;
+            const id = String(x.id); if (found.includes(id)) continue; found.push(id);
+            await deleteShift(id); deleted.push(id);
+          }
+        }
+        const after: any = await ct('GET', `/scheduler/v1/schedulers/${CT_SCHEDULER_ID}/shifts?startTime=${now - 86400}&endTime=${now + 90 * 86400}&limit=500`);
+        const remaining = (after?.data?.shifts ?? []).filter((x: any) => /^\[QA readback\]/.test(String(x.title ?? '')) || /qa-readback-/.test(JSON.stringify(x.notes ?? ''))).map((x: any) => String(x.id));
+        await db.from('connecteam_readback').insert({ key: 'qa_sweep', payload: { found, deleted, remaining } });
+        return jsonResponse({ ok: true, result: { found, deleted, remaining } });
+      }
+      case 'test_report_fields': {
+        if (auth.ok && auth.kind !== 'service_role') return jsonResponse({ error: 'service_role_only' }, 403);
+        return jsonResponse({ ok: true, result: await testReportFields(db, String(body.test_user_id ?? '')) });
       }
       case 'test_shift_notes': return jsonResponse({ ok: true, result: await testShiftNotes(db, body.test_user_id) });
       case 'register_webhooks': return jsonResponse({ ok: true, result: await registerWebhooks(db) });

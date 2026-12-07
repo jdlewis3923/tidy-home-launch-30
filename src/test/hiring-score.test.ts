@@ -106,7 +106,7 @@ describe("texts", () => {
     const msg = text1("Maria Lopez", "lawn");
     expect(msg).toContain("Hi Maria");
     expect(msg).toContain("lawn care");
-    expect(msg).toContain("cuidado de césped");
+    expect(msg).toContain("cuidado de grama");
   });
 
   it("builds the follow-up", () => {

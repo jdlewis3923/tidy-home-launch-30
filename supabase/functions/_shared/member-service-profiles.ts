@@ -140,7 +140,7 @@ export async function buildVisitShiftNotes(
     const sqft = homeValue(homeProfile, ['home_sq_ft', 'sq_ft', 'square_feet']);
     if (sqft) details.push(detail(`Home: ${sqft} sq ft · Size ${visit.size_tier}`, `Hogar: ${sqft} pies² · Tamaño ${visit.size_tier}`));
   }
-  if (serviceLine === 'lawn' && sub?.lawn_measured_sqft) details.push(detail(`Verified turf: ${sub.lawn_measured_sqft} sq ft`, `Césped verificado: ${sub.lawn_measured_sqft} pies²`));
+  if (serviceLine === 'lawn' && sub?.lawn_measured_sqft) details.push(detail(`Verified turf: ${sub.lawn_measured_sqft} sq ft`, `Grama verificada: ${sub.lawn_measured_sqft} pies²`));
   if (serviceLine === 'detailing') {
     const vehicle = [car.vehicle_year, car.vehicle_make, car.vehicle_model, car.vehicle_color].map(text).filter(Boolean).join(' ');
     if (vehicle) details.push(detail(`Vehicle: ${vehicle}`, `Vehículo: ${vehicle}`));

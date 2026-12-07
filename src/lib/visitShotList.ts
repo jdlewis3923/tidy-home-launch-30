@@ -19,10 +19,10 @@ export const SHOT_LIST: Record<string, { label: string; shots: Shot[] }> = {
     ],
   },
   lawn: {
-    label: "Lawn care / Cuidado del césped",
+    label: "Lawn care / Cuidado de la grama",
     shots: [
-      ["Front lawn, wide, from the street", "Césped del frente, toma amplia, desde la calle"],
-      ["Back lawn, wide", "Césped de atrás, toma amplia"],
+      ["Front lawn, wide, from the street", "Grama del frente, toma amplia, desde la calle"],
+      ["Back lawn, wide", "Grama de atrás, toma amplia"],
       ["Edges along the driveway and sidewalk", "Bordes junto a la entrada y la acera"],
       ["Clean driveway and walkways when finished", "Entrada y caminos limpios al terminar"],
     ],

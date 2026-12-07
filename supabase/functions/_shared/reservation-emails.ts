@@ -52,7 +52,14 @@ export function reservationConfirmEmail(r: { first_name: string; services: strin
   return { subject, html };
 }
 
-export function reservationConfirmSms(first: string, cfg: LaunchConfig, services: string[], lang: 'en' | 'es' = 'en', partner?: string | null) {
+/** Give $50 / Get $50 personal link for a reservation's own referral code. */
+export const referralLink = (code: string) => `jointidy.co/refer?ref=${code}`;
+export const referralLine = (code: string, lang: 'en' | 'es') => lang === 'es' ? `Da $50, recibe $50: comparte tu enlace ${referralLink(code)}` : `Give $50, get $50 — share your link: ${referralLink(code)}`;
+export function reservationConfirmSms(first: string, cfg: LaunchConfig, services: string[], lang: 'en' | 'es' = 'en', partner?: string | null, referralCode?: string | null) {
+  const withPartner = reservationConfirmSmsPartner(first, cfg, services, lang, partner);
+  return referralCode ? `${withPartner} ${referralLine(referralCode, lang)}` : withPartner;
+}
+function reservationConfirmSmsPartner(first: string, cfg: LaunchConfig, services: string[], lang: 'en' | 'es', partner?: string | null) {
   const base = reservationConfirmSmsBase(first, cfg, services, lang);
   if (!partner) return base;
   return base.replace(/ (Questions|Preguntas):/, lang === 'es' ? ` Cortesía de ${partner}: $50 de crédito en tu primer mes. $1:` : ` Courtesy of ${partner}: $50 credit on your first month. $1:`);
@@ -111,11 +118,14 @@ export async function logEmail(admin: any, template: string, to: string, subject
 }
 
 // Founding and standard reservation confirmations share Justin's exact approved design.
-export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = [], partner?: { name: string; creditCents: number } | null) {
+export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = [], partner?: { name: string; creditCents: number } | null, referralCode?: string | null) {
  const es = r.lang === 'es';
  const line = startsLine(cfg, es ? 'es' : 'en', (r.lines ?? []).map(l=>l.service), 'long', true);
  const pStyle = 'margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937';
- const paragraphs = partner ? `<p class="f" style="${pStyle}">${es?'Sin cargo hoy.':'No charge today.'} ${esc(line)}${line ? '.' : ''}</p><p class="f" style="${pStyle}"><b>${esc(es?`Cortesía de ${partner.name}: $${partner.creditCents/100} de crédito en tu primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`)}</b></p>` : undefined;
+ const refer = referralCode ? `<p class="f" style="${pStyle}"><b>${es ? 'Da $50, recibe $50: comparte tu enlace' : 'Give $50, get $50 — share your link'}</b><br><a href="https://${referralLink(referralCode)}" style="color:#2563EB">${referralLink(referralCode)}</a></p>` : '';
+ const base = `<p class="f" style="${pStyle}">${es?'Sin cargo hoy.':'No charge today.'} ${esc(line)}${line ? '.' : ''}</p>`;
+ const partnerP = partner ? `<p class="f" style="${pStyle}"><b>${esc(es?`Cortesía de ${partner.name}: $${partner.creditCents/100} de crédito en tu primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`)}</b></p>` : '';
+ const paragraphs = partner || refer ? base + partnerP + refer : undefined;
  return { subject: es ? `${r.first_name}, tu lugar está reservado` : `${r.first_name}, you're reserved`,
  html: reservationV2Html(r, {preview:line, starts:line, heading:es?'Tu lugar está reservado.':"You're reserved.", paragraphs, eyebrow:r.founding?(es?'RESERVA FUNDADORA':'FOUNDING RESERVATION'):(es?'RESERVA':'RESERVATION'), scopeRows}) };
 }

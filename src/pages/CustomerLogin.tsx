@@ -108,7 +108,7 @@ export default function CustomerLogin() {
   const es = language === 'es';
   const tiles = [
     { img: cleaningImg, Icon: Home, label: es ? 'Limpieza del Hogar' : 'House Cleaning', to: '/house-cleaning' },
-    { img: lawnImg, Icon: Leaf, label: es ? 'Cuidado del Césped' : 'Lawn Care', to: '/lawn-care' },
+    { img: lawnImg, Icon: Leaf, label: es ? 'Cuidado de la Grama' : 'Lawn Care', to: '/lawn-care' },
     { img: carImg, Icon: Car, label: es ? 'Cuidado del Auto' : 'Car Care', to: '/car-detailing' },
   ];
   const trust = [

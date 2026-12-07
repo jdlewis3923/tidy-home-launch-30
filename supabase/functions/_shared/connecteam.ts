@@ -11,6 +11,8 @@ export const CT_OWNER_USER_ID = 31157330;
 export class ConnecteamMissingKey extends Error { constructor() { super('connecteam_not_configured: CONNECTEAM_API_KEY is not set'); } }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const CT_MIN_GAP_MS = 1100;
+let lastCallAt = 0;
 
 export async function ct<T = any>(method: string, path: string, body?: unknown): Promise<T> {
   const key = Deno.env.get('CONNECTEAM_API_KEY');
@@ -18,6 +20,10 @@ export async function ct<T = any>(method: string, path: string, body?: unknown):
   let last: Error | null = null;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
+      // Pace every call to ~1 request per second so bursts never trip Connecteam's per-second limit.
+      const gap = CT_MIN_GAP_MS - (Date.now() - lastCallAt);
+      if (gap > 0) await sleep(gap);
+      lastCallAt = Date.now();
       const res = await fetch(`${CT_BASE}${path}`, {
         method,
         headers: { 'X-API-KEY': key, 'Content-Type': 'application/json', Accept: 'application/json' },

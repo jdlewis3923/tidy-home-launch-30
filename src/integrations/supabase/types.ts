@@ -3754,6 +3754,57 @@ export type Database = {
         }
         Relationships: []
       }
+      founding_recovery_sends: {
+        Row: {
+          channel: string
+          created_at: string
+          detail: NonNullable<Json>
+          due_at: string
+          id: string
+          kind: string
+          lead_id: string
+          sent_at: string | null
+          sms_key: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          due_at: string
+          id?: string
+          kind: string
+          lead_id: string
+          sent_at?: string | null
+          sms_key?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          due_at?: string
+          id?: string
+          kind?: string
+          lead_id?: string
+          sent_at?: string | null
+          sms_key?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "founding_recovery_sends_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "founding_partial_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       google_listing_cache: {
         Row: {
           fetched_at: string
@@ -9390,6 +9441,10 @@ export type Database = {
           preferred_time: string
           quote: NonNullable<Json>
           rate_card_version: number | null
+          referral_code: string | null
+          referred_by_code: string | null
+          referred_by_reservation_id: string | null
+          referred_by_user_id: string | null
           scope_acceptance_ref: string | null
           services: string[]
           session_id: string | null
@@ -9474,6 +9529,10 @@ export type Database = {
           preferred_time: string
           quote?: NonNullable<Json>
           rate_card_version?: number | null
+          referral_code?: string | null
+          referred_by_code?: string | null
+          referred_by_reservation_id?: string | null
+          referred_by_user_id?: string | null
           scope_acceptance_ref?: string | null
           services: string[]
           session_id?: string | null
@@ -9555,6 +9614,10 @@ export type Database = {
           preferred_time?: string
           quote?: NonNullable<Json>
           rate_card_version?: number | null
+          referral_code?: string | null
+          referred_by_code?: string | null
+          referred_by_reservation_id?: string | null
+          referred_by_user_id?: string | null
           scope_acceptance_ref?: string | null
           services?: string[]
           session_id?: string | null
@@ -12778,6 +12841,7 @@ export type Database = {
         Args: { _new_size: number; _note?: string; _review: string }
         Returns: Json
       }
+      admin_source_zip_counts: { Args: { _since: string }; Returns: Json }
       admin_storm_day: { Args: { _date: string; _zip: string }; Returns: Json }
       admin_unassigned_visits: {
         Args: Record<PropertyKey, never>
@@ -13193,12 +13257,35 @@ export type Database = {
           homes: number
         }[]
       }
+      founding_hood: { Args: { _zip: string }; Returns: string }
       founding_price_text_body: {
         Args: {
           _first: string
           _kind: string
           _lang: string
           _price_cents: number
+        }
+        Returns: string
+      }
+      founding_recovery_link: {
+        Args: {
+          _kind: string
+          _lang: string
+          _services: string[]
+          _zip: string
+        }
+        Returns: string
+      }
+      founding_recovery_schedule: {
+        Args: { _lead: string }
+        Returns: undefined
+      }
+      founding_recovery_sms_body: {
+        Args: {
+          _kind: string
+          _lang: string
+          _services: string[]
+          _zip: string
         }
         Returns: string
       }

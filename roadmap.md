@@ -814,3 +814,6 @@ Replaces v3/v4 hiring prompts and the 13 Oct stage order. Keeps: proof page, spe
 - [ ] Managed auth provider templates: not exposed by the audited Brevo template inventory; live provider-side reset/magic-link design remains unverified.
 - [x] Added /admin/email-gallery with 291 sample previews, desktop and 390px; admin flow verified.
 - [x] Four owner-only samples accepted by Brevo, 50 tests passed, 60 dependent functions deployed; publication requested after final checks.
+
+## Dec 7 hanger boost / Connecteam follow-ups
+- [ ] Dec 8 00:05–00:20 UTC: auto-run cleanup of leftover QA shifts, lawn (ES) and car-wash readbacks (Connecteam daily limit hit Dec 7). Verify connecteam_readback rows after.

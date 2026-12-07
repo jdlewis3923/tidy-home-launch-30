@@ -8,7 +8,7 @@ export interface ReservationEmailPlan {
 }
 export interface EmailScopeRow { service:string; section:string; text_en:string; text_es:string }
 const icon = (name:string, size:number, style='display:block;border:0') => `<img src="${RESERVATION_ICON_BASE}${name}.png" width="${size}" height="${size}" alt="" style="${style}">`;
-const names: Record<string,[string,string]> = {lawn:['Lawn Care','Cuidado del césped'],cleaning:['House Cleaning','Limpieza de casa'],detailing:['Car Care','Cuidado del auto'],car:['Car Care','Cuidado del auto'],car_care:['Car Care','Cuidado del auto']};
+const names: Record<string,[string,string]> = {lawn:['Lawn Care','Cuidado de la grama'],cleaning:['House Cleaning','Limpieza de casa'],detailing:['Car Care','Cuidado del auto'],car:['Car Care','Cuidado del auto'],car_care:['Car Care','Cuidado del auto']};
 const days:Record<string,string> = {Monday:'lunes',Tuesday:'martes',Wednesday:'miércoles',Thursday:'jueves',Friday:'viernes',Saturday:'sábado','Any day':'cualquier día'};
 const cadence:Record<string,[string,string]> = {monthly:['Once a month','Una vez al mes'],biweekly:['Every 2 weeks','Cada 2 semanas'],weekly:['Weekly','Cada semana']};
 export function emailServiceName(service:string,es:boolean){ return names[service]?.[es?1:0] ?? service; }
@@ -32,12 +32,12 @@ const shortRules:Array<[RegExp,string,string]> = [
  [/^Balcony/,'Balcony, pool area or outdoor spaces','Balcón, piscina o espacios exteriores'],
  [/^Mold/,'Mold, waste, bodily fluids or biohazards','Moho, desechos, fluidos o riesgos biológicos'],
  [/^Irrigation/,'Irrigation or sprinkler repair','Reparar riego o aspersores'],
- [/^Mow all turf/, 'Mow all turf, front and back','Corte de césped, frente y atrás'],
+ [/^Mow all turf/, 'Mow all turf, front and back','Corte de grama, frente y atrás'],
  [/^Edge driveways/,'Edge driveways, walkways and curbs','Bordes de entradas, caminos y bordillos'],
  [/^Line-trim around/,'Line-trim fences, trees, beds and A/C pads','Recorte: cercas, árboles, camas y A/C'],
  [/^Blow clippings/,'Blow clippings off hard surfaces','Soplar recortes de superficies duras'],
  [/^Pick up small debris/,'Pick up small debris (sticks, litter)','Recoger ramitas y basura pequeña'],
- [/^Clippings are mulched/,'Clippings mulched back into lawn','Recortes triturados sobre el césped'],
+ [/^Clippings are mulched/,'Clippings mulched back into lawn','Recortes triturados sobre la grama'],
  [/^Close and latch/,'Close and latch every gate used','Cerrar y asegurar cada portón usado'],
  [/^Hedge, bush/,'Hedge, bush or shrub trimming','Poda de setos y arbustos'],
  [/^Tree work/,'Tree work or palm frond removal','Trabajo en árboles o retiro de pencas'],
@@ -86,13 +86,13 @@ export async function reservationEmailGifts(admin:any,r:ReservationEmailPlan):Pr
  return {...r,gift_addons:r.gift_addons.map(key=>{const item=(data??[]).find((a:{addon_key:string})=>a.addon_key===key);return item?(r.lang==='es'?item.display_name_es||item.display_name:item.display_name):key;})};
 }
 const features:Record<string,Array<[string,string,string,string,string]>>={
- lawn:[['mow','Mow','all turf','Cortar','todo el césped'],['edge','Edge','driveways & curbs','Perfilar','entradas y bordillos'],['trim','Line-trim','around beds & trees','Recortar','jardineras y árboles'],['blow','Blow','clippings','Soplar','recortes'],['gate','Close & latch','gates','Cerrar y asegurar','portones']],
+ lawn:[['mow','Mow','all turf','Cortar','todo la grama'],['edge','Edge','driveways & curbs','Perfilar','entradas y bordillos'],['trim','Line-trim','around beds & trees','Recortar','jardineras y árboles'],['blow','Blow','clippings','Soplar','recortes'],['gate','Close & latch','gates','Cerrar y asegurar','portones']],
  cleaning:[['spray','Clean','kitchen surfaces','Limpiar','superficies de cocina'],['droplets','Clean','bathrooms','Limpiar','baños'],['vacuum','Vacuum & mop','floors','Aspirar y trapear','pisos'],['sparkles','Dust','reachable surfaces','Quitar polvo','superficies al alcance'],['bed','Make','beds','Tender','camas']],
  car_wash:[['droplets','Hand wash','and dry','Lavar a mano','y secar'],['car','Clean','wheels & tires','Limpiar','rines y llantas'],['sparkles','Wipe','door jambs','Limpiar','marcos de puertas'],['sun','Clean','glass & mirrors','Limpiar','vidrios y espejos'],['vacuum','Vacuum','mats & floors','Aspirar','tapetes y pisos']],
  car_detail:[['droplets','Extract','carpets & mats','Extraer','alfombras y tapetes'],['car','Clean','seats','Limpiar','asientos'],['sparkles','Clean','vents & crevices','Limpiar','rejillas y rendijas'],['spray','Clean','wheel wells','Limpiar','guardafangos'],['sun','Spray wax','on paint','Cera en aerosol','sobre la pintura']],
 };
 const needs:Record<string,Array<[string,string,string]>>={
- lawn:[['lock','Give gate access (code or unlocked) on your service day','Dar acceso al portón (código o abierto) el día del servicio'],['paw','Keep dogs inside during the visit','Mantener los perros dentro durante la visita'],['clear','Clear toys, hoses, furniture and anything else off the lawn','Retirar juguetes, mangueras, muebles y todo lo demás del césped']],
+ lawn:[['lock','Give gate access (code or unlocked) on your service day','Dar acceso al portón (código o abierto) el día del servicio'],['paw','Keep dogs inside during the visit','Mantener los perros dentro durante la visita'],['clear','Clear toys, hoses, furniture and anything else off the lawn','Retirar juguetes, mangueras, muebles y todo lo demás de la grama']],
  cleaning:[['lock','Give entry (lockbox, code or key)','Dar entrada (caja de llaves, código o llave)'],['paw','Secure pets during the visit','Mantener las mascotas seguras durante la visita'],['clear','Clear counters and floors of clutter','Despejar encimeras y pisos']],
  car:[['droplets','Park in reach of an outdoor spigot and outlet','Estacionar al alcance de una llave de agua y tomacorriente exteriores'],['lock','Leave the car unlocked or keys out','Dejar el auto sin seguro o las llaves disponibles'],['clear','Remove valuables from the car','Retirar objetos de valor del auto']],
 };
