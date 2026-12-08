@@ -66,6 +66,9 @@ const Index = () => {
     }
   }, [navigate]);
 
+  // The instant-paint /founding placeholder must not sit over the home hero.
+  useEffect(() => { document.getElementById("tidy-static-hero")?.remove(); }, []);
+
   // Scroll depth tracking
   useEffect(() => {
     const cleanup = initScrollTracking();
