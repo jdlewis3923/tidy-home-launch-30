@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { RESERVATIONS_MODE, FOUNDING_CAP } from "@/lib/launch";
 import { HERO_SUBLINE, FIRST_VISITS_LINE, fromPrice } from "@/lib/foundingTrust";
 import FoundingCounter from "@/components/FoundingCounter";
+import heroVideo from "@/assets/homepage-mobile-hero-20261004b.mp4.asset.json";
 import heroPoster from '@/assets/home-mobile-1080.webp.asset.json';
 import mobileSmall from '@/assets/home-mobile-600.webp.asset.json';
 import mobileAvif from '@/assets/home-mobile-1080.avif.asset.json';
 import mobileAvifSmall from '@/assets/home-mobile-600.avif.asset.json';
+import heroWideVideo from "@/assets/homepage-desktop-hero-20261004b.mp4.asset.json";
 import heroWidePoster from '@/assets/home-desktop-1920.webp.asset.json';
 import wideSmall from '@/assets/home-desktop-1000.webp.asset.json';
 import wideAvif from '@/assets/home-desktop-1920.avif.asset.json';
@@ -38,8 +40,9 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
         <source media="(max-width: 767px)" type="image/avif" srcSet={`${mobileAvifSmall.url} 600w, ${mobileAvif.url} 1080w`} sizes="100vw" />
         <source media="(max-width: 767px)" type="image/webp" srcSet={`${mobileSmall.url} 600w, ${heroPoster.url} 1080w`} sizes="100vw" />
         <source type="image/avif" srcSet={`${wideAvifSmall.url} 1000w, ${wideAvif.url} 1920w`} sizes="100vw" />
-        <img src={heroWidePoster.url} srcSet={`${wideSmall.url} 1000w, ${heroWidePoster.url} 1920w`} sizes="100vw" alt="Bright, tidy living room" width={1920} height={1080} fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center md:object-[center_55%]" />
+        <img src={heroWidePoster.url} srcSet={`${wideSmall.url} 1000w, ${heroWidePoster.url} 1920w`} sizes="100vw" alt="Miami home at sunset" width={1920} height={1080} fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center md:object-[center_55%]" />
       </picture>
+      {motionOk && <video src={phone ? heroVideo.url : heroWideVideo.url} poster={phone ? heroPoster.url : heroWidePoster.url} autoPlay loop muted playsInline preload="metadata" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-center md:object-[center_55%]" />}
 
       <div className="absolute inset-0 bg-navy/45" />
       {/* Mobile scrims: keep the pill/headline and the launch lines readable over the video. */}

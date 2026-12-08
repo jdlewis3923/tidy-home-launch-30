@@ -36,7 +36,7 @@ Every photograph below is a real stock photo from Unsplash, used under the Unspl
 | https://unsplash.com/photos/woman-uses-phone-while-drinking-tea-AvEYas-wFs0 | Woman uses phone while drinking tea | founding-step-reserve |
 | https://unsplash.com/photos/black-suv-parked-on-a-sunny-suburban-street-with-houses-4Dofvf-eUMs | Black suv parked on a sunny suburban street with houses | founding-suv-thumb |
 | https://unsplash.com/photos/lush-green-park-with-palm-trees-and-a-white-gazebo-RYSRr4YB-0o | Lush green park with palm trees and a white gazebo | founding-tropical-lawn |
-| https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-Alp8v3dpGh0 | a living room filled with furniture and a fire place | home-desktop, home-mobile, svc-cleaning |
+| https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-Alp8v3dpGh0 | a living room filled with furniture and a fire place | svc-cleaning (home hero restored to the original moving image, 8 Dec 2026) |
 | https://unsplash.com/photos/palm-trees-beside-house-ncO9sZRc8OI | palm trees beside house | lawn-care |
 | https://unsplash.com/photos/a-large-swimming-pool-surrounded-by-trees-at-night-Xx0yGiMshHo | a large swimming pool surrounded by trees at night | login-miami-dusk |
 | https://unsplash.com/photos/person-washing-vehicle-tire-G1WBNNhsn20 | person washing vehicle tire | member/arrival-car |
