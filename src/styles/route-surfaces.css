@@ -1753,3 +1753,26 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .founding-landing-hero .founding-cap-pill { margin-top: 12px; }
   .founding-first-visits, .founding-hero-copy > p.founding-first-visits { margin-top: 8px; }
 }
+
+/* Phone hero, tightened (8 Dec 2026): the ZIP heading and first ZIP button sit on the first screen at 375 and 390. Keep in step with the inline rule in index.html. */
+@media (max-width: 767px) {
+  header.founding-landing-hero { min-height: 340px; }
+  header.founding-landing-hero .founding-hero-copy { padding: 6px 0 50px; }
+  header.founding-landing-hero .founding-hero-copy h1 { font-size: 34px; }
+  header.founding-landing-hero .founding-hero-copy > p { margin-top: 6px; font-size: 15px; line-height: 1.35; }
+  header.founding-landing-hero .founding-hero-copy > p.founding-hero-serving { margin-bottom: 0; font-size: 14px; }
+  header.founding-landing-hero .founding-cap-pill { margin-top: 9px; padding: 6px 10px; }
+  header.founding-landing-hero .founding-cap-pill svg { width: 20px; height: 20px; }
+  header.founding-landing-hero .founding-hero-copy > p.founding-first-visits { margin-top: 6px; font-size: .78rem; }
+}
+
+/* Phones: the review row moves from the hero to just under the ZIP card; the card's stepper and heading band tighten. */
+.founding-review-strip--below { display: none; }
+@media (max-width: 767px) {
+  .founding-review-strip.founding-review-strip--hero { display: none; }
+  .founding-review-strip.founding-review-strip--below { display: flex; margin: 18px 0 0; padding: 0 18px 2px; }
+  .founding-review-strip--below li { background: hsl(var(--navy)); }
+  .founding-quote-card > .checkout-steps { padding-bottom: 10px; }
+  .founding-quote-card > .checkout-header-band { margin-bottom: 12px; }
+  .founding-quote-card > .checkout-header-band > div { padding-top: 14px; padding-bottom: 14px; }
+}

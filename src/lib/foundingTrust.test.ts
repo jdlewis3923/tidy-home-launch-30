@@ -58,7 +58,7 @@ describe("corporate concierge line (Dec 8 correction)", () => {
   });
   it("uses the owner's wording and does not claim seven-day answering", () => {
     expect(CONCIERGE.lead.en).toBe("Questions? Our concierge team answers:");
-    expect(CONCIERGE.tail).toEqual({ en: "call or text", es: "llame o escriba" });
+    expect(CONCIERGE.tail).toEqual({ en: "call or text", es: "llama o escribe" });
     expect(JSON.stringify(CONCIERGE)).not.toMatch(/7 d/);
   });
 });

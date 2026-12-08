@@ -1,5 +1,5 @@
 /**
- * Trust and clarity copy for /founding, the home page and the service pages (EN + Miami Spanish) and the small rules behind it.
+ * Trust and clarity copy for /founding, the home page and the service pages (EN + Miami Spanish, always "tú") and the small rules behind it.
  * Prices and visit counts come from the pricing canon; review text is always verbatim.
  */
 import { SIZE_PRICES } from "@/lib/pricing-canon";
@@ -15,7 +15,7 @@ export const HERO_SUBLINE: Copy = {
 };
 export const HANGER_SUBLINE: Copy = {
   en: "You found our card on your door. Here's your founding price, in 60 seconds.",
-  es: "Encontró nuestra tarjeta en su puerta. Aquí está su precio fundador, en 60 segundos.",
+  es: "Encontraste nuestra tarjeta en tu puerta. Aquí está tu precio fundador, en 60 segundos.",
 };
 /** Owner-set month (Dec 8 2026). Exact dates stay private until start dates are public. */
 export const FIRST_VISITS_LINE: Copy = {
@@ -26,12 +26,12 @@ export const FIRST_VISITS_LINE: Copy = {
 export const heroSubline = (src: string, lang: Lang) => (/^hanger/i.test(src) ? HANGER_SUBLINE : HERO_SUBLINE)[lang];
 
 export const COMPARE = {
-  heading: { en: "Already have help? Here's what changes.", es: "¿Ya tiene ayuda? Esto es lo que cambia." } as Copy,
+  heading: { en: "Already have help? Here's what changes.", es: "¿Ya tienes ayuda? Esto es lo que cambia." } as Copy,
   typical: { en: "Typical arrangement", es: "Arreglo habitual" } as Copy,
   tidy: { en: "With Tidy", es: "Con Tidy" } as Copy,
   rows: [
     { key: "cover", label: { en: "Sick days and vacations", es: "Enfermedad y vacaciones" }, typical: { en: "The visit just doesn't happen", es: "La visita simplemente no ocurre" }, tidy: { en: "A backup Pro comes the same week", es: "Un Pro de respaldo va esa misma semana" } },
-    { key: "insurance", label: { en: "Insurance", es: "Seguro" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es suya" }, tidy: { en: "Every Pro is insured and background-checked", es: "Cada Pro tiene seguro y verificación de antecedentes" } },
+    { key: "insurance", label: { en: "Insurance", es: "Seguro" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es tuya" }, tidy: { en: "Every Pro is insured and background-checked", es: "Cada Pro tiene seguro y verificación de antecedentes" } },
     { key: "manage", label: { en: "Managing it", es: "Coordinación" }, typical: { en: "Texts, cash, reminders, chasing", es: "Mensajes, efectivo, recordatorios, seguimiento" }, tidy: { en: "One bill, one app, a photo report after every visit", es: "Una factura, una app y un reporte con fotos después de cada visita" } },
   ] as { key: "cover" | "insurance" | "manage"; label: Copy; typical: Copy; tidy: Copy }[],
 };
@@ -40,7 +40,7 @@ type CompareRow = (typeof COMPARE.rows)[number];
 /** Lawn pages lead with lawn rows: missed mows, insurance, one bill. */
 export const COMPARE_LAWN_ROWS: CompareRow[] = [
   { key: "cover", label: { en: "Rain and vacations", es: "Lluvia y vacaciones" }, typical: { en: "The mow gets missed", es: "El corte se pierde" }, tidy: { en: "A backup crew comes the same week", es: "Un equipo de respaldo va esa misma semana" } },
-  { key: "insurance", label: { en: "Insurance", es: "Seguro" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es suya" }, tidy: { en: "Every Pro is insured and background-checked", es: "Cada Pro tiene seguro y verificación de antecedentes" } },
+  { key: "insurance", label: { en: "Insurance", es: "Seguro" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es tuya" }, tidy: { en: "Every Pro is insured and background-checked", es: "Cada Pro tiene seguro y verificación de antecedentes" } },
   { key: "manage", label: { en: "Managing it", es: "Coordinación" }, typical: { en: "Cash, texts, chasing", es: "Efectivo, mensajes, seguimiento" }, tidy: { en: "One bill and a photo report after every visit", es: "Una factura y un reporte con fotos después de cada visita" } },
 ];
 export const compareRows = (lead: "cleaning" | "lawn" = "cleaning") => (lead === "lawn" ? COMPARE_LAWN_ROWS : COMPARE.rows);
@@ -50,9 +50,9 @@ export const AFTER_RESERVE = {
   eyebrow: { en: "Four steps", es: "Cuatro pasos" } as Copy,
   heading: { en: "What happens after you reserve", es: "Qué pasa después de reservar" } as Copy,
   steps: [
-    { h: { en: "Reserve your spot", es: "Reserve su lugar" }, d: { en: "Free. No card.", es: "Gratis. Sin tarjeta." } },
-    { h: { en: "We confirm your home size", es: "Confirmamos el tamaño de su hogar" }, d: { en: "By text, within 24 hours.", es: "Por mensaje de texto, en 24 horas." } },
-    { h: { en: "You approve your final price", es: "Usted aprueba su precio final" }, d: { en: "Nothing is charged before you confirm.", es: "No se cobra nada antes de que confirme." } },
+    { h: { en: "Reserve your spot", es: "Reserva tu lugar" }, d: { en: "Free. No card.", es: "Gratis. Sin tarjeta." } },
+    { h: { en: "We confirm your home size", es: "Confirmamos el tamaño de tu hogar" }, d: { en: "By text or email, within 24 hours.", es: "Por mensaje de texto o correo, en 24 horas." } },
+    { h: { en: "You approve your final price", es: "Tú apruebas tu precio final" }, d: { en: "Nothing is charged before you confirm.", es: "No se cobra nada antes de que confirmes." } },
     { h: { en: "First visit in January", es: "Primera visita en enero" }, d: { en: "Perfect, or it's free.", es: "Perfecta, o es gratis." } },
   ] as { h: Copy; d: Copy }[],
 };
@@ -63,13 +63,13 @@ export const AFTER_RESERVE = {
  */
 export const CONCIERGE = {
   lead: { en: "Questions? Our concierge team answers:", es: "¿Preguntas? Nuestro equipo de concierge responde:" } as Copy,
-  tail: { en: "call or text", es: "llame o escriba" } as Copy,
+  tail: { en: "call or text", es: "llama o escribe" } as Copy,
 };
 
 /** Step 2 names what is measured: the lawn on lawn pages, the home everywhere else. */
 export function afterReserveSteps(lead: "cleaning" | "lawn" = "cleaning") {
   if (lead !== "lawn") return AFTER_RESERVE.steps;
-  return AFTER_RESERVE.steps.map((step, i) => i === 1 ? { ...step, h: { en: "We confirm your lawn size", es: "Confirmamos el tamaño de su grama" } } : step);
+  return AFTER_RESERVE.steps.map((step, i) => i === 1 ? { ...step, h: { en: "We confirm your lawn size", es: "Confirmamos el tamaño de tu grama" } } : step);
 }
 
 export const CAR_CHIP: Copy = { en: "Priority list", es: "Lista prioritaria" };

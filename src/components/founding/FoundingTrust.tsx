@@ -41,10 +41,11 @@ export function AfterReserveSteps({ lang, compact = false }: { lang: Lang; compa
 }
 
 /** Real Google review excerpts, shown whole. Renders nothing when none qualify. */
-export function FoundingReviewStrip({ reviews, lang }: { reviews: ReviewExcerpt[]; lang: Lang }) {
+/** placement: "hero" shows on wide screens; "below" shows on phones under the ZIP card, so the ZIP buttons stay on the first screen. */
+export function FoundingReviewStrip({ reviews, lang, placement = "hero" }: { reviews: ReviewExcerpt[]; lang: Lang; placement?: "hero" | "below" }) {
   if (!reviews.length) return null;
   return (
-    <ul className="founding-review-strip" data-testid="founding-review-strip" aria-label={lang === "es" ? "Reseñas de Google" : "Google reviews"} tabIndex={0}>
+    <ul className={`founding-review-strip founding-review-strip--${placement}`} data-testid={placement === "hero" ? "founding-review-strip" : "founding-review-strip-below"} aria-label={lang === "es" ? "Reseñas de Google" : "Google reviews"} tabIndex={0}>
       {reviews.map(r => <li key={r.id}><span aria-label={lang === "es" ? "5 de 5 estrellas" : "5 out of 5 stars"}>★★★★★</span><cite>{r.name}</cite><q>{r.text}</q></li>)}
     </ul>
   );

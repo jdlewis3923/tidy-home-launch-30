@@ -9603,6 +9603,54 @@ export type Database = {
         }
         Relationships: []
       }
+      reservation_size_confirmations: {
+        Row: {
+          alerted_at: string | null
+          channel: string | null
+          claimed_at: string | null
+          created_at: string
+          detail: Json | null
+          kind: string | null
+          reservation_id: string
+          sent_at: string | null
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alerted_at?: string | null
+          channel?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          detail?: Json | null
+          kind?: string | null
+          reservation_id: string
+          sent_at?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          alerted_at?: string | null
+          channel?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          detail?: Json | null
+          kind?: string | null
+          reservation_id?: string
+          sent_at?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_size_confirmations_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reservations: {
         Row: {
           assigned_day: string | null

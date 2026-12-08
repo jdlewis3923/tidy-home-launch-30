@@ -859,6 +859,7 @@ export default function Founding() {
         </div>
 
         {/* BELOW THE FOLD */}
+        {s.step === "zip" && <FoundingReviewStrip reviews={heroReviews} lang={lang} placement="below" />}
         <FoundingCompare lang={lang} />
         <Reveal as="section" className={`founding-benefits-section ${foundingFull ? "is-full" : ""}`}>
           {foundingFull ? (

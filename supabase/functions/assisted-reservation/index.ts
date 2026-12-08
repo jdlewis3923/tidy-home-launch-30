@@ -1,7 +1,7 @@
 // Phone sign-ups. The owner enters a caller's plan (create, admin only); nothing is reserved, counted or
 // numbered until the customer confirms through their private link (get/confirm, by token). Confirming
 // hands the stored plan to reservation-submit, the same door every web reservation uses.
-// tick (service only, hourly): one reminder 24 hours after sending, expiry after 7 days.
+// tick (service only, hourly): one reminder 24 hours after sending, expiry after 7 days; also the size confirmations.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
@@ -13,6 +13,7 @@ import { queueSms, isWindowOpen, nextOpenWindow } from '../_shared/sms-window.ts
 import { toE164 } from '../_shared/member-followups.ts';
 import { priceLine, totalLine } from '../_shared/price-display.ts';
 import { toGsm } from '../_shared/gsm.ts';
+import { runSizeConfirmations } from '../_shared/size-confirm-run.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!; const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin = createClient(URL_, KEY, { auth: { persistSession: false } });
@@ -136,7 +137,10 @@ Deno.serve(async (req) => {
       if (!claimed?.length) continue;
       try { await send(row as Row, true); reminded++; } catch (e) { console.error('[assisted-reservation] reminder failed', String(e)); }
     }
-    return jsonResponse({ ok: true, expired: expired?.length ?? 0, reminded });
+    // Size confirmations (text with consent, else email) and the 20-hour owner alert ride this hourly tick.
+    let size: unknown = null;
+    try { size = await runSizeConfirmations(admin, now, body.size_dry_run === true); } catch (e) { size = { error: String(e) }; console.error('[assisted-reservation] size confirmations failed', String(e)); }
+    return jsonResponse({ ok: true, expired: expired?.length ?? 0, reminded, size });
   }
   return jsonResponse({ error: 'unknown action' }, 400);
 });

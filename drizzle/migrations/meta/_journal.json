@@ -2654,6 +2654,13 @@
       "when": 1796662895204,
       "tag": "0378_quote_car_waitlist_phone_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 379,
+      "version": "7",
+      "when": 1796747477331,
+      "tag": "0379_reservation_size_confirmations",
+      "breakpoints": true
     }
   ]
 }
