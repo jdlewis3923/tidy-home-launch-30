@@ -1,5 +1,7 @@
-import testimonialsBg from "@/assets/testimonials-bg.jpg";
-import testimonialsBgMobile from "@/assets/testimonials-bg-mobile.jpg";
+import testimonialsPhoto from "@/assets/brand/testimonials-bg.webp.asset.json";
+const testimonialsBg = testimonialsPhoto.url;
+import testimonialsMobilePhoto from "@/assets/brand/testimonials-bg-mobile.webp.asset.json";
+const testimonialsBgMobile = testimonialsMobilePhoto.url;
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pushEvent } from "@/lib/tracking";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
@@ -36,7 +38,7 @@ const Testimonials = ({ onOpenPopup }: TestimonialsProps) => {
 
   return (
     <section className="founding-showcase relative overflow-hidden">
-      <img
+      <img data-brand-edit="true"
         src={testimonialsBgMobile}
         alt="Luxury Miami home"
         loading="lazy"
@@ -44,7 +46,7 @@ const Testimonials = ({ onOpenPopup }: TestimonialsProps) => {
         height={1920}
         className="absolute inset-0 w-full h-full object-cover md:hidden"
       />
-      <img
+      <img data-brand-edit="true"
         src={testimonialsBg}
         alt="Luxury home interior"
         loading="lazy"

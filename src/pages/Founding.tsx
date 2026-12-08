@@ -50,9 +50,9 @@ import exteriorSmall from "@/assets/founding-exterior-reference-600.webp";
 import exteriorAvifSmall from '@/assets/founding-exterior-600.avif.asset.json';
 import exteriorAvifMedium from '@/assets/founding-exterior-1000.avif.asset.json';
 import exteriorAvifLarge from '@/assets/founding-exterior-1536.avif.asset.json';
-import livingRoomAsset from "@/assets/site/cleaning-kitchen-desktop-1000.webp.asset.json";
-import tropicalLawnAsset from "@/assets/site/lawn-florida-card-800.webp.asset.json";
-import suvThumbAsset from "@/assets/site/car-driveway-card-800.webp.asset.json";
+import livingRoomAsset from "@/assets/brand/cleaning-kitchen-desktop-1000.webp.asset.json";
+import tropicalLawnAsset from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
+import suvThumbAsset from "@/assets/brand/car-driveway-card-800.webp.asset.json";
 const livingRoom = livingRoomAsset.url, tropicalLawn = tropicalLawnAsset.url, suvThumb = suvThumbAsset.url;
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
 import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Home, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
@@ -697,10 +697,10 @@ export default function Founding() {
                 <FoundingBundleCallout n={services.length} es={language === 'es'} car={carEnabled} />
                 <div className="founding-service-list">
                   {SVCS.map(svc => svc === 'detailing' && !carEnabled ? <div key={svc} className="founding-service-row founding-service-soon" data-testid="founding-car-soon">
-                    <img src={suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
+                    <img data-brand-edit="true" src={suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
                     <Button variant="ghost" className="founding-service-detail" aria-label={`${t(SVC_LABEL[svc])}: ${CAR_SOON[lang]}`} onClick={() => setCarListOpen(true)}><span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}<em className="founding-later-chip">{CAR_CHIP[lang]}</em></strong><small>{CAR_LATER[lang]}</small></span><ChevronRight aria-hidden="true" /></Button>
                   </div> : <div key={svc} className="founding-service-row">
-                    <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
+                    <img data-brand-edit="true" src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
                     <Switch aria-label={t(SVC_LABEL[svc])} checked={services.includes(svc)} onCheckedChange={picked => set(picked ? serviceAddition(svc) : { services: services.filter(x => x !== svc) })} />
                     <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{t("from")} {money(SIZE_PRICES[svc][1])}{per}</small>{svc !== "detailing" && <small className="founding-from-detail">{fromPriceDetail(svc, lang)}</small>}</span>
                   </div>)}
@@ -746,7 +746,7 @@ export default function Founding() {
                   {SVCS.map(svc => {
                     const line = lines.find(l => l?.service === svc);
                     const selected = services.includes(svc);
-                    const img = <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />;
+                    const img = <img data-brand-edit="true" src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />;
                     if (svc === 'detailing' && !carEnabled) return <div key={svc} className="founding-service-row founding-service-soon" data-testid="founding-car-soon">{img}
                       <Button variant="ghost" className="founding-service-detail" aria-label={`${t(SVC_LABEL[svc])}: ${CAR_SOON[lang]}`} onClick={() => setCarListOpen(true)}><span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}<em className="founding-later-chip">{CAR_CHIP[lang]}</em></strong><small>{CAR_LATER[lang]}</small></span><ChevronRight aria-hidden="true" /></Button>
                     </div>;
@@ -884,10 +884,10 @@ export default function Founding() {
               {[
                 { svc: "cleaning" as Svc, label: "House Cleaning", price: 139, image: livingRoom, Icon: Sparkles, tone: "gold" },
                 { svc: "lawn" as Svc, label: "Lawn Care", price: 45, image: tropicalLawn, Icon: Leaf, tone: "green" },
-                { svc: "detailing" as Svc, label: "Car Care", price: 149, image: exteriorPhoto, Icon: CarFront, tone: "blue" },
+                { svc: "detailing" as Svc, label: "Car Care", price: 149, image: suvThumb, Icon: CarFront, tone: "blue" },
               ].map(({ svc, label, price, image, Icon, tone }, index) => (
                 <li key={label} className={`founding-plan-card${svc === 'detailing' && !carEnabled ? ' is-later' : ''}`} style={{ animationDelay: `${index * 120}ms` }}>
-                  <picture data-fx-progress><img src={image} alt="" width={1365} height={768} loading="lazy" /></picture>
+                  <picture data-fx-progress><img data-brand-edit="true" src={image} alt="" width={1365} height={768} loading="lazy" /></picture>
                   <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}{svc === 'detailing' && !carEnabled && <em className="founding-later-chip">{CAR_CHIP[lang]}</em>}</strong><small>{svc === 'detailing' && !carEnabled ? CAR_LATER[lang] : <>{t("from")} ${price} {t("a month")}</>}</small>{svc !== 'detailing' && <small className="founding-from-detail">{fromPriceDetail(svc, lang)}</small>}</span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
                 </li>
               ))}

@@ -84,3 +84,48 @@ Every photograph below is a real stock photo from Unsplash, used under the Unspl
 | https://unsplash.com/photos/weathered-red-bricks-with-green-grass-and-plants-KCkjwT7JWAc | Weeds between brick pavers | founding-addons/weed_removal |
 | https://unsplash.com/photos/wooden-window-seat-with-plants-and-city-view-HuDZA8t__fE | Clean window with a wooden seat | founding-addons/interior_windows |
 | https://unsplash.com/photos/a-park-with-palm-trees-and-a-sidewalk-Jeav9GZ00Ik | Palm-lined street | email/community-20261208 (uploaded, not yet in use) |
+
+
+## Brand editing pass (owner-authorized exception, 8 Dec 2026)
+
+Only existing licensed real photographs are edited; no scenes are generated. Modification rights: [Unsplash License](https://unsplash.com/license) (download, copy, modify and use commercially); [official commercial-use guidance](https://help.unsplash.com/en/articles/2612315-can-i-use-unsplash-images-for-personal-or-commercial-projects). The license page itself denied automated access during this check; its modification clause was available in the indexed license text. Each source above remains the source for its graded version below. No brand endorsement or claim that stock subjects are actual Tidy personnel is intended.
+
+All `src/assets/brand/` photos have a restrained baked-in warm highlight/cool shadow grade, saturation at 96% and contrast at 101.5%; geometry, subjects, framing and white surfaces remain real. Desktop/mobile siblings share the same treatment. The original moving home hero and its stills are unchanged. Founding hero/add-on and protected member/orientation imagery outside the rows below are unchanged, not claimed as edited.
+
+| Edited image / variants | Page and section | Source / license | Edit |
+|---|---|---|---|
+| cleaning-kitchen desktop/mobile | /house-cleaning hero; /founding service and plan thumbnails | https://unsplash.com/photos/_AK42TQRyCw · Unsplash License | Shared restrained grade |
+| lawn-florida desktop/mobile/card | /lawn-care hero; /, /founding, /bundle, /neighbor lawn cards | https://unsplash.com/photos/t1rycmptPQU · Unsplash License | Shared restrained grade |
+| car-driveway desktop/mobile/card | /car-detailing hero; /, /founding, /neighbor car cards | https://unsplash.com/photos/UQFfBZCtzoE · Unsplash License | Shared restrained grade |
+| neighbor-florida desktop | /neighbor hero | https://unsplash.com/photos/MTSILZYVcdw · Unsplash License | Shared restrained grade |
+| neighbor-florida mobile | /neighbor hero | https://unsplash.com/photos/Eek1JU-RFRw · Unsplash License | Shared restrained grade |
+| bundle-home-car desktop/mobile | /bundle hero | https://unsplash.com/photos/Se9N2dUOvMY · Unsplash License | Shared restrained grade |
+| refer-homes desktop/mobile | /refer hero | https://unsplash.com/photos/4T4AcGJvARQ · Unsplash License | Shared restrained grade |
+| who-its-for-family | / audience section | https://unsplash.com/photos/10wiineWd_s · Unsplash License | Shared restrained grade |
+| services-cleaning | / and /bundle cleaning cards | https://unsplash.com/photos/YFzqRFFyauw · Unsplash License | Shared restrained grade |
+| cleaning-interior | /neighbor cleaning card | https://unsplash.com/photos/TPzXRLb64XM · Unsplash License | Shared restrained grade |
+| testimonials-bg desktop/mobile | / founding-benefits background | https://unsplash.com/photos/QzPaSzdgnZ8 · Unsplash License | Shared restrained grade |
+| email/team-20261018-brand-v1 | Meet your Pro/team and hiring email banners | https://unsplash.com/photos/person-holding-white-paper-near-white-paper-towel-roll-TFOmKsaufKw · Unsplash License | AI-edited navy microfiber towel; cropped to hands, bottle and counter only; shared grade. No face or trial uniform retained. |
+| email/equipment-20261018-brand-v1; email/kit-brand-v1 | Equipment and kit email banners | https://unsplash.com/photos/white-plastic-bottles-on-white-plastic-container-XxAy813D66I · Unsplash License | Small perspective-matched Tidy caddy sticker; shared grade. No people. |
+
+Other graded email banners (no AI changes to these scenes or people):
+
+| Edited banner | Placement / real subject | Source / license | Edit |
+|---|---|---|---|
+| support-20261018-brand-v1.jpg | Email: a cup of coffee next to a keyboard and a phone | https://unsplash.com/photos/a-cup-of-coffee-next-to-a-keyboard-and-a-phone-R5M6zS0zRKI · Unsplash License | Shared restrained grade only |
+| lawn-brand-v1.jpg | Email: green grass field during daytime | https://unsplash.com/photos/green-grass-field-during-daytime-1wAmm_d2TDM · Unsplash License | Shared restrained grade only |
+| billing-brand-v1.jpg | Email: A blue and red gradient debit card resting on a dark laptop keyboard | https://unsplash.com/photos/debit-card-on-laptop-keyboard-s8F8yglbpjo · Unsplash License | Shared restrained grade only |
+| community-brand-v1.jpg | Email: a couple of people sitting in lawn chairs | https://unsplash.com/photos/a-couple-of-people-sitting-in-lawn-chairs-FyQUetpMaVQ · Unsplash License | Shared restrained grade only |
+| report-brand-v1.jpg | Email: A laptop computer sitting on top of a white desk | https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-white-desk-JQk7Ect2Igw · Unsplash License | Shared restrained grade only |
+| contract-brand-v1.jpg | Email: person writing on white paper | https://unsplash.com/photos/person-writing-on-white-paper-GJao3ZTX9gU · Unsplash License | Shared restrained grade only |
+| photo-brand-v1.jpg | Email: a tripod with a camera attached to it | https://unsplash.com/photos/a-tripod-with-a-camera-attached-to-it-Kob7AC4EIWA · Unsplash License | Shared restrained grade only |
+| verify-brand-v1.jpg | Email: white printer paper beside silver laptop computer | https://unsplash.com/photos/white-printer-paper-beside-silver-laptop-computer-Q2J2qQsoYH8 · Unsplash License | Shared restrained grade only |
+| welcome-brand-v1.jpg | Email: a building with glass windows | https://unsplash.com/photos/a-building-with-glass-windows-y8pxowXGKTE · Unsplash License | Shared restrained grade only |
+| visit-brand-v1.jpg | Email: black iphone 5 on white paper | https://unsplash.com/photos/black-iphone-5-on-white-paper-LXWUK-gypVc · Unsplash License | Shared restrained grade only |
+| car-brand-v1.jpg | Email: a man using a car | https://unsplash.com/photos/a-man-using-a-car-B7hVEFTFUWs · Unsplash License | Shared restrained grade only |
+| cleaning-brand-v1.jpg | Email: a living room filled with furniture and a fire place | https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-TPzXRLb64XM · Unsplash License | Shared restrained grade only |
+| home-brand-v1.jpg | Email: a white building with palm trees in front of it | https://unsplash.com/photos/a-white-building-with-palm-trees-in-front-of-it-d3fCvj-ZiJ8 · Unsplash License | Shared restrained grade only |
+
+AI trial inspection: the full-resolution caddy edit and hand/towel detail passed visual review. The trial navy vest was excluded from the final crop because no real vest-design reference was available. The back-view hi-vis trial was not used: its wild, non-Florida field does not match Tidy's residential lawn context. Actual uniform branding waits for the owner's front/back vest photographs. Logos and unchanged photographs have no brand-edit marker.
+
+Fresh per-image license recheck limitation: Unsplash challenged/blocked automated requests to the individual source pages and public photo endpoint. The source URLs and standard Unsplash License are recorded, but a fresh page-by-page license readback could not be completed; do not describe that check as independently verified.

@@ -23,7 +23,7 @@ export const TIDY_EMAIL_GOLD = SURFACE_BASE + 'gold-20261018.png';
 const LEGACY_ART_ROW = /<tr data-tidy-hero-art="true">[\s\S]*?<\/p>\s*<\/td><\/tr>/gi;
 const LEGACY_STRIP_ROW = /<tr data-tidy-service-strip="true">[\s\S]*?<\/table><\/td><\/tr>/i;
 
-export const PHOTO_BASE = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Freal%2F'; // real stock photos (7 Dec 2026): never AI images
+export const PHOTO_BASE = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Freal%2F'; // Licensed real photographs; reviewed brand edits have versioned filenames.
 export const isReservationDesigned = (html: string): boolean => html.includes('data-tidy-designed="reservation-v2"') && html.includes(TIDY_LOGO);
 
 export interface TidyEmailArt {
@@ -31,14 +31,15 @@ export interface TidyEmailArt {
   image: string;
   label: string;
   alt: string;
+  brandEdit?: boolean;
 }
 
-const photo = (name: string, label: string, alt: string): TidyEmailArt => ({ image: `${PHOTO_BASE}${name}.jpg`, label, alt });
+const photo = (name: string, label: string, alt: string): TidyEmailArt => ({ image: `${PHOTO_BASE}${name}-brand-v1.jpg`, label, alt, brandEdit: true });
 
 // Order matters: the first match wins.
 const ART: Array<{ match: RegExp; art: TidyEmailArt }> = [
   { match: /(needs help|still open|support|urgent|alert|redo|damage|safety|no access|necesita ayuda|ayuda|problema)/i, art: photo('support-20261018', 'Tidy support', 'A phone and keyboard on a wooden desk') },
-  { match: /(meet (?:the|your) team|meet (?:the|your) pro|your pro|team|equipo|conoce|pro.changed)/i, art: photo('team-20261018', 'Meet Tidy', 'A team joining hands') },
+  { match: /(meet (?:the|your) team|meet (?:the|your) pro|your pro|team|equipo|conoce|pro.changed)/i, art: photo('team-20261018', 'Meet Tidy', 'Hands cleaning a counter with a navy microfiber towel') },
   { match: /(equipment|proof|loaded vehicle|work photos|herramientas|equipamiento)/i, art: photo('equipment-20261018', 'Equipment readiness', 'Cleaning spray bottles in a caddy') },
   { match: /(lawn size|turf|sqft|sq ft|grama|cesped)/i, art: photo('lawn', 'Lawn', 'A freshly cut green lawn') },
   { match: /(payment|invoice|receipt|billing|payout|deposit|card exp|credit.card|price|quote|rate|\bbill\b|precio|cotización|pago|factura|tarjeta)/i, art: photo('billing', 'Billing', 'A payment card resting on a laptop') },
@@ -49,7 +50,7 @@ const ART: Array<{ match: RegExp; art: TidyEmailArt }> = [
   { match: /(badge photo|badge_photo|photo retake|photo_retake|retake|foto de (?:perfil|identificación))/i, art: photo('photo', 'Badge photo', 'A camera tripod in a photo studio') },
   { match: /(background check|checkr|screening)/i, art: photo('verify', 'Background check', 'A checklist on a clipboard beside a laptop') },
   { match: /(insurance|coi|certificate|liability)/i, art: photo('verify', 'Insurance', 'A checklist on a clipboard beside a laptop') },
-  { match: /(kit|vest|badge|magnet|chaleco)/i, art: photo('kit', 'Your Tidy kit', 'A worker wearing a high-visibility vest') },
+  { match: /(kit|vest|badge|magnet|chaleco)/i, art: photo('kit', 'Your Tidy kit', 'Cleaning supplies in a caddy with a small Tidy mark') },
   { match: /(all set|you're set|ready to start|welcome|onboard|getting started|next step|bienvenid)/i, art: photo('welcome', 'Welcome to Tidy', 'The front entrance of a modern home') },
   { match: /(visit|appointment|schedule|booking|arriv|reschedul)/i, art: photo('visit', 'Your visit', 'A phone and calendar beside fresh flowers') },
   { match: /(lawn|yard|mow)/i, art: photo('lawn', 'Lawn', 'A freshly cut green lawn') },
@@ -57,7 +58,7 @@ const ART: Array<{ match: RegExp; art: TidyEmailArt }> = [
   { match: /(clean)/i, art: photo('cleaning', 'Cleaning', 'A bright, tidy living room') },
   { match: /(payment|invoice|receipt|billing|payout|deposit|card)/i, art: photo('billing', 'Billing', 'A payment card resting on a laptop') },
   { match: /(review|rating|feedback|\bstar\b|referral|refer a|friend|credit|neighbor)/i, art: photo('community', 'Your neighbors', 'Two neighbors sitting together in a backyard') },
-  { match: /(applicant|apply|hiring|interview|offer|candidate)/i, art: photo('team-20261018', 'Hiring', 'A team joining hands') },
+  { match: /(applicant|apply|hiring|interview|offer|candidate)/i, art: photo('team-20261018', 'Hiring', 'Hands cleaning a counter with a navy microfiber towel') },
   { match: /(digest|report|summary|kpi|weekly|metrics|alert|urgent|failed|attention|issue|action required)/i, art: photo('report', 'Your snapshot', 'A laptop on a desk') },
   { match: /(password|sign in|log in|verify|confirm your email|account|contraseña|cuenta)/i, art: photo('verify', 'Your account', 'A checklist on a clipboard beside a laptop') },
 ];
@@ -72,7 +73,7 @@ export function pickEmailArt(topic?: string): TidyEmailArt {
 }
 
 export function emailHeroArt(art: TidyEmailArt): string {
-  return `<tr ${TIDY_ART_MARKER}><td class="ts" style="padding:0;${SOFT};font-size:0;line-height:0"><img src="${art.image}" alt="${art.alt}" width="600" height="250" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>`;
+  return `<tr ${TIDY_ART_MARKER}><td class="ts" style="padding:0;${SOFT};font-size:0;line-height:0"><img${art.brandEdit ? ' data-brand-edit="true"' : ''} src="${art.image}" alt="${art.alt}" width="600" height="250" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>`;
 }
 
 const ICON_BASE = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Ficons%2F';

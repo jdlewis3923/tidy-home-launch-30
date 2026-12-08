@@ -1,3 +1,10 @@
+# Brand-consistent real photo editing
+- [x] Apply restrained matching photo grades, preserve original moving home hero, document all edited sources/licenses and placements.
+- [x] Inspect final branded-object edits at full resolution; discard the uniform trials.
+- [x] Mark edited imagery; verify 375/390/desktop EN/ES and no-send email previews; run tests; no messages to customers or Pros.
+- [ ] Uniform branding blocked: waiting for Justin's front/back real vest photographs.
+- [ ] Fresh individual source-page license readback blocked by Unsplash's automated-access challenge; source URLs and standard modification license recorded.
+
 # Combined batch — Dec 7 (call follow-ups)
 - [x] A1 Per-line price display "$82/mo · Every 2 weeks · about $38 per visit" on price step + summary; total "$221/mo".
 - [x] A4 Prefill links: cad/cs/ls params land on the price step.

@@ -1,4 +1,4 @@
-export interface EmailFrameOptions {lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string};minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
+export interface EmailFrameOptions {lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
 const icon=(name:string,size:number,style:string)=>`<img src="https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Ficons-v2%2F${name}.png" width="${size}" height="${size}" alt="" style="${style}">`;
 const escapeEmail=(s:string)=>s.split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g).map(part=>/^\{[{%]/.test(part)?part:part.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c))).join('');
 export function emailV2Frame(o:EmailFrameOptions){const es=o.lang==='es',t=(en:string,sp:string)=>es?sp:en;return `<!doctype html>
@@ -52,7 +52,7 @@ ${o.minimal?'':`<!-- Hero banner: navy panel + photo -->
    <div class="f" style="font:italic 800 28px/1.12 Montserrat,Arial,sans-serif;color:#FFFFFF">${t('More life.','Más vida.')}</div>
    <div class="f" style="font:italic 800 28px/1.12 Montserrat,Arial,sans-serif;color:#F5C518">${t('Less chores.','Menos tareas.')}</div>
   </td>
-  <td width="56%" valign="middle" style="padding:0;font-size:0;line-height:0;border-radius:0 12px 12px 0"><img src="${o.hero.image}" width="300" alt="${o.hero.alt}" style="display:block;width:100%;height:150px;object-fit:cover;border:0;border-radius:0 12px 12px 0"></td>
+  <td width="56%" valign="middle" style="padding:0;font-size:0;line-height:0;border-radius:0 12px 12px 0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''} src="${o.hero.image}" width="300" alt="${o.hero.alt}" style="display:block;width:100%;height:150px;object-fit:cover;border:0;border-radius:0 12px 12px 0"></td>
  </tr></table>
 </td></tr>
 `}

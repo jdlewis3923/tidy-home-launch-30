@@ -1,7 +1,7 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
-import heroDesktopAsset from "@/assets/site/lawn-florida-desktop-1600.jpg.asset.json";
-import heroDesktopWebp from "@/assets/site/lawn-florida-desktop-1920.webp.asset.json";
-import heroMobileAsset from "@/assets/site/lawn-florida-mobile-1080.webp.asset.json";
+import heroDesktopAsset from "@/assets/brand/lawn-florida-desktop-1600.jpg.asset.json";
+import heroDesktopWebp from "@/assets/brand/lawn-florida-desktop-1920.webp.asset.json";
+import heroMobileAsset from "@/assets/brand/lawn-florida-mobile-1080.webp.asset.json";
 
 // Card prices are the SIZE-1 lot MONTHLY BILL. Size 2 and size 3 cost more,
 // which is why every card says "From" and carries this qualifier.

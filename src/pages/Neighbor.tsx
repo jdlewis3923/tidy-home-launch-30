@@ -28,13 +28,14 @@ import {
   type ServiceType,
 } from "@/lib/dashboard-pricing";
 
-import heroAsset from "@/assets/site/neighbor-florida-desktop-1920.webp.asset.json";
-import heroMobileAsset from "@/assets/site/neighbor-florida-mobile-1080.webp.asset.json";
-import lawnCard from "@/assets/site/lawn-florida-card-800.webp.asset.json";
-import carCard from "@/assets/site/car-driveway-card-800.webp.asset.json";
+import heroAsset from "@/assets/brand/neighbor-florida-desktop-1920.webp.asset.json";
+import heroMobileAsset from "@/assets/brand/neighbor-florida-mobile-1080.webp.asset.json";
+import lawnCard from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
+import carCard from "@/assets/brand/car-driveway-card-800.webp.asset.json";
 
-import cleaningJpg from "@/assets/cleaning-interior.jpg";
-import cleaningWebp from "@/assets/cleaning-interior.webp";
+import cleaningPhoto from "@/assets/brand/cleaning-interior.webp.asset.json";
+const cleaningJpg = cleaningPhoto.url;
+const cleaningWebp = cleaningPhoto.url;
 
 const promiseIcons = [Lock, Gift, ShieldCheck, MapPin];
 
@@ -199,7 +200,7 @@ const Neighbor = () => {
         <section className="relative isolate min-h-[82svh] flex flex-col justify-end overflow-hidden">
           <picture>
             <source media="(max-width: 767px)" srcSet={heroMobileAsset.url} type="image/webp" />
-            <img
+            <img data-brand-edit="true"
               src={heroAsset.url}
               alt="A South Florida home framed by palms"
               width={1920}
@@ -349,7 +350,7 @@ const Neighbor = () => {
                 >
                   <picture>
                     <source srcSet={card.webp} type="image/webp" />
-                    <img
+                    <img data-brand-edit="true"
                       src={card.jpg}
                       alt={t(serviceLabels[card.service])}
                       width={800}

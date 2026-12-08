@@ -12,8 +12,8 @@ import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
 import { pushEvent } from "@/lib/tracking";
 import { PrimaryCtaProvider, usePrimaryCta } from "@/hooks/usePrimaryCta";
 import { useLanguage } from "@/contexts/LanguageContext";
-import referDesktop from "@/assets/site/refer-homes-desktop.webp.asset.json";
-import referMobile from "@/assets/site/refer-homes-mobile.webp.asset.json";
+import referDesktop from "@/assets/brand/refer-homes-desktop.webp.asset.json";
+import referMobile from "@/assets/brand/refer-homes-mobile.webp.asset.json";
 import { Button } from "@/components/ui/button";
 import { useGoogleListing, formatRating } from "@/lib/googleReviews";
 import { Stars, GoogleMark } from "@/components/reviews/ReviewBits";
@@ -145,7 +145,7 @@ const ReferInner = () => {
       <section className="editorial-offer-hero offer-refer relative min-h-svh overflow-hidden">
         <picture className="absolute inset-0">
           <source media="(max-width: 767px)" srcSet={referMobile.url} />
-          <img src={referDesktop.url} alt="Palm-lined neighborhood with two homes" width={1250} height={832} className="h-full w-full object-cover object-center" loading="eager" fetchPriority="high" decoding="async" />
+          <img data-brand-edit="true" src={referDesktop.url} alt="Palm-lined neighborhood with two homes" width={1250} height={832} className="h-full w-full object-cover object-center" loading="eager" fetchPriority="high" decoding="async" />
         </picture>
         <div className="absolute inset-0 refer-editorial-scrim" />
         <div className="offer-refer-content relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 text-center text-navy">

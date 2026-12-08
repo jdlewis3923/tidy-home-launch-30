@@ -245,7 +245,7 @@ const ServiceLandingPageInner = ({ config }: Props) => {
             </>
           )}
           {config.heroImageWebp && <source srcSet={config.heroImageWebp} type="image/webp" />}
-          <img
+          <img data-brand-edit="true"
             src={config.heroImage}
             alt={config.heroAlt}
             className="absolute inset-0 w-full h-full object-cover"

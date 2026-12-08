@@ -1,7 +1,7 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
-import heroDesktopAsset from "@/assets/site/cleaning-kitchen-desktop-1600.jpg.asset.json";
-import heroDesktopWebp from "@/assets/site/cleaning-kitchen-desktop-1920.webp.asset.json";
-import heroMobileAsset from "@/assets/site/cleaning-kitchen-mobile-1080.webp.asset.json";
+import heroDesktopAsset from "@/assets/brand/cleaning-kitchen-desktop-1600.jpg.asset.json";
+import heroDesktopWebp from "@/assets/brand/cleaning-kitchen-desktop-1920.webp.asset.json";
+import heroMobileAsset from "@/assets/brand/cleaning-kitchen-mobile-1080.webp.asset.json";
 
 // Every card price below is the SIZE-1 price, which is why each card says
 // "From" and carries the size qualifier. Size 2 is $189 and size 3 is $279 a

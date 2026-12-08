@@ -16,10 +16,10 @@ import { track } from "@/lib/track";
 import { PrimaryCtaProvider, usePrimaryCta } from "@/hooks/usePrimaryCta";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { BUNDLE_GIFT_COPY, SERVICE_NAMES, SIZE_PRICES, hasFreeAddonEntitlement } from "@/lib/pricing-canon";
-import bundleDesktop from "@/assets/site/bundle-home-car-desktop.webp.asset.json";
-import bundleMobile from "@/assets/site/bundle-home-car-mobile.webp.asset.json";
-import cleaningImage from "@/assets/services-cleaning-20261004.webp.asset.json";
-import lawnImage from "@/assets/site/lawn-florida-card-800.webp.asset.json";
+import bundleDesktop from "@/assets/brand/bundle-home-car-desktop.webp.asset.json";
+import bundleMobile from "@/assets/brand/bundle-home-car-mobile.webp.asset.json";
+import cleaningImage from "@/assets/brand/services-cleaning.webp.asset.json";
+import lawnImage from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
 import { HelpCompare, AfterReserve, ConciergeLine } from "@/components/trust/SiteTrust";
 import { CAR_CHIP } from "@/lib/foundingTrust";
 import { useCarBooking } from "@/hooks/useCarBooking";
@@ -130,7 +130,7 @@ const BundleInner = () => {
       <section className="editorial-offer-hero offer-bundle relative min-h-svh overflow-hidden">
         <picture className="absolute inset-0">
           <source media="(max-width: 767px)" srcSet={bundleMobile.url} />
-          <img src={bundleDesktop.url} alt="Home and lawn with a car in the driveway" width={1316} height={876} className="h-full w-full object-cover object-center" loading="eager" fetchPriority="high" decoding="async" />
+          <img data-brand-edit="true" src={bundleDesktop.url} alt="Home and lawn with a car in the driveway" width={1316} height={876} className="h-full w-full object-cover object-center" loading="eager" fetchPriority="high" decoding="async" />
         </picture>
         <div className="absolute inset-0 bundle-editorial-scrim" />
         <div className="offer-bundle-content relative z-10 mx-auto w-full max-w-5xl px-4 text-center text-navy">
@@ -145,12 +145,12 @@ const BundleInner = () => {
           <div className="offer-bundle-tiles">
             <div className="bundle-service-tile">
               <span className="offer-card-icon offer-card-icon-blue"><House aria-hidden="true" /></span>
-              <img src={cleaningImage.url} alt="" />
+              <img data-brand-edit="true" src={cleaningImage.url} alt="" />
               <strong>{t("House Cleaning")}</strong><Check className="bundle-check" />
             </div>
             <div className="bundle-service-tile">
               <span className="offer-card-icon offer-card-icon-green"><Leaf aria-hidden="true" /></span>
-              <img src={lawnImage.url} alt="" />
+              <img data-brand-edit="true" src={lawnImage.url} alt="" />
               <strong>{t("Lawn Care")}</strong><Check className="bundle-check" />
             </div>
             <span className="bundle-plus"><Plus aria-hidden="true" /></span>

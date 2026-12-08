@@ -1,7 +1,7 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
-import heroDesktopAsset from "@/assets/site/car-driveway-desktop-1600.jpg.asset.json";
-import heroDesktopWebp from "@/assets/site/car-driveway-desktop-1920.webp.asset.json";
-import heroMobileAsset from "@/assets/site/car-driveway-mobile-1080.webp.asset.json";
+import heroDesktopAsset from "@/assets/brand/car-driveway-desktop-1600.jpg.asset.json";
+import heroDesktopWebp from "@/assets/brand/car-driveway-desktop-1920.webp.asset.json";
+import heroMobileAsset from "@/assets/brand/car-driveway-mobile-1080.webp.asset.json";
 
 
 const config: ServiceLandingConfig = {
