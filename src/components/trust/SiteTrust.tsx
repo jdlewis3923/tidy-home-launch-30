@@ -10,7 +10,7 @@ const useLang = () => (useLanguage().language === "es" ? "es" : "en");
 const TONE = { plain: "bg-background", alt: "bg-section-alt" };
 const GRID = "grid grid-cols-1 md:grid-cols-[.62fr_1.2fr_1.3fr] gap-x-5";
 
-/** "Already have help? Here's the upgrade." — the same eight rows as /founding, on every other page. */
+/** "Already have help? Meet the Tidy difference." — the same eight rows as /founding, on every other page. */
 export function HelpCompare({ tone = "plain", children }: { lead?: Lead; tone?: keyof typeof TONE; children?: ReactNode }) {
   const lang = useLang();
   return (

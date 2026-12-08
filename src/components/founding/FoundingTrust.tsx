@@ -9,7 +9,7 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 type Lang = "en" | "es";
 const ROW_ICON = { price: LockKeyhole, guarantee: RefreshCw, proof: Camera, protection: ShieldCheck, door: IdCard, coverage: CalendarDays, paying: CreditCard, bundle: Gift };
 
-/** "Already have help? Here's the upgrade." — typical arrangement vs Tidy; never a knock on individual workers. */
+/** "Already have help? Meet the Tidy difference." — typical arrangement vs Tidy; never a knock on individual workers. */
 export function FoundingCompare({ lang, foundingOpen = true }: { lang: Lang; foundingOpen?: boolean }) {
   const toPrice = () => {
     const card = document.querySelector<HTMLElement>('[data-testid="founding-quote-card"]');

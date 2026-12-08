@@ -75,8 +75,8 @@ import { UPGRADE, upgradeRows } from "@/lib/foundingTrust";
 describe("upgrade comparison (owner rows, Dec 8)", () => {
   it("lists the eight rows in the owner's order with the owner's wording", () => {
     expect(upgradeRows(true).map(r => r.key)).toEqual(["price", "guarantee", "proof", "protection", "door", "coverage", "paying", "bundle"]);
-    expect(UPGRADE.heading.en).toBe("Already have help? Here's what changes.");
-    expect(UPGRADE.heading.es).toBe("¿Ya tienes ayuda? Esto es lo que cambia.");
+    expect(UPGRADE.heading.en).toBe("Already have help? Meet the Tidy difference.");
+    expect(UPGRADE.heading.es).toBe("¿Ya tienes ayuda? Conoce la diferencia Tidy.");
     expect(UPGRADE.headingParts.en.join("")).toBe(UPGRADE.heading.en);
     expect(UPGRADE.headingParts.es.join("")).toBe(UPGRADE.heading.es);
     expect(UPGRADE.rows.map(r => [r.label.en, r.typical.en, r.tidy.en])).toEqual([
