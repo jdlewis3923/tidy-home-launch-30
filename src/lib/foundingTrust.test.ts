@@ -132,3 +132,16 @@ describe("step 2 service cards (Dec 8 conversion pass)", () => {
     expect(SERVICE_CARD.bullets.lawn.map(b => b.en)).toEqual(["Mowed, edged and line-trimmed", "Every hard surface blown clean", "Priced by your grass, not your lot"]);
   });
 });
+
+import { UPGRADE_LEAD, upgradeLead, upgradeRest } from "@/lib/foundingTrust";
+describe("/founding comparison hierarchy", () => {
+  it("leads with price, guarantee and protection and lists the other five, losing no row", () => {
+    expect(upgradeLead(true).map(r => r.key)).toEqual(["price", "guarantee", "protection"]);
+    expect(upgradeRest(true).map(r => r.key)).toEqual(["proof", "door", "coverage", "paying", "bundle"]);
+    expect(upgradeLead(false).map(r => r.key)).toEqual(["guarantee", "protection"]);
+  });
+  it("never claims cheaper, a backup Pro, or uses usted", () => {
+    const all = JSON.stringify(UPGRADE_LEAD).toLowerCase();
+    for (const banned of ["cheaper", "más barato", "backup", "respaldo", "usted"]) expect(all).not.toContain(banned);
+  });
+});
