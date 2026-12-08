@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CAR_CARE_BLOCKS, ORIENTATION_COPY, ORIENTATION_SECTIONS, carCareLive, orientationCopyForService, orientationService, stageNumber } from "@/lib/orientation";
+import { readdirSync, readFileSync } from "node:fs";
+import { PHONE_DISPLAY } from "@/lib/landing";
+import { ORIENTATION_APP_SCREENS, ORIENTATION_APP_SCREENSHOTS } from "@/lib/orientation-app";
+import { CAR_CARE_BLOCKS, CONNECTEAM_BLOCKS, PRO_CALL_LINE, ORIENTATION_COPY, ORIENTATION_SECTIONS, carCareLive, orientationCopyForService, orientationService, stageNumber } from "@/lib/orientation";
 import { orientationCopyWithScope } from "@/lib/orientation-scope";
 import scopeRows from "./fixtures/service-scope-2026-12-08.json";
 import { ADDON_CATALOG } from "@/lib/addon-catalog";
@@ -29,7 +32,7 @@ describe("orientation preview preserves content and stage gates", () => {
   });
   it("uses the exact bilingual source blocks without changing content", () => {
     const slides = orientationSlides(ORIENTATION_SECTIONS);
-    expect(slides).toHaveLength(44);
+    expect(slides).toHaveLength(50);
     for (const slide of slides) {
       expect(slide.block).toBe(ORIENTATION_COPY[slide.section.id][slide.index]);
       expect(slide.block.title && slide.block.esTitle).toBeTruthy();
@@ -38,8 +41,8 @@ describe("orientation preview preserves content and stage gates", () => {
     expect(slides.filter(s => s.block.pair).map(s => s.block.pair)).toEqual(["K1", "K2", "B1", "B2", "F1", "F2", "L1", "L2", "L3", "L4"]);
     const titles = slides.map(s => s.block.title);
     expect(new Set(titles).size).toBe(titles.length);
-    for (const gone of ["Our standard", "Getting your insurance", "Insurance wording", "Your vest and magnets", "Your badge", "Scheduling", "Your route", "Weather and routes", "At the door", "Your photo record", "Escalation", "Communication", "Lawn and car care pay", "Car care scope", "Car care pay"]) expect(titles).not.toContain(gone);
-    for (const kept of ["Welcome to TIDY", "Insurance", "Your kit", "Schedule and route", "Rain days and commitments", "The visit", "The Visit Report", "When to call Tidy", "Member changes", "Lawn care pay"]) expect(titles).toContain(kept);
+    for (const gone of ["Our standard", "Getting your insurance", "Insurance wording", "Your vest and magnets", "Your badge", "Scheduling", "Your route", "Weather and routes", "At the door", "Your photo record", "Escalation", "Communication", "When to call Tidy", "Lawn and car care pay", "Car care scope", "Car care pay"]) expect(titles).not.toContain(gone);
+    for (const kept of ["Welcome to TIDY", "Insurance", "Your kit", "Schedule and route", "Rain days and commitments", "The visit", "The Visit Report", "When to call vs. message", "Member changes", "Lawn care pay"]) expect(titles).toContain(kept);
   });
   it("uses graphic layouts where pictures showed shirts: no cover, kit, badge or Pro photos", () => {
     const slides = orientationSlides(ORIENTATION_SECTIONS);
@@ -50,7 +53,7 @@ describe("orientation preview preserves content and stage gates", () => {
       expect(visuals.some(v => v.layout === layout)).toBe(true);
     }
     expect(visuals.every(v => v.image === undefined)).toBe(true);
-    for (const title of ["Welcome to TIDY", "Your kit", "When to call Tidy", "Cleaning scope", "Lawn scope", "The Visit Report", "Scenario: no access", "The visit", "Independent contractor relationship"]) {
+    for (const title of ["Welcome to TIDY", "Your kit", "When to call vs. message", "Cleaning scope", "Lawn scope", "The Visit Report", "Scenario: no access", "The visit", "Independent contractor relationship"]) {
       const i = slides.findIndex(s => s.block.title === title);
       expect(i).toBeGreaterThanOrEqual(0);
       expect(visuals[i].references).toHaveLength(0);
@@ -79,7 +82,7 @@ describe("orientation preview preserves content and stage gates", () => {
 describe("orientation policy copy", () => {
   const all = Object.values(ORIENTATION_COPY).flat().map(b => `${b.body} ${b.es}`).join(" ");
   it("uses square-foot cleaning pay and current rules", () => {
-    for (const v of ["$56", "$76", "$112", "$170", "$238", "$119", "$255 / $357", "(786) 829-1141", "2121 Biscayne Blvd #1562"]) expect(all).toContain(v);
+    for (const v of ["$56", "$76", "$112", "$170", "$238", "$119", "$255 / $357", "(305) 240-4465", "2121 Biscayne Blvd #1562"]) expect(all).toContain(v);
     expect(all).not.toMatch(/bedroom|dormitorio/i);
   });
   it("car care is out of the deck while paused; its Dec 3 2026 rates wait behind the flag", () => {
@@ -121,7 +124,7 @@ describe("Dec 8 trim: merged slides keep every fact, in both languages", () => {
     has("Rain days and commitments", ["Friday catch-up day", "within 48 hours", "Tropical storm or hurricane warnings pause all visits until it's safe", "at least 24 hours ahead"], ["tormenta tropical o huracán pausan todas las visitas"]);
     has("The visit", ["introduce yourself, verify the address and booked service, protect floors and confirm access instructions", "complete the Visit Report before you leave"], ["preséntate, verifica la dirección y el servicio contratado, protege los pisos y confirma las instrucciones de acceso"]);
     has("The Visit Report", ["10-question Visit Report", "recorded only at check-in and check-out", "no people, personal documents, house numbers, license plates or security details"], ["solo al hacer check-in y check-out", "sin personas, documentos personales, números de vivienda, placas de vehículos ni información de seguridad"]);
-    has("When to call Tidy", ["stop that part of the work, document the issue and contact TIDY support promptly", "Communicate delays early", "brief, factual and respectful"], ["detén esa parte del trabajo", "Avisa con anticipación si te retrasas"]);
+    has("When to call vs. message", ["Call (305) 240-4465 right away", "running more than 15 minutes late", "Message in Connecteam chat: anything that can wait a few hours", "call 911 first, then (305) 240-4465", "stop that part of the work and document it", "brief, factual and respectful"], ["Llama al (305) 240-4465 de inmediato", "llama primero al 911", "detén esa parte del trabajo"]);
     has("Member changes", ["48+ hours' notice comes off your route; that visit isn't paid", "A cancellation under 24 hours pays you 50%", "Reschedules appear in Connecteam", "Pauses of up to 60 days come off your route"], ["sale de tu ruta; esa visita no se paga", "te paga el 50%", "aparecen en Connecteam", "Las pausas de hasta 60 días salen de tu ruta"]);
     expect(block("Member changes").body).not.toMatch(/same week|7 days before or after/);
   });
@@ -138,23 +141,23 @@ describe("a Pro sees only the slides for their service", () => {
   const titles = (service: string | null) => orientationSlides(ORIENTATION_SECTIONS, orientationCopyForService(ORIENTATION_COPY, orientationService(service))).map(s => s.block.pair ?? s.block.title);
   const cleaningOnly = ["Pay per completed visit", "Estate Plus and larger homes", "Estate Plus team visits", "Cleaning scope", "Home bigger than booked", "K1", "K2", "B1", "B2", "F1", "F2", "Cleaning add-ons", "Cleaning add-on pay"];
   const lawnOnly = ["Lawn care pay", "Lawn scope", "Lawn add-on pay", "L1", "L2", "L3", "L4"];
-  it("cleaning Pro: 37 slides, no lawn slides", () => {
+  it("cleaning Pro: 43 slides, no lawn slides", () => {
     const t = titles("cleaning");
-    expect(t).toHaveLength(37);
+    expect(t).toHaveLength(43);
     for (const x of cleaningOnly) expect(t).toContain(x);
     for (const x of lawnOnly) expect(t).not.toContain(x);
   });
-  it("lawn Pro: 31 slides, no cleaning slides", () => {
+  it("lawn Pro: 37 slides, no cleaning slides", () => {
     const t = titles("lawn");
-    expect(t).toHaveLength(31);
+    expect(t).toHaveLength(37);
     for (const x of lawnOnly) expect(t).toContain(x);
     for (const x of cleaningOnly) expect(t).not.toContain(x);
   });
   it("no service on the Pro record shows everything; everyone sees the shared slides", () => {
-    expect(titles(null)).toHaveLength(44);
-    expect(titles("")).toHaveLength(44);
+    expect(titles(null)).toHaveLength(50);
+    expect(titles("")).toHaveLength(50);
     const shared = titles(null).filter(x => ![...cleaningOnly, ...lawnOnly].includes(x));
-    expect(shared).toHaveLength(24);
+    expect(shared).toHaveLength(30);
     for (const s of ["cleaning", "lawn", "car_care"]) for (const x of shared) expect(titles(s)).toContain(x);
   });
   it("scope pages built from the live scope follow the same service", () => {
@@ -172,10 +175,10 @@ describe("Dec 8: condensed scope pages", () => {
     expect(pages("cleaning").map(b => b.title)).toEqual(["Cleaning scope: Included", "Cleaning scope: Not included", "Cleaning scope: Add-ons and Pro pay", "Cleaning scope: Customer must"]);
     expect(pages("lawn").map(b => b.title)).toEqual(["Lawn scope: Included and not included", "Lawn scope: Add-ons and Pro pay"]);
   });
-  it("the whole deck is 40 slides for a cleaning Pro and 32 for a lawn Pro", () => {
+  it("the whole deck is 46 slides for a cleaning Pro and 38 for a lawn Pro", () => {
     const count = (service: "cleaning" | "lawn") => Object.values(orientationCopyForService(orientationCopyWithScope(scopeRows as never, catalog as never), service)).flat().length;
-    expect(count("cleaning")).toBe(40);
-    expect(count("lawn")).toBe(32);
+    expect(count("cleaning")).toBe(46);
+    expect(count("lawn")).toBe(38);
   });
   it("every page reads in both languages with matching tiles, six at most", () => {
     for (const b of [...pages("cleaning"), ...pages("lawn")]) {
@@ -212,5 +215,60 @@ describe("W-9 is asked once", () => {
     expect(copy).toContain("Your W-9 is signed in Connecteam on signing day.");
     expect(copy).toContain("Tu W-9 se firma en Connecteam el día de la firma.");
     expect(copy).not.toMatch(/no paper W-9|tax info goes to Stripe|datos fiscales van a Stripe/i);
+  });
+});
+
+describe("Dec 8: Your app, Connecteam, and the Pro call line", () => {
+  const blocks = Object.values(ORIENTATION_COPY).flat();
+  const titles = ["Your work app: Connecteam", "Your schedule", "Check in, check out", "The Visit Report closes the visit", "Chat, documents and updates", "What you can and can't do in the app", "When to call vs. message"];
+  it("seven slides sit right after Your kit, before The visit, for every service", () => {
+    expect(CONNECTEAM_BLOCKS.map(b => b.title)).toEqual(titles);
+    for (const service of [null, "cleaning", "lawn"] as const) {
+      const deck = Object.values(orientationCopyForService(ORIENTATION_COPY, service)).flat().map(b => b.title);
+      const kit = deck.indexOf("Your kit");
+      expect(deck.slice(kit + 1, kit + 8)).toEqual(titles);
+      expect(deck.indexOf("The visit")).toBeGreaterThan(kit + 7);
+    }
+    expect(CONNECTEAM_BLOCKS.every(b => !b.service && b.esTitle && b.body && b.es)).toBe(true);
+  });
+  it("uses phone diagrams and the two-column layout, with a slot for real screenshots", () => {
+    const layout = (b: typeof blocks[number]) => orientationVisual(b, "before-you-work", 0).layout;
+    expect(CONNECTEAM_BLOCKS.map(layout)).toEqual(["app", "app", "app", "app", "app", "columns", "columns"]);
+    for (const b of CONNECTEAM_BLOCKS.slice(0, 5)) { expect(ORIENTATION_APP_SCREENS[b.screen!].length).toBeGreaterThan(0); expect(b.points!.every(p => p[0] && p[1])).toBe(true); }
+    expect(ORIENTATION_APP_SCREENS.home[1]).toMatchObject({ kind: "tiles", items: [["calendar", "Schedule", "Horario"], ["report", "Visit Report", "Reporte de visita"], ["chat", "Chat", "Chat"], ["documents", "Documents", "Documentos"], ["updates", "Updates", "Avisos"]] });
+    expect(JSON.stringify(ORIENTATION_APP_SCREENS)).not.toMatch(/connecteam/i);
+    expect(ORIENTATION_APP_SCREENSHOTS).toEqual({});
+    const can = CONNECTEAM_BLOCKS[5].columns!;
+    expect(can.map(c => [c.tone, c.items.length])).toEqual([["yes", 7], ["no", 5]]);
+  });
+  it("Pros use only Connecteam: Jobber is named once, as Tidy's office system", () => {
+    const all = blocks.map(b => `${b.body} ${b.es}`).join(" ");
+    expect(all.match(/Jobber/g)).toHaveLength(2);
+    expect(all).toContain("Jobber is Tidy's office system; you never need it.");
+    expect(all).not.toMatch(/Pro app|app Pro/);
+    expect(all).toContain("Pay isn't shown in Connecteam");
+    expect(CONNECTEAM_BLOCKS.map(b => b.es).join(" ")).not.toMatch(/\busted\b/i);
+  });
+  it("Pro copy carries only (305) 240-4465", () => {
+    expect(PRO_CALL_LINE).toBe("(305) 240-4465");
+    const all = [...blocks, ...CAR_CARE_BLOCKS.pay, ...CAR_CARE_BLOCKS.job].map(b => `${b.title} ${b.esTitle} ${b.body} ${b.es}`).join(" ");
+    expect(all).not.toMatch(/829.?1141/);
+    for (const title of ["Rain days and commitments", "Scenario: no access", "Check in, check out", "When to call vs. message"]) expect(blocks.find(b => b.title === title)!.body).toContain(PRO_CALL_LINE);
+  });
+  it("(305) 240-4465 never reaches a customer page, email, text or ad", () => {
+    // Pro orientation copy, internal owner routing and tests are the only places the number may live.
+    const allowed = ["src/lib/orientation.ts", "supabase/functions/AGENTS.md", "supabase/functions/signing-day/index.ts", "supabase/functions/call-back/index.ts", "supabase/functions/_shared/notification-routing.ts",
+      "src/pages/pro/ProLogin.tsx", "supabase/functions/reservation-submit/index.ts"]; // last two: owner sign-in check and test-row match, never displayed;
+    const found: string[] = [];
+    const walk = (dir: string) => { for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const path = `${dir}/${e.name}`;
+      if (e.isDirectory()) { if (!["node_modules", "test", "assets", "migrations"].includes(e.name)) walk(path); continue; }
+      if (!/\.(tsx?|html|json|txt|md|css|js|mjs)$/.test(e.name) || /\.test\.tsx?$/.test(e.name)) continue;
+      if (/240\D{0,3}4465/.test(readFileSync(path, "utf8"))) found.push(path);
+    } };
+    for (const dir of ["src", "supabase/functions", "public"]) walk(dir);
+    if (/240\D{0,3}4465/.test(readFileSync("index.html", "utf8"))) found.push("index.html");
+    expect(found.filter(f => !allowed.includes(f))).toEqual([]);
+    expect(PHONE_DISPLAY).toBe("(786) 829-1141");
   });
 });

@@ -1,7 +1,8 @@
 import "@/styles/area-utilities.css";
-import { ShieldCheck, LockKeyhole, User, Magnet, MessageCircle, ArrowUpRight, Check, Clock3, AlertTriangle, MapPin, Camera, Handshake, Heart, ClipboardCheck, Home, Leaf, Car, FileCheck, IdCard, CalendarDays } from "lucide-react";
+import { X, Phone, ShieldCheck, LockKeyhole, User, Magnet, MessageCircle, ArrowUpRight, Check, Clock3, AlertTriangle, MapPin, Camera, Handshake, Heart, ClipboardCheck, Home, Leaf, Car, FileCheck, IdCard, CalendarDays } from "lucide-react";
 import TidyLogo from "@/components/TidyLogo";
 import { OrientationImages } from "./OrientationContent";
+import { OrientationPhone } from "./OrientationPhone";
 import { orientationSegments, orientationVisual } from "@/lib/orientation-design";
 import { carCareLive, type OrientationBlock } from "@/lib/orientation";
 import agreementArt from "@/assets/orientation/gates/agreement.png";
@@ -18,6 +19,8 @@ export function OrientationComposition({ block, sectionId, index, interactive = 
   const Photo = () => v.image ? <img src={v.image} width={1536} height={1024} alt={block.title} className="orientation-photo" /> : null;
   const ReferencePhotos = () => <div className="orientation-reference-strip">{v.references.map((src,i) => <img key={src} src={src} alt={`${block.title} — ${i+1}`} />)}</div>;
   const Tiles = ({ symbols = false }: { symbols?: boolean }) => <div className="orientation-content-tiles">{en.map((s, i) => <div className="orientation-content-tile" key={s}><span className="orientation-tile-number">{symbols ? <Check /> : String(i + 1).padStart(2, "0")}</span><p>{s}</p>{es[i] && <p lang="es">{es[i]}</p>}</div>)}</div>;
+  if (v.layout === "app" && block.points) return <><Title /><div className="orientation-app-row"><div className="orientation-content-tiles">{block.points.map(([english, spanish], i) => <div className="orientation-content-tile" key={english}><span className="orientation-tile-number">{String(i + 1).padStart(2, "0")}</span><p>{english}</p><p lang="es">{spanish}</p></div>)}</div>{block.screen && <OrientationPhone screen={block.screen} />}</div></>;
+  if (v.layout === "columns" && block.columns) return <><Title /><div className="orientation-can-grid">{block.columns.map(c => <div className={`orientation-can-card is-${c.tone}`} key={c.label}><h3>{c.tone === "yes" ? <Check aria-hidden="true" /> : c.tone === "no" ? <X aria-hidden="true" /> : c.tone === "call" ? <Phone aria-hidden="true" /> : <MessageCircle aria-hidden="true" />}<span>{c.label}<i lang="es">{c.esLabel}</i></span></h3><ul>{c.items.map(([english, spanish]) => <li key={english}>{english}<span lang="es">{spanish}</span></li>)}</ul></div>)}</div>{!!block.notes?.length && <div className="orientation-can-notes">{block.notes.map(([english, spanish]) => <p key={english}>{english}<span lang="es">{spanish}</span></p>)}</div>}</>;
   if (block.pair) return <><Copy /><OrientationImages block={block} eager interactive={interactive} /></>;
   if (v.layout === "opener") return <><div className="orientation-cover-photo orientation-cover-graphic" aria-hidden="true"><Home /><Leaf />{carCareLive && <Car />}</div><div className="orientation-cover-copy"><TidyLogo /><h1>Welcome<br />to <em>TIDY.</em></h1><p>{block.body}</p><div lang="es"><h2>{block.esTitle}</h2><p>{block.es}</p></div></div></>;
   const SampleBadge = () => <div className="orientation-id-badge"><div className="orientation-id-top"><TidyLogo /><strong>TIDY PRO</strong></div><div className="orientation-id-silhouette" aria-hidden="true"><User strokeWidth={1.25} /></div><strong className="orientation-id-name">ALEX R.</strong><span className="orientation-id-role">Independent Pro / Pro independiente</span><div className="orientation-id-bottom">SAMPLE / EJEMPLO</div></div>;

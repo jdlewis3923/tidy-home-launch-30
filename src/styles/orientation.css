@@ -415,3 +415,34 @@
 .orientation-insurance-copy .orientation-wide-copy p { font-size:19px; line-height:1.42; margin-top:16px; }.orientation-insurance-copy .orientation-wide-copy p[lang=es] { font-size:17px; line-height:1.42; }
 .orientation-cover-copy > div:first-child,.orientation-cover-copy > img { width:100px!important; height:100px!important; margin-bottom:14px; }
 .orientation-cover-copy h1 { font-size:100px; margin-bottom:20px; }.orientation-cover-copy > p { font-size:25px; }.orientation-cover-copy h2 { font-size:22px; margin-top:16px; }.orientation-cover-copy div[lang=es] p { font-size:19px; line-height:1.45; margin-top:12px; }
+
+/* Connecteam section: phone-frame diagrams and can / can't columns. Sized in real pixels so the PDF matches. */
+.layout-app .orientation-slide-body,.layout-columns .orientation-slide-body { display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:26px; }
+.layout-app .orientation-composition-title h1,.layout-columns .orientation-composition-title h1 { font-size:60px; }
+.orientation-app-row { display:flex; gap:56px; align-items:stretch; }
+.orientation-app-row .orientation-content-tiles { flex:1; grid-template-columns:1fr; gap:16px; }
+.orientation-app-row .orientation-content-tile { display:grid; grid-template-columns:84px 1fr 1fr; gap:22px; align-items:center; padding:20px 26px; }
+.orientation-app-row .orientation-tile-number { margin:0; font-size:46px; }
+.orientation-app-row .orientation-content-tile p { font-size:23px; line-height:1.4; }.orientation-app-row .orientation-content-tile p[lang=es] { font-size:20px; line-height:1.4; margin-top:0; }
+.orientation-phone-figure { flex:none; width:330px; margin:0; text-align:center; }
+.orientation-phone-wrap { position:relative; width:290px; margin:0 auto; }.orientation-phone-back { position:absolute; left:14px; top:16px; width:290px; height:500px; border-radius:40px; background:hsl(var(--slide-accent)); }
+.orientation-phone { position:relative; width:290px; height:500px; box-sizing:border-box; border:12px solid hsl(var(--orientation-ink)); border-radius:40px; background:hsl(var(--orientation-paper)); color:hsl(var(--orientation-ink)); padding:22px 14px 14px; display:flex; flex-direction:column; gap:10px; text-align:left; }
+.orientation-phone-shot { width:100%; height:100%; object-fit:cover; border-radius:22px; }
+.orientation-phone-figure figcaption { margin-top:28px; font-size:15px; line-height:1.4; color:hsl(var(--slide-muted)); }.orientation-phone-figure figcaption span { display:block; }
+.orientation-phone-label b { display:block; font-size:14px; font-weight:800; line-height:1.2; }.orientation-phone-label i { display:block; font-style:normal; font-size:11px; line-height:1.25; opacity:.7; }
+.orientation-phone-head { border-bottom:2px solid hsl(var(--orientation-ink) / .15); padding-bottom:8px; }.orientation-phone-head b { font-size:18px; }
+.orientation-phone-tiles { display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:10px; flex:1; }
+.orientation-phone-tiles > div { border-radius:12px; background:hsl(var(--orientation-ink) / .07); padding:14px 10px; display:flex; flex-direction:column; justify-content:center; }.orientation-phone-tiles > div:last-child:nth-child(odd) { grid-column:1 / -1; min-height:0; }
+.orientation-phone-tiles svg,.orientation-phone-list svg { width:28px; height:28px; color:hsl(var(--orientation-blue)); margin-bottom:8px; }
+.orientation-phone-list { display:flex; flex-direction:column; gap:10px; flex:1; }.orientation-phone-list > div { flex:1; display:flex; gap:14px; align-items:center; border-radius:12px; background:hsl(var(--orientation-ink) / .07); padding:12px 14px; }.orientation-phone-list svg { margin:0; flex:none; }
+.orientation-phone-rows > div { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid hsl(var(--orientation-ink) / .12); }
+.orientation-phone-bar { flex:none; width:84px; height:10px; border-radius:5px; background:hsl(var(--orientation-ink) / .16); }
+.orientation-phone-photos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }.orientation-phone-photos > div { border:2px dashed hsl(var(--orientation-ink) / .35); border-radius:10px; padding:14px 8px; text-align:center; }.orientation-phone-photos svg { width:26px; height:26px; margin:0 auto 6px; display:block; color:hsl(var(--orientation-blue)); }
+.orientation-phone-map { height:170px; border-radius:12px; background:hsl(var(--orientation-ink) / .08); display:flex; align-items:center; justify-content:center; }.orientation-phone-map svg { width:56px; height:56px; color:hsl(var(--orientation-blue)); }
+.orientation-phone-button { margin-top:auto; border-radius:12px; background:hsl(var(--orientation-blue)); color:hsl(var(--orientation-ink)); padding:12px; text-align:center; }.orientation-phone-button + .orientation-phone-button { margin-top:0; }.orientation-phone-button.is-ghost { background:transparent; border:2px solid hsl(var(--orientation-ink) / .4); }
+.orientation-can-grid { display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:stretch; }
+.orientation-can-card { border-radius:8px; padding:22px 32px; background:hsl(var(--slide-ink)); color:hsl(var(--slide-paper)); }
+.orientation-can-card h3 { display:flex; gap:16px; align-items:center; font-size:30px; font-weight:900; line-height:1.2; margin-bottom:16px; }.orientation-can-card h3 svg { flex:none; width:44px; height:44px; color:hsl(var(--slide-accent)); }.orientation-can-card h3 i { display:block; font-style:normal; font-size:21px; font-weight:700; opacity:.85; margin-top:4px; }
+.orientation-can-card ul { list-style:none; padding:0; margin:0; }.orientation-can-card li { font-size:21px; line-height:1.3; padding:6px 0; border-top:1px solid hsl(var(--slide-paper) / .2); }.orientation-can-card li span { display:block; font-size:17px; opacity:.82; margin-top:2px; }
+.orientation-can-notes { display:grid; grid-template-columns:1fr 1fr; gap:26px; }.orientation-can-notes p { font-size:20px; line-height:1.35; font-weight:700; border-left:10px solid hsl(var(--slide-accent)); padding-left:18px; }.orientation-can-notes p span { display:block; font-size:18px; font-weight:500; color:hsl(var(--slide-muted)); margin-top:4px; }
+@media(max-width:899px) { .orientation-app:not(.orientation-export) .orientation-app-row { flex-direction:column; align-items:stretch; gap:28px; } .orientation-app:not(.orientation-export) .orientation-app-row .orientation-content-tile,.orientation-app:not(.orientation-export) .orientation-can-grid,.orientation-app:not(.orientation-export) .orientation-can-notes { grid-template-columns:1fr; } .orientation-app:not(.orientation-export) .orientation-phone-figure { margin:0 auto; } }
