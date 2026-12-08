@@ -1,13 +1,12 @@
 import { useEffect, useRef } from "react";
-import { ArrowRight, CalendarDays, Camera, Check, CreditCard, Gift, IdCard, LockKeyhole, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import Expander from "@/components/motion/Expander";
 import { useReveal } from "@/lib/motion";
 import { GROUP_SCOPES, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
-import { AFTER_RESERVE, CONCIERGE, UPGRADE, UPGRADE_LEAD, upgradeLead, upgradeRest, type ReviewExcerpt } from "@/lib/foundingTrust";
+import { AFTER_RESERVE, CONCIERGE, UPGRADE, UPGRADE_CLOSE, upgradeRows, type ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 
 type Lang = "en" | "es";
-const ROW_ICON = { price: LockKeyhole, guarantee: RefreshCw, proof: Camera, protection: ShieldCheck, door: IdCard, coverage: CalendarDays, paying: CreditCard, bundle: Gift };
 
 /** "Already have help? See the Tidy difference." — typical arrangement vs Tidy; never a knock on individual workers. */
 export function FoundingCompare({ lang, foundingOpen = true }: { lang: Lang; foundingOpen?: boolean }) {
@@ -22,40 +21,27 @@ export function FoundingCompare({ lang, foundingOpen = true }: { lang: Lang; fou
       <h2 id="founding-compare-title" aria-label={UPGRADE.heading[lang]}>
         <span aria-hidden="true">{UPGRADE.headingParts[lang][0]}<span className="founding-compare-swash">{UPGRADE.headingParts[lang][1]}</span>{UPGRADE.headingParts[lang][2]}<span className="founding-compare-sparkle">✦<i>✦</i></span></span>
       </h2>
-      <ul className="founding-switch-lead" data-testid="founding-switch-lead">
-        {upgradeLead(foundingOpen).map((row, i) => {
-          const Icon = ROW_ICON[row.key];
-          return (
-            <li key={row.key} data-row={row.key} style={{ ["--i" as string]: i }}>
-              <span className="founding-switch-kicker"><Icon aria-hidden="true" />{row.label[lang]}</span>
-              <h3>{row.tidy[lang]}</h3>
-              <p className="founding-switch-proof">{UPGRADE_LEAD.proof[row.key as keyof typeof UPGRADE_LEAD.proof][lang]}</p>
-              <p className="founding-switch-typical"><b>{UPGRADE.typicalShort[lang]}</b> {row.typical[lang]}</p>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="founding-switch-rest-label">{UPGRADE_LEAD.restLabel[lang]}</p>
-      <div className="founding-compare" role="table" aria-labelledby="founding-compare-title">
-        <div role="row" className="founding-compare-head"><span role="columnheader" /><span role="columnheader">{UPGRADE.typical[lang]}</span><span role="columnheader" className="is-tidy">{UPGRADE.tidy[lang]}</span></div>
-        {upgradeRest(foundingOpen).map((row, i) => {
-          const Icon = ROW_ICON[row.key];
-          return (
-            <div role="row" key={row.key} className="founding-compare-row" data-row={row.key} style={{ ["--i" as string]: i + 3 }}>
-              <span role="rowheader"><span className="founding-compare-icon" aria-hidden="true"><Icon /></span>{row.label[lang]}</span>
-              <span role="cell"><b className="founding-compare-typical">{UPGRADE.typicalShort[lang]} </b>{row.typical[lang]}</span>
-              <span role="cell" className="is-tidy"><span className="founding-compare-check" aria-hidden="true"><Check /></span>{row.tidy[lang]}</span>
+      {(() => {
+        const rows = upgradeRows(foundingOpen);
+        return (
+          <div className="founding-versus" style={{ ["--n" as string]: rows.length }}>
+            <div className="founding-versus-panel is-tidy" data-testid="founding-versus-tidy">
+              <h3>{UPGRADE.tidy[lang]}</h3>
+              <ul>{rows.map((row, i) => <li key={row.key} data-row={row.key} style={{ ["--i" as string]: i }}><span className="founding-versus-mark" aria-hidden="true"><Check /></span><strong>{row.tidy[lang]}</strong></li>)}</ul>
+              <div className="founding-versus-foot">
+                <button type="button" className="founding-versus-cta" data-testid="founding-compare-cta" onClick={toPrice}>{UPGRADE.cta[lang]} <ArrowRight aria-hidden="true" /></button>
+                <p>{UPGRADE_CLOSE.reserve[lang]}</p>
+              </div>
             </div>
-          );
-        })}
-      </div>
-      <div className="founding-switch-close" data-testid="founding-switch-close">
-        <div>
-          <h3>{UPGRADE_LEAD.closeHeading[lang]}</h3>
-          <p>{UPGRADE_LEAD.close[lang]}{foundingOpen ? ` ${UPGRADE_LEAD.closeFounding[lang]}` : ""}</p>
-        </div>
-        <button type="button" className="founding-switch-cta" data-testid="founding-compare-cta" onClick={toPrice}>{UPGRADE.cta[lang]} <ArrowRight aria-hidden="true" /></button>
-      </div>
+            <div className="founding-versus-panel is-typical" data-testid="founding-versus-typical">
+              <h3>{UPGRADE.typical[lang]}</h3>
+              <ul>{rows.map(row => <li key={row.key} data-row={row.key}><span><small>{row.label[lang]}</small>{row.typical[lang]}</span></li>)}</ul>
+              <div className="founding-versus-foot" aria-hidden="true" />
+            </div>
+          </div>
+        );
+      })()}
+      <p className="founding-versus-close" data-testid="founding-switch-close"><strong>{UPGRADE_CLOSE.heading[lang]}</strong> {UPGRADE_CLOSE.body[lang]}{foundingOpen ? ` ${UPGRADE_CLOSE.founding[lang]}` : ""}</p>
       <p className="founding-compare-care"><a href={`tel:${PHONE_TEL}`}>{UPGRADE.care[lang]}</a></p>
     </section>
   );

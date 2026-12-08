@@ -52,25 +52,13 @@ export const UPGRADE = {
     { key: "bundle", label: { en: "Bundle", es: "Combo" }, typical: { en: "No reward", es: "Sin recompensa" }, tidy: { en: "A free premium add-on every month when you bundle cleaning + lawn", es: "Un extra premium gratis cada mes cuando combinas limpieza + grama" } },
   ] as { key: "price" | "guarantee" | "proof" | "protection" | "door" | "coverage" | "paying" | "bundle"; label: Copy; typical: Copy; tidy: Copy }[],
 };
-/**
- * /founding presentation of the same eight rows: the three promises that decide a switch lead, each with one
- * supporting fact; the other five follow as the everyday list; the close removes the risk of switching.
- */
-export const UPGRADE_LEAD = {
-  keys: ["price", "guarantee", "protection"] as const,
-  proof: {
-    price: { en: "Limited to 25 founding homes per ZIP.", es: "Limitado a 25 hogares fundadores por ZIP." },
-    guarantee: { en: "Tell us within 48 hours. We return at no charge.", es: "Avísanos en 48 horas. Regresamos sin costo." },
-    protection: { en: "Every Pro carries general liability coverage before the first paid visit.", es: "Cada Pro cuenta con cobertura de responsabilidad general antes de la primera visita pagada." },
-  } as Record<"price" | "guarantee" | "protection", Copy>,
-  restLabel: { en: "And on every visit", es: "Y en cada visita" } as Copy,
-  closeHeading: { en: "Nothing to cancel today.", es: "No tienes que cancelar nada hoy." } as Copy,
-  close: { en: "Reserve free, with no card. Keep your current help until your first Tidy visit.", es: "Reserva gratis, sin tarjeta. Conserva tu ayuda actual hasta tu primera visita de Tidy." } as Copy,
-  closeFounding: { en: "If that visit is not perfect, it is free.", es: "Si esa visita no es perfecta, es gratis." } as Copy,
+/** /founding close under the comparison: removes the risk of switching. */
+export const UPGRADE_CLOSE = {
+  reserve: { en: "Free to reserve. No card.", es: "Reservar es gratis. Sin tarjeta." } as Copy,
+  heading: { en: "Nothing to cancel today.", es: "No tienes que cancelar nada hoy." } as Copy,
+  body: { en: "Keep your current help until your first Tidy visit.", es: "Conserva tu ayuda actual hasta tu primera visita de Tidy." } as Copy,
+  founding: { en: "If that visit is not perfect, it is free.", es: "Si esa visita no es perfecta, es gratis." } as Copy,
 };
-const isLead = (key: string) => (UPGRADE_LEAD.keys as readonly string[]).includes(key);
-export const upgradeLead = (foundingOpen: boolean) => upgradeRows(foundingOpen).filter(r => isLead(r.key));
-export const upgradeRest = (foundingOpen: boolean) => upgradeRows(foundingOpen).filter(r => !isLead(r.key));
 
 /** The locked founding price is only promised while founding homes remain in the visitor's ZIP. */
 export const upgradeRows = (foundingOpen: boolean) => (foundingOpen ? UPGRADE.rows : UPGRADE.rows.filter(r => r.key !== "price"));

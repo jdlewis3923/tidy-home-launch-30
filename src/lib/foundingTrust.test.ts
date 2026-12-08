@@ -133,15 +133,10 @@ describe("step 2 service cards (Dec 8 conversion pass)", () => {
   });
 });
 
-import { UPGRADE_LEAD, upgradeLead, upgradeRest } from "@/lib/foundingTrust";
-describe("/founding comparison hierarchy", () => {
-  it("leads with price, guarantee and protection and lists the other five, losing no row", () => {
-    expect(upgradeLead(true).map(r => r.key)).toEqual(["price", "guarantee", "protection"]);
-    expect(upgradeRest(true).map(r => r.key)).toEqual(["proof", "door", "coverage", "paying", "bundle"]);
-    expect(upgradeLead(false).map(r => r.key)).toEqual(["guarantee", "protection"]);
-  });
+import { UPGRADE_CLOSE } from "@/lib/foundingTrust";
+describe("/founding comparison close", () => {
   it("never claims cheaper, a backup Pro, or uses usted", () => {
-    const all = JSON.stringify(UPGRADE_LEAD).toLowerCase();
+    const all = JSON.stringify(UPGRADE_CLOSE).toLowerCase();
     for (const banned of ["cheaper", "más barato", "backup", "respaldo", "usted"]) expect(all).not.toContain(banned);
   });
 });
