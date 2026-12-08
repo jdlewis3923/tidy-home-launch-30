@@ -933,11 +933,11 @@ export default function Founding() {
           {foundingFull ? (
             <div className="founding-standard-card"><ShieldCheck aria-hidden="true" /><p><strong>{t("Founding homes are fully reserved in")} {s.zip}</strong><span>{t("You're reserving at standard terms — same guarantee, same pros, cancel anytime.")}</span></p></div>
           ) : (
-            <><h2>{t("Founding member benefits")}</h2>
+            <><h2 className="founding-benefits-divider"><span>{t("Founding member benefits")}</span></h2>
             <ul className="founding-benefits-grid">
               {FOUNDING_BENEFITS.map((b, index) => {
                 const Icon = [LockKeyhole, Star, Gift, UserRoundCheck][index];
-                return <li key={b} style={{ animationDelay: `${index * 110}ms` }}><span><Icon aria-hidden="true" /></span><strong>{t(b)}</strong></li>;
+                return <li key={b} style={{ animationDelay: `${index * 110}ms` }}><span><Icon aria-hidden="true" /></span><strong>{t(b).replace("same pro ", "same Pro ")}</strong></li>;
               })}
             </ul></>
           )}
