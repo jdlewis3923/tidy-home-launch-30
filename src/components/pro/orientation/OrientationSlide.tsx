@@ -24,7 +24,7 @@ export function OrientationSlide({ slide, page, total, exporting = false }: { sl
       const children = Array.from(body.children).filter((e): e is HTMLElement => e instanceof HTMLElement);
       children.forEach(e => { e.style.zoom = '1'; });
       const fitRatio = Math.min(1, body.clientHeight / body.scrollHeight, body.clientWidth / body.scrollWidth);
-      const ratio = slide.block.title === 'Insurance' ? .72 : fitRatio;
+      const ratio = slide.block.title === 'Insurance' ? 1 : fitRatio; // sized in CSS so the PDF, which ignores zoom, matches
       if (ratio < 1) children.forEach(e => { e.style.zoom = String(ratio * .97); });
     };
     const timer = window.setTimeout(fit, 100);

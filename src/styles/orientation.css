@@ -402,5 +402,16 @@
 .layout-kit .orientation-wide-copy p { font-size:24px; line-height:1.5; }
 @media(max-width:899px) { .orientation-app:not(.orientation-export) .orientation-kit-cards { grid-template-columns:1fr; } .orientation-app:not(.orientation-export) .orientation-cover-graphic { justify-content:center; padding:0; gap:24px; align-items:flex-end; padding-bottom:30px; } .orientation-app:not(.orientation-export) .orientation-cover-graphic svg { width:70px; height:70px; } }
 .orientation-service-select { width:auto; min-height:44px; }
-.orientation-kit-badge { display:grid; place-items:center; min-width:0; }.orientation-kit-badge .orientation-id-badge { zoom:.56; }
-@media(max-width:899px) { .orientation-app:not(.orientation-export) .orientation-kit-badge .orientation-id-badge { zoom:.6; max-width:100%; } }
+/* Sized in real pixels: the PDF capture ignores zoom and clips scaled boxes. */
+.orientation-kit-badge { display:grid; place-items:center; min-width:0; }
+.orientation-kit-badge .orientation-id-badge { width:250px; box-shadow:9px 10px 0 hsl(var(--slide-accent)); }
+.orientation-kit-badge .orientation-id-top { padding:12px; }.orientation-kit-badge .orientation-id-top img { width:52px; height:52px; }.orientation-kit-badge .orientation-id-top strong { font-size:15px; }
+.orientation-kit-badge .orientation-id-silhouette { height:150px; }.orientation-kit-badge .orientation-id-silhouette svg { width:104px; height:104px; }
+.orientation-kit-badge .orientation-id-name { font-size:21px; margin-top:10px; }.orientation-kit-badge .orientation-id-role { font-size:10px; margin:6px 0 12px; }.orientation-kit-badge .orientation-id-bottom { padding:9px; font-size:12px; }
+.orientation-insurance-copy { max-width:690px; }
+.orientation-insurance-heading > svg { width:70px; height:78px; }.orientation-insurance-heading h1 { font-size:54px; }.orientation-insurance-heading h2 { margin-top:8px; }
+.orientation-coverage-card { display:flex; flex-wrap:wrap; gap:14px 34px; padding:18px 24px; margin:20px 0 6px; }.orientation-coverage-card > div + div { margin-top:0; }
+.orientation-coverage-card svg { width:40px; height:40px; }.orientation-coverage-card strong { font-size:36px; }.orientation-coverage-card span { font-size:17px; margin-top:4px; }
+.orientation-insurance-copy .orientation-wide-copy p { font-size:19px; line-height:1.42; margin-top:16px; }.orientation-insurance-copy .orientation-wide-copy p[lang=es] { font-size:17px; line-height:1.42; }
+.orientation-cover-copy > div:first-child,.orientation-cover-copy > img { width:100px!important; height:100px!important; margin-bottom:14px; }
+.orientation-cover-copy h1 { font-size:100px; margin-bottom:20px; }.orientation-cover-copy > p { font-size:25px; }.orientation-cover-copy h2 { font-size:22px; margin-top:16px; }.orientation-cover-copy div[lang=es] p { font-size:19px; line-height:1.45; margin-top:12px; }

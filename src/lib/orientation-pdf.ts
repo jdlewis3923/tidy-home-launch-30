@@ -29,6 +29,23 @@ export async function orientationPdf(slides: OrientationSlideData[]): Promise<Bl
       await document.fonts.ready;
       const element = host.querySelector<HTMLElement>(".orientation-slide");
       if (!element) throw new Error("Slide unavailable.");
+      // The capture ignores CSS zoom, so the on-screen fit never reaches the PDF: emulate it with a larger
+      // layout box scaled back into the body's own rectangle. Centred layouts overflow upward too, which
+      // scrollHeight misses, so the content extent is measured from the children.
+      const body = element.querySelector<HTMLElement>(".orientation-slide-body");
+      // Welcome and Insurance are sized in CSS: their full-bleed art would skew the measurement.
+      if (body) body.style.cssText = "";
+      if (body && !element.matches(".layout-opener, .layout-coverage")) {
+        Array.from(body.children).forEach(child => { if (child instanceof HTMLElement) child.style.zoom = "1"; });
+        const boxes = Array.from(body.children).map(child => child.getBoundingClientRect()).filter(box => box.height > 0);
+        const extent = boxes.length ? Math.max(...boxes.map(box => box.bottom)) - Math.min(...boxes.map(box => box.top)) : 0;
+        const width = body.clientWidth, height = body.clientHeight;
+        const ratio = Math.min(1, height / Math.max(extent, body.scrollHeight), width / body.scrollWidth);
+        if (ratio < 1) {
+          const k = ratio * .96;
+          body.style.cssText = `width:${width / k}px;height:${height / k}px;transform:scale(${k});transform-origin:0 0;margin-right:${width - width / k}px;margin-bottom:${height - height / k}px;`;
+        }
+      }
       // html2canvas does not implement object-fit: rasterize the visible crop first,
       // rather than allowing photographs to stretch to the capture rectangle.
       for (const img of Array.from(element.querySelectorAll("img"))) {

@@ -159,6 +159,18 @@ describe("a Pro sees only the slides for their service", () => {
   });
 });
 
+describe("Deep Clean pay slide", () => {
+  const deep = { addon_key: "deep_clean", price_cents: 14900, size_prices: { 1: 14900, 2: 17900, 3: 21900, 4: 28900, 5: 38900 }, added_minutes: { 1: 90, 2: 120, 3: 150, 4: 180, 5: 180 }, estate_bundle_only: false, lookup_key: null };
+  const rows = [{ service: "cleaning", section: "included", sort_order: 1, active: true, text_en: "x.", text_es: "x.", addon_key: null }];
+  const pay = (pct: number) => orientationCopyWithScope(rows as never, [{ ...deep, pro_pay_pct: pct }] as never)["on-the-job"].find(b => b.title === "Deep Clean pay and time");
+  it("pays 40% of the size price with the added time", () => {
+    expect(pay(40)?.body).toBe("Size 1: $59.60 · +90 min. Size 2: $71.60 · +120 min. Size 3: $87.60 · +150 min. Estate: $115.60 · +180 min. Estate Plus: $155.60 · +180 min · per team, two Pros.");
+  });
+  it("is left out when Pro pay is not loaded, never shown as $0.00", () => {
+    expect(pay(0)).toBeUndefined();
+  });
+});
+
 describe("W-9 is asked once", () => {
   it("readiness slide points the W-9 to Connecteam on signing day, in both languages", async () => {
     const { readFileSync } = await import("node:fs");

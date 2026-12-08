@@ -12817,6 +12817,14 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_addon_pro_pay: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          added_minutes: Json
+          addon_key: string
+          pro_pay_pct: number
+        }[]
+      }
       admin_application_note: {
         Args: { _id: string; _note: string }
         Returns: undefined

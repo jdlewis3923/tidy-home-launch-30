@@ -19,6 +19,16 @@ export default function ProOrientationPreview() {
   const [params, setParams] = useSearchParams();
   const scope = useServiceScope();
   const catalog = useAddonCatalog();
+  // Pro pay and added time are not in the public catalog; the admin deck reads them through the admin-only lookup.
+  const [proPay, setProPay] = useState<Record<string, { pro_pay_pct: number; added_minutes: Record<string, number> | null }> | null>(null);
+  useEffect(() => {
+    if (!admin || !access.isAdmin) return;
+    let cancelled = false;
+    import("@/integrations/supabase/client").then(({ supabase }) => supabase.rpc("admin_addon_pro_pay" as never))
+      .then(({ data }) => { if (!cancelled) setProPay(Object.fromEntries(((data ?? []) as unknown as { addon_key: string; pro_pay_pct: number; added_minutes: unknown }[]).map(r => [r.addon_key, { pro_pay_pct: Number(r.pro_pay_pct) || 0, added_minutes: r.added_minutes as Record<string, number> | null }]))); }, () => { if (!cancelled) setProPay({}); });
+    return () => { cancelled = true; };
+  }, [admin, access.isAdmin]);
+  const catalogWithPay = (catalog.data ?? []).map(a => proPay?.[a.addon_key] ? { ...a, ...proPay[a.addon_key] } : a);
   // Admin deck: ?pro=<applicant id> reads that Pro's service from the Pro record; ?service= picks one by hand. No service shows every slide.
   const proId = admin ? params.get("pro") : null;
   const [proService, setProService] = useState<{ id: string; service: string | null } | null>(null);
@@ -31,7 +41,7 @@ export default function ProOrientationPreview() {
   }, [proId, access.isAdmin]);
   const proPending = Boolean(proId) && proService?.id !== proId;
   const service: OrientationService | null = !admin ? null : params.has("service") ? orientationService(params.get("service")) : proId ? orientationService(proService?.service) : null;
-  const slides = orientationSlides(access.sections, orientationCopyForService(orientationCopyWithScope(scope.data ?? [], catalog.data ?? []), service));
+  const slides = orientationSlides(access.sections, orientationCopyForService(orientationCopyWithScope(scope.data ?? [], catalogWithPay), service));
   const current = Math.max(0, Math.min(slides.length - 1, Number(params.get("slide") || 1) - 1 || 0));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -60,7 +70,7 @@ export default function ProOrientationPreview() {
     } catch { setMessage("PDF could not be prepared. Please try again. / No se pudo preparar el PDF. Intenta otra vez."); }
     finally { setBusy(false); }
   };
-  if (access.loading || scope.isLoading || catalog.isLoading || proPending) return <main className="orientation-app p-8">Loading… / Cargando…</main>;
+  if (access.loading || scope.isLoading || catalog.isLoading || proPending || (admin && access.isAdmin && !proPay)) return <main className="orientation-app p-8">Loading… / Cargando…</main>;
   if (scope.isError) return <main className="orientation-app p-8" role="alert">Service scope unavailable. Please retry. / No se pudo cargar el alcance. Intenta de nuevo.</main>;
   if (!access.userId) return <Navigate to="/pro/login" replace />;
   if (admin && !access.isAdmin) return <Navigate to="/pro/orientation" replace />;
