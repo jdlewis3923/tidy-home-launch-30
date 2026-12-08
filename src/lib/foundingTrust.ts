@@ -26,15 +26,15 @@ export const FIRST_VISITS_LINE: Copy = {
 export const heroSubline = (src: string, lang: Lang) => (/^hanger/i.test(src) ? HANGER_SUBLINE : HERO_SUBLINE)[lang];
 
 /**
- * "Already have help? Meet the Tidy difference." — the one comparison, used on every page (Dec 8 2026,
+ * "Already have help? See the Tidy difference." — the one comparison, used on every page (Dec 8 2026,
  * owner-supplied rows; replaces all earlier versions). Never claims Tidy is cheaper, never knocks
  * individual workers, and never promises a backup Pro the same week: Customer Care handles the
  * reschedule. The bundle is a gift, not a discount, so no dollar saving is claimed.
  */
 export const UPGRADE = {
-  heading: { en: "Already have help? Meet the Tidy difference.", es: "¿Ya tienes ayuda? Conoce la diferencia Tidy." } as Copy,
+  heading: { en: "Already have help? See the Tidy difference.", es: "¿Ya tienes ayuda? Mira la diferencia Tidy." } as Copy,
   /** The heading split for the underlined phrase: [before, underlined, after]. Joined, it equals `heading`. */
-  headingParts: { en: ["Already have help? Meet ", "the Tidy difference", "."], es: ["¿Ya tienes ayuda? Conoce ", "la diferencia Tidy", "."] } as Record<Lang, [string, string, string]>,
+  headingParts: { en: ["Already have help? See ", "the Tidy difference", "."], es: ["¿Ya tienes ayuda? Mira ", "la diferencia Tidy", "."] } as Record<Lang, [string, string, string]>,
   typicalShort: { en: "Typical:", es: "Habitual:" } as Copy,
   sub: { en: "Same home. Less to manage. Better guaranteed.", es: "El mismo hogar. Menos que coordinar. Mejor garantía." } as Copy,
   typical: { en: "Typical arrangement", es: "Arreglo habitual" } as Copy,

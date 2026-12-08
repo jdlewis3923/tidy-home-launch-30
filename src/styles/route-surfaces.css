@@ -1918,7 +1918,7 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .founding-compare-section.is-in .founding-compare-care { opacity: 1; transform: none; }
 }
 
-/* "Already have help? Meet the Tidy difference." — owner's approved mockup (Dec 8 2026). */
+/* "Already have help? See the Tidy difference." — owner's approved mockup (Dec 8 2026). */
 .founding-landing { --cmp-bg: 218 50% 97%; --cmp-cream: 45 100% 93%; --cmp-tile: 216 40% 94%; }
 .founding-landing-main.founding-landing-main > :is(.founding-compare-section, .founding-compare-section + .founding-benefits-section) { box-shadow: 0 0 0 100vmax hsl(var(--cmp-bg)); clip-path: inset(0 -100vmax); background: hsl(var(--cmp-bg)); }
 .founding-landing .founding-compare-section { width: min(100% - 40px, 1040px); padding-top: 76px; }
