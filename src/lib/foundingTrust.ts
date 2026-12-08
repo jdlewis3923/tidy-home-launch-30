@@ -1,5 +1,5 @@
 /**
- * /founding trust and clarity copy (EN + Miami Spanish) and the small rules behind it.
+ * Trust and clarity copy for /founding, the home page and the service pages (EN + Miami Spanish) and the small rules behind it.
  * Prices and visit counts come from the pricing canon; review text is always verbatim.
  */
 import { SIZE_PRICES } from "@/lib/pricing-canon";
@@ -36,6 +36,15 @@ export const COMPARE = {
   ] as { key: "cover" | "insurance" | "manage"; label: Copy; typical: Copy; tidy: Copy }[],
 };
 
+type CompareRow = (typeof COMPARE.rows)[number];
+/** Lawn pages lead with lawn rows: missed mows, insurance, one bill. */
+export const COMPARE_LAWN_ROWS: CompareRow[] = [
+  { key: "cover", label: { en: "Rain and vacations", es: "Lluvia y vacaciones" }, typical: { en: "The mow gets missed", es: "El corte se pierde" }, tidy: { en: "A backup crew comes the same week", es: "Un equipo de respaldo va esa misma semana" } },
+  { key: "insurance", label: { en: "Insurance", es: "Seguro" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es suya" }, tidy: { en: "Every Pro is insured and background-checked", es: "Cada Pro tiene seguro y verificación de antecedentes" } },
+  { key: "manage", label: { en: "Managing it", es: "Coordinación" }, typical: { en: "Cash, texts, chasing", es: "Efectivo, mensajes, seguimiento" }, tidy: { en: "One bill and a photo report after every visit", es: "Una factura y un reporte con fotos después de cada visita" } },
+];
+export const compareRows = (lead: "cleaning" | "lawn" = "cleaning") => (lead === "lawn" ? COMPARE_LAWN_ROWS : COMPARE.rows);
+
 /** The real flow: no card to reserve, size confirmed, price approved, first visit perfect or free. */
 export const AFTER_RESERVE = {
   eyebrow: { en: "Four steps", es: "Cuatro pasos" } as Copy,
@@ -48,13 +57,20 @@ export const AFTER_RESERVE = {
   ] as { h: Copy; d: Copy }[],
 };
 
-export const FOUNDER = {
-  note: {
-    en: "I'm Justin Lewis. I live in Miami-Dade, and I built Tidy so your home is handled by people you can trust, every single visit, without you managing anything. If you have a question, call or text me:",
-    es: "Soy Justin Lewis. Vivo en Miami-Dade y creé Tidy para que su hogar esté en manos de personas de confianza, en cada visita, sin que usted tenga que coordinar nada. Si tiene preguntas, llámeme o escríbame:",
-  } as Copy,
-  role: { en: "Founder, Tidy", es: "Fundador de Tidy" } as Copy,
+/**
+ * Corporate concierge contact line (Dec 8 2026). No owner name, photo, initials or personal
+ * story anywhere customer-facing. Says nothing about days answered: that is not verified.
+ */
+export const CONCIERGE = {
+  lead: { en: "Questions? Our concierge team answers:", es: "¿Preguntas? Nuestro equipo de concierge responde:" } as Copy,
+  tail: { en: "call or text", es: "llame o escriba" } as Copy,
 };
+
+/** Step 2 names what is measured: the lawn on lawn pages, the home everywhere else. */
+export function afterReserveSteps(lead: "cleaning" | "lawn" = "cleaning") {
+  if (lead !== "lawn") return AFTER_RESERVE.steps;
+  return AFTER_RESERVE.steps.map((step, i) => i === 1 ? { ...step, h: { en: "We confirm your lawn size", es: "Confirmamos el tamaño de su grama" } } : step);
+}
 
 export const CAR_CHIP: Copy = { en: "Priority list", es: "Lista prioritaria" };
 export const CAR_LATER: Copy = { en: "Opening soon", es: "Próximamente" };

@@ -24,6 +24,9 @@ const FAQ = lazy(() => import("@/components/FAQ"));
 const ZipChecker = lazy(() => import("@/components/ZipChecker"));
 const FinalCTA = lazy(() => import("@/components/FinalCTA"));
 const Footer = lazy(() => import("@/components/Footer"));
+const HelpCompare = lazy(() => import("@/components/trust/SiteTrust").then(m => ({ default: m.HelpCompare })));
+const AfterReserve = lazy(() => import("@/components/trust/SiteTrust").then(m => ({ default: m.AfterReserve })));
+const ConciergeLine = lazy(() => import("@/components/trust/SiteTrust").then(m => ({ default: m.ConciergeLine })));
 const LeadPopup = lazy(() => import("@/components/LeadPopup"));
 
 const POPUP_DISMISS_KEY = "tidy_popup_dismissed";
@@ -94,7 +97,7 @@ const Index = () => {
       {/* index.html no longer hardcodes any head tags — every route owns its own. */}
       <SeoHead
         title="Tidy Home Concierge | Miami Subscription Home Services"
-        description="Miami's all-in-one home services subscription. House cleaning, lawn care and Car Care on one monthly plan. Serving ZIPs 33156, 33183 and 33186."
+        description="Miami's all-in-one home services subscription. House cleaning and lawn care on one monthly plan. Serving ZIPs 33156, 33183 and 33186."
         canonical="https://jointidy.co/"
         priceRange="$45–$916"
       />
@@ -105,6 +108,7 @@ const Index = () => {
       <BelowFold>
         <TrustBar />
         <Services />
+        <HelpCompare tone="alt" />
         <GuaranteeSection />
         <HowItWorks onOpenPopup={handleCTA} />
         <NeighborReviews />
@@ -115,6 +119,7 @@ const Index = () => {
         <PricingTable />
         <FAQ />
         <ZipChecker onStart={handleCTA} />
+        <AfterReserve><ConciergeLine /></AfterReserve>
         <FinalCTA onOpenPopup={handleCTA} />
         <Footer />
       </BelowFold>

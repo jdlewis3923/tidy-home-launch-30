@@ -8,6 +8,8 @@ import { FREQUENCY_FAQ } from "@/lib/frequency-faq";
 import AnimatedNumber from "@/components/motion/AnimatedNumber";
 import { Button } from "@/components/ui/button";
 import DeepCleanCard from '@/components/DeepCleanCard';
+import { useCarBooking } from "@/hooks/useCarBooking";
+import { CAR_CHIP } from "@/lib/foundingTrust";
 
 const cadenceOptions: { value: CanonCadence; label: string }[] = [
   { value: "monthly", label: "Once a month" },
@@ -35,6 +37,7 @@ const PricingTable = () => {
   const { t, language } = useLanguage();
   const [cadence, setCadence] = useState<CanonCadence>("biweekly");
   const [yearly, setYearly] = useState(false);
+  const carEnabled = useCarBooking();
   const visitCount = VISITS_PER_MONTH[cadence];
   const visitLabel = t(visitCount === 1 ? "1 visit a month" : `${visitCount} visits a month`);
   return (
@@ -90,7 +93,7 @@ const PricingTable = () => {
                   <th className="text-left px-6 py-4 font-semibold">{t("Size")}</th>
                   <th className="px-6 py-4 font-semibold">{t("House Cleaning")}</th>
                   <th className="px-6 py-4 font-semibold">{t("Lawn Care")}</th>
-                  <th className="px-6 py-4 font-semibold">{t("Car Care")}<span className="block text-[11px] font-normal opacity-80">{t("per month")}</span></th>
+                  <th className={`px-6 py-4 font-semibold ${carEnabled ? "" : "opacity-70"}`} data-testid="pricing-car-head">{t("Car Care")}<span className="block text-[11px] font-normal opacity-80">{carEnabled ? t("per month") : CAR_CHIP[language === "es" ? "es" : "en"]}</span></th>
 
                 </tr>
               </thead>
@@ -113,7 +116,7 @@ const PricingTable = () => {
                       <span className="block text-xs text-muted-foreground">{visitLabel}</span>
                       <span className="text-xs text-text-light">{t(r.lawn.label)} · {t(r.lawn.helper)}</span>
                     </td>
-                    <td className="px-6 py-4 text-foreground/80">
+                    <td className={`px-6 py-4 text-foreground/80 ${carEnabled ? "" : "opacity-55"}`}>
                       <span className="font-semibold block">${BILLED_MONTHLY.detailing[r.size].monthly}/mo</span>
                       <span className="block text-xs text-muted-foreground">{t("3 washes a month + 2 full details a year")}</span>
                       <span className="text-xs text-text-light">{t(r.detailing.label)}</span>

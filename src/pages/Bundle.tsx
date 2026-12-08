@@ -20,6 +20,9 @@ import bundleDesktop from "@/assets/bundle-home-car-desktop.png.asset.json";
 import bundleMobile from "@/assets/bundle-home-car-mobile.png.asset.json";
 import cleaningImage from "@/assets/services-cleaning-20261004.webp.asset.json";
 import lawnImage from "@/assets/services-lawn-20261004.webp.asset.json";
+import { HelpCompare, AfterReserve, ConciergeLine } from "@/components/trust/SiteTrust";
+import { CAR_CHIP } from "@/lib/foundingTrust";
+import { useCarBooking } from "@/hooks/useCarBooking";
 
 type ServiceSlug = "cleaning" | "lawn" | "detailing";
 
@@ -40,7 +43,9 @@ const Bundle = () => (
 const BundleInner = () => {
   const [picked, setPicked] = useState<Set<ServiceSlug>>(new Set(["cleaning", "lawn"]));
   const { getCtaProps, openPopup, popupMode } = usePrimaryCta();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const carLater = !useCarBooking();
+  const carChip = CAR_CHIP[language === "es" ? "es" : "en"];
 
   const togglePick = (slug: ServiceSlug) => {
     setPicked((prev) => {
@@ -192,6 +197,7 @@ const BundleInner = () => {
                 <div className="mt-4 flex flex-wrap gap-2">
                   {SERVICES.map((s) => {
                     const active = picked.has(s.slug);
+                    if (s.slug === "detailing" && carLater) return <span key={s.slug} data-testid="bundle-car-chip" className="text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-muted text-muted-foreground">{t(s.label)} · {carChip}</span>;
                     return (
                       <button
                         key={s.slug}
@@ -267,8 +273,8 @@ const BundleInner = () => {
 
             {/* 3-Service — STATIC, HIGHLIGHTED */}
             <Reveal delay={80}>
-              <div className="relative bg-card border-2 border-primary rounded-xl p-6 h-full flex flex-col hover-lift shadow-[0_0_28px_-8px_hsl(var(--primary)/0.3)] md:scale-[1.04] md:-my-1 z-10">
-                <span className="most-popular-ribbon">{t("Best Value")}</span>
+              <div data-testid="bundle-three" className={carLater ? "relative bg-muted/40 border rounded-xl p-6 h-full flex flex-col opacity-80" : "relative bg-card border-2 border-primary rounded-xl p-6 h-full flex flex-col hover-lift shadow-[0_0_28px_-8px_hsl(var(--primary)/0.3)] md:scale-[1.04] md:-my-1 z-10"}>
+                {carLater ? <span className="mb-2 self-start rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">{t("Car Care")} · {carChip}</span> : <span className="most-popular-ribbon">{t("Best Value")}</span>}
                 <h3 className="text-lg font-bold text-foreground">{t("3-Service Bundle")}</h3>
                 <div className="mt-2 text-3xl font-extrabold text-primary">{t("1 free premium add-on a month")}</div>
                 <p className="text-sm text-text-mid mt-3 flex-1">
@@ -296,7 +302,7 @@ const BundleInner = () => {
                     track("book_cta_click", { service: "bundle", plan: "3-service", location: "plans" });
                     threeBundleCta.onClick(e);
                   }}
-                  className="cta-arrow cta-press mt-5 block text-center bg-primary hover:bg-primary-deep text-primary-foreground font-semibold px-5 py-3 rounded-lg text-sm transition-colors"
+                  className={`cta-arrow cta-press mt-5 block text-center font-semibold px-5 py-3 rounded-lg text-sm transition-colors ${carLater ? "border border-border text-text-mid hover:text-foreground" : "bg-primary hover:bg-primary-deep text-primary-foreground"}`}
                 >
                   {t("Build my 3-service bundle")} <span className="arrow">→</span>
                 </Link>
@@ -353,6 +359,8 @@ const BundleInner = () => {
         </div>
       </section>
 
+      <HelpCompare />
+
       <NeighborhoodTrust />
 
       {/* GOOGLE GUARANTEED SLOT */}
@@ -361,6 +369,8 @@ const BundleInner = () => {
       </section>
 
       {/* FINAL CTA — rich navy with bouncing logo + sparkles */}
+      <AfterReserve tone="alt"><ConciergeLine /></AfterReserve>
+
       <LpFinalCta
         headline={t("Ready to bundle?")}
         subhead={t("About 2 minutes to sign up. Locked price. Cancel anytime.")}

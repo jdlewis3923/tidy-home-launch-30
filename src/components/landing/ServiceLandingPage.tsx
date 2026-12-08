@@ -24,6 +24,9 @@ import { PrimaryCtaProvider, usePrimaryCta } from "@/hooks/usePrimaryCta";
 import { useLanguage } from "@/contexts/LanguageContext";
 import CleaningPriceMenu from '@/components/CleaningPriceMenu';
 import DeepCleanCard from '@/components/DeepCleanCard';
+import { HelpCompare, AfterReserve, ConciergeLine, ReviewExcerptRow } from "@/components/trust/SiteTrust";
+import { FIRST_VISITS_LINE, CAR_CHIP, fromPriceDetail } from "@/lib/foundingTrust";
+import { useCarBooking } from "@/hooks/useCarBooking";
 
 export interface PlanTier {
   name: string;
@@ -136,6 +139,10 @@ const ServiceLandingPageInner = ({ config }: Props) => {
   const { t, language } = useLanguage();
   const launchCfg = useLaunchConfig();
   const scope = useServiceScope();
+  const lang = language === "es" ? "es" : "en";
+  // Cleaning and lawn are the core services; Car Care is a priority list while its switch is off.
+  const lead = config.serviceSlug === "lawn-care" ? "lawn" : config.serviceSlug === "house-cleaning" ? "cleaning" : null;
+  const carLater = !useCarBooking() && !lead;
   const services = GROUP_SCOPES[groupsFor([config.signupServiceParam])[0]];
   const includedRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "included" && row.service !== "cleaning_deep_clean");
   const addonRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "add_on");
@@ -255,6 +262,7 @@ const ServiceLandingPageInner = ({ config }: Props) => {
         <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-12 md:pt-16 pb-36 md:pb-40 flex items-start">
           <div className="max-w-xl text-left">
             <span className="text-xs md:text-sm uppercase tracking-[0.28em] text-gold font-bold">{t(config.eyebrow)}</span>
+            {carLater && <span data-testid="service-car-chip" className="ml-3 inline-block rounded-full border border-primary-foreground/40 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground/85">{CAR_CHIP[lang]}</span>}
             <h1 className="service-hero-headline mt-4 text-[2.6rem] sm:text-5xl lg:text-6xl font-extrabold text-primary-foreground leading-[0.98] text-balance">
               {t(config.h1)}
             </h1>
@@ -281,6 +289,7 @@ const ServiceLandingPageInner = ({ config }: Props) => {
               {t("From")} <strong className="text-3xl md:text-4xl text-gold">{config.priceAnchor.replace(/^From\s*/i, "").replace(/(?:\s+a month|\/mo)$/i, "")}</strong>{" "}
               <span>{config.priceAnchor.toLowerCase().includes("month") ? t("a month") : t("/mo")}</span>
             </p>
+            {lead && <p className="mt-1 text-sm text-primary-foreground/85" data-testid="service-from-detail">{fromPriceDetail(lead, lang)}</p>}
             <div className="mt-3 max-w-md">
               <Link
                 to={heroCta.to}
@@ -289,8 +298,8 @@ const ServiceLandingPageInner = ({ config }: Props) => {
               >
                 {t(config.ctaPrimaryLabel ?? "Reserve your spot")} <span className="arrow ml-1">→</span>
               </Link>
-              <p className="mt-2 text-[11px] md:text-xs text-primary-foreground/85 whitespace-nowrap">
-                {t("No card, no account")} · {startsLine(launchCfg, language === "es" ? "es" : "en", [config.serviceSlug === "car-detailing" ? "car" : config.serviceSlug === "lawn-care" ? "lawn" : "cleaning"], "short")}
+              <p className={`mt-2 text-[11px] md:text-xs text-primary-foreground/85 ${lead ? "" : "whitespace-nowrap"}`}>
+                {t("No card, no account")}{lead ? ` · ${FIRST_VISITS_LINE[lang]}` : startsLine(launchCfg, lang, ["car"], "short") ? ` · ${startsLine(launchCfg, lang, ["car"], "short")}` : ""}
               </p>
             </div>
           </div>
@@ -417,6 +426,9 @@ const ServiceLandingPageInner = ({ config }: Props) => {
         </div>
       </section>
 
+      {/* ALREADY HAVE HELP? + real Google reviews */}
+      {lead && <HelpCompare lead={lead}><ReviewExcerptRow /></HelpCompare>}
+
       {/* INCLUDED */}
       <section className="bg-section-alt py-20 px-4">
         <div className="max-w-3xl mx-auto">
@@ -448,8 +460,8 @@ const ServiceLandingPageInner = ({ config }: Props) => {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <HowItWorksStrip />
+      {/* HOW IT WORKS — Car Care only; cleaning and lawn show the four reserve steps by the final button. */}
+      {!lead && <HowItWorksStrip />}
 
       {/* NEIGHBORHOOD TRUST */}
       <NeighborhoodTrust />
@@ -516,6 +528,11 @@ const ServiceLandingPageInner = ({ config }: Props) => {
 
       {/* BUNDLE CROSS-SELL */}
       <BundleCrossSell config={config} />
+
+      {/* WHAT HAPPENS AFTER YOU RESERVE + concierge line, directly above the final button */}
+      {lead
+        ? <AfterReserve lead={lead} tone="alt"><ConciergeLine /></AfterReserve>
+        : <section className="bg-section-alt py-12 px-4"><ConciergeLine className="" /></section>}
 
       {/* FINAL CTA — rich navy with bouncing logo + sparkles */}
       <LpFinalCta

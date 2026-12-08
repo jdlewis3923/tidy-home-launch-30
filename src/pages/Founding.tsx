@@ -65,7 +65,7 @@ import { toEstimate, withTurfCheck, ESTIMATE_NOTE, TURF_CHECKS, TURF_CHECK_QUEST
 import { useCarBooking } from "@/hooks/useCarBooking";
 import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
 import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
-import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, FounderNote } from "@/components/founding/FoundingTrust";
+import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote } from "@/components/founding/FoundingTrust";
 import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts } from "@/lib/foundingTrust";
 
 type Svc = "cleaning" | "lawn" | "detailing";
@@ -914,7 +914,7 @@ export default function Founding() {
           <Link to={`/refer${language === "es" ? "?lang=es" : ""}`} className="founding-refer-card">
             <Gift aria-hidden="true" /><span><strong>{t("Give $50, Get $50")}</strong><small>{t("Share Tidy with a neighbor — you both get $50 off.")}</small></span><ArrowRight aria-hidden="true" />
           </Link>
-          <FounderNote lang={lang} onCall={() => logEvent("tap_to_call", s, language)} />
+          <ConciergeNote lang={lang} onCall={() => logEvent("tap_to_call", s, language)} />
           <p className="founding-cancel">{t("Cancel anytime. No contracts.")}</p>
           <p className="founding-serving">{t("Serving Pinecrest, Kendall and Kendall West")} · {FOUNDING_ZIPS.join(" · ")}</p>
           <p className="founding-legal"><Link to="/terms">{t("Terms")}</Link> · <Link to="/privacy">{t("Privacy Policy")}</Link></p>

@@ -46,3 +46,33 @@ describe("/founding trust copy", () => {
     expect(reviewExcerpts([])).toEqual([]);
   });
 });
+
+import { CONCIERGE, COMPARE as COMPARE_ALL, compareRows as rowsFor, afterReserveSteps as stepsFor } from "@/lib/foundingTrust";
+import * as trustCopy from "@/lib/foundingTrust";
+
+describe("corporate concierge line (Dec 8 correction)", () => {
+  it("carries no owner name, photo, initials or personal story anywhere in the trust copy", () => {
+    const all = JSON.stringify(trustCopy);
+    expect(all).not.toMatch(/Justin|Lewis|\bJL\b|Founder, Tidy|Fundador de Tidy|I built|creé Tidy/);
+    expect("FOUNDER" in trustCopy).toBe(false);
+  });
+  it("uses the owner's wording and does not claim seven-day answering", () => {
+    expect(CONCIERGE.lead.en).toBe("Questions? Our concierge team answers:");
+    expect(CONCIERGE.tail).toEqual({ en: "call or text", es: "llame o escriba" });
+    expect(JSON.stringify(CONCIERGE)).not.toMatch(/7 d/);
+  });
+});
+
+describe("page-specific comparison and steps", () => {
+  it("lawn pages lead with missed mows and a backup crew; other pages keep the cleaning rows", () => {
+    expect(rowsFor("lawn")[0].tidy.en).toBe("A backup crew comes the same week");
+    expect(rowsFor("lawn")[0].label.en).toBe("Rain and vacations");
+    expect(rowsFor("cleaning")).toBe(COMPARE_ALL.rows);
+    expect(rowsFor("lawn")).toHaveLength(3);
+  });
+  it("lawn pages confirm the lawn size, with the same four steps otherwise", () => {
+    expect(stepsFor("lawn")[1].h.en).toBe("We confirm your lawn size");
+    expect(stepsFor("cleaning")[1].h.en).toBe("We confirm your home size");
+    expect(stepsFor("lawn")).toHaveLength(4);
+  });
+});

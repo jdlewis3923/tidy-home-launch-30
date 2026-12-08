@@ -1,5 +1,5 @@
 import { CalendarDays, ShieldCheck, Smartphone } from "lucide-react";
-import { AFTER_RESERVE, COMPARE, FOUNDER, type ReviewExcerpt } from "@/lib/foundingTrust";
+import { AFTER_RESERVE, COMPARE, CONCIERGE, type ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 
 type Lang = "en" | "es";
@@ -50,15 +50,11 @@ export function FoundingReviewStrip({ reviews, lang }: { reviews: ReviewExcerpt[
   );
 }
 
-/** Founder note. The circle holds initials until a real photo of Justin is supplied. */
-export function FounderNote({ lang, onCall }: { lang: Lang; onCall?: () => void }) {
+/** Corporate concierge line: one quiet card, no owner name, photo or initials. */
+export function ConciergeNote({ lang, onCall }: { lang: Lang; onCall?: () => void }) {
   return (
-    <aside className="founding-founder-note" data-testid="founding-founder-note" aria-label={FOUNDER.role[lang]}>
-      <span className="founding-founder-photo" aria-hidden="true">JL</span>
-      <div>
-        <p>{FOUNDER.note[lang]} <a href={`tel:${PHONE_TEL}`} onClick={onCall}>{PHONE_DISPLAY}</a>.</p>
-        <p className="founding-founder-sign">Justin Lewis<small>{FOUNDER.role[lang]}</small></p>
-      </div>
+    <aside className="founding-concierge-note" data-testid="founding-concierge-note">
+      <p>{CONCIERGE.lead[lang]} <a href={`tel:${PHONE_TEL}`} onClick={onCall}>{PHONE_DISPLAY}</a> · {CONCIERGE.tail[lang]}.</p>
     </aside>
   );
 }

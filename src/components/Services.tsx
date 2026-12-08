@@ -16,6 +16,7 @@ import WaitlistCapture from "@/components/dashboard/WaitlistCapture";
 import { useState } from "react";
 import { useCarBooking } from "@/hooks/useCarBooking";
 import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
+import { fromPriceDetail } from "@/lib/foundingTrust";
 
 const services = [
   {
@@ -110,9 +111,12 @@ const Services = () => {
                 {s.subtitle && <p className="text-sm font-semibold text-muted-foreground mb-1">{t(s.subtitle)}</p>}
                 <p className="text-xs italic text-text-light mb-3">{t(s.anchor)}</p>
                 {live[s.gate] ? (
-                <div className="inline-flex gap-2 mb-4">
+                <div className="mb-4">
+                <div className="inline-flex gap-2">
                   <span className="bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">{t(s.priceMain)}</span>
                   <span className="bg-muted text-muted-foreground text-xs font-medium px-3 py-1 rounded-full">{t(s.priceSub)}</span>
+                </div>
+                {s.gate !== "car_care" && <p className="mt-2 text-xs text-text-mid" data-testid="home-from-detail">{fromPriceDetail(s.gate === "lawn" ? "lawn" : "cleaning", es ? "es" : "en")}</p>}
                 </div>
                 ) : (
                   <div className="mb-4">

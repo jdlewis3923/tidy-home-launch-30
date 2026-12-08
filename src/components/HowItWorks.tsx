@@ -17,7 +17,7 @@ const steps = [
   {
     num: 1,
     title: "Pick your services and how often",
-    desc: "Cleaning, lawn, car care — any one, any two, or all three.",
+    desc: "Home cleaning, lawn care, or both.",
     icon: ClipboardList,
     photo: scanPhoto,
   },

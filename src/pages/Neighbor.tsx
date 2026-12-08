@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Check, MapPin, Lock, Gift, ShieldCheck, Tag, CalendarDays, UserCheck } from "lucide-react";
+import { Check, MapPin, Lock, Gift, ShieldCheck } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SeoHead from "@/components/landing/SeoHead";
 import Reveal from "@/components/landing/Reveal";
 import LandingTicker from "@/components/landing/LandingTicker";
 import FiveStarBand from "@/components/landing/FiveStarBand";
+import { HelpCompare, AfterReserve, ConciergeLine } from "@/components/trust/SiteTrust";
+import { FIRST_VISITS_LINE, CAR_CHIP, fromPriceDetail } from "@/lib/foundingTrust";
+import { useCarBooking } from "@/hooks/useCarBooking";
 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,13 +43,6 @@ const promiseIcons = [Lock, Gift, ShieldCheck, MapPin];
 /** The door hanger carries this number on both faces. */
 export const PHONE_DISPLAY = "(786) 829-1141";
 export const PHONE_TEL = "+17868291141";
-
-/** The hanger's numbered three-step, verbatim apart from step 1 (they scanned already). */
-const HOW_IT_WORKS = [
-  { n: "1", Icon: Tag, title: "See your price", body: "Sixty seconds. No account, no call." },
-  { n: "2", Icon: CalendarDays, title: "Pick your day", body: "Choose the day and time that suits you." },
-  { n: "3", Icon: UserCheck, title: "Meet your Pro", body: "The same background-checked Pro, every visit." },
-];
 
 const SERVICE_CARDS: {
   service: ServiceType;
@@ -107,6 +103,8 @@ const Neighbor = () => {
     [OFFER_SEEN_PARAM]: OFFER_SEEN_VALUE,
   }), isOpen);
   const isSpanish = language === "es";
+  const lang = isSpanish ? "es" : "en";
+  const carLater = !useCarBooking();
   const [spotsLeft, setSpotsLeft] = useState<number | null>(null);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [waitlistEmail, setWaitlistEmail] = useState("");
@@ -236,7 +234,7 @@ const Neighbor = () => {
                 {heroHeadline}
               </h1>
               <p className="mt-4 text-[17px] font-semibold leading-snug text-white md:text-xl">
-                {t("Cleaning, lawn and car care on one plan. One flat monthly price.")}
+                {t("Home cleaning and lawn care on one plan. One flat monthly price.")}
               </p>
               {isFull ? (
                 <button
@@ -301,6 +299,7 @@ const Neighbor = () => {
               <p className="mt-3 text-[15px] font-medium text-white/85">
                 {t(ENTRY_PRICE_COPY)} · {t("No contract. Cancel anytime.")}
               </p>
+              <p className="mt-1 text-[15px] font-medium text-white/85" data-testid="neighbor-first-visits">{FIRST_VISITS_LINE[lang]}</p>
               <FiveStarBand neighborhoods={neighborhood ?? t("Pinecrest and Kendall")} />
             </div>
           </div>
@@ -339,13 +338,16 @@ const Neighbor = () => {
         <section className="bg-white px-5 pt-14 pb-6 md:px-8 md:pt-20">
           <div className="mx-auto max-w-5xl">
             <h2 className="text-[26px] font-extrabold leading-tight text-[#0F1729] md:text-4xl">
-              {t("Three services. One plan.")}
+              {t("Cleaning and lawn care. One plan.")}
             </h2>
             <div className="mt-7 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
-              {SERVICE_CARDS.map(card => (
+              {SERVICE_CARDS.map(card => {
+                const later = card.service === "detailing" && carLater;
+                return (
                 <article
                   key={card.service}
-                  className="w-[80%] flex-shrink-0 snap-center overflow-hidden rounded-2xl border border-[#0F1729]/10 bg-white shadow-sm md:w-auto"
+                  data-testid={later ? "neighbor-car-later" : undefined}
+                  className={`w-[80%] flex-shrink-0 snap-center overflow-hidden rounded-2xl border border-[#0F1729]/10 md:w-auto ${later ? "bg-[#F7F8FA]" : "bg-white shadow-sm"}`}
                 >
                   <picture>
                     <source srcSet={card.webp} type="image/webp" />
@@ -356,28 +358,38 @@ const Neighbor = () => {
                       height={533}
                       loading="lazy"
                       decoding="async"
-                      className="h-44 w-full object-cover"
+                      className={`h-44 w-full object-cover ${later ? "opacity-60 saturate-50" : ""}`}
                     />
                   </picture>
                   <div className="p-5">
-                    <h3 className="text-lg font-extrabold text-[#0F1729]">
+                    <h3 className={`text-lg font-extrabold ${later ? "text-[#0F1729]/60" : "text-[#0F1729]"}`}>
                       {t(serviceLabels[card.service])}
                     </h3>
-                    <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0F1729]">
-                      {`$${getSizePrice(card.service, 1)}`}
-                      <span className="ml-2 text-[15px] font-semibold text-[#0F1729]/60">
-                        {t("per month, size 1")}
-                      </span>
-                    </p>
-                    <p className="mt-3 text-[17px] leading-snug text-[#0F1729]/75">
+                    {later ? (
+                      <p className="mt-2"><span className="inline-block rounded-full border border-[#0F1729]/15 px-3 py-1 text-[13px] font-semibold text-[#0F1729]/60">{CAR_CHIP[lang]}</span></p>
+                    ) : (
+                      <>
+                        <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0F1729]">
+                          {`$${getSizePrice(card.service, 1)}`}
+                          <span className="ml-2 text-[15px] font-semibold text-[#0F1729]/60">
+                            {t("per month, size 1")}
+                          </span>
+                        </p>
+                        {card.service !== "detailing" && <p className="mt-1 text-[15px] text-[#0F1729]/60">{fromPriceDetail(card.service === "lawn" ? "lawn" : "cleaning", lang)}</p>}
+                      </>
+                    )}
+                    <p className={`mt-3 text-[17px] leading-snug ${later ? "text-[#0F1729]/55" : "text-[#0F1729]/75"}`}>
                       {t(card.includes)}
                     </p>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
+
+        <HelpCompare />
 
         {/* ── TRUST STRIP: rendered exactly once ────────────────────────── */}
         <LandingTicker single />
@@ -406,30 +418,8 @@ const Neighbor = () => {
           </div>
         </section>
 
-{/* ── HOW IT WORKS: the hanger's numbered three-step ───────────── */}
-        <section className="bg-white px-5 py-14 md:px-8 md:py-20">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-[26px] font-extrabold leading-tight text-[#0F1729] md:text-4xl">
-              {t("How it works")}
-            </h2>
-            <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
-              {HOW_IT_WORKS.map((step, i) => (
-                <Reveal key={step.n} delay={i * 70}>
-                  <li className="h-full">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#F7C618]/15">
-                        <step.Icon className="h-5 w-5 text-[#0F1729]" aria-hidden="true" />
-                      </span>
-                      <span className="text-[26px] font-extrabold leading-none text-[#F7C618]">{step.n}</span>
-                    </div>
-                    <h3 className="mt-3 text-[17px] font-bold text-[#0F1729]">{t(step.title)}</h3>
-                    <p className="mt-1.5 text-[15px] leading-snug text-[#0F1729]/70">{t(step.body)}</p>
-                  </li>
-                </Reveal>
-              ))}
-            </ol>
-          </div>
-        </section>
+{/* ── WHAT HAPPENS AFTER YOU RESERVE + concierge line ─────────── */}
+        <AfterReserve><ConciergeLine /></AfterReserve>
 
         {/* ── CLOSING CTA ───────────────────────────────────────────────── */}
         <section className="bg-white px-5 py-16 text-center md:px-8 md:py-20">

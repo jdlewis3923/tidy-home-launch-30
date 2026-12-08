@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { RESERVATIONS_MODE, FOUNDING_CAP, startsLine } from "@/lib/launch";
-import { useLaunchConfig } from "@/hooks/useLaunchConfig";
+import { RESERVATIONS_MODE, FOUNDING_CAP } from "@/lib/launch";
+import { HERO_SUBLINE, FIRST_VISITS_LINE, fromPrice } from "@/lib/foundingTrust";
 import FoundingCounter from "@/components/FoundingCounter";
 import heroPoster from '@/assets/home-mobile-1080.webp.asset.json';
 import mobileSmall from '@/assets/home-mobile-600.webp.asset.json';
@@ -20,7 +20,7 @@ interface HeroProps {
 
 const Hero = ({ onOpenPopup }: HeroProps) => {
   const { t, language } = useLanguage();
-  const launchCfg = useLaunchConfig();
+  const lang = language === "es" ? "es" : "en";
   // Reduced-motion visitors keep the still photo; everyone else gets the loop.
   const [motionOk, setMotionOk] = useState(false);
   const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 767px)').matches);
@@ -129,14 +129,14 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
           </h1>
 
           <p className="text-base md:text-xl font-medium tracking-tight text-primary-foreground drop-shadow-md max-w-2xl mx-auto mb-4 md:mb-8 leading-snug antialiased">
-            {t("The household-staff experience for Pinecrest and Kendall homes — cleaning, lawn and car care in one membership. From $45 a month.")}
+            {HERO_SUBLINE[lang]} {lang === "es" ? `Desde $${fromPrice("lawn")} al mes.` : `From $${fromPrice("lawn")} a month.`}
           </p>
         </div>
 
         <div>
           <div className="flex flex-nowrap justify-center gap-1.5 md:gap-3 mb-5 md:mb-8">
-            {/* Visitor-facing label is "Car Care"; "Car Care" stays as the product name on the pricing page. */}
-            {["🏠 House Cleaning", "🌿 Lawn Care", "🚗 Car Care"].map((pill) => (
+            {/* The hero promises cleaning and lawn; Car Care appears below as a priority-list card. */}
+            {["🏠 House Cleaning", "🌿 Lawn Care"].map((pill) => (
               <span
                 key={pill}
                 className="whitespace-nowrap bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[11px] md:text-sm text-primary-foreground font-medium"
@@ -165,7 +165,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
         <div className="w-full">
           <p className="mt-0 md:mt-4 text-xs text-primary-foreground/60" data-testid="hero-trust-line">
             {RESERVATIONS_MODE
-              ? <>{startsLine(launchCfg, language === "es" ? "es" : "en")} · {FOUNDING_CAP} {t("founding homes")} · {t("No contracts")} ·{" "}</>
+              ? <>{FIRST_VISITS_LINE[lang].replace(/\.$/, "")} · {FOUNDING_CAP} {t("founding homes")} · {t("No contracts")} ·{" "}</>
               : <>{t(CUSTOMER_DASHBOARD_ENABLED ? "No contracts · Cancel anytime ·" : "Founding memberships · No commitment ·")}{" "}</>}
             <strong className="font-bold text-primary-foreground">{t("48-hour guarantee")}</strong>
           </p>
