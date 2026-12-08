@@ -1,6 +1,7 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
-import heroDesktopAsset from "@/assets/service-car-care-desktop.png.asset.json";
-import heroMobileAsset from "@/assets/service-car-care-mobile.png.asset.json";
+import heroDesktopAsset from "@/assets/site/car-driveway-desktop-1600.jpg.asset.json";
+import heroDesktopWebp from "@/assets/site/car-driveway-desktop-1920.webp.asset.json";
+import heroMobileAsset from "@/assets/site/car-driveway-mobile-1080.webp.asset.json";
 
 
 const config: ServiceLandingConfig = {
@@ -18,10 +19,11 @@ const config: ServiceLandingConfig = {
   savingsCallout:
     "A good mobile detail runs **$120–$180 per appointment**. Car Care is **$149/mo** for 3 maintenance washes a month plus 2 full details a year — in your driveway.",
   heroImage: heroDesktopAsset.url,
+  heroImageWebp: heroDesktopWebp.url,
   heroImageMobile: heroMobileAsset.url,
-  heroDimensions: [1386, 923],
-  heroMobileDimensions: [848, 1508],
-  heroAlt: "Tidy car care professional detailing a vehicle in a Miami driveway",
+  heroDimensions: [1600, 900],
+  heroMobileDimensions: [1080, 1350],
+  heroAlt: "A white car in the driveway of a palm-lined Florida home",
   plans: [
     // Each card is one vehicle size, so the price is exact — no "From" here.
     {

@@ -1,7 +1,7 @@
 import FadeIn from "./FadeIn";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { BriefcaseBusiness, House, Plane } from "lucide-react";
-import familyPhoto from "@/assets/who-its-for-family.png.asset.json";
+import familyPhoto from "@/assets/site/who-its-for-family.webp.asset.json";
 
 const personas = [
   {
@@ -27,7 +27,7 @@ const WhoItsFor = () => {
     <section className="who-showcase">
       <div className="who-showcase-grid">
         <div className="who-showcase-photo">
-          <img src={familyPhoto.url} alt={t("Bright, comfortable family living room")} loading="lazy" />
+          <img src={familyPhoto.url} alt={t("Bright, comfortable family living room")} width={1400} height={933} loading="lazy" decoding="async" />
         </div>
         <div className="who-showcase-copy">
           <FadeIn>

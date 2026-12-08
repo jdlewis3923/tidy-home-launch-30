@@ -1,8 +1,8 @@
 import { Check, X as XIcon, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import cleaningImgAsset from "@/assets/services-cleaning-20261004.webp.asset.json";
-import lawnImgAsset from "@/assets/services-lawn-20261004.webp.asset.json";
-import carImgAsset from "@/assets/services-car-20261004.webp.asset.json";
+import lawnImgAsset from "@/assets/site/lawn-florida-card-800.webp.asset.json";
+import carImgAsset from "@/assets/site/car-driveway-card-800.webp.asset.json";
 const cleaningImg = cleaningImgAsset.url;
 const lawnImg = lawnImgAsset.url;
 const carImg = carImgAsset.url;
@@ -90,7 +90,7 @@ const Services = () => {
         <div className="grid md:grid-cols-3 gap-8">
           {services.map((s) => s.gate === 'car_care' && !carEnabled ? (
             <div key={s.title} data-testid="home-car-soon" aria-disabled="true" className="bg-card border rounded-xl overflow-hidden border-t-4 border-t-muted h-full flex flex-col">
-              <div className="relative overflow-hidden"><img src={s.image} alt={t(s.title)} loading="lazy" className="w-full h-48 object-cover grayscale opacity-60" /></div>
+              <div className="relative overflow-hidden"><img src={s.image} alt={t(s.title)} width={800} height={600} loading="lazy" decoding="async" className="w-full h-48 object-cover grayscale opacity-60" /></div>
               <div className="p-6 flex-1 flex flex-col">
                 <h3 className="text-xl font-bold text-muted-foreground mb-3">{t(s.title)}</h3>
                 <div className="mb-4"><span className="bg-muted text-muted-foreground text-xs font-semibold px-3 py-1 rounded-full">{CAR_SOON[es ? 'es' : 'en']}</span></div>
@@ -101,7 +101,7 @@ const Services = () => {
           ) : (
             <div key={s.title} className={`bg-card border rounded-xl overflow-hidden border-t-4 ${s.accent} h-full flex flex-col hover-lift`}>
               <div className="relative overflow-hidden">
-                <img src={s.image} alt={t(s.title)} loading="lazy" className="w-full h-48 object-cover" />
+                <img src={s.image} alt={t(s.title)} width={800} height={600} loading="lazy" decoding="async" className="w-full h-48 object-cover" />
                 {s.badge && (
                   <span className="absolute top-3 left-3 bg-gold text-gold-foreground text-xs font-semibold px-3 py-1 rounded-full">{t(s.badge)}</span>
                 )}

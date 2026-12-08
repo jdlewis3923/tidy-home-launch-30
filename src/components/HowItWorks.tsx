@@ -1,9 +1,6 @@
 import { CalendarCheck, ShieldCheck, ClipboardList } from "lucide-react";
 import FadeIn from "./FadeIn";
 import { Button } from "@/components/ui/button";
-import scanPhoto from "@/assets/founding-how-scan-600.webp";
-import calendarPhoto from "@/assets/founding-how-calendar-600.webp";
-import proPhoto from "@/assets/founding-pro-step-600.webp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pushEvent } from "@/lib/tracking";
 
@@ -19,21 +16,18 @@ const steps = [
     title: "Pick your services and how often",
     desc: "Home cleaning, lawn care, or both.",
     icon: ClipboardList,
-    photo: scanPhoto,
   },
   {
     num: 2,
     title: "We confirm your day and your Pro",
     desc: "Same person every visit. Background-checked and insured.",
     icon: CalendarCheck,
-    photo: calendarPhoto,
   },
   {
     num: 3,
     title: "That's it",
     desc: "Photo-verified every visit. Not right? We come back within 48 hours, free.",
     icon: ShieldCheck,
-    photo: proPhoto,
     highlight: true,
   },
 ];
@@ -62,10 +56,9 @@ const HowItWorks = ({ onOpenPopup }: HowItWorksProps) => {
                     s.highlight ? "" : ""
                   } w-full h-full`}
                 >
-                  <div className="tidy-how-photo mb-6">
-                    <img src={s.photo} alt="" width={600} height={448} loading="lazy" />
-                    <span className="tidy-how-number">{s.num}</span>
-                    <Icon className="tidy-how-icon" strokeWidth={1.5} aria-hidden="true" />
+                  <div className="tidy-how-tile mb-5">
+                    <span className="tidy-how-tile-number">{s.num}</span>
+                    <Icon className="tidy-how-tile-icon" strokeWidth={1.5} aria-hidden="true" />
                   </div>
                   <h3 className="text-lg font-bold text-foreground mb-1.5">{t(s.title)}</h3>
                   <p className={`text-sm ${s.highlight ? "text-foreground font-medium" : "text-text-mid"} max-w-xs`}>

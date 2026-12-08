@@ -70,3 +70,17 @@ Every photograph below is a real stock photo from Unsplash, used under the Unspl
 | https://unsplash.com/photos/white-printer-paper-beside-silver-laptop-computer-Q2J2qQsoYH8 | white printer paper beside silver laptop computer | email/verify |
 | https://unsplash.com/photos/black-iphone-5-on-white-paper-LXWUK-gypVc | black iphone 5 on white paper | email/visit |
 | https://unsplash.com/photos/a-building-with-glass-windows-y8pxowXGKTE | a building with glass windows | email/welcome |
+
+## Image pass, 8 Dec 2026 (Unsplash License)
+
+| Photo page | Subject | Used for |
+|---|---|---|
+| https://unsplash.com/photos/white-wooden-house-near-palm-trees-t1rycmptPQU | White house near palms with a striped lawn | site/lawn-florida-* |
+| https://unsplash.com/photos/white-luxury-car-parked-in-front-of-modern-white-house-UQFfBZCtzoE | White car in front of a modern white house | site/car-driveway-*, email/car-20261208 |
+| https://unsplash.com/photos/dining-set-photography-_AK42TQRyCw | Bright white kitchen | site/cleaning-kitchen-* |
+| https://unsplash.com/photos/white-and-brown-concrete-building-MTSILZYVcdw | Florida home with palms | site/neighbor-florida-desktop-*, email/welcome-20261208 |
+| https://unsplash.com/photos/white-stucco-house-with-palm-trees-and-garden-Eek1JU-RFRw | White stucco house with palms | site/neighbor-florida-mobile-* |
+| https://unsplash.com/photos/fallen-leaves-on-green-lawn-EmTD3e0jLOQ | Fallen leaves on a green lawn | founding-addons/leaf_debris_cleanup |
+| https://unsplash.com/photos/weathered-red-bricks-with-green-grass-and-plants-KCkjwT7JWAc | Weeds between brick pavers | founding-addons/weed_removal |
+| https://unsplash.com/photos/wooden-window-seat-with-plants-and-city-view-HuDZA8t__fE | Clean window with a wooden seat | founding-addons/interior_windows |
+| https://unsplash.com/photos/a-park-with-palm-trees-and-a-sidewalk-Jeav9GZ00Ik | Palm-lined street | email/community-20261208 (uploaded, not yet in use) |

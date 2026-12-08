@@ -1366,3 +1366,9 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 @keyframes fa-tick{0%,88%,100%{transform:translateY(0);opacity:1}92%{transform:translateY(-3px);opacity:.6}}
 @keyframes fa-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce){.founding-anim *,.founding-anim *::before,.founding-anim *::after,.founding-anim{animation:none!important}}
+
+/* How-it-works steps: an icon tile, not a photo (image pass 8 Dec 2026). */
+.tidy-how-tile { position:relative; display:flex; align-items:center; gap:14px; }
+.tidy-how-tile-number { width:38px; height:38px; display:grid; place-items:center; border-radius:999px; background:hsl(var(--gold)); color:hsl(var(--gold-foreground)); font-weight:700; font-size:15px; }
+.tidy-how-tile-icon { width:28px; height:28px; color:hsl(var(--primary)); }
+.tidy-how-grid .tidy-how-connector { display:none; }

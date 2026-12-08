@@ -28,15 +28,13 @@ import {
   type ServiceType,
 } from "@/lib/dashboard-pricing";
 
-import heroAsset from "@/assets/neighbor-hero-sunset-desktop.png.asset.json";
-import heroMobileAsset from "@/assets/neighbor-hero-sunset-mobile.png.asset.json";
+import heroAsset from "@/assets/site/neighbor-florida-desktop-1920.webp.asset.json";
+import heroMobileAsset from "@/assets/site/neighbor-florida-mobile-1080.webp.asset.json";
+import lawnCard from "@/assets/site/lawn-florida-card-800.webp.asset.json";
+import carCard from "@/assets/site/car-driveway-card-800.webp.asset.json";
 
 import cleaningJpg from "@/assets/cleaning-interior.jpg";
 import cleaningWebp from "@/assets/cleaning-interior.webp";
-import lawnJpg from "@/assets/lawn-care.jpg";
-import lawnWebp from "@/assets/lawn-care.webp";
-import carJpg from "@/assets/car-detailing.jpg";
-import carWebp from "@/assets/car-detailing.webp";
 
 const promiseIcons = [Lock, Gift, ShieldCheck, MapPin];
 
@@ -58,14 +56,14 @@ const SERVICE_CARDS: {
   },
   {
     service: "lawn",
-    jpg: lawnJpg,
-    webp: lawnWebp,
+    jpg: lawnCard.url,
+    webp: lawnCard.url,
     includes: "Mow, edge, line-trim and blow hard surfaces clear — clippings mulched back into the lawn.",
   },
   {
     service: "detailing",
-    jpg: carJpg,
-    webp: carWebp,
+    jpg: carCard.url,
+    webp: carCard.url,
     includes: "Hand wash, wheels, glass and interior wipe-down in your driveway.",
   },
 ];
@@ -200,12 +198,12 @@ const Neighbor = () => {
         {/* ── HERO: full-bleed photograph ───────────────────────────────── */}
         <section className="relative isolate min-h-[82svh] flex flex-col justify-end overflow-hidden">
           <picture>
-            <source media="(max-width: 767px)" srcSet={heroMobileAsset.url} type="image/png" />
+            <source media="(max-width: 767px)" srcSet={heroMobileAsset.url} type="image/webp" />
             <img
               src={heroAsset.url}
-              alt="Palm trees at sunset"
-              width={1600}
-              height={1195}
+              alt="A South Florida home framed by palms"
+              width={1920}
+              height={1080}
               loading="eager"
               fetchPriority="high"
               decoding="async"
@@ -355,7 +353,7 @@ const Neighbor = () => {
                       src={card.jpg}
                       alt={t(serviceLabels[card.service])}
                       width={800}
-                      height={533}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       className={`h-44 w-full object-cover ${later ? "opacity-60 saturate-50" : ""}`}

@@ -1,6 +1,7 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
-import heroDesktopAsset from "@/assets/service-cleaning-desktop.png.asset.json";
-import heroMobileAsset from "@/assets/service-cleaning-mobile.png.asset.json";
+import heroDesktopAsset from "@/assets/site/cleaning-kitchen-desktop-1600.jpg.asset.json";
+import heroDesktopWebp from "@/assets/site/cleaning-kitchen-desktop-1920.webp.asset.json";
+import heroMobileAsset from "@/assets/site/cleaning-kitchen-mobile-1080.webp.asset.json";
 
 // Every card price below is the SIZE-1 price, which is why each card says
 // "From" and carries the size qualifier. Size 2 is $189 and size 3 is $279 a
@@ -25,10 +26,11 @@ const config: ServiceLandingConfig = {
   savingsCallout:
     "One-off cleanings in Pinecrest average **$180–$260**. Our plans start at **$139 a month** — with the same pro for each service, every visit.",
   heroImage: heroDesktopAsset.url,
+  heroImageWebp: heroDesktopWebp.url,
   heroImageMobile: heroMobileAsset.url,
-  heroDimensions: [1459, 972],
-  heroMobileDimensions: [848, 1508],
-  heroAlt: "Tidy cleaning professional caring for a modern Miami kitchen",
+  heroDimensions: [1600, 900],
+  heroMobileDimensions: [1080, 1350],
+  heroAlt: "A bright white kitchen with clear counters",
   plans: [
     {
       name: "Monthly",
