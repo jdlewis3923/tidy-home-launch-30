@@ -18,7 +18,7 @@ export default function ProLaunchLine({ className = "" }: { className?: string }
     },
   });
   if (!cfg || !services?.length) return null;
-  const label: Record<string, [string, string]> = { cleaning: ["Cleaning", "Limpieza"], lawn: ["Lawn", "Jardín"], detailing: ["Car care", "Cuidado del auto"] };
+  const label: Record<string, [string, string]> = { cleaning: ["Cleaning", "Limpieza"], lawn: ["Lawn", "Grama"], detailing: ["Car care", "Cuidado del auto"] };
   return (
     <div className={className} data-testid="pro-launch-line">
       {services.map((s) => {

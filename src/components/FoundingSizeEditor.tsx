@@ -67,7 +67,7 @@ export default function FoundingSizeEditor(p: Props) {
         <div className="founding-stacked-service-header">
           <img src={photos[service]} alt="" width={600} height={400} loading="lazy" decoding="async" />
           <span className="founding-editor-icon"><Icon aria-hidden="true" /></span>
-          <div><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu auto')}</h3><p>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu jardín?') : local('What do you drive?', '¿Qué vehículo tienes?')}</p></div>
+          <div><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu auto')}</h3><p>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu grama?') : local('What do you drive?', '¿Qué vehículo tienes?')}</p></div>
         </div>
         {p.estimateNote?.[service] && <p className="founding-editor-note founding-estimate-note" data-testid={`founding-estimate-${service}`}><Info aria-hidden="true" />{p.estimateNote[service]}</p>}
         <div className={`founding-size-grid ${service !== 'cleaning' ? 'founding-size-grid-three' : ''}`} role="radiogroup" aria-label={service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño de la grama') : local('Vehicle size', 'Tamaño del vehículo')}>

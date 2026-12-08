@@ -10,7 +10,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   { id: 'not-home', q: ["How does it work if I'm not home?", '¿Cómo funciona si no estoy en casa?'],
     a: ["You don't need to be home. You give us your entry instructions, such as a code, lockbox or where the key is. They are stored securely and shown only to the Pro assigned to your visit.",
       'No necesitas estar en casa. Nos das tus instrucciones de entrada, como un código, una caja de llaves o dónde está la llave. Se guardan de forma segura y solo las ve el Pro asignado a tu visita.'] },
-  { id: 'yard-only', q: ['Can you do the yard without coming in the house?', '¿Pueden atender el jardín sin entrar a la casa?'],
+  { id: 'yard-only', q: ['Can you do the yard without coming in the house?', '¿Pueden atender la grama sin entrar a la casa?'],
     a: ['Yes. Lawn care stays outdoors. Your lawn Pro never enters the home, and you can book lawn care on its own.',
       'Sí. El cuidado de la grama es solo exterior. Tu Pro de grama nunca entra a la casa, y puedes reservar solo la grama.'] },
   { id: 'frequency', q: ['Can each service have a different frequency?', '¿Cada servicio puede tener una frecuencia distinta?'],

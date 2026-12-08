@@ -40,7 +40,7 @@ export const checklistSeed = [
     "title_en": "Walk-through (2 min)",
     "howto_en": "Look for anything unsafe, damaged or outside the plan (biohazard, pet waste, bigger home/yard than booked). Photo it and report it in the app before you start; never do out-of-scope work.",
     "title_es": "Revisión inicial (2 min)",
-    "howto_es": "Busque riesgos, daños o trabajo fuera del plan (riesgo biológico, desechos de mascotas, hogar o jardín mayor al reservado). Tome una foto y repórtelo en la app antes de empezar; no haga trabajo fuera del alcance.",
+    "howto_es": "Busque riesgos, daños o trabajo fuera del plan (riesgo biológico, desechos de mascotas, hogar o grama mayor a lo reservado). Tome una foto y repórtelo en la app antes de empezar; no haga trabajo fuera del alcance.",
     "photo_required": true,
     "active": true
   },

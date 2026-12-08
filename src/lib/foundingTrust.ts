@@ -146,7 +146,7 @@ export function foundingCounter(left: number, cap: number, lang: Lang): string {
   if (showsRemaining(left, cap)) return lang === "es" ? `Quedan ${left} de ${cap} hogares fundadores` : `${left} of ${cap} founding homes left`;
   return lang === "es" ? `El precio fundador está abierto · ${cap} hogares por código postal` : `Founding pricing is open · ${cap} homes per ZIP`;
 }
-const SERVICE_NAME: Record<"cleaning" | "lawn", Copy> = { cleaning: { en: "House Cleaning", es: "Limpieza del Hogar" }, lawn: { en: "Lawn Care", es: "Cuidado del Jardín" } };
+const SERVICE_NAME: Record<"cleaning" | "lawn", Copy> = { cleaning: { en: "House Cleaning", es: "Limpieza del Hogar" }, lawn: { en: "Lawn Care", es: "Cuidado de la Grama" } };
 /** Bundle bar: none → the offer; exactly one → name the other service with a one-tap add; both → unlocked. */
 export function bundleNudge(selected: readonly string[], lang: Lang): { state: "offer" | "add" | "unlocked"; text: string; add?: "cleaning" | "lawn"; cta?: string } {
   const core = selected.filter(x => x === "cleaning" || x === "lawn");

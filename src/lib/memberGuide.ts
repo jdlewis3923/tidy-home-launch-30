@@ -119,7 +119,7 @@ export const MEMBER_GUIDE = [
       "heading": "CLIMA",
       "items": [
         "La limpieza se hace llueva o haga sol.",
-        "Jardín y autos: si llueve, tu visita pasa al próximo día disponible, normalmente dentro de 48 horas. Te avisamos por texto y nunca hay cargo.",
+        "Grama y autos: si llueve, tu visita pasa al próximo día disponible, normalmente dentro de 48 horas. Te avisamos por texto y nunca hay cargo.",
         "Aviso de tormenta tropical o huracán: todas las visitas se pausan hasta que sea seguro, y cualquier visita perdida se acredita."
       ]
     }

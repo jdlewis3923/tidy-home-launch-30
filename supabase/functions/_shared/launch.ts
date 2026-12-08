@@ -87,11 +87,11 @@ export function startsLine(cfg: LaunchConfig | undefined, lang: 'en' | 'es' = 'e
   if (hasHome && hasCar) {
     if (!car) {
       return lang === 'es'
-        ? `Limpieza y jardín comienzan ${homeP}. ${CAR_OPENS_LINE.es}`
+        ? `Limpieza y grama comienzan ${homeP}. ${CAR_OPENS_LINE.es}`
         : `Cleaning and lawn begin ${homeP}. ${CAR_OPENS_LINE.en}`;
     }
     return lang === 'es'
-      ? `Limpieza y jardín comienzan ${homeP}; cuidado del auto comienza el ${car}`
+      ? `Limpieza y grama comienzan ${homeP}; cuidado del auto comienza el ${car}`
       : `Cleaning and lawn begin ${homeP}; car care begins ${car}`;
   }
   if (hasCar) {

@@ -4,7 +4,7 @@ const translations: Record<string, string> = {
   "Recurring house cleaning in Pinecrest and Kendall with a size-priced deep clean add-on for members. Weekly plans include a quarterly deep clean. No one-time cleans without a plan.": "Limpieza recurrente en Pinecrest y Kendall con limpieza profunda adicional para miembros, según el tamaño del hogar. Los planes semanales incluyen limpieza profunda trimestral. No ofrecemos limpiezas únicas sin plan.",
   "Surface-safe on stone and hardwood": "Seguro para piedra y madera",
   "Tidy is built for ongoing upkeep. Weekly cleaning plans include a deeper clean every 13th week. Extra detail work, like inside the oven or fridge, interior windows and baseboards, can be added to any visit. One-time deep cleans, move-in or move-out, and post-construction cleaning aren't offered.": "Tidy está pensado para el mantenimiento continuo. Los planes semanales de limpieza incluyen una limpieza más profunda cada 13 semanas. Puedes añadir detalles como el interior del horno o refrigerador, ventanas interiores y zócalos a cualquier visita. No ofrecemos limpiezas profundas únicas, de mudanza ni después de obras.",
-  "Yes. Extras like inside the oven or fridge, bed edge reset and interior conditioning can be added through your dashboard.": "Sí. Puedes añadir el interior del horno o refrigerador, redefinición de bordes de jardín y acondicionamiento interior desde tu panel.",
+  "Yes. Extras like inside the oven or fridge, bed edge reset and interior conditioning can be added through your dashboard.": "Sí. Puedes añadir el interior del horno o refrigerador, redefinición de bordes de grama y acondicionamiento interior desde tu panel.",
   "Tap 'Something wasn't right' in your dashboard and we come back within 48 hours. Free.": "Toca 'Algo no quedó bien' en tu panel y volvemos en 48 horas. Gratis.",
   "House cleaning in Pinecrest and Kendall (33156, 33183, 33186). One flat price per visit from $139. The same pro for each service, every visit. No contracts. Surface-safe on stone and hardwood. Book in about 2 minutes.": "Limpieza del hogar en Pinecrest y Kendall (33156, 33183, 33186). Precio por visita desde $139. El mismo Pro por servicio. Sin contratos. Seguro para piedra y madera. Reserva en unos 2 minutos.",
 
@@ -14,7 +14,7 @@ const translations: Record<string, string> = {
   "Book a walkthrough for a home above 7,000 sq ft. Lawn above 12,000 sq ft needs a custom quote. Nothing is charged before you approve your price.": "Reserva una visita para cotizar casas de más de 7,000 pies². Grama de más de 12,000 requiere cotización personalizada. No se cobra nada antes de que apruebes el precio.",
   "Your Pro requests extra time; you approve an add-on or size change before any extra work or charge.": "Tu Pro solicita tiempo extra; tú apruebas un servicio adicional o un cambio de tamaño antes de cualquier trabajo o cobro extra.",
   "Size sets the price per visit. Every 2 weeks saves 8% per visit; weekly saves 18%. Cleaning starts at $139 a month. Prepay a year and save 10%.": "El tamaño determina el precio por visita. Cada 2 semanas ahorras 8% por visita; semanal, 18%. Limpieza desde $139 al mes. Prepaga un año y ahorra 10%.",
-  "Homes over 7,000 sq ft need a walkthrough quote. Lawns over 12,000 sq ft need a custom quote.": "Las casas de más de 7,000 pies² necesitan una visita para cotizar. Los jardines de más de 12,000 pies² necesitan una cotización personalizada.",
+  "Homes over 7,000 sq ft need a walkthrough quote. Lawns over 12,000 sq ft need a custom quote.": "Las casas de más de 7,000 pies² necesitan una visita para cotizar. La grama de más de 12,000 pies² necesita una cotización personalizada.",
   "Size 1 · up to 1,400 sq ft. Larger homes have their own price.": "Tamaño 1 · hasta 1,400 pies². Las casas más grandes tienen su propio precio.",
   "Size 1 · up to 1,400 sq ft": "Tamaño 1 · hasta 1,400 pies²",
   "Size 2 · 1,400–2,200 sq ft": "Tamaño 2 · 1,400–2,200 pies²",
@@ -54,8 +54,8 @@ const translations: Record<string, string> = {
   "Your car care Pro will see this on the job.": "Tu Pro de cuidado del auto lo verá en el trabajo.",
   "Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.": "Confirma y añade tu tarjeta. Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes.",
   // /founding door-hanger page
-  "Founding Homes · Cleaning, Lawn & Car Care in Pinecrest & Kendall | Tidy": "Hogares fundadores · Limpieza, jardín y Cuidado del Auto en Pinecrest y Kendall | Tidy",
-  "See your Tidy price in 60 seconds — house cleaning, lawn care and car care for Pinecrest, Kendall and Kendall West (33156, 33183, 33186). No card. No account.": "Mira tu precio de Tidy en 60 segundos — limpieza de casa, jardín y Cuidado del Auto en Pinecrest, Kendall y Kendall West (33156, 33183, 33186). Sin tarjeta. Sin cuenta.",
+  "Founding Homes · Cleaning, Lawn & Car Care in Pinecrest & Kendall | Tidy": "Hogares fundadores · Limpieza, grama y Cuidado del Auto en Pinecrest y Kendall | Tidy",
+  "See your Tidy price in 60 seconds — house cleaning, lawn care and car care for Pinecrest, Kendall and Kendall West (33156, 33183, 33186). No card. No account.": "Mira tu precio de Tidy en 60 segundos — limpieza de casa, grama y Cuidado del Auto en Pinecrest, Kendall y Kendall West (33156, 33183, 33186). Sin tarjeta. Sin cuenta.",
   "More life. Less chores. — Tidy founding homes": "Más vida. Menos tareas. — Hogares fundadores de Tidy",
   "Three services. One subscription. See your price in 60 seconds. Pinecrest · Kendall · Kendall West.": "Tres servicios. Una suscripción. Mira tu precio en 60 segundos. Pinecrest · Kendall · Kendall West.",
   "More life.": "Más vida.",
@@ -97,7 +97,7 @@ const translations: Record<string, string> = {
   "bedrooms": "habitaciones",
   "Up to 2": "Hasta 2",
   "Bathrooms": "Baños",
-  "yard size": "tamaño del jardín",
+  "yard size": "tamaño de la grama",
   "Small": "Pequeño",
   "Standard": "Mediano",
   "Large": "Grande",
@@ -213,7 +213,7 @@ const translations: Record<string, string> = {
   "Close chat": "Cerrar el chat",
   "Open chat with Tidy assistant": "Abrir el chat con el asistente de Tidy",
   "Hi! I'm Tidy's concierge assistant \u{1F44B} Ask me anything about cleaning, lawn care, detailing, pricing, or our service area.":
-    "\u00a1Hola! Soy el asistente concierge de Tidy \u{1F44B} Preg\u00fantame lo que quieras sobre limpieza, jardiner\u00eda, Cuidado del Auto, precios o nuestra zona de servicio.",
+    "\u00a1Hola! Soy el asistente concierge de Tidy \u{1F44B} Preg\u00fantame lo que quieras sobre limpieza, cuidado de la grama, Cuidado del Auto, precios o nuestra zona de servicio.",
   "Sending...": "Enviando...",
   "Ask about pricing, areas, services...": "Pregunta sobre precios, zonas, servicios...",
   "A human will be with you soon. You can also call us at":
@@ -245,7 +245,7 @@ const translations: Record<string, string> = {
   "See your price — 60 seconds": "Ve tu precio — 60 segundos",
   Home: "Inicio",
   "House Cleaning": "Limpieza del Hogar",
-  "Lawn Care": "Cuidado del Jardín",
+  "Lawn Care": "Cuidado de la Grama",
 "Car Care": "Cuidado del Auto",
   "Car Care Miami": "Cuidado del Auto Miami",
   "Car Care · Size 1": "Cuidado del Auto · Tamaño 1",
@@ -300,9 +300,9 @@ const translations: Record<string, string> = {
     "Nosotros nos encargamos de la programación, los tiempos y todo lo demás.",
   "Just set it — we'll take care of the rest.": "Solo configúralo — nosotros nos encargamos del resto.",
 "Cleaning, lawn care, and Car Care — fully managed for you. No booking, no vendors, no reminders. Ever.":
-    "Limpieza, jardín y Cuidado del Auto — lo manejamos todo nosotros. Sin reservas, sin proveedores, sin recordatorios. Nunca.",
+    "Limpieza, grama y Cuidado del Auto — lo manejamos todo nosotros. Sin reservas, sin proveedores, sin recordatorios. Nunca.",
   "🏠 House Cleaning": "🏠 Limpieza del Hogar",
-  "🌿 Lawn Care": "🌿 Cuidado del Jardín",
+  "🌿 Lawn Care": "🌿 Cuidado de la Grama",
   "🚗 Car Care": "🚗 Cuidado del Auto",
   "✓ Cancel Anytime": "✓ Cancela Cuando Quieras",
   "Limited founding memberships · No commitment required · From $45 a month":
@@ -446,7 +446,7 @@ const translations: Record<string, string> = {
   // FAQ Q&A (homepage)
   "What is Tidy?": "¿Qué es Tidy?",
   "Great question! Tidy is an all-in-one home services subscription — we handle your house cleaning, lawn care, and Car Care all under one simple monthly plan. No juggling multiple providers, no chasing quotes. Just one subscription and everything stays spotless.":
-    "¡Buena pregunta! Tidy es una suscripción de servicios del hogar todo-en-uno en Miami — manejamos tu limpieza, jardín y Cuidado del Auto en un solo plan mensual. Sin malabarear varios proveedores, sin perseguir cotizaciones. Una suscripción y todo queda impecable.",
+    "¡Buena pregunta! Tidy es una suscripción de servicios del hogar todo-en-uno en Miami — manejamos tu limpieza, grama y Cuidado del Auto en un solo plan mensual. Sin malabarear varios proveedores, sin perseguir cotizaciones. Una suscripción y todo queda impecable.",
   "How do I sign up?": "¿Cómo me inscribo?",
   "Super easy — just tap the 'Get Early Access' button, fill out a quick 2-minute form with your name and contact info, and we'll reach out to confirm your spot and lock in your schedule. That's it!":
     "Súper fácil — toca el botón 'Solicitar Acceso', llena un formulario rápido de 2 minutos con tu nombre y contacto, y te llamamos para confirmar tu lugar y fijar tu horario. ¡Eso es todo!",
@@ -458,7 +458,7 @@ const translations: Record<string, string> = {
     "¡Para nada — cero compromiso! Sin contratos y sin cargos por cancelación. Puedes cancelar cuando quieras, sin preguntas. Nos ganamos tu confianza cada mes.",
   "How often do services happen?": "¿Cada cuánto se hacen los servicios?",
   "House cleaning and lawn care come as monthly, biweekly or weekly plans, and you can mix and match. Car Care is a single monthly plan.":
-    "La limpieza y el jardín vienen en planes mensuales, quincenales o semanales, y puedes combinarlos. Cuidado del Auto es un solo plan mensual.",
+    "La limpieza y la grama vienen en planes mensuales, quincenales o semanales, y puedes combinarlos. Cuidado del Auto es un solo plan mensual.",
   "Do I need to be home?": "¿Tengo que estar en casa?",
   "Not at all! Just give us access via a lockbox, gate code, or smart lock and our team handles everything while you're out living your best life. You'll get photo confirmation when each service is done.":
     "¡Para nada! Danos acceso con caja de seguridad, código de puerta o cerradura inteligente y nuestro profesional se encarga de todo mientras tú haces lo tuyo. Recibes confirmación con fotos al terminar cada servicio.",
@@ -471,7 +471,7 @@ const translations: Record<string, string> = {
   "What does house cleaning include?": "¿Qué incluye la limpieza del hogar?",
   "We cover all the essentials to keep your home feeling fresh — kitchen surfaces and countertops, full bathroom cleaning, dusting throughout, vacuuming and mopping all floors, and trash removal. Your home will look and feel amazing after every visit.":
     "Cubrimos todo lo esencial para que tu casa se sienta fresca — superficies de cocina y mostradores, limpieza completa de baños, limpieza de polvo, aspirado y trapeado de todos los pisos, y retiro de basura. Tu casa se verá y se sentirá increíble después de cada visita.",
-  "What does lawn care include?": "¿Qué incluye el cuidado del jardín?",
+  "What does lawn care include?": "¿Qué incluye el cuidado de la grama?",
   "We keep your curb appeal on point! Every visit includes professional mowing, clean edging along walkways and beds, and blowing all debris off your walkways and driveways. Your neighbors will notice the difference.":
     "¡Mantenemos tu fachada al máximo! Cada visita incluye corte profesional, bordeado limpio a lo largo de caminos y jardineras, y soplado de todos los escombros de caminos y entradas. Los vecinos van a notar la diferencia.",
   "What does Car Care include?": "¿Qué incluye el Car Care?",
@@ -565,7 +565,7 @@ const translations: Record<string, string> = {
 
   // Footer
   "House Cleaning Miami": "Limpieza del Hogar Miami",
-  "Lawn Care Miami": "Cuidado del Jardín Miami",
+  "Lawn Care Miami": "Cuidado de la Grama Miami",
   "Referral Program": "Programa de Referidos",
   Company: "Empresa",
   "Service Areas": "Áreas de Servicio",
@@ -640,7 +640,7 @@ const translations: Record<string, string> = {
   "Kendall & Pinecrest": "Kendall y Pinecrest",
   "Built for Kendall & Pinecrest": "Hecho para Kendall y Pinecrest",
   "Serving Kendall & Pinecrest with recurring house cleaning, lawn care, and Car Care subscriptions.":
-    "Sirviendo Kendall y Pinecrest con suscripciones recurrentes de limpieza del hogar, cuidado del jardín y Cuidado del Auto.",
+    "Sirviendo Kendall y Pinecrest con suscripciones recurrentes de limpieza del hogar, cuidado de la grama y Cuidado del Auto.",
   "A quick form · No contracts": "Un formulario rápido · Sin contratos",
   "No card, no account": "Sin tarjeta ni cuenta",
   "Reserve your spot": "Reserva tu lugar",
@@ -651,7 +651,7 @@ const translations: Record<string, string> = {
     "Servimos solo Pinecrest y Kendall. Por ahora no servimos otras áreas.",
   // Sticky bar labels
   "House Cleaning · from $139 a month": "Limpieza del Hogar · desde $139 al mes",
-  "Lawn Care · from $45 a month": "Cuidado del Jardín · desde $45 al mes",
+  "Lawn Care · from $45 a month": "Cuidado de la Grama · desde $45 al mes",
   "Bundle your services · free monthly add-on": "Combina tus servicios · servicio adicional gratis al mes",
 
   // House Cleaning LP
@@ -689,22 +689,22 @@ const translations: Record<string, string> = {
     "Servimos Pinecrest y Kendall — códigos postales 33156, 33183 y 33186. Por ahora no servimos otras áreas.",
   "What's actually included in a visit?": "¿Qué incluye realmente una visita?",
 "Mowing to precise height, edging all borders, blowing all hardscapes, weed-whacking fence lines, and mulching clippings back into the lawn. A bed edge reset is available as an add-on.":
-    "Corte a altura precisa, bordeado de todas las orillas, soplado de aceras y entradas, recorte a lo largo de las cercas y triturar la grama cortada para dejarla en el jardín. El reajuste del borde de jardineras está disponible como servicio adicional.",
+    "Corte a altura precisa, bordeado de todas las orillas, soplado de aceras y entradas, recorte a lo largo de las cercas y triturar la grama cortada para dejarla en su lugar. El reajuste del borde de jardineras está disponible como servicio adicional.",
   "Who does the cleaning?": "¿Quién hace la limpieza?",
   "How is scheduling handled?": "¿Cómo se maneja el horario?",
   "After signup, we lock in a recurring day and time window. You'll get an ETA reminder before every visit. Reschedule anytime from your dashboard.":
     "Al inscribirte, fijamos un día y horario recurrente. Recibes un aviso de llegada antes de cada visita. Reagenda cuando quieras desde tu panel.",
-  "Already booking cleaning? Add lawn care from $45 a month.": "¿Ya tienes limpieza? Agrega jardín desde $45 al mes.",
+  "Already booking cleaning? Add lawn care from $45 a month.": "¿Ya tienes limpieza? Agrega Cuidado de la Grama desde $45 al mes.",
   "Add a 2nd service and you pick one free premium add-on every month — and you never coordinate two providers again.":
     "Agrega un 2º servicio y eliges un servicio adicional premium gratis cada mes — y nunca más coordinas dos proveedores.",
 
   // Lawn Care LP
-  "Lawn Care in Pinecrest & Kendall": "Cuidado del Jardín en Pinecrest y Kendall",
+  "Lawn Care in Pinecrest & Kendall": "Cuidado de la Grama en Pinecrest y Kendall",
   "Mow, edge, blow. Same Pro. Locked price. Never surprise-billed.":
     "Cortar, bordear, soplar. El mismo profesional. Precio fijo. Sin facturas sorpresa.",
   "From $45 a month": "Desde $45 al mes",
   "Most Pinecrest lawn pros charge **$40–$60 per visit** and re-quote you later. Tidy is **from $45 a month** flat, same Pro, no surprise invoices.":
-    "La mayoría de los jardineros en Pinecrest cobran **$40–$60 por visita** y te re-cotizan después. Tidy es **desde $45 al mes**, precio fijo, el mismo profesional, sin facturas sorpresa.",
+    "La mayoría de los servicios de grama en Pinecrest cobran **$40–$60 por visita** y te re-cotizan después. Tidy es **desde $45 al mes**, precio fijo, el mismo profesional, sin facturas sorpresa.",
   // Lawn Care plans
   "One visit per month.": "Una visita al mes.",
   "Two visits per month.": "Dos visitas al mes.",
@@ -717,21 +717,21 @@ const translations: Record<string, string> = {
     "Locked $45 a month — never surprise-priced": "$45 al mes, precio fijo — nunca con precios sorpresa",
   // Lawn Care testimonials
   "Lawn looks sharp every week without me lifting a finger. Best money I spend monthly.":
-    "El jardín se ve impecable cada semana sin mover un dedo. El mejor dinero que gasto al mes.",
+    "La grama se ve impecable cada semana sin mover un dedo. El mejor dinero que gasto al mes.",
   "Edges are crisp, beds are clean, no debris left behind. Pure consistency.":
     "Los bordes salen limpios, las jardineras quedan despejadas, sin escombros. Pura consistencia.",
   "They show up rain or shine. Locked price, never a surprise invoice.":
     "Llegan llueva o truene. Precio fijo, nunca una factura sorpresa.",
   // Lawn Care FAQs
   "One price per visit, set by the size of your lawn: $45, $65 or $99 at the monthly plan. Coming more often lowers the price per visit — biweekly is 8% less per visit than monthly, weekly is 18% less. You are always billed monthly. Pick your best guess and we confirm the size from satellite imagery before your first visit.":
-    "Un precio por visita, según el tamaño de tu jardín: $45, $65 o $99 en el plan mensual. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual y semanal 18% menos. Siempre se cobra al mes. Elige tu mejor estimación y confirmamos el tamaño con imágenes satelitales antes de la primera visita.",
+    "Un precio por visita, según el tamaño de tu grama: $45, $65 o $99 en el plan mensual. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual y semanal 18% menos. Siempre se cobra al mes. Elige tu mejor estimación y confirmamos el tamaño con imágenes satelitales antes de la primera visita.",
 "Mowing to precise height, edging all borders, blowing all hardscapes, weed-whacking fence lines, and mulching clippings back into the lawn. Hedges, trees, fertilizer, irrigation and hauling are not included.":
     "Corte a altura precisa, bordeado de todas las orillas, soplado de aceras y entradas, recorte a lo largo de las cercas y la grama cortada se tritura y queda en la grama. No incluye setos, árboles, fertilizante, riego ni acarreo.",
   "Who does the work?": "¿Quién hace el trabajo?",
   "We automatically reschedule to the next available day. Your subscription stays active and your price doesn't change.":
     "Reprogramamos automáticamente para el siguiente día disponible. Tu suscripción sigue activa y tu precio no cambia.",
   "Already booking lawn? Add cleaning from $139 a month.":
-    "¿Ya tienes jardín? Agrega limpieza desde $139 al mes.",
+    "¿Ya tienes Cuidado de la Grama? Agrega limpieza desde $139 al mes.",
 
   // Car Care LP
   "Mobile Car Detailing in Pinecrest & Kendall": "Detallado Móvil de Autos en Pinecrest y Kendall",
@@ -825,14 +825,14 @@ const translations: Record<string, string> = {
 
   // LP final CTA headlines (computed via template — list each one explicitly)
   "Ready to lock in your house cleaning?": "¿Listo para asegurar tu limpieza del hogar?",
-  "Ready to lock in your lawn care?": "¿Listo para asegurar tu cuidado del jardín?",
+  "Ready to lock in your lawn care?": "¿Listo para asegurar tu cuidado de la grama?",
   "Ready to lock in your Car Care?": "¿Listo para asegurar tu Car Care?",
 
   // SEO titles (browser tab) — translated for ES users
   "House Cleaning in Pinecrest + Kendall | Tidy Home Concierge":
     "Limpieza del Hogar en Pinecrest + Kendall | Tidy Home Concierge",
   "Lawn Care in Pinecrest + Kendall | Tidy Home Concierge":
-    "Cuidado del Jardín en Pinecrest + Kendall | Tidy Home Concierge",
+    "Cuidado de la Grama en Pinecrest + Kendall | Tidy Home Concierge",
   "Car Care in Pinecrest + Kendall | Tidy Home Concierge":
     "Cuidado del Auto en Pinecrest + Kendall | Tidy Home Concierge",
   "Bundle Your Services in Pinecrest + Kendall | Tidy Home Concierge":
@@ -866,14 +866,14 @@ const translations: Record<string, string> = {
   "Careers at Tidy — Apply to join Miami's home-service crew":
     "Empleos en Tidy — Aplica para unirte al equipo de servicios del hogar de Miami",
   "Join Tidy's contractor network in Kendall and Pinecrest. Cleaning, lawn care, and Car Care pros — weekly pay, predictable routes.":
-    "Únete a la red de contratistas de Tidy en Kendall y Pinecrest. Profesionales de limpieza, jardinería y Cuidado del Auto — pago semanal, rutas predecibles.",
+    "Únete a la red de contratistas de Tidy en Kendall y Pinecrest. Profesionales de limpieza, cuidado de la grama y Cuidado del Auto — pago semanal, rutas predecibles.",
   "Back to site": "Volver al sitio",
   "Now hiring · Miami": "Contratando ahora · Miami",
   "2–3 business days": "2–3 días hábiles",
   "Join our team —": "Únete a nuestro equipo —",
   "we bring the customers.": "nosotros traemos los clientes.",
   "Tidy is Miami's subscription home-service brand. We're hiring background-checked cleaners, lawn pros, and detailers in Kendall and Pinecrest.":
-    "Tidy es la marca de servicios del hogar por suscripción de Miami. Estamos contratando limpiadores, jardineros y detallistas verificados en Kendall y Pinecrest.",
+    "Tidy es la marca de servicios del hogar por suscripción de Miami. Estamos contratando limpiadores, especialistas en grama y detallistas verificados en Kendall y Pinecrest.",
   "Weekly direct deposit": "Depósito directo semanal",
   "Paid every Friday — no chasing invoices.": "Te pagamos cada viernes — sin perseguir facturas.",
   "Predictable routes": "Rutas predecibles",
@@ -926,7 +926,7 @@ const translations: Record<string, string> = {
 
   // Service cards (homepage)
   "Most popular · Members often pair with lawn care":
-    "Más popular · Los miembros suelen combinarlo con el cuidado del jardín",
+    "Más popular · Los miembros suelen combinarlo con el cuidado de la grama",
   "From $149/mo": "Desde $149/mes",
   "Biweekly from $256/mo": "Quincenal desde $256/mes",
   "Consistent interior care for a home that always feels reset. Handled on your schedule without lifting a finger.":
@@ -946,7 +946,7 @@ const translations: Record<string, string> = {
   "Best value · Pairs perfectly with cleaning": "Mejor valor · Combina perfecto con la limpieza",
   "Biweekly from $82/mo": "Quincenal desde $82/mes",
   "Professional lawn maintenance to keep your Miami home's exterior sharp year-round. No scheduling required, ever.":
-    "Mantenimiento profesional del jardín para que el exterior de tu casa en Miami luzca impecable todo el año. Sin programar nada, nunca.",
+    "Mantenimiento profesional de la grama para que el exterior de tu casa en Miami luzca impecable todo el año. Sin programar nada, nunca.",
   "Edging along walkways & beds": "Bordeado de caminos y jardineras",
   "Debris blowing & full cleanup": "Soplado de residuos y limpieza completa",
   "Tree trimming or removal": "Poda o remoción de árboles",
@@ -969,7 +969,7 @@ const translations: Record<string, string> = {
     "Cinco pasos simples — y luego tu hogar funciona en piloto automático.",
   "Choose Your Services": "Elige Tus Servicios",
   "Pick house cleaning, lawn care, Car Care — or all three. Choose the plan that fits each one.":
-    "Elige limpieza del hogar, cuidado del jardín, Cuidado del Auto — o los tres. Selecciona la frecuencia que prefieras para cada uno.",
+    "Elige limpieza del hogar, cuidado de la grama, Cuidado del Auto — o los tres. Selecciona la frecuencia que prefieras para cada uno.",
   "Set Up Your Plan": "Configura Tu Plan",
   "Tell us about your home, choose your schedule, and review your price. Takes under 2 minutes.":
     "Cuéntanos sobre tu hogar, elige tu horario y revisa tu precio. Toma menos de 2 minutos.",
@@ -994,7 +994,7 @@ const translations: Record<string, string> = {
 
   // Pricing table + pricing FAQ
   "🔧 Cleaning Add-Ons": "🔧 Adicionales de Limpieza",
-  "🔧 Lawn Add-Ons": "🔧 Adicionales de Jardín",
+  "🔧 Lawn Add-Ons": "🔧 Adicionales de Grama",
   "🔧 Detailing Add-Ons": "🔧 Adicionales de Detallado",
   "one-time": "una sola vez",
   "Extra-large home (2,501–4,000 sq ft): +$60 per visit. Extra-large lot (4,001–7,500 sq ft mowable turf): +$30 per visit. Above those sizes we quote individually.":
@@ -1016,10 +1016,10 @@ const translations: Record<string, string> = {
 
   // Footer
   "Miami's subscription home service. House cleaning, lawn care, and Car Care — one simple monthly plan. Serving Pinecrest, Kendall and Kendall West.":
-    "El servicio del hogar por suscripción de Miami. Limpieza del hogar, cuidado del jardín y Cuidado del Auto — un solo plan mensual simple. Sirviendo Kendall + Pinecrest.",
+    "El servicio del hogar por suscripción de Miami. Limpieza del hogar, cuidado de la grama y Cuidado del Auto — un solo plan mensual simple. Sirviendo Kendall + Pinecrest.",
   "© 2026 Tidy Home Concierge LLC · Miami, Florida": "© 2026 Tidy Home Concierge LLC · Miami, Florida",
   "Serving 33183 Kendall · 33186 Kendall West · 33156 Pinecrest with recurring house cleaning, lawn care, and Car Care subscriptions.":
-    "Sirviendo 33183 Kendall · 33186 Kendall West · 33156 Pinecrest con suscripciones recurrentes de limpieza del hogar, cuidado del jardín y Cuidado del Auto.",
+    "Sirviendo 33183 Kendall · 33186 Kendall West · 33156 Pinecrest con suscripciones recurrentes de limpieza del hogar, cuidado de la grama y Cuidado del Auto.",
   "Coming soon": "Próximamente",
   "Join our team": "Únete a nuestro equipo",
   "Tidy on Instagram": "Tidy en Instagram",
@@ -1031,7 +1031,7 @@ const translations: Record<string, string> = {
   "We currently serve Pinecrest (33156), Kendall (33183), and Kendall West (33186). We serve select Miami ZIP codes so every visit meets the same high standard.":
     "Actualmente servimos Pinecrest (33156), Kendall (33183) y Kendall West (33186). Estamos lanzando primero en códigos postales selectos de Miami para asegurar un servicio de alta calidad desde el día uno.",
   "Tidy is an all-in-one home services subscription — we handle your house cleaning, lawn care, and Car Care all under one simple monthly plan. No juggling multiple providers, no chasing quotes. Just one subscription and everything stays spotless.":
-    "Tidy es una suscripción todo en uno de servicios del hogar en Miami — nos encargamos de la limpieza de tu casa, el cuidado del jardín y Cuidado del Auto bajo un solo plan mensual. Sin coordinar varios proveedores, sin perseguir cotizaciones. Una sola suscripción y todo se mantiene impecable.",
+    "Tidy es una suscripción todo en uno de servicios del hogar en Miami — nos encargamos de la limpieza de tu casa, el cuidado de la grama y Cuidado del Auto bajo un solo plan mensual. Sin coordinar varios proveedores, sin perseguir cotizaciones. Una sola suscripción y todo se mantiene impecable.",
   "Tap 'Start My Plan,' choose your services and schedule, and complete checkout. Your first visit is confirmed within 24 hours.":
     "Toca 'Empezar Mi Plan', elige tus servicios y tu horario, y completa el pago. Tu primera visita se confirma dentro de 24 horas.",
   "No contracts, no cancellation fees. You can cancel anytime, no questions asked. We earn your business every single month.":
@@ -1174,15 +1174,15 @@ const translations: Record<string, string> = {
 
   // Service landing pages + bundle
   "Reliable lawn care, done right every time. Mow, edge, blow.":
-    "Cuidado del jardín confiable, bien hecho siempre. Cortamos, bordeamos y soplamos.",
+    "Cuidado de la grama confiable, bien hecho siempre. Cortamos, bordeamos y soplamos.",
   "Same Pro every visit. Locked monthly price. Cancel anytime.":
     "El mismo profesional en cada visita. Precio mensual fijo. Cancela cuando quieras.",
   "Tidy isn't just lawn — it's a system for your entire home.":
-    "Tidy no es solo jardín — es un sistema para todo tu hogar.",
-  "Start lawn care": "Empezar cuidado del jardín",
+    "Tidy no es solo grama — es un sistema para todo tu hogar.",
+  "Start lawn care": "Empezar cuidado de la grama",
   "Start your plan": "Empieza tu plan",
   "Lawn care in Pinecrest and Kendall (33156, 33183, 33186). Mow, edge, blow. Plans from $45 a month. Same Pro, no contracts. Book in about 2 minutes.":
-    "Cuidado del jardín en Pinecrest y Kendall (33156, 33183, 33186). Cortamos, bordeamos y soplamos. Planes desde $45 al mes. El mismo profesional, sin contratos. Reserva en unos 2 minutos.",
+    "Cuidado de la grama en Pinecrest y Kendall (33156, 33183, 33186). Cortamos, bordeamos y soplamos. Planes desde $45 al mes. El mismo profesional, sin contratos. Reserva en unos 2 minutos.",
   "Professional house cleaning, handled for you. Weekly, biweekly, or monthly.":
     "Limpieza profesional del hogar, resuelta por nosotros. Semanal, quincenal o mensual.",
   "Tidy isn't just cleaning — it's a system for your entire home.":
@@ -1198,7 +1198,7 @@ const translations: Record<string, string> = {
   "Car Care mobile car care in Pinecrest and Kendall (33156, 33183, 33186). 3 washes a month plus 2 full details a year, from $149/mo. Book in about 2 minutes.":
     "Cuidado del Auto a domicilio en Pinecrest y Kendall (33156, 33183, 33186). 3 lavados al mes más 2 detallados completos al año, desde $149/mes. Reserva en unos 2 minutos.",
   "One flat price set by the size of your home, lawn or vehicle. Hold two or more services and you pick one free premium add-on every month — Pinecrest, Kendall and Kendall West (33156, 33183, 33186).":
-    "Un precio fijo según el tamaño de tu casa, jardín o vehículo. Si tienes dos o más servicios, eliges un servicio adicional premium gratis cada mes — Pinecrest, Kendall y Kendall West (33156, 33183, 33186).",
+    "Un precio fijo según el tamaño de tu casa, grama o vehículo. Si tienes dos o más servicios, eliges un servicio adicional premium gratis cada mes — Pinecrest, Kendall y Kendall West (33156, 33183, 33186).",
   "About 2 minutes · No contracts": "Unos 2 minutos · Sin contratos",
   "Locked price · No contracts · Cancel anytime · Pause or reschedule anytime":
     "Precio fijo · Sin contratos · Cancela cuando quieras · Pausa o reagenda cuando quieras",
@@ -1212,7 +1212,7 @@ const translations: Record<string, string> = {
   "Effective Date: March 25, 2026": "Fecha de vigencia: 25 de marzo de 2026",
   "1. Service Type": "1. Tipo de Servicio",
   "Tidy provides recurring maintenance services including house cleaning, lawn care, and Car Care. Tidy does NOT provide restoration, hazardous cleanup, or extreme-condition services unless purchased separately. Services are performed by independent contractors engaged by Tidy. Tidy carries commercial general liability coverage on every Tidy assignment, and contractors are background-checked.":
-    "Tidy ofrece servicios de mantenimiento recurrente que incluyen limpieza del hogar, cuidado del jardín y Cuidado del Auto. Tidy NO ofrece servicios de restauración, limpieza de materiales peligrosos ni servicios en condiciones extremas, a menos que se compren por separado. Los servicios son realizados por contratistas independientes contratados por Tidy. Tidy cuenta con cobertura de responsabilidad civil general en cada asignación, y los contratistas son verificados.",
+    "Tidy ofrece servicios de mantenimiento recurrente que incluyen limpieza del hogar, cuidado de la grama y Cuidado del Auto. Tidy NO ofrece servicios de restauración, limpieza de materiales peligrosos ni servicios en condiciones extremas, a menos que se compren por separado. Los servicios son realizados por contratistas independientes contratados por Tidy. Tidy cuenta con cobertura de responsabilidad civil general en cada asignación, y los contratistas son verificados.",
   "2. Service Scope Limitations": "2. Limitaciones del Alcance del Servicio",
   "Standard services include routine maintenance only. Not included: extreme buildup or neglect, hazardous materials, mold remediation, biohazard cleanup, heavy stain restoration, paint correction, construction debris cleanup.":
     "Los servicios estándar incluyen únicamente mantenimiento de rutina. No se incluye: acumulación extrema o abandono, materiales peligrosos, remediación de moho, limpieza de riesgo biológico, restauración de manchas severas, corrección de pintura ni limpieza de escombros de construcción.",
@@ -1308,7 +1308,7 @@ const translations: Record<string, string> = {
   "Get scheduling news and member offers.": "Recibe noticias de horarios y ofertas para miembros.",
   "Occasional emails. Unsubscribe anytime.": "Correos ocasionales. Cancela cuando quieras.",
   "Tidy Home Concierge — Kendall & Pinecrest home care": "Tidy Home Concierge — Cuidado del hogar en Kendall y Pinecrest",
-  "Subscription house cleaning, lawn care and Car Care in Kendall and Pinecrest. Now reserving.": "Limpieza, jardín y cuidado del auto por suscripción en Kendall y Pinecrest. Ya reservando.",
+  "Subscription house cleaning, lawn care and Car Care in Kendall and Pinecrest. Now reserving.": "Limpieza, grama y cuidado del auto por suscripción en Kendall y Pinecrest. Ya reservando.",
   "Once we open your area": "Cuando abramos tu zona",
   "Waitlist open — join the list": "Lista de espera abierta — únete",
   "Get Covered — not yet available": "Obtén cobertura — aún no disponible",
@@ -1317,14 +1317,14 @@ const translations: Record<string, string> = {
   "Launching soon in Miami": "Muy pronto en Miami",
   "We're almost ready.": "Ya casi estamos listos.",
   "Subscription home care in Kendall & Pinecrest — house cleaning, lawn care, and mobile Car Care. Hiring our founding crew now.":
-    "Cuidado del hogar por suscripción en Kendall y Pinecrest — limpieza del hogar, cuidado del jardín y Cuidado del Auto a domicilio. Estamos contratando a nuestro equipo fundador.",
+    "Cuidado del hogar por suscripción en Kendall y Pinecrest — limpieza del hogar, cuidado de la grama y Cuidado del Auto a domicilio. Estamos contratando a nuestro equipo fundador.",
   "Tidy Home Concierge is a Miami subscription home-services company hiring our founding crew. Cleaning, lawn, Car Care. Opening soon.":
-    "Tidy Home Concierge es una empresa de servicios del hogar por suscripción en Miami que está contratando a su equipo fundador. Limpieza, jardín y Cuidado del Auto. Abrimos muy pronto.",
+    "Tidy Home Concierge es una empresa de servicios del hogar por suscripción en Miami que está contratando a su equipo fundador. Limpieza, grama y Cuidado del Auto. Abrimos muy pronto.",
   "Opening soon in Miami": "Abrimos muy pronto en Miami",
   "Launching soon in": "Muy pronto en",
   "We're almost": "Ya casi",
   "ready.": "estamos.",
-  "Subscription home care in Kendall & Pinecrest — house cleaning, lawn care and mobile car care.": "Cuidado del hogar por suscripción en Kendall y Pinecrest: limpieza, jardín y cuidado del auto a domicilio.",
+  "Subscription home care in Kendall & Pinecrest — house cleaning, lawn care and mobile car care.": "Cuidado del hogar por suscripción en Kendall y Pinecrest: limpieza, grama y cuidado del auto a domicilio.",
   "Hiring our founding crew now.": "Contratando a nuestro equipo fundador.",
   "Home Cleaning": "Limpieza del hogar",
   "Mobile Car Care": "Cuidado del Auto",
@@ -1410,7 +1410,7 @@ const translations: Record<string, string> = {
   "Be one of the first 25 homes on your street":
     "Sé uno de los primeros 25 hogares de tu calle",
   "One plan for cleaning, lawn care and car care — one flat price per visit, set by the size of your property.":
-    "Un solo plan para limpieza, jardinería y cuidado del carro — un precio fijo por visita, según el tamaño de tu propiedad.",
+    "Un solo plan para limpieza, cuidado de la grama y cuidado del carro — un precio fijo por visita, según el tamaño de tu propiedad.",
   "Claim your founding spot (retired)": "Reserva tu lugar de fundador",
   "Be one of the first 25 homes in": "Sé uno de los primeros 25 hogares en",
   "Cleaning, lawn and car care on one plan. One flat monthly price.":
@@ -1562,10 +1562,10 @@ const translations: Record<string, string> = {
   "4 visits a month": "4 visitas al mes",
   "How often does someone come?": "¿Con qué frecuencia viene alguien?",
   "You choose — weekly, every two weeks, or once a month, for cleaning and lawn care alike. The more often we come, the less each visit costs. Car Care is a set package: 3 washes every month plus 2 full details a year. Change how often any time from your account. Nothing locks you in.":
-    "Tú eliges: semanal, cada dos semanas o una vez al mes, tanto para limpieza como para jardín. Cuanto más seguido vamos, menos cuesta cada visita. Cuidado del Auto es un paquete fijo: 3 lavados al mes más 2 detallados completos al año. Cambia la frecuencia cuando quieras desde tu cuenta. Sin compromisos.",
+    "Tú eliges: semanal, cada dos semanas o una vez al mes, tanto para limpieza como para grama. Cuanto más seguido vamos, menos cuesta cada visita. Cuidado del Auto es un paquete fijo: 3 lavados al mes más 2 detallados completos al año. Cambia la frecuencia cuando quieras desde tu cuenta. Sin compromisos.",
   "three sizes, one price each": "tres tamaños, un precio cada uno",
   "Size sets the price per visit for cleaning and lawn care. Coming more often lowers the price per visit — biweekly is 8% less per visit than monthly, weekly is 18% less. You are always billed monthly. Car Care is one flat monthly price.":
-    "El tamaño define el precio por visita de limpieza y jardín. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual, y semanal 18% menos. Siempre se factura mensualmente. Cuidado del Auto es un precio fijo mensual.",
+    "El tamaño define el precio por visita de limpieza y grama. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual, y semanal 18% menos. Siempre se factura mensualmente. Cuidado del Auto es un precio fijo mensual.",
   Size: "Tamaño",
   "monthly plan · per visit": "plan mensual · por visita",
   "per month": "al mes",
@@ -1574,9 +1574,9 @@ const translations: Record<string, string> = {
   "max 2 baths": "máx. 2 baños",
   "max 2.5 baths": "máx. 2.5 baños",
   "max 3 baths": "máx. 3 baños",
-  "Small yard": "Jardín pequeño",
-  "Standard yard": "Jardín estándar",
-  "Large yard": "Jardín grande",
+  "Small yard": "Grama pequeña",
+  "Standard yard": "Grama estándar",
+  "Large yard": "Grama grande",
   "up to 3,000 sq ft of turf": "hasta 3,000 pies² de grama",
   "3,001–6,000 sq ft of turf": "3,001–6,000 pies² de grama",
   "Lawn: we check it from above before your first visit. If it's bigger, we tell you the new price and nothing is charged until you confirm. If it's smaller, we move you down. Cleaning and car care: we move you to the right price before your second visit and never bill retroactively for the first.": "Grama: lo revisamos desde arriba antes de tu primera visita. Si es más grande, te decimos el nuevo precio y no se cobra nada hasta que confirmes. Si es más pequeño, te bajamos de tamaño. Limpieza y auto: te pasamos al precio correcto antes de tu segunda visita y nunca cobramos retroactivamente la primera.",
@@ -1620,7 +1620,7 @@ const translations: Record<string, string> = {
 
   // Checkout — property size and surcharge disclosure
   "how many bedrooms and bathrooms?": "¿cuántas recámaras y baños?",
-  "roughly how big is your lawn?": "¿más o menos qué tan grande es tu jardín?",
+  "roughly how big is your lawn?": "¿más o menos qué tan grande es tu grama?",
   "more bathrooms than your size allows moves the home up one size — bathrooms drive the length of a visit more than anything else.":
     "más baños de los que permite tu tamaño suben la casa un tamaño — los baños definen la duración de la visita más que cualquier otra cosa.",
   "home square footage": "pies cuadrados de la casa",

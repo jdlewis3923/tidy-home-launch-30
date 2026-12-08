@@ -202,7 +202,7 @@ function deepCleanSection(src: DocSources, l: Lang): DocSection {
 function windowsSection(l: Lang, svc: Svc): DocSection {
   const t = T(l);
   if (svc === "lawn") return sec(t("Visit flow", "Flujo de la visita"), list([
-    t("Routes are set by street. Each yard is cut on its scheduled day.", "Las rutas se arman por calle. Cada jardín se corta en su día."),
+    t("Routes are set by street. Each yard is cut on its scheduled day.", "Las rutas se arman por calle. Cada grama se corta en su día."),
     t("Rain-outs move to the Friday catch-up day with at least 24 hours' notice.", "Los días de lluvia pasan al viernes de recuperación con al menos 24 horas de aviso."),
     t("Clippings are mulched back into the lawn, never left in the street, gutters or drains.", "La grama cortada se tritura y queda en la grama, nunca en la calle, cunetas o desagües."),
   ]));

@@ -181,12 +181,12 @@ export const V6_QUESTIONS = [
       {
         "value": "homes",
         "en": "Residential yards",
-        "es": "Jardines de casas"
+        "es": "Grama de casas"
       },
       {
         "value": "company",
         "en": "Landscaping company",
-        "es": "Empresa de jardinería"
+        "es": "Empresa de cuidado de grama"
       },
       {
         "value": "commercial",
@@ -443,7 +443,7 @@ export const V6_QUESTIONS = [
     "key": "v6.skill.lawn.speed",
     "section": 3,
     "label_en": "Speed: a standard yard in about 45 minutes",
-    "label_es": "Ritmo de trabajo: un jardín estándar en unos 45 minutos",
+    "label_es": "Ritmo de trabajo: una grama estándar en unos 45 minutos",
     "type": "slider",
     "options": null,
     "service": "lawn",
@@ -456,7 +456,7 @@ export const V6_QUESTIONS = [
     "key": "v6.skill.lawn.reading",
     "section": 3,
     "label_en": "Reading a yard: sprinkler heads, obstacles, problem spots",
-    "label_es": "Evaluar un jardín: aspersores, obstáculos y zonas problemáticas",
+    "label_es": "Evaluar una grama: aspersores, obstáculos y zonas problemáticas",
     "type": "slider",
     "options": null,
     "service": "lawn",

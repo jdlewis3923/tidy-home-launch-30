@@ -8,8 +8,8 @@ export const HOME_PROFILE_FIELDS = [
   ['notes', 'Notes', 'Notas'],
 ] as const;
 const LAWN_PROFILE_FIELDS = [
-  ['gateAccess', 'Gate and yard access', 'Acceso al portón y al jardín'],
-  ['pets', 'Pets in the yard', 'Mascotas en el jardín'],
+  ['gateAccess', 'Gate and yard access', 'Acceso al portón y al patio'],
+  ['pets', 'Pets in the yard', 'Mascotas en el patio'],
   ['sprinklers', 'Sprinklers and irrigation', 'Aspersores y riego'],
   ['lawnAvoid', 'Areas to avoid', 'Áreas que se deben evitar'],
 ] as const;

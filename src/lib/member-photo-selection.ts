@@ -24,7 +24,7 @@ export function upcomingPhoto(visit?: { service?: string | null; visit_kind?: st
 export function memberPhotoAlt(topic: MemberPhotoTopic, es: boolean): string {
  const labels: Record<MemberPhotoTopic, [string, string]> = {
   'complete-lawn': ['Freshly mowed lawn in the sun', 'Grama recién cortada bajo el sol'],
-  'hero-lawn': ['Manicured lawn after lawn care', 'Jardín cuidado después del servicio de grama'],
+  'hero-lawn': ['Manicured lawn after lawn care', 'Grama impecable después del servicio'],
   'complete-cleaning': ['Sunlit spotless kitchen', 'Cocina impecable iluminada por el sol'],
   'hero-cleaning': ['Freshly cleaned sunlit living room', 'Sala recién limpiada e iluminada por el sol'],
   'complete-car': ['Clean, shining car wheel and bodywork', 'Rin y carrocería limpios y relucientes'],
