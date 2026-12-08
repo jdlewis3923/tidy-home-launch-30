@@ -25,6 +25,9 @@ export const FIRST_VISITS_LINE: Copy = {
 /** Door-hanger visitors get the hanger's own promise; everyone else the default line. */
 export const heroSubline = (src: string, lang: Lang) => (/^hanger/i.test(src) ? HANGER_SUBLINE : HERO_SUBLINE)[lang];
 
+/** Support row, shared by every comparison. States no hours: none are confirmed. */
+const SUPPORT_ROW = { key: "support" as const, label: { en: "Support", es: "Soporte" }, typical: { en: "Text or call one person and hope they answer", es: "Le escribes o llamas a una sola persona y esperas que conteste" }, tidy: { en: "Tidy Customer Care: (786) 829-1141, call or text", es: "Atención al Cliente Tidy: (786) 829-1141, llama o escribe" } };
+
 export const COMPARE = {
   heading: { en: "Already have help? Here's what changes.", es: "¿Ya tienes ayuda? Esto es lo que cambia." } as Copy,
   typical: { en: "Typical arrangement", es: "Arreglo habitual" } as Copy,
@@ -32,8 +35,9 @@ export const COMPARE = {
   rows: [
     { key: "cover", label: { en: "Sick days and vacations", es: "Enfermedad y vacaciones" }, typical: { en: "The visit just doesn't happen", es: "La visita simplemente no ocurre" }, tidy: { en: "A backup Pro comes the same week", es: "Un Pro de respaldo va esa misma semana" } },
     { key: "insurance", label: { en: "Insurance", es: "Seguro" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es tuya" }, tidy: { en: "Every Pro is insured and background-checked", es: "Cada Pro tiene seguro y verificación de antecedentes" } },
-    { key: "manage", label: { en: "Managing it", es: "Coordinación" }, typical: { en: "Texts, cash, reminders, chasing", es: "Mensajes, efectivo, recordatorios, seguimiento" }, tidy: { en: "One bill, one app, a photo report after every visit", es: "Una factura, una app y un reporte con fotos después de cada visita" } },
-  ] as { key: "cover" | "insurance" | "manage"; label: Copy; typical: Copy; tidy: Copy }[],
+    { key: "manage", label: { en: "Managing it", es: "Coordinación" }, typical: { en: "Texts, cash, reminders, chasing", es: "Mensajes, efectivo, recordatorios, seguimiento" }, tidy: { en: "One bill, one app, a Visit Report with photos after every visit", es: "Una factura, una app y un Reporte de Visita con fotos después de cada visita" } },
+    SUPPORT_ROW,
+  ] as { key: "cover" | "insurance" | "manage" | "support"; label: Copy; typical: Copy; tidy: Copy }[],
 };
 
 /**
@@ -49,12 +53,13 @@ export const UPGRADE = {
   cta: { en: "See my price", es: "Ver mi precio" } as Copy,
   rows: [
     { key: "price", label: { en: "Price", es: "Precio" }, typical: { en: "Changes when they decide", es: "Cambia cuando ellos deciden" }, tidy: { en: "Founding price, locked for life", es: "Precio fundador, fijo de por vida" } },
-    { key: "bundling", label: { en: "Bundling", es: "Todo junto" }, typical: { en: "Separate people, separate payments", es: "Personas distintas, pagos distintos" }, tidy: { en: "Cleaning + lawn, one bill", es: "Limpieza + grama, una sola factura" } },
+    { key: "bundling", label: { en: "Bundling", es: "Todo junto" }, typical: { en: "Separate people, separate payments", es: "Personas distintas, pagos distintos" }, tidy: { en: "Cleaning + lawn on one bill, with a free premium add-on every month", es: "Limpieza + grama en una sola factura, con un extra premium gratis cada mes" } },
     { key: "reliability", label: { en: "Reliability", es: "Confiabilidad" }, typical: { en: "Sick days mean no visit", es: "Si se enferman, no hay visita" }, tidy: { en: "Backup Pro the same week", es: "Un Pro de respaldo esa misma semana" } },
     { key: "protection", label: { en: "Protection", es: "Protección" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es tuya" }, tidy: { en: "Insured, background-checked Pros", es: "Pros con seguro y antecedentes verificados" } },
-    { key: "proof", label: { en: "Proof", es: "Prueba" }, typical: { en: "You check the work yourself", es: "Revisas el trabajo tú mismo" }, tidy: { en: "Photo report after every visit", es: "Reporte con fotos después de cada visita" } },
-    { key: "guarantee", label: { en: "Guarantee", es: "Garantía" }, typical: { en: "Hope it's done right", es: "Esperar que quede bien" }, tidy: { en: "Perfect, or we return within 48 hours", es: "Perfecto, o regresamos en 48 horas" } },
-  ] as { key: "price" | "bundling" | "reliability" | "protection" | "proof" | "guarantee"; label: Copy; typical: Copy; tidy: Copy }[],
+    { key: "proof", label: { en: "Proof", es: "Prueba" }, typical: { en: "You check the work yourself", es: "Revisas el trabajo tú mismo" }, tidy: { en: "Visit Report with photos after every visit", es: "Reporte de Visita con fotos después de cada visita" } },
+    { key: "guarantee", label: { en: "Guarantee", es: "Garantía" }, typical: { en: "Hope it's done right", es: "Esperar que quede bien" }, tidy: { en: "48-Hour Service Guarantee: perfect, or we return", es: "Garantía de Servicio de 48 horas: perfecto, o regresamos" } },
+    SUPPORT_ROW,
+  ] as { key: "price" | "bundling" | "reliability" | "protection" | "proof" | "guarantee" | "support"; label: Copy; typical: Copy; tidy: Copy }[],
 };
 /** The locked founding price is only promised while founding homes remain in the visitor's ZIP. */
 export const upgradeRows = (foundingOpen: boolean) => (foundingOpen ? UPGRADE.rows : UPGRADE.rows.filter(r => r.key !== "price"));
@@ -64,7 +69,8 @@ type CompareRow = (typeof COMPARE.rows)[number];
 export const COMPARE_LAWN_ROWS: CompareRow[] = [
   { key: "cover", label: { en: "Rain and vacations", es: "Lluvia y vacaciones" }, typical: { en: "The mow gets missed", es: "El corte se pierde" }, tidy: { en: "A backup crew comes the same week", es: "Un equipo de respaldo va esa misma semana" } },
   { key: "insurance", label: { en: "Insurance", es: "Seguro" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es tuya" }, tidy: { en: "Every Pro is insured and background-checked", es: "Cada Pro tiene seguro y verificación de antecedentes" } },
-  { key: "manage", label: { en: "Managing it", es: "Coordinación" }, typical: { en: "Cash, texts, chasing", es: "Efectivo, mensajes, seguimiento" }, tidy: { en: "One bill and a photo report after every visit", es: "Una factura y un reporte con fotos después de cada visita" } },
+  { key: "manage", label: { en: "Managing it", es: "Coordinación" }, typical: { en: "Cash, texts, chasing", es: "Efectivo, mensajes, seguimiento" }, tidy: { en: "One bill and a Visit Report with photos after every visit", es: "Una factura y un Reporte de Visita con fotos después de cada visita" } },
+  SUPPORT_ROW,
 ];
 export const compareRows = (lead: "cleaning" | "lawn" = "cleaning") => (lead === "lawn" ? COMPARE_LAWN_ROWS : COMPARE.rows);
 
@@ -85,7 +91,7 @@ export const AFTER_RESERVE = {
  * story anywhere customer-facing. Says nothing about days answered: that is not verified.
  */
 export const CONCIERGE = {
-  lead: { en: "Questions? Our concierge team answers:", es: "¿Preguntas? Nuestro equipo de concierge responde:" } as Copy,
+  lead: { en: "Questions? Tidy Customer Care:", es: "¿Preguntas? Atención al Cliente Tidy:" } as Copy,
   tail: { en: "call or text", es: "llama o escribe" } as Copy,
 };
 

@@ -103,6 +103,8 @@ import { toEstimate, withTurfCheck, ESTIMATE_NOTE, TURF_CHECKS, TURF_CHECK_QUEST
 import { useCarBooking } from "@/hooks/useCarBooking";
 import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
 import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
+import LegalRow from "@/components/trust/LegalRow";
+import { TRUST_BADGES } from "@/lib/brand";
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
 import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts } from "@/lib/foundingTrust";
 
@@ -972,10 +974,7 @@ export default function Founding() {
 
         <section className="founding-trust-section" data-fx-in>
           <ul>
-            {[
-              { label: "Licensed & Insured", Icon: ShieldCheck }, { label: "Background-Checked Pros", Icon: UserRoundCheck },
-              { label: "Photo-Verified Every Visit", Icon: Camera }, { label: "48-hour fix guarantee", Icon: Clock3 }, { label: "Cancel Anytime", Icon: CalendarDays },
-            ].map(({ label, Icon }, i) => <li key={label} style={{ ["--i" as string]: i }}><Icon aria-hidden="true" /><strong>{t(label)}</strong></li>)}
+            {TRUST_BADGES.map((b, i) => { const Icon = { insured: ShieldCheck, vetted: UserRoundCheck, photo: Camera, guarantee: Clock3, cancel: CalendarDays }[b.key]; return <li key={b.key} style={{ ["--i" as string]: i }}><Icon aria-hidden="true" /><strong>{b.label[lang]}</strong></li>; })}
           </ul>
         </section>
 
@@ -985,8 +984,7 @@ export default function Founding() {
           </Link>
           <ConciergeNote lang={lang} onCall={() => logEvent("tap_to_call", s, language)} />
           <p className="founding-cancel">{t("Cancel anytime. No contracts.")}</p>
-          <p className="founding-serving">{t("Serving Pinecrest, Kendall and Kendall West")} · {FOUNDING_ZIPS.join(" · ")}</p>
-          <p className="founding-legal"><Link to="/terms">{t("Terms")}</Link> · <Link to="/privacy">{t("Privacy Policy")}</Link></p>
+          <LegalRow tone="light" className="founding-legal-row" />
         </Reveal>
       </main>
       {showPlanBar && (

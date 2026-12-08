@@ -2,6 +2,8 @@ import TidyLogo from "./TidyLogo";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageOpen } from "@/hooks/usePageOpen";
+import LegalRow from "@/components/trust/LegalRow";
+import { CUSTOMER_CARE } from "@/lib/brand";
 import { Instagram, Facebook, Mail, MapPin, ArrowUpRight, Phone } from "lucide-react";
 
 const ZIPS = [
@@ -11,7 +13,7 @@ const ZIPS = [
 ];
 
 const Footer = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   // Links to switched-off pages are hidden so the footer never dead-ends.
   const isOpen = usePageOpen();
 
@@ -64,7 +66,7 @@ const Footer = () => {
                 href="tel:+17868291141"
                 className="flex items-center gap-2 text-primary-foreground/70 hover:text-gold transition"
               >
-                <Phone className="h-4 w-4" /> (786) 829-1141
+                <Phone className="h-4 w-4" /> {CUSTOMER_CARE.name[language === "es" ? "es" : "en"]} · (786) 829-1141 · {CUSTOMER_CARE.tail[language === "es" ? "es" : "en"]}
               </a>
               <a
                 href="https://jointidy.co"
@@ -124,7 +126,9 @@ const Footer = () => {
               <li className="text-primary-foreground/45">{t("Service Areas")}: {t("Kendall & Pinecrest")}</li>
               <li><Link to="/terms" className="hover:text-primary-foreground transition-colors">{t("Terms of Service")}</Link></li>
               <li><Link to="/privacy" className="hover:text-primary-foreground transition-colors">{t("Privacy Policy")}</Link></li>
-              <li><a href="mailto:hello@jointidy.co" className="hover:text-primary-foreground transition-colors">{t("Contact Us")}</a></li>
+              <li><Link to="/service-guarantee" className="hover:text-primary-foreground transition-colors">{language === "es" ? "Garantía de Servicio" : "Service Guarantee"}</Link></li>
+              <li><Link to="/accessibility" className="hover:text-primary-foreground transition-colors">{language === "es" ? "Accesibilidad" : "Accessibility"}</Link></li>
+              <li><a href="mailto:hello@jointidy.co" className="hover:text-primary-foreground transition-colors">{CUSTOMER_CARE.name[language === "es" ? "es" : "en"]}</a></li>
               <li>
                 <Link
                   to="/apply"
@@ -140,17 +144,8 @@ const Footer = () => {
 
         {/* Bottom rule */}
         <div className="mt-14 pt-6 border-t border-white/[0.08]">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-primary-foreground/40">
-            <p>{t("© 2026 Tidy Home Concierge LLC · Miami, Florida")}</p>
-            <div className="flex gap-5">
-              <Link to="/terms" className="hover:text-primary-foreground/70 transition-colors">{t("Terms")}</Link>
-              <Link to="/privacy" className="hover:text-primary-foreground/70 transition-colors">{t("Privacy")}</Link>
-              <a href="#faq" className="hover:text-primary-foreground/70 transition-colors">{t("FAQ")}</a>
-            </div>
-          </div>
-          <p className="text-[10px] text-primary-foreground/25 mt-5 text-center leading-relaxed max-w-3xl mx-auto">
-            {t("Serving Kendall & Pinecrest with recurring house cleaning, lawn care, and Car Care subscriptions.")}
-          </p>
+
+          <LegalRow tone="dark" />
         </div>
       </div>
     </footer>

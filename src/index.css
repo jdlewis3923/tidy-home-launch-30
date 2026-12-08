@@ -1386,3 +1386,14 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 @media (prefers-reduced-motion: reduce) {
   .tidy-motion :is(.tidy-primary,.tidy-button,.checkout-primary,.booking-submit,button.bg-gold,.founding-continue)::after { display:none; }
 }
+
+/* Legal footer row, identical on every page. */
+.tidy-legal-row { display:grid; gap:10px; justify-items:center; text-align:center; font-size:12px; line-height:1.5; }
+.tidy-legal-row nav { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 18px; }
+.tidy-legal-row nav a { display:inline-flex; min-height:32px; align-items:center; text-decoration:underline; text-underline-offset:3px; text-decoration-color:transparent; transition:text-decoration-color var(--motion-hover) var(--motion-state),color var(--motion-hover) var(--motion-state); }
+.tidy-legal-row nav a:hover { text-decoration-color:currentColor; }
+.tidy-legal-row.is-dark { color:hsl(var(--primary-foreground) / .5); }
+.tidy-legal-row.is-dark nav a { color:hsl(var(--primary-foreground) / .7); }
+.tidy-legal-row.is-light { color:hsl(var(--text-mid)); }
+.tidy-legal-row.is-light nav a { color:hsl(var(--navy)); }
+.tidy-legal-serving { font-size:11px; opacity:.85; }

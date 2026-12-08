@@ -34,6 +34,7 @@ const Index = lazy(() => import("./pages/Index.tsx"));
 const ComingSoon = lazy(() => import("./pages/ComingSoon.tsx"));
 const Terms = lazy(() => import("./pages/Terms.tsx"));
 const Privacy = lazy(() => import("./pages/Privacy.tsx"));
+const Policies = lazy(() => import("./pages/Policies.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const SignupRedirect = lazy(() => import("./pages/SignupRedirect.tsx"));
 const ReferralRedirect = lazy(() => import("./pages/ReferralRedirect.tsx"));
@@ -181,7 +182,7 @@ import { getLandingSource } from "@/lib/landing-source";
 import { usePageVisibility, pageAllowed, offPageTarget, MEMBER_OPEN_PREFIXES, memberPathOpen, publicProcessPathOpen } from "@/lib/pageVisibility";
 import { useMemberSession } from "@/hooks/useMemberSession";
 
-const ALWAYS_OPEN_PREFIXES = ["/auth/confirm", "/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/", "/lawn-size/", "/cleaning-size/"];
+const ALWAYS_OPEN_PREFIXES = ["/auth/confirm", "/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/", "/lawn-size/", "/cleaning-size/", "/service-guarantee", "/accessibility"];
 
 // A reservation holder who opened their personal Convert link carries a claim in
 // this tab; the checkout hops open for them like they do for door-hanger visitors.
@@ -326,6 +327,8 @@ const App = () => (
                   <Route path="/thank-you" element={<ThankYou />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/service-guarantee" element={<Policies />} />
+                  <Route path="/accessibility" element={<Policies page="accessibility" />} />
 
                   {/* Customer Dashboard System */}
                   <Route path="/auth/confirm" element={<AuthConfirm />} />
