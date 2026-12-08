@@ -35,22 +35,22 @@ export const UPGRADE = {
   heading: { en: "Already have help? See the Tidy difference.", es: "¿Ya tienes ayuda? Mira la diferencia Tidy." } as Copy,
   /** The heading split for the underlined phrase: [before, underlined, after]. Joined, it equals `heading`. */
   headingParts: { en: ["Already have help? See ", "the Tidy difference", "."], es: ["¿Ya tienes ayuda? Mira ", "la diferencia Tidy", "."] } as Record<Lang, [string, string, string]>,
-  typicalShort: { en: "Typical:", es: "Habitual:" } as Copy,
   sub: { en: "Same home. Less to manage. Better guaranteed.", es: "El mismo hogar. Menos que coordinar. Mejor garantía." } as Copy,
-  typical: { en: "Typical arrangement", es: "Arreglo habitual" } as Copy,
-  tidy: { en: "With Tidy", es: "Con Tidy" } as Copy,
+  typical: { en: "Separate providers", es: "Proveedores separados" } as Copy,
+  tidy: { en: "Tidy membership", es: "Membresía Tidy" } as Copy,
   cta: { en: "See my price", es: "Ver mi precio" } as Copy,
   care: { en: "Tidy Customer Care · (786) 829-1141 · call or text", es: "Atención al Cliente Tidy · (786) 829-1141 · llama o escribe" } as Copy,
+  /** Owner-supplied Dec 8 2026 (final; supersedes every earlier row list). Compares arrangements, never people. */
   rows: [
-    { key: "price", label: { en: "Price", es: "Precio" }, typical: { en: "Goes up when they decide", es: "Sube cuando ellos deciden" }, tidy: { en: "Founding price locked for life", es: "Precio fundador fijo de por vida" } },
-    { key: "guarantee", label: { en: "If it's not right", es: "Si algo no queda bien" }, typical: { en: "You ask, and hope", es: "Preguntas, y esperas" }, tidy: { en: "Written 48-hour Service Guarantee: we come back free", es: "Garantía de Servicio de 48 horas por escrito: regresamos gratis" } },
-    { key: "proof", label: { en: "Proof", es: "Prueba" }, typical: { en: "You check the work yourself", es: "Revisas el trabajo tú mismo" }, tidy: { en: "Photo-verified Visit Report after every visit", es: "Reporte de Visita verificado con fotos después de cada visita" } },
-    { key: "protection", label: { en: "Protection", es: "Protección" }, typical: { en: "Often uninsured; the liability can fall on you", es: "A menudo sin seguro; la responsabilidad puede recaer en ti" }, tidy: { en: "Background-checked Pros with $1M liability coverage", es: "Pros con antecedentes verificados y cobertura de responsabilidad de $1M" } },
-    { key: "door", label: { en: "At your door", es: "En tu puerta" }, typical: { en: "Street clothes", es: "Ropa de calle" }, tidy: { en: "Tidy vest and photo ID badge", es: "Chaleco Tidy y credencial con foto" } },
-    { key: "coverage", label: { en: "Coverage", es: "Cobertura" }, typical: { en: "Sick day means no visit", es: "Si se enferma, no hay visita" }, tidy: { en: "Tidy Customer Care handles the reschedule. You never chase anyone.", es: "Atención al Cliente Tidy se encarga de reprogramar. Nunca persigues a nadie." } },
-    { key: "paying", label: { en: "Paying", es: "Pago" }, typical: { en: "Cash, Zelle and reminders", es: "Efectivo, Zelle y recordatorios" }, tidy: { en: "One membership, one monthly bill", es: "Una membresía, una factura mensual" } },
-    { key: "bundle", label: { en: "Bundle", es: "Combo" }, typical: { en: "No reward", es: "Sin recompensa" }, tidy: { en: "A free premium add-on every month when you bundle cleaning + lawn", es: "Un extra premium gratis cada mes cuando combinas limpieza + grama" } },
-  ] as { key: "price" | "guarantee" | "proof" | "protection" | "door" | "coverage" | "paying" | "bundle"; label: Copy; typical: Copy; tidy: Copy }[],
+    { key: "provider", label: { en: "One provider", es: "Un solo proveedor" }, typical: { en: "A different company or person for each service", es: "Una empresa o persona distinta para cada servicio" }, tidy: { en: "Cleaning and lawn care: one company, one membership", es: "Limpieza y grama: una empresa, una membresía" } },
+    { key: "guarantee", label: { en: "Service Guarantee", es: "Garantía de Servicio" }, typical: { en: "No written guarantee", es: "Sin garantía por escrito" }, tidy: { en: "48-Hour Service Guarantee: if it's not right, we return and make it right at no charge", es: "Garantía de Servicio de 48 horas: si algo no queda bien, regresamos y lo corregimos sin costo" } },
+    { key: "care", label: { en: "Customer Care", es: "Atención al Cliente" }, typical: { en: "One person's cell phone", es: "El celular de una sola persona" }, tidy: { en: "Tidy Customer Care: (786) 829-1141, call or text, Mon–Sat 8–6", es: "Atención al Cliente Tidy: (786) 829-1141, llama o escribe, lun–sáb 8–6" } },
+    { key: "accountability", label: { en: "Accountability", es: "Responsabilidad" }, typical: { en: "Quality depends on who shows up", es: "La calidad depende de quién llegue" }, tidy: { en: "Vetted, insured Pros held to a written standard, with every visit photo-verified", es: "Pros verificados y asegurados, con un estándar escrito y cada visita verificada con fotos" } },
+    { key: "billing", label: { en: "Billing", es: "Facturación" }, typical: { en: "Separate payments to each provider", es: "Pagos separados a cada proveedor" }, tidy: { en: "One monthly bill, managed in one place", es: "Una sola factura mensual, todo en un solo lugar" } },
+    { key: "bundle", label: { en: "Bundle value", es: "Valor del paquete" }, typical: { en: "Nothing extra for combining services", es: "Nada extra por combinar servicios" }, tidy: { en: "A premium add-on every month at no charge when you bundle", es: "Un adicional premium cada mes sin costo al combinar servicios" } },
+    { key: "price", label: { en: "Price protection", es: "Protección de precio" }, typical: { en: "Rates change without notice", es: "Las tarifas cambian sin aviso" }, tidy: { en: "Founding rate locked for the life of your membership", es: "Tarifa fundadora congelada mientras seas miembro" } },
+    { key: "flexibility", label: { en: "Flexibility", es: "Flexibilidad" }, typical: { en: "Informal, case by case", es: "Informal, según el caso" }, tidy: { en: "Month to month: skip, pause or cancel anytime", es: "Mes a mes: salta, pausa o cancela cuando quieras" } },
+  ] as { key: "provider" | "guarantee" | "care" | "accountability" | "billing" | "bundle" | "price" | "flexibility"; label: Copy; typical: Copy; tidy: Copy }[],
 };
 /** /founding close under the comparison: removes the risk of switching. */
 export const UPGRADE_CLOSE = {

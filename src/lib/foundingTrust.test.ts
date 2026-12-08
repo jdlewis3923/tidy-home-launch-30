@@ -74,25 +74,26 @@ describe("page-specific steps", () => {
 import { UPGRADE, upgradeRows } from "@/lib/foundingTrust";
 describe("upgrade comparison (owner rows, Dec 8)", () => {
   it("lists the eight rows in the owner's order with the owner's wording", () => {
-    expect(upgradeRows(true).map(r => r.key)).toEqual(["price", "guarantee", "proof", "protection", "door", "coverage", "paying", "bundle"]);
+    expect(upgradeRows(true).map(r => r.key)).toEqual(["provider", "guarantee", "care", "accountability", "billing", "bundle", "price", "flexibility"]);
+    expect([UPGRADE.typical.en, UPGRADE.tidy.en, UPGRADE.typical.es, UPGRADE.tidy.es]).toEqual(["Separate providers", "Tidy membership", "Proveedores separados", "Membresía Tidy"]);
     expect(UPGRADE.heading.en).toBe("Already have help? See the Tidy difference.");
     expect(UPGRADE.heading.es).toBe("¿Ya tienes ayuda? Mira la diferencia Tidy.");
     expect(UPGRADE.headingParts.en.join("")).toBe(UPGRADE.heading.en);
     expect(UPGRADE.headingParts.es.join("")).toBe(UPGRADE.heading.es);
     expect(UPGRADE.rows.map(r => [r.label.en, r.typical.en, r.tidy.en])).toEqual([
-      ["Price", "Goes up when they decide", "Founding price locked for life"],
-      ["If it's not right", "You ask, and hope", "Written 48-hour Service Guarantee: we come back free"],
-      ["Proof", "You check the work yourself", "Photo-verified Visit Report after every visit"],
-      ["Protection", "Often uninsured; the liability can fall on you", "Background-checked Pros with $1M liability coverage"],
-      ["At your door", "Street clothes", "Tidy vest and photo ID badge"],
-      ["Coverage", "Sick day means no visit", "Tidy Customer Care handles the reschedule. You never chase anyone."],
-      ["Paying", "Cash, Zelle and reminders", "One membership, one monthly bill"],
-      ["Bundle", "No reward", "A free premium add-on every month when you bundle cleaning + lawn"],
+      ["One provider", "A different company or person for each service", "Cleaning and lawn care: one company, one membership"],
+      ["Service Guarantee", "No written guarantee", "48-Hour Service Guarantee: if it's not right, we return and make it right at no charge"],
+      ["Customer Care", "One person's cell phone", "Tidy Customer Care: (786) 829-1141, call or text, Mon–Sat 8–6"],
+      ["Accountability", "Quality depends on who shows up", "Vetted, insured Pros held to a written standard, with every visit photo-verified"],
+      ["Billing", "Separate payments to each provider", "One monthly bill, managed in one place"],
+      ["Bundle value", "Nothing extra for combining services", "A premium add-on every month at no charge when you bundle"],
+      ["Price protection", "Rates change without notice", "Founding rate locked for the life of your membership"],
+      ["Flexibility", "Informal, case by case", "Month to month: skip, pause or cancel anytime"],
     ]);
     expect(UPGRADE.care.en).toBe("Tidy Customer Care · (786) 829-1141 · call or text");
   });
   it("drops the locked founding price when founding homes are full", () => {
-    expect(upgradeRows(false).map(r => r.key)).toEqual(["guarantee", "proof", "protection", "door", "coverage", "paying", "bundle"]);
+    expect(upgradeRows(false).map(r => r.key)).toEqual(["provider", "guarantee", "care", "accountability", "billing", "bundle", "flexibility"]);
   });
   it("never promises a backup Pro, never claims to be cheaper, and uses tú in Spanish", () => {
     const all = JSON.stringify(trustCopy);
@@ -100,6 +101,7 @@ describe("upgrade comparison (owner rows, Dec 8)", () => {
     expect(all).not.toMatch(/cheaper|más barato|save \$|ahorra/i);
     const rows = UPGRADE.rows.flatMap(r => [r.typical.es, r.tidy.es]).join(" ");
     expect(rows).not.toMatch(/\busted\b|\bsu hogar\b/i);
+    expect(JSON.stringify(UPGRADE)).not.toMatch(/street clothes|zelle|and hope|uninsured|ropa de calle|sin seguro/i);
   });
 });
 
