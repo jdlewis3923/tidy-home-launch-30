@@ -76,3 +76,20 @@ describe("page-specific comparison and steps", () => {
     expect(stepsFor("lawn")).toHaveLength(4);
   });
 });
+
+import { UPGRADE, upgradeRows } from "@/lib/foundingTrust";
+describe("founding upgrade comparison", () => {
+  it("lists the six rows in the owner's order", () => {
+    expect(upgradeRows(true).map(r => r.key)).toEqual(["price", "bundling", "reliability", "protection", "proof", "guarantee"]);
+    expect(UPGRADE.heading.en).toBe("Already have help? Here's the upgrade.");
+    expect(UPGRADE.rows[5].tidy.en).toBe("Perfect, or we return within 48 hours");
+  });
+  it("drops the locked founding price when founding homes are full", () => {
+    expect(upgradeRows(false).map(r => r.key)).toEqual(["bundling", "reliability", "protection", "proof", "guarantee"]);
+  });
+  it("claims no dollar saving and uses tú in Spanish", () => {
+    const all = UPGRADE.rows.flatMap(r => [r.typical.en, r.tidy.en, r.typical.es, r.tidy.es]).join(" ");
+    expect(all).not.toMatch(/\$|%/);
+    expect(all).not.toMatch(/\busted\b|\bsu hogar\b/i);
+  });
+});

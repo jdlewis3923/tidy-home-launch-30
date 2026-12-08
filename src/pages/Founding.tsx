@@ -52,7 +52,44 @@ import exteriorAvifMedium from '@/assets/founding-exterior-1000.avif.asset.json'
 import exteriorAvifLarge from '@/assets/founding-exterior-1536.avif.asset.json';
 import livingRoomAsset from "@/assets/brand/cleaning-kitchen-desktop-1000.webp.asset.json";
 import tropicalLawnAsset from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
-import suvThumbAsset from "@/assets/brand/car-driveway-card-800.webp.asset.json";
+import suvThumbAsset from "@/assets/brand/car-detail-card-800.webp.asset.json";
+import off828Avif from "@/assets/brand/founding-exterior-off-mobile-828.avif.asset.json";
+import off1080Avif from "@/assets/brand/founding-exterior-off-mobile-1080.avif.asset.json";
+import off1170Avif from "@/assets/brand/founding-exterior-off-mobile-1170.avif.asset.json";
+import off1290Avif from "@/assets/brand/founding-exterior-off-mobile-1290.avif.asset.json";
+import off828Webp from "@/assets/brand/founding-exterior-off-mobile-828.webp.asset.json";
+import off1080Webp from "@/assets/brand/founding-exterior-off-mobile-1080.webp.asset.json";
+import off1170Webp from "@/assets/brand/founding-exterior-off-mobile-1170.webp.asset.json";
+import off1290Webp from "@/assets/brand/founding-exterior-off-mobile-1290.webp.asset.json";
+import off600Avif from "@/assets/brand/founding-exterior-off-600.avif.asset.json";
+import off1000Avif from "@/assets/brand/founding-exterior-off-1000.avif.asset.json";
+import off1536Avif from "@/assets/brand/founding-exterior-off-1536.avif.asset.json";
+import off600Webp from "@/assets/brand/founding-exterior-off-600.webp.asset.json";
+import off1536Webp from "@/assets/brand/founding-exterior-off-1536.webp.asset.json";
+import skyMask from "@/assets/brand/founding-sky-mask.webp.asset.json";
+import cloudDrift from "@/assets/brand/founding-cloud-drift.webp.asset.json";
+// Hero source sets: LIT is the real photo; OFF is the same photo with its lights edited off (first frame of the lights-on crossfade).
+const MOBILE_SIZES = "(max-width: 390px) 585px, 150vw";
+const HERO_LIT = {
+  mAvif: `${mobile828Avif.url} 828w, ${mobile1080Avif.url} 1080w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`,
+  mWebp: `${mobile828Webp.url} 828w, ${mobile1080Webp.url} 1080w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${mobile1536Webp.url} 1536w`,
+  avif: `${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`,
+  webp: `${exteriorSmall} 600w, ${exteriorPhoto} 1536w`,
+};
+const HERO_OFF = {
+  mAvif: `${off828Avif.url} 828w, ${off1080Avif.url} 1080w, ${off1170Avif.url} 1170w, ${off1290Avif.url} 1290w, ${off1536Avif.url} 1536w`,
+  mWebp: `${off828Webp.url} 828w, ${off1080Webp.url} 1080w, ${off1170Webp.url} 1170w, ${off1290Webp.url} 1290w, ${off1536Webp.url} 1536w`,
+  avif: `${off600Avif.url} 600w, ${off1000Avif.url} 1000w, ${off1536Avif.url} 1536w`,
+  webp: `${off600Webp.url} 600w, ${off1536Webp.url} 1536w`,
+};
+const heroSources = (set: typeof HERO_LIT, when = "") => (<>
+  <source media={`${when ? `${when} and ` : ""}(max-width:767px)`} type="image/avif" sizes={MOBILE_SIZES} srcSet={set.mAvif} />
+  <source media={`${when ? `${when} and ` : ""}(max-width:767px)`} type="image/webp" sizes={MOBILE_SIZES} srcSet={set.mWebp} />
+  <source media={when || undefined} type="image/avif" sizes="100vw" srcSet={set.avif} />
+  {when && <source media={when} type="image/webp" sizes="100vw" srcSet={set.webp} />}
+</>);
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const heroMotionOk = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && !window.matchMedia(REDUCED).matches;
 const livingRoom = livingRoomAsset.url, tropicalLawn = tropicalLawnAsset.url, suvThumb = suvThumbAsset.url;
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
 import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Home, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
@@ -163,6 +200,7 @@ function usePrices() {
 }
 
 export default function Founding() {
+  const [heroMotion] = useState(heroMotionOk);
   // Start only after the decoded photo has painted; pause offscreen/hidden tabs.
   useEffect(() => {
     const hero = document.querySelector<HTMLElement>('#root header.founding-landing-hero');
@@ -185,11 +223,21 @@ export default function Founding() {
     ro?.observe(hero);
     const start = () => {
       if (disposed) return;
-      const copy = fx?.querySelector<HTMLImageElement>('img');
-      if (copy && photo.currentSrc) copy.src = photo.currentSrc;
       place();
       frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => { if (!disposed) hero.dataset.breezeReady = 'true'; });
+        frame = requestAnimationFrame(() => {
+          if (disposed) return;
+          hero.dataset.breezeReady = 'true';
+          // Lights come on only once the lit photo is decoded, so the crossfade never shows a half-loaded frame.
+          const lit = hero.querySelector<HTMLImageElement>('.founding-hero-lit');
+          const on = () => {
+            if (disposed || !lit) return;
+            const copy = fx?.querySelector<HTMLImageElement>('.founding-hero-palms img');
+            if (copy && lit.currentSrc) copy.src = lit.currentSrc;
+            hero.dataset.lights = 'on';
+          };
+          if (lit) void lit.decode().then(on).catch(() => {});
+        });
       });
     };
     void photo.decode().then(start).catch(() => {});
@@ -608,7 +656,17 @@ export default function Founding() {
       </Helmet>
 
       <header className="founding-landing-hero text-primary-foreground">
-        <picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Avif.url} 828w, ${mobile1080Avif.url} 1080w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`} /><source media="(max-width:767px)" type="image/webp" sizes="(max-width: 390px) 585px, 150vw" srcSet={`${mobile828Webp.url} 828w, ${mobile1080Webp.url} 1080w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${mobile1536Webp.url} 1536w`} /><source type="image/avif" srcSet={`${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`} sizes="100vw" /><img src={exteriorSmall} srcSet={`${exteriorSmall} 600w, ${exteriorPhoto} 1536w`} sizes="100vw" alt={t("Modern home with a landscaped walkway at dusk")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture><div className="founding-hero-fx" aria-hidden="true"><div className="founding-hero-palms"><img alt="" decoding="async" /></div><span className="founding-hero-light" style={{ left: "68.2%", top: "69%" }} /><span className="founding-hero-light" style={{ left: "78.4%", top: "69.5%" }} /></div>
+        <div className="founding-hero-stage">
+          {/* First frame: lights off. Reduced motion gets the lit still and no layers. */}
+          <picture>{heroSources(HERO_LIT, REDUCED)}{heroSources(HERO_OFF)}<img data-brand-edit="true" src={off600Webp.url} srcSet={HERO_OFF.webp} sizes="100vw" alt={t("Modern home with a landscaped walkway at dusk")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
+          {heroMotion && <>
+            <picture>{heroSources(HERO_LIT)}<img src={exteriorSmall} srcSet={HERO_LIT.webp} sizes="100vw" alt="" aria-hidden="true" width={1536} height={1024} decoding="async" className="founding-hero-photo founding-hero-lit" /></picture>
+            <div className="founding-hero-fx" aria-hidden="true">
+              <div className="founding-hero-sky" style={{ WebkitMaskImage: `url(${skyMask.url})`, maskImage: `url(${skyMask.url})` }}><span style={{ backgroundImage: `url(${cloudDrift.url})` }} /></div>
+              <div className="founding-hero-palms"><img alt="" decoding="async" /></div>
+            </div>
+          </>}
+        </div>
         <div className="founding-hero-shade" />
         <div className="founding-hero-shell">
           <div className="founding-topbar">
@@ -860,7 +918,7 @@ export default function Founding() {
 
         {/* BELOW THE FOLD */}
         {s.step === "zip" && <FoundingReviewStrip reviews={heroReviews} lang={lang} placement="below" />}
-        <FoundingCompare lang={lang} />
+        <FoundingCompare lang={lang} foundingOpen={!foundingFull} />
         <Reveal as="section" className={`founding-benefits-section ${foundingFull ? "is-full" : ""}`}>
           {foundingFull ? (
             <div className="founding-standard-card"><ShieldCheck aria-hidden="true" /><p><strong>{t("Founding homes are fully reserved in")} {s.zip}</strong><span>{t("You're reserving at standard terms — same guarantee, same pros, cancel anytime.")}</span></p></div>

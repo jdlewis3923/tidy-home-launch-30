@@ -1,26 +1,31 @@
-import { CalendarDays, ShieldCheck, Smartphone } from "lucide-react";
-import { AFTER_RESERVE, COMPARE, CONCIERGE, type ReviewExcerpt } from "@/lib/foundingTrust";
+import { ArrowRight, Check } from "lucide-react";
+import { AFTER_RESERVE, CONCIERGE, UPGRADE, upgradeRows, type ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 
 type Lang = "en" | "es";
-const ICONS = { cover: CalendarDays, insurance: ShieldCheck, manage: Smartphone };
 
-/** "Already have help?" — a quiet two-column comparison, never a knock on individual workers. */
-export function FoundingCompare({ lang }: { lang: Lang }) {
+/** "Already have help? Here's the upgrade." — typical arrangement vs Tidy; never a knock on individual workers. */
+export function FoundingCompare({ lang, foundingOpen = true }: { lang: Lang; foundingOpen?: boolean }) {
+  const toPrice = () => {
+    const card = document.querySelector<HTMLElement>('[data-testid="founding-quote-card"]');
+    const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  };
   return (
     <section className="founding-compare-section" data-testid="founding-compare" aria-labelledby="founding-compare-title">
-      <h2 id="founding-compare-title">{COMPARE.heading[lang]}</h2>
+      <h2 id="founding-compare-title">{UPGRADE.heading[lang]}</h2>
+      <p className="founding-compare-sub">{UPGRADE.sub[lang]}</p>
       <div className="founding-compare" role="table" aria-labelledby="founding-compare-title">
-        <div role="row" className="founding-compare-head"><span role="columnheader" /><span role="columnheader">{COMPARE.typical[lang]}</span><span role="columnheader">{COMPARE.tidy[lang]}</span></div>
-        {COMPARE.rows.map(row => {
-          const Icon = ICONS[row.key];
-          return <div role="row" key={row.key} className="founding-compare-row">
-            <span role="rowheader"><Icon aria-hidden="true" />{row.label[lang]}</span>
+        <div role="row" className="founding-compare-head"><span role="columnheader" /><span role="columnheader">{UPGRADE.typical[lang]}</span><span role="columnheader">{UPGRADE.tidy[lang]}</span></div>
+        {upgradeRows(foundingOpen).map(row => (
+          <div role="row" key={row.key} className="founding-compare-row" data-row={row.key}>
+            <span role="rowheader">{row.label[lang]}</span>
             <span role="cell">{row.typical[lang]}</span>
-            <span role="cell" className="is-tidy">{row.tidy[lang]}</span>
-          </div>;
-        })}
+            <span role="cell" className="is-tidy"><Check aria-hidden="true" />{row.tidy[lang]}</span>
+          </div>
+        ))}
       </div>
+      <button type="button" className="founding-compare-cta" data-testid="founding-compare-cta" onClick={toPrice}>{UPGRADE.cta[lang]} <ArrowRight aria-hidden="true" /></button>
     </section>
   );
 }

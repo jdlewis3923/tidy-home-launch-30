@@ -36,6 +36,29 @@ export const COMPARE = {
   ] as { key: "cover" | "insurance" | "manage"; label: Copy; typical: Copy; tidy: Copy }[],
 };
 
+/**
+ * /founding "upgrade" comparison. Every Tidy cell is a standing promise elsewhere on the site
+ * (price never rises for founding homes, bundle on one bill, 48-hour guarantee). The bundle is a
+ * gift, not a discount, so no dollar saving is claimed.
+ */
+export const UPGRADE = {
+  heading: { en: "Already have help? Here's the upgrade.", es: "¿Ya tienes ayuda? Esta es la mejora." } as Copy,
+  sub: { en: "Same home. Less to manage. Better guaranteed.", es: "El mismo hogar. Menos que coordinar. Mejor garantía." } as Copy,
+  typical: { en: "Typical arrangement", es: "Arreglo habitual" } as Copy,
+  tidy: { en: "Tidy", es: "Tidy" } as Copy,
+  cta: { en: "See my price", es: "Ver mi precio" } as Copy,
+  rows: [
+    { key: "price", label: { en: "Price", es: "Precio" }, typical: { en: "Changes when they decide", es: "Cambia cuando ellos deciden" }, tidy: { en: "Founding price, locked for life", es: "Precio fundador, fijo de por vida" } },
+    { key: "bundling", label: { en: "Bundling", es: "Todo junto" }, typical: { en: "Separate people, separate payments", es: "Personas distintas, pagos distintos" }, tidy: { en: "Cleaning + lawn, one bill", es: "Limpieza + grama, una sola factura" } },
+    { key: "reliability", label: { en: "Reliability", es: "Confiabilidad" }, typical: { en: "Sick days mean no visit", es: "Si se enferman, no hay visita" }, tidy: { en: "Backup Pro the same week", es: "Un Pro de respaldo esa misma semana" } },
+    { key: "protection", label: { en: "Protection", es: "Protección" }, typical: { en: "Usually uninsured — the liability is yours", es: "Por lo general sin seguro — la responsabilidad es tuya" }, tidy: { en: "Insured, background-checked Pros", es: "Pros con seguro y antecedentes verificados" } },
+    { key: "proof", label: { en: "Proof", es: "Prueba" }, typical: { en: "You check the work yourself", es: "Revisas el trabajo tú mismo" }, tidy: { en: "Photo report after every visit", es: "Reporte con fotos después de cada visita" } },
+    { key: "guarantee", label: { en: "Guarantee", es: "Garantía" }, typical: { en: "Hope it's done right", es: "Esperar que quede bien" }, tidy: { en: "Perfect, or we return within 48 hours", es: "Perfecto, o regresamos en 48 horas" } },
+  ] as { key: "price" | "bundling" | "reliability" | "protection" | "proof" | "guarantee"; label: Copy; typical: Copy; tidy: Copy }[],
+};
+/** The locked founding price is only promised while founding homes remain in the visitor's ZIP. */
+export const upgradeRows = (foundingOpen: boolean) => (foundingOpen ? UPGRADE.rows : UPGRADE.rows.filter(r => r.key !== "price"));
+
 type CompareRow = (typeof COMPARE.rows)[number];
 /** Lawn pages lead with lawn rows: missed mows, insurance, one bill. */
 export const COMPARE_LAWN_ROWS: CompareRow[] = [
