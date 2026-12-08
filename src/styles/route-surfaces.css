@@ -779,25 +779,32 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 @keyframes fa-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce){.founding-anim *,.founding-anim *::before,.founding-anim *::after,.founding-anim{animation:none!important}}
 
-/* Founding hero: lights come on once (0.6s wait, 1.2s fade) and hold; slow push-in; sky drift; masked palm sway. Transform/opacity only, after paint, paused offscreen. */
+/* Founding hero: lights come on slowly once (0.8s wait, 3.2s fade) and hold; slow push-in; sky drift; masked palm sway. Transform/opacity only, after paint, paused offscreen. */
 .tidy-site-nav, .tidy-site-nav a, .tidy-site-nav button, .founding-nav, .founding-nav a, .founding-nav button { font-family: "Inter", system-ui, sans-serif; }
 .founding-hero-stage { position: absolute; inset: 0; transform-origin: 50% 60%; }
-.founding-hero-lit { opacity: 0; transition: opacity 1.2s ease-in-out .6s; }
+.founding-hero-lit { opacity: 0; transition: opacity 3.2s ease-in-out .8s; }
 header.founding-landing-hero[data-lights="on"] .founding-hero-lit { opacity: 1; }
 .founding-hero-fx { position: absolute; pointer-events: none; opacity: 0; }
 .founding-hero-sky { position: absolute; inset: 0; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.founding-hero-sky span { position: absolute; top: 0; left: 0; width: 200%; height: 62%; background-repeat: repeat-x; background-size: 50% 100%; opacity: .5; }
-.founding-hero-palms { position: absolute; inset: 0; opacity: 0; transition: opacity .6s linear 2s; -webkit-mask-image: radial-gradient(ellipse 26% 30% at 20% 20%, #000 55%, transparent 100%), radial-gradient(ellipse 12% 16% at 47% 33%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 26% 30% at 20% 20%, #000 55%, transparent 100%), radial-gradient(ellipse 12% 16% at 47% 33%, #000 50%, transparent 100%); }
-.founding-hero-palms canvas { width: 100%; height: 100%; display: block; transform-origin: 25% 55%; }
+.founding-hero-sky span { position: absolute; top: 0; left: 0; width: 200%; height: 62%; background-repeat: repeat-x; background-size: 50% 100%; }
+.founding-hero-palms { position: absolute; inset: 0; opacity: 0; transition: opacity .8s linear 4s; }
+.founding-hero-palms.is-a { -webkit-mask-image: radial-gradient(ellipse 13% 21% at 10% 42%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 13% 21% at 10% 42%, #000 45%, transparent 100%); }
+.founding-hero-palms.is-b { -webkit-mask-image: radial-gradient(ellipse 7% 20% at 40% 41%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 7% 20% at 40% 41%, #000 45%, transparent 100%); }
+.founding-hero-palms.is-c { -webkit-mask-image: radial-gradient(ellipse 27% 27% at 73% 22%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 27% 27% at 73% 22%, #000 50%, transparent 100%); }
+.founding-hero-palms canvas { width: 100%; height: 100%; display: block; transform-origin: 3% 70%; }
+.founding-hero-palms.is-b canvas { transform-origin: 41% 62%; }
+.founding-hero-palms.is-c canvas { transform-origin: 76% 60%; }
 header.founding-landing-hero[data-lights="on"] .founding-hero-palms { opacity: 1; }
 @keyframes founding-push-in { from { transform: scale(1); } to { transform: scale(1.04); } }
 @keyframes founding-sky-drift { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
-@keyframes founding-palm-sway { 0%, 24%, 100% { transform: none; } 6% { transform: skewX(.35deg) translateX(1px); } 12% { transform: skewX(-.2deg); } 18% { transform: skewX(.15deg) translateX(.5px); } }
+@keyframes founding-palm-sway { 0%, 100% { transform: none; } 28% { transform: skewX(.9deg) translateX(1.5px); } 52% { transform: skewX(-.35deg); } 76% { transform: skewX(.5deg) translateX(.8px); } }
 @media (prefers-reduced-motion: no-preference) {
   header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-stage { will-change: transform; animation: founding-push-in 20s cubic-bezier(.25, .1, .25, 1) both; }
   header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-fx { opacity: 1; }
   header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-sky span { animation: founding-sky-drift 80s linear infinite; }
-  header.founding-landing-hero[data-lights="on"] .founding-hero-palms canvas { animation: founding-palm-sway 14s ease-in-out 3s infinite; }
+  header.founding-landing-hero[data-lights="on"] .founding-hero-palms canvas { animation: founding-palm-sway 8s ease-in-out 4s infinite; }
+  header.founding-landing-hero[data-lights="on"] .founding-hero-palms.is-b canvas { animation-duration: 6.5s; animation-delay: 4.8s; }
+  header.founding-landing-hero[data-lights="on"] .founding-hero-palms.is-c canvas { animation-duration: 7.2s; animation-delay: 5.4s; }
   header.founding-landing-hero[data-offscreen="true"] .founding-hero-stage, header.founding-landing-hero[data-offscreen="true"] .founding-hero-fx * { animation-play-state: paused; }
 }
 .founding-step-image { position: relative; aspect-ratio: 1.26 / 1; overflow: visible; margin-bottom: 21px; }
@@ -1823,13 +1830,9 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 /* Inputs: navy ring, gentle glow. */
 .founding-landing :is(input:not([type=checkbox]):not([type=radio]), textarea, select):focus-visible { outline: 0; border-color: hsl(var(--navy)); box-shadow: 0 0 0 1px hsl(var(--navy)), 0 0 0 5px hsl(var(--primary) / .16); transition: box-shadow var(--fx-state) var(--fx-ease), border-color var(--fx-state) var(--fx-ease); }
 
-/* Tracker: yellow fill between finished steps; the current dot pulses once. */
+/* Tracker: yellow fill between finished steps; the current dot keeps its steady gold pulse (rule above). */
 .founding-landing .checkout-step-line span { background: hsl(var(--gold)); transition: transform 500ms var(--fx-ease); }
-.founding-landing .checkout-steps li.is-current .checkout-step-circle { animation: fx-dot 900ms var(--fx-ease) 1 both; box-shadow: 0 0 0 4px hsl(var(--gold) / .3); }
-.founding-landing .checkout-steps li.is-current .checkout-step-circle::after { inset: 0; border-width: 2px; box-shadow: none; animation: fx-dot-ring 900ms var(--fx-ease) 1 both; }
 .founding-landing .checkout-steps li.is-complete .checkout-step-circle svg { animation: fx-badge-in var(--motion-ui) var(--fx-ease) both; }
-@keyframes fx-dot { 0% { transform: scale(.85); } 50% { transform: scale(1.1); } 100% { transform: none; } }
-@keyframes fx-dot-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(2); opacity: 0; } }
 
 /* Steps slide and fade: forward from the right, back from the left. */
 .founding-quote-card[data-step-dir="forward"] { --step-shift: 24px; }

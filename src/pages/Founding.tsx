@@ -238,7 +238,8 @@ export default function Founding() {
             if (disposed || !lit || !lit.naturalWidth) return;
             hero.querySelectorAll<HTMLCanvasElement>('canvas.founding-hero-lit, .founding-hero-palms canvas').forEach(canvas => {
               canvas.width = lit.naturalWidth; canvas.height = lit.naturalHeight;
-              canvas.getContext('2d')?.drawImage(lit, 0, 0);
+              // Scale to the canvas: a high-density source is larger than its layout size, and an unscaled draw shows only its top-left corner.
+              canvas.getContext('2d')?.drawImage(lit, 0, 0, canvas.width, canvas.height);
             });
             hero.dataset.lights = 'on';
           };
@@ -680,7 +681,7 @@ export default function Founding() {
             <canvas aria-hidden="true" width={1536} height={1024} className="founding-hero-photo founding-hero-lit" />
             <div className="founding-hero-fx" aria-hidden="true">
               <div className="founding-hero-sky" style={{ WebkitMaskImage: `url(${skyMask.url})`, maskImage: `url(${skyMask.url})` }}><span style={{ backgroundImage: `url(${cloudDrift.url})` }} /></div>
-              <div className="founding-hero-palms"><canvas width={1536} height={1024} /></div>
+              {["a", "b", "c"].map(k => <div key={k} className={`founding-hero-palms is-${k}`}><canvas width={1536} height={1024} /></div>)}
             </div>
           </>}
         </div>
