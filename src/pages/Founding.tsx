@@ -22,6 +22,10 @@ import { FOUNDING_ZIPS, FOUNDING_CAP, FOUNDING_BENEFITS, startsLine, publicLaunc
 import { useLaunchConfig } from "@/hooks/useLaunchConfig";
 import { lookupKeyFor, cleaningSizeFromRange, cleaningAnnualCents, CLEANING_MONTHLY, cleaningBand, VISITS_PER_MONTH, BILLED_MONTHLY, SIZE_PRICES, type CleaningSize, type CanonCadence, type CanonSize, type SizeSelection } from "@/lib/pricing-canon";
 import FoundingSizeEditor from '@/components/FoundingSizeEditor';
+import { MembershipCard, MembershipCardBar, type MembershipCardData } from '@/components/founding/MembershipCard';
+import { StepTitle } from '@/components/founding/FunnelParts';
+import { CARD, STORY, stepTitle, welcomeLine } from '@/lib/membershipCard';
+import '@/styles/founding-membership.css';
 import FoundingCompactHeader from '@/components/FoundingCompactHeader';
 import { FOUNDING_STEPS, furthestOpenStep, canOpenStep, stepHash } from '@/lib/foundingSteps';
 import { firstMissingSizeService } from '@/lib/foundingSizeEditor';
@@ -161,7 +165,7 @@ function FoundingBundleCallout({ selected, lang, onAdd }: { selected: readonly s
   const nudge = bundleNudge(selected, lang);
   return <div className={`founding-bundle-callout is-${nudge.state} ${nudge.state === 'unlocked' ? 'is-unlocked' : ''}${played ? ' is-shimmer-once' : ''}`} data-testid="founding-bundle-bar" data-state={nudge.state} role="status" aria-live="polite">
     {nudge.state === 'unlocked' ? <Check aria-hidden="true" /> : <Gift aria-hidden="true" />}
-    <span key={nudge.state} className="founding-bundle-text">{nudge.text}</span>
+    <span key={nudge.state} className="founding-bundle-text"><small>{STORY.better[lang]}</small>{nudge.text}</span>
     {nudge.add && <button type="button" className="founding-bundle-add" data-testid="founding-bundle-add" onClick={() => onAdd(nudge.add!)}>{nudge.cta}</button>}
   </div>;
 }
@@ -653,7 +657,32 @@ export default function Founding() {
     return `${num}${locked}${es ? "Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
   };
   const priceStartLine = startsLine(launchCfg, lang, services, 'long', true);
-  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:hood?(language==='es'?`Bienvenido a Tidy, ${hood}.`:`Welcome to Tidy, ${hood}.`):undefined,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
+  // Live Founding Member card: a presentation of the same wizard state and quote lines, nothing priced here.
+  const storyStep = s.step === "services" || s.step === "sizes" || s.step === "price" || s.step === "reserve";
+  const yearlyOne = !!s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning';
+  const cardData: MembershipCardData = {
+    lang, step: s.step === "zip" ? "services" : s.step, zip: s.zip, hood, cap: FOUNDING_CAP,
+    founding: s.step === "done" ? result?.founding !== false : !foundingFull,
+    lines: services.map(svc => {
+      const line = lines.find(l => l?.service === svc);
+      const chosen = sizeForEditor(svc);
+      const sizeName = chosen === null ? "" : chosen === "quote" ? CARD.quote[lang]
+        : svc === "cleaning" ? (cleaningBand(chosen as CleaningSize)?.name ?? "").replace("Size", esL ? "Tamaño" : "Size").replace("Estate", esL ? "Residencia" : "Estate")
+        : svc === "lawn" ? (esL ? ["Pequeño", "Estándar", "Grande"] : ["Small", "Standard", "Large"])[(chosen as number) - 1]
+        : (esL ? ["Sedán", "SUV", "Camioneta"] : ["Sedan", "SUV", "Truck"])[(chosen as number) - 1];
+      const cadence = svc === "detailing" ? null : s.cadence[svc];
+      const parts = line && !line.quote ? priceLine(line.monthly, cadence, esL).split(" · ") : [];
+      return { service: svc, name: t(SVC_LABEL[svc]), detail: sizeName ? [sizeName, cadence && chosen !== "quote" ? t(CAD_LABEL[cadence]) : ""].filter(Boolean).join(" · ") : undefined,
+        sub: parts.slice(1).join(" · ") || undefined, amount: line?.quote ? CARD.quote[lang] : line ? `${money(line.monthly)}${per}` : undefined };
+    }),
+    total: priced.length ? total : null, per,
+    totalText: yearlyOne ? { label: esL ? 'Pago anual' : 'Yearly payment', value: `$${(cleaningAnnualCents(priced[0].size as CleaningSize, priced[0].cadence) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` } : undefined,
+    visits: priced.length ? `${aboutVisits(visitsShown, lang)} ${t("Visits a month").toLowerCase()}` : undefined,
+    perks: s.gifts.map(g => t(GIFT_ELIGIBLE_ADDONS.find(x => x.key === g)?.name ?? g)), perkCount: giftCount,
+    first: s.step === "reserve" || s.step === "done" ? s.first : undefined,
+    number: s.step === "done" ? result?.number ?? null : null,
+  };
+  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:welcomeLine(s.first,result?.number??null,FOUNDING_CAP,lang),card:<MembershipCard d={cardData} face="front" />,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className={`founding-landing art min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
@@ -714,14 +743,16 @@ export default function Founding() {
 
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
       <main className="founding-landing-main">
-        <div className="founding-quote-wrap">
-          <section ref={quoteCardRef} data-testid="founding-quote-card" data-step-dir={stepSeen.current.dir} aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
+        <div className={`founding-quote-wrap ${storyStep ? "has-member-card" : ""}`}>
+          {storyStep && <MembershipCardBar d={cardData} />}
+          <section ref={quoteCardRef} data-step={s.step} data-testid="founding-quote-card" data-step-dir={stepSeen.current.dir} aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
             {s.step !== "done" && s.step !== "sizes" && (() => {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
               const es = language === "es";
               const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reserva"] : ["ZIP", "Services", "Size", "Price", "Reserve"];
               const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", hood ? `Tu precio fundador en ${hood}` : "Tu precio fundador", hood ? `Reserva tu lugar fundador en ${hood}` : "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", hood ? `Your ${hood} founding price` : "Your founding price", hood ? `Reserve your ${hood} founding spot` : "Reserve your spot"];
               const cur = Math.max(0, order.indexOf(s.step));
+              if (s.step === "services" || s.step === "price" || s.step === "reserve") return <StepTitle index={cur + 1} label={labels[cur]} parts={stepTitle(s.step, lang)} lang={lang} sub={s.step === "services" ? STORY.atHome(hood, lang) : titles[cur]} />;
               return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} onSelect={i => jumpTo(i)} furthest={furthest} />}<CheckoutBand level={2} title={titles[cur]} /></>;
             })()}
             {isHangerSrc(s.src) && s.step !== "done" && s.step !== "zip" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
@@ -767,8 +798,7 @@ export default function Founding() {
             {s.step === "services" && (
               <div>
                 <Button variant="link" className="p-0" onClick={() => go("zip")}>{s.zip} · {t("Change ZIP")}</Button>
-                <h2 className="founding-services-heading">{hood ? (esL ? `¿Qué atendemos en tu hogar de ${hood}?` : `What should we handle at your ${hood} home?`) : t("Pick your services")}</h2>
-                <div className="founding-service-list">
+                <div className="founding-service-list sp-list">
                   {SVCS.map(svc => {
                     if (svc === 'detailing' && !carEnabled) return <div key={svc} className="founding-service-row founding-service-soon" data-testid="founding-car-soon">
                       <img data-brand-edit="true" src={suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
@@ -781,22 +811,27 @@ export default function Founding() {
                       <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{t("from")} {money(SIZE_PRICES[svc][1])}{per}</small></span>
                     </div>;
                     const price = servicePriceLines(svc, lang);
-                    return <div key={svc} className={`founding-service-row founding-service-card ${on ? 'is-selected' : ''}`} data-testid={`founding-service-${svc}`} data-service={svc}
+                    return <div key={svc} className={`founding-service-row founding-service-card sp ${on ? 'is-selected' : ''}`} data-testid={`founding-service-${svc}`} data-service={svc}
                       onClick={event => { if (!(event.target as Element).closest('button, a, .tidy-expander')) toggleService(svc, !on, 'card'); }}>
-                      <img data-brand-edit="true" src={svc === 'cleaning' ? livingRoom : tropicalLawn} alt="" width={160} height={100} loading="lazy" decoding="async" />
-                      <div className="founding-service-body">
-                        <div className="founding-service-top">
-                          <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small className="founding-service-from">{price.from}</small><small className="founding-from-detail">{price.detail}</small></span>
-                          <Switch aria-label={t(SVC_LABEL[svc])} checked={on} onCheckedChange={picked => toggleService(svc, picked, 'switch')} />
+                      <div className="sp-photo">
+                        <img data-brand-edit="true" src={svc === 'cleaning' ? livingRoom : tropicalLawn} alt="" width={800} height={500} loading="lazy" decoding="async" />
+                        <span className="sp-sweep" aria-hidden="true" />
+                        <div className="sp-over">
+                          <div className="founding-service-top">
+                            <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small className="founding-service-from">{price.from}</small><small className="founding-from-detail">{price.detail}</small></span>
+                            <Switch aria-label={t(SVC_LABEL[svc])} checked={on} onCheckedChange={picked => toggleService(svc, picked, 'switch')} />
+                          </div>
+                          <ul className="founding-service-bullets">{SERVICE_CARD.bullets[svc].map(b => <li key={b.en}><Check aria-hidden="true" />{b[lang]}</li>)}</ul>
                         </div>
-                        <ul className="founding-service-bullets">{SERVICE_CARD.bullets[svc].map(b => <li key={b.en}><Check aria-hidden="true" />{b[lang]}</li>)}</ul>
+                      </div>
+                      <div className="sp-foot">
                         <PlanIncluded group={svc} lang={lang} label={SERVICE_CARD.more[lang]} testId={`founding-service-included-${svc}`} />
                         <p className="founding-service-trust">{SERVICE_CARD.trust[lang]}</p>
                       </div>
                     </div>;
                   })}
+                  <FoundingBundleCallout selected={services} lang={lang} onAdd={service => { track("bundle_nudge_click", { service, source: "bundle_bar" }); toggleService(service, true, 'bundle_bar'); }} />
                 </div>
-                <FoundingBundleCallout selected={services} lang={lang} onAdd={service => { track("bundle_nudge_click", { service, source: "bundle_bar" }); toggleService(service, true, 'bundle_bar'); }} />
                 <Button className={`${primaryBtn} mt-4`} disabled={!services.length} onClick={() => go("sizes")}>{t("Next")} <ChevronRight /></Button>
               </div>
             )}
@@ -809,12 +844,14 @@ export default function Founding() {
                 onCadence={(service, cadence) => { if (service !== 'detailing') set({ cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
                 onBathrooms={baths => set({ baths, bathsSet: true })}
                 estimateNote={s.estimate ? { cleaning: s.estimate.living_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.living_sqft.toLocaleString('en-US')} ${esL ? 'pies² habitables' : 'sq ft living area'}. ${ESTIMATE_NOTE[lang]}` : undefined, lawn: s.estimate.turf_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.turf_sqft.toLocaleString('en-US')} ${esL ? 'pies² de grama' : 'sq ft of grass'}. ${ESTIMATE_NOTE[lang]}` : undefined } : undefined}
+                planTotal={priced.length ? `${money(total)}${per}` : undefined}
                 onContinue={() => go('price', { completedSizes: [...services] })}
                 onBack={back} />
             )}
 
             {s.step === "price" && (
-              <div>
+              <div className="pr">
+                <div className="tm-inline"><MembershipCard d={cardData} face="back" /></div>
                 <div className="founding-summary-panel">
                 {priced.length > 0 && (
                   <div className="founding-price-stats text-center">
@@ -861,7 +898,7 @@ export default function Founding() {
                 {cleanSize === 'quote' && <CleaningWalkthroughSlots value={s.walkthroughSlot ?? ''} onChange={walkthroughSlot => set({ walkthroughSlot })} />}
 
                 {giftCount > 0 && (
-                  <fieldset className="founding-gift-panel">
+                  <fieldset className="founding-gift-panel pk">
                     <legend className="sr-only">{t("Free add-on")}</legend>
                     <div className="founding-gift-heading"><Gift aria-hidden="true" /><div><h3>{language === 'es' ? 'Tu complemento premium gratis' : 'Your Free Premium Add-On'}</h3><p>{giftCount === 1 ? t("You've unlocked one free premium add-on every month") : t("You've unlocked two free premium add-ons every month")}</p></div></div>
                     <div className="founding-addon-grid">
@@ -885,9 +922,10 @@ export default function Founding() {
             )}
 
             {s.step === "reserve" && (
-              <form onSubmit={reserve} noValidate className="space-y-3">
+              <form onSubmit={reserve} noValidate className="space-y-3 rs">
                 <p className="text-sm font-bold">{t("Reserve — no card, no account, no password.")}</p>
                 <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
+                <h3 className="rs-head">{STORY.details[lang]}</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <Field id="f-first" label={t("First name")}><input id="f-first" autoComplete="given-name" className={input} value={s.first} onChange={(e) => set({ first: e.target.value })} required /></Field>
                   <Field id="f-last" label={t("Last name")}><input id="f-last" autoComplete="family-name" className={input} value={s.last} onChange={(e) => set({ last: e.target.value })} required /></Field>
@@ -898,6 +936,7 @@ export default function Founding() {
                 <Field id="f-zip" label={t("ZIP")}>
                   <select id="f-zip" className={input} value={s.zip} onChange={(e) => set({ zip: e.target.value })}>{FOUNDING_ZIPS.map((z) => <option key={z}>{z}</option>)}</select>
                 </Field>
+                <h3 className="rs-head">{STORY.visit[lang]}</h3>
                 <Field id="f-day" label={`${t("Preferred day")} (${esL ? "opcional" : "optional"})`}>
                   <select id="f-day" className={input} value={s.day} onChange={(e) => set({ day: e.target.value })}>
                     <option value="">{esL ? "Sin preferencia" : "No preference"}</option>{DAYS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
@@ -954,6 +993,7 @@ export default function Founding() {
               </div>
             )}
           </section>
+          {storyStep && <aside className="tm-rail" aria-label={CARD.open[lang]}><MembershipCard d={cardData} /></aside>}
         </div>
 
         {/* BELOW THE FOLD */}

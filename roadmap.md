@@ -847,3 +847,10 @@ Replaces v3/v4 hiring prompts and the 13 Oct stage order. Keeps: proof page, spe
 
 ## Dec 7 hanger boost / Connecteam follow-ups
 - [ ] Dec 8 00:05–00:20 UTC: auto-run cleanup of leftover QA shifts, lawn (ES) and car-wash readbacks (Connecteam daily limit hit Dec 7). Verify connecteam_readback rows after.
+
+# /founding "Building your membership" concept — Dec 8 (supersedes the funnel recolour)
+- [x] Live Founding Member card (sticky right column on desktop; collapsed bar under progress on phones), chips snap in, lines fill, total counts up, back face statement, name + number at Reserve/confirmation.
+- [x] Step 2 photo-led service panels with light sweep and gold "Better together" ribbon.
+- [x] Step 3 home scale of real photos, bath pill stepper, 8-week visit calendar with savings chips, aerial lawn with growing green overlay.
+- [x] Step 4 card back as statement, founding seal, guarantee, perk chips. Step 5 form beside finished card, number reveal.
+- [x] Verify 375/390/desktop EN/ES, phone screenshots of each step, tests, publish.
