@@ -2,8 +2,8 @@
  * Trust and clarity copy for /founding, the home page and the service pages (EN + Miami Spanish, always "tú") and the small rules behind it.
  * Prices and visit counts come from the pricing canon; review text is always verbatim.
  */
-import { SIZE_PRICES } from "@/lib/pricing-canon";
-import { visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
+import { BILLED_MONTHLY, SIZE_PRICES } from "@/lib/pricing-canon";
+import { perVisitPrice, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
 import { shortName, type GoogleReview } from "@/lib/googleReviews";
 
 type Lang = "en" | "es";
@@ -71,8 +71,9 @@ export const AFTER_RESERVE = {
  * Corporate concierge contact line (Dec 8 2026). No owner name, photo, initials or personal
  * story anywhere customer-facing. Says nothing about days answered: that is not verified.
  */
+/** The one contact line: "Tidy Customer Care · (786) 829-1141 · call or text". Hours are not shown until confirmed. */
 export const CONCIERGE = {
-  lead: { en: "Questions? Tidy Customer Care:", es: "¿Preguntas? Atención al Cliente Tidy:" } as Copy,
+  lead: { en: "Tidy Customer Care", es: "Atención al Cliente Tidy" } as Copy,
   tail: { en: "call or text", es: "llama o escribe" } as Copy,
 };
 
@@ -109,3 +110,56 @@ export function reviewExcerpts(reviews: GoogleReview[], max = 3): ReviewExcerpt[
     .map(({ r, text }, i) => ({ id: r.id ?? String(i), text, name: shortName(r.author) }));
   return picked.length >= 2 ? picked : [];
 }
+
+/** ── /founding step 2: service cards, counter and bundle bar (Dec 8 2026 conversion pass) ── */
+const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+/** "From $139/mo" plus the every-2-weeks line, both from the pricing canon's smallest size. */
+export function servicePriceLines(service: "cleaning" | "lawn", lang: Lang): { from: string; detail: string } {
+  const mo = lang === "es" ? "/mes" : "/mo";
+  const biweekly = BILLED_MONTHLY[service][1].biweekly;
+  const each = usd(perVisitPrice(biweekly, "biweekly"));
+  const from = `${lang === "es" ? "Desde" : "From"} ${usd(SIZE_PRICES[service][1])}${mo}`;
+  if (service === "cleaning") return { from, detail: lang === "es" ? `Cada 2 semanas: aprox. ${each} por visita` : `Every 2 weeks: about ${each} a visit` };
+  return { from, detail: lang === "es" ? `Cada 2 semanas: ${usd(biweekly)}${mo}, aprox. ${each} por visita` : `Every 2 weeks: ${usd(biweekly)}${mo}, about ${each} a visit` };
+}
+export const SERVICE_CARD = {
+  bullets: {
+    cleaning: [
+      { en: "Kitchen, baths, floors and dusting, top to bottom", es: "Cocina, baños, pisos y polvo, de arriba abajo" },
+      { en: "Same Pro, same written checklist", es: "El mismo Pro, la misma lista escrita" },
+      { en: "Photo report after every visit", es: "Reporte con fotos después de cada visita" },
+    ],
+    lawn: [
+      { en: "Mowed, edged and line-trimmed", es: "Cortada, con bordes y orillas recortadas" },
+      { en: "Every hard surface blown clean", es: "Toda superficie dura soplada y limpia" },
+      { en: "Priced by your grass, not your lot", es: "Precio según tu grama, no tu terreno" },
+    ],
+  } as Record<"cleaning" | "lawn", Copy[]>,
+  more: { en: "See everything included", es: "Ver todo lo que incluye" } as Copy,
+  trust: { en: "Insured Pro · 48-hr Service Guarantee · Cancel anytime", es: "Pro asegurado · Garantía de Servicio de 48 h · Cancela cuando quieras" } as Copy,
+};
+/** A remaining count is only shown once this many homes are reserved in the ZIP; before that it reads as "nobody joined". */
+export const COUNTER_SHOW_AT = 10;
+export const showsRemaining = (left: number, cap: number) => left > 0 && cap - left >= COUNTER_SHOW_AT;
+export function foundingCounter(left: number, cap: number, lang: Lang): string {
+  if (left <= 0) return lang === "es" ? "Los hogares fundadores están completos" : "Founding homes are fully reserved";
+  if (showsRemaining(left, cap)) return lang === "es" ? `Quedan ${left} de ${cap} hogares fundadores` : `${left} of ${cap} founding homes left`;
+  return lang === "es" ? `El precio fundador está abierto · ${cap} hogares por código postal` : `Founding pricing is open · ${cap} homes per ZIP`;
+}
+const SERVICE_NAME: Record<"cleaning" | "lawn", Copy> = { cleaning: { en: "House Cleaning", es: "Limpieza del Hogar" }, lawn: { en: "Lawn Care", es: "Cuidado del Jardín" } };
+/** Bundle bar: none → the offer; exactly one → name the other service with a one-tap add; both → unlocked. */
+export function bundleNudge(selected: readonly string[], lang: Lang): { state: "offer" | "add" | "unlocked"; text: string; add?: "cleaning" | "lawn"; cta?: string } {
+  const core = selected.filter(x => x === "cleaning" || x === "lawn");
+  if (selected.length >= 2) return { state: "unlocked", text: lang === "es" ? "Combo desbloqueado: extra premium gratis cada mes" : "Bundle unlocked: free premium add-on every month" };
+  if (selected.length === 1) {
+    const add = core[0] === "cleaning" ? "lawn" : "cleaning";
+    return { state: "add", add, cta: lang === "es" ? "Agregar" : "Add it", text: lang === "es" ? `Agrega ${SERVICE_NAME[add].es} y recibe un extra gratis cada mes` : `Add ${SERVICE_NAME[add].en} and get a free add-on every month` };
+  }
+  return { state: "offer", text: lang === "es" ? "Agrega un 2º servicio → extra premium gratis cada mes (valor hasta $55)" : "Add a 2nd service → free premium add-on every month (up to $55 value)" };
+}
+export const STEP_BAR = {
+  count: (n: number, lang: Lang) => lang === "es" ? `${n} ${n === 1 ? "servicio seleccionado" : "servicios seleccionados"}` : `${n} ${n === 1 ? "service" : "services"} selected`,
+  next: { en: "Next: your price", es: "Siguiente: tu precio" } as Copy,
+  hint: { en: "Choose at least one service", es: "Elige al menos un servicio" } as Copy,
+  autosize: { en: "Auto-size my home (optional)", es: "Medir mi casa automáticamente (opcional)" } as Copy,
+};

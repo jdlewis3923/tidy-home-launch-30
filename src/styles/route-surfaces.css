@@ -1982,3 +1982,57 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 @media (prefers-reduced-motion: reduce) { .founding-landing .founding-benefits-grid li:is(:hover, :focus-within, :active) { transform: none; } }
 .founding-landing .founding-benefits-divider::after { content: '' !important; font-size: 0; transform: none; }
 @media (max-width: 767px) { .founding-landing .founding-compare > .founding-compare-row > [role="cell"]:not(.is-tidy) { display: block; } }
+
+/* Step 2 service cards, bundle bar and phone action bar (Dec 8 2026 conversion pass). */
+.founding-landing .founding-service-list { gap: 14px; margin-top: 14px; }
+.founding-landing .founding-service-card { position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: stretch; gap: 0; min-height: 0; overflow: visible; border-radius: 16px; cursor: pointer; text-align: left; }
+.founding-landing .founding-service-card > img { width: 100%; height: 100%; min-height: 100%; border-radius: 15px 0 0 15px; object-fit: cover; }
+.founding-service-body { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 20px 22px 18px; }
+.founding-service-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.founding-landing .founding-service-card .founding-service-copy { gap: 2px; }
+.founding-landing .founding-service-card .founding-service-copy strong { color: hsl(var(--navy)); font-size: 1.2rem; font-weight: 700; }
+.founding-landing .founding-service-card .founding-service-from { margin-top: 4px; color: hsl(var(--navy)); font-size: 1.02rem; font-weight: 700; }
+.founding-landing .founding-service-card .founding-from-detail { color: hsl(var(--navy) / .72); font-size: .86rem; font-weight: 500; }
+.founding-landing .founding-service-card button[role="switch"] { flex: 0 0 auto; margin-top: 2px; }
+.founding-service-bullets { display: grid; gap: 7px; }
+.founding-service-bullets li { display: flex; align-items: flex-start; gap: 9px; color: hsl(var(--navy)); font-size: .88rem; font-weight: 400; line-height: 1.4; }
+.founding-service-bullets svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: .14em; color: hsl(var(--gold)); stroke-width: 3.4; }
+.founding-landing .founding-service-card .founding-plan-included { grid-column: auto; margin: 0; }
+.founding-service-trust { border-top: 1px solid hsl(var(--navy) / .1); padding-top: 11px; color: hsl(var(--navy) / .66); font-size: .72rem; font-weight: 600; letter-spacing: .03em; line-height: 1.4; }
+.founding-landing .founding-service-card.is-selected { border-color: hsl(var(--navy)); background: hsl(var(--cmp-cream)); box-shadow: 0 0 0 1px hsl(var(--navy)), var(--fx-soft); }
+.founding-landing .founding-service-card:not(.is-selected):hover { transform: translateY(-2px); box-shadow: var(--fx-deep, 0 14px 32px hsl(var(--navy) / .1)); }
+.founding-landing .founding-service-card:active { transform: scale(.985); transition-duration: var(--fx-press); }
+.founding-landing .founding-service-card:has(.tidy-expander:active) { transform: none; }
+.founding-landing .founding-bundle-callout { margin: 14px 0 4px; min-height: 48px; padding: 10px 14px; font-size: .84rem; }
+.founding-bundle-text { flex: 1; min-width: 0; animation: founding-bundle-swap var(--motion-ui, 300ms) var(--fx-ease, ease) both; }
+.founding-bundle-add { position: relative; z-index: 1; flex: 0 0 auto; min-height: 44px; border-radius: 10px; background: hsl(var(--navy)); padding: 0 16px; color: hsl(var(--gold)); font-size: .84rem; font-weight: 800; transition: transform var(--fx-press, 150ms) var(--fx-ease, ease); }
+.founding-bundle-add:active { transform: scale(.97); }
+.founding-bundle-add:focus-visible { outline: 2px solid hsl(var(--navy)); outline-offset: 2px; }
+@keyframes founding-bundle-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.founding-address-estimate label { font-size: .86rem; }
+.founding-step-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 60; border-top: 1px solid hsl(var(--navy) / .1); background: hsl(var(--card)); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px hsl(var(--navy) / .12); }
+.founding-step-bar button { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; border-radius: 12px; background: hsl(var(--muted)); padding: 0 18px; color: hsl(var(--navy) / .6); font-size: .9rem; font-weight: 600; transition: background-color var(--fx-state, 250ms) var(--fx-ease, ease), transform var(--fx-press, 150ms) var(--fx-ease, ease); }
+.founding-step-bar button:disabled { justify-content: center; }
+.founding-step-bar.is-ready button { background: hsl(var(--gold)); color: hsl(var(--navy)); box-shadow: 0 8px 20px hsl(var(--gold) / .3); }
+.founding-step-bar.is-ready button:active { transform: scale(.98); }
+.founding-step-bar strong { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+.founding-step-bar svg { width: 17px; height: 17px; }
+.founding-has-step-bar { padding-bottom: 92px; }
+.founding-landing .founding-concierge-note p { font-weight: 400; }
+.founding-landing .founding-concierge-note strong { font-weight: 700; }
+@media (min-width: 768px) { .founding-step-bar { display: none; } .founding-has-step-bar { padding-bottom: 0; } }
+@media (max-width: 767px) {
+  .founding-landing .founding-service-card { grid-template-columns: 1fr; }
+  .founding-landing .founding-service-card > img { width: 100%; height: 112px; min-height: 0; border-radius: 15px 15px 0 0; }
+  .founding-service-body { gap: 11px; padding: 14px 16px 14px; }
+  .founding-landing .founding-service-card .founding-service-copy strong { font-size: 1.12rem; }
+  .founding-landing .founding-service-card .founding-service-from { font-size: .98rem; }
+  .founding-landing .founding-service-card .founding-from-detail { font-size: .84rem; }
+  .founding-landing .founding-service-card button[role="switch"] { width: 44px; }
+  .founding-landing .founding-service-card button[role="switch"] > span { width: 20px; height: 20px; }
+  .founding-landing .founding-service-card button[role="switch"][data-state="checked"] > span { transform: translateX(20px); }
+  .founding-landing .founding-bundle-callout { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .founding-bundle-text { animation: none; } .founding-landing .founding-service-card:hover, .founding-landing .founding-service-card:active { transform: none; } }
+.founding-landing .founding-service-card.is-selected:has(button[role="switch"]) { background: hsl(var(--cmp-cream)); }
+.founding-landing .founding-service-card[data-service="lawn"] > img { object-position: center 88%; }

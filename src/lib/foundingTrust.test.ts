@@ -57,7 +57,7 @@ describe("corporate concierge line (Dec 8 correction)", () => {
     expect("FOUNDER" in trustCopy).toBe(false);
   });
   it("uses the owner's wording and does not claim seven-day answering", () => {
-    expect(CONCIERGE.lead.en).toBe("Questions? Tidy Customer Care:");
+    expect(CONCIERGE.lead.en).toBe("Tidy Customer Care");
     expect(CONCIERGE.tail).toEqual({ en: "call or text", es: "llama o escribe" });
     expect(JSON.stringify(CONCIERGE)).not.toMatch(/7 d/);
   });
@@ -100,5 +100,35 @@ describe("upgrade comparison (owner rows, Dec 8)", () => {
     expect(all).not.toMatch(/cheaper|más barato|save \$|ahorra/i);
     const rows = UPGRADE.rows.flatMap(r => [r.typical.es, r.tidy.es]).join(" ");
     expect(rows).not.toMatch(/\busted\b|\bsu hogar\b/i);
+  });
+});
+
+import { servicePriceLines, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, SERVICE_CARD } from "@/lib/foundingTrust";
+describe("step 2 service cards (Dec 8 conversion pass)", () => {
+  it("leads with the every-2-weeks price from the pricing canon", () => {
+    expect(servicePriceLines("cleaning", "en")).toEqual({ from: "From $139/mo", detail: "Every 2 weeks: about $118 a visit" });
+    expect(servicePriceLines("lawn", "en")).toEqual({ from: "From $45/mo", detail: "Every 2 weeks: $82/mo, about $38 a visit" });
+    expect(servicePriceLines("lawn", "es").detail).toBe("Cada 2 semanas: $82/mes, aprox. $38 por visita");
+  });
+  it("shows the remaining count only once 10 homes are reserved in the ZIP", () => {
+    expect(foundingCounter(25, 25, "en")).toBe("Founding pricing is open · 25 homes per ZIP");
+    expect(foundingCounter(16, 25, "en")).toBe("Founding pricing is open · 25 homes per ZIP");
+    expect(foundingCounter(15, 25, "en")).toBe("15 of 25 founding homes left");
+    expect(showsRemaining(16, 25)).toBe(false);
+    expect(showsRemaining(15, 25)).toBe(true);
+    expect(foundingCounter(0, 25, "en")).toBe("Founding homes are fully reserved");
+  });
+  it("names the other service once exactly one is chosen, and unlocks at two", () => {
+    expect(bundleNudge([], "en")).toMatchObject({ state: "offer", text: "Add a 2nd service → free premium add-on every month (up to $55 value)" });
+    expect(bundleNudge(["cleaning"], "en")).toMatchObject({ state: "add", add: "lawn", cta: "Add it", text: "Add Lawn Care and get a free add-on every month" });
+    expect(bundleNudge(["lawn"], "en")).toMatchObject({ state: "add", add: "cleaning", text: "Add House Cleaning and get a free add-on every month" });
+    expect(bundleNudge(["cleaning", "lawn"], "en")).toMatchObject({ state: "unlocked", text: "Bundle unlocked: free premium add-on every month" });
+  });
+  it("words the phone bar and cards as the owner supplied", () => {
+    expect(`${STEP_BAR.count(1, "en")} · ${STEP_BAR.next.en}`).toBe("1 service selected · Next: your price");
+    expect(STEP_BAR.count(2, "en")).toBe("2 services selected");
+    expect(STEP_BAR.hint.en).toBe("Choose at least one service");
+    expect(SERVICE_CARD.trust.en).toBe("Insured Pro · 48-hr Service Guarantee · Cancel anytime");
+    expect(SERVICE_CARD.bullets.lawn.map(b => b.en)).toEqual(["Mowed, edged and line-trimmed", "Every hard surface blown clean", "Priced by your grass, not your lot"]);
   });
 });

@@ -2661,6 +2661,13 @@
       "when": 1796747477331,
       "tag": "0379_reservation_size_confirmations",
       "breakpoints": true
+    },
+    {
+      "idx": 380,
+      "version": "7",
+      "when": 1796754775328,
+      "tag": "0380_founding_service_selected_events",
+      "breakpoints": true
     }
   ]
 }

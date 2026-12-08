@@ -90,20 +90,20 @@ export function FoundingReviewStrip({ reviews, lang, placement = "hero" }: { rev
 export function ConciergeNote({ lang, onCall }: { lang: Lang; onCall?: () => void }) {
   return (
     <aside className="founding-concierge-note" data-testid="founding-concierge-note">
-      <p>{CONCIERGE.lead[lang]} <a href={`tel:${PHONE_TEL}`} onClick={onCall}>{PHONE_DISPLAY}</a> · {CONCIERGE.tail[lang]}.</p>
+      <p><strong>{CONCIERGE.lead[lang]}</strong> · <a href={`tel:${PHONE_TEL}`} onClick={onCall}>{PHONE_DISPLAY}</a> · {CONCIERGE.tail[lang]}</p>
     </aside>
   );
 }
 
 /** "What's included" on a plan card: the real included and not-included lists, collapsed by default. */
-export function PlanIncluded({ group, lang }: { group: ScopeGroup; lang: Lang }) {
+export function PlanIncluded({ group, lang, label, testId }: { group: ScopeGroup; lang: Lang; label?: string; testId?: string }) {
   const { data: rows = [] } = useServiceScope();
   const base = GROUP_SCOPES[group][0];
   const yes = rows.filter(r => r.service === base && r.section === "included");
   const no = rows.filter(r => r.service === base && r.section === "not_included");
   if (!yes.length) return null;
   return (
-    <Expander label={lang === "es" ? "Qué incluye" : "What's included"} className="founding-plan-included" testId={`founding-plan-included-${group}`}>
+    <Expander label={label ?? (lang === "es" ? "Qué incluye" : "What's included")} className="founding-plan-included" testId={testId ?? `founding-plan-included-${group}`}>
       <ul>{yes.map(r => <li key={r.id}><Check aria-hidden="true" />{txt(r, lang)}</li>)}</ul>
       {no.length > 0 && <>
         <p>{lang === "es" ? "No incluye" : "Not included"}</p>

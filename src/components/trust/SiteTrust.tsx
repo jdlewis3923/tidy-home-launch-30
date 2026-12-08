@@ -68,7 +68,7 @@ export function ConciergeLine({ className = "mt-10" }: { className?: string }) {
   const lang = useLang();
   return (
     <p data-testid="concierge-line" className={`${className} mx-auto max-w-xl rounded-xl border bg-card px-5 py-4 text-center text-sm leading-relaxed text-text-mid`}>
-      {CONCIERGE.lead[lang]} <a href={`tel:${PHONE_TEL}`} className="font-semibold text-primary whitespace-nowrap">{PHONE_DISPLAY}</a> · {CONCIERGE.tail[lang]}.
+      <strong className="font-semibold text-foreground">{CONCIERGE.lead[lang]}</strong> · <a href={`tel:${PHONE_TEL}`} className="font-semibold text-primary whitespace-nowrap">{PHONE_DISPLAY}</a> · {CONCIERGE.tail[lang]}
     </p>
   );
 }
