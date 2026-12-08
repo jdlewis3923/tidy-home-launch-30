@@ -22,6 +22,8 @@ import { admin, gql, log } from '../_shared/jobber.ts';
 import { createShift, updateShift, deleteShift, getShift, listSubmissions, ConnecteamMissingKey, CT_OWNER_USER_ID, CT_VISIT_REPORT_FORM_ID, CT_SCHEDULER_ID, ct, type ShiftInput } from '../_shared/connecteam.ts';
 import { buildVisitShiftNotes, seedProChecklists } from '../_shared/member-service-profiles.ts';
 import { shouldAlertJobberAction } from '../_shared/jobber-alert-policy.ts';
+import { withConnecteamCaller, connecteamQuota } from '../_shared/connecteam.ts';
+import { gapPassed, isConnecteamQuotaError, jobberActionPriority, quotaDecision, shouldPollReports } from '../_shared/connecteam-budget.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { parseCarWashKey, pickPro, type PoolPro } from '../_shared/jobber-rules.ts';
@@ -390,11 +392,18 @@ async function syncVisitAddons(db: SupabaseClient, jobberVisitId: string, items:
   return live;
 }
 
-async function refreshMirroredShiftNotes(db: SupabaseClient, mirror: any) {
+async function refreshMirroredShiftNotes(db: SupabaseClient, mirror: any, opts: { skipUnchanged?: boolean } = {}) {
   if (!mirror.connecteam_shift_id) return { skipped: 'no_shift' as const };
   const raw = mirror.raw ?? {};
   const win = windowFrom(String(raw.instructions ?? '').match(/Arrival window:\s*([^\n]+)/)?.[1]);
   const built = await buildVisitShiftNotes(db, mirror, { windowLabel: win.label });
+  // Unchanged notes cost no Connecteam call: the shift already shows exactly this text.
+  if (opts.skipUnchanged && mirror.shift_notes_text && built.text === mirror.shift_notes_text) {
+    const at = new Date().toISOString();
+    const { error } = await db.from('jobber_visits').update({ shift_notes_rendered_at: at, shift_notes_refresh_requested_at: null }).eq('id', mirror.id);
+    if (error) throw error;
+    return { unchanged: true as const, language: built.language };
+  }
   const startTime = Math.floor(new Date(mirror.start_at).getTime() / 1000);
   const endTime = Math.floor(new Date(mirror.end_at ?? mirror.start_at).getTime() / 1000) || startTime + win.minutes * 60;
   const shift: ShiftInput = {
@@ -429,8 +438,9 @@ async function refreshNotes(db: SupabaseClient, filter: { userId?: string; jobbe
     return !visit.shift_notes_rendered_at || Date.parse(visit.shift_notes_rendered_at) < now - 20 * 3600000;
   }).slice(0, filter.limit ?? 20);
   const results: any[] = [];
+  const targeted = !!(filter.userId || filter.jobberVisitId || filter.connecteamUserId);
   for (const visit of due) {
-    try { results.push({ id: visit.id, ...(await refreshMirroredShiftNotes(db, visit)) }); }
+    try { results.push({ id: visit.id, ...(await refreshMirroredShiftNotes(db, visit, { skipUnchanged: !targeted })) }); }
     catch (e) { results.push({ id: visit.id, is_test: visit.is_test, error: (e as Error).message }); }
   }
   return { checked: data?.length ?? 0, refreshed: results.filter((result) => result.refreshed).length, results };
@@ -612,9 +622,32 @@ export function matchVisit(sub: any, candidates: any[]): any | null {
 
 function fridayAfter(d: Date) { const monday = new Date(d); monday.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); const fri = new Date(monday); fri.setUTCDate(monday.getUTCDate() + 11); return { week_start: monday.toISOString().slice(0, 10), payout_friday: fri.toISOString().slice(0, 10) }; }
 
-async function pollReports(db: SupabaseClient) {
+const POLL_STATE_KEY = 'connecteam_poll_state';
+async function pollReports(db: SupabaseClient, opts: { force?: boolean } = {}) {
   const since = Math.floor((Date.now() - 3 * 86400000) / 1000);
+  // A report can only belong to a visit that has started. With none waiting, Connecteam is
+  // checked a few times a day instead of every 20 minutes, so the daily calls stay free for visit days.
+  const nowIso = new Date().toISOString();
+  const { count: awaiting } = await db.from('jobber_visits').select('id', { count: 'exact', head: true }).is('deleted_at', null).is('report_submission_id', null)
+    .gte('start_at', new Date(Date.now() - 4 * 86400000).toISOString()).lte('start_at', nowIso);
+  const { data: pollRow } = await db.from('app_settings').select('value').eq('key', POLL_STATE_KEY).maybeSingle();
+  const lastPolledAt = (pollRow?.value as any)?.last_polled_at ?? null;
+  if (!opts.force && !shouldPollReports({ awaiting: awaiting ?? 0, lastPolledAt, now: Date.now() })) {
+    const noteRefresh = await refreshNotes(db, { limit: 8 });
+    return { skipped: 'no_visits_waiting', awaiting: 0, last_polled_at: lastPolledAt, shift_notes_refreshed: noteRefresh.refreshed };
+  }
+  // Daily calls spent: wait for the reset without calling, failing or alerting every run.
+  const gate = quotaDecision(await connecteamQuota(), 'critical', Date.now());
+  if (!gate.allow) {
+    if (gapPassed((pollRow?.value as any)?.quota_logged_at, Date.now(), 6 * 3600000)) {
+      await log(db, 'poll_reports', 'warning', `waiting for Connecteam daily reset ${gate.resetAt}; visits waiting ${awaiting ?? 0}`);
+      await db.from('app_settings').upsert({ key: POLL_STATE_KEY, value: { ...((pollRow?.value as any) ?? {}), quota_logged_at: nowIso }, updated_at: nowIso } as any, { onConflict: 'key' });
+    }
+    if ((awaiting ?? 0) > 0) await alert(db, `connecteam_quota:${gate.resetAt.slice(0, 10)}`, 'Connecteam daily call limit reached', `Visit Reports for ${awaiting} visit(s) will be collected after the limit resets at ${gate.resetAt}. Nothing is lost.`, 'digest');
+    return { skipped: 'connecteam_quota', awaiting: awaiting ?? 0, reset_at: gate.resetAt };
+  }
   const subs = await listSubmissions(since);
+  await db.from('app_settings').upsert({ key: POLL_STATE_KEY, value: { last_polled_at: nowIso }, updated_at: nowIso } as any, { onConflict: 'key' });
   const { data: open } = await db.from('jobber_visits').select('*').is('deleted_at', null).is('report_submission_id', null)
     .gte('start_at', new Date(Date.now() - 4 * 86400000).toISOString());
   const { data: done } = await db.from('jobber_visits').select('report_submission_id').not('report_submission_id', 'is', null);
@@ -1411,6 +1444,7 @@ Deno.serve(withCronCompletion(async (req) => {
   const auth = await requireServiceOrAdmin(req);
   if (!queueCron && !auth.ok) return jsonResponse({ error: auth.error }, auth.status);
   const db = admin();
+  return await withConnecteamCaller(String(body.action ?? 'jobber-sync'), jobberActionPriority(body.action), async () => {
   try {
     switch (body.action) {
       case 'sync_subscription': return jsonResponse({ ok: true, result: await syncSubscription(db, body.subscription_id, { allowTest: body.allow_test === true, skipConnecteam: body.allow_test === true && body.skip_connecteam === true }) });
@@ -1423,7 +1457,7 @@ Deno.serve(withCronCompletion(async (req) => {
         if (/^ZZ Sync/i.test(job.job?.client?.firstName ?? '')) return jsonResponse({ ok: true, skipped: 'test_runner_owned' });
         return jsonResponse({ ok: true, result: await reconcile(db, 21) });
       }
-      case 'poll_reports': return jsonResponse({ ok: true, result: await pollReports(db) });
+      case 'poll_reports': return jsonResponse({ ok: true, result: await pollReports(db, { force: body.force === true }) });
       case 'refresh_notes': return jsonResponse({ ok: true, result: await refreshNotes(db, { userId: body.user_id, jobberVisitId: body.jobber_visit_id, connecteamUserId: body.connecteam_user_id, limit: body.limit }) });
       case 'seed_checklists': return jsonResponse({ ok: true, result: await seedProChecklists(db) });
       case 'inspect_connecteam': {
@@ -1497,7 +1531,10 @@ Deno.serve(withCronCompletion(async (req) => {
     await log(db, body.action ?? 'jobber-sync', 'error', msg);
     if (!shouldAlertJobberAction(body.action)) return jsonResponse({ok:false,error:msg},500);
     if (e instanceof ConnecteamMissingKey) await alert(db, 'connecteam_key_missing', 'Connecteam key missing', 'Add CONNECTEAM_API_KEY so visits can become Connecteam shifts.', 'digest');
+    // One alert per reset day, however many runs meet the spent limit.
+    else if (isConnecteamQuotaError(e)) await alert(db, `connecteam_quota:${msg.match(/reset (\d{4}-\d{2}-\d{2})/)?.[1] ?? new Date().toISOString().slice(0, 10)}`, 'Connecteam daily call limit reached', `${body.action}: ${msg}`, 'digest');
     else await alert(db, `jobber_sync_crash:${body.action}:${new Date().toISOString().slice(0, 13)}`, `Jobber sync (${body.action}) failed`, msg, 'digest');
     return jsonResponse({ ok: false, error: msg }, 500);
   }
+  });
 }));

@@ -1,5 +1,8 @@
 import './http.ts';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 import { ProviderThrottleError, retryAfterMs, throttleError } from './provider-retry.ts';
+import { quotaDecision, quotaMessage, recordCall, type CtPriority, type CtQuota } from './connecteam-budget.ts';
 // Tidy — Connecteam REST client (Connecteam is the Pro app, Nov 2026).
 // Never sends activation or SMS: shifts are created with notifyUsers=false.
 
@@ -14,9 +17,54 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const CT_MIN_GAP_MS = 1100;
 let lastCallAt = 0;
 
+// ---------- daily call budget ----------
+// The quota Connecteam reports on every response is saved in app_settings so every
+// function knows, without spending a call, whether calls are left and who used them.
+const QUOTA_KEY = 'connecteam_quota';
+const callerCtx = new AsyncLocalStorage<{ label: string; priority: CtPriority }>();
+/** Tags every Connecteam call made inside fn. Untagged calls are critical (visit and member work). */
+export function withConnecteamCaller<T>(label: string, priority: CtPriority, fn: () => Promise<T>): Promise<T> {
+  return callerCtx.run({ label, priority }, fn);
+}
+let quotaDb: ReturnType<typeof createClient> | null = null;
+function qdb() {
+  quotaDb ??= createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false } });
+  return quotaDb;
+}
+let quotaCache: { at: number; q: CtQuota | null } | null = null;
+/** Never throws: an unreadable quota must not stop visit work. */
+export async function connecteamQuota(): Promise<CtQuota | null> {
+  if (quotaCache && Date.now() - quotaCache.at < 15000) return quotaCache.q;
+  try {
+    const { data } = await qdb().from('app_settings').select('value').eq('key', QUOTA_KEY).maybeSingle();
+    quotaCache = { at: Date.now(), q: ((data as any)?.value as CtQuota) ?? null };
+  } catch { quotaCache = { at: Date.now(), q: quotaCache?.q ?? null }; }
+  return quotaCache.q;
+}
+/** Throws the same daily-limit error Connecteam would cause, without spending a call. */
+export async function connecteamGate(priority?: CtPriority): Promise<void> {
+  const gate = quotaDecision(await connecteamQuota(), priority ?? callerCtx.getStore()?.priority ?? 'critical', Date.now());
+  if (!gate.allow) throw new ProviderThrottleError(quotaMessage(gate), gate.waitMs);
+}
+export async function connecteamAllowed(priority: CtPriority): Promise<boolean> {
+  return quotaDecision(await connecteamQuota(), priority, Date.now()).allow;
+}
+export async function noteConnecteamResponse(res: Response, label?: string): Promise<void> {
+  try {
+    const num = (name: string) => { const v = res.headers.get(name); return v === null || v === '' ? null : Number(v); };
+    const next = recordCall(await connecteamQuota(), label ?? callerCtx.getStore()?.label ?? 'other',
+      { limit: num('x-ratelimit-day-limit'), remaining: num('x-ratelimit-day-remaining'), resetSec: num('x-ratelimit-day-reset'), counted: res.status !== 429 }, Date.now());
+    if (!next) return;
+    quotaCache = { at: Date.now(), q: next };
+    await qdb().from('app_settings').upsert({ key: QUOTA_KEY, value: next, updated_at: next.updated_at } as any, { onConflict: 'key' });
+  } catch { /* bookkeeping only */ }
+}
+
 export async function ct<T = any>(method: string, path: string, body?: unknown): Promise<T> {
   const key = Deno.env.get('CONNECTEAM_API_KEY');
   if (!key) throw new ConnecteamMissingKey();
+  await connecteamGate(); // no call, and no retry, while the day's calls are spent or reserved
+  const label = callerCtx.getStore()?.label ?? `other:${path.split('/')[1] ?? ''}`;
   let last: Error | null = null;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
@@ -30,6 +78,7 @@ export async function ct<T = any>(method: string, path: string, body?: unknown):
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       const text = await res.text();
+      await noteConnecteamResponse(res, label);
       if (res.status === 404 && method === 'DELETE') return {} as T; // already gone
       if (!res.ok) {
         const err = new Error(`connecteam ${method} ${path} [${res.status}] ${text.slice(0, 400)}`);

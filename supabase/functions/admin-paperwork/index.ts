@@ -3,7 +3,7 @@ import {createClient} from 'npm:@supabase/supabase-js@2';
 import {corsHeaders} from 'npm:@supabase/supabase-js@2/cors';
 import {z} from 'npm:zod@3';
 import {requireServiceOrAdmin} from '../_shared/admin-auth.ts';
-import {CT_BASE} from '../_shared/connecteam.ts';
+import {CT_BASE,connecteamGate,noteConnecteamResponse} from '../_shared/connecteam.ts';
 import {POSITIONS} from '../_shared/paperwork-rules.ts';
 import {documentLink} from '../_shared/paperwork-email.ts';
 
@@ -18,8 +18,9 @@ const phone=(value:unknown)=>{const digits=String(value??'').replace(/\D/g,'');r
 // Page loads are deliberately bounded: a slow Connecteam response must never leave a spinner.
 async function connecteamOnce(path:string){
  const key=Deno.env.get('CONNECTEAM_API_KEY');if(!key)throw new Error('Connecteam is not configured.');
+ await connecteamGate('background'); // page loads never spend the calls kept for visits
  const res=await fetch(`${CT_BASE}${path}`,{headers:{'X-API-KEY':key,Accept:'application/json'},signal:AbortSignal.timeout(9000)});
- const text=await res.text();if(!res.ok)throw new Error(`Connecteam [${res.status}] ${text.slice(0,240)}`);
+ const text=await res.text();await noteConnecteamResponse(res,'admin_paperwork_page');if(!res.ok)throw new Error(`Connecteam [${res.status}] ${text.slice(0,240)}`);
  return text?JSON.parse(text):{};
 }
 

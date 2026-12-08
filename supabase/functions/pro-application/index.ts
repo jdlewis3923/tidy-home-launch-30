@@ -11,11 +11,12 @@ import {buildFinishProfileEmail} from '../_shared/finish-profile-email.ts';
 import {sendProEmail} from '../_shared/pro-send.ts';
 import {ct} from '../_shared/connecteam.ts';
 import {pushPhotosToConnecteam,sendBadgeReady,MAX_PHOTO_ATTEMPTS,retryDelayMs} from '../_shared/pro-photos.ts';
+import {connecteamAllowed,withConnecteamCaller} from '../_shared/connecteam.ts';
 const bg=(p:Promise<unknown>)=>{const w=(globalThis as any).EdgeRuntime?.waitUntil;const q=p.catch(e=>console.error('bg',e));if(w)w.call((globalThis as any).EdgeRuntime,q);return q;};
 /** Photos + badge email after submit/hire; never blocks the caller. */
 async function afterPhotos(id:string){const {data:a}=await db.from('pro_applications').select('*').eq('id',id).single();if(!a)return;const m={...a.prefill,...a.answers};await sendBadgeReady(db,a,m);if(a.connecteam_user_id)await pushPhotosToConnecteam(db,a,a.connecteam_user_id);}
 /** Retries failed photo pushes (max 3 apps/run, MAX attempts each) — stays well inside the Connecteam budget. */
-async function retryPhotos(){const {data}=await db.from('pro_applications').select('*').not('connecteam_user_id','is',null).in('stage',['hired','profile_complete']).limit(50);const due=(data??[]).filter(a=>a.connecteam_photos?.status!=='done'&&(a.connecteam_photos?.attempts??0)<MAX_PHOTO_ATTEMPTS&&Date.now()-Date.parse(a.connecteam_photos?.at??0)>retryDelayMs(a.connecteam_photos?.attempts??0)).slice(0,3);const out=[];for(const a of due)out.push(await pushPhotosToConnecteam(db,a,a.connecteam_user_id));const mail=(data??[]).filter(a=>a.badge_email?.status==='error'&&(a.badge_email.attempts??0)<MAX_PHOTO_ATTEMPTS).slice(0,3);for(const a of mail)await sendBadgeReady(db,a,{...a.prefill,...a.answers});return out;}
+async function retryPhotos(){if(!await connecteamAllowed('background'))return [{skipped:'connecteam_quota'}];const {data}=await db.from('pro_applications').select('*').not('connecteam_user_id','is',null).in('stage',['hired','profile_complete']).limit(50);const due=(data??[]).filter(a=>a.connecteam_photos?.status!=='done'&&(a.connecteam_photos?.attempts??0)<MAX_PHOTO_ATTEMPTS&&Date.now()-Date.parse(a.connecteam_photos?.at??0)>retryDelayMs(a.connecteam_photos?.attempts??0)).slice(0,3);const out=[];for(const a of due)out.push(await withConnecteamCaller('photos_retry','background',()=>pushPhotosToConnecteam(db,a,a.connecteam_user_id)));const mail=(data??[]).filter(a=>a.badge_email?.status==='error'&&(a.badge_email.attempts??0)<MAX_PHOTO_ATTEMPTS).slice(0,3);for(const a of mail)await sendBadgeReady(db,a,{...a.prefill,...a.answers});return out;}
 
 const db=createClient(Deno.env.get('SUPABASE_URL')??'',Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'',{auth:{persistSession:false}});
 const BUCKET='pro-applications';

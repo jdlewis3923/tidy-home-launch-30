@@ -4,7 +4,8 @@ import {createClient} from 'npm:@supabase/supabase-js@2';
 import {corsHeaders} from 'npm:@supabase/supabase-js@2/cors';
 import {z} from 'npm:zod@3';
 import {requireServiceOrAdmin} from '../_shared/admin-auth.ts';
-import {ct} from '../_shared/connecteam.ts';
+import {ct,withConnecteamCaller,connecteamAllowed} from '../_shared/connecteam.ts';
+import {gapPassed,isConnecteamQuotaError,PAPERWORK_MIN_GAP_MS} from '../_shared/connecteam-budget.ts';
 import {paperworkState,POSITIONS} from '../_shared/paperwork-rules.ts';
 import {processPaperworkEmails} from '../_shared/paperwork-mailer.ts';
 import {buildPaperworkEmail,buildPaperworkApology,buildPaperworkNudge,PAPERWORK_IDS,PACKS} from '../_shared/paperwork-email.ts';
@@ -25,8 +26,11 @@ async function setPosition(userId:number,service:string,fields:any[]) {
 Deno.serve(withCronCompletion(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
  const auth=await requireServiceOrAdmin(req);if(!auth.ok)return reply({error:auth.error},auth.status);
- const body=z.object({action:z.enum(['sync','hire','mail','test_email','hire_test_create','hire_test_find','quota','hire_test_position','hire_test_run','hire_test_cleanup','approved_apology','nudge_20261112']).default('sync'),applicant_id:z.string().uuid().optional(),user_id:z.number().int().positive().optional()}).safeParse(await req.json().catch(()=>({})));
+ const body=z.object({action:z.enum(['sync','hire','mail','test_email','hire_test_create','hire_test_find','quota','hire_test_position','hire_test_run','hire_test_cleanup','approved_apology','nudge_20261112']).default('sync'),force:z.boolean().optional(),applicant_id:z.string().uuid().optional(),user_id:z.number().int().positive().optional()}).safeParse(await req.json().catch(()=>({})));
  if(!body.success)return reply({error:'invalid_request'},400);
+ // Scheduled syncs and hire tests are background work: they never spend the calls kept for visits.
+ const background=body.data.action==='sync'||body.data.action.startsWith('hire_test');
+ return await withConnecteamCaller(`paperwork:${body.data.action}`,background?'background':'critical',async()=>{
  try{
  if(body.data.action==='approved_apology'){
   const id=body.data.user_id;if(!id||![31157941,31157945].includes(id))return reply({error:'approved_recipient_required'},403);
@@ -110,7 +114,15 @@ Deno.serve(withCronCompletion(async req=>{
   if(position!==POSITIONS[profile.service_line])return reply({ok:false,error:'position_not_ready'},409);
   await checkGroup(user,profile.service_line);await processPaperworkEmails(db,user,profile,checkrLive,sendProEmail);return reply({ok:true});
  }
- const fields=(await ct('GET','/users/v1/custom-fields')).data?.customFields??[];
+ const scheduled=body.data.action==='sync'&&!body.data.force;
+ if(scheduled){
+  // The scheduled sync reads Connecteam every two hours at most, and waits quietly while the day's calls are spent or reserved.
+  const {data:st}=await db.from('app_settings').select('value').eq('key','connecteam_paperwork_state').maybeSingle();
+  if(!gapPassed((st?.value as any)?.last_run_at,Date.now(),PAPERWORK_MIN_GAP_MS))return reply({ok:true,skipped:'recently_synced',last_run_at:(st?.value as any)?.last_run_at});
+  if(!await connecteamAllowed('background'))return reply({ok:true,skipped:'connecteam_quota'});
+  await db.from('app_settings').upsert({key:'connecteam_paperwork_state',value:{last_run_at:new Date().toISOString()},updated_at:new Date().toISOString()},{onConflict:'key'});
+ }
+ const fields=scheduled?await dayCached('connecteam_cache_custom_fields',async()=>(await ct('GET','/users/v1/custom-fields')).data?.customFields??[]):(await ct('GET','/users/v1/custom-fields')).data?.customFields??[];
  const users=await all('/users/v1/users','users');
  const ensurePosition=async(user:any,service:string)=>{const current=(user.customFields??[]).find((f:any)=>f.name==='Position')?.value?.[0]?.value;if(current!==POSITIONS[service])await setPosition(user.userId,service,fields);};
  if(body.data.action==='hire'){
@@ -128,7 +140,7 @@ Deno.serve(withCronCompletion(async req=>{
   return reply({ok:true,user_id:u.userId,sendActivation:false});
  }
  const {data:pool,error}=await db.from('jobber_service_pro_pool').select('*').eq('active',true);if(error)throw error;
- const catalog=await all('/documents/v1/documents','documents');
+ const catalog=scheduled?await dayCached('connecteam_cache_documents',()=>all('/documents/v1/documents','documents')):await all('/documents/v1/documents','documents');
  const w9=catalog.find(d=>d.templateType==='w9'),coi=catalog.find(d=>d.name.startsWith('Certificate of Insurance'));
  if(!w9||!coi)throw new Error('Required W-9/COI document missing');
  const {data:profiles}=await db.from('pro_pay_profiles').select('*');
@@ -160,8 +172,15 @@ Deno.serve(withCronCompletion(async req=>{
  }
  await db.rpc('retire_signing_selftest_if_signed');
  return reply({ok:true,synced,batched:!!batched});
- }catch(e){const error=e instanceof Error?e.message:String(e);await db.from('admin_alerts').upsert({dedupe_key:'connecteam-paperwork-sync',alert_type:'integration_error',level:'warning',tier:'digest',title:'Connecteam paperwork sync needs attention',body:error},{onConflict:'dedupe_key',ignoreDuplicates:true});return reply({ok:false,error},502);}
+ }catch(e){const error=e instanceof Error?e.message:String(e);if(body.data.action==='sync'&&isConnecteamQuotaError(e))return reply({ok:true,skipped:'connecteam_quota',detail:error});await db.from('admin_alerts').upsert({dedupe_key:'connecteam-paperwork-sync',alert_type:'integration_error',level:'warning',tier:'digest',title:'Connecteam paperwork sync needs attention',body:error},{onConflict:'dedupe_key',ignoreDuplicates:true});return reply({ok:false,error},502);}
+ });
 }));
+// Field and document definitions rarely change: the scheduled sync re-reads them once a day.
+async function dayCached(key:string,load:()=>Promise<any[]>):Promise<any[]>{
+ const {data}=await db.from('app_settings').select('value').eq('key',key).maybeSingle();const v=data?.value as any;
+ if(Array.isArray(v?.items)&&v.items.length&&!gapPassed(v.at,Date.now(),24*3600000))return v.items;
+ const items=await load();await db.from('app_settings').upsert({key,value:{at:new Date().toISOString(),items},updated_at:new Date().toISOString()},{onConflict:'key'});return items;
+}
 async function checkGroup(user:any,service:string){const pack=PACKS[service];if(!pack?.group)return;const groups=user.smartGroupsIds??[];if(groups.includes(pack.group))return;const result=await db.from('admin_alerts').upsert({dedupe_key:`connecteam-pack-group:${user.userId}`,alert_type:'integration_error',level:'warning',tier:'digest',title:`assign ${user.firstName} ${user.lastName} to ${pack.name} in Connecteam`,body:`Expected smart group ${pack.group}; pack ${pack.id}. API membership does not include this group.`},{onConflict:'dedupe_key',ignoreDuplicates:true});if(result.error)throw result.error;}
 // Connecteam's agreement is an eSign document, which the API cannot fill, so the site signature is recorded once as a profile note.
 async function noteSiteSignature(p:any,site:any){const event=`connecteam.site_signature_note:${site.id}`;const {data:done}=await db.from('integration_logs').select('id').eq('source','internal').eq('event',event).limit(1).maybeSingle();if(done)return;
