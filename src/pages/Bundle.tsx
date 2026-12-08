@@ -109,7 +109,7 @@ const BundleInner = () => {
   });
 
   return (
-    <div className="offer-page min-h-screen bg-background flex flex-col">
+    <div className="offer-page art min-h-screen bg-background flex flex-col">
       <SeoHead
         title={t("Bundle Your Services in Pinecrest + Kendall | Tidy Home Concierge")}
         description={t(

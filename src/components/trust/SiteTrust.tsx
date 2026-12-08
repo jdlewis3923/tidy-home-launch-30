@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "@/styles/route-surfaces.css";
+import "@/styles/art-direction.css";
 import { CalendarDays, Camera, Clock3, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { FoundingCompare } from "@/components/founding/FoundingTrust";
 import { useFoundingHref } from "@/hooks/useFoundingHref";
@@ -19,7 +20,7 @@ export function HelpCompare({ children }: { lead?: Lead; tone?: keyof typeof TON
   const lang = useLang();
   const href = useFoundingHref();
   return (
-    <div className="site-compare" data-testid="help-compare">
+    <div id="tidy-difference" className="site-compare scroll-mt-20" data-testid="help-compare">
       <FoundingCompare lang={lang} ctaHref={href} onCta={() => pushEvent("cta_click", { cta_id: "tidy_difference", cta_text: "See my price" })} />
       {children && <div className="mx-auto max-w-3xl px-4 pt-10">{children}</div>}
     </div>
@@ -31,9 +32,9 @@ const BADGE_ICON = { insured: ShieldCheck, vetted: UserRoundCheck, photo: Camera
 export function BrandTrustBar() {
   const lang = useLang();
   return (
-    <section className="bg-background border-y py-6" data-testid="trust-badges">
-      <ul className="max-w-6xl mx-auto flex flex-wrap justify-center gap-x-8 gap-y-3 px-4">
-        {TRUST_BADGES.map(b => { const Icon = BADGE_ICON[b.key]; return <li key={b.key} className="flex items-center gap-2 text-sm font-semibold text-navy"><Icon className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />{b.label[lang]}</li>; })}
+    <section className="art-trust" data-testid="trust-badges">
+      <ul>
+        {TRUST_BADGES.map(b => { const Icon = BADGE_ICON[b.key]; return <li key={b.key}><Icon aria-hidden="true" />{b.label[lang]}</li>; })}
       </ul>
     </section>
   );

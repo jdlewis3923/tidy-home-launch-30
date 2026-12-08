@@ -1,4 +1,5 @@
 import "@/styles/route-surfaces.css";
+import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
@@ -652,7 +653,7 @@ export default function Founding() {
   const priceStartLine = startsLine(launchCfg, lang, services, 'long', true);
   if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:hood?(language==='es'?`Bienvenido a Tidy, ${hood}.`:`Welcome to Tidy, ${hood}.`):undefined,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
-    <div ref={motionRoot} className={`founding-landing min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""}`}>
+    <div ref={motionRoot} className={`founding-landing art min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
       <Helmet>
         <html lang={language} />

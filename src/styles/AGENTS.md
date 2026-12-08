@@ -1,0 +1,1 @@
+- Art direction lives in `src/styles/art-direction.css`: pages opt in with the `art` root class (token remap), home sections take a `BANDS` treatment in `Index.tsx`, and the header/phone menu is `Navbar` — why: one colour rhythm and header everywhere without touching admin, Pro or member surfaces.

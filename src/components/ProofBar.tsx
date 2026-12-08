@@ -1,32 +1,28 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { VETTED_CLAIM } from "@/lib/pricing-canon";
+import { useCountUp } from "@/hooks/useCountUp";
+import { FOUNDING_CAP } from "@/lib/launch";
 
-// One claim per slot. VETTED_CLAIM already reads "Background-Checked Pros",
-// so the adjacent duplicate slot was removed.
-// "Satisfaction Guaranteed" is RETIRED — unbounded promise, no defined remedy.
-// The approved guarantee is the 48-hour guarantee.
-const signals = [
-  VETTED_CLAIM,
-  "48-hour guarantee",
-  "Serving Pinecrest, Kendall and Kendall West.",
+type Copy = { en: string; es: string };
+/** Stat strip under the home hero. Every figure is an existing, confirmed fact. "Satisfaction Guaranteed" stays retired. */
+const STATS: { to: number; prefix?: string; suffix?: string; label: Copy }[] = [
+  { to: 48, suffix: "h", label: { en: "Service Guarantee, in writing", es: "Garantía de Servicio, por escrito" } },
+  { to: 1, prefix: "$", suffix: "M", label: { en: "Liability coverage, every Pro", es: "Cobertura de responsabilidad, cada Pro" } },
+  { to: FOUNDING_CAP, label: { en: "Founding homes per ZIP", es: "Hogares fundadores por código postal" } },
+  { to: 1, label: { en: "Membership, one monthly bill", es: "Membresía, una factura mensual" } },
 ];
 
+function Stat({ to, prefix = "", suffix = "", label }: { to: number; prefix?: string; suffix?: string; label: string }) {
+  const { ref, n } = useCountUp(to);
+  return <li><strong ref={ref as never} aria-label={`${prefix}${to}${suffix}`}>{prefix}{n}{suffix}</strong><span>{label}</span></li>;
+}
+
 const ProofBar = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const lang = language === "es" ? "es" : "en";
   return (
-    <section className="bg-navy py-8">
-      <div className="max-w-6xl mx-auto flex flex-wrap justify-center gap-8 md:gap-0 md:justify-between px-4">
-        {signals.map((label) => (
-          <div key={label} className="text-center px-4 md:px-8">
-            <div className="text-base md:text-lg font-extrabold text-primary-foreground tracking-wide">
-              {t(label)}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="text-center text-xs text-primary-foreground/40 mt-4 tracking-wide">
-        {t("Consistent service. No follow-ups. No hassle.")}
-      </p>
+    <section className="art-stats" data-testid="stat-strip">
+      <ul>{STATS.map(s => <Stat key={s.label.en} to={s.to} prefix={s.prefix} suffix={s.suffix} label={s.label[lang]} />)}</ul>
+      <p>{t("Serving Pinecrest, Kendall and Kendall West.")}</p>
     </section>
   );
 };

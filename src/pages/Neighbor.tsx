@@ -178,7 +178,7 @@ const Neighbor = () => {
     });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="art min-h-screen bg-background">
       {isSpanish ? (
         <SeoHead
           title="Oferta de Vecino Fundador | Tidy Home Concierge"
@@ -305,7 +305,7 @@ const Neighbor = () => {
         </section>
 
         {/* ── SCARCITY BAND: the visual anchor, with a moving banner ─────── */}
-        <section className="bg-[#0F1729] py-7">
+        <section className="bg-navy-deep py-7">
           <div className="mx-auto max-w-3xl px-5 text-center">
             <p className="text-[26px] font-extrabold leading-tight text-[#F7C618] md:text-4xl">
               {scarcityLine}
@@ -334,7 +334,7 @@ const Neighbor = () => {
         </section>
 
         {/* ── THE THREE SERVICES ────────────────────────────────────────── */}
-        <section className="bg-white px-5 pt-14 pb-6 md:px-8 md:pt-20">
+        <section className="bg-background px-5 pt-14 pb-6 md:px-8 md:pt-20">
           <div className="mx-auto max-w-5xl">
             <h2 className="text-[26px] font-extrabold leading-tight text-[#0F1729] md:text-4xl">
               {t("Cleaning and lawn care. One plan.")}
@@ -394,7 +394,7 @@ const Neighbor = () => {
         <LandingTicker single />
 
         {/* ── WHAT A FOUNDING NEIGHBOR GETS ─────────────────────────────── */}
-        <section className="bg-[#F7F8FA] px-5 py-16 md:px-8 md:py-20">
+        <section className="bg-section-alt px-5 py-16 md:px-8 md:py-20">
           <div className="mx-auto max-w-3xl">
             <h2 className="text-[26px] font-extrabold leading-tight text-[#0F1729] md:text-4xl">
               {t("What a founding neighbor gets")}
@@ -421,7 +421,7 @@ const Neighbor = () => {
         <AfterReserve><ConciergeLine /></AfterReserve>
 
         {/* ── CLOSING CTA ───────────────────────────────────────────────── */}
-        <section className="bg-white px-5 py-16 text-center md:px-8 md:py-20">
+        <section className="bg-background px-5 py-16 text-center md:px-8 md:py-20">
           <div className="mx-auto max-w-2xl">
             <h2 className="text-[28px] font-extrabold leading-tight text-[#0F1729] md:text-4xl">
               {neighborhood

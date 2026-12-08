@@ -36,7 +36,7 @@ const HowItWorks = ({ onOpenPopup }: HowItWorksProps) => {
   const { t } = useLanguage();
 
   return (
-    <section id="how-it-works" className="bg-section-alt py-20 px-4">
+    <section id="how-it-works" className="bg-section-alt py-20 px-4 scroll-mt-20">
       <div className="max-w-6xl mx-auto text-left">
         <FadeIn>
           <span className="text-xs uppercase tracking-widest text-primary font-semibold">{t("Simple process")}</span>

@@ -16,7 +16,7 @@ const AnnouncementTicker = () => {
   const { t } = useLanguage();
   const doubled = [...items, ...items];
   return (
-    <div className="bg-navy overflow-hidden whitespace-nowrap mt-16">
+    <div className="art-ticker overflow-hidden whitespace-nowrap">
       <div className="animate-ticker inline-flex py-2">
         {doubled.map((item, i) => (
           <span key={i} className="inline-flex items-center mx-4 text-xs text-primary-foreground/70 font-medium">

@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import "@/styles/art-direction.css";
 import TidyLogo from "./TidyLogo";
 import LanguageToggle from "./LanguageToggle";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Menu, X } from "lucide-react";
+import { usePageOpen } from "@/hooks/usePageOpen";
 import { pushEvent } from "@/lib/tracking";
-import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
-import { Button } from '@/components/ui/button';
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
+import { ArrowRight } from "lucide-react";
 
 interface NavbarProps {
   onOpenPopup: () => void;
@@ -14,151 +15,90 @@ interface NavbarProps {
   ctaLabel?: string;
 }
 
-// Route-based primary nav. Same set on every page (homepage + LPs + bundle).
-const NAV_ITEMS = [
-  { label: "Home", to: "/" },
-  { label: "House Cleaning", to: "/house-cleaning" },
-  { label: "Lawn Care", to: "/lawn-care" },
-  { label: "Car Care", to: "/car-detailing" },
-  { label: "Bundle & Save", to: "/bundle" },
-  { label: "Refer", to: "/refer" },
+type Copy = { en: string; es: string };
+/** One primary nav on every page: the services, then the two home-page anchors. */
+export const NAV_ITEMS: { label: Copy; to: string; soon?: boolean }[] = [
+  { label: { en: "House Cleaning", es: "Limpieza del Hogar" }, to: "/house-cleaning" },
+  { label: { en: "Lawn Care", es: "Cuidado de la Grama" }, to: "/lawn-care" },
+  { label: { en: "Car Care", es: "Cuidado del Auto" }, to: "/car-detailing", soon: true },
+  { label: { en: "How it works", es: "Cómo funciona" }, to: "/#how-it-works" },
+  { label: { en: "Tidy difference", es: "La diferencia Tidy" }, to: "/#tidy-difference" },
 ];
+const COPY = {
+  care: { en: "Customer Care", es: "Atención al Cliente" },
+  cta: { en: "See my price", es: "Ver mi precio" },
+  soon: { en: "Soon", es: "Pronto" },
+  login: { en: "Log in", es: "Iniciar sesión" },
+  bundle: { en: "Bundle", es: "Paquete" },
+  open: { en: "Open menu", es: "Abrir menú" },
+  close: { en: "Close menu", es: "Cerrar menú" },
+  tail: { en: "call or text", es: "llama o escribe" },
+};
 
 const Navbar = ({ onOpenPopup, ctaLabel }: NavbarProps) => {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const { language, t } = useLanguage();
+  const lang = language === "es" ? "es" : "en";
   const location = useLocation();
+  const isOpen = usePageOpen();
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close menus on route change.
+  // Close the menu on navigation; lock the page behind it while open.
+  useEffect(() => { setOpen(false); }, [location.pathname, location.hash]);
   useEffect(() => {
-    setMobileOpen(false);
-    setMenuOpen(false);
-  }, [location.pathname]);
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [open]);
 
-  const ctaText = ctaLabel ? ctaLabel : CUSTOMER_DASHBOARD_ENABLED ? "See your price — 60 seconds" : "Request Early Access";
+  const ctaText = ctaLabel ? t(ctaLabel) : COPY.cta[lang];
+  const items = NAV_ITEMS.filter(i => i.to.startsWith("/#") ? isOpen("/") : isOpen(i.to));
+  const cta = (id: string) => () => { setOpen(false); pushEvent("cta_click", { cta_id: id, cta_text: ctaText }); onOpenPopup(); };
+  const active = (to: string) => to.startsWith("/#") ? location.pathname === "/" && location.hash === to.slice(1) : false;
+  const link = (item: (typeof NAV_ITEMS)[number], cls: string, i: number) => {
+    const body = <>{item.label[lang]}{item.soon && <span className="site-nav-soon">{COPY.soon[lang]}</span>}</>;
+    return item.to.startsWith("/#")
+      ? <Link key={item.to} to={item.to} className={`${cls} ${active(item.to) ? "is-active" : ""}`} style={{ ["--i" as string]: i }}>{body}</Link>
+      : <NavLink key={item.to} to={item.to} className={({ isActive }) => `${cls} ${isActive ? "is-active" : ""}`} style={{ ["--i" as string]: i }}>{body}</NavLink>;
+  };
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm font-medium transition-colors ${
-      isActive ? "text-primary" : "text-foreground/80 hover:text-primary"
-    }`;
-
-  // --- DASHBOARD ON: hamburger dropdown + Login + See your price — 60 seconds ---
-  if (CUSTOMER_DASHBOARD_ENABLED) {
-    return (
-      <nav className={`tidy-site-nav fixed top-0 left-0 right-0 z-50 bg-background border-b ${scrolled ? "is-scrolled" : ""}`}>
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-24 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <Link to="/" aria-label="Tidy home" className="flex shrink-0 items-center">
-              <TidyLogo size="nav" />
-            </Link>
-            <div className="relative">
-              <Button variant="ghost" className="p-1.5 sm:p-2 rounded-lg hover:bg-muted transition-colors" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
-                {menuOpen ? <X className="w-5 h-5 text-foreground" /> : <Menu className="w-5 h-5 text-foreground" />}
-              </Button>
-              {menuOpen && (
-                <div className="absolute top-full left-0 mt-2 w-56 bg-card border rounded-xl shadow-lg py-2 animate-fade-in z-50">
-                  {NAV_ITEMS.map((l) => (
-                    <NavLink
-                      key={l.to}
-                      to={l.to}
-                      end={l.to === "/"}
-                      className={({ isActive }) =>
-                        `block w-full text-left px-4 py-2.5 text-sm font-medium transition-colors ${
-                          isActive ? "text-primary bg-muted" : "text-foreground/80 hover:bg-muted hover:text-primary"
-                        }`
-                      }
-                    >
-                      {t(l.label)}
-                    </NavLink>
-                  ))}
-                  <div className="border-t my-1" />
-                  <Link
-                    to="/login"
-                    className="block w-full text-left px-4 py-2.5 text-sm font-medium text-foreground/80 hover:bg-muted hover:text-primary transition-colors sm:hidden"
-                  >
-                    Login
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-4">
-            <LanguageToggle />
-            <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
-              Login
-            </Link>
-            <Button variant="ghost" id="cta-navbar" data-track="cta_navbar" onClick={() => { pushEvent("cta_click", { cta_id: "navbar", cta_text: ctaText }); onOpenPopup(); }} className="bg-gold hover:bg-gold/90 text-gold-foreground font-semibold whitespace-nowrap px-2.5 sm:px-5 py-2.5 rounded-lg text-[11px] sm:text-sm transition-colors animate-pulse-gold">
-              {t(ctaText)}
-            </Button>
-          </div>
-        </div>
-        {menuOpen && <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />}
-      </nav>
-    );
-  }
-
-  // --- DASHBOARD OFF: pre-launch navbar with route-based links ---
   return (
-    <nav className={`tidy-site-nav fixed top-0 left-0 right-0 z-50 bg-background border-b ${scrolled ? "is-scrolled" : ""}`}>
-      <div className="max-w-7xl mx-auto px-4 h-24 flex items-center justify-between">
-        <Link to="/" aria-label="Tidy home" className="flex shrink-0 items-center">
-          <TidyLogo size="nav" />
-        </Link>
-
-        {/* Desktop */}
-        <div className="hidden lg:flex items-center gap-5">
-          {NAV_ITEMS.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.to === "/"} className={navLinkClass}>
-              {t(l.label)}
-            </NavLink>
-          ))}
-          <LanguageToggle />
-          <Button variant="ghost" id="cta-navbar" data-track="cta_navbar" onClick={() => { pushEvent("cta_click", { cta_id: "navbar", cta_text: ctaText }); onOpenPopup(); }} className="bg-gold hover:bg-gold/90 text-gold-foreground font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors animate-pulse-gold">
-            {t(ctaText)}
-          </Button>
+    <>
+      <nav className={`tidy-site-nav site-nav fixed top-0 left-0 right-0 z-50 ${scrolled ? "is-scrolled" : ""} ${open ? "is-menu-open" : ""}`} data-testid="site-nav">
+        <div className="site-nav-inner">
+          <Link to="/" aria-label="Tidy home" className="site-nav-logo"><TidyLogo size="nav" /></Link>
+          <div className="site-nav-links">{items.map((item, i) => link(item, "site-nav-link", i))}</div>
+          <div className="site-nav-actions">
+            <a href={`tel:${PHONE_TEL}`} className="site-nav-care" data-testid="site-nav-care"><small>{COPY.care[lang]}</small><strong>{PHONE_DISPLAY}</strong></a>
+            <LanguageToggle />
+            <Link to="/login" className="site-nav-login">{COPY.login[lang]}</Link>
+            <button type="button" id="cta-navbar" data-track="cta_navbar" onClick={cta("navbar")} className="site-nav-cta">{ctaText}</button>
+            <button type="button" className="site-nav-toggle" aria-expanded={open} aria-controls="site-menu" aria-label={open ? COPY.close[lang] : COPY.open[lang]} onClick={() => setOpen(o => !o)}><span /><span /></button>
+          </div>
         </div>
-
-        {/* Mobile toggle */}
-        <div className="flex lg:hidden items-center gap-2">
-          <LanguageToggle />
-          <Button variant="ghost" className="p-2" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Open menu">
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </Button>
+      </nav>
+      <div id="site-menu" className={`site-menu ${open ? "is-open" : ""}`} aria-hidden={!open} data-testid="site-menu">
+        <div className="site-menu-links">
+          {items.map((item, i) => link(item, "site-menu-link", i))}
+          {isOpen("/bundle") && <NavLink to="/bundle" className={({ isActive }) => `site-menu-link ${isActive ? "is-active" : ""}`} style={{ ["--i" as string]: items.length }}>{COPY.bundle[lang]}</NavLink>}
+        </div>
+        <div className="site-menu-foot" style={{ ["--i" as string]: items.length + 1 }}>
+          <a href={`tel:${PHONE_TEL}`} className="site-menu-care"><small>{COPY.care[lang]} · {COPY.tail[lang]}</small><strong>{PHONE_DISPLAY}</strong></a>
+          <button type="button" id="cta-navbar-mobile" data-track="cta_navbar_mobile" onClick={cta("navbar_mobile")} className="site-menu-cta">{ctaText}<ArrowRight aria-hidden="true" /></button>
+          <Link to="/login" className="site-menu-login">{COPY.login[lang]}</Link>
         </div>
       </div>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="lg:hidden bg-background border-t px-4 pb-4 animate-fade-up">
-          {NAV_ITEMS.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.to === "/"}
-              className={({ isActive }) =>
-                `block w-full text-left py-3 text-sm font-medium border-b border-border/50 ${
-                  isActive ? "text-primary" : "text-foreground/80"
-                }`
-              }
-            >
-              {t(l.label)}
-            </NavLink>
-          ))}
-          <Button variant="ghost" id="cta-navbar-mobile" data-track="cta_navbar_mobile" onClick={() => { setMobileOpen(false); pushEvent("cta_click", { cta_id: "navbar_mobile", cta_text: ctaText }); onOpenPopup(); }} className="w-full mt-3 bg-gold hover:bg-gold/90 text-gold-foreground font-semibold px-5 py-3 rounded-lg text-sm transition-colors animate-pulse-gold">
-            {t(ctaText)}
-          </Button>
-        </div>
-      )}
-    </nav>
+    </>
   );
 };
 

@@ -33,9 +33,13 @@ const LeadPopup = lazy(() => import("@/components/LeadPopup"));
 const POPUP_DISMISS_KEY = "tidy_popup_dismissed";
 const DISMISS_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
-function BelowFold({ children }: { children: ReactNode }) {
+/** Section treatments in page order: no two neighbours share one. "" = the section brings its own (navy or photo band). */
+const BANDS = ["band-cream", "band-ivory", "", "band-cream", "band-ivory", "", "band-sand", "band-ivory", "", "band-cream", "band-ivory", "band-sand", "", "band-ivory", "band-navy", ""];
+
+function BelowFold({ children, bands = [], eager = false }: { children: ReactNode; bands?: string[]; eager?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(eager);
+  useEffect(() => { if (eager) setVisible(true); }, [eager]);
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -45,7 +49,7 @@ function BelowFold({ children }: { children: ReactNode }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  return <div ref={ref} className="min-h-48">{visible && <Suspense fallback={null}>{Children.map(children, (child, i) => <div key={i} className="home-cv-section">{child}</div>)}</Suspense>}</div>;
+  return <div ref={ref} className="min-h-48">{visible && <Suspense fallback={null}>{Children.map(children, (child, i) => <div key={i} className={`home-cv-section ${bands[i] ?? ""}`}>{child}</div>)}</Suspense>}</div>;
 }
 
 const Index = () => {
@@ -70,6 +74,26 @@ const Index = () => {
 
   // The instant-paint /founding placeholder must not sit over the home hero.
   useEffect(() => { document.getElementById("tidy-static-hero")?.remove(); }, []);
+
+  // Header anchors (#how-it-works, #tidy-difference): the sections load on demand, so wait for the target.
+  const anchor = location.hash.slice(1);
+  useEffect(() => {
+    if (!anchor) return;
+    // Sections above the target keep loading and shifting it, so re-align until it settles or the visitor scrolls.
+    let tries = 0, steady = 0, stopped = false;
+    const stop = () => { stopped = true; };
+    window.addEventListener("wheel", stop, { passive: true, once: true });
+    window.addEventListener("touchmove", stop, { passive: true, once: true });
+    const timer = window.setInterval(() => {
+      const el = document.getElementById(anchor);
+      if (el && !stopped) {
+        const off = el.getBoundingClientRect().top - 72;
+        if (Math.abs(off) > 6) { steady = 0; window.scrollBy({ top: off, behavior: "auto" }); } else steady++;
+      }
+      if (stopped || steady > 4 || ++tries > 60) window.clearInterval(timer);
+    }, 100);
+    return () => { window.clearInterval(timer); window.removeEventListener("wheel", stop); window.removeEventListener("touchmove", stop); };
+  }, [anchor, location.key]);
 
   // Scroll depth tracking
   useEffect(() => {
@@ -98,7 +122,7 @@ const Index = () => {
   }, [canShowPopup, popupOpen]);
 
   return (
-    <div className="min-h-screen">
+    <div className="art min-h-screen">
       {/* index.html no longer hardcodes any head tags — every route owns its own. */}
       <SeoHead
         title="Tidy Home Concierge | Miami Subscription Home Services"
@@ -110,7 +134,7 @@ const Index = () => {
       <AnnouncementTicker />
       <Hero onOpenPopup={handleCTA} />
       <ProofBar />
-      <BelowFold>
+      <BelowFold bands={BANDS} eager={!!anchor}>
         <TrustBar />
         <Services />
         <HelpCompare tone="alt" />

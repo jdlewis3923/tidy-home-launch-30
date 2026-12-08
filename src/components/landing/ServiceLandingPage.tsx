@@ -223,7 +223,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   const heroCta = ctaForPlan(undefined, "hero");
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="art min-h-screen bg-background flex flex-col">
       <SeoHead
         {...config.seo}
         title={t(config.seo.title)}
