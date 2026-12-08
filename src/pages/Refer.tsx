@@ -175,7 +175,7 @@ const ReferInner = () => {
         <div className="offer-refer-footer relative z-10">
           <div className="offer-refer-trust">
             <div><Users aria-hidden="true" /><span>{t("Works in Pinecrest & Kendall")}</span></div>
-            <div><ShieldCheck aria-hidden="true" /><span>{t("The same pro for each service, every visit")}</span></div>
+            <div><ShieldCheck aria-hidden="true" /><span>{t("The same Pro for each service, every visit")}</span></div>
             <div><LockKeyhole aria-hidden="true" /><span>{t("Cancel anytime")}</span></div>
           </div>
           {listing && <a className="offer-refer-review" href={listing.maps_uri} target="_blank" rel="noopener noreferrer">

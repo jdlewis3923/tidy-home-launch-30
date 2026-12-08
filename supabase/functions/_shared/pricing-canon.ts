@@ -376,8 +376,8 @@ export const TRUST_CLAIMS = [
   'Background-Checked Pros',
   'Photo-Verified Every Visit',
   'Cancel Anytime',
-  'The same pro for each service, every visit',
-  'Serving Kendall & Pinecrest',
+  'The same Pro for each service, every visit',
+  'Serving Pinecrest, Kendall & Kendall West',
 ] as const;
 
 export function trustClaims(): string[] {

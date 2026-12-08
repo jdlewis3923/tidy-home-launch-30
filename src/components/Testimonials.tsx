@@ -22,7 +22,7 @@ const foundingCards = [
   {
     Icon: Camera,
     title: "Built on Accountability",
-    desc: "The same pro for each service, every visit — with photo verification submitted after the service.",
+    desc: "The same Pro for each service, every visit — with photo verification submitted after the service.",
   },
   {
     Icon: ShieldCheck,

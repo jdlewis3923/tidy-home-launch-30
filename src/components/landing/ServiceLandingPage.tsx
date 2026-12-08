@@ -26,7 +26,8 @@ import CleaningPriceMenu from '@/components/CleaningPriceMenu';
 import DeepCleanCard from '@/components/DeepCleanCard';
 import { HelpCompare, AfterReserve, ConciergeLine, ReviewExcerptRow, BrandTrustBar } from "@/components/trust/SiteTrust";
 import { useState } from "react";
-import CarWaitlist from "@/components/CarWaitlist";
+import CarWaitlist, { CarWaitlistForm } from "@/components/CarWaitlist";
+import { carPriorityConfig, CAR_PRICING_LATER, CAR_PRICING_LATER_SUB } from "@/lib/carPriority";
 import { FIRST_VISITS_LINE, CAR_CHIP, CAR_LATER, fromPriceDetail } from "@/lib/foundingTrust";
 import { useCarBooking } from "@/hooks/useCarBooking";
 
@@ -139,7 +140,7 @@ const ServiceLandingPage = ({ config }: Props) => {
   const [listOpen, setListOpen] = useState(false);
   const open = () => setListOpen(true);
   // No booking on Car Care until its switch is on: same page, every button joins the priority list.
-  const shown = carSoon ? { ...config, ctaPrimaryLabel: CAR_JOIN, ctaPlanLabel: CAR_JOIN, stickyLabel: "Car Care · Priority list · opening soon" } : config;
+  const shown = carSoon ? { ...carPriorityConfig(config), ctaPrimaryLabel: CAR_JOIN, ctaPlanLabel: CAR_JOIN } : config;
   return (
     <PrimaryCtaProvider intercept={carSoon ? open : undefined}>
       <ServiceLandingPageInner config={shown} onPriorityList={carSoon ? open : undefined} />
@@ -297,14 +298,14 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
               </div>
               <div className="flex items-center gap-2 min-w-0">
                 <span className="service-trust-icon"><Star className="w-5 h-5 fill-gold text-gold" /></span>
-                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("The same pro for each service, every visit")}</span>
+                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("The same Pro for each service, every visit")}</span>
               </div>
             </div>
 
-            <p className="mt-7 text-xl md:text-2xl font-semibold text-primary-foreground">
+            {carLater ? <p className="mt-7 text-xl md:text-2xl font-semibold text-primary-foreground" data-testid="car-pricing-later">{CAR_PRICING_LATER[lang]}</p> : <p className="mt-7 text-xl md:text-2xl font-semibold text-primary-foreground">
               {t("From")} <strong className="text-3xl md:text-4xl text-gold">{config.priceAnchor.replace(/^From\s*/i, "").replace(/(?:\s+a month|\/mo)$/i, "")}</strong>{" "}
               <span>{config.priceAnchor.toLowerCase().includes("month") ? t("a month") : t("/mo")}</span>
-            </p>
+            </p>}
             {lead && <p className="mt-1 text-sm text-primary-foreground/85" data-testid="service-from-detail">{fromPriceDetail(lead, lang)}</p>}
             <div className="mt-3 max-w-md">
               <Link
@@ -349,8 +350,15 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
         </section>
       )}
 
-      {/* PLANS */}
-      <section className="relative bg-background py-20 px-4 overflow-hidden">
+      {/* PLANS — Car Care on the priority list shows no prices, only the form. */}
+      {carLater ? <section className="bg-background py-20 px-4" data-testid="car-priority-section">
+        <div className="mx-auto max-w-md text-center">
+          <span className="text-xs uppercase tracking-widest text-primary font-semibold">{CAR_CHIP[lang]}</span>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mt-3">{CAR_PRICING_LATER[lang]}</h2>
+          <p className="mt-3 text-sm md:text-base text-text-mid">{CAR_PRICING_LATER_SUB[lang]}</p>
+          <div className="founding-landing mt-6 rounded-2xl border border-border bg-card p-5 text-left"><CarWaitlistForm language={language} page="car" /></div>
+        </div>
+      </section> : <section className="relative bg-background py-20 px-4 overflow-hidden">
         <SectionDecor tone="primary" />
         <div className="relative max-w-5xl mx-auto">
           <Reveal className="text-center mb-6">
@@ -359,7 +367,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
               {t("Pick your plan.")}
             </h2>
             <p className="mt-3 text-sm md:text-base text-text-mid max-w-xl mx-auto">
-              {t("Set it once. We handle the rest — scheduling, reminders, the same pro for each service, every visit.")}
+              {t("Set it once. We handle the rest — scheduling, reminders, the same Pro for each service, every visit.")}
             </p>
             <p className="mt-2 text-xs text-text-light">{t("No contracts · Cancel, pause, or reschedule anytime")}</p>
           </Reveal>
@@ -440,7 +448,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           </div>
 
         </div>
-      </section>
+      </section>}
 
       {/* ALREADY HAVE HELP? + real Google reviews */}
       {lead && <BrandTrustBar />}
@@ -466,7 +474,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           </Reveal>
 
           {scope.isError && <p role="alert" className="mt-4 text-sm text-destructive">{language === "es" ? "No se pudo cargar el alcance. Intenta de nuevo." : "Service scope could not load. Please try again."}</p>}
-          {addonRows.length > 0 && <p className="mt-4 text-xs text-text-light/90">{language === "es" ? "Servicios adicionales: " : "Available as add-ons: "}{addonRows.map(row => txt(row, language)).join(" · ")}</p>}
+          {addonRows.length > 0 && !carLater && <p className="mt-4 text-xs text-text-light/90">{language === "es" ? "Servicios adicionales: " : "Available as add-ons: "}{addonRows.map(row => txt(row, language)).join(" · ")}</p>}
 
           {/* Per-service surcharge only — a cleaning page never mentions lawn
               or vehicle sizes. */}
@@ -554,7 +562,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
       {/* FINAL CTA — rich navy with bouncing logo + sparkles */}
       <LpFinalCta
         headline={carLater ? (lang === "es" ? "Car Care abre pronto." : "Car Care opens soon.") : t(`Ready to lock in your ${config.eyebrow.toLowerCase()}?`)}
-        subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. The same pro for each service, every visit. Locked price.")}
+        subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. The same Pro for each service, every visit. Locked price.")}
          ctaLabel={t(config.ctaPrimaryLabel ?? "Reserve your spot")}
         trackingId={`lp_${config.serviceSlug}_final`}
         service={config.signupServiceParam}

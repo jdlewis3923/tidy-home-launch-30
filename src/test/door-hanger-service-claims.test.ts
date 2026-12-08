@@ -30,7 +30,7 @@ describe("door-hanger service claims", () => {
   });
   it("uses service-specific consistency wording", () => {
     const bundle = read("src/pages/Bundle.tsx");
-    expect(bundle).toContain("the same pro for each service, every visit");
+    expect(bundle).toContain("the same Pro for each service, every visit");
     expect(bundle).not.toContain("one bill, one Pro");
   });
 });

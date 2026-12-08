@@ -6,7 +6,7 @@ const translations: Record<string, string> = {
   "Tidy is built for ongoing upkeep. Weekly cleaning plans include a deeper clean every 13th week. Extra detail work, like inside the oven or fridge, interior windows and baseboards, can be added to any visit. One-time deep cleans, move-in or move-out, and post-construction cleaning aren't offered.": "Tidy está pensado para el mantenimiento continuo. Los planes semanales de limpieza incluyen una limpieza más profunda cada 13 semanas. Puedes añadir detalles como el interior del horno o refrigerador, ventanas interiores y zócalos a cualquier visita. No ofrecemos limpiezas profundas únicas, de mudanza ni después de obras.",
   "Yes. Extras like inside the oven or fridge, bed edge reset and interior conditioning can be added through your dashboard.": "Sí. Puedes añadir el interior del horno o refrigerador, redefinición de bordes de grama y acondicionamiento interior desde tu panel.",
   "Tap 'Something wasn't right' in your dashboard and we come back within 48 hours. Free.": "Toca 'Algo no quedó bien' en tu panel y volvemos en 48 horas. Gratis.",
-  "House cleaning in Pinecrest and Kendall (33156, 33183, 33186). One flat price per visit from $139. The same pro for each service, every visit. No contracts. Surface-safe on stone and hardwood. Book in about 2 minutes.": "Limpieza del hogar en Pinecrest y Kendall (33156, 33183, 33186). Precio por visita desde $139. El mismo Pro por servicio. Sin contratos. Seguro para piedra y madera. Reserva en unos 2 minutos.",
+  "House cleaning in Pinecrest and Kendall (33156, 33183, 33186). One flat price per visit from $139. The same Pro for each service, every visit. No contracts. Surface-safe on stone and hardwood. Book in about 2 minutes.": "Limpieza del hogar en Pinecrest y Kendall (33156, 33183, 33186). Precio por visita desde $139. El mismo Pro por servicio. Sin contratos. Seguro para piedra y madera. Reserva en unos 2 minutos.",
 
   "Cleaning uses interior square footage: up to 1,400, 2,200, 3,200, 4,800 or 7,000 sq ft, with bathroom limits. Above 7,000 needs a walkthrough. Lawn uses grass only: up to 3,000, 7,000 or 12,000 sq ft. Car Care uses your vehicle size.": "Limpieza usa los pies cuadrados interiores: hasta 1,400, 2,200, 3,200, 4,800 o 7,000, con límites de baños. Más de 7,000 requiere una visita para cotizar. Grama cuenta solo la grama: hasta 3,000, 7,000 o 12,000 pies². Cuidado del Auto usa el tamaño del vehículo.",
   "We verify cleaning and lawn size before conversion. A larger size needs your approval before paying. A smaller size lowers the price; we tell you. Your founding rate card stays locked.": "Verificamos el tamaño de limpieza y grama antes de activar el pago. Un tamaño mayor necesita tu aprobación antes de pagar. Si es menor, bajamos el precio y te avisamos. Tu tarifa de fundador sigue fija.",
@@ -276,7 +276,10 @@ const translations: Record<string, string> = {
   "Photo Verified Every Visit": "Fotos Verificadas en Cada Visita",
   "No Long-Term Contracts": "Sin Contratos a Largo Plazo",
 
-  "Serving Kendall & Pinecrest": "Sirviendo Kendall y Pinecrest",
+  "Serving Pinecrest, Kendall & Kendall West": "Sirviendo Pinecrest, Kendall y Kendall West",
+  "Pricing is announced at opening. Join the priority list and you hear first.": "Los precios se anuncian en la apertura. Únete a la lista prioritaria y te avisamos primero.",
+  "3-row SUVs, full-size trucks and vans are size 3: a size, never a surcharge. Commercial vans and lifted trucks are quoted individually.": "Las SUV de 3 filas, camionetas grandes y vans son tamaño 3: un tamaño, nunca un recargo. Las vans comerciales y camionetas elevadas se cotizan de forma individual.",
+  "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). 3 washes a month plus 2 full details a year. Priority list open. Pricing announced at opening.": "Cuidado del auto en tu casa en Pinecrest y Kendall (33156, 33183, 33186). 3 lavados al mes más 2 detalles completos al año. Lista prioritaria abierta. Precios anunciados en la apertura.",
   "One Monthly Plan": "Un Plan Mensual",
   "No Rebooking": "Sin Reagendar",
   "One Simple Monthly Plan": "Un Solo Plan Mensual",
@@ -602,7 +605,7 @@ const translations: Record<string, string> = {
   "Set it and forget it": "Configúralo y olvídate",
   "Pause, skip, or cancel anytime from your dashboard.": "Pausa, omite o cancela cuando quieras desde tu panel.",
   "Same Pro": "El Mismo Pro",
-  "Your same pro every visit, not a rotating marketplace roster.":
+  "Your same Pro every visit, not a rotating marketplace roster.":
     "Tu mismo profesional en cada visita, no profesionales rotativos de la app.",
   "Photo-Verified": "Verificado con Fotos",
   "Before-and-after photos from every visit, sent to your phone.":
@@ -813,7 +816,7 @@ const translations: Record<string, string> = {
     "Dos o más servicios — eliges 1 servicio adicional premium gratis cada mes",
   "Your choice from the add-on list, applied automatically at checkout":
     "Tú eliges de la lista de servicios adicionales, se aplica automáticamente al pagar",
-  "One subscription, one bill — the same pro for each service, every visit":
+  "One subscription, one bill — the same Pro for each service, every visit":
     "Una suscripción, una factura — el mismo profesional para cada servicio, en cada visita",
   "Same locked price every month": "El mismo precio fijo cada mes",
   "Cancel or adjust anytime": "Cancela o ajusta cuando quieras",
@@ -1083,7 +1086,7 @@ const translations: Record<string, string> = {
   "Built on Accountability": "Construido sobre la Responsabilidad",
   "Every visit gets photo verification after the service, and a named point of contact on every job.":
     "Cada visita recibe verificación con fotos después del servicio y un contacto asignado en cada trabajo.",
-  "The same pro for each service, every visit — with photo verification submitted after the service.":
+  "The same Pro for each service, every visit — with photo verification submitted after the service.":
     "El mismo profesional para cada servicio, en cada visita — con verificación fotográfica enviada después del servicio.",
   "Not happy? We make it right within 24 hours — re-service or credit, no questions asked.":
     "¿No quedaste satisfecho? Lo resolvemos dentro de 24 horas — repetimos el servicio o te damos un crédito, sin preguntas.",
@@ -1232,15 +1235,15 @@ const translations: Record<string, string> = {
   "8. Satisfaction": "8. Satisfacción",
   "Notify us within 48 hours of any service issue.":
     "Notifícanos dentro de 48 horas sobre cualquier problema con el servicio.",
-  "The same pro for each service, every visit.": "El mismo profesional para cada servicio, en cada visita.",
-  "The same pro for each service, every visit": "El mismo profesional para cada servicio, en cada visita",
+  "The same Pro for each service, every visit.": "El mismo profesional para cada servicio, en cada visita.",
+  "The same Pro for each service, every visit": "El mismo profesional para cada servicio, en cada visita",
   "The Same Pro for Each Service, Every Visit": "El Mismo Profesional para Cada Servicio, en Cada Visita",
   "Consistent specialist": "Especialista constante",
-  "Choose a Pro for this service whenever possible. The same pro for each service, every visit.":
+  "Choose a Pro for this service whenever possible. The same Pro for each service, every visit.":
     "Elige un profesional para este servicio cuando sea posible. El mismo profesional para cada servicio, en cada visita.",
-  "Set it once. We handle the rest — scheduling, reminders, the same pro for each service, every visit.":
+  "Set it once. We handle the rest — scheduling, reminders, the same Pro for each service, every visit.":
     "Configúralo una vez. Nosotros nos encargamos del resto — programación, recordatorios y el mismo profesional para cada servicio, en cada visita.",
-  "A quick form to sign up. The same pro for each service, every visit. Locked price.":
+  "A quick form to sign up. The same Pro for each service, every visit. Locked price.":
     "Un formulario rápido para inscribirte. El mismo profesional para cada servicio, en cada visita. Precio fijo.",
   "9. SMS Communications": "9. Comunicaciones por SMS",
   "By checking the SMS consent box and providing your phone number, you expressly consent to receive recurring automated promotional and informational text messages from Tidy Home Concierge LLC, including service updates, appointment reminders, and exclusive offers, at the phone number provided. Message frequency varies.":

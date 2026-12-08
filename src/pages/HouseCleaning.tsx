@@ -16,7 +16,7 @@ const config: ServiceLandingConfig = {
   subhead:
     "Professional house cleaning, handled for you. Weekly, biweekly, or monthly.",
   intentConfirm:
-    "The same pro for each service, every visit. Locked monthly price. Cancel anytime.",
+    "The same Pro for each service, every visit. Locked monthly price. Cancel anytime.",
   systemBridge:
     "Tidy isn't just cleaning — it's a system for your entire home.",
   ctaPrimaryLabel: "Reserve your spot",
@@ -24,7 +24,7 @@ const config: ServiceLandingConfig = {
   priceAnchor: "From $139 a month",
   stickyLabel: "House Cleaning · from $139 a month",
   savingsCallout:
-    "One-off cleanings in Pinecrest average **$180–$260**. Our plans start at **$139 a month** — with the same pro for each service, every visit.",
+    "One-off cleanings in Pinecrest average **$180–$260**. Our plans start at **$139 a month** — with the same Pro for each service, every visit.",
   heroImage: heroDesktopAsset.url,
   heroImageWebp: heroDesktopWebp.url,
   heroImageMobile: heroMobileAsset.url,
@@ -37,7 +37,7 @@ const config: ServiceLandingConfig = {
       price: "$139",
       cadence: "/mo",
       planSlug: "monthly",
-      description: "One visit per month, with the same pro for each service, every visit.",
+      description: "One visit per month, with the same Pro for each service, every visit.",
       isFromPrice: true,
       visitNote: "1 visit a month · $139 a visit",
       sizeNote: SIZE_NOTE,
@@ -79,7 +79,7 @@ const config: ServiceLandingConfig = {
   trustCards: [
     {
       title: "Consistent specialist",
-      body: "The same pro for each service, every visit.",
+      body: "The same Pro for each service, every visit.",
     },
     {
       title: "Photo-Verified",
@@ -110,7 +110,7 @@ const config: ServiceLandingConfig = {
     },
     {
       q: "Who does the cleaning?",
-      a: "Screened professionals. The same pro for each service, every visit.",
+      a: "Screened professionals. The same Pro for each service, every visit.",
     },
     {
       q: "How is scheduling handled?",

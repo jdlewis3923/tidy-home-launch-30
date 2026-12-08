@@ -1,3 +1,4 @@
 - Photos are real stock only; every photo's source page is listed in `PHOTO-CREDITS.md`, and email photos live in storage under `brand/email/real/` (PHOTO_BASE in `_shared/email-brand.ts`). No generated images, renders or videos; where no real photo fits, use icons or text layouts — why: owner rule (7 Dec 2026), and a picture without a listed source is treated as AI.
 
 - Owner-authorized brand edits of licensed real photos use separate versioned pointers, source/license credits and data-brand-edit="true" on rendered photos (including email); never generate scenes, never brand identifiable people, and match uniforms only to real vest references — why: preserve photographic truth and make future crew-shoot swaps traceable.
+- The home page hero (moving image and its stills) is permanent: never replace, re-grade, re-crop or edit it in any pass — why: owner rule (8 Dec 2026).

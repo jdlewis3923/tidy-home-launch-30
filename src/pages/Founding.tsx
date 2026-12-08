@@ -967,7 +967,7 @@ export default function Founding() {
             <ul className="founding-benefits-grid">
               {FOUNDING_BENEFITS.map((b, index) => {
                 const Icon = [LockKeyhole, Star, Gift, UserRoundCheck][index];
-                return <li key={b} style={{ animationDelay: `${index * 110}ms` }}><span><Icon aria-hidden="true" /></span><strong>{t(b).replace("same pro ", "same Pro ")}</strong></li>;
+                return <li key={b} style={{ animationDelay: `${index * 110}ms` }}><span><Icon aria-hidden="true" /></span><strong>{t(b).replace("same Pro ", "same Pro ")}</strong></li>;
               })}
             </ul></>
           )}

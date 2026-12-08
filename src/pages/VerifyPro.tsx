@@ -233,7 +233,7 @@ const VET_CARDS = [
   {
     Icon: UserRound,
     label: "Consistent service teams",
-    line: "The same pro for each service, every visit.",
+    line: "The same Pro for each service, every visit.",
   },
 ];
 
