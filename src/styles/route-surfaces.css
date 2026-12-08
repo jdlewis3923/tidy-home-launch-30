@@ -2098,3 +2098,46 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .site-compare .founding-compare-section { width: calc(100% - 28px); padding-top: 52px; }
 }
 .site-compare .founding-compare-section h2::after { content: none !important; }
+
+/* ── /founding steps 3–5 friction pass (Dec 8 2026): compact size cards, bath stepper, value frequency, reserve summary ── */
+.founding-landing .founding-autosize-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; height: auto; padding: 0; margin-top: 4px; color: hsl(var(--navy)); font-size: .86rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.founding-landing .founding-autosize-link svg { width: 16px; height: 16px; }
+.founding-stacked-title .founding-address-estimate { margin: 8px 0 0; }
+.founding-landing .founding-quote-card .founding-size-grid,
+.founding-landing .founding-quote-card .founding-size-grid-three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.founding-landing .founding-quote-card .founding-size-option,
+.founding-landing .founding-quote-card .founding-size-grid-three .founding-size-option { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-content: center; align-items: center; column-gap: 8px; row-gap: 1px; min-height: 72px; padding: 9px 9px 9px 10px; border-radius: 12px; }
+.founding-landing .founding-size-option .founding-size-icon { grid-row: 1 / span 3; width: 22px; height: 22px; margin: 0; align-items: center; justify-content: center; }
+.founding-landing .founding-size-option .founding-size-icon svg { width: 22px; height: 22px; stroke-width: 2; }
+.founding-landing .founding-size-option > strong,
+.founding-landing .founding-size-grid-three .founding-size-option strong { grid-column: 2; padding-right: 22px; font-size: 14px; line-height: 1.2; white-space: normal; }
+.founding-landing .founding-size-option .founding-size-range,
+.founding-landing .founding-size-grid-three .founding-size-range { grid-column: 2; font-size: 11.5px; line-height: 1.25; white-space: normal; letter-spacing: -.01em; }
+.founding-landing .founding-size-option .founding-size-hint { grid-column: 2; font-size: 11px; line-height: 1.25; white-space: normal; color: hsl(var(--ink-faint)); }
+.founding-landing .founding-size-option .founding-size-radio,
+.founding-landing .founding-size-grid-three .founding-size-radio { top: 8px; right: 8px; width: 18px; height: 18px; }
+.founding-landing .founding-size-radio svg { width: 12px; height: 12px; }
+.founding-bath-stepper { display: inline-grid; grid-template-columns: 48px minmax(64px, auto) 48px; align-items: center; gap: 10px; }
+.founding-landing .founding-bath-stepper button { width: 48px; height: 48px; padding: 0; border: 2px solid hsl(var(--navy)); border-radius: 999px; background: hsl(var(--card)); color: hsl(var(--navy)); }
+.founding-landing .founding-bath-stepper button:disabled { border-color: hsl(var(--border)); color: hsl(var(--ink-faint)); opacity: 1; }
+.founding-bath-stepper button svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.founding-bath-stepper output { text-align: center; font-size: 26px; font-weight: 800; color: hsl(var(--navy)); font-variant-numeric: tabular-nums; }
+.founding-landing .founding-quote-card .founding-frequency-list { grid-template-columns: 1fr; gap: 8px; }
+.founding-landing .founding-quote-card .founding-frequency-list .founding-frequency-option { justify-content: space-between; min-height: 48px; height: auto; padding: 10px 14px; font-size: 14px; text-align: left; white-space: normal; }
+@media (min-width: 768px) {
+  .founding-landing .founding-quote-card .founding-size-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .founding-landing .founding-quote-card .founding-size-grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .founding-landing .founding-quote-card .founding-size-option,
+  .founding-landing .founding-quote-card .founding-size-grid-three .founding-size-option { min-height: 76px; padding: 10px 32px 10px 12px; }
+  .founding-landing .founding-quote-card .founding-frequency-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .founding-editor-footer.is-ready { position: sticky; bottom: 0; z-index: 5; margin: 0 -12px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: hsl(var(--card)); box-shadow: 0 -8px 20px hsl(var(--navy) / .08); }
+}
+.founding-reserve-summary { border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 12px 14px; text-align: left; }
+.founding-reserve-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid hsl(var(--border)); color: hsl(var(--navy)); }
+.founding-reserve-total span { font-size: .8rem; font-weight: 700; }
+.founding-reserve-total strong { font-size: 1.35rem; font-weight: 800; }
+.founding-reserve-summary ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.founding-reserve-summary li { display: flex; align-items: flex-start; gap: 8px; font-size: .84rem; line-height: 1.35; color: hsl(var(--ink)); }
+.founding-reserve-summary li svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: hsl(var(--navy)); }

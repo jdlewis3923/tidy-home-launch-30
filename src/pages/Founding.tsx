@@ -83,12 +83,12 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 const heroMotionOk = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && !window.matchMedia(REDUCED).matches;
 const livingRoom = livingRoomAsset.url, tropicalLawn = tropicalLawnAsset.url, suvThumb = suvThumbAsset.url;
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
-import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Home, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
+import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Home, Leaf, LockKeyhole, MapPin, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
 import { usePageOpen } from "@/hooks/usePageOpen";
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion";
 import { partnerFor, hoodFor, heardFromSrc, partnerBanner } from "@/lib/partners";
-import { priceLine, totalLine, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
+import { priceLine, totalLine, visitsPerMonth } from "@/lib/priceDisplay";
 import { parseFoundingLink, linkIsPriced } from "@/lib/foundingLink";
 import { toEstimate, withTurfCheck, ESTIMATE_NOTE, TURF_CHECKS, TURF_CHECK_QUESTION, type AddressEstimate } from "@/lib/addressEstimate";
 import { useCarBooking } from "@/hooks/useCarBooking";
@@ -97,7 +97,7 @@ import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
 import LegalRow from "@/components/trust/LegalRow";
 import { TRUST_BADGES } from "@/lib/brand";
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
-import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, servicePriceLines, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR } from "@/lib/foundingTrust";
+import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, servicePriceLines, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -108,7 +108,7 @@ type State = {
   cleaningRange?: SizeSelection | null; yearly?: boolean;
   walkthroughSlot?: string;
   heardFrom?: string; priceSeen?: boolean; estimate?: AddressEstimate | null;
-  editingService?: Svc; sizeChoices?: Svc[]; frequencyChoices?: Svc[]; completedSizes?: Svc[];
+  editingService?: Svc; bathsSet?: boolean; sizeChoices?: Svc[]; frequencyChoices?: Svc[]; completedSizes?: Svc[];
   cadence: Record<"cleaning" | "lawn", CanonCadence>; gifts: string[];
   first: string; last: string; email: string; phone: string; street: string; sms: boolean; emailOpt?: boolean;
   day: string; time: "morning" | "afternoon";
@@ -486,6 +486,8 @@ export default function Founding() {
   const partnerCreditLine = partner ? (esL ? `Crédito de ${partner.name}: −$${partner.creditCents / 100} en tu primer mes` : `${partner.name} credit: −$${partner.creditCents / 100} on your first month`) : "";
 
   const scopeGroups = useMemo(() => groupsFor(services), [services]);
+  // Car Care keeps its own required spigot/outlet acknowledgment; cleaning and lawn share one agreement.
+  const singleAgree = services.includes("detailing") ? undefined : STEPS_COPY.scopeAgree[language === "es" ? "es" : "en"];
   const [scopeChecked, setScopeChecked] = useState<Partial<Record<ScopeGroup, boolean>>>({});
   const [outlet, setOutlet] = useState<boolean | null>(null);
   const [spigot, setSpigot] = useState<boolean | null>(null);
@@ -499,7 +501,7 @@ export default function Founding() {
     track("submit_attempt", {});
     const acc = await recordScopeAcceptance({
       groups: scopeGroups, email: s.email, language: language === "es" ? "es" : "en", surface: "founding",
-      checkboxText: Object.fromEntries(scopeGroups.map((g) => [g, checkboxText(g, language)])),
+      checkboxText: Object.fromEntries(scopeGroups.map((g) => [g, singleAgree ?? checkboxText(g, language)])),
     });
     if (!acc.ok) { track("submit_failed", { reason: "scope acceptance not saved" }); setBusy(false); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
     const body = {
@@ -573,7 +575,7 @@ export default function Founding() {
     if (!estimate) { set({ estimate: null }); track("address_estimate", { outcome: "not_found" }); return; }
     const picked: Svc[] = [];
     const patch: Partial<State> = { estimate, street: estimate.street };
-    if (estimate.cleaning_range) { patch.cleaningRange = estimate.cleaning_range; if (estimate.cleaning_baths) patch.baths = estimate.cleaning_baths; picked.push("cleaning"); }
+    if (estimate.cleaning_range) { patch.cleaningRange = estimate.cleaning_range; if (estimate.cleaning_baths) { patch.baths = estimate.cleaning_baths; patch.bathsSet = true; } picked.push("cleaning"); }
     if (estimate.lawn_size) { patch.lawn = estimate.lawn_size as Lawn; picked.push("lawn"); }
     patch.sizeChoices = [...new Set([...(s.sizeChoices ?? []), ...picked])];
     set(patch);
@@ -799,13 +801,13 @@ export default function Founding() {
               </div>
             )}
 
-            {s.step === "sizes" && services.length > 0 && <AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} />}
             {s.step === "sizes" && services.length > 0 && (
               <FoundingSizeEditor language={language} services={services} bathrooms={s.baths}
                 frequencyFor={frequencyFor} sizeFor={sizeForEditor}
-                onSize={(service, size) => set({ ...(service === 'cleaning' ? { cleaningRange: size } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] })}
+                header={<AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} />}
+                onSize={(service, size) => set({ ...(service === 'cleaning' ? { cleaningRange: size, ...(typeof size === 'number' && !s.bathsSet ? { baths: typicalBaths(size) } : {}) } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] })}
                 onCadence={(service, cadence) => { if (service !== 'detailing') set({ cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
-                onBathrooms={baths => set({ baths })}
+                onBathrooms={baths => set({ baths, bathsSet: true })}
                 estimateNote={s.estimate ? { cleaning: s.estimate.living_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.living_sqft.toLocaleString('en-US')} ${esL ? 'pies² habitables' : 'sq ft living area'}. ${ESTIMATE_NOTE[lang]}` : undefined, lawn: s.estimate.turf_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.turf_sqft.toLocaleString('en-US')} ${esL ? 'pies² de grama' : 'sq ft of grass'}. ${ESTIMATE_NOTE[lang]}` : undefined } : undefined}
                 onContinue={() => go('price', { completedSizes: [...services] })}
                 onBack={back} />
@@ -817,7 +819,7 @@ export default function Founding() {
                 {priced.length > 0 && (
                   <div className="founding-price-stats text-center">
                     <Stat label={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? (language === 'es' ? 'Pago anual' : 'Yearly payment') : t("Monthly total")} value={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? `$${(cleaningAnnualCents(priced[0].size as CleaningSize,priced[0].cadence)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}` : <Ticker n={total} suffix={per} />} big className="founding-price-total" />
-                    <Stat label={t("Visits a month")} value={visitsLabel(Math.round(visitsShown * 10) / 10)} />
+                    <Stat label={t("Visits a month")} value={<span data-testid="founding-visits">{aboutVisits(visitsShown, lang)}</span>} />
                     <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
                 )}
@@ -901,7 +903,8 @@ export default function Founding() {
                     <option value="">{esL ? "Sin preferencia" : "No preference"}</option>{DAYS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
                   </select>
                 </Field>
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("Time of day")}>
+                <p id="f-time-label" className="text-xs font-semibold">{STEPS_COPY.time[lang]}</p>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="f-time-label">
                   {(["morning", "afternoon"] as const).map((v) => <Button variant="ghost" key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</Button>)}
                 </div>
                 <p className="text-xs text-ink-faint">{t("Mon–Sat, 8:00 AM – 6:00 PM ET.")}</p>
@@ -918,10 +921,13 @@ export default function Founding() {
                     <OutletQuestion value={outlet} onChange={setOutlet} />
                   </div>
                 )}
-                <ScopeAcceptChecks groups={scopeGroups} checked={scopeChecked} onChange={setScopeChecked} cleaningSize={typeof cleanSize === 'number' ? cleanSize : null} />
+                <ScopeAcceptChecks groups={scopeGroups} checked={scopeChecked} onChange={setScopeChecked} cleaningSize={typeof cleanSize === 'number' ? cleanSize : null} single={singleAgree} />
                 {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
                 {partner && <p className="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
-                <p className="founding-reserve-launch">{(l => l ? `${l}. ` : "")(startsLine(launchCfg, lang, services, 'long', true))}{t("No charge today — we'll confirm your day and your Pro the week before, and set up payment then.")}</p>
+<div className="founding-reserve-summary" data-testid="founding-reserve-summary">
+                  {priced.length > 0 && <p className="founding-reserve-total"><span>{STEPS_COPY.planTotal[lang]}</span><strong>{money(total)}{per}</strong></p>}
+                  <ul><li><Check aria-hidden="true" />{STEPS_COPY.noCharge[lang]}</li><li><CalendarDays aria-hidden="true" />{FIRST_VISITS_LINE[lang]}</li><li><ShieldCheck aria-hidden="true" />{STEPS_COPY.guarantee[lang]}</li></ul>
+                </div>
                 <AfterReserveSteps lang={lang} compact />
                 <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!formOk || !scopeOk || busy}>{busy ? t("Saving…") : t("Reserve my spot — no charge")}</Button></ConsentContinue>
                 <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={back}>← {t("Back to my price")}</Button>
@@ -1106,6 +1112,7 @@ function TextMyPrice({ zip, services, src, lang, step, total, startOpen = false,
 /** Optional street address right after the ZIP: county records pre-select the sizes. Skipping is always allowed. */
 function AddressEstimateField({ zip, street, es, estimate, onStreet, onEstimate }: { zip: string; street: string; es: boolean; estimate: AddressEstimate | null; onStreet: (street: string) => void; onEstimate: (estimate: AddressEstimate | null) => void }) {
   const [state, setState] = useState<"idle" | "busy" | "missed">("idle");
+  const [open, setOpen] = useState(!!estimate);
   const current = estimate && estimate.zip === zip && estimate.street === street.trim() ? estimate : null;
   const lookup = async () => {
     const value = street.trim();
@@ -1116,9 +1123,10 @@ function AddressEstimateField({ zip, street, es, estimate, onStreet, onEstimate 
     onEstimate(found);
     setState(found ? "idle" : "missed");
   };
+  if (!open) return <Button type="button" variant="link" className="founding-autosize-link" data-testid="founding-autosize-link" aria-expanded={false} onClick={() => setOpen(true)}><MapPin aria-hidden="true" />{STEPS_COPY.autosize[es ? "es" : "en"]}</Button>;
   return (
     <div className="founding-address-estimate" data-testid="founding-address-estimate">
-      <label htmlFor="fa-street">{STEP_BAR.autosize[es ? "es" : "en"]}</label>
+      <label htmlFor="fa-street">{STEPS_COPY.autosize[es ? "es" : "en"]}</label>
       <div className="founding-address-row">
         <input id="fa-street" autoComplete="street-address" placeholder={es ? "Dirección, ej. 12345 SW 120 St" : "Street address, e.g. 12345 SW 120 St"} value={street} onChange={e => { onStreet(e.target.value); if (state === "missed") setState("idle"); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void lookup(); } }} />
         <Button type="button" variant="outline" disabled={street.trim().length < 5 || state === "busy"} onClick={() => void lookup()}>{state === "busy" ? (es ? "Buscando…" : "Looking up…") : (es ? "Medir" : "Auto-size")}</Button>

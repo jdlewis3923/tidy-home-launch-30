@@ -2,7 +2,7 @@
  * Trust and clarity copy for /founding, the home page and the service pages (EN + Miami Spanish, always "tú") and the small rules behind it.
  * Prices and visit counts come from the pricing canon; review text is always verbatim.
  */
-import { BILLED_MONTHLY, SIZE_PRICES } from "@/lib/pricing-canon";
+import { BILLED_MONTHLY, SIZE_PRICES, CLEANING_PER_VISIT, PER_VISIT_PRICES, CLEANING_BANDS } from "@/lib/pricing-canon";
 import { perVisitPrice, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
 import { shortName, type GoogleReview } from "@/lib/googleReviews";
 
@@ -169,5 +169,43 @@ export const STEP_BAR = {
   count: (n: number, lang: Lang) => lang === "es" ? `${n} ${n === 1 ? "servicio seleccionado" : "servicios seleccionados"}` : `${n} ${n === 1 ? "service" : "services"} selected`,
   next: { en: "Next: your price", es: "Siguiente: tu precio" } as Copy,
   hint: { en: "Choose at least one service", es: "Elige al menos un servicio" } as Copy,
-  autosize: { en: "Auto-size my home (optional)", es: "Medir mi casa automáticamente (opcional)" } as Copy,
+};
+
+/** ── /founding steps 3–5 (Dec 8 2026 friction pass) ── */
+/** Real per-visit saving of a cadence against once a month, for the chosen size (size 1 until one is picked). */
+export function cadenceSavingPct(service: "cleaning" | "lawn", size: number | null, cadence: "monthly" | "biweekly" | "weekly"): number {
+  const table = service === "cleaning" ? CLEANING_PER_VISIT : PER_VISIT_PRICES.lawn;
+  const row = (table as Record<number, Record<string, number>>)[size ?? 1] ?? (table as Record<number, Record<string, number>>)[1];
+  return Math.round((1 - row[cadence] / row.monthly) * 100);
+}
+const CADENCE_NAME = { monthly: { en: "Once a month", es: "Una vez al mes" }, biweekly: { en: "Every 2 weeks", es: "Cada 2 semanas" }, weekly: { en: "Weekly", es: "Cada semana" } };
+/** "Every 2 weeks · save 8% a visit" */
+export function frequencyLabel(service: "cleaning" | "lawn", size: number | null, cadence: "monthly" | "biweekly" | "weekly", lang: Lang): string {
+  const pct = cadenceSavingPct(service, size, cadence);
+  const name = CADENCE_NAME[cadence][lang];
+  return pct > 0 ? `${name} · ${lang === "es" ? `ahorra ${pct}% por visita` : `save ${pct}% a visit`}` : name;
+}
+/** Bathroom stepper: 1 to 7 ("7+") in half steps. */
+export const BATHS_MIN = 1, BATHS_MAX = 7;
+export function stepBaths(value: string, dir: 1 | -1): string {
+  const n = Number(value) || BATHS_MIN;
+  return String(Math.min(BATHS_MAX, Math.max(BATHS_MIN, Math.round((n + dir * 0.5) * 2) / 2)));
+}
+export const bathsLabel = (value: string) => (Number(value) >= BATHS_MAX ? "7+" : value);
+/** Typical bathroom count for a home size: one per size step, never above what the size allows, so the default never moves the price. */
+export function typicalBaths(size: number): string {
+  const band = CLEANING_BANDS.find(b => b.size === size);
+  return String(band ? Math.min(band.size, band.baths) : BATHS_MIN);
+}
+/** "About 4" visits a month on the price step; exact visits stay in each service line. */
+export const aboutVisits = (n: number, lang: Lang) => `${lang === "es" ? "Aprox." : "About"} ${Math.max(1, Math.round(n))}`;
+export const STEPS_COPY = {
+  autosize: { en: "Auto-size from my address", es: "Medir con mi dirección" } as Copy,
+  seePrice: { en: "See my price", es: "Ver mi precio" } as Copy,
+  /** One agreement for every selected service (replaces one checkbox per service). */
+  scopeAgree: { en: "I've reviewed what's included for my services, and I understand my Pros use my home's water and electricity during visits.", es: "Revisé lo que incluyen mis servicios y entiendo que mis Pros usan el agua y la electricidad de mi casa durante las visitas." } as Copy,
+  time: { en: "Preferred time (optional)", es: "Horario preferido (opcional)" } as Copy,
+  noCharge: { en: "No charge today", es: "Sin cargo hoy" } as Copy,
+  guarantee: { en: "48-hour Service Guarantee: if it's not right, we return and make it right at no charge.", es: "Garantía de Servicio de 48 horas: si algo no queda bien, regresamos y lo corregimos sin costo." } as Copy,
+  planTotal: { en: "Plan total", es: "Total del plan" } as Copy,
 };

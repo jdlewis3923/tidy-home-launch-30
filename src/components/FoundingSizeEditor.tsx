@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { Bath, CalendarDays, CarFront, Check, House, Leaf, ArrowRight, ArrowLeft, ClipboardList, Info, Ruler, LockKeyhole } from 'lucide-react';
+import { Bath, Minus, Plus, CalendarDays, CarFront, Check, House, Leaf, ArrowRight, ArrowLeft, ClipboardList, Info, Ruler, LockKeyhole } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { ScopeFull } from '@/components/scope/ServiceScope';
 import { useServiceScope, GROUP_SCOPES, GROUP_NAME, txt, type ScopeGroup } from '@/lib/serviceScope';
 import { CLEANING_BANDS, LAWN_BANDS, type CanonService, type CanonCadence, type SizeSelection } from '@/lib/pricing-canon';
 import { firstMissingSizeService } from '@/lib/foundingSizeEditor';
+import { frequencyLabel, stepBaths, bathsLabel, BATHS_MIN, BATHS_MAX } from '@/lib/foundingTrust';
 import homePhoto from '@/assets/founding-exterior-reference-600.webp';
 import lawnPhoto from '@/assets/founding-tropical-lawn-600.webp';
 import carPhoto from '@/assets/founding-suv-thumb-600.webp';
@@ -14,8 +15,6 @@ import carPhoto from '@/assets/founding-suv-thumb-600.webp';
 const icons = { cleaning: House, lawn: Leaf, detailing: CarFront };
 const photos = { cleaning: homePhoto, lawn: lawnPhoto, detailing: carPhoto };
 const scopeGroups: Record<CanonService, ScopeGroup> = { cleaning: 'cleaning', lawn: 'lawn', detailing: 'car_care' };
-const bathroomOptions = ['1', '2', '2.5', '3', '3.5', '4', '5', '5.5', '6', '6.5', '7'];
-const cadenceNames = { monthly: ['Once a month', 'Una vez al mes'], biweekly: ['Every 2 weeks', 'Cada 2 semanas'], weekly: ['Weekly', 'Cada semana'] };
 type Props = {
   language: string; services: CanonService[]; bathrooms: string;
   frequencyFor: (service: CanonService) => CanonCadence | null;
@@ -25,6 +24,8 @@ type Props = {
   onBathrooms: (value: string) => void; onContinue: () => void; onBack: () => void;
   /** Shown under a service's heading when its size was pre-selected from county records. */
   estimateNote?: Partial<Record<CanonService, string | undefined>>;
+  /** Optional helper shown under the heading (collapsed address auto-size). */
+  header?: React.ReactNode;
 };
 
 export default function FoundingSizeEditor(p: Props) {
@@ -52,6 +53,7 @@ export default function FoundingSizeEditor(p: Props) {
       <img src={homePhoto} alt="" width={600} height={400} loading="lazy" decoding="async" />
       <h2 className="founding-size-title"><span>{es ? 'Tamaño' : 'Size'}</span>{es ? ' y frecuencia' : ' and frequency'}</h2>
       <p className="founding-size-subtitle">{es ? `Cuéntanos sobre tu ${subjectLine}. Nosotros nos encargamos del resto.` : `Tell us about your ${subjectLine}. We'll handle the rest.`}</p>
+      {p.header}
     </div>
     {selected.map(service => {
       const Icon = icons[service];
@@ -72,14 +74,16 @@ export default function FoundingSizeEditor(p: Props) {
         {p.estimateNote?.[service] && <p className="founding-editor-note founding-estimate-note" data-testid={`founding-estimate-${service}`}><Info aria-hidden="true" />{p.estimateNote[service]}</p>}
         <div className={`founding-size-grid ${service !== 'cleaning' ? 'founding-size-grid-three' : ''}`} role="radiogroup" aria-label={service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño de la grama') : local('Vehicle size', 'Tamaño del vehículo')}>
           {options.map(option => <Button key={option.value} type="button" variant="ghost" role="radio" aria-checked={size === option.value} className="founding-size-option" data-track={option.title} data-size={option.value} onClick={() => p.onSize(service, option.value)}>
-            <span className="founding-size-icon" aria-hidden="true"><Icon style={{ width: 26 + Number(option.step) * 7, height: 26 + Number(option.step) * 7 }} /></span><span className="founding-size-radio" aria-hidden="true">{size === option.value && <Check />}</span>
+            <span className="founding-size-icon" aria-hidden="true"><Icon /></span><span className="founding-size-radio" aria-hidden="true">{size === option.value && <Check />}</span>
             <strong>{option.title}</strong>{option.range && <span className="founding-size-range">{option.range}</span>}{option.hint && <span className="founding-size-hint">{option.hint}</span>}
           </Button>)}
         </div>
         {service === 'cleaning' && <div className="founding-stacked-block">
           <h4 className="founding-stacked-subheading"><Bath aria-hidden="true" />{local('How many bathrooms?', '¿Cuántos baños?')}</h4>
-          <div className="founding-editor-segments founding-bathroom-segments" role="radiogroup" aria-label={local('Bathrooms', 'Baños')}>
-            {bathroomOptions.map(value => <Button key={value} type="button" variant="ghost" role="radio" aria-checked={p.bathrooms === value} data-track={`Bathrooms ${value}`} className="founding-frequency-option" onClick={() => p.onBathrooms(value)}>{value === '7' ? '7+' : value}</Button>)}
+          <div className="founding-bath-stepper" role="group" aria-label={local('Bathrooms', 'Baños')}>
+            <Button type="button" variant="outline" aria-label={local('Fewer bathrooms', 'Menos baños')} data-track={`Bathrooms ${stepBaths(p.bathrooms, -1)}`} disabled={!p.bathrooms || Number(p.bathrooms) <= BATHS_MIN} onClick={() => p.onBathrooms(stepBaths(p.bathrooms, -1))}><Minus aria-hidden="true" /></Button>
+            <output data-testid="founding-baths" aria-live="polite">{p.bathrooms ? bathsLabel(p.bathrooms) : '–'}</output>
+            <Button type="button" variant="outline" aria-label={local('More bathrooms', 'Más baños')} data-track={`Bathrooms ${p.bathrooms ? stepBaths(p.bathrooms, 1) : '1'}`} disabled={Number(p.bathrooms) >= BATHS_MAX} onClick={() => p.onBathrooms(p.bathrooms ? stepBaths(p.bathrooms, 1) : '1')}><Plus aria-hidden="true" /></Button>
           </div>
           <p className="founding-editor-note founding-bathroom-note"><Info aria-hidden="true" />{local('More bathrooms than your size allows moves your home up one size.', 'Más baños de los permitidos suben tu casa un tamaño.')}</p>
         </div>}
@@ -90,15 +94,15 @@ export default function FoundingSizeEditor(p: Props) {
         <div className="founding-stacked-block">
           {service === 'detailing' ? <div className="founding-car-inclusion"><LockKeyhole aria-hidden="true" /><span>{local('3 washes a month + 2 full details a year', '3 lavados al mes + 2 detalles completos al año')}</span><Check aria-hidden="true" /></div>
             : <><div className="founding-frequency-heading"><span className="founding-editor-icon"><CalendarDays aria-hidden="true" /></span><div><h4>{local('How often?', '¿Con qué frecuencia?')}</h4><p>{service === 'cleaning' ? local('Choose your cleaning frequency.', 'Elige la frecuencia de limpieza.') : local('Choose your lawn care frequency.', 'Elige la frecuencia del cuidado de la grama.')}</p></div></div>
-              <div className="founding-editor-segments" role="radiogroup" aria-label={local('Frequency', 'Frecuencia')}>
-                {(['monthly', 'biweekly', 'weekly'] as const).map(value => <Button key={value} variant="ghost" type="button" role="radio" aria-checked={cadence === value} data-track={cadenceNames[value][es ? 1 : 0]} data-frequency={value} className="founding-frequency-option" onClick={() => p.onCadence(service, value)}>{cadenceNames[value][es ? 1 : 0]}{cadence === value && <span className="founding-pill-check"><Check /></span>}</Button>)}
+              <div className="founding-editor-segments founding-frequency-list" role="radiogroup" aria-label={local('Frequency', 'Frecuencia')}>
+                {(['monthly', 'biweekly', 'weekly'] as const).map(value => <Button key={value} variant="ghost" type="button" role="radio" aria-checked={cadence === value} data-track={frequencyLabel(service, null, value, 'en').split(' · ')[0]} data-frequency={value} className="founding-frequency-option" onClick={() => p.onCadence(service, value)}>{frequencyLabel(service, typeof size === 'number' ? size : null, value, es ? 'es' : 'en')}{cadence === value && <span className="founding-pill-check"><Check /></span>}</Button>)}
               </div></>}
         </div>
         <div className="founding-included-box"><div className="founding-included-heading"><span className="founding-editor-icon"><ClipboardList aria-hidden="true" /></span><h4>{local("What's included", 'Qué incluye')}</h4></div><ul>{included.map(row => <li key={row.id}>{txt(row, p.language)}</li>)}</ul></div>
         <Button type="button" variant="link" className="founding-included-link" onClick={() => setScopeOpen(group)}>{local('See everything included and not included', 'Ver todo lo que incluye y no incluye')} →</Button>
       </section>;
     })}
-    <div className="founding-editor-footer"><Button type="button" variant="outline" className="founding-editor-back" onClick={p.onBack}><ArrowLeft aria-hidden="true" />{local('Back', 'Atrás')}</Button><Button type="button" variant="ghost" className="founding-editor-continue" aria-disabled={incomplete !== null} onClick={continueToPrice}>{local('See my price', 'Ver mi precio')}<ArrowRight aria-hidden="true" /></Button></div>
+    <div className={`founding-editor-footer ${incomplete === null ? 'is-ready' : ''}`} data-testid="founding-size-footer"><Button type="button" variant="outline" className="founding-editor-back" onClick={p.onBack}><ArrowLeft aria-hidden="true" />{local('Back', 'Atrás')}</Button><Button type="button" variant="ghost" className="founding-editor-continue" aria-disabled={incomplete !== null} onClick={continueToPrice}>{local('See my price', 'Ver mi precio')}<ArrowRight aria-hidden="true" /></Button></div>
     <Sheet open={scopeOpen !== null} onOpenChange={open => { if (!open) setScopeOpen(null); }}><SheetContent side="bottom" className="founding-landing founding-editor-scope-sheet"><SheetHeader><SheetTitle>{scopeOpen ? GROUP_NAME[scopeOpen][es ? 1 : 0] : ''}</SheetTitle><SheetDescription>{local("Exactly what each visit includes and doesn't.", 'Exactamente lo que incluye y no incluye cada visita.')}</SheetDescription></SheetHeader>{scopeOpen && <ScopeFull group={scopeOpen} opts={{ monthlyLawn: p.frequencyFor('lawn') === 'monthly', weekly: p.frequencyFor('cleaning') === 'weekly' }} />}</SheetContent></Sheet>
   </div>;
 }

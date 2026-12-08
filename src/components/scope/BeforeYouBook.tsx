@@ -15,10 +15,12 @@ export interface ReviewProps {
   onChange: (next: Partial<Record<ScopeGroup, boolean>>) => void;
   cleaningSize?: number | null; selectedAddons?: string[];
   onAddonsChange?: (keys: string[]) => void;
+  /** One agreement sentence covering every listed service (no per-service checkbox). */
+  single?: string;
 }
-function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = [], onAddonsChange }: {
+function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = [], onAddonsChange, single }: {
   group: ScopeGroup; checked: boolean; onCheck: (v: boolean) => void;
-  cleaningSize?: number | null; selectedAddons?: string[]; onAddonsChange?: (keys: string[]) => void;
+  cleaningSize?: number | null; selectedAddons?: string[]; onAddonsChange?: (keys: string[]) => void; single?: string;
 }) {
   const { language, t } = useLanguage(); const es = language === 'es';
   const scope = useServiceScope(); const catalog = useAddonCatalog();
@@ -64,7 +66,7 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
       </>}
     </div>
     </details>
-    <div className="mt-4"><ConsentCheckbox disabled={scope.isError} checked={checked} onCheckedChange={onCheck}>{checkboxText(group, language)}</ConsentCheckbox></div>
+    {!single && <div className="mt-4"><ConsentCheckbox disabled={scope.isError} checked={checked} onCheckedChange={onCheck}>{checkboxText(group, language)}</ConsentCheckbox></div>}
   </article>;
 }
 export default function BeforeYouBook({ groups, checked, onChange, ...props }: ReviewProps) {
@@ -76,6 +78,7 @@ export default function BeforeYouBook({ groups, checked, onChange, ...props }: R
   return <section className="space-y-4" data-before-you-book>
     <h2 className="text-xl font-bold text-foreground">{es ? 'Antes de reservar' : 'Before you book'}</h2>
     {groups.map(g => <ReviewCard key={g} group={g} checked={serviceChecks[g] === true} onCheck={v => { const next = { ...serviceChecks, [g]: v }; setServiceChecks(next); commit(next, terms); }} {...props} />)}
+    {props.single && <div data-testid="scope-agree-all"><ConsentCheckbox checked={groups.length > 0 && groups.every(g => serviceChecks[g] === true)} onCheckedChange={v => { const next = Object.fromEntries(groups.map(g => [g, v])); setServiceChecks(next); commit(next, terms); }}>{props.single}</ConsentCheckbox></div>}
     <ConsentCheckbox checked={terms} onCheckedChange={v => { setTerms(v); commit(serviceChecks, v); }}>{bookingTermsWording(language)}</ConsentCheckbox>
     <p className="checkout-legal flex flex-wrap gap-4 text-sm"><a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline">{es ? 'Términos de Servicio' : 'Terms of Service'}</a><a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">{es ? 'Política de Privacidad' : 'Privacy Policy'}</a></p>
   </section>;

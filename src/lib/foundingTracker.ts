@@ -44,8 +44,15 @@ export function setTrackerContext(next: Ctx) {
   ctx = { ...next, src: next.src?.slice(0, 60) || null, zip: next.zip && /^\d{5}$/.test(next.zip) ? next.zip : null };
   if (prevStep && prevStep !== next.step) {
     track("step_leave", { from: prevStep, to: next.step }, Date.now() - stepAt, prevStep);
-    stepAt = Date.now();
+    stepTime(prevStep);
   }
+}
+
+/** Seconds spent on a step since it was entered (or since the last report), so rows for one step add up. */
+function stepTime(step: string | undefined) {
+  const ms = Date.now() - stepAt;
+  stepAt = Date.now();
+  if (step && ms >= 1000) track("step_time", { seconds: Math.round(ms / 1000) }, ms, step);
 }
 
 const labelOf = (el: Element) => (el.getAttribute("data-track") || el.getAttribute("aria-label") || (el as HTMLElement).innerText || "").replace(/\s+/g, " ").trim().slice(0, 60);
@@ -89,9 +96,10 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
     errorsSent++; track("js_error", { message: msg.slice(0, 160) });
   };
   const onHide = () => {
-    if (document.visibilityState !== "hidden") return;
+    if (document.visibilityState !== "hidden") { stepAt = Date.now(); return; }
     const v = validity();
     const missing = Object.entries(v).filter(([, ok]) => !ok).map(([k]) => k).join(",");
+    stepTime(ctx?.step);
     track("page_leave", ctx?.step === "reserve" ? { missing } : {}, Date.now() - pageAt);
   };
   root.addEventListener("click", onClick, true);

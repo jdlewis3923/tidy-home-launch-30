@@ -18,6 +18,9 @@ describe('partner signs', () => {
   it('derives heard_from from src', () => {
     expect(heardFromSrc('hanger-33186')).toBe('door_hanger');
     expect(heardFromSrc('meta')).toBe('facebook_instagram');
+    expect(heardFromSrc('map')).toBe('google');
+    for (const src of ['home', 'cleaning-page', 'lawn-page', 'bundle-page']) expect(heardFromSrc(src)).toBe('other');
+    expect(heardFromSrc('')).toBeNull();
     expect(heardFromSrc('facebook')).toBe('facebook_instagram');
     expect(heardFromSrc('fbg-pinecrest')).toBe('facebook_instagram');
     expect(heardFromSrc('google')).toBe('google');
