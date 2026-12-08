@@ -358,16 +358,16 @@ export function freeAddons(state: ConfigState): number {
 // Exactly nine, three per service: each one every Pro in that service can
 // deliver with the kit already required of them. Retired add-ons stay switched
 // off in the catalog records and never return here.
-// giftEligible = may be picked as the free bundle add-on ($55 and under).
+// giftEligible = may be picked as the free bundle add-on (the owner's list in addon-catalog).
 export const addOnData: Record<string, { name: string; price: number; service: ServiceType; description: string; giftEligible: boolean }> = {
   // House Cleaning
   oven: { name: 'Inside Oven Clean', price: 45, service: 'cleaning', description: 'Deep clean inside your oven', giftEligible: true },
   fridge: { name: 'Inside Fridge Clean', price: 35, service: 'cleaning', description: 'Interior fridge scrub & wipe-down', giftEligible: true },
-  interiorWindows: { name: 'Interior Windows', price: 55, service: 'cleaning', description: 'Interior glass reachable from the floor — no ladder', giftEligible: true },
+  interiorWindows: { name: 'Interior Windows', price: 55, service: 'cleaning', description: 'Glass, sills and tracks — priced by home size, from $55', giftEligible: false },
 
   // Lawn Care
   weed: { name: 'Weed Removal — Garden Beds', price: 45, service: 'lawn', description: 'Manual weed pulling in beds', giftEligible: true },
-  leaf: { name: 'Leaf & Debris Cleanup', price: 55, service: 'lawn', description: 'Full yard leaf and debris removal', giftEligible: true },
+  leaf: { name: 'Leaf & Debris Cleanup — beds and heavy buildup', price: 55, service: 'lawn', description: 'Beds cleared and heavy leaf buildup removed', giftEligible: true },
   bedEdgeReset: { name: 'Bed Edge Reset', price: 65, service: 'lawn', description: 'Clean vertical edge cut where beds meet turf — mulch stays in, grass stays out', giftEligible: false },
 
   // Car care

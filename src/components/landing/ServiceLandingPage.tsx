@@ -1,5 +1,5 @@
 import { ScopeSummary } from "@/components/scope/ServiceScope";
-import { groupsFor, GROUP_SCOPES, useServiceScope, txt } from "@/lib/serviceScope";
+import { groupsFor, GROUP_SCOPES, SCOPE_HEADLINE, useServiceScope, txt } from "@/lib/serviceScope";
 import { Link } from "react-router-dom";
 import { Check, MapPin, Sparkles, ShieldCheck, BadgeCheck, Camera, Clock3, LockKeyhole, Star } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -160,7 +160,8 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   const carLater = !useCarBooking() && !lead;
   const services = GROUP_SCOPES[groupsFor([config.signupServiceParam])[0]];
   const includedRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "included" && row.service !== "cleaning_deep_clean");
-  const addonRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "add_on");
+  // One line per add-on: the quarterly list repeats the same add-ons, and Deep Clean items have their own card.
+  const addonRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "add_on" && row.service !== "cleaning_deep_clean" && !row.group_en);
   const includedText = includedRows.map(row => txt(row, language)).join(" ");
   const faqs = config.faqs.map(item => ({q: t(item.q), a: item.q.startsWith("What's actually included") ? includedText : t(item.a)}));
   // Fires view_pricing once per pageview when the plan cards scroll into view.
@@ -473,6 +474,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
             </ul>
           </Reveal>
 
+          {SCOPE_HEADLINE[services[0]] && <p className="mt-5 text-center text-base font-semibold text-foreground" data-testid="scope-headline">{SCOPE_HEADLINE[services[0]]![language === "es" ? 1 : 0]}</p>}
           {scope.isError && <p role="alert" className="mt-4 text-sm text-destructive">{language === "es" ? "No se pudo cargar el alcance. Intenta de nuevo." : "Service scope could not load. Please try again."}</p>}
           {addonRows.length > 0 && !carLater && <p className="mt-4 text-xs text-text-light/90">{language === "es" ? "Servicios adicionales: " : "Available as add-ons: "}{addonRows.map(row => txt(row, language)).join(" · ")}</p>}
 

@@ -133,7 +133,7 @@ export function servicePriceLines(service: "cleaning" | "lawn", lang: Lang): { f
 export const SERVICE_CARD = {
   bullets: {
     cleaning: [
-      { en: "Kitchen, baths, floors and dusting, top to bottom", es: "Cocina, baños, pisos y polvo, de arriba abajo" },
+      { en: "Kitchen, baths, floors, dusting, baseboards and blinds", es: "Cocina, baños, pisos, polvo, zócalos y persianas" },
       { en: "Same Pro, same written checklist", es: "El mismo Pro, la misma lista escrita" },
       { en: "Photo report after every visit", es: "Reporte con fotos después de cada visita" },
     ],

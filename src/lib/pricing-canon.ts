@@ -658,26 +658,30 @@ export const LAWN_GUESS_NOTE = LAWN_GRASS_ONLY_NOTE;
 export const CLEANING_INCLUDED = [
   "Kitchen: counters and backsplash wiped, sink and faucet cleaned and shined, stovetop cleaned, outside of fridge, oven, dishwasher and microwave wiped, inside of microwave wiped, cabinet fronts spot-wiped, table and chairs wiped, floor vacuumed and mopped, trash taken out.",
   "Bathrooms: toilet inside and out, tub and shower, sink, vanity and counters, mirrors, fixtures shined, floor vacuumed and mopped, trash emptied.",
-  "Every room: dusting of surfaces you can reach standing (no ladders over two steps), light switches and door handles wiped, carpets and rugs vacuumed, hard floors vacuumed and mopped, beds made (linens changed only if a fresh set is left on the bed), trash emptied."
+  "Every room: dusting of surfaces you can reach standing (no ladders over two steps), including window sills, picture frames, lamps, and TVs and electronics (dry dust); light switches and door handles wiped; carpets and rugs vacuumed; hard floors vacuumed and mopped; stairs and stair rails cleaned; beds made, with linens changed when a fresh set is left on the bed; trash emptied.",
+  "Detail on every visit: baseboards dusted and wiped (quick pass), ceiling fan blades dusted with an extension duster (no ladder), blinds dusted (quick pass), all mirrors and glass tabletops cleaned, sliding glass door glass spot-cleaned for handprints, fingerprints and visible marks spot-cleaned on doors, door frames and around switches, sofa cushions straightened and crumbs and pet hair vacuumed off."
 ];
 
 export const CLEANING_PAID_ADDONS = [
   "Deep baseboards (hand-scrubbed)",
-  "Blinds",
-  "Ceiling fans and light fixtures",
-  "Walls and doors (spot-cleaned)",
+  "Blinds, slat by slat",
+  "Light fixtures, inside and out",
+  "Walls and doors (full wipe)",
   "Inside oven",
   "Inside fridge",
-  "Inside Oven Clean $45",
-  "Inside Fridge Clean $35",
-  "Interior Windows $55",
-  "Deep Baseboard Scrub $35",
+  "Inside Oven $45",
+  "Inside Fridge $35",
   "Inside Kitchen Cabinets $50",
-  "Blinds $55",
-  "Fans/Fixtures $45",
-  "Wall/Door Wipe $45",
+  "Interior Windows (glass, sills, tracks) from $55",
+  "Blinds, slat by slat from $55",
+  "Deep Baseboard Scrub from $35",
+  "Walls & Doors full wipe from $45",
+  "Light Fixtures, inside & out from $45",
+  "Linen Wash & Dry (wash, dry, remake one bed) $25",
+  "Laundry: wash, dry & fold, one load $30",
+  "Dishes: wash, dry & put away, one sink load $25",
+  "Tile & Grout Scrub, one bathroom $45",
   "Patio/Lanai $55",
-  "Linen Change $25",
   "Garage $65",
   "Organization $75 per area"
 ];
@@ -689,6 +693,7 @@ export const LAWN_INCLUDED = [
   "Blow clippings off every hard surface",
   "Pick up small debris by hand before mowing (sticks, litter)",
   "Clippings are mulched back into the lawn — not bagged or hauled",
+  "Light leaves on the lawn are mulched in with every cut.",
   "Close and latch every gate used"
 ];
 

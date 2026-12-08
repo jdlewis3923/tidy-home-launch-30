@@ -95,12 +95,26 @@ export function useScopeAtVersions(versions: Partial<Record<ScopeService, number
           .from("service_scope")
           .select("id, service, section, text_en, text_es, group_en, group_es, notice_key, addon_key, sort_order, scope_version, active")
           .eq("service", svc).eq("scope_version", v as number).order("sort_order");
-        out.push(...((data ?? []) as ScopeRow[]));
+        let found = (data ?? []) as ScopeRow[];
+        // Superseded versions live in the admin-only archive; everyone else sees the current list.
+        if (!found.length) {
+          const current = await supabase.from("service_scope")
+            .select("id, service, section, text_en, text_es, group_en, group_es, notice_key, addon_key, sort_order, scope_version, active")
+            .eq("service", svc).eq("active", true).order("sort_order");
+          found = (current.data ?? []) as ScopeRow[];
+        }
+        out.push(...found);
       }
       return out;
     },
   });
 }
+
+/** Owner's line under the Included list on the service pages (Dec 8). */
+export const SCOPE_HEADLINE: Partial<Record<ScopeService, [string, string]>> = {
+  cleaning: ["Everything you'd expect from a clean home. Add-ons are for the extras.", "Todo lo que esperas de una casa limpia. Los adicionales son para lo extra."],
+  lawn: ["Mowed, edged, trimmed and blown clean, every visit.", "Cortada, bordeada, recortada y soplada, en cada visita."],
+};
 
 export const txt = (r: { text_en: string; text_es: string }, lang: string) => (lang === "es" ? r.text_es : r.text_en);
 export const grp = (r: ScopeRow, lang: string) => (lang === "es" ? r.group_es : r.group_en);

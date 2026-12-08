@@ -34,7 +34,7 @@ const services = [
     priceSub: "Biweekly from $256/mo",
     description: "Consistent interior care on a set schedule, by the same Pro every visit.",
     excludes: ["Deep carpet shampooing", "Window exterior washing", "Garage or attic cleaning"],
-    addOns: "Inside oven, inside fridge, interior windows",
+    addOns: "Inside oven, inside fridge, laundry, dishes, interior windows",
     accent: "border-t-primary",
   },
   {
@@ -49,7 +49,7 @@ const services = [
     priceSub: "Biweekly from $82/mo",
     description: "Professional lawn maintenance to keep your Miami home's exterior sharp year-round. No scheduling required, ever.",
     excludes: ["Tree trimming or removal", "Irrigation system repair", "Landscape design or planting"],
-    addOns: "Weed removal, leaf & debris cleanup, bed edge reset",
+    addOns: "Weed removal, leaf & debris cleanup for beds and heavy buildup, bed edge reset",
     accent: "border-t-success",
   },
   {

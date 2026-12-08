@@ -10716,6 +10716,61 @@ export type Database = {
         }
         Relationships: []
       }
+      service_scope_archive: {
+        Row: {
+          active: boolean
+          addon_key: string | null
+          archived_at: string
+          created_at: string
+          group_en: string | null
+          group_es: string | null
+          id: string
+          notice_key: string | null
+          scope_version: number
+          section: string
+          service: string
+          sort_order: number
+          text_en: string
+          text_es: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          addon_key?: string | null
+          archived_at?: string
+          created_at?: string
+          group_en?: string | null
+          group_es?: string | null
+          id?: string
+          notice_key?: string | null
+          scope_version?: number
+          section: string
+          service: string
+          sort_order?: number
+          text_en: string
+          text_es: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          addon_key?: string | null
+          archived_at?: string
+          created_at?: string
+          group_en?: string | null
+          group_es?: string | null
+          id?: string
+          notice_key?: string | null
+          scope_version?: number
+          section?: string
+          service?: string
+          sort_order?: number
+          text_en?: string
+          text_es?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_google_reviews: {
         Row: {
           author_name: string

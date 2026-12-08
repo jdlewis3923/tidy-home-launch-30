@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
   // Look up addon from catalog (single source of truth)
   const { data: addon, error: addonErr } = await admin
     .from('addon_catalog')
-    .select('addon_key, display_name, price_cents, services, lookup_key, is_active, is_specialist, gift_eligible, estate_bundle_only')
+    .select('addon_key, display_name, price_cents, services, lookup_key, is_active, is_specialist, gift_eligible, estate_bundle_only, size_prices')
     .eq('addon_key', addon_key)
     .maybeSingle();
   if (addonErr) return jsonResponse({ ok: false, error: 'catalog_fetch_failed', detail: addonErr.message }, 500);
@@ -84,7 +84,9 @@ Deno.serve(async (req) => {
   let addonPriceDollars = (addon.price_cents as number) / 100;
   let payCents = Math.round(addon.price_cents * 0.4);
   let resolvedVisitId: string | null = null;
-  if (addon_key === 'deep_clean' || addon.estate_bundle_only) {
+  // Deep Clean and the add-ons priced by home size are quoted from the visit's own size.
+  const sized = Object.keys((addon.size_prices ?? {}) as Record<string, unknown>).length > 0;
+  if (addon_key === 'deep_clean' || addon.estate_bundle_only || sized) {
     if (!visit_id) return jsonResponse({ok:false,error:'choose_upcoming_cleaning_visit'},400);
     const {data:visit} = await admin.from('visits').select('id,user_id,service,size_tier,visit_kind,status').eq('id',visit_id).maybeSingle();
     if (!visit || visit.user_id !== userId || visit.service !== 'cleaning' || !['scheduled','on_the_way'].includes(visit.status)) return jsonResponse({ok:false,error:'not_your_upcoming_cleaning_visit'},403);

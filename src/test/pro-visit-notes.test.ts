@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checklistSeed } from '../../supabase/functions/_shared/pro-checklist-seed';
 import { renderShiftNotes, scopeCoverageGaps, type ShiftNotesModel } from '../../supabase/functions/_shared/pro-visit-notes';
-import scopeRows from './fixtures/service-scope-2026-11-23.json';
+import scopeRows from './fixtures/service-scope-2026-12-08.json';
 
 const base: ShiftNotesModel = {
   serviceLine: 'cleaning', visitKind: 'standard', sizeTier: 2, cadence: 'biweekly',

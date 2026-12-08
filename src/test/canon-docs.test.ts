@@ -59,7 +59,9 @@ describe('living documents', () => {
     for (const svc of ['cleaning', 'lawn', 'car'] as const) {
       const text = docPlainText(buildDoc(LIVING_DOCS.find((d) => d.slug === `addons-${svc}`)!, fixture, 'en'));
       for (const a of ADDON_CATALOG.filter((x) => x.service === (svc === 'car' ? 'detailing' : svc))) {
-        expect(text).toContain(`${a.name} $${a.price} $${Number.isInteger(a.price * 0.4) ? a.price * 0.4 : (a.price * 0.4).toFixed(2)}`);
+        // Add-ons priced by home size list one row per size; Size 1 is the price already shown.
+        expect(text).toContain(`${a.name}${a.sizePrices ? ' · Size 1' : ''} $${a.price} $${Number.isInteger(a.price * 0.4) ? a.price * 0.4 : (a.price * 0.4).toFixed(2)}`);
+        if (a.sizePrices) expect(text).toContain(`${a.name} · Estate $${a.sizePrices[3]} $${a.sizePrices[3] * 0.4}`);
       }
     }
   });

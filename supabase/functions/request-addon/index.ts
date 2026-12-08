@@ -202,7 +202,7 @@ Deno.serve(async (req) => {
   // ---- catalog is the only source of price -------------------------------
   const { data: addon } = await admin
     .from('addon_catalog')
-    .select('id, addon_key, display_name, price_cents, is_active, services, estate_bundle_only')
+    .select('id, addon_key, display_name, price_cents, is_active, services, estate_bundle_only, size_prices')
     .eq('addon_key', addon_key)
     .maybeSingle();
   if (!addon) return jsonResponse({ ok: false, error: 'addon_not_in_catalog' }, 404);
@@ -210,7 +210,8 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: 'addon_not_bookable' }, 409);
   }
   let addedMinutes = MINUTES[addon.addon_key] ?? 20;
-  if(addon_key==='deep_clean' || addon.estate_bundle_only) {
+  // Deep Clean and the add-ons priced by home size are quoted from the visit's own size.
+  if(addon_key==='deep_clean' || addon.estate_bundle_only || Object.keys((addon.size_prices ?? {}) as Record<string, unknown>).length > 0) {
     const {data:q,error:qError}=await admin.rpc('deep_clean_catalog_quote',{_addon_key:addon_key,_size:visit.size_tier,_quarterly:visit.visit_kind==='quarterly_deep_clean'});
     if(qError || !q)return jsonResponse({ok:false,error:qError?.message??'quote_unavailable'},409);
     addon.price_cents=q.price_cents;addon.display_name=q.display_name;addedMinutes=q.added_minutes;

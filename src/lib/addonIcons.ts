@@ -19,6 +19,7 @@ import {
   Droplets,
   Fan,
   Flame,
+  Grid3x3,
   Leaf,
   Lightbulb,
   Minus,
@@ -30,6 +31,7 @@ import {
   Refrigerator,
   Scissors,
   Settings,
+  Utensils,
   Shield,
   ShieldCheck,
   Shirt,
@@ -38,6 +40,7 @@ import {
   SprayCan,
   Sprout,
   Warehouse,
+  WashingMachine,
   Wind,
   type LucideIcon,
 } from "lucide-react";
@@ -54,6 +57,7 @@ const ICONS: Record<string, LucideIcon> = {
   Droplets,
   Fan,
   Flame,
+  Grid3x3,
   Leaf,
   Lightbulb,
   Minus,
@@ -65,6 +69,7 @@ const ICONS: Record<string, LucideIcon> = {
   Refrigerator,
   Scissors,
   Settings,
+  Utensils,
   Shield,
   ShieldCheck,
   Shirt,
@@ -73,6 +78,7 @@ const ICONS: Record<string, LucideIcon> = {
   SprayCan,
   Sprout,
   Warehouse,
+  WashingMachine,
   Wind,
 };
 

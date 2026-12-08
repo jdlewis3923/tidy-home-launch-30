@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { CAR_CARE_BLOCKS, ORIENTATION_COPY, ORIENTATION_SECTIONS, carCareLive, orientationCopyForService, orientationService, stageNumber } from "@/lib/orientation";
 import { orientationCopyWithScope } from "@/lib/orientation-scope";
+import scopeRows from "./fixtures/service-scope-2026-12-08.json";
+import { ADDON_CATALOG } from "@/lib/addon-catalog";
+import { orientationSegments } from "@/lib/orientation-design";
+
+/** The live add-on list as the admin deck receives it (40% Pro pay loaded). */
+const catalog = [
+  { addon_key: "deep_clean", price_cents: 14900, size_prices: { 1: 14900, 2: 17900, 3: 21900, 4: 28900, 5: 38900 }, added_minutes: { 1: 90, 2: 120, 3: 150, 4: 180, 5: 180 }, estate_bundle_only: false, pro_pay_pct: 40 },
+  ...ADDON_CATALOG.map(a => ({ addon_key: a.key, price_cents: a.price * 100, size_prices: a.sizePrices ? Object.fromEntries([...a.sizePrices, a.sizePrices[3] * 1.5].map((p, i) => [i + 1, p * 100])) : {}, added_minutes: {}, estate_bundle_only: false, pro_pay_pct: 40 })),
+];
 import { orientationSlides } from "@/components/pro/orientation/OrientationSlide";
 import { orientationVisual, orientationImage } from "@/lib/orientation-design";
 import { ORIENTATION_STANDARDS } from "@/lib/orientation-standards";
@@ -148,26 +157,51 @@ describe("a Pro sees only the slides for their service", () => {
     expect(shared).toHaveLength(24);
     for (const s of ["cleaning", "lawn", "car_care"]) for (const x of shared) expect(titles(s)).toContain(x);
   });
-  it("scope and Deep Clean pages added from the live scope follow the same service", () => {
-    const row = (service: string, section: string, n: number) => ({ service, section, sort_order: n, active: true, text_en: `${service} ${section} ${n}.`, text_es: `${service} ${section} ${n}.`, addon_key: null });
-    const rows = [row("cleaning", "included", 1), row("cleaning", "not_included", 2), row("lawn", "included", 1), row("lawn", "notice", 2), { ...row("cleaning", "add_on", 3), addon_key: "deep_clean" }];
-    const copy = orientationCopyWithScope(rows as never);
+  it("scope pages built from the live scope follow the same service", () => {
+    const copy = orientationCopyWithScope(scopeRows as never, catalog as never);
     const lawn = orientationCopyForService(copy, "lawn")["on-the-job"].map(b => `${b.title} ${b.body}`).join(" ");
     const cleaning = orientationCopyForService(copy, "cleaning")["on-the-job"].map(b => `${b.title} ${b.body}`).join(" ");
-    expect(lawn).toContain("lawn notice 2."); expect(lawn).not.toMatch(/cleaning (included|not_included)|Deep Clean/);
-    expect(cleaning).toContain("cleaning not_included 2."); expect(cleaning).toContain("Deep Clean"); expect(cleaning).not.toMatch(/lawn (included|notice)/);
+    expect(lawn).toContain("Light leaves on the lawn are mulched in with every cut"); expect(lawn).not.toMatch(/Cleaning scope:|Deep Clean/);
+    expect(cleaning).toContain("baseboards dusted and wiped"); expect(cleaning).toContain("Deep Clean"); expect(cleaning).not.toContain("Lawn scope:");
   });
 });
 
-describe("Deep Clean pay slide", () => {
-  const deep = { addon_key: "deep_clean", price_cents: 14900, size_prices: { 1: 14900, 2: 17900, 3: 21900, 4: 28900, 5: 38900 }, added_minutes: { 1: 90, 2: 120, 3: 150, 4: 180, 5: 180 }, estate_bundle_only: false, lookup_key: null };
-  const rows = [{ service: "cleaning", section: "included", sort_order: 1, active: true, text_en: "x.", text_es: "x.", addon_key: null }];
-  const pay = (pct: number) => orientationCopyWithScope(rows as never, [{ ...deep, pro_pay_pct: pct }] as never)["on-the-job"].find(b => b.title === "Deep Clean pay and time");
-  it("pays 40% of the size price with the added time", () => {
-    expect(pay(40)?.body).toBe("Size 1: $59.60 · +90 min. Size 2: $71.60 · +120 min. Size 3: $87.60 · +150 min. Estate: $115.60 · +180 min. Estate Plus: $155.60 · +180 min · per team, two Pros.");
+describe("Dec 8: condensed scope pages", () => {
+  const pages = (service: "cleaning" | "lawn", cat: unknown = catalog) => orientationCopyForService(orientationCopyWithScope(scopeRows as never, cat as never), service)["on-the-job"].filter(b => /scope: /.test(b.title));
+  it("cleaning has at most four pages and lawn two", () => {
+    expect(pages("cleaning").map(b => b.title)).toEqual(["Cleaning scope: Included", "Cleaning scope: Not included", "Cleaning scope: Add-ons and Pro pay", "Cleaning scope: Customer must"]);
+    expect(pages("lawn").map(b => b.title)).toEqual(["Lawn scope: Included and not included", "Lawn scope: Add-ons and Pro pay"]);
   });
-  it("is left out when Pro pay is not loaded, never shown as $0.00", () => {
-    expect(pay(0)).toBeUndefined();
+  it("the whole deck is 40 slides for a cleaning Pro and 32 for a lawn Pro", () => {
+    const count = (service: "cleaning" | "lawn") => Object.values(orientationCopyForService(orientationCopyWithScope(scopeRows as never, catalog as never), service)).flat().length;
+    expect(count("cleaning")).toBe(40);
+    expect(count("lawn")).toBe(32);
+  });
+  it("every page reads in both languages with matching tiles, six at most", () => {
+    for (const b of [...pages("cleaning"), ...pages("lawn")]) {
+      expect(orientationSegments(b.es)).toHaveLength(orientationSegments(b.body).length);
+      expect(orientationSegments(b.body).length).toBeLessThanOrEqual(6);
+      expect(b.esTitle).not.toBe(b.title);
+    }
+  });
+  it("no active scope line is dropped", () => {
+    const all = [...pages("cleaning"), ...pages("lawn")].map(b => b.body).join(" ");
+    for (const r of (scopeRows as { service: string; active: boolean; text_en: string }[]).filter(r => r.active && ["cleaning", "lawn"].includes(r.service))) {
+      expect(all).toContain(r.text_en.trim().replace(/\.$/, "").replace(/([.!?])\s+/g, "; "));
+    }
+  });
+  it("add-on lines carry 40% Pro pay, by home size where the price steps up", () => {
+    const addons = pages("cleaning")[2].body;
+    expect(addons).toContain("Inside Oven $45 → Pro $18");
+    expect(addons).toContain("Interior Windows (glass, sills, tracks) from $55 → Pro $22 / $30 / $40 / $56 / $84");
+    expect(addons).toContain("Laundry: wash, dry & fold, one load $30 → Pro $12");
+    expect(addons).toContain("→ Pro $59.60 / $71.60 / $87.60 / $115.60 / $155.60 per team; +90–180 min");
+    expect(pages("lawn")[1].body).toContain("Leaf & Debris Cleanup — beds and heavy buildup $55 → Pro $22");
+  });
+  it("without loaded Pro pay no amount is shown, never $0", () => {
+    const addons = pages("cleaning", catalog.map(a => ({ ...a, pro_pay_pct: 0 })))[2].body;
+    expect(addons).not.toContain("→ Pro");
+    expect(addons).not.toContain("$0");
   });
 });
 

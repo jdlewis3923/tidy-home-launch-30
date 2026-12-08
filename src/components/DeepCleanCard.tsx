@@ -16,7 +16,7 @@ export default function DeepCleanCard() {
     <p className="mt-2 text-sm text-muted-foreground">{es ? addon.description_es : addon.description_en}</p>
     <ul className="my-4 grid gap-2 text-sm text-foreground sm:grid-cols-2">{(scope.data ?? []).filter(r => r.addon_key === 'deep_clean').map(r => <li key={r.id}>✓ {txt(r, language)}</li>)}</ul>
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">{[1, 2, 3, 4, 5].map(size => { const q = addonQuote(addon, size); return <div key={size}><dt className="text-xs text-muted-foreground">{size < 4 ? `${es ? 'Tamaño' : 'Size'} ${size}` : size === 4 ? 'Estate' : 'Estate Plus'}</dt><dd className="font-bold text-foreground">{q?`$${q.cents/100}`:es?'Cotización':'Quote'}</dd></div>; })}</dl>
-    <p className="mt-4 text-sm text-muted-foreground">{es ? 'Estate: el detalle extra de zócalos, persianas, ventiladores y paredes se reserva solo dentro de la Limpieza profunda. Más de 7,000 pies²: cotización por escrito en la visita de evaluación. Solo con un plan.' : 'Estate: extra baseboard, blind, fan and wall detail is booked only inside Deep Clean. Over 7,000 sq ft: written walkthrough quote. Only with a plan.'}</p>
+    <p className="mt-4 text-sm text-muted-foreground">{es ? 'Zócalos, persianas, lámparas y paredes también se reservan por separado. Más de 7,000 pies²: cotización por escrito en la visita de evaluación. Solo con un plan.' : 'Baseboards, blinds, light fixtures and walls can also be booked on their own. Over 7,000 sq ft: written walkthrough quote. Only with a plan.'}</p>
     <Link to={`${href}${href.includes('?') ? '&' : '?'}service=cleaning`} className="mt-4 inline-block font-semibold text-primary underline">{es ? 'Añádela a cualquier visita' : 'Add it to any visit'}</Link>
   </section>;
 }

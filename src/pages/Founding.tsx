@@ -401,7 +401,7 @@ export default function Founding() {
   const anyQuote = lines.some((l) => l?.quote);
   const giftCount = services.length >= 3 ? 2 : services.length === 2 ? 1 : 0;
   const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => services.includes(a.service));
-  const BEST_VALUE_GIFTS = new Set(['interior_windows', 'blinds_shutters', 'patio_lanai_furniture', 'leaf_debris_cleanup', 'interior_protect_condition']);
+  const BEST_VALUE_GIFTS = new Set(['inside_kitchen_cabinets', 'tile_grout_scrub', 'leaf_debris_cleanup', 'interior_protect_condition']);
   const showPlanBar = !!s.priceSeen && (s.step === "services" || s.step === "sizes" || s.step === "price");
 
   // One exit-save prompt per browser session; the reservation itself never triggers it.

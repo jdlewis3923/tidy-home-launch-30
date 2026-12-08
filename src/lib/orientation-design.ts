@@ -10,7 +10,8 @@ const photoAssignments: Record<string, number[]> = {
   "Five readiness gates":[4], "Insurance":[5], "Screening and privacy":[7],
 };
 const compositions: Record<string, string> = {
-  "Deep Clean add-on":"steps", "Deep Clean pay and time":"pay", "Deep Clean work rules":"steps",
+  "Cleaning scope: Included":"steps", "Cleaning scope: Not included":"steps", "Cleaning scope: Add-ons and Pro pay":"steps", "Cleaning scope: Customer must":"steps",
+  "Lawn scope: Included and not included":"steps", "Lawn scope: Add-ons and Pro pay":"steps",
   "Welcome to TIDY": "opener", "Independent contractor relationship": "relationship",
   "Five readiness gates": "gates", "Insurance": "coverage", "Screening and privacy": "philosophy",
   "Your kit": "kit", "Your territory": "territory", "Pay per completed visit": "pay",

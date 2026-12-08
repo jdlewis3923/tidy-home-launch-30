@@ -7,7 +7,7 @@ import {
   DEEP_CLEAN_PRICE, DEEP_CLEAN_PRO_PAY_PCT, ESTATE_FIRST_VISIT_MULTIPLIER, TIER_2_UPLIFT,
   REFERRAL_BONUS_CENTS, CAR_WASH_PRICES, type CleaningSize,
 } from "@/lib/pricing-canon";
-import { ADDON_CATALOG, type AddonService } from "@/lib/addon-catalog";
+import { ADDON_CATALOG, addonPriceForSize, addonProPay, type AddonService } from "@/lib/addon-catalog";
 import { KIT_BY_SERVICE, kitContentsLine, VEST_SIZES, MAGNET_CREDIT_MONTHLY_USD, type KitServiceKey } from "@/lib/proKit";
 import { REDO_PAY_DAYS } from "@/lib/redo-pay";
 import { REVIEW_BONUS_CENTS } from "@/lib/reviewBonus";
@@ -115,7 +115,8 @@ function addonTable(svc: Svc, l: Lang): DocBlock {
     for (const b of CLEANING_BANDS) rows.push([`${t("Deep Clean", "Limpieza profunda")} · ${b.name}`, $(DEEP_CLEAN_PRICE[b.size as CleaningSize]), $(DEEP_CLEAN_PRICE[b.size as CleaningSize] * DEEP_CLEAN_PRO_PAY_PCT / 100), t("No", "No")]);
   }
   for (const a of ADDON_CATALOG.filter((x) => x.service === ADDON_SVC[svc])) {
-    rows.push([a.name, $(a.price), $(a.price * 0.4), a.giftEligible ? t("Yes", "Sí") : t("No", "No")]);
+    if (a.sizePrices) for (const b of CLEANING_BANDS) rows.push([`${a.name} · ${b.name}`, $(addonPriceForSize(a, b.size)), $(addonProPay(a, b.size)), a.giftEligible ? t("Yes", "Sí") : t("No", "No")]);
+    else rows.push([a.name, $(a.price), $(a.price * 0.4), a.giftEligible ? t("Yes", "Sí") : t("No", "No")]);
   }
   return table([t("Add-on", "Adicional"), t("Member price", "Precio al miembro"), t("Pro pay (40%)", "Pago al Pro (40%)"), t("Gift-eligible", "Puede ser regalo")], rows);
 }
@@ -193,7 +194,7 @@ function deepCleanSection(src: DocSources, l: Lang): DocSection {
     list(deepCleanRows(src, l)),
     list([
       t("Adds time to the visit. One after-photo for each item above is required to finish.", "Agrega tiempo a la visita. Se requiere una foto final por cada punto de arriba para terminar."),
-      t("Never a free gift. In Estate homes, baseboards, blinds, fans and walls are sold only inside Deep Clean.", "Nunca es un regalo. En casas Estate, zócalos, persianas, ventiladores y paredes solo se venden dentro de la Limpieza profunda."),
+      t("Never a free gift. Baseboards, blinds, light fixtures and walls can also be booked on their own, priced by home size.", "Nunca es un regalo. Zócalos, persianas, lámparas y paredes también se reservan por separado, con precio según el tamaño de la casa."),
       t("Weekly cleaning plans get a quarterly deep clean every 13th week.", "Los planes semanales incluyen una limpieza profunda trimestral cada 13.ª semana."),
       t("Never offered: a one-time clean without a plan, move-in or move-out, post-construction.", "Nunca se ofrece: limpieza única sin plan, mudanza de entrada o salida, ni post-construcción."),
     ]));
@@ -359,7 +360,7 @@ export const LIVING_DOCS: DocDef[] = [
     slug: "palm-frond", category: "Operations", title: ["Palm frond stipulation", "Estipulación de hojas de palma"],
     build: (_s, l) => { const t = T(l); const leaf = ADDON_CATALOG.find((a) => a.key === "leaf_debris_cleanup"); return [sec(t("Policy", "Política"), list([
       t("Fallen palm fronds on the lawn are moved aside so the yard can be cut; that is part of the visit.", "Las hojas de palma caídas en la grama se apartan para poder cortar; eso es parte de la visita."),
-      t(`A full frond and debris clear-up is the Leaf & Debris Cleanup add-on: ${leaf ? $(leaf.price) : "—"} member price, ${leaf ? $(leaf.price * 0.4) : "—"} Pro pay.`, `Limpiar todas las hojas y escombros es el adicional de Hojas y escombros: ${leaf ? $(leaf.price) : "—"} al miembro, ${leaf ? $(leaf.price * 0.4) : "—"} al Pro.`),
+      t(`Light leaves on the lawn are mulched in with every cut. Beds and heavy buildup are the Leaf & Debris Cleanup add-on: ${leaf ? $(leaf.price) : "—"} member price, ${leaf ? $(leaf.price * 0.4) : "—"} Pro pay.`, `Las hojas ligeras sobre la grama se trituran con cada corte. Jardineras y acumulación abundante son el adicional de Hojas y desechos: ${leaf ? $(leaf.price) : "—"} al miembro, ${leaf ? $(leaf.price * 0.4) : "—"} al Pro.`),
       t("No cutting fronds from trees, no tree work and no hauling away.", "No se cortan hojas de los árboles, no hay trabajo en árboles ni acarreo."),
     ]))]; },
   },
@@ -392,7 +393,7 @@ export const LIVING_DOCS: DocDef[] = [
   {
     slug: "deep-clean-sop", category: "Operations", title: ["Deep Clean SOP (Pro)", "Procedimiento de Limpieza profunda (Pro)"],
     build: (src, l) => { const t = T(l); return [
-      sec(t("Order of work", "Orden de trabajo"), list([t("Finish the standard visit list first, then the Deep Clean items top to bottom: fans and fixtures, blinds, walls and doors, baseboards, inside oven, inside fridge.", "Termina la lista estándar primero y luego los puntos de Limpieza profunda de arriba hacia abajo: ventiladores y lámparas, persianas, paredes y puertas, zócalos, dentro del horno, dentro del refrigerador.")])),
+      sec(t("Order of work", "Orden de trabajo"), list([t("Finish the standard visit list first, then the Deep Clean items top to bottom: light fixtures, blinds, walls and doors, baseboards, inside oven, inside fridge.", "Termina la lista estándar primero y luego los puntos de Limpieza profunda de arriba hacia abajo: lámparas, persianas, paredes y puertas, zócalos, dentro del horno, dentro del refrigerador.")])),
       sec(t("The items", "Los puntos"), list(deepCleanRows(src, l))),
       sec(t("Photos", "Fotos"), p(t("One after-photo per item. The job can't be finished without all 6.", "Una foto final por punto. El trabajo no se puede terminar sin las 6."))),
       sec(t("Price and Pro pay by size", "Precio y pago por tamaño"), addonTable("cleaning", l)),
