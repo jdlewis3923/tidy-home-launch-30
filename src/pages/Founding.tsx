@@ -229,11 +229,13 @@ export default function Founding() {
           if (disposed) return;
           hero.dataset.breezeReady = 'true';
           // Lights come on only once the lit photo is decoded, so the crossfade never shows a half-loaded frame.
-          const lit = hero.querySelector<HTMLImageElement>('.founding-hero-lit');
+          const lit = hero.querySelector<HTMLImageElement>('.founding-hero-lit-src');
           const on = () => {
-            if (disposed || !lit) return;
-            const copy = fx?.querySelector<HTMLImageElement>('.founding-hero-palms img');
-            if (copy && lit.currentSrc) copy.src = lit.currentSrc;
+            if (disposed || !lit || !lit.naturalWidth) return;
+            hero.querySelectorAll<HTMLCanvasElement>('canvas.founding-hero-lit, .founding-hero-palms canvas').forEach(canvas => {
+              canvas.width = lit.naturalWidth; canvas.height = lit.naturalHeight;
+              canvas.getContext('2d')?.drawImage(lit, 0, 0);
+            });
             hero.dataset.lights = 'on';
           };
           if (lit) void lit.decode().then(on).catch(() => {});
@@ -660,10 +662,12 @@ export default function Founding() {
           {/* First frame: lights off. Reduced motion gets the lit still and no layers. */}
           <picture>{heroSources(HERO_LIT, REDUCED)}{heroSources(HERO_OFF)}<img data-brand-edit="true" src={off600Webp.url} srcSet={HERO_OFF.webp} sizes="100vw" alt={t("Modern home with a landscaped walkway at dusk")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
           {heroMotion && <>
-            <picture>{heroSources(HERO_LIT)}<img src={exteriorSmall} srcSet={HERO_LIT.webp} sizes="100vw" alt="" aria-hidden="true" width={1536} height={1024} decoding="async" className="founding-hero-photo founding-hero-lit" /></picture>
+            <picture>{heroSources(HERO_LIT)}<img hidden src={exteriorSmall} srcSet={HERO_LIT.webp} sizes="100vw" alt="" width={1536} height={1024} decoding="async" className="founding-hero-lit-src" /></picture>
+            {/* Painted on canvas so the late fade never counts as the page's largest paint. */}
+            <canvas aria-hidden="true" width={1536} height={1024} className="founding-hero-photo founding-hero-lit" />
             <div className="founding-hero-fx" aria-hidden="true">
               <div className="founding-hero-sky" style={{ WebkitMaskImage: `url(${skyMask.url})`, maskImage: `url(${skyMask.url})` }}><span style={{ backgroundImage: `url(${cloudDrift.url})` }} /></div>
-              <div className="founding-hero-palms"><img alt="" decoding="async" /></div>
+              <div className="founding-hero-palms"><canvas width={1536} height={1024} /></div>
             </div>
           </>}
         </div>
