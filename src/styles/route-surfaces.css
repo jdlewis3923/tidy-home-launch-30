@@ -779,30 +779,23 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 @keyframes fa-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce){.founding-anim *,.founding-anim *::before,.founding-anim *::after,.founding-anim{animation:none!important}}
 
-/* Founding hero, a near-still living photo: the bright lit photo is always the base (never a dark house); the entry and wall lights dim and glow back on a slow loop; sky drift; slight movement in the two palm crowns only; slow push-in. Transform/opacity only, after paint, paused offscreen. */
+/* Founding hero, a near-still living photo: the bright lit photo is always the base (never a dark house); drifting sky; individual palm fronds catch a small gust (trunks and everything else stay still); slow push-in. Transform/opacity only, after paint, paused offscreen. */
 .tidy-site-nav, .tidy-site-nav a, .tidy-site-nav button, .founding-nav, .founding-nav a, .founding-nav button { font-family: "Inter", system-ui, sans-serif; }
 .founding-hero-stage { position: absolute; inset: 0; transform-origin: 50% 60%; }
 .founding-hero-fx { position: absolute; pointer-events: none; opacity: 0; }
-/* Lights-off copy of the same photo, shown only around the light fixtures. */
-.founding-hero-dim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; -webkit-mask-image: radial-gradient(ellipse 8% 15% at 50% 53%, #000 30%, transparent 100%), radial-gradient(ellipse 6% 10% at 23% 50%, #000 25%, transparent 100%), radial-gradient(ellipse 5% 9% at 38% 54%, #000 25%, transparent 100%), radial-gradient(ellipse 7% 5% at 50% 26%, #000 25%, transparent 100%), radial-gradient(ellipse 5% 7% at 35.5% 34%, #000 25%, transparent 100%), radial-gradient(ellipse 7% 6% at 64% 53%, #000 25%, transparent 100%); mask-image: radial-gradient(ellipse 8% 15% at 50% 53%, #000 30%, transparent 100%), radial-gradient(ellipse 6% 10% at 23% 50%, #000 25%, transparent 100%), radial-gradient(ellipse 5% 9% at 38% 54%, #000 25%, transparent 100%), radial-gradient(ellipse 7% 5% at 50% 26%, #000 25%, transparent 100%), radial-gradient(ellipse 5% 7% at 35.5% 34%, #000 25%, transparent 100%), radial-gradient(ellipse 7% 6% at 64% 53%, #000 25%, transparent 100%); }
 .founding-hero-sky { position: absolute; inset: 0; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .founding-hero-sky span { position: absolute; top: 0; left: 0; width: 200%; height: 62%; background-repeat: repeat-x; background-size: 50% 100%; filter: contrast(1.35) brightness(1.06); }
-.founding-hero-frond { position: absolute; inset: 0; }
-.founding-hero-frond.is-a { -webkit-mask-image: radial-gradient(ellipse 7% 12% at 40% 35%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 7% 12% at 40% 35%, #000 55%, transparent 100%); }
-.founding-hero-frond.is-b { -webkit-mask-image: radial-gradient(ellipse 17% 7% at 87% 3%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 17% 7% at 87% 3%, #000 55%, transparent 100%); }
-.founding-hero-frond canvas { width: 100%; height: 100%; display: block; transform-origin: 41% 60%; }
-.founding-hero-frond.is-b canvas { transform-origin: 100% 2%; }
-@keyframes founding-frond-sway { 0%, 100% { transform: none; } 30% { transform: rotate(.55deg); } 55% { transform: rotate(-.25deg); } 78% { transform: rotate(.3deg); } }
+.founding-hero-frond { position: absolute; -webkit-mask-image: radial-gradient(ellipse closest-side, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse closest-side, #000 60%, transparent 100%); }
+.founding-hero-frond canvas { width: 100%; height: 100%; display: block; }
+/* A gust: a small flutter, stillness, then one push that settles in shrinking swings. */
+@keyframes founding-frond-gust { 0%, 8%, 30%, 46%, 96%, 100% { transform: none; } 14% { transform: rotate(calc(var(--a) * .3)); } 20% { transform: rotate(calc(var(--a) * -.08)); } 25% { transform: rotate(calc(var(--a) * .14)); } 54% { transform: rotate(var(--a)) skewX(calc(var(--a) * .25)); } 61% { transform: rotate(calc(var(--a) * .35)); } 68% { transform: rotate(calc(var(--a) * .7)); } 76% { transform: rotate(calc(var(--a) * .12)); } 84% { transform: rotate(calc(var(--a) * .3)); } 91% { transform: rotate(calc(var(--a) * .04)); } }
 @keyframes founding-push-in { from { transform: scale(1); } to { transform: scale(1.04); } }
 @keyframes founding-sky-drift { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
-@keyframes founding-lights-loop { 0%, 46% { opacity: 0; } 56%, 62% { opacity: 1; } 90%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-stage { will-change: transform; animation: founding-push-in 20s cubic-bezier(.25, .1, .25, 1) both; }
   header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-fx { opacity: 1; }
   header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-sky span { animation: founding-sky-drift 30s linear infinite; }
-  header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-frond canvas { animation: founding-frond-sway 7s ease-in-out infinite; }
-  header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-frond.is-b canvas { animation-duration: 8.5s; animation-delay: -3s; }
-  header.founding-landing-hero[data-lights="on"] .founding-hero-dim { animation: founding-lights-loop 11s ease-in-out infinite; }
+  header.founding-landing-hero[data-breeze-ready="true"] .founding-hero-frond canvas { animation: founding-frond-gust 9s cubic-bezier(.3, 0, .3, 1) infinite; }
   header.founding-landing-hero[data-offscreen="true"] .founding-hero-stage, header.founding-landing-hero[data-offscreen="true"] .founding-hero-fx * { animation-play-state: paused; }
 }
 .founding-step-image { position: relative; aspect-ratio: 1.26 / 1; overflow: visible; margin-bottom: 21px; }

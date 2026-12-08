@@ -53,34 +53,24 @@ import exteriorAvifLarge from '@/assets/founding-exterior-1536.avif.asset.json';
 import livingRoomAsset from "@/assets/brand/cleaning-kitchen-desktop-1000.webp.asset.json";
 import tropicalLawnAsset from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
 import suvThumbAsset from "@/assets/brand/car-detail-card-800.webp.asset.json";
-import off828Avif from "@/assets/brand/founding-exterior-off-mobile-828.avif.asset.json";
-import off1080Avif from "@/assets/brand/founding-exterior-off-mobile-1080.avif.asset.json";
-import off1170Avif from "@/assets/brand/founding-exterior-off-mobile-1170.avif.asset.json";
-import off1290Avif from "@/assets/brand/founding-exterior-off-mobile-1290.avif.asset.json";
-import off828Webp from "@/assets/brand/founding-exterior-off-mobile-828.webp.asset.json";
-import off1080Webp from "@/assets/brand/founding-exterior-off-mobile-1080.webp.asset.json";
-import off1170Webp from "@/assets/brand/founding-exterior-off-mobile-1170.webp.asset.json";
-import off1290Webp from "@/assets/brand/founding-exterior-off-mobile-1290.webp.asset.json";
-import off600Avif from "@/assets/brand/founding-exterior-off-600.avif.asset.json";
-import off1000Avif from "@/assets/brand/founding-exterior-off-1000.avif.asset.json";
-import off1536Avif from "@/assets/brand/founding-exterior-off-1536.avif.asset.json";
-import off600Webp from "@/assets/brand/founding-exterior-off-600.webp.asset.json";
-import off1536Webp from "@/assets/brand/founding-exterior-off-1536.webp.asset.json";
 import skyMask from "@/assets/brand/founding-sky-mask.webp.asset.json";
 import cloudDrift from "@/assets/brand/founding-cloud-drift.webp.asset.json";
-// Hero source sets: LIT is the real photo (always the base); OFF is the same photo with its lights edited off, shown only around the fixtures during the light loop.
+// Hero source set: the real photo, always the base.
 const MOBILE_SIZES = "(max-width: 390px) 585px, 150vw";
+// Palm fronds that catch the breeze, in percent of the photo: centre x/y, half width/height, pivot x/y (where the frond joins the crown), degrees.
+const HERO_FRONDS: ReadonlyArray<readonly [number, number, number, number, number, number, number]> = [
+  [36.4, 28.3, 2.2, 1.9, 38.9, 30.4, 3.2],
+  [39.4, 27.9, 1.3, 2.1, 40, 30.8, 2.6],
+  [36.9, 36, 1.5, 2.9, 38.6, 33.4, 3],
+  [43.5, 27.9, 1.4, 2.2, 42.6, 31, 2.8],
+  [43.4, 42.4, 1.6, 2.4, 42.6, 45.2, 2.4],
+  [75.5, 6.6, 4.6, 3.2, 82.5, 4, 1.4],
+];
 const HERO_LIT = {
   mAvif: `${mobile828Avif.url} 828w, ${mobile1080Avif.url} 1080w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`,
   mWebp: `${mobile828Webp.url} 828w, ${mobile1080Webp.url} 1080w, ${mobile1170Webp.url} 1170w, ${mobile1290Webp.url} 1290w, ${mobile1536Webp.url} 1536w`,
   avif: `${exteriorAvifSmall.url} 600w, ${exteriorAvifMedium.url} 1000w, ${exteriorAvifLarge.url} 1536w`,
   webp: `${exteriorSmall} 600w, ${exteriorPhoto} 1536w`,
-};
-const HERO_OFF = {
-  mAvif: `${off828Avif.url} 828w, ${off1080Avif.url} 1080w, ${off1170Avif.url} 1170w, ${off1290Avif.url} 1290w, ${off1536Avif.url} 1536w`,
-  mWebp: `${off828Webp.url} 828w, ${off1080Webp.url} 1080w, ${off1170Webp.url} 1170w, ${off1290Webp.url} 1290w, ${off1536Webp.url} 1536w`,
-  avif: `${off600Avif.url} 600w, ${off1000Avif.url} 1000w, ${off1536Avif.url} 1536w`,
-  webp: `${off600Webp.url} 600w, ${off1536Webp.url} 1536w`,
 };
 const heroSources = (set: typeof HERO_LIT, when = "") => (<>
   <source media={`${when ? `${when} and ` : ""}(max-width:767px)`} type="image/avif" sizes={MOBILE_SIZES} srcSet={set.mAvif} />
@@ -215,7 +205,7 @@ export default function Founding() {
     let visible = true;
     const pause = () => { hero.dataset.offscreen = !visible || document.hidden ? 'true' : 'false'; };
     const fx = hero.querySelector<HTMLElement>('.founding-hero-fx');
-    // Map the overlay to the photo's painted rect (object-fit: cover) so the sky and light layers line up.
+    // Map the overlay to the photo's painted rect (object-fit: cover) so the sky and frond layers line up.
     const place = () => {
       if (!fx) return;
       const w = hero.clientWidth, h = hero.clientHeight, s = Math.max(w / 1536, h / 1024);
@@ -231,24 +221,27 @@ export default function Founding() {
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
           if (disposed) return;
-          // Palm fronds only: a copy of the lit photo, masked to the two palm crowns, moves a pixel or two.
-          if (photo.naturalWidth) hero.querySelectorAll<HTMLCanvasElement>('.founding-hero-frond canvas').forEach(canvas => {
-            canvas.width = photo.naturalWidth; canvas.height = photo.naturalHeight;
-            canvas.getContext('2d')?.drawImage(photo, 0, 0, canvas.width, canvas.height);
+          // Palm fronds only: each frond is its own small patch of the photo, cut on whole source pixels so it sits exactly on the
+          // base, and turns about the point where it joins the crown. The trunk and everything else never move.
+          const nw = photo.naturalWidth, nh = photo.naturalHeight;
+          // Draw the whole photo scaled to its layout size first: a high-density source's bitmap is larger than naturalWidth, so cropping it directly would cut the wrong region.
+          const whole = document.createElement('canvas');
+          whole.width = nw; whole.height = nh;
+          if (nw) whole.getContext('2d')?.drawImage(photo, 0, 0, nw, nh);
+          if (nw) hero.querySelectorAll<HTMLElement>('.founding-hero-frond').forEach((el, i) => {
+            const canvas = el.querySelector('canvas');
+            const [cx, cy, rx, ry, ox, oy, amp] = (el.dataset.frond ?? '').split(',').map(Number);
+            if (!canvas || !rx) return;
+            const sx = Math.max(0, Math.floor((cx - rx) / 100 * nw)), sy = Math.max(0, Math.floor((cy - ry) / 100 * nh));
+            const sw = Math.min(nw - sx, Math.ceil(rx * 2 / 100 * nw)), sh = Math.min(nh - sy, Math.ceil(ry * 2 / 100 * nh));
+            canvas.width = sw; canvas.height = sh;
+            canvas.getContext('2d')?.drawImage(whole, sx, sy, sw, sh, 0, 0, sw, sh);
+            Object.assign(el.style, { left: `${sx / nw * 100}%`, top: `${sy / nh * 100}%`, width: `${sw / nw * 100}%`, height: `${sh / nh * 100}%` });
+            canvas.style.transformOrigin = `${(ox / 100 * nw - sx) / sw * 100}% ${(oy / 100 * nh - sy) / sh * 100}%`;
+            canvas.style.setProperty('--a', `${amp}deg`);
+            canvas.style.animationDelay = `${(cx * 0.03 + i * 0.07).toFixed(2)}s`;
           });
           hero.dataset.breezeReady = 'true';
-          // The light loop starts only once the lights-off copy is decoded, so it never shows a half-loaded frame.
-          const lit = hero.querySelector<HTMLImageElement>('.founding-hero-dim-src');
-          const on = () => {
-            if (disposed || !lit || !lit.naturalWidth) return;
-            hero.querySelectorAll<HTMLCanvasElement>('canvas.founding-hero-dim').forEach(canvas => {
-              canvas.width = lit.naturalWidth; canvas.height = lit.naturalHeight;
-              // Scale to the canvas: a high-density source is larger than its layout size, and an unscaled draw shows only its top-left corner.
-              canvas.getContext('2d')?.drawImage(lit, 0, 0, canvas.width, canvas.height);
-            });
-            hero.dataset.lights = 'on';
-          };
-          if (lit) void lit.decode().then(on).catch(() => {});
         });
       });
     };
@@ -681,12 +674,10 @@ export default function Founding() {
           {/* The bright lit photo is the base, always. Motion adds layers over it; reduced motion gets the still. */}
           <picture>{heroSources(HERO_LIT)}<img src={exteriorSmall} srcSet={HERO_LIT.webp} sizes="100vw" alt={t("Modern home with a landscaped walkway at dusk")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
           {heroMotion && <>
-            <picture>{heroSources(HERO_OFF)}<img hidden data-brand-edit="true" src={off600Webp.url} srcSet={HERO_OFF.webp} sizes="100vw" alt="" width={1536} height={1024} decoding="async" className="founding-hero-dim-src" /></picture>
             <div className="founding-hero-fx" aria-hidden="true">
               <div className="founding-hero-sky" style={{ WebkitMaskImage: `url(${skyMask.url})`, maskImage: `url(${skyMask.url})` }}><span style={{ backgroundImage: `url(${cloudDrift.url})` }} /></div>
               {/* Lights-off copy, painted on canvas so it never counts as the page's largest paint. */}
-              <canvas width={1536} height={1024} className="founding-hero-dim" />
-              {["a", "b"].map(k => <div key={k} className={`founding-hero-frond is-${k}`}><canvas width={1536} height={1024} /></div>)}
+              {HERO_FRONDS.map((f, i) => <div key={i} className="founding-hero-frond" data-frond={f.join(",")}><canvas /></div>)}
             </div>
           </>}
         </div>
