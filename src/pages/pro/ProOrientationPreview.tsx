@@ -9,6 +9,7 @@ import { OrientationSlide, orientationSlides } from "@/components/pro/orientatio
 import { orientationPdf } from "@/lib/orientation-pdf";
 import { useServiceScope } from '@/lib/serviceScope';
 import { orientationCopyWithScope } from '@/lib/orientation-scope';
+import { orientationCopyForService, orientationService, type OrientationService } from '@/lib/orientation';
 import { useAddonCatalog } from '@/hooks/useAddonCatalog';
 import "@/styles/orientation.css";
 
@@ -18,7 +19,19 @@ export default function ProOrientationPreview() {
   const [params, setParams] = useSearchParams();
   const scope = useServiceScope();
   const catalog = useAddonCatalog();
-  const slides = orientationSlides(access.sections, orientationCopyWithScope(scope.data ?? [], catalog.data ?? []));
+  // Admin deck: ?pro=<applicant id> reads that Pro's service from the Pro record; ?service= picks one by hand. No service shows every slide.
+  const proId = admin ? params.get("pro") : null;
+  const [proService, setProService] = useState<{ id: string; service: string | null } | null>(null);
+  useEffect(() => {
+    if (!proId || !access.isAdmin) return;
+    let cancelled = false;
+    import("@/integrations/supabase/client").then(({ supabase }) => supabase.from("contractor_pipeline").select("service").eq("applicant_id", proId).maybeSingle())
+      .then(({ data }) => { if (!cancelled) setProService({ id: proId, service: data?.service ?? null }); }, () => { if (!cancelled) setProService({ id: proId, service: null }); });
+    return () => { cancelled = true; };
+  }, [proId, access.isAdmin]);
+  const proPending = Boolean(proId) && proService?.id !== proId;
+  const service: OrientationService | null = !admin ? null : params.has("service") ? orientationService(params.get("service")) : proId ? orientationService(proService?.service) : null;
+  const slides = orientationSlides(access.sections, orientationCopyForService(orientationCopyWithScope(scope.data ?? [], catalog.data ?? []), service));
   const current = Math.max(0, Math.min(slides.length - 1, Number(params.get("slide") || 1) - 1 || 0));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -26,7 +39,9 @@ export default function ProOrientationPreview() {
   const [showPdf, setShowPdf] = useState(false);
   const [touch, setTouch] = useState<number | null>(null);
   const [replay, setReplay] = useState(0);
-  const move = (next: number) => setParams({ slide: String(Math.max(0, Math.min(slides.length - 1, next)) + 1) }, { replace: true });
+  const move = (next: number) => setParams(p => { const n = new URLSearchParams(p); n.set("slide", String(Math.max(0, Math.min(slides.length - 1, next)) + 1)); return n; }, { replace: true });
+  const pickService = (value: string) => setParams(p => { const n = new URLSearchParams(p); n.set("service", value); n.set("slide", "1"); return n; }, { replace: true });
+  useEffect(() => { setPdfUrl(null); setShowPdf(false); }, [service]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.target instanceof HTMLSelectElement) return; if (e.key === "ArrowRight") move(current + 1); if (e.key === "ArrowLeft") move(current - 1); };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
@@ -40,12 +55,12 @@ export default function ProOrientationPreview() {
       if (!data.user) throw new Error("Please sign in again. / Vuelve a iniciar sesión.");
       const url = pdfUrl ?? URL.createObjectURL(await orientationPdf(slides));
       setPdfUrl(url);
-      if (download) { const a = document.createElement("a"); a.href = url; a.download = "TIDY-Pro-Orientation.pdf"; a.click(); }
+      if (download) { const a = document.createElement("a"); a.href = url; a.download = `TIDY-Pro-Orientation${service ? "-" + service : ""}.pdf`; a.click(); }
       else setShowPdf(true);
     } catch { setMessage("PDF could not be prepared. Please try again. / No se pudo preparar el PDF. Intenta otra vez."); }
     finally { setBusy(false); }
   };
-  if (access.loading || scope.isLoading || catalog.isLoading) return <main className="orientation-app p-8">Loading… / Cargando…</main>;
+  if (access.loading || scope.isLoading || catalog.isLoading || proPending) return <main className="orientation-app p-8">Loading… / Cargando…</main>;
   if (scope.isError) return <main className="orientation-app p-8" role="alert">Service scope unavailable. Please retry. / No se pudo cargar el alcance. Intenta de nuevo.</main>;
   if (!access.userId) return <Navigate to="/pro/login" replace />;
   if (admin && !access.isAdmin) return <Navigate to="/pro/orientation" replace />;
@@ -53,7 +68,7 @@ export default function ProOrientationPreview() {
     <Helmet><title>{`${current + 1}/${slides.length} — ${slides[current]?.block.title ?? "Pro orientation"} | TIDY`}</title><meta name="robots" content="noindex,nofollow" /></Helmet>
     <header className="orientation-preview-toolbar">
       <Button variant="ghost" asChild><Link to={admin ? "/admin/orientations" : "/pro/orientation"}><ArrowLeft /> Orientation / Orientación</Link></Button>
-      <div className="flex flex-wrap gap-2"><Button className="orientation-gold-button" disabled={busy || !slides.length} onClick={() => makePdf(false)}>{busy ? <Loader2 className="animate-spin" /> : <ExternalLink />} Open PDF / Abrir PDF</Button><Button variant="outline" disabled={busy || !slides.length} onClick={() => makePdf(true)}><Download /> PDF</Button></div>
+      <div className="flex flex-wrap items-center gap-2">{admin && <select aria-label="Service / Servicio" data-testid="orientation-service" className="orientation-slide-select orientation-service-select" value={service ?? "all"} onChange={e => pickService(e.target.value)}><option value="all">All services / Todos</option><option value="cleaning">Cleaning Pro / Limpieza</option><option value="lawn">Lawn Pro / Grama</option></select>}<Button className="orientation-gold-button" disabled={busy || !slides.length} onClick={() => makePdf(false)}>{busy ? <Loader2 className="animate-spin" /> : <ExternalLink />} Open PDF / Abrir PDF</Button><Button variant="outline" disabled={busy || !slides.length} onClick={() => makePdf(true)}><Download /> PDF</Button></div>
     </header>
     <h1 className="orientation-preview-title">TIDY Pro orientation <span lang="es">Orientación para Pros</span></h1>
     {access.error ? <p role="alert">Orientation unavailable. Try again. / Orientación no disponible. Intenta otra vez.</p> : !slides.length ? <p>Available after your agreement is signed. / Disponible después de firmar tu acuerdo.</p> : <>

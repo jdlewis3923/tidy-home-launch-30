@@ -401,3 +401,6 @@
 .orientation-kit-swatch.is-navy { background:hsl(var(--orientation-blue)); }.orientation-kit-swatch.is-hivis { background:hsl(68 100% 50%); }
 .layout-kit .orientation-wide-copy p { font-size:24px; line-height:1.5; }
 @media(max-width:899px) { .orientation-app:not(.orientation-export) .orientation-kit-cards { grid-template-columns:1fr; } .orientation-app:not(.orientation-export) .orientation-cover-graphic { justify-content:center; padding:0; gap:24px; align-items:flex-end; padding-bottom:30px; } .orientation-app:not(.orientation-export) .orientation-cover-graphic svg { width:70px; height:70px; } }
+.orientation-service-select { width:auto; min-height:44px; }
+.orientation-kit-badge { display:grid; place-items:center; min-width:0; }.orientation-kit-badge .orientation-id-badge { zoom:.56; }
+@media(max-width:899px) { .orientation-app:not(.orientation-export) .orientation-kit-badge .orientation-id-badge { zoom:.6; max-width:100%; } }

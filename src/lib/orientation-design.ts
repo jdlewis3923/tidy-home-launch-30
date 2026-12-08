@@ -7,20 +7,20 @@ const referenceImage = (i: number): string | undefined => REFERENCE_IMAGES[i] ??
 /** Comparison photos only. Uniform, kit, cover and Pro pictures were removed (they showed polos); those slides are graphic until real photos arrive. */
 export const orientationImage = (name: string): string | undefined => referenceKeys.includes(name) ? referenceImage(12 + referenceKeys.indexOf(name)) : undefined;
 const photoAssignments: Record<string, number[]> = {
-  "Our standard":[1], "Five readiness gates":[4], "Insurance":[5], "Insurance wording":[6], "Screening and privacy":[7],
+  "Five readiness gates":[4], "Insurance":[5], "Screening and privacy":[7],
 };
 const compositions: Record<string, string> = {
   "Deep Clean add-on":"steps", "Deep Clean pay and time":"pay", "Deep Clean work rules":"steps",
-  "Welcome to TIDY": "opener", "Our standard": "pillars", "Independent contractor relationship": "relationship",
-  "Five readiness gates": "gates", "Insurance": "coverage", "Insurance wording": "quote", "Screening and privacy": "philosophy",
-  "Your kit": "kit", "Your badge": "badge", "Your territory": "territory", "Pay per completed visit": "pay",
+  "Welcome to TIDY": "opener", "Independent contractor relationship": "relationship",
+  "Five readiness gates": "gates", "Insurance": "coverage", "Screening and privacy": "philosophy",
+  "Your kit": "kit", "Your territory": "territory", "Pay per completed visit": "pay",
   "Additional earnings": "stat", "The visit": "timeline", "Cleaning scope": "steps", "Cleaning add-ons": "boundary",
-  "Lawn scope": "steps", "Car care scope": "steps", "Your photo record": "steps",
-  "Escalation": "steps", "The 48-hour standard": "stat", "Boundaries": "boundary", "Communication": "message",
+  "Lawn scope": "steps", "Car care scope": "steps",
+  "When to call Tidy": "steps", "The 48-hour standard": "stat", "Boundaries": "boundary",
   "Scenario: no access": "scenario-graphic", "Scenario: extra request": "scenario-graphic", "Scenario: damage or safety concern": "alert",
-  "Your first assignment": "finale", "At the door": "steps", "Lawn and car care pay": "pay", "More ways you're paid": "steps", "Getting your insurance": "steps",
-  "Your vest and magnets": "steps", "Your shift notes": "steps", "The Visit Report": "steps", "Member changes": "steps", "Your route": "steps", "Weather and routes": "steps", "What members are promised": "steps", "Member care and first visits": "steps", "Quarterly deep clean": "steps",
-  "Scheduling": "steps", "Rain days and commitments": "steps", "Estate Plus and larger homes": "pay", "Home bigger than booked": "editorial", "Estate Plus team visits": "steps", "Cleaning add-on pay": "pay", "Lawn add-on pay": "pay",
+  "Your first assignment": "finale", "Lawn care pay": "pay", "Car care pay": "pay", "More ways you're paid": "steps",
+  "Your shift notes": "steps", "The Visit Report": "steps", "Member changes": "steps", "What members are promised": "steps", "Member care and first visits": "steps", "Quarterly deep clean": "steps",
+  "Schedule and route": "steps", "Rain days and commitments": "steps", "Estate Plus and larger homes": "pay", "Home bigger than booked": "editorial", "Estate Plus team visits": "steps", "Cleaning add-on pay": "pay", "Lawn add-on pay": "pay",
 };
 export function orientationVisual(block: OrientationBlock, sectionId: string, index: number) {
   const sectionIndex = ORIENTATION_SECTIONS.findIndex(s => s.id === sectionId);
@@ -31,7 +31,7 @@ export function orientationVisual(block: OrientationBlock, sectionId: string, in
   // No fallback photograph: conceptual slides use graphics, never recycled pictures.
   const references = (photoAssignments[block.title] ?? []).map(referenceImage).filter((src): src is string => !!src);
   const image: string | undefined = undefined; // single feature photos all showed polos; removed until real photos arrive
-  const tone = block.pair || ["Independent contractor relationship","Your kit","Insurance wording","Screening and privacy"].includes(block.title) ? "white" : ["Welcome to TIDY","Our standard","Five readiness gates"].includes(block.title) ? "charcoal" : ["Insurance","Communication","Your first assignment"].includes(block.title) ? "blue" : ORIENTATION_TONES[number % 4];
+  const tone = block.pair || ["Independent contractor relationship","Your kit","Screening and privacy"].includes(block.title) ? "white" : ["Welcome to TIDY","Five readiness gates"].includes(block.title) ? "charcoal" : ["Insurance","Your first assignment"].includes(block.title) ? "blue" : ORIENTATION_TONES[number % 4];
   return { tone, layout, stat, image, references, number };
 }
 export const orientationSegments = (text: string) => text.match(/(?:[^.!?]|[.!?](?=\S))+(?:[.!?]+[”"]?|$)/g)?.map(s => s.trim()).filter(Boolean) ?? [text];
