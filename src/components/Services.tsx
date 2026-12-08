@@ -15,21 +15,24 @@ import { useServiceScope, txt, type ScopeGroup } from "@/lib/serviceScope";
 import WaitlistCapture from "@/components/dashboard/WaitlistCapture";
 import { useState } from "react";
 import { useCarBooking } from "@/hooks/useCarBooking";
-import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
-import { fromPriceDetail } from "@/lib/foundingTrust";
+import CarWaitlist from "@/components/CarWaitlist";
+import { servicePriceLines, CAR_CHIP, CAR_LATER, UPGRADE } from "@/lib/foundingTrust";
+import { useFoundingHref } from "@/hooks/useFoundingHref";
+import { usePageOpen } from "@/hooks/usePageOpen";
+import { pushEvent } from "@/lib/tracking";
 
 const services = [
   {
     gate: "cleaning" as GateService,
     title: "House Cleaning",
     subtitle: null as string | null,
-    badge: "⭐ Most Popular",
+    badge: "Most Popular",
     image: cleaningImg,
     lpHref: "/house-cleaning",
     anchor: "Most popular · Members often pair with lawn care",
     priceMain: "From $139 a month",
     priceSub: "Biweekly from $256/mo",
-    description: "Consistent interior care for a home that always feels reset. Handled on your schedule without lifting a finger.",
+    description: "Consistent interior care on a set schedule, by the same Pro every visit.",
     excludes: ["Deep carpet shampooing", "Window exterior washing", "Garage or attic cleaning"],
     addOns: "Inside oven, inside fridge, interior windows",
     accent: "border-t-primary",
@@ -73,6 +76,8 @@ const Services = () => {
   const carEnabled = useCarBooking();
   const [carListOpen, setCarListOpen] = useState(false);
   const es = language === 'es';
+  const foundingHref = useFoundingHref();
+  const isOpen = usePageOpen();
   return (
     <section id="services" className="bg-background py-20 px-4">
       <div className="max-w-6xl mx-auto">
@@ -83,7 +88,7 @@ const Services = () => {
 
         <FadeIn className="mb-12" delay={100}>
           <div className="bg-gradient-to-r from-primary/10 to-success/10 border border-primary/20 rounded-xl px-6 py-4 text-center">
-            <span className="text-sm font-medium text-foreground" dangerouslySetInnerHTML={{ __html: t("💡 Bundle 2+ services and you pick <strong>one free premium add-on every month</strong> — your choice from our add-on list") }} />
+            <span className="text-sm font-medium text-foreground" dangerouslySetInnerHTML={{ __html: t("💡 Bundle 2+ services and you pick <strong>one free premium add-on every month</strong> — your choice from our add-on list").replace(/^💡\s*/, "") }} />
           </div>
         </FadeIn>
 
@@ -93,7 +98,7 @@ const Services = () => {
               <div className="relative overflow-hidden"><img data-brand-edit="true" src={s.image} alt={t(s.title)} width={800} height={600} loading="lazy" decoding="async" className="w-full h-48 object-cover grayscale opacity-60" /></div>
               <div className="p-6 flex-1 flex flex-col">
                 <h3 className="text-xl font-bold text-muted-foreground mb-3">{t(s.title)}</h3>
-                <div className="mb-4"><span className="bg-muted text-muted-foreground text-xs font-semibold px-3 py-1 rounded-full">{CAR_SOON[es ? 'es' : 'en']}</span></div>
+                <div className="mb-4"><span data-testid="home-car-chip" className="bg-muted text-muted-foreground text-xs font-semibold px-3 py-1 rounded-full">{CAR_CHIP[es ? 'es' : 'en']} · {CAR_LATER[es ? 'es' : 'en'].toLowerCase()}</span></div>
                 <p className="text-sm text-text-mid mb-4">{es ? 'Car Care abre pronto. Únete a la lista prioritaria y te avisamos primero.' : 'Car Care opens soon. Join the priority list and you hear first.'}</p>
                 <div className="mt-auto pt-4"><button type="button" onClick={() => setCarListOpen(true)} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-deep transition-colors">{es ? 'Unirme a la lista prioritaria' : 'Join the priority list'}<ArrowRight className="w-4 h-4" /></button></div>
               </div>
@@ -110,13 +115,21 @@ const Services = () => {
                 <h3 className="text-xl font-bold text-foreground mb-1">{t(s.title)}</h3>
                 {s.subtitle && <p className="text-sm font-semibold text-muted-foreground mb-1">{t(s.subtitle)}</p>}
                 <p className="text-xs italic text-text-light mb-3">{t(s.anchor)}</p>
-                {live[s.gate] ? (
+                {s.gate !== "car_care" ? (() => {
+                  const lines = servicePriceLines(s.gate === "lawn" ? "lawn" : "cleaning", es ? "es" : "en");
+                  return (
+                    <div className="mb-4" data-testid={`home-price-${s.gate}`}>
+                      <p className="text-2xl font-extrabold text-foreground leading-none">{lines.from}</p>
+                      <p className="mt-1.5 text-sm text-text-mid" data-testid="home-from-detail">{lines.detail}</p>
+                      <span data-testid="home-founding-open" className="mt-3 inline-block bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">{es ? "Precio fundador abierto" : "Founding pricing open"}</span>
+                    </div>
+                  );
+                })() : live[s.gate] ? (
                 <div className="mb-4">
                 <div className="inline-flex gap-2">
                   <span className="bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">{t(s.priceMain)}</span>
                   <span className="bg-muted text-muted-foreground text-xs font-medium px-3 py-1 rounded-full">{t(s.priceSub)}</span>
                 </div>
-                {s.gate !== "car_care" && <p className="mt-2 text-xs text-text-mid" data-testid="home-from-detail">{fromPriceDetail(s.gate === "lawn" ? "lawn" : "cleaning", es ? "es" : "en")}</p>}
                 </div>
                 ) : (
                   <div className="mb-4">
@@ -155,7 +168,12 @@ const Services = () => {
                 )}
 
                 <div className="mt-auto pt-4">
-                  {live[s.gate] ? (
+                  {s.gate !== "car_care" ? (
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                      <Link to={foundingHref} data-testid={`home-card-cta-${s.gate}`} onClick={() => pushEvent("cta_click", { cta_id: `home_card_${s.gate}`, cta_text: "See my price" })} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gold px-5 text-sm font-bold text-gold-foreground hover:bg-gold/90 transition-colors">{UPGRADE.cta[es ? "es" : "en"]}<ArrowRight className="w-4 h-4" /></Link>
+                      {isOpen(s.lpHref) && <Link to={s.lpHref} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:text-primary-deep transition-colors">{es ? "Planes y detalles" : "Plans and details"}</Link>}
+                    </div>
+                  ) : live[s.gate] ? (
                     <Link
                       to={s.lpHref}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-deep transition-colors"

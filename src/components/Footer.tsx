@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageOpen } from "@/hooks/usePageOpen";
 import LegalRow from "@/components/trust/LegalRow";
+import { useCarBooking } from "@/hooks/useCarBooking";
 import { CUSTOMER_CARE } from "@/lib/brand";
 import { Instagram, Facebook, Mail, MapPin, ArrowUpRight, Phone } from "lucide-react";
 
@@ -16,6 +17,7 @@ const Footer = () => {
   const { t, language } = useLanguage();
   // Links to switched-off pages are hidden so the footer never dead-ends.
   const isOpen = usePageOpen();
+  const carEnabled = useCarBooking();
 
   return (
     <footer className="relative bg-navy-deep text-primary-foreground overflow-hidden">
@@ -37,7 +39,7 @@ const Footer = () => {
           <div className="lg:col-span-5">
             <TidyLogo size="md" withBackground />
             <p className="mt-5 text-primary-foreground/65 text-sm leading-relaxed max-w-md">
-              {t("Miami's subscription home service. House cleaning, lawn care, and Car Care — one simple monthly plan. Serving Pinecrest, Kendall and Kendall West.")}
+              {language === "es" ? "Limpieza del Hogar y Cuidado de la Grama en una sola membresía. Servimos Pinecrest, Kendall y Kendall West." : "House Cleaning and Lawn Care on one Membership. Serving Pinecrest, Kendall and Kendall West."}
             </p>
 
             {/* Service-area chips */}
@@ -106,11 +108,12 @@ const Footer = () => {
               {t("Services")}
             </h4>
             <ul className="space-y-3 text-sm text-primary-foreground/60">
-              {isOpen("/house-cleaning") && <li><Link to="/house-cleaning" className="hover:text-primary-foreground transition-colors">{t("House Cleaning Miami")}</Link></li>}
-              {isOpen("/lawn-care") && <li><Link to="/lawn-care" className="hover:text-primary-foreground transition-colors">{t("Lawn Care Miami")}</Link></li>}
-              {isOpen("/car-detailing") && <li><Link to="/car-detailing" className="hover:text-primary-foreground transition-colors">{t("Car Care Miami")}</Link></li>}
-              {isOpen("/bundle") && <li><Link to="/bundle" className="hover:text-primary-foreground transition-colors">{t("Bundle & Save")}</Link></li>}
-              <li><a href="#pricing" className="hover:text-primary-foreground transition-colors">{t("Pricing")}</a></li>
+              {isOpen("/house-cleaning") && <li><Link to="/house-cleaning" className="hover:text-primary-foreground transition-colors">{t("House Cleaning")}</Link></li>}
+              {isOpen("/lawn-care") && <li><Link to="/lawn-care" className="hover:text-primary-foreground transition-colors">{t("Lawn Care")}</Link></li>}
+              {isOpen("/bundle") && <li><Link to="/bundle" className="hover:text-primary-foreground transition-colors">{language === "es" ? "Combo de servicios" : "Bundle"}</Link></li>}
+              <li data-testid="footer-car">{isOpen("/car-detailing")
+                ? <Link to="/car-detailing" className="hover:text-primary-foreground transition-colors">{t("Car Care")}{!carEnabled && <span className="text-primary-foreground/40"> · {language === "es" ? "próximamente" : "coming soon"}</span>}</Link>
+                : <span className="text-primary-foreground/40">{t("Car Care")} · {language === "es" ? "próximamente" : "coming soon"}</span>}</li>
               <li><Link to="/refer" className="hover:text-primary-foreground transition-colors">{t("Referral Program")}</Link></li>
             </ul>
           </div>

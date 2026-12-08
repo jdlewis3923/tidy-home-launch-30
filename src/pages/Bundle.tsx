@@ -20,7 +20,7 @@ import bundleDesktop from "@/assets/brand/bundle-home-car-desktop.webp.asset.jso
 import bundleMobile from "@/assets/brand/bundle-home-car-mobile.webp.asset.json";
 import cleaningImage from "@/assets/brand/services-cleaning.webp.asset.json";
 import lawnImage from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
-import { HelpCompare, AfterReserve, ConciergeLine } from "@/components/trust/SiteTrust";
+import { HelpCompare, AfterReserve, ConciergeLine, BrandTrustBar } from "@/components/trust/SiteTrust";
 import { CAR_CHIP } from "@/lib/foundingTrust";
 import { useCarBooking } from "@/hooks/useCarBooking";
 
@@ -123,7 +123,7 @@ const BundleInner = () => {
         label={t("Bundle your services · free monthly add-on")}
         surface="lp_bundle"
         bundle="true"
-        services="cleaning,lawn,detailing"
+        services={carLater ? "cleaning,lawn" : "cleaning,lawn,detailing"}
       />
 
       {/* HERO */}
@@ -161,7 +161,7 @@ const BundleInner = () => {
               <strong>{t("FREE")}<br /><em>{t("premium add-on")}</em></strong>
               <small>{t("every month")}</small>
               <ul>
-                <li><Check aria-hidden="true" />{t("Car Wash & Detail")}</li>
+                {!carLater && <li><Check aria-hidden="true" />{t("Car Wash & Detail")}</li>}
                 <li><Check aria-hidden="true" />{t("Window Cleaning")}</li>
                 <li><Check aria-hidden="true" />{t("Pressure Washing")}</li>
               </ul>
@@ -184,17 +184,17 @@ const BundleInner = () => {
       <section id="bundle-builder" className="relative bg-background py-20 px-4 overflow-hidden scroll-mt-24">
         <SectionDecor tone="primary" />
         <div className="relative max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-6 items-stretch">
-            {/* 2-Service — INTERACTIVE */}
+          <div className={carLater ? "grid md:grid-cols-[1.25fr_1fr] gap-6 items-stretch max-w-4xl mx-auto" : "grid md:grid-cols-3 gap-6 items-stretch"}>
+            {/* Cleaning + Lawn leads; the picker returns when Car Care booking is on. */}
             <Reveal>
-              <div className="bg-card border rounded-xl p-6 h-full flex flex-col hover-lift">
-                <h3 className="text-lg font-bold text-foreground">{t("2-Service Bundle")}</h3>
+              <div data-testid="bundle-lead" className={carLater ? "bg-card border-2 border-primary rounded-xl p-6 md:p-8 h-full flex flex-col shadow-[0_0_28px_-8px_hsl(var(--primary)/0.3)]" : "bg-card border rounded-xl p-6 h-full flex flex-col hover-lift"}>
+                <h3 className="text-lg font-bold text-foreground">{carLater ? t("House Cleaning + Lawn Care") : t("2-Service Bundle")}</h3>
                 <div className="mt-2 text-3xl font-extrabold text-primary">{t("1 free premium add-on a month")}</div>
                 <p className="text-sm text-text-mid mt-3">
-                  {t(BUNDLE_GIFT_COPY.two)}
+                  {carLater ? t("One Membership, one monthly bill, and one free premium add-on every month.") : t(BUNDLE_GIFT_COPY.two)}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className={carLater ? "hidden" : "mt-4 flex flex-wrap gap-2"}>
                   {SERVICES.map((s) => {
                     const active = picked.has(s.slug);
                     if (s.slug === "detailing" && carLater) return <span key={s.slug} data-testid="bundle-car-chip" className="text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-muted text-muted-foreground">{t(s.label)} · {carChip}</span>;
@@ -217,6 +217,7 @@ const BundleInner = () => {
                   })}
                 </div>
 
+                {carLater && <p data-testid="bundle-car-chip" className="mt-4 self-start rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{t("Car Care")} · {carChip} · {language === "es" ? "próximamente" : "opening soon"}</p>}
                 <div className="mt-4 min-h-[44px]">
                   {twoBundle.valid ? (
                     <>
@@ -256,7 +257,7 @@ const BundleInner = () => {
                     }}
                     className="cta-arrow cta-press mt-auto block text-center bg-primary hover:bg-primary-deep text-primary-foreground font-semibold px-5 py-3 rounded-lg text-sm transition-colors"
                   >
-                    {t("Build my 2-service bundle")} <span className="arrow">→</span>
+                    {carLater ? t("Build my bundle") : t("Build my 2-service bundle")} <span className="arrow">→</span>
                   </Link>
                 ) : (
                   <button
@@ -271,8 +272,8 @@ const BundleInner = () => {
               </div>
             </Reveal>
 
-            {/* 3-Service — STATIC, HIGHLIGHTED */}
-            <Reveal delay={80}>
+            {/* 3-Service — only while Car Care can be booked; its total includes Car Care. */}
+            {!carLater && <Reveal delay={80}>
               <div data-testid="bundle-three" className={carLater ? "relative bg-muted/40 border rounded-xl p-6 h-full flex flex-col opacity-80" : "relative bg-card border-2 border-primary rounded-xl p-6 h-full flex flex-col hover-lift shadow-[0_0_28px_-8px_hsl(var(--primary)/0.3)] md:scale-[1.04] md:-my-1 z-10"}>
                 {carLater ? <span className="mb-2 self-start rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">{t("Car Care")} · {carChip}</span> : <span className="most-popular-ribbon">{t("Best Value")}</span>}
                 <h3 className="text-lg font-bold text-foreground">{t("3-Service Bundle")}</h3>
@@ -307,7 +308,7 @@ const BundleInner = () => {
                   {t("Build my 3-service bundle")} <span className="arrow">→</span>
                 </Link>
               </div>
-            </Reveal>
+            </Reveal>}
 
             {/* CUSTOM */}
             <Reveal delay={160}>
@@ -315,7 +316,7 @@ const BundleInner = () => {
                 <h3 className="text-lg font-bold text-foreground">{t("Custom")}</h3>
                 <div className="mt-2 text-3xl font-extrabold text-primary">{t("Tailored")}</div>
                 <p className="text-sm text-text-mid mt-3 flex-1">
-                  {t(
+                  {carLater ? t("Larger home or oversized lawn? We price it individually and send a written quote.") : t(
                     "Larger home, oversized lawn, or a fleet of vehicles? We price it by hand and send you a personal quote.",
                   )}
                 </p>
@@ -359,6 +360,7 @@ const BundleInner = () => {
         </div>
       </section>
 
+      <BrandTrustBar />
       <HelpCompare />
 
       <NeighborhoodTrust />
@@ -377,7 +379,7 @@ const BundleInner = () => {
         ctaLabel={t("Build my plan")}
         trackingId="bundle_final_cta"
         bundle="true"
-        services="cleaning,lawn,detailing"
+        services={carLater ? "cleaning,lawn" : "cleaning,lawn,detailing"}
       />
 
       <Footer />

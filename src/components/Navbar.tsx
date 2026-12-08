@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 
 interface NavbarProps {
   onOpenPopup: () => void;
+  /** Overrides the button label (Car Care priority list). */
+  ctaLabel?: string;
 }
 
 // Route-based primary nav. Same set on every page (homepage + LPs + bundle).
@@ -22,7 +24,7 @@ const NAV_ITEMS = [
   { label: "Refer", to: "/refer" },
 ];
 
-const Navbar = ({ onOpenPopup }: NavbarProps) => {
+const Navbar = ({ onOpenPopup, ctaLabel }: NavbarProps) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -42,7 +44,7 @@ const Navbar = ({ onOpenPopup }: NavbarProps) => {
     setMenuOpen(false);
   }, [location.pathname]);
 
-  const ctaText = CUSTOMER_DASHBOARD_ENABLED ? "See your price — 60 seconds" : "Request Early Access";
+  const ctaText = ctaLabel ? ctaLabel : CUSTOMER_DASHBOARD_ENABLED ? "See your price — 60 seconds" : "Request Early Access";
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium transition-colors ${

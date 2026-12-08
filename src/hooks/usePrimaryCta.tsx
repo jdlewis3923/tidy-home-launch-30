@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
-import { buildSignupHref } from "@/lib/landing";
+import { buildSignupHref, foundingCtaHref, pageSrc } from "@/lib/landing";
 import { pushEvent } from "@/lib/tracking";
 import { openOrFounding } from "@/lib/pageVisibility";
 import { usePageOpen } from "@/hooks/usePageOpen";
@@ -60,9 +60,11 @@ const PrimaryCtaContext = createContext<PrimaryCtaContextValue | null>(null);
 
 interface ProviderProps {
   children: ReactNode;
+  /** When set, every CTA calls this instead of navigating (Car Care priority list: no booking). */
+  intercept?: () => void;
 }
 
-export const PrimaryCtaProvider = ({ children }: ProviderProps) => {
+export const PrimaryCtaProvider = ({ children, intercept }: ProviderProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [popupOpen, setPopupOpen] = useState(false);
@@ -74,7 +76,10 @@ export const PrimaryCtaProvider = ({ children }: ProviderProps) => {
   const getCtaProps = useCallback(
     ({ trackingId, ctaText, trackingMeta, ...overrides }: GetCtaPropsArgs): CtaProps => {
       // A switched-off /signup must never dead-end: fall back to /founding.
-      const to = openOrFounding(buildSignupHref(location.search, overrides), isOpen);
+      // Marketing pages (home, service pages, bundle) always hand off to /founding with their page tag.
+      const to = intercept ? "#" : pageSrc(location.pathname)
+        ? foundingCtaHref(location.pathname, location.search)
+        : openOrFounding(buildSignupHref(location.search, overrides), isOpen);
 
       const onClick = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
         pushEvent("cta_click", {
@@ -83,6 +88,7 @@ export const PrimaryCtaProvider = ({ children }: ProviderProps) => {
           ...(trackingMeta ?? {}),
         });
 
+        if (intercept) { e.preventDefault(); intercept(); return; }
         if (popupMode) {
           // Pre-launch: intercept and open the lead capture popup
           e.preventDefault();
@@ -94,7 +100,7 @@ export const PrimaryCtaProvider = ({ children }: ProviderProps) => {
 
       return { to, onClick };
     },
-    [location.search, popupMode, isOpen]
+    [location.pathname, location.search, popupMode, isOpen, intercept]
   );
 
   const value = useMemo<PrimaryCtaContextValue>(

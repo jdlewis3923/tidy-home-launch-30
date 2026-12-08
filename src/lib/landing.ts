@@ -51,3 +51,26 @@ export function buildSignupHref(
   const qs = out.toString();
   return qs ? `/signup?${qs}` : "/signup";
 }
+
+/**
+ * Marketing pages send every button to /founding with a page tag, so founding_events
+ * shows which page produced the visit. Paths without a tag keep their own target.
+ */
+export const PAGE_SRC: Record<string, string> = { "/": "home", "/house-cleaning": "cleaning-page", "/lawn-care": "lawn-page", "/bundle": "bundle-page" };
+export function pageSrc(pathname: string): string | null {
+  return PAGE_SRC[pathname.replace(/\/+$/, "") || "/"] ?? null;
+}
+/** /founding?src=<page tag> plus the campaign params (utm, gclid, promo, zip, lang) the visitor arrived with. */
+export function foundingCtaHref(pathname: string, search = ""): string {
+  const src = pageSrc(pathname);
+  const incoming = new URLSearchParams(search);
+  const out = new URLSearchParams();
+  if (src) out.set("src", src);
+  for (const key of FORWARDED_PARAMS) {
+    if (key === "src" || key === "placement" || key === "offer") continue;
+    const v = incoming.get(key);
+    if (v) out.set(key, v);
+  }
+  const qs = out.toString();
+  return qs ? `/founding?${qs}` : "/founding";
+}

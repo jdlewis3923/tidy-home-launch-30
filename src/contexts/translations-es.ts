@@ -448,8 +448,6 @@ const translations: Record<string, string> = {
   "Great question! Tidy is an all-in-one home services subscription — we handle your house cleaning, lawn care, and Car Care all under one simple monthly plan. No juggling multiple providers, no chasing quotes. Just one subscription and everything stays spotless.":
     "¡Buena pregunta! Tidy es una suscripción de servicios del hogar todo-en-uno en Miami — manejamos tu limpieza, grama y Cuidado del Auto en un solo plan mensual. Sin malabarear varios proveedores, sin perseguir cotizaciones. Una suscripción y todo queda impecable.",
   "How do I sign up?": "¿Cómo me inscribo?",
-  "Super easy — just tap the 'Get Early Access' button, fill out a quick 2-minute form with your name and contact info, and we'll reach out to confirm your spot and lock in your schedule. That's it!":
-    "Súper fácil — toca el botón 'Solicitar Acceso', llena un formulario rápido de 2 minutos con tu nombre y contacto, y te llamamos para confirmar tu lugar y fijar tu horario. ¡Eso es todo!",
   "Where is Tidy available?": "¿Dónde está disponible Tidy?",
   "We're currently serving some of Miami's best neighborhoods: Kendall (33183, 33186) and Pinecrest (33156). Reserve your spot now.":
     "Ahora mismo servimos los mejores vecindarios de Miami: Kendall (33183, 33186) y Pinecrest (33156). Vienen más áreas — ¡reserva tu lugar ahora!",
@@ -1631,5 +1629,13 @@ const translations: Record<string, string> = {
   "grass only, not the house or driveway. 4,001–7,500 sq ft adds $30 a visit. above 7,500 we quote by hand.":
     "solo la grama, no la casa ni la entrada. 4,001–7,500 pies² agrega $30 por visita. arriba de 7,500 lo cotizamos a mano.",
   "turf over 7,500 sq ft is quoted by hand": "más de 7,500 pies² de grama se cotiza a mano",
+  "Consistent interior care on a set schedule, by the same Pro every visit.": "Cuidado interior constante, con horario fijo y el mismo Pro en cada visita.",
+  "Join the priority list": "Únete a la lista prioritaria",
+  "Car Care · Priority list · opening soon": "Car Care · Lista prioritaria · próximamente",
+  "Larger home or oversized lawn? We price it individually and send a written quote.": "¿Casa más grande o grama extensa? La cotizamos de forma individual y te enviamos una cotización por escrito.",
+  "House Cleaning + Lawn Care": "Limpieza del Hogar + Cuidado de la Grama",
+  "One Membership, one monthly bill, and one free premium add-on every month.": "Una membresía, una factura mensual y un extra premium gratis cada mes.",
+  "Build my bundle": "Armar mi combo",
+  "Reserve online in about a minute. No card required.": "Reserva en línea en aproximadamente un minuto. Sin tarjeta.",
 };
 export default translations;

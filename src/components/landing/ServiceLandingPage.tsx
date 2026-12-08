@@ -24,8 +24,10 @@ import { PrimaryCtaProvider, usePrimaryCta } from "@/hooks/usePrimaryCta";
 import { useLanguage } from "@/contexts/LanguageContext";
 import CleaningPriceMenu from '@/components/CleaningPriceMenu';
 import DeepCleanCard from '@/components/DeepCleanCard';
-import { HelpCompare, AfterReserve, ConciergeLine, ReviewExcerptRow } from "@/components/trust/SiteTrust";
-import { FIRST_VISITS_LINE, CAR_CHIP, fromPriceDetail } from "@/lib/foundingTrust";
+import { HelpCompare, AfterReserve, ConciergeLine, ReviewExcerptRow, BrandTrustBar } from "@/components/trust/SiteTrust";
+import { useState } from "react";
+import CarWaitlist from "@/components/CarWaitlist";
+import { FIRST_VISITS_LINE, CAR_CHIP, CAR_LATER, fromPriceDetail } from "@/lib/foundingTrust";
 import { useCarBooking } from "@/hooks/useCarBooking";
 
 export interface PlanTier {
@@ -121,6 +123,8 @@ export interface ServiceLandingConfig {
 
 interface Props {
   config: ServiceLandingConfig;
+  /** Car Care while booking is off: every button opens the priority list. */
+  onPriorityList?: () => void;
 }
 
 /**
@@ -128,13 +132,23 @@ interface Props {
  * plan cards, sticky bar, bundle cross-sell, final CTA, navbar) routes
  * through the same launch-toggle-aware handler.
  */
-const ServiceLandingPage = ({ config }: Props) => (
-  <PrimaryCtaProvider>
-    <ServiceLandingPageInner config={config} />
-  </PrimaryCtaProvider>
-);
+const CAR_JOIN = "Join the priority list";
+const ServiceLandingPage = ({ config }: Props) => {
+  const { language } = useLanguage();
+  const carSoon = !useCarBooking() && config.serviceSlug === "car-detailing";
+  const [listOpen, setListOpen] = useState(false);
+  const open = () => setListOpen(true);
+  // No booking on Car Care until its switch is on: same page, every button joins the priority list.
+  const shown = carSoon ? { ...config, ctaPrimaryLabel: CAR_JOIN, ctaPlanLabel: CAR_JOIN, stickyLabel: "Car Care · Priority list · opening soon" } : config;
+  return (
+    <PrimaryCtaProvider intercept={carSoon ? open : undefined}>
+      <ServiceLandingPageInner config={shown} onPriorityList={carSoon ? open : undefined} />
+      {carSoon && <CarWaitlist open={listOpen} onOpenChange={setListOpen} language={language} page="car" />}
+    </PrimaryCtaProvider>
+  );
+};
 
-const ServiceLandingPageInner = ({ config }: Props) => {
+const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   const { getCtaProps, openPopup, popupMode } = usePrimaryCta();
   const { t, language } = useLanguage();
   const launchCfg = useLaunchConfig();
@@ -197,7 +211,9 @@ const ServiceLandingPageInner = ({ config }: Props) => {
       service: config.serviceSlug,
       location: "hero",
     });
-    if (popupMode) {
+    if (onPriorityList) {
+      onPriorityList();
+    } else if (popupMode) {
       openPopup();
     } else {
       window.location.href = ctaForPlan(undefined, "nav").to;
@@ -220,7 +236,7 @@ const ServiceLandingPageInner = ({ config }: Props) => {
           { name: t(config.eyebrow), url: config.seo.canonical },
         ]}
       />
-      <Navbar onOpenPopup={handleNavCta} />
+      <Navbar onOpenPopup={handleNavCta} ctaLabel={onPriorityList ? config.ctaPrimaryLabel : undefined} />
       <StickyBookBar
         label={t(config.stickyLabel)}
         surface={`lp_${config.serviceSlug}`}
@@ -262,7 +278,7 @@ const ServiceLandingPageInner = ({ config }: Props) => {
         <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-12 md:pt-16 pb-36 md:pb-40 flex items-start">
           <div className="max-w-xl text-left">
             <span className="text-xs md:text-sm uppercase tracking-[0.28em] text-gold font-bold">{t(config.eyebrow)}</span>
-            {carLater && <span data-testid="service-car-chip" className="ml-3 inline-block rounded-full border border-primary-foreground/40 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground/85">{CAR_CHIP[lang]}</span>}
+            {carLater && <span data-testid="service-car-chip" className="ml-3 inline-block rounded-full border border-primary-foreground/40 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground/85">{CAR_CHIP[lang]} · {CAR_LATER[lang].toLowerCase()}</span>}
             <h1 className="service-hero-headline mt-4 text-[2.6rem] sm:text-5xl lg:text-6xl font-extrabold text-primary-foreground leading-[0.98] text-balance">
               {t(config.h1)}
             </h1>
@@ -427,6 +443,7 @@ const ServiceLandingPageInner = ({ config }: Props) => {
       </section>
 
       {/* ALREADY HAVE HELP? + real Google reviews */}
+      {lead && <BrandTrustBar />}
       {lead && <HelpCompare lead={lead}><ReviewExcerptRow /></HelpCompare>}
 
       {/* INCLUDED */}
@@ -527,7 +544,7 @@ const ServiceLandingPageInner = ({ config }: Props) => {
       </section>
 
       {/* BUNDLE CROSS-SELL */}
-      <BundleCrossSell config={config} />
+      {!carLater && <BundleCrossSell config={config} />}
 
       {/* WHAT HAPPENS AFTER YOU RESERVE + concierge line, directly above the final button */}
       {lead
@@ -536,8 +553,8 @@ const ServiceLandingPageInner = ({ config }: Props) => {
 
       {/* FINAL CTA — rich navy with bouncing logo + sparkles */}
       <LpFinalCta
-        headline={t(`Ready to lock in your ${config.eyebrow.toLowerCase()}?`)}
-        subhead={t("A quick form to sign up. The same pro for each service, every visit. Locked price.")}
+        headline={carLater ? (lang === "es" ? "Car Care abre pronto." : "Car Care opens soon.") : t(`Ready to lock in your ${config.eyebrow.toLowerCase()}?`)}
+        subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. The same pro for each service, every visit. Locked price.")}
          ctaLabel={t(config.ctaPrimaryLabel ?? "Reserve your spot")}
         trackingId={`lp_${config.serviceSlug}_final`}
         service={config.signupServiceParam}
@@ -582,7 +599,7 @@ const BundleCrossSell = ({ config }: Props) => {
               }}
               className="cta-arrow cta-press mt-5 inline-block bg-primary hover:bg-primary-deep text-primary-foreground font-semibold px-6 py-3 rounded-lg text-sm transition-colors"
             >
-              {t("Bundle & save")} <span className="arrow">→</span>
+              {t("Bundle your services")} <span className="arrow">→</span>
             </Link>
           </div>
         </Reveal>

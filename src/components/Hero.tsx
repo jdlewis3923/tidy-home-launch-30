@@ -139,7 +139,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
         <div>
           <div className="flex flex-nowrap justify-center gap-1.5 md:gap-3 mb-5 md:mb-8">
             {/* The hero promises cleaning and lawn; Car Care appears below as a priority-list card. */}
-            {["🏠 House Cleaning", "🌿 Lawn Care"].map((pill) => (
+            {["House Cleaning", "Lawn Care"].map((pill) => (
               <span
                 key={pill}
                 className="whitespace-nowrap bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[11px] md:text-sm text-primary-foreground font-medium"

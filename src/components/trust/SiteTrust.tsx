@@ -1,40 +1,40 @@
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
+import "@/styles/route-surfaces.css";
+import { CalendarDays, Camera, Clock3, ShieldCheck, UserRoundCheck } from "lucide-react";
+import { FoundingCompare } from "@/components/founding/FoundingTrust";
+import { useFoundingHref } from "@/hooks/useFoundingHref";
+import { pushEvent } from "@/lib/tracking";
+import { TRUST_BADGES } from "@/lib/brand";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useGoogleListing, formatRating } from "@/lib/googleReviews";
-import { AFTER_RESERVE, CONCIERGE, UPGRADE, afterReserveSteps, reviewExcerpts } from "@/lib/foundingTrust";
+import { AFTER_RESERVE, CONCIERGE, afterReserveSteps, reviewExcerpts } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 
 type Lead = "cleaning" | "lawn";
 const useLang = () => (useLanguage().language === "es" ? "es" : "en");
 const TONE = { plain: "bg-background", alt: "bg-section-alt" };
-const GRID = "grid grid-cols-1 md:grid-cols-[.62fr_1.2fr_1.3fr] gap-x-5";
 
-/** "Already have help? See the Tidy difference." — the same eight rows as /founding, on every other page. */
-export function HelpCompare({ tone = "plain", children }: { lead?: Lead; tone?: keyof typeof TONE; children?: ReactNode }) {
+/** "Already have help? See the Tidy difference." — the /founding section itself, with its button linking to /founding. */
+export function HelpCompare({ children }: { lead?: Lead; tone?: keyof typeof TONE; children?: ReactNode }) {
+  const lang = useLang();
+  const href = useFoundingHref();
+  return (
+    <div className="site-compare" data-testid="help-compare">
+      <FoundingCompare lang={lang} ctaHref={href} onCta={() => pushEvent("cta_click", { cta_id: "tidy_difference", cta_text: "See my price" })} />
+      {children && <div className="mx-auto max-w-3xl px-4 pt-10">{children}</div>}
+    </div>
+  );
+}
+
+const BADGE_ICON = { insured: ShieldCheck, vetted: UserRoundCheck, photo: Camera, guarantee: Clock3, cancel: CalendarDays };
+/** The five trust badges, in the same order as /founding. */
+export function BrandTrustBar() {
   const lang = useLang();
   return (
-    <section className={`${TONE[tone]} py-16 px-4`} data-testid="help-compare" aria-labelledby="help-compare-title">
-      <div className="max-w-3xl mx-auto">
-        <h2 id="help-compare-title" className="text-2xl md:text-3xl font-bold text-foreground text-center text-balance">{UPGRADE.heading[lang]}</h2>
-        <p className="mt-2 text-center text-sm text-text-mid">{UPGRADE.sub[lang]}</p>
-        <div role="table" aria-labelledby="help-compare-title" className="mt-8 bg-card border rounded-xl text-left shadow-sm">
-          <div role="row" className={`${GRID} hidden md:grid px-6 py-3 border-b text-[11px] uppercase tracking-widest font-bold`}>
-            <span role="columnheader" />
-            <span role="columnheader" className="text-text-light">{UPGRADE.typical[lang]}</span>
-            <span role="columnheader" className="text-navy">{UPGRADE.tidy[lang]}</span>
-          </div>
-          {UPGRADE.rows.map(row => (
-            <div role="row" key={row.key} data-row={row.key} className={`${GRID} gap-y-1.5 px-5 md:px-6 py-4 border-b last:border-b-0 md:items-center`}>
-              <span role="rowheader" className="text-[11px] uppercase tracking-widest font-bold text-text-light">{row.label[lang]}</span>
-              <span role="cell" className="text-sm leading-snug text-text-light">{row.typical[lang]}</span>
-              <span role="cell" className="flex items-start gap-2 text-[15px] md:text-sm leading-snug font-bold text-navy"><Check className="mt-0.5 w-4 h-4 shrink-0 text-gold" strokeWidth={3.5} aria-hidden="true" />{row.tidy[lang]}</span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-5 text-center text-sm font-semibold text-navy" data-testid="help-compare-care"><a href={`tel:${PHONE_TEL}`}>{UPGRADE.care[lang]}</a></p>
-        {children}
-      </div>
+    <section className="bg-background border-y py-6" data-testid="trust-badges">
+      <ul className="max-w-6xl mx-auto flex flex-wrap justify-center gap-x-8 gap-y-3 px-4">
+        {TRUST_BADGES.map(b => { const Icon = BADGE_ICON[b.key]; return <li key={b.key} className="flex items-center gap-2 text-sm font-semibold text-navy"><Icon className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />{b.label[lang]}</li>; })}
+      </ul>
     </section>
   );
 }

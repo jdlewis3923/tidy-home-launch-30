@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight, Check, X } from "lucide-react";
 import Expander from "@/components/motion/Expander";
 import { useReveal } from "@/lib/motion";
@@ -9,7 +10,7 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 type Lang = "en" | "es";
 
 /** "Already have help? See the Tidy difference." — typical arrangement vs Tidy; never a knock on individual workers. */
-export function FoundingCompare({ lang, foundingOpen = true }: { lang: Lang; foundingOpen?: boolean }) {
+export function FoundingCompare({ lang, foundingOpen = true, ctaHref, onCta }: { lang: Lang; foundingOpen?: boolean; /** Other pages link to /founding instead of scrolling to the price card. */ ctaHref?: string; onCta?: () => void }) {
   const toPrice = () => {
     const card = document.querySelector<HTMLElement>('[data-testid="founding-quote-card"]');
     const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,7 +30,9 @@ export function FoundingCompare({ lang, foundingOpen = true }: { lang: Lang; fou
               <h3>{UPGRADE.tidy[lang]}</h3>
               <ul>{rows.map((row, i) => <li key={row.key} data-row={row.key} style={{ ["--i" as string]: i }}><span className="founding-versus-mark" aria-hidden="true"><Check /></span><strong>{row.tidy[lang]}</strong></li>)}</ul>
               <div className="founding-versus-foot">
-                <button type="button" className="founding-versus-cta" data-testid="founding-compare-cta" onClick={toPrice}>{UPGRADE.cta[lang]} <ArrowRight aria-hidden="true" /></button>
+                {ctaHref
+                  ? <Link to={ctaHref} className="founding-versus-cta" data-testid="founding-compare-cta" onClick={onCta}>{UPGRADE.cta[lang]} <ArrowRight aria-hidden="true" /></Link>
+                  : <button type="button" className="founding-versus-cta" data-testid="founding-compare-cta" onClick={toPrice}>{UPGRADE.cta[lang]} <ArrowRight aria-hidden="true" /></button>}
                 <p>{UPGRADE_CLOSE.reserve[lang]}</p>
               </div>
             </div>

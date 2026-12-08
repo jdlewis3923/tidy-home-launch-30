@@ -140,3 +140,19 @@ describe("/founding comparison close", () => {
     for (const banned of ["cheaper", "más barato", "backup", "respaldo", "usted"]) expect(all).not.toContain(banned);
   });
 });
+
+import { foundingCtaHref, pageSrc } from "@/lib/landing";
+describe("marketing page buttons hand off to /founding with a page tag", () => {
+  it("tags each page", () => {
+    expect(foundingCtaHref("/")).toBe("/founding?src=home");
+    expect(foundingCtaHref("/house-cleaning")).toBe("/founding?src=cleaning-page");
+    expect(foundingCtaHref("/lawn-care/")).toBe("/founding?src=lawn-page");
+    expect(foundingCtaHref("/bundle")).toBe("/founding?src=bundle-page");
+  });
+  it("keeps campaign params and replaces an incoming src", () => {
+    expect(foundingCtaHref("/", "?src=doorhanger_en&utm_source=google&lang=es")).toBe("/founding?src=home&utm_source=google&lang=es");
+  });
+  it("does not tag Car Care, which has no booking", () => {
+    expect(pageSrc("/car-detailing")).toBeNull();
+  });
+});

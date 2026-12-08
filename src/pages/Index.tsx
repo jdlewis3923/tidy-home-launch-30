@@ -5,7 +5,8 @@ import Navbar from "@/components/Navbar";
 import AnnouncementTicker from "@/components/AnnouncementTicker";
 import Hero from "@/components/Hero";
 import ProofBar from "@/components/ProofBar";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { foundingCtaHref } from "@/lib/landing";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
 import SeoHead from "@/components/landing/SeoHead";
 
@@ -50,6 +51,7 @@ function BelowFold({ children }: { children: ReactNode }) {
 const Index = () => {
   const [popupOpen, setPopupOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const canShowPopup = useCallback(() => {
     const dismissed = localStorage.getItem(POPUP_DISMISS_KEY);
@@ -60,11 +62,11 @@ const Index = () => {
   // When dashboard is enabled, CTA actions navigate to login (signup view) instead of opening popup
   const handleCTA = useCallback(() => {
     if (CUSTOMER_DASHBOARD_ENABLED) {
-      navigate("/signup");
+      navigate(foundingCtaHref("/", location.search));
     } else {
       setPopupOpen(true);
     }
-  }, [navigate]);
+  }, [navigate, location.search]);
 
   // The instant-paint /founding placeholder must not sit over the home hero.
   useEffect(() => { document.getElementById("tidy-static-hero")?.remove(); }, []);
