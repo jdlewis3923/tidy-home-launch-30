@@ -56,26 +56,6 @@ import suvThumb from "@/assets/founding-suv-thumb-600.webp";
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
 import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Home, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
 import { usePageOpen } from "@/hooks/usePageOpen";
-import reserve1200Webp from "@/assets/founding-step-reserve-1200.webp";
-import reserve1200Avif from "@/assets/founding-step-reserve-1200.avif";
-import reserve600Webp from "@/assets/founding-step-reserve-600.webp";
-import reserve600Avif from "@/assets/founding-step-reserve-600.avif";
-import pro1200WebpAsset from "@/assets/founding-step-pro-badge-1200.webp.asset.json";
-const pro1200Webp = pro1200WebpAsset.url;
-import pro1200AvifAsset from "@/assets/founding-step-pro-badge-1200.avif.asset.json";
-const pro1200Avif = pro1200AvifAsset.url;
-import pro600WebpAsset from "@/assets/founding-step-pro-badge-600.webp.asset.json";
-const pro600Webp = pro600WebpAsset.url;
-import pro600AvifAsset from "@/assets/founding-step-pro-badge-600.avif.asset.json";
-const pro600Avif = pro600AvifAsset.url;
-import relax1200WebpAsset from "@/assets/founding-step-family-clean-home-1200.webp.asset.json";
-const relax1200Webp = relax1200WebpAsset.url;
-import relax1200AvifAsset from "@/assets/founding-step-family-clean-home-1200.avif.asset.json";
-const relax1200Avif = relax1200AvifAsset.url;
-import relax600WebpAsset from "@/assets/founding-step-family-clean-home-600.webp.asset.json";
-const relax600Webp = relax600WebpAsset.url;
-import relax600AvifAsset from "@/assets/founding-step-family-clean-home-600.avif.asset.json";
-const relax600Avif = relax600AvifAsset.url;
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion";
 import { partnerFor, hoodFor, heardFromSrc, partnerBanner } from "@/lib/partners";
@@ -85,6 +65,8 @@ import { toEstimate, withTurfCheck, ESTIMATE_NOTE, TURF_CHECKS, TURF_CHECK_QUEST
 import { useCarBooking } from "@/hooks/useCarBooking";
 import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
 import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
+import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, FounderNote } from "@/components/founding/FoundingTrust";
+import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts } from "@/lib/foundingTrust";
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -515,6 +497,7 @@ export default function Founding() {
     const complete = listing.reviews.filter((review) => !/(?:…|\.\.\.)\s*$/.test(review.text.trim()));
     return pickReview(complete, services);
   }, [listing, services]);
+  const heroReviews = useMemo(() => listing ? reviewExcerpts(listing.reviews) : [], [listing]);
   const reviewName = featuredReview ? (featuredReview.author?.trim().includes(" ") ? shortName(featuredReview.author) : t("Google reviewer")) : "";
   const serviceAddition = (service: Svc): Partial<State> => {
     const additions: Partial<State> = { services: services.includes(service) ? services : [...services, service] };
@@ -617,7 +600,7 @@ export default function Founding() {
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://jointidy.co/founding" />
         <meta property="og:title" content={t("More life. Less chores. — Tidy founding homes")} />
-        <meta property="og:description" content={t("Three services. One subscription. See your price in 60 seconds. Pinecrest · Kendall · Kendall West.")} />
+        <meta property="og:description" content={`${heroSubline("", lang)} Pinecrest · Kendall · Kendall West.`} />
         <meta property="og:image" content="https://jointidy.co/og-founding.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:image" content="https://jointidy.co/og-founding.jpg" />
@@ -637,9 +620,10 @@ export default function Founding() {
                 {line.split(" ").map((w, wi, ws) => <span key={wi}><span className="founding-word" style={{ ["--w" as string]: li * 2 + wi }}>{w}</span>{wi < ws.length - 1 ? " " : ""}</span>)}
               </span>
             ))}</h1>
-            {s.step === "zip" && <p className="founding-hero-serving">{esL ? "Servimos Pinecrest, Kendall y Kendall West." : "Serving Pinecrest, Kendall & Kendall West."}<br />{esL ? "La experiencia de personal del hogar, en una sola membresía." : "The household-staff experience, as one membership."}</p>}
-            <p>{t("Three services. One subscription.")}<br />{t("More life for you.")}</p>
+            {s.step === "zip" && <p className="founding-hero-serving">{esL ? "Servimos Pinecrest, Kendall y Kendall West." : "Serving Pinecrest, Kendall & Kendall West."}</p>}
+            <p data-testid="founding-hero-subline">{heroSubline(s.src, lang)}</p>
             {listing && <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><span>★★★★★</span> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a>}
+            {s.step === "zip" && <FoundingReviewStrip reviews={heroReviews} lang={lang} />}
             <div data-testid="founding-left" className="founding-cap-pill"><Users aria-hidden="true" /><div>
               {!isZip(s.zip) || left === null
                 ? <>{FOUNDING_CAP} {t("founding homes per ZIP")} · {language === "es" ? "tu precio nunca sube" : "your price never rises"}</>
@@ -647,6 +631,7 @@ export default function Founding() {
                   ? (hood ? <>{esL ? `Precio fundador para hogares en ${hood}` : `Founding pricing for ${hood} homes`} · <strong>{esL ? `quedan ${left} de ${FOUNDING_CAP}` : `${left} of ${FOUNDING_CAP} left`}</strong></> : <><strong>{left} {t("of")} {FOUNDING_CAP}</strong> {t("founding homes left in")} {s.zip}</>)
                   : <>{t("Founding homes are fully reserved in")} {s.zip}</>}
             </div></div>
+            <p className="founding-first-visits" data-testid="founding-first-visits">{FIRST_VISITS_LINE[lang]}</p>
           </div>
         </div>
       </header>
@@ -663,9 +648,9 @@ export default function Founding() {
               const cur = Math.max(0, order.indexOf(s.step));
               return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} onSelect={i => jumpTo(i)} furthest={furthest} />}<CheckoutBand level={2} title={titles[cur]} /></>;
             })()}
-            {isHangerSrc(s.src) && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
+            {isHangerSrc(s.src) && s.step !== "done" && s.step !== "zip" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
             {partner && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-partner-banner"><Gift aria-hidden="true" />{partnerBanner(partner.name, esL)}</p>}
-            {s.step !== "done" && s.step !== "price" && s.step !== "sizes" && s.step !== "reserve" && <p className="founding-fine mb-3 text-xs text-ink-faint text-center">{t("See your price in 60 seconds. No card. No account.")}</p>}
+            {s.step === "zip" && <p className="founding-fine mb-3 text-xs text-ink-faint text-center">{/^hanger/i.test(s.src) ? (esL ? "Sin tarjeta. Sin cuenta." : "No card. No account.") : t("See your price in 60 seconds. No card. No account.")}</p>}
             {s.step !== "price" && s.step !== "sizes" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">
                 <span aria-hidden="true" />
@@ -712,11 +697,11 @@ export default function Founding() {
                 <div className="founding-service-list">
                   {SVCS.map(svc => svc === 'detailing' && !carEnabled ? <div key={svc} className="founding-service-row founding-service-soon" data-testid="founding-car-soon">
                     <img src={suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
-                    <Button variant="ghost" className="founding-service-detail" onClick={() => setCarListOpen(true)}><span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{CAR_SOON[lang]}</small></span><ChevronRight aria-hidden="true" /></Button>
+                    <Button variant="ghost" className="founding-service-detail" aria-label={`${t(SVC_LABEL[svc])}: ${CAR_SOON[lang]}`} onClick={() => setCarListOpen(true)}><span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}<em className="founding-later-chip">{CAR_CHIP[lang]}</em></strong><small>{CAR_LATER[lang]}</small></span><ChevronRight aria-hidden="true" /></Button>
                   </div> : <div key={svc} className="founding-service-row">
                     <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
                     <Switch aria-label={t(SVC_LABEL[svc])} checked={services.includes(svc)} onCheckedChange={picked => set(picked ? serviceAddition(svc) : { services: services.filter(x => x !== svc) })} />
-                    <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{t("from")} {money(SIZE_PRICES[svc][1])}{per}</small></span>
+                    <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{t("from")} {money(SIZE_PRICES[svc][1])}{per}</small>{svc !== "detailing" && <small className="founding-from-detail">{fromPriceDetail(svc, lang)}</small>}</span>
                   </div>)}
                 </div>
                 <Button className={`${primaryBtn} mt-4`} disabled={!services.length} onClick={() => go("sizes")}>{t("Next")} <ChevronRight /></Button>
@@ -762,7 +747,7 @@ export default function Founding() {
                     const selected = services.includes(svc);
                     const img = <img src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />;
                     if (svc === 'detailing' && !carEnabled) return <div key={svc} className="founding-service-row founding-service-soon" data-testid="founding-car-soon">{img}
-                      <Button variant="ghost" className="founding-service-detail" onClick={() => setCarListOpen(true)}><span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong><small>{CAR_SOON[lang]}</small></span><ChevronRight aria-hidden="true" /></Button>
+                      <Button variant="ghost" className="founding-service-detail" aria-label={`${t(SVC_LABEL[svc])}: ${CAR_SOON[lang]}`} onClick={() => setCarListOpen(true)}><span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}<em className="founding-later-chip">{CAR_CHIP[lang]}</em></strong><small>{CAR_LATER[lang]}</small></span><ChevronRight aria-hidden="true" /></Button>
                     </div>;
                     const band = line?.service === 'cleaning' && typeof line.size === 'number' ? (language === 'es' ? cleaningBand(line.size)?.name.replace('Size','Tamaño').replace('Estate','Residencia') : cleaningBand(line.size)?.name) : '';
                     const priced1 = selected && line && !line.quote;
@@ -845,6 +830,7 @@ export default function Founding() {
                 {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
                 {partner && <p className="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
                 <p className="founding-reserve-launch">{(l => l ? `${l}. ` : "")(startsLine(launchCfg, lang, services, 'long', true))}{t("No charge today — we'll confirm your day and your Pro the week before, and set up payment then.")}</p>
+                <AfterReserveSteps lang={lang} compact />
                 <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!formOk || !scopeOk || busy}>{busy ? t("Saving…") : t("Reserve my spot — no charge")}</Button></ConsentContinue>
                 <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={back}>← {t("Back to my price")}</Button>
               </form>
@@ -872,6 +858,7 @@ export default function Founding() {
         </div>
 
         {/* BELOW THE FOLD */}
+        <FoundingCompare lang={lang} />
         <Reveal as="section" className={`founding-benefits-section ${foundingFull ? "is-full" : ""}`}>
           {foundingFull ? (
             <div className="founding-standard-card"><ShieldCheck aria-hidden="true" /><p><strong>{t("Founding homes are fully reserved in")} {s.zip}</strong><span>{t("You're reserving at standard terms — same guarantee, same pros, cancel anytime.")}</span></p></div>
@@ -897,9 +884,9 @@ export default function Founding() {
                 { svc: "lawn" as Svc, label: "Lawn Care", price: 45, image: tropicalLawn, Icon: Leaf, tone: "green" },
                 { svc: "detailing" as Svc, label: "Car Care", price: 149, image: exteriorPhoto, Icon: CarFront, tone: "blue" },
               ].map(({ svc, label, price, image, Icon, tone }, index) => (
-                <li key={label} className="founding-plan-card" style={{ animationDelay: `${index * 120}ms` }}>
+                <li key={label} className={`founding-plan-card${svc === 'detailing' && !carEnabled ? ' is-later' : ''}`} style={{ animationDelay: `${index * 120}ms` }}>
                   <picture data-fx-progress><img src={image} alt="" width={1365} height={768} loading="lazy" /></picture>
-                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}</strong><small>{svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : <>{t("from")} ${price} {t("a month")}</>}</small></span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
+                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}{svc === 'detailing' && !carEnabled && <em className="founding-later-chip">{CAR_CHIP[lang]}</em>}</strong><small>{svc === 'detailing' && !carEnabled ? CAR_LATER[lang] : <>{t("from")} ${price} {t("a month")}</>}</small>{svc !== 'detailing' && <small className="founding-from-detail">{fromPriceDetail(svc, lang)}</small>}</span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
                 </li>
               ))}
             </ul>
@@ -908,18 +895,9 @@ export default function Founding() {
 
         <Reveal as="section" className="founding-how-section">
           <div className="founding-section-shell">
-            <p className="founding-eyebrow">{t("Get started in minutes")}</p>
-            <h2>{t("How it works")}</h2>
-            <ol className="founding-how-grid" data-fx-progress>
-              <span className="founding-how-rail" aria-hidden="true"><span /></span>
-              {[
-                { h: "Scan", d: "See your price in 60 seconds. No account, no call.", image: reserve1200Webp, small: reserve600Webp, avif: reserve1200Avif, avifSmall: reserve600Avif },
-                { h: "Meet your Pro", d: "The same background-checked pro for each service, every visit.", image: pro1200Webp, small: pro600Webp, avif: pro1200Avif, avifSmall: pro600Avif },
-                { h: "Enjoy your home", d: "More life. Less chores.", image: relax1200Webp, small: relax600Webp, avif: relax1200Avif, avifSmall: relax600Avif },
-              ].map(({ h, d, image, small, avif, avifSmall }, i) => (
-                <li key={h} style={{ animationDelay: `${i * 130}ms`, ["--i" as string]: i }}><div className="founding-step-image"><picture><source type="image/avif" srcSet={`${avifSmall} 600w, ${avif} 1200w`} sizes="(max-width: 767px) 90vw, 360px" /><img src={image} srcSet={`${small} 600w, ${image} 1200w`} sizes="(max-width: 767px) 90vw, 360px" alt="" width={1200} height={900} loading="lazy" decoding="async" /></picture><span>{i + 1}</span></div><strong>{t(h)}</strong><p>{t(d)}</p></li>
-              ))}
-          </ol>
+            <p className="founding-eyebrow">{AFTER_RESERVE.eyebrow[lang]}</p>
+            <h2>{AFTER_RESERVE.heading[lang]}</h2>
+            <AfterReserveSteps lang={lang} />
           </div>
         </Reveal>
 
@@ -936,7 +914,7 @@ export default function Founding() {
           <Link to={`/refer${language === "es" ? "?lang=es" : ""}`} className="founding-refer-card">
             <Gift aria-hidden="true" /><span><strong>{t("Give $50, Get $50")}</strong><small>{t("Share Tidy with a neighbor — you both get $50 off.")}</small></span><ArrowRight aria-hidden="true" />
           </Link>
-          <p className="founding-question">{t("Questions?")} <a href={`tel:${PHONE_TEL}`} onClick={() => logEvent("tap_to_call", s, language)}>{PHONE_DISPLAY}</a></p>
+          <FounderNote lang={lang} onCall={() => logEvent("tap_to_call", s, language)} />
           <p className="founding-cancel">{t("Cancel anytime. No contracts.")}</p>
           <p className="founding-serving">{t("Serving Pinecrest, Kendall and Kendall West")} · {FOUNDING_ZIPS.join(" · ")}</p>
           <p className="founding-legal"><Link to="/terms">{t("Terms")}</Link> · <Link to="/privacy">{t("Privacy Policy")}</Link></p>
@@ -970,7 +948,7 @@ export default function Founding() {
       {isPhone && !quoteVisible && s.step !== "done" && !showPlanBar && (
         <div className="founding-sticky-bar">
           <Button variant="ghost" type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={scrollQuoteIntoView}>
-            <span>{t("See your price — 60 seconds")}</span>
+            <span>{esL ? "Mira tu precio" : "See your price"}</span>
             {isZip(s.zip) && left !== null && <small>{left} {t("of")} {FOUNDING_CAP} {t("founding homes left in")} {s.zip}</small>}
           </Button>
           <a className="founding-sticky-call" href={`tel:${PHONE_TEL}`} aria-label={`${language === "es" ? "Llamar" : "Call"} ${PHONE_DISPLAY}`} onClick={() => logEvent("tap_to_call", s, language)}>{language === "es" ? "Llamar" : "Call"}</a>
