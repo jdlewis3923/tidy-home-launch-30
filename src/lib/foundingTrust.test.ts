@@ -47,7 +47,7 @@ describe("/founding trust copy", () => {
   });
 });
 
-import { CONCIERGE, COMPARE as COMPARE_ALL, compareRows as rowsFor, afterReserveSteps as stepsFor } from "@/lib/foundingTrust";
+import { CONCIERGE, afterReserveSteps as stepsFor } from "@/lib/foundingTrust";
 import * as trustCopy from "@/lib/foundingTrust";
 
 describe("corporate concierge line (Dec 8 correction)", () => {
@@ -57,19 +57,13 @@ describe("corporate concierge line (Dec 8 correction)", () => {
     expect("FOUNDER" in trustCopy).toBe(false);
   });
   it("uses the owner's wording and does not claim seven-day answering", () => {
-    expect(CONCIERGE.lead.en).toBe("Questions? Our concierge team answers:");
+    expect(CONCIERGE.lead.en).toBe("Questions? Tidy Customer Care:");
     expect(CONCIERGE.tail).toEqual({ en: "call or text", es: "llama o escribe" });
     expect(JSON.stringify(CONCIERGE)).not.toMatch(/7 d/);
   });
 });
 
-describe("page-specific comparison and steps", () => {
-  it("lawn pages lead with missed mows and a backup crew; other pages keep the cleaning rows", () => {
-    expect(rowsFor("lawn")[0].tidy.en).toBe("A backup crew comes the same week");
-    expect(rowsFor("lawn")[0].label.en).toBe("Rain and vacations");
-    expect(rowsFor("cleaning")).toBe(COMPARE_ALL.rows);
-    expect(rowsFor("lawn")).toHaveLength(3);
-  });
+describe("page-specific steps", () => {
   it("lawn pages confirm the lawn size, with the same four steps otherwise", () => {
     expect(stepsFor("lawn")[1].h.en).toBe("We confirm your lawn size");
     expect(stepsFor("cleaning")[1].h.en).toBe("We confirm your home size");
@@ -78,18 +72,30 @@ describe("page-specific comparison and steps", () => {
 });
 
 import { UPGRADE, upgradeRows } from "@/lib/foundingTrust";
-describe("founding upgrade comparison", () => {
-  it("lists the six rows in the owner's order", () => {
-    expect(upgradeRows(true).map(r => r.key)).toEqual(["price", "bundling", "reliability", "protection", "proof", "guarantee"]);
+describe("upgrade comparison (owner rows, Dec 8)", () => {
+  it("lists the eight rows in the owner's order with the owner's wording", () => {
+    expect(upgradeRows(true).map(r => r.key)).toEqual(["price", "guarantee", "proof", "protection", "door", "coverage", "paying", "bundle"]);
     expect(UPGRADE.heading.en).toBe("Already have help? Here's the upgrade.");
-    expect(UPGRADE.rows[5].tidy.en).toBe("Perfect, or we return within 48 hours");
+    expect(UPGRADE.rows.map(r => [r.label.en, r.typical.en, r.tidy.en])).toEqual([
+      ["Price", "Goes up when they decide", "Founding price locked for life"],
+      ["If it's not right", "You ask, and hope", "Written 48-hour Service Guarantee: we come back free"],
+      ["Proof", "You check the work yourself", "Photo-verified Visit Report after every visit"],
+      ["Protection", "Often uninsured; the liability can fall on you", "Background-checked Pros with $1M liability coverage"],
+      ["At your door", "Street clothes", "Tidy vest and photo ID badge"],
+      ["Coverage", "Sick day means no visit", "Tidy Customer Care handles the reschedule. You never chase anyone."],
+      ["Paying", "Cash, Zelle and reminders", "One membership, one monthly bill"],
+      ["Bundle", "No reward", "A free premium add-on every month when you bundle cleaning + lawn"],
+    ]);
+    expect(UPGRADE.care.en).toBe("Tidy Customer Care · (786) 829-1141 · call or text");
   });
   it("drops the locked founding price when founding homes are full", () => {
-    expect(upgradeRows(false).map(r => r.key)).toEqual(["bundling", "reliability", "protection", "proof", "guarantee"]);
+    expect(upgradeRows(false).map(r => r.key)).toEqual(["guarantee", "proof", "protection", "door", "coverage", "paying", "bundle"]);
   });
-  it("claims no dollar saving and uses tú in Spanish", () => {
-    const all = UPGRADE.rows.flatMap(r => [r.typical.en, r.tidy.en, r.typical.es, r.tidy.es]).join(" ");
-    expect(all).not.toMatch(/\$|%/);
-    expect(all).not.toMatch(/\busted\b|\bsu hogar\b/i);
+  it("never promises a backup Pro, never claims to be cheaper, and uses tú in Spanish", () => {
+    const all = JSON.stringify(trustCopy);
+    expect(all).not.toMatch(/backup|respaldo|same week|misma semana/i);
+    expect(all).not.toMatch(/cheaper|más barato|save \$|ahorra/i);
+    const rows = UPGRADE.rows.flatMap(r => [r.typical.es, r.tidy.es]).join(" ");
+    expect(rows).not.toMatch(/\busted\b|\bsu hogar\b/i);
   });
 });

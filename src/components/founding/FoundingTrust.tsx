@@ -30,6 +30,7 @@ export function FoundingCompare({ lang, foundingOpen = true }: { lang: Lang; fou
           </div>
         ))}
       </div>
+      <p className="founding-compare-care"><a href={`tel:${PHONE_TEL}`}>{UPGRADE.care[lang]}</a></p>
       <button type="button" className="founding-compare-cta" data-testid="founding-compare-cta" onClick={toPrice}>{UPGRADE.cta[lang]} <ArrowRight aria-hidden="true" /></button>
     </section>
   );

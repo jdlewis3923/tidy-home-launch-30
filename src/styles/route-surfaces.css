@@ -1909,3 +1909,11 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-landing .founding-quote-card .founding-bathroom-segments .founding-frequency-option[aria-checked=true] { border-color: hsl(var(--navy)); background: var(--fx-tint); color: hsl(var(--navy)); }
 .founding-landing .founding-plan-grid { align-items: start; }
 .founding-plan-card .founding-plan-included { grid-column: 1 / -1; width: 100%; }
+.founding-compare-care { margin-top: 20px; color: hsl(var(--navy)); font-size: .86rem; font-weight: 600; }
+.founding-compare-care a { display: inline-flex; min-height: 44px; align-items: center; }
+.founding-compare-section .founding-compare-care { --i: 8; }
+.founding-compare-section .founding-compare-cta { --i: 9; margin-top: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .founding-compare-section .founding-compare-care { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--motion-enter), transform 600ms var(--motion-enter); transition-delay: calc(9 * 60ms); }
+  .founding-compare-section.is-in .founding-compare-care { opacity: 1; transform: none; }
+}

@@ -1,40 +1,38 @@
 import type { ReactNode } from "react";
-import { CalendarDays, ShieldCheck, Smartphone } from "lucide-react";
+import { Check } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useGoogleListing, formatRating } from "@/lib/googleReviews";
-import { AFTER_RESERVE, COMPARE, CONCIERGE, afterReserveSteps, compareRows, reviewExcerpts } from "@/lib/foundingTrust";
+import { AFTER_RESERVE, CONCIERGE, UPGRADE, afterReserveSteps, reviewExcerpts } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 
 type Lead = "cleaning" | "lawn";
-const ICONS = { cover: CalendarDays, insurance: ShieldCheck, manage: Smartphone };
 const useLang = () => (useLanguage().language === "es" ? "es" : "en");
 const TONE = { plain: "bg-background", alt: "bg-section-alt" };
-const GRID = "grid grid-cols-2 md:grid-cols-[1.05fr_1fr_1fr] gap-x-4";
+const GRID = "grid grid-cols-1 md:grid-cols-[.62fr_1.2fr_1.3fr] gap-x-5";
 
-/** "Already have help?" comparison for the home, service and neighborhood pages. */
-export function HelpCompare({ lead = "cleaning", tone = "plain", children }: { lead?: Lead; tone?: keyof typeof TONE; children?: ReactNode }) {
+/** "Already have help? Here's the upgrade." — the same eight rows as /founding, on every other page. */
+export function HelpCompare({ tone = "plain", children }: { lead?: Lead; tone?: keyof typeof TONE; children?: ReactNode }) {
   const lang = useLang();
   return (
     <section className={`${TONE[tone]} py-16 px-4`} data-testid="help-compare" aria-labelledby="help-compare-title">
       <div className="max-w-3xl mx-auto">
-        <h2 id="help-compare-title" className="text-2xl md:text-3xl font-bold text-foreground text-center text-balance">{COMPARE.heading[lang]}</h2>
-        <div role="table" aria-labelledby="help-compare-title" className="mt-8 bg-card border rounded-xl text-left">
-          <div role="row" className={`${GRID} px-5 py-3 border-b text-[11px] uppercase tracking-widest font-semibold text-text-light`}>
-            <span role="columnheader" className="hidden md:block" />
-            <span role="columnheader">{COMPARE.typical[lang]}</span>
-            <span role="columnheader" className="text-primary">{COMPARE.tidy[lang]}</span>
+        <h2 id="help-compare-title" className="text-2xl md:text-3xl font-bold text-foreground text-center text-balance">{UPGRADE.heading[lang]}</h2>
+        <p className="mt-2 text-center text-sm text-text-mid">{UPGRADE.sub[lang]}</p>
+        <div role="table" aria-labelledby="help-compare-title" className="mt-8 bg-card border rounded-xl text-left shadow-sm">
+          <div role="row" className={`${GRID} hidden md:grid px-6 py-3 border-b text-[11px] uppercase tracking-widest font-bold`}>
+            <span role="columnheader" />
+            <span role="columnheader" className="text-text-light">{UPGRADE.typical[lang]}</span>
+            <span role="columnheader" className="text-navy">{UPGRADE.tidy[lang]}</span>
           </div>
-          {compareRows(lead).map(row => {
-            const Icon = ICONS[row.key];
-            return (
-              <div role="row" key={row.key} className={`${GRID} gap-y-2 px-5 py-4 border-b last:border-b-0`}>
-                <span role="rowheader" className="col-span-2 md:col-span-1 flex items-center gap-2 text-sm font-semibold text-foreground"><Icon className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />{row.label[lang]}</span>
-                <span role="cell" className="text-sm leading-snug text-text-mid">{row.typical[lang]}</span>
-                <span role="cell" className="text-sm leading-snug font-medium text-foreground">{row.tidy[lang]}</span>
-              </div>
-            );
-          })}
+          {UPGRADE.rows.map(row => (
+            <div role="row" key={row.key} data-row={row.key} className={`${GRID} gap-y-1.5 px-5 md:px-6 py-4 border-b last:border-b-0 md:items-center`}>
+              <span role="rowheader" className="text-[11px] uppercase tracking-widest font-bold text-text-light">{row.label[lang]}</span>
+              <span role="cell" className="text-sm leading-snug text-text-light">{row.typical[lang]}</span>
+              <span role="cell" className="flex items-start gap-2 text-[15px] md:text-sm leading-snug font-bold text-navy"><Check className="mt-0.5 w-4 h-4 shrink-0 text-gold" strokeWidth={3.5} aria-hidden="true" />{row.tidy[lang]}</span>
+            </div>
+          ))}
         </div>
+        <p className="mt-5 text-center text-sm font-semibold text-navy" data-testid="help-compare-care"><a href={`tel:${PHONE_TEL}`}>{UPGRADE.care[lang]}</a></p>
         {children}
       </div>
     </section>
