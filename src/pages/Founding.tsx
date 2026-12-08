@@ -68,7 +68,7 @@ import off600Webp from "@/assets/brand/founding-exterior-off-600.webp.asset.json
 import off1536Webp from "@/assets/brand/founding-exterior-off-1536.webp.asset.json";
 import skyMask from "@/assets/brand/founding-sky-mask.webp.asset.json";
 import cloudDrift from "@/assets/brand/founding-cloud-drift.webp.asset.json";
-// Hero source sets: LIT is the real photo; OFF is the same photo with its lights edited off (first frame of the lights-on crossfade).
+// Hero source sets: LIT is the real photo (always the base); OFF is the same photo with its lights edited off, shown only around the fixtures during the light loop.
 const MOBILE_SIZES = "(max-width: 390px) 585px, 150vw";
 const HERO_LIT = {
   mAvif: `${mobile828Avif.url} 828w, ${mobile1080Avif.url} 1080w, ${mobile1170Avif.url} 1170w, ${mobile1290Avif.url} 1290w, ${mobile1536Avif.url} 1536w`,
@@ -215,7 +215,7 @@ export default function Founding() {
     let visible = true;
     const pause = () => { hero.dataset.offscreen = !visible || document.hidden ? 'true' : 'false'; };
     const fx = hero.querySelector<HTMLElement>('.founding-hero-fx');
-    // Map the overlay to the photo's painted rect (object-fit: cover) so palms/headlights line up.
+    // Map the overlay to the photo's painted rect (object-fit: cover) so the sky and light layers line up.
     const place = () => {
       if (!fx) return;
       const w = hero.clientWidth, h = hero.clientHeight, s = Math.max(w / 1536, h / 1024);
@@ -232,11 +232,11 @@ export default function Founding() {
         frame = requestAnimationFrame(() => {
           if (disposed) return;
           hero.dataset.breezeReady = 'true';
-          // Lights come on only once the lit photo is decoded, so the crossfade never shows a half-loaded frame.
-          const lit = hero.querySelector<HTMLImageElement>('.founding-hero-lit-src');
+          // The light loop starts only once the lights-off copy is decoded, so it never shows a half-loaded frame.
+          const lit = hero.querySelector<HTMLImageElement>('.founding-hero-dim-src');
           const on = () => {
             if (disposed || !lit || !lit.naturalWidth) return;
-            hero.querySelectorAll<HTMLCanvasElement>('canvas.founding-hero-lit, .founding-hero-palms canvas').forEach(canvas => {
+            hero.querySelectorAll<HTMLCanvasElement>('canvas.founding-hero-dim').forEach(canvas => {
               canvas.width = lit.naturalWidth; canvas.height = lit.naturalHeight;
               // Scale to the canvas: a high-density source is larger than its layout size, and an unscaled draw shows only its top-left corner.
               canvas.getContext('2d')?.drawImage(lit, 0, 0, canvas.width, canvas.height);
@@ -673,15 +673,14 @@ export default function Founding() {
 
       <header className="founding-landing-hero text-primary-foreground">
         <div className="founding-hero-stage">
-          {/* First frame: lights off. Reduced motion gets the lit still and no layers. */}
-          <picture>{heroSources(HERO_LIT, REDUCED)}{heroSources(HERO_OFF)}<img data-brand-edit="true" src={off600Webp.url} srcSet={HERO_OFF.webp} sizes="100vw" alt={t("Modern home with a landscaped walkway at dusk")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
+          {/* The bright lit photo is the base, always. Motion adds layers over it; reduced motion gets the still. */}
+          <picture>{heroSources(HERO_LIT)}<img src={exteriorSmall} srcSet={HERO_LIT.webp} sizes="100vw" alt={t("Modern home with a landscaped walkway at dusk")} width={1536} height={1024} loading="eager" fetchPriority="high" className="founding-hero-photo" /></picture>
           {heroMotion && <>
-            <picture>{heroSources(HERO_LIT)}<img hidden src={exteriorSmall} srcSet={HERO_LIT.webp} sizes="100vw" alt="" width={1536} height={1024} decoding="async" className="founding-hero-lit-src" /></picture>
-            {/* Painted on canvas so the late fade never counts as the page's largest paint. */}
-            <canvas aria-hidden="true" width={1536} height={1024} className="founding-hero-photo founding-hero-lit" />
+            <picture>{heroSources(HERO_OFF)}<img hidden data-brand-edit="true" src={off600Webp.url} srcSet={HERO_OFF.webp} sizes="100vw" alt="" width={1536} height={1024} decoding="async" className="founding-hero-dim-src" /></picture>
             <div className="founding-hero-fx" aria-hidden="true">
               <div className="founding-hero-sky" style={{ WebkitMaskImage: `url(${skyMask.url})`, maskImage: `url(${skyMask.url})` }}><span style={{ backgroundImage: `url(${cloudDrift.url})` }} /></div>
-              {["a", "b", "c"].map(k => <div key={k} className={`founding-hero-palms is-${k}`}><canvas width={1536} height={1024} /></div>)}
+              {/* Lights-off copy, painted on canvas so it never counts as the page's largest paint. */}
+              <canvas width={1536} height={1024} className="founding-hero-dim" />
             </div>
           </>}
         </div>
