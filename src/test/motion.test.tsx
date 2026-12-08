@@ -6,20 +6,24 @@ import { MOTION, motionState } from '@/lib/motion';
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('shared motion rules', () => {
-  it('uses the requested 120ms press duration and .97 compression', () => {
-    expect(MOTION.press).toBe(120);
-    expect(motionState(false, 'press')).toEqual({ scale: 0.97 });
+  it('uses the requested 150ms press duration and .98 compression', () => {
+    expect(MOTION.press).toBe(150);
+    expect(motionState(false, 'press')).toEqual({ scale: 0.98 });
   });
   it('uses the requested hover and UI timings', () => {
-    expect(MOTION.hover).toBe(180);
-    expect(MOTION.ui).toBe(320);
+    expect(MOTION.hover).toBe(250);
+    expect(MOTION.ui).toBe(300);
   });
-  it('reveals rise 24px with 70ms stagger and bounded 8% parallax', () => {
-    expect(motionState(false)).toEqual({ opacity: 0, y: 24 });
-    expect(MOTION.stagger).toBe(70);
+  it('reveals rise 16px with 60ms stagger and bounded 8% parallax', () => {
+    expect(motionState(false)).toEqual({ opacity: 0, y: 16 });
+    expect(MOTION.stagger).toBe(60);
     expect(MOTION.parallax).toBe(0.08);
-    expect(MOTION.reveal).toBeGreaterThanOrEqual(600);
-    expect(MOTION.reveal).toBeLessThanOrEqual(800);
+    expect(MOTION.reveal).toBeGreaterThanOrEqual(500);
+    expect(MOTION.reveal).toBeLessThanOrEqual(700);
+  });
+  it('uses one easing curve for entering and state changes', () => {
+    expect(MOTION.enter).toEqual([0.2, 0.8, 0.2, 1]);
+    expect(MOTION.state).toEqual(MOTION.enter);
   });
   it.each(['enter', 'press', 'hover'] as const)('reduced motion removes movement from %s', kind => {
     expect(motionState(true, kind)).toEqual({ opacity: 1 });

@@ -103,7 +103,7 @@ import { toEstimate, withTurfCheck, ESTIMATE_NOTE, TURF_CHECKS, TURF_CHECK_QUEST
 import { useCarBooking } from "@/hooks/useCarBooking";
 import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
 import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
-import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote } from "@/components/founding/FoundingTrust";
+import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
 import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts } from "@/lib/foundingTrust";
 
 type Svc = "cleaning" | "lawn" | "detailing";
@@ -343,6 +343,7 @@ export default function Founding() {
   const launchCfg = useLaunchConfig();
   const lang = language === "es" ? "es" : "en";
   const quoteCardRef = useRef<HTMLElement>(null);
+  const stepSeen = useRef<{ idx: number; dir: "forward" | "back" }>({ idx: -1, dir: "forward" });
   const motionRoot = useRef<HTMLDivElement>(null);
   // Every step change requests a scroll; the effect below runs after React has rendered the new step.
   const [scrollRequest, setScrollRequest] = useState(0);
@@ -539,7 +540,7 @@ export default function Founding() {
   const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
   const per = t("/mo");
   const chip = "min-h-[44px] rounded-xl border-2 px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/60";
-  const on = "border-gold bg-gold/15 text-ink";
+  const on = "founding-chip-on border-navy bg-primary/[.06] text-navy";
   const off = "border-border bg-card text-ink hover:border-primary/50";
   const input = "mt-1 w-full min-h-[44px] rounded-xl border-2 border-border bg-card px-3 text-base text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 focus-visible:border-primary";
   const primaryBtn = "checkout-primary w-full min-h-[52px] rounded-xl bg-gold px-5 text-base font-extrabold text-navy shadow-lg disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/60";
@@ -580,6 +581,8 @@ export default function Founding() {
 
   // ── step navigation: indicator taps, Back buttons and the browser back gesture share one path ──
   const stepIdx = (FOUNDING_STEPS as readonly string[]).indexOf(s.step);
+  // Forward steps slide in from the right, back steps from the left.
+  if (stepIdx !== stepSeen.current.idx) stepSeen.current = { idx: stepIdx, dir: stepIdx < stepSeen.current.idx ? "back" : "forward" };
   const sizesDone = services.length > 0 && !firstMissingSizeService(services, sizeForEditor, frequencyFor, s.baths) && ready;
   const furthest = furthestOpenStep({ zip: isZip(s.zip), services: services.length > 0, sizes: sizesDone, price: ready });
   const jumpTo = (index: number, via: 'stepper' | 'back' | 'history' = 'stepper') => {
@@ -702,7 +705,7 @@ export default function Founding() {
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
       <main className="founding-landing-main">
         <div className="founding-quote-wrap">
-          <section ref={quoteCardRef} data-testid="founding-quote-card" aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
+          <section ref={quoteCardRef} data-testid="founding-quote-card" data-step-dir={stepSeen.current.dir} aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
             {s.step !== "done" && s.step !== "sizes" && (() => {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
               const es = language === "es";
@@ -902,6 +905,7 @@ export default function Founding() {
             {s.step === "done" && (
               <div className="text-center" role="status">
                 <StarBurst />
+                <svg className="founding-done-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l8 8 15-17" /></svg>
                 <h2 className="text-2xl font-extrabold">{t("You're reserved. No charge today.")}</h2>
                 {result?.updated && <p className="mt-1 text-sm font-semibold text-primary">{t("We found your earlier reservation and updated it.")}</p>}
                 <p className="mt-2 font-semibold">{startsLine(launchCfg, lang, services, 'long', true)}.</p>
@@ -951,6 +955,7 @@ export default function Founding() {
                 <li key={label} className={`founding-plan-card${svc === 'detailing' && !carEnabled ? ' is-later' : ''}`} style={{ animationDelay: `${index * 120}ms` }}>
                   <picture data-fx-progress><img data-brand-edit="true" src={image} alt="" width={1365} height={768} loading="lazy" /></picture>
                   <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}{svc === 'detailing' && !carEnabled && <em className="founding-later-chip">{CAR_CHIP[lang]}</em>}</strong><small>{svc === 'detailing' && !carEnabled ? CAR_LATER[lang] : <>{t("from")} ${price} {t("a month")}</>}</small>{svc !== 'detailing' && <small className="founding-from-detail">{fromPriceDetail(svc, lang)}</small>}</span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
+                  {svc !== 'detailing' && <PlanIncluded group={svc === 'cleaning' ? 'cleaning' : 'lawn'} lang={lang} />}
                 </li>
               ))}
             </ul>
@@ -1012,7 +1017,7 @@ export default function Founding() {
       {isPhone && !quoteVisible && s.step !== "done" && !showPlanBar && (
         <div className="founding-sticky-bar">
           <Button variant="ghost" type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={scrollQuoteIntoView}>
-            <span>{esL ? "Mira tu precio" : "See your price"}</span>
+            <span>{esL ? "Ver mi precio" : "See my price"}</span>
             {isZip(s.zip) && left !== null && <small>{left} {t("of")} {FOUNDING_CAP} {t("founding homes left in")} {s.zip}</small>}
           </Button>
           <a className="founding-sticky-call" href={`tel:${PHONE_TEL}`} aria-label={`${language === "es" ? "Llamar" : "Call"} ${PHONE_DISPLAY}`} onClick={() => logEvent("tap_to_call", s, language)}>{language === "es" ? "Llamar" : "Call"}</a>
@@ -1027,7 +1032,7 @@ function Stat({ label, value, big, className = "" }: { label: string; value: Rea
 }
 /** Price that rolls to its new value whenever the quote changes. */
 function Ticker({ n, suffix = "" }: { n: number; suffix?: string }) {
-  return <span className="founding-ticker"><AnimatedNumber value={n} format={v => `$${Math.round(v).toLocaleString()}`} /><span className="founding-price-suffix">{suffix}</span></span>;
+  return <span className="founding-ticker"><AnimatedNumber value={n} duration={600} format={v => `$${Math.round(v).toLocaleString()}`} /><span className="founding-price-suffix">{suffix}</span></span>;
 }
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return <div><label htmlFor={id} className="text-xs font-semibold">{label}</label>{children}{error && <p className="mt-1 text-xs text-destructive">{error}</p>}</div>;

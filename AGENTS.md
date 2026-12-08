@@ -60,5 +60,6 @@
 - Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.
 - Definer fns: anon EXECUTE only for public/token use (0344).
 - Main CSS is non-blocking (vite tidy-async-main-css; main.tsx waits); founding/checkout CSS in styles/route-surfaces.css — why: inline critical hero paints first.
+- Motion timings/easing live in `MOTION` (lib/motion.ts) mirrored by the `--motion-*` CSS vars; tiles, reveals and `Expander` reuse them — why: one feel site-wide.
 - Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
 - Test/agent/admin sessions never alert the owner (trigger skip + `sendUrgent` `context.is_test` guard); verify by rolled-back dry run — why: false customer alarms.

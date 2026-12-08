@@ -584,13 +584,13 @@
 @media (prefers-reduced-motion:reduce){ .checkout-error-card { animation:none; } }
 /* Tidy motion contract — shared by every customer and Pro route. */
 :root {
-  --motion-enter: cubic-bezier(.16,1,.3,1);
-  --motion-state: cubic-bezier(.4,0,.2,1);
-  --motion-press: 120ms;
-  --motion-hover: 180ms;
-  --motion-ui: 320ms;
-  --motion-reveal: 700ms;
-  --motion-stagger: 70ms;
+  --motion-enter: cubic-bezier(.2,.8,.2,1);
+  --motion-state: cubic-bezier(.2,.8,.2,1);
+  --motion-press: 150ms;
+  --motion-hover: 250ms;
+  --motion-ui: 300ms;
+  --motion-reveal: 600ms;
+  --motion-stagger: 60ms;
   --motion-yellow: 48 100% 50%;
   --motion-yellow-hover: 46.968 91.701% 52.745%;
   --motion-focus: 215.94 81.46% 51.37%;
@@ -611,13 +611,13 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .tidy-scroll-progress { position:fixed; z-index:80; top:0; left:0; width:100%; height:3px; background:var(--motion-progress-gradient); transform:scaleX(var(--motion-progress,0)); transform-origin:left; pointer-events:none; opacity:0; }
 .motion-long > .tidy-scroll-progress { opacity:1; }
 .founding-scroll-progress { display:none!important; }
-.tidy-reveal, .motion-reveal { opacity:0; transform:translate3d(0,24px,0); transition:opacity var(--motion-reveal) var(--motion-enter),transform var(--motion-reveal) var(--motion-enter); }
+.tidy-reveal, .motion-reveal { opacity:0; transform:translate3d(0,16px,0); transition:opacity var(--motion-reveal) var(--motion-enter),transform var(--motion-reveal) var(--motion-enter); }
 .tidy-reveal.motion-visible, .motion-reveal.motion-visible { opacity:1; transform:none; }
 .motion-visible > div > :is(ul,ol) > .motion-stagger { animation:tidy-reveal-in var(--motion-reveal) var(--motion-enter) both; animation-delay:calc(var(--motion-index,0) * var(--motion-stagger)); }
-@keyframes tidy-reveal-in { from { opacity:0; transform:translate3d(0,24px,0); } to { opacity:1; transform:none; } }
+@keyframes tidy-reveal-in { from { opacity:0; transform:translate3d(0,16px,0); } to { opacity:1; transform:none; } }
 .tidy-motion :is(button,a,[role=button],summary), .tidy-button, .tidy-chat-bubble { transition:transform var(--motion-hover) var(--motion-state),opacity var(--motion-hover) var(--motion-state); -webkit-tap-highlight-color:hsl(var(--motion-yellow) / .2); touch-action:manipulation; }
 .tidy-motion :is(button,a,[role=button],summary):focus-visible, .tidy-button:focus-visible { outline:2px solid hsl(var(--motion-focus)); outline-offset:3px; box-shadow:none; }
-.tidy-motion :is(button,[role=button],summary):active:not(:disabled), .tidy-motion a:active, .tidy-button:active:not(:disabled), .tidy-chat-bubble:active { transform:scale(.97); transition-duration:var(--motion-press); }
+.tidy-motion :is(button,[role=button],summary):active:not(:disabled), .tidy-motion a:active, .tidy-button:active:not(:disabled), .tidy-chat-bubble:active { transform:scale(.98); transition-duration:var(--motion-press); }
 .tidy-motion :is(.tidy-primary,.tidy-button[data-variant=default],.checkout-primary,.booking-submit,button.bg-gold,.founding-continue,.founding-sticky-quote) {
   position:relative; isolation:isolate; background:hsl(var(--motion-yellow)); color:hsl(var(--navy)); border-radius:8px; filter:none; box-shadow:none; animation:none;
 }
@@ -640,7 +640,7 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1; background:none; box-shadow:var(--motion-card-shadow); opacity:0; transition:opacity var(--motion-hover) var(--motion-state);
 }
 @media (hover:hover) and (pointer:fine) {
-  .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.founding-addon-choice,.checkout-option):hover { transform:translateY(-4px); }
+  .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.founding-addon-choice,.checkout-option):hover { transform:translateY(-2px); }
   .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.founding-addon-choice,.checkout-option):hover::after { opacity:1; }
   .tidy-motion :is(.founding-plan-card,.tidy-card):hover picture img, .tidy-how-photo:hover img { transform:scale(1.04); }
 }
@@ -650,7 +650,7 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .tidy-motion .checkout-option:hover { box-shadow:var(--checkout-shadow); }
 .tidy-motion .checkout-transition { animation:tidy-step-in var(--motion-ui) var(--motion-enter) both; }
 .founding-quote-card > :is(fieldset,form), .founding-quote-card > div:not(.founding-live-count):not(.tidy-capacity-track) { animation:tidy-step-in var(--motion-ui) var(--motion-enter) both; }
-@keyframes tidy-step-in { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:none; } }
+@keyframes tidy-step-in { from { opacity:0; transform:translateX(var(--step-shift,24px)); } to { opacity:1; transform:none; } }
 .tidy-motion .checkout-premium button { transition:transform var(--motion-hover) var(--motion-state),opacity var(--motion-hover) var(--motion-state); }
 .tidy-motion .checkout-premium .booking-consent-box, .tidy-motion .checkout-premium .booking-consent-box svg { color:hsl(var(--booking-yellow)); stroke:hsl(var(--booking-yellow)); }
 .tidy-motion .checkout-premium .booking-consent-box { background:hsl(var(--booking-navy)); border-color:hsl(var(--booking-navy)); }
@@ -728,11 +728,11 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .tidy-motion .tidy-site-nav.is-scrolled :is(.tidy-logo-lockup,div:first-child) { transform:none; }
 }
 /* Keep press precedence above hover, including pointer-fine primary controls. */
-.tidy-motion :is(.tidy-primary,.tidy-button,.checkout-primary,.booking-submit,button.bg-gold,.founding-continue):active:not(:disabled) { transform:scale(.97); transition-duration:var(--motion-press); }
+.tidy-motion :is(.tidy-primary,.tidy-button,.checkout-primary,.booking-submit,button.bg-gold,.founding-continue):active:not(:disabled) { transform:scale(.98); transition-duration:var(--motion-press); }
 @media (prefers-reduced-motion:reduce) {
   .tidy-motion :is(.tidy-primary,.tidy-button,.checkout-primary,.booking-submit,button.bg-gold,.founding-continue):active:not(:disabled) { transform:none!important; }
 }
-.tidy-motion button:active:not(:disabled) { transform:scale(.97)!important; transition-duration:var(--motion-press)!important; }
+.tidy-motion button:active:not(:disabled) { transform:scale(.98)!important; transition-duration:var(--motion-press)!important; }
 .tidy-motion :is(button,a,[role=button],summary):focus-visible { outline:2px solid hsl(var(--motion-focus))!important; outline-offset:3px; }
 .founding-step-image { position:relative; }
 .founding-step-image > span { bottom:12px; left:12px; top:auto; }
@@ -1250,13 +1250,13 @@ header.founding-landing-hero[data-lights="on"] .founding-hero-palms { opacity: 1
 @media (prefers-reduced-motion:reduce){ .checkout-error-card { animation:none; } }
 /* Tidy motion contract — shared by every customer and Pro route. */
 :root {
-  --motion-enter: cubic-bezier(.16,1,.3,1);
-  --motion-state: cubic-bezier(.4,0,.2,1);
-  --motion-press: 120ms;
-  --motion-hover: 180ms;
-  --motion-ui: 320ms;
-  --motion-reveal: 700ms;
-  --motion-stagger: 70ms;
+  --motion-enter: cubic-bezier(.2,.8,.2,1);
+  --motion-state: cubic-bezier(.2,.8,.2,1);
+  --motion-press: 150ms;
+  --motion-hover: 250ms;
+  --motion-ui: 300ms;
+  --motion-reveal: 600ms;
+  --motion-stagger: 60ms;
   --motion-yellow: 48 100% 50%;
   --motion-yellow-hover: 46.968 91.701% 52.745%;
   --motion-focus: 215.94 81.46% 51.37%;
@@ -1277,13 +1277,13 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .tidy-scroll-progress { position:fixed; z-index:80; top:0; left:0; width:100%; height:3px; background:var(--motion-progress-gradient); transform:scaleX(var(--motion-progress,0)); transform-origin:left; pointer-events:none; opacity:0; }
 .motion-long > .tidy-scroll-progress { opacity:1; }
 .founding-scroll-progress { display:none!important; }
-.tidy-reveal, .motion-reveal { opacity:0; transform:translate3d(0,24px,0); transition:opacity var(--motion-reveal) var(--motion-enter),transform var(--motion-reveal) var(--motion-enter); }
+.tidy-reveal, .motion-reveal { opacity:0; transform:translate3d(0,16px,0); transition:opacity var(--motion-reveal) var(--motion-enter),transform var(--motion-reveal) var(--motion-enter); }
 .tidy-reveal.motion-visible, .motion-reveal.motion-visible { opacity:1; transform:none; }
 .motion-visible > div > :is(ul,ol) > .motion-stagger { animation:tidy-reveal-in var(--motion-reveal) var(--motion-enter) both; animation-delay:calc(var(--motion-index,0) * var(--motion-stagger)); }
-@keyframes tidy-reveal-in { from { opacity:0; transform:translate3d(0,24px,0); } to { opacity:1; transform:none; } }
+@keyframes tidy-reveal-in { from { opacity:0; transform:translate3d(0,16px,0); } to { opacity:1; transform:none; } }
 .tidy-motion :is(button,a,[role=button],summary), .tidy-button, .tidy-chat-bubble { transition:transform var(--motion-hover) var(--motion-state),opacity var(--motion-hover) var(--motion-state); -webkit-tap-highlight-color:hsl(var(--motion-yellow) / .2); touch-action:manipulation; }
 .tidy-motion :is(button,a,[role=button],summary):focus-visible, .tidy-button:focus-visible { outline:2px solid hsl(var(--motion-focus)); outline-offset:3px; box-shadow:none; }
-.tidy-motion :is(button,[role=button],summary):active:not(:disabled), .tidy-motion a:active, .tidy-button:active:not(:disabled), .tidy-chat-bubble:active { transform:scale(.97); transition-duration:var(--motion-press); }
+.tidy-motion :is(button,[role=button],summary):active:not(:disabled), .tidy-motion a:active, .tidy-button:active:not(:disabled), .tidy-chat-bubble:active { transform:scale(.98); transition-duration:var(--motion-press); }
 .tidy-motion :is(.tidy-primary,.tidy-button[data-variant=default],.checkout-primary,.booking-submit,button.bg-gold,.founding-continue,.founding-sticky-quote) {
   position:relative; isolation:isolate; background:hsl(var(--motion-yellow)); color:hsl(var(--navy)); border-radius:8px; filter:none; box-shadow:none; animation:none;
 }
@@ -1306,7 +1306,7 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1; background:none; box-shadow:var(--motion-card-shadow); opacity:0; transition:opacity var(--motion-hover) var(--motion-state);
 }
 @media (hover:hover) and (pointer:fine) {
-  .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.founding-addon-choice,.checkout-option):hover { transform:translateY(-4px); }
+  .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.founding-addon-choice,.checkout-option):hover { transform:translateY(-2px); }
   .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.founding-addon-choice,.checkout-option):hover::after { opacity:1; }
   .tidy-motion :is(.founding-plan-card,.tidy-card):hover picture img, .tidy-how-photo:hover img { transform:scale(1.04); }
 }
@@ -1316,7 +1316,7 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .tidy-motion .checkout-option:hover { box-shadow:var(--checkout-shadow); }
 .tidy-motion .checkout-transition { animation:tidy-step-in var(--motion-ui) var(--motion-enter) both; }
 .founding-quote-card > :is(fieldset,form), .founding-quote-card > div:not(.founding-live-count):not(.tidy-capacity-track) { animation:tidy-step-in var(--motion-ui) var(--motion-enter) both; }
-@keyframes tidy-step-in { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:none; } }
+@keyframes tidy-step-in { from { opacity:0; transform:translateX(var(--step-shift,24px)); } to { opacity:1; transform:none; } }
 .tidy-motion .checkout-premium button { transition:transform var(--motion-hover) var(--motion-state),opacity var(--motion-hover) var(--motion-state); }
 .tidy-motion .checkout-premium .booking-consent-box, .tidy-motion .checkout-premium .booking-consent-box svg { color:hsl(var(--booking-yellow)); stroke:hsl(var(--booking-yellow)); }
 .tidy-motion .checkout-premium .booking-consent-box { background:hsl(var(--booking-navy)); border-color:hsl(var(--booking-navy)); }
@@ -1394,11 +1394,11 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .tidy-motion .tidy-site-nav.is-scrolled :is(.tidy-logo-lockup,div:first-child) { transform:none; }
 }
 /* Keep press precedence above hover, including pointer-fine primary controls. */
-.tidy-motion :is(.tidy-primary,.tidy-button,.checkout-primary,.booking-submit,button.bg-gold,.founding-continue):active:not(:disabled) { transform:scale(.97); transition-duration:var(--motion-press); }
+.tidy-motion :is(.tidy-primary,.tidy-button,.checkout-primary,.booking-submit,button.bg-gold,.founding-continue):active:not(:disabled) { transform:scale(.98); transition-duration:var(--motion-press); }
 @media (prefers-reduced-motion:reduce) {
   .tidy-motion :is(.tidy-primary,.tidy-button,.checkout-primary,.booking-submit,button.bg-gold,.founding-continue):active:not(:disabled) { transform:none!important; }
 }
-.tidy-motion button:active:not(:disabled) { transform:scale(.97)!important; transition-duration:var(--motion-press)!important; }
+.tidy-motion button:active:not(:disabled) { transform:scale(.98)!important; transition-duration:var(--motion-press)!important; }
 .tidy-motion :is(button,a,[role=button],summary):focus-visible { outline:2px solid hsl(var(--motion-focus))!important; outline-offset:3px; }
 .founding-step-image { position:relative; }
 .founding-step-image > span { bottom:12px; left:12px; top:auto; }
@@ -1785,3 +1785,127 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .founding-quote-card > .checkout-header-band { margin-bottom: 12px; }
   .founding-quote-card > .checkout-header-band > div { padding-top: 14px; padding-bottom: 14px; }
 }
+
+/* ── Interaction layer (Dec 8): one easing, 150/250/600ms, navy selected states with a yellow check. ── */
+.founding-landing { --fx-ease: var(--motion-enter); --fx-press: var(--motion-press); --fx-state: var(--motion-hover); --fx-tint: hsl(var(--primary) / .06); --fx-warm: 40 20% 97%; --fx-hairline: hsl(var(--navy) / .1); --fx-soft: 0 1px 2px hsl(var(--navy) / .04), 0 8px 24px -14px hsl(var(--navy) / .18); --fx-deep: 0 2px 4px hsl(var(--navy) / .06), 0 14px 30px -14px hsl(var(--navy) / .28); }
+
+/* Tiles: calm white, lift on hover, press in. */
+.founding-landing :is(.founding-zip-choice, .founding-size-option, .founding-frequency-option, .founding-addon-choice, .founding-service-row, .founding-plan-card, .founding-benefits-grid li, .founding-editor-chip) { transition: transform var(--fx-state) var(--fx-ease), box-shadow var(--fx-state) var(--fx-ease), border-color var(--fx-state) var(--fx-ease), background-color var(--fx-state) var(--fx-ease), color var(--fx-state) var(--fx-ease); }
+.founding-landing :is(.founding-zip-choice, .founding-size-option, .founding-addon-choice, .founding-service-row, .founding-plan-card, .founding-benefits-grid li) { border: 1px solid var(--fx-hairline); box-shadow: var(--fx-soft); }
+.founding-landing :is(.founding-zip-choice, .founding-size-option) { border-width: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .founding-landing :is(.founding-zip-choice, .founding-size-option, .founding-frequency-option, .founding-addon-choice, .founding-service-row:not(.founding-service-soon), .founding-plan-card, .founding-editor-chip):hover { transform: translateY(-2px); box-shadow: var(--fx-deep); }
+}
+.founding-landing :is(.founding-zip-choice, .founding-size-option, .founding-frequency-option, .founding-addon-choice, .founding-editor-chip):active { transform: scale(.98) !important; box-shadow: var(--fx-deep); transition-duration: var(--fx-press); }
+.founding-landing .founding-service-row:has(button[role="switch"]:active) { transform: scale(.98); box-shadow: var(--fx-deep); transition-duration: var(--fx-press); }
+
+/* Selected: navy border, soft tint, yellow check badge. */
+.founding-landing .founding-chip-on, .founding-landing .founding-zip-choice[aria-pressed="true"] { position: relative; border-color: hsl(var(--navy)); background: var(--fx-tint); color: hsl(var(--navy)); animation: none; }
+.founding-landing .founding-chip-on::after, .founding-landing .founding-service-row:has(button[role="switch"][data-state="checked"])::after { content: ''; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: hsl(var(--gold)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat; box-shadow: 0 0 0 2px hsl(var(--card)), 0 3px 8px hsl(var(--navy) / .2); animation: fx-badge-in var(--motion-ui) var(--fx-ease) both; pointer-events: none; z-index: 2; }
+.founding-landing .founding-service-row { position: relative; overflow: visible; }
+.founding-landing .founding-service-row:has(button[role="switch"][data-state="checked"]) { border-color: hsl(var(--navy)); background: var(--fx-tint); box-shadow: 0 0 0 1px hsl(var(--navy)), var(--fx-soft); }
+.founding-landing .founding-service-row:has(button[role="switch"][data-state="checked"]) .founding-service-copy strong { color: hsl(var(--navy)); }
+.founding-landing .founding-quote-card .founding-size-option[aria-checked=true] { border-color: hsl(var(--navy)); background: var(--fx-tint); box-shadow: var(--fx-soft); }
+.founding-landing .founding-size-option[aria-checked=true] .founding-size-radio { background: hsl(var(--gold)); border-color: hsl(var(--gold)); color: hsl(var(--navy)); animation: fx-badge-in var(--motion-ui) var(--fx-ease) both; }
+.founding-landing .founding-quote-card .founding-editor-chip[aria-pressed=true] { border-color: hsl(var(--navy)); background: var(--fx-tint); color: hsl(var(--navy)); }
+.founding-landing .founding-addon-choice.is-selected { border-color: hsl(var(--navy)); background: var(--fx-tint); box-shadow: 0 0 0 1px hsl(var(--navy)), var(--fx-soft); }
+.founding-landing .is-selected .founding-choice-check { background: hsl(var(--gold)); border-color: hsl(var(--gold)); color: hsl(var(--navy)); animation: fx-badge-in var(--motion-ui) var(--fx-ease) both; }
+.founding-landing .founding-lawn-custom[aria-pressed=true] { outline-color: hsl(var(--navy)); }
+.founding-landing .founding-turf-check button[aria-pressed="true"] { border-color: hsl(var(--navy)); background: var(--fx-tint); }
+@keyframes fx-badge-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+/* Primary buttons: sheen on hover, press in, spring when the step becomes valid. */
+.founding-landing .checkout-primary::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 40%, hsl(0 0% 100% / .45) 50%, transparent 60%) no-repeat 160% 0 / 250% 100%; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .founding-landing .checkout-primary:hover:not(:disabled)::after { background-position: -60% 0; transition: background-position 700ms var(--fx-ease); } }
+.founding-landing .checkout-primary:enabled { animation: fx-ready 420ms var(--fx-ease) both; }
+@keyframes fx-ready { 0% { transform: scale(.97); } 55% { transform: scale(1.015); } 100% { transform: none; } }
+
+/* Inputs: navy ring, gentle glow. */
+.founding-landing :is(input:not([type=checkbox]):not([type=radio]), textarea, select):focus-visible { outline: 0; border-color: hsl(var(--navy)); box-shadow: 0 0 0 1px hsl(var(--navy)), 0 0 0 5px hsl(var(--primary) / .16); transition: box-shadow var(--fx-state) var(--fx-ease), border-color var(--fx-state) var(--fx-ease); }
+
+/* Tracker: yellow fill between finished steps; the current dot pulses once. */
+.founding-landing .checkout-step-line span { background: hsl(var(--gold)); transition: transform 500ms var(--fx-ease); }
+.founding-landing .checkout-steps li.is-current .checkout-step-circle { animation: fx-dot 900ms var(--fx-ease) 1 both; box-shadow: 0 0 0 4px hsl(var(--gold) / .3); }
+.founding-landing .checkout-steps li.is-current .checkout-step-circle::after { inset: 0; border-width: 2px; box-shadow: none; animation: fx-dot-ring 900ms var(--fx-ease) 1 both; }
+.founding-landing .checkout-steps li.is-complete .checkout-step-circle svg { animation: fx-badge-in var(--motion-ui) var(--fx-ease) both; }
+@keyframes fx-dot { 0% { transform: scale(.85); } 50% { transform: scale(1.1); } 100% { transform: none; } }
+@keyframes fx-dot-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(2); opacity: 0; } }
+
+/* Steps slide and fade: forward from the right, back from the left. */
+.founding-quote-card[data-step-dir="forward"] { --step-shift: 24px; }
+.founding-quote-card[data-step-dir="back"] { --step-shift: -24px; }
+.founding-landing .founding-quote-card > :is(fieldset, form), .founding-landing .founding-quote-card > div:not(.founding-live-count):not(.tidy-capacity-track) { animation: tidy-step-in 300ms var(--fx-ease) both; }
+.founding-landing .founding-price-stats > *, .founding-landing .founding-summary-panel ~ * { animation: fx-rise 500ms var(--fx-ease) both; }
+.founding-landing .founding-price-stats > :nth-child(2) { animation-delay: 60ms; }
+.founding-landing .founding-price-stats > :nth-child(3) { animation-delay: 120ms; }
+.founding-landing .founding-summary-panel ~ :nth-child(2) { animation-delay: 120ms; }
+.founding-landing .founding-summary-panel ~ :nth-child(3) { animation-delay: 180ms; }
+.founding-landing .founding-summary-panel ~ :nth-child(4) { animation-delay: 240ms; }
+.founding-landing .founding-summary-panel ~ :nth-child(n+5) { animation-delay: 300ms; }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* Reserved: the check draws in. */
+.founding-done-check { display: block; width: 56px; height: 56px; margin: 0 auto 14px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.founding-done-check circle { stroke: hsl(var(--navy)); stroke-width: 2.5; fill: hsl(var(--gold) / .16); stroke-dasharray: 151; stroke-dashoffset: 151; animation: fx-draw 600ms var(--fx-ease) 100ms forwards; }
+.founding-done-check path { stroke: hsl(var(--navy)); stroke-width: 4; stroke-dasharray: 36; stroke-dashoffset: 36; animation: fx-draw 350ms var(--fx-ease) 600ms forwards; }
+@keyframes fx-draw { to { stroke-dashoffset: 0; } }
+.founding-landing .tidy-star-burst span:nth-child(even) { color: hsl(var(--navy)); }
+
+/* Scroll reveals, once. */
+.founding-landing .tidy-reveal { transform: translate3d(0, 16px, 0); }
+.founding-landing .tidy-reveal.motion-visible { transform: none; }
+.founding-landing .reveal-in .founding-benefits-grid li, .founding-landing .reveal-in .founding-plan-card, .founding-landing .founding-after-grid li { animation-duration: 600ms; animation-timing-function: var(--fx-ease); }
+@media (prefers-reduced-motion: no-preference) {
+  .founding-compare-section :is(h2, .founding-compare-sub, .founding-compare-head, .founding-compare-row, .founding-compare-cta) { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--motion-enter), transform 600ms var(--motion-enter); transition-delay: calc((var(--i, 0) + 1) * 60ms); }
+  .founding-compare-section.is-in :is(h2, .founding-compare-sub, .founding-compare-head, .founding-compare-row, .founding-compare-cta) { opacity: 1; transform: none; }
+  .founding-compare-section .founding-compare-cta { --i: 6; }
+  .founding-compare-row .is-tidy svg { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 400ms var(--motion-enter); transition-delay: calc((var(--i, 0) + 1) * 60ms + 320ms); }
+  .founding-compare-section.is-in .founding-compare-row .is-tidy svg { stroke-dashoffset: 0; }
+  .founding-landing .founding-benefits-grid li > span svg { stroke-dasharray: 80; stroke-dashoffset: 80; }
+  .founding-landing .motion-visible .founding-benefits-grid li > span svg { animation: fx-draw 900ms var(--motion-enter) forwards; animation-delay: calc(var(--n, 0) * 110ms + 200ms); }
+  .founding-landing .founding-benefits-grid li:nth-child(2) { --n: 1; } .founding-landing .founding-benefits-grid li:nth-child(3) { --n: 2; } .founding-landing .founding-benefits-grid li:nth-child(4) { --n: 3; }
+}
+
+/* Expander: smooth height, rotating chevron. */
+.tidy-expander-trigger { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; color: hsl(var(--navy)); font-size: .78rem; font-weight: 600; text-align: left; }
+.tidy-expander-trigger svg { width: 16px; height: 16px; flex: 0 0 auto; transition: transform var(--motion-hover) var(--motion-enter); }
+.tidy-expander.is-open .tidy-expander-trigger svg { transform: rotate(180deg); }
+.tidy-expander-trigger:focus-visible { outline: 2px solid hsl(var(--navy)); outline-offset: -2px; border-radius: 6px; }
+.tidy-expander-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-ui) var(--motion-enter); }
+.tidy-expander.is-open .tidy-expander-panel { grid-template-rows: 1fr; }
+.tidy-expander-panel > div { min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--motion-hover) var(--motion-enter); }
+.tidy-expander.is-open .tidy-expander-panel > div { opacity: 1; }
+.founding-plan-card .founding-plan-included { display: block; min-height: 0; padding: 0; border-top: 1px solid var(--fx-hairline); }
+.founding-plan-card .founding-plan-included .tidy-expander-trigger { all: unset; box-sizing: border-box; display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; padding: 0 14px; color: hsl(var(--navy)); font-size: .78rem; font-weight: 600; cursor: pointer; }
+.founding-plan-card .founding-plan-included .tidy-expander-trigger span { display: inline; }
+.founding-plan-card .founding-plan-included .tidy-expander-panel > div { display: block; padding: 0 14px; }
+.founding-plan-included ul { display: grid; gap: 7px; padding-bottom: 12px; }
+.founding-plan-included li { display: flex; align-items: flex-start; gap: 8px; color: hsl(var(--navy)); font-size: .78rem; font-weight: 400; line-height: 1.4; }
+.founding-plan-included li svg { width: 14px; height: 14px; flex: 0 0 auto; margin-top: .2em; color: hsl(var(--gold)); stroke-width: 3; }
+.founding-plan-included p { margin: 2px 0 8px; color: hsl(var(--text-mid)); font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.founding-plan-included .is-not li { color: hsl(var(--text-mid)); }
+.founding-plan-included .is-not li svg { color: hsl(var(--text-mid) / .7); stroke-width: 2.5; }
+
+/* Section rhythm: white, a light warm gray, navy for key moments. */
+.founding-landing-main > :is(.founding-compare-section, .founding-plans-section, .founding-footer-section) { box-shadow: 0 0 0 100vmax hsl(var(--card)); clip-path: inset(0 -100vmax); background: hsl(var(--card)); }
+.founding-landing-main > :is(.founding-benefits-section, .founding-how-section) { box-shadow: 0 0 0 100vmax hsl(var(--fx-warm)); clip-path: inset(0 -100vmax); background: hsl(var(--fx-warm)); }
+.founding-landing-main > .founding-compare-section { padding-bottom: 56px; }
+.founding-landing .founding-compare-section + .founding-benefits-section { padding-top: 56px; padding-bottom: 60px; }
+.founding-landing .founding-benefits-grid li { background: hsl(var(--card)); }
+
+@media (max-width: 767px) {
+  .founding-landing-main > .founding-compare-section { padding-bottom: 36px; }
+  .founding-landing .founding-compare-section + .founding-benefits-section { padding-top: 40px; padding-bottom: 46px; }
+  .founding-landing .founding-chip-on::after, .founding-landing .founding-service-row:has(button[role="switch"][data-state="checked"])::after { top: -7px; right: -6px; width: 20px; height: 20px; background-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .founding-landing :is(.founding-zip-choice, .founding-size-option, .founding-frequency-option, .founding-addon-choice, .founding-service-row, .founding-plan-card, .founding-editor-chip, .checkout-primary) { transition: none !important; animation: none !important; transform: none !important; }
+  .founding-landing .founding-chip-on::after, .founding-landing .founding-service-row::after, .founding-landing .founding-size-radio, .founding-landing .founding-choice-check, .founding-landing .checkout-steps li .checkout-step-circle, .founding-landing .checkout-steps li .checkout-step-circle::after, .founding-landing .checkout-steps li .checkout-step-circle svg { animation: none !important; }
+  .founding-landing .checkout-steps li.is-current .checkout-step-circle::after { opacity: 0; }
+  .founding-landing .founding-quote-card > :is(fieldset, form), .founding-landing .founding-quote-card > div, .founding-landing .founding-price-stats > *, .founding-landing .founding-summary-panel ~ * { animation: none !important; }
+  .founding-done-check circle, .founding-done-check path { animation: none; stroke-dashoffset: 0; }
+  .tidy-expander-panel, .tidy-expander-panel > div, .tidy-expander-trigger svg, .founding-landing .checkout-step-line span { transition: none; }
+}
+.founding-landing .founding-quote-card .founding-bathroom-segments .founding-frequency-option[aria-checked=true] { border-color: hsl(var(--navy)); background: var(--fx-tint); color: hsl(var(--navy)); }
+.founding-landing .founding-plan-grid { align-items: start; }
+.founding-plan-card .founding-plan-included { grid-column: 1 / -1; width: 100%; }

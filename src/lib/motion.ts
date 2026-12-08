@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 
 /** The only timing and movement contract for customer and Pro presentation. */
 export const MOTION = {
-  enter: [0.16, 1, 0.3, 1] as const,
-  state: [0.4, 0, 0.2, 1] as const,
-  press: 120, hover: 180, ui: 320, route: 200, reveal: 700, stagger: 70,
-  rise: 24, cardLift: 4, parallax: 0.08,
+  enter: [0.2, 0.8, 0.2, 1] as const,
+  state: [0.2, 0.8, 0.2, 1] as const,
+  press: 150, hover: 250, ui: 300, route: 200, reveal: 600, stagger: 60,
+  rise: 16, cardLift: 2, pressScale: 0.98, parallax: 0.08,
 };
 
 export function motionState(reduced: boolean, kind: 'enter' | 'press' | 'hover' = 'enter') {
   if (reduced) return { opacity: 1 };
-  return kind === 'press' ? { scale: 0.97 } : kind === 'hover' ? { y: -1 } : { opacity: 0, y: MOTION.rise };
+  return kind === 'press' ? { scale: MOTION.pressScale } : kind === 'hover' ? { y: -1 } : { opacity: 0, y: MOTION.rise };
 }
 
 export function buttonState(loading = false, success = false, disabled = false) {

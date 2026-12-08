@@ -1,4 +1,8 @@
-import { ArrowRight, Check } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowRight, Check, X } from "lucide-react";
+import Expander from "@/components/motion/Expander";
+import { useReveal } from "@/lib/motion";
+import { GROUP_SCOPES, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
 import { AFTER_RESERVE, CONCIERGE, UPGRADE, upgradeRows, type ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 
@@ -11,14 +15,15 @@ export function FoundingCompare({ lang, foundingOpen = true }: { lang: Lang; fou
     const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     card?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   };
+  const { ref, visible } = useReveal(0.12);
   return (
-    <section className="founding-compare-section" data-testid="founding-compare" aria-labelledby="founding-compare-title">
+    <section ref={ref as never} className={`founding-compare-section ${visible ? "is-in" : ""}`} data-testid="founding-compare" aria-labelledby="founding-compare-title">
       <h2 id="founding-compare-title">{UPGRADE.heading[lang]}</h2>
       <p className="founding-compare-sub">{UPGRADE.sub[lang]}</p>
       <div className="founding-compare" role="table" aria-labelledby="founding-compare-title">
         <div role="row" className="founding-compare-head"><span role="columnheader" /><span role="columnheader">{UPGRADE.typical[lang]}</span><span role="columnheader">{UPGRADE.tidy[lang]}</span></div>
-        {upgradeRows(foundingOpen).map(row => (
-          <div role="row" key={row.key} className="founding-compare-row" data-row={row.key}>
+        {upgradeRows(foundingOpen).map((row, i) => (
+          <div role="row" key={row.key} className="founding-compare-row" data-row={row.key} style={{ ["--i" as string]: i }}>
             <span role="rowheader">{row.label[lang]}</span>
             <span role="cell">{row.typical[lang]}</span>
             <span role="cell" className="is-tidy"><Check aria-hidden="true" />{row.tidy[lang]}</span>
@@ -48,9 +53,28 @@ export function AfterReserveSteps({ lang, compact = false }: { lang: Lang; compa
 /** Real Google review excerpts, shown whole. Renders nothing when none qualify. */
 /** placement: "hero" shows on wide screens; "below" shows on phones under the ZIP card, so the ZIP buttons stay on the first screen. */
 export function FoundingReviewStrip({ reviews, lang, placement = "hero" }: { reviews: ReviewExcerpt[]; lang: Lang; placement?: "hero" | "below" }) {
+  const strip = useRef<HTMLUListElement>(null);
+  // Advances one review every 7s; any touch, hover or focus stops it for good.
+  useEffect(() => {
+    const el = strip.current;
+    if (!el || reviews.length < 2 || typeof window.matchMedia !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let stopped = false;
+    const stop = () => { stopped = true; window.clearInterval(timer); };
+    const timer = window.setInterval(() => {
+      if (stopped || document.hidden || el.offsetParent === null || el.scrollWidth <= el.clientWidth + 4) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const step = (el.firstElementChild as HTMLElement | null)?.getBoundingClientRect().width ?? el.clientWidth;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step + 10, behavior: "smooth" });
+    }, 7000);
+    const events = ["pointerdown", "touchstart", "focusin", "wheel", "mouseenter"] as const;
+    events.forEach(e => el.addEventListener(e, stop, { passive: true, once: true }));
+    return () => { stop(); events.forEach(e => el.removeEventListener(e, stop)); };
+  }, [reviews.length]);
   if (!reviews.length) return null;
   return (
-    <ul className={`founding-review-strip founding-review-strip--${placement}`} data-testid={placement === "hero" ? "founding-review-strip" : "founding-review-strip-below"} aria-label={lang === "es" ? "Reseñas de Google" : "Google reviews"} tabIndex={0}>
+    <ul ref={strip} className={`founding-review-strip founding-review-strip--${placement}`} data-testid={placement === "hero" ? "founding-review-strip" : "founding-review-strip-below"} aria-label={lang === "es" ? "Reseñas de Google" : "Google reviews"} tabIndex={0}>
       {reviews.map(r => <li key={r.id}><span aria-label={lang === "es" ? "5 de 5 estrellas" : "5 out of 5 stars"}>★★★★★</span><cite>{r.name}</cite><q>{r.text}</q></li>)}
     </ul>
   );
@@ -62,5 +86,23 @@ export function ConciergeNote({ lang, onCall }: { lang: Lang; onCall?: () => voi
     <aside className="founding-concierge-note" data-testid="founding-concierge-note">
       <p>{CONCIERGE.lead[lang]} <a href={`tel:${PHONE_TEL}`} onClick={onCall}>{PHONE_DISPLAY}</a> · {CONCIERGE.tail[lang]}.</p>
     </aside>
+  );
+}
+
+/** "What's included" on a plan card: the real included and not-included lists, collapsed by default. */
+export function PlanIncluded({ group, lang }: { group: ScopeGroup; lang: Lang }) {
+  const { data: rows = [] } = useServiceScope();
+  const base = GROUP_SCOPES[group][0];
+  const yes = rows.filter(r => r.service === base && r.section === "included");
+  const no = rows.filter(r => r.service === base && r.section === "not_included");
+  if (!yes.length) return null;
+  return (
+    <Expander label={lang === "es" ? "Qué incluye" : "What's included"} className="founding-plan-included" testId={`founding-plan-included-${group}`}>
+      <ul>{yes.map(r => <li key={r.id}><Check aria-hidden="true" />{txt(r, lang)}</li>)}</ul>
+      {no.length > 0 && <>
+        <p>{lang === "es" ? "No incluye" : "Not included"}</p>
+        <ul className="is-not">{no.map(r => <li key={r.id}><X aria-hidden="true" />{txt(r, lang)}</li>)}</ul>
+      </>}
+    </Expander>
   );
 }
