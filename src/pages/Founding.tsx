@@ -231,6 +231,11 @@ export default function Founding() {
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
           if (disposed) return;
+          // Palm fronds only: a copy of the lit photo, masked to the two palm crowns, moves a pixel or two.
+          if (photo.naturalWidth) hero.querySelectorAll<HTMLCanvasElement>('.founding-hero-frond canvas').forEach(canvas => {
+            canvas.width = photo.naturalWidth; canvas.height = photo.naturalHeight;
+            canvas.getContext('2d')?.drawImage(photo, 0, 0, canvas.width, canvas.height);
+          });
           hero.dataset.breezeReady = 'true';
           // The light loop starts only once the lights-off copy is decoded, so it never shows a half-loaded frame.
           const lit = hero.querySelector<HTMLImageElement>('.founding-hero-dim-src');
@@ -681,6 +686,7 @@ export default function Founding() {
               <div className="founding-hero-sky" style={{ WebkitMaskImage: `url(${skyMask.url})`, maskImage: `url(${skyMask.url})` }}><span style={{ backgroundImage: `url(${cloudDrift.url})` }} /></div>
               {/* Lights-off copy, painted on canvas so it never counts as the page's largest paint. */}
               <canvas width={1536} height={1024} className="founding-hero-dim" />
+              {["a", "b"].map(k => <div key={k} className={`founding-hero-frond is-${k}`}><canvas width={1536} height={1024} /></div>)}
             </div>
           </>}
         </div>
