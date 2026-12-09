@@ -20,6 +20,19 @@ describe("social content engine rules", () => {
   it("allows a template at most twice a week", () => {
     expect(validateBatch([post(0, "quote"), post(1, "stat"), post(2, "quote"), post(3, "stat"), post(4, "quote")], new Set()).join()).toMatch(/more than twice in a week/);
   });
+  it("accepts reserve posts with no date and skips them in the spacing rules", () => {
+    expect(validateBatch([post(0, "quote"), post(1, "quote", { scheduled_for: null }), post(2, "quote", { scheduled_for: null })], new Set())).toEqual([]);
+  });
+  it("blocks best, cheaper, easy, #1 and backup, but allows a New Year greeting", () => {
+    const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} jointidy.co/founding\n\n#a #b #c` })], new Set()).join();
+    for (const word of ["The best clean", "Cheaper than most", "Super easy", "Miami's #1 service", "A backup Pro", "Our new service"]) expect(cap(word)).toMatch(/banned word/);
+    expect(cap("Happy New Year from Tidy.")).toBe("");
+  });
+  it("allows only (786) 829-1141 as a phone number", () => {
+    const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} jointidy.co/founding\n\n#a #b #c` })], new Set()).join();
+    expect(cap("Call (305) 240-4465.")).toMatch(/only \(786\) 829-1141/);
+    expect(cap("Call or text (786) 829-1141.")).toBe("");
+  });
   it("rejects banned words, expired promos, missing CTA and posts without images", () => {
     const e = validateBatch([post(0, "quote", { caption: "Launching soon! TIDY50 #a #b #c", image_url: "" })], new Set()).join();
     expect(e).toMatch(/banned word/); expect(e).toMatch(/expired promo/); expect(e).toMatch(/CTA/); expect(e).toMatch(/image required/);

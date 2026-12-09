@@ -172,7 +172,7 @@ const AGENTS: Record<string, (c: Ctx) => Promise<Result>> = {
     return { checked: (data ?? []).length, log: [`${(data ?? []).length} first visits in next 7 days`], exceptions: ex };
   },
 
-  async system_health({ db, now }) {
+  async system_health({ db, now, test }) {
     const ex: Exc[] = []; const log: string[] = [];
     for (const zip of ['33156', '33183', '33186']) {
       try { const r = await fetch(`https://jointidy.co/founding?zip=${zip}`); log.push(`QR ${zip}: ${r.status}`); if (!r.ok) ex.push({ severity: 'urgent', title: `Hanger link ${zip} returns ${r.status}`, dedupe_key: `qr:${zip}` }); }
@@ -189,6 +189,12 @@ const AGENTS: Record<string, (c: Ctx) => Promise<Result>> = {
     const { count: unconf } = await db.from('social_launch_posts').select('id', { count: 'exact', head: true }).eq('status', 'unconfirmed');
     log.push(`Social posts unconfirmed: ${unconf ?? 0}`);
     if (unconf) ex.push({ severity: 'high', title: `Social: ${unconf} posts not confirmed live`, detail: 'Not resent automatically.', action_url: '/admin/social', action_label: 'Review', dedupe_key: 'social:unconf' });
+    // Social calendar top-up: schedules reserve posts when a channel has fewer than 14 days queued; alerts are written in SQL.
+    if (!test) {
+      const { data: queue, error: queueError } = await db.rpc('social_queue_refill');
+      if (queueError) ex.push({ severity: 'high', title: 'Social queue top-up failed', detail: queueError.message, action_url: '/admin/social', action_label: 'Open social calendar', dedupe_key: `social:refill:${now.toISOString().slice(0, 10)}` });
+      else log.push(`Social queue: ${Object.entries((queue ?? {}) as Record<string, { days_ahead: number; filled: number; reserve: number }>).map(([k, v]) => `${k} ${v.days_ahead}d queued, +${v.filled}, reserve ${v.reserve}`).join('; ')}`);
+    }
     const hr = new Date(now.getTime() - 3.6e6).toISOString();
     const { count: bad } = await db.from('cron_runs').select('id', { count: 'exact', head: true }).gte('scheduled_at', hr).or('timed_out.eq.true,http_status.gte.400');
     log.push(`Failed scheduled jobs last hour: ${bad ?? 0}`);

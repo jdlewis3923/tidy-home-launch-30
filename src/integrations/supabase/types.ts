@@ -13231,6 +13231,7 @@ export type Database = {
         Args: { _new_size: number; _note?: string; _review: string }
         Returns: Json
       }
+      admin_social_queue: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_source_zip_counts: { Args: { _since: string }; Returns: Json }
       admin_storm_day: { Args: { _date: string; _zip: string }; Returns: Json }
       admin_unassigned_visits: {
@@ -15132,6 +15133,12 @@ export type Database = {
         Args: { _ledger: string; _platform_id: string }
         Returns: undefined
       }
+      social_queue_days_ahead: {
+        Args: { _channel: string; _today: string }
+        Returns: number
+      }
+      social_queue_refill: { Args: Record<PropertyKey, never>; Returns: Json }
+      social_queue_reserve: { Args: { _channel: string }; Returns: number }
       social_reserve_publish: {
         Args: {
           _at?: string

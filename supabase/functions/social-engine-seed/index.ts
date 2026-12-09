@@ -22,13 +22,15 @@ Deno.serve(async (req) => {
   const { data: top } = await sb.from('social_launch_posts').select('post_number').order('post_number', { ascending: false }).limit(1).maybeSingle();
   let num = Math.max(2000, (top?.post_number ?? 0) + 1);
   for (const p of fresh) {
-    const row = { post_number: num++, source_key: `engine:${p.image_hash}`, channel: p.channel, scheduled_for: p.scheduled_for, title: `[engine] ${p.template} ${p.scheduled_for.slice(0, 10)}`, caption: p.caption, template_copy: p.caption,
+    const spare = !p.scheduled_for;
+    const row = { post_number: num++, source_key: `engine:${p.image_hash}`, channel: p.channel, scheduled_for: p.scheduled_for, is_spare: spare, title: `[engine] ${p.template} ${p.scheduled_for?.slice(0, 10) ?? 'reserve'}`, caption: p.caption, template_copy: p.caption,
       image_url: p.image_url, image_filename: p.image_url.split('/').pop(), image_hash: p.image_hash, image_subject: `template: ${p.template}`, notes: `alt: ${p.alt}`,
       media_kind: 'image', theme: 'content-engine', manual_schedule: true, status: 'draft' };
     const { data, error } = await sb.from('social_launch_posts').insert(row).select('id').single();
-    if (error) { failed.push({ day: p.scheduled_for, error: error.message }); continue; }
+    if (error) { failed.push({ day: p.scheduled_for ?? 'reserve', error: error.message }); continue; }
+    if (spare) { inserted.push(data.id); continue; } // reserve posts stay unscheduled until the daily top-up places them
     const { error: e2 } = await sb.from('social_launch_posts').update({ status: 'scheduled' }).eq('id', data.id);
-    if (e2) failed.push({ day: p.scheduled_for, error: e2.message }); else inserted.push(data.id);
+    if (e2) failed.push({ day: p.scheduled_for ?? 'reserve', error: e2.message }); else inserted.push(data.id);
   }
   return jsonResponse({ inserted: inserted.length, failed });
 });

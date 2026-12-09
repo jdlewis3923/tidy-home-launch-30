@@ -143,3 +143,9 @@ Fresh per-image license recheck limitation: Unsplash challenged/blocked automate
 | founding-addons/tile_grout_scrub.jpg | /founding free add-on picker, Tile & Grout Scrub | https://www.pexels.com/photo/white-tiles-inside-the-bathroom-15062116/ · Pexels License | Square crop only |
 | founding-addons/dishes_sink_load.jpg | /founding free add-on picker, Dishes | https://www.pexels.com/photo/a-person-putting-plates-on-a-wooden-rack-9462223/ · Pexels License | Square crop only |
 | founding-addons/laundry_wdf.jpg | /founding free add-on picker, Laundry | https://www.pexels.com/photo/close-up-of-laundry-in-basket-8774365/ · Pexels License | Square crop only |
+
+## Social content bank, 9 Dec 2026
+
+The 135 post graphics under `src/assets/social-engine/` (rendered by `scripts/social-engine/render.py`) use no photo that is not already listed above. Photo cards crop a listed photo and lay a navy fade and text over it; nothing in a scene is added, removed or generated. Text-only cards carry no photo. The only logo is the real circle badge, on hiring and pricing cards.
+
+Photos used (asset name as listed above): neighbor-hero-sunset-mobile, neighbor-hero-sunset-desktop, login-miami-dusk-hd, founding-exterior-mobile, neighbor-florida-desktop, neighbor-florida-mobile, lawn-florida-desktop, lawn-florida-mobile, hero-bundle, hero-lawn, hero-miami-home, service-cleaning-desktop, arrival-cleaning, arrival-lawn, planner, complete-cleaning, complete-lawn, complete-bundle, founding-plan-lawn, cleaning-interior, cleaning-kitchen-mobile, svc-cleaning-hd, testimonials-bg, founding-step-family-clean-home, leisure.

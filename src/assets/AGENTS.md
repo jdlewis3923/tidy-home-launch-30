@@ -2,3 +2,4 @@
 
 - Owner-authorized brand edits of licensed real photos use separate versioned pointers, source/license credits and data-brand-edit="true" on rendered photos (including email); never generate scenes, never brand identifiable people, and match uniforms only to real vest references — why: preserve photographic truth and make future crew-shoot swaps traceable.
 - The home page hero (moving image and its stills) is permanent: never replace, re-grade, re-crop or edit it in any pass — why: owner rule (8 Dec 2026).
+- Social post graphics are rendered by `scripts/social-engine` (content files → `render.py` → `plan.py`) from credited photos only, and their pointers live in `social-engine/`; no photo outside PHOTO-CREDITS and no logo except the real circle badge — why: the bank can be rebuilt and every image traced.
