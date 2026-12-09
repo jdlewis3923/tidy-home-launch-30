@@ -5,7 +5,7 @@ import { PRICE_STEP_LINE } from "@/lib/referralShare";
 import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
 import { splitFullName } from "@/lib/fullName";
 import { openTidyChat } from "@/lib/chatLauncher";
-import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ScarcityChip, TrustChips, useCareOpen } from "@/components/founding/ReserveConversion";
+import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ReserveHeader, ScarcityChip, TrustBand, useCareOpen } from "@/components/founding/ReserveConversion";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
@@ -887,7 +887,6 @@ export default function Founding() {
                     <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
                 )}
-                <TrustChips lang={lang} />
                 <ScarcityChip line={foundingFull ? null : scarcityLine(left, FOUNDING_CAP, s.zip, lang)} benefit={t(FOUNDING_BENEFITS[0])} />
                 <p className="founding-refer-line" data-testid="founding-refer-line"><Link to={`/refer${language === "es" ? "?lang=es" : ""}#how-it-works`}><Gift aria-hidden="true" />{PRICE_STEP_LINE[lang]}</Link></p>
 
@@ -901,6 +900,7 @@ export default function Founding() {
                 {partner && <p className="founding-partner-credit" data-testid="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
                 <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? We come back within 48 hours, free.")}</p>
                 </div>
+                <TrustBand lang={lang} />
                 <div className="founding-services-title"><h2>{language === 'es' ? 'Tus servicios' : 'Your Services'}</h2><Button variant="link" onClick={() => go('services')}>{language === 'es' ? 'Cambiar servicios' : 'Change services'}</Button></div>
                 <div className="founding-service-list">
                   {SVCS.map(svc => {
@@ -956,7 +956,7 @@ export default function Founding() {
 
             {s.step === "reserve" && (
               <form onSubmit={reserve} noValidate className="space-y-3 rs">
-                <p className="text-sm font-bold">{t("Reserve — no card, no account, no password.")}</p>
+                <ReserveHeader line={t("Reserve — no card, no account, no password.")} />
                 <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
                 <h3 className="rs-head">{STORY.details[lang]}</h3>
                 <Field id="f-name" label={RESERVE_FORM.fullName[lang]} error={touched["f-name"] && !fullName.trim() ? RESERVE_FORM.nameError[lang] : ""}><input id="f-name" autoComplete="name" className={input} value={fullName} onChange={(e) => { const n = splitFullName(e.target.value); set({ name: e.target.value, first: n.first, last: n.last }); }} onBlur={() => setTouched(o => ({ ...o, "f-name": true }))} required /></Field>

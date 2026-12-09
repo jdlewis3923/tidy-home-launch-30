@@ -1521,7 +1521,9 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-compact-right { display: flex; align-items: center; gap: 18px; }
 .founding-compact-services { font-size: 11px; font-weight: 650; white-space: nowrap; }
 .founding-compact-services b { color: hsl(var(--gold)); padding: 0 3px; }
-.founding-header-palm { position: absolute; right: -10px; top: -20px; width: 130px; height: 130px; opacity: .12; transform: rotate(-35deg); pointer-events: none; }
+.founding-header-palm { position: absolute; right: -10px; top: -20px; width: 130px; height: 130px; opacity: .12; transform: rotate(-35deg); pointer-events: none; animation: founding-header-palm-sway 9s ease-in-out infinite alternate; }
+@keyframes founding-header-palm-sway { from { transform: rotate(-36.5deg); } to { transform: rotate(-33deg); } }
+@media (prefers-reduced-motion: reduce) { .founding-header-palm { animation: none; } }
 .founding-compact-header .checkout-steps { padding: 26px 0 8px; background: transparent; color: hsl(var(--primary-foreground)); }
 .founding-compact-header .checkout-step-circle { background: hsl(var(--card)); color: hsl(var(--navy)); border-color: hsl(var(--card)); }
 .founding-compact-header .is-complete .checkout-step-circle { border: 2px solid hsl(var(--primary-foreground)); }

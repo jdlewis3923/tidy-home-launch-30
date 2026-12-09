@@ -102,3 +102,11 @@ export const HOLD = {
 /** Paid social visitors get proof and the 60-second promise on the first screen. */
 export const isMetaSrc = (src: string) => /^(meta|fb-|ig-|facebook|instagram)/i.test(src);
 export const META_LINE: Copy = { en: "See your exact price in 60 seconds. No card.", es: "Mira tu precio exacto en 60 segundos. Sin tarjeta." };
+
+/** Eyebrow and heading of each photo-led block on the price step. */
+export const SECTION = {
+  included: { eyebrow: { en: "What's included", es: "Qué incluye" } as Copy, title: { en: "In every visit", es: "En cada visita" } as Copy },
+  pros: { eyebrow: { en: "The Tidy standard", es: "El estándar Tidy" } as Copy, title: { en: "Who comes to your home", es: "Quién llega a tu hogar" } as Copy },
+  reviews: { eyebrow: { en: "Google reviews", es: "Reseñas de Google" } as Copy, title: { en: "In their words", es: "En sus palabras" } as Copy },
+  faq: { eyebrow: { en: "Questions", es: "Preguntas" } as Copy, title: { en: "Before you reserve", es: "Antes de reservar" } as Copy },
+};

@@ -5,41 +5,64 @@
  */
 import "@/styles/founding-conversion.css";
 import { useEffect, useState } from "react";
-import { CalendarDays, Camera, Check, Clock3, MessageCircle, Phone, ShieldCheck, UserRoundCheck, Users } from "lucide-react";
+import { CalendarDays, Camera, Check, Clock3, MessageCircle, Phone, Quote, ShieldCheck, Star, UserRoundCheck, Users } from "lucide-react";
 import Expander from "@/components/motion/Expander";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { TRUST_BADGES } from "@/lib/brand";
 import { openTidyChat } from "@/lib/chatLauncher";
 import { track } from "@/lib/foundingTracker";
-import { CONTACT, HOLD, INCLUDED_ITEMS, INCLUDED_TITLE, PRICE_FAQ, careOpen } from "@/lib/foundingReserve";
+import StepPhoto from "@/components/founding/StepPhoto";
+import { CONTACT, HOLD, INCLUDED_ITEMS, INCLUDED_TITLE, PRICE_FAQ, SECTION, careOpen } from "@/lib/foundingReserve";
 import type { ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import { GROUP_NAME, GROUP_SCOPES, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
 
 type Lang = "en" | "es";
 
-/** Each selected service with its first included items; the first one starts open. */
+type Head = { eyebrow: Record<Lang, string>; title: Record<Lang, string> };
+function SectionHead({ head, lang }: { head: Head; lang: Lang }) {
+  return <header className="fc-head"><p className="founding-eyebrow fc-eyebrow">{head.eyebrow[lang]}</p><h3>{head.title[lang]}</h3></header>;
+}
+
+/** Each selected service as one card: a real photo of that service beside its first included items; the first one starts open. */
 export function PriceIncluded({ services, lang }: { services: readonly string[]; lang: Lang }) {
   const { data: rows = [] } = useServiceScope();
   const groups = services.filter((s): s is "cleaning" | "lawn" => s === "cleaning" || s === "lawn") as ScopeGroup[];
   const lists = groups.map(g => ({ g, items: rows.filter(r => r.service === GROUP_SCOPES[g][0] && r.section === "included").slice(0, INCLUDED_ITEMS) })).filter(x => x.items.length);
   if (!lists.length) return null;
   return (
-    <section className="fc-included" data-testid="founding-price-included" aria-label={INCLUDED_TITLE[lang]}>
+    <section className="fc-sec fc-included" data-testid="founding-price-included" aria-label={INCLUDED_TITLE[lang]}>
+      <SectionHead head={SECTION.included} lang={lang} />
       {lists.map(({ g, items }, i) => (
-        <Expander key={g} defaultOpen={i === 0} label={`${GROUP_NAME[g][lang === "es" ? 1 : 0]} · ${INCLUDED_TITLE[lang]}`} className="fc-included-item" testId={`founding-price-included-${g}`}>
-          <ul>{items.map(r => { const [head, ...rest] = txt(r, lang).split(": "); return <li key={r.id}><Check aria-hidden="true" /><span>{rest.length ? <><strong>{head}:</strong> {rest.join(": ")}</> : head}</span></li>; })}</ul>
-        </Expander>
+        <article key={g} className="fc-inc-card">
+          <StepPhoto name={g === "cleaning" ? "cleaning" : "lawn"} sizes="(min-width: 768px) 260px, 92vw" />
+          <Expander defaultOpen={i === 0} label={GROUP_NAME[g][lang === "es" ? 1 : 0]} className="fc-included-item" testId={`founding-price-included-${g}`}>
+            <ul>{items.map(r => { const [head, ...rest] = txt(r, lang).split(": "); return <li key={r.id}><span className="fc-tick"><Check aria-hidden="true" /></span><p>{rest.length ? <><strong>{head}</strong><small>{rest.join(": ")}</small></> : <strong>{head}</strong>}</p></li>; })}</ul>
+          </Expander>
+        </article>
       ))}
     </section>
   );
 }
 
 const BADGE_ICON = { insured: ShieldCheck, vetted: UserRoundCheck, photo: Camera, guarantee: Clock3, cancel: CalendarDays };
-/** The five trust badges as one scrollable line of chips. */
-export function TrustChips({ lang }: { lang: Lang }) {
-  return <ul className="fc-chips" data-testid="founding-trust-chips">{TRUST_BADGES.map(b => { const Icon = BADGE_ICON[b.key]; return <li key={b.key}><Icon aria-hidden="true" />{b.label[lang]}</li>; })}</ul>;
+/** "Who comes to your home": the five trust badges as icon rows beside a real photo. */
+export function TrustBand({ lang }: { lang: Lang }) {
+  return (
+    <section className="fc-pros" data-testid="founding-trust-chips" aria-label={SECTION.pros.title[lang]}>
+      <div className="fc-pros-copy">
+        <SectionHead head={SECTION.pros} lang={lang} />
+        <ul>{TRUST_BADGES.map(b => { const Icon = BADGE_ICON[b.key]; return <li key={b.key}><span><Icon aria-hidden="true" /></span>{b.label[lang]}</li>; })}</ul>
+      </div>
+      <StepPhoto name="pro" sizes="(min-width: 768px) 320px, 92vw" />
+    </section>
+  );
+}
+
+/** Slim real-photo header above the reserve form. */
+export function ReserveHeader({ line }: { line: string }) {
+  return <div className="fc-rs-strip" data-testid="founding-reserve-header"><StepPhoto name="reserve" sizes="(min-width: 768px) 760px, 92vw" /><p>{line}</p></div>;
 }
 
 /** Real founding count for the visitor's ZIP plus the price-lock benefit. */
@@ -48,18 +71,28 @@ export function ScarcityChip({ line, benefit }: { line: string | null; benefit: 
   return <p className="fc-scarcity" data-testid="founding-price-scarcity"><Users aria-hidden="true" /><span><strong>{line}</strong> · {benefit}</span></p>;
 }
 
-/** One or two real Google reviews, whole and unedited. */
+/** One or two real Google reviews, whole and unedited, as quote cards. */
 export function PriceReviews({ reviews, lang }: { reviews: ReviewExcerpt[]; lang: Lang }) {
   if (!reviews.length) return null;
   return (
-    <ul className="fc-reviews" data-testid="founding-price-reviews" aria-label={lang === "es" ? "Reseñas de Google" : "Google reviews"}>
-      {reviews.slice(0, 2).map(r => <li key={r.id}><span aria-label={lang === "es" ? "5 de 5 estrellas" : "5 out of 5 stars"}>★★★★★</span><q>{r.text}</q><cite>{r.name} · Google</cite></li>)}
-    </ul>
+    <section className="fc-sec fc-reviews-sec" data-testid="founding-price-reviews" aria-label={SECTION.reviews.eyebrow[lang]}>
+      <SectionHead head={SECTION.reviews} lang={lang} />
+      <ul className="fc-reviews">
+        {reviews.slice(0, 2).map(r => (
+          <li key={r.id}>
+            <Quote className="fc-quote-mark" aria-hidden="true" />
+            <span className="fc-stars" role="img" aria-label={lang === "es" ? "5 de 5 estrellas" : "5 out of 5 stars"}>{[0, 1, 2, 3, 4].map(n => <Star key={n} aria-hidden="true" />)}</span>
+            <q>{r.text}</q>
+            <cite><b>{r.name}</b><span>Google</span></cite>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 export function PriceFaq({ lang }: { lang: Lang }) {
-  return <section className="fc-faq" data-testid="founding-price-faq">{PRICE_FAQ.map(f => <Expander key={f.id} label={f.q[lang]} testId={`founding-price-faq-${f.id}`}><p>{f.a[lang]}</p></Expander>)}</section>;
+  return <section className="fc-sec fc-faq" data-testid="founding-price-faq"><SectionHead head={SECTION.faq} lang={lang} />{PRICE_FAQ.map(f => <Expander key={f.id} label={f.q[lang]} testId={`founding-price-faq-${f.id}`}><p>{f.a[lang]}</p></Expander>)}</section>;
 }
 
 /** Re-checks the Customer Care hours every minute so the button swaps at 8 AM and 8 PM Eastern. */

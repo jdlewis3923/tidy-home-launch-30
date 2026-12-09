@@ -44,7 +44,7 @@ Every photograph below is a real stock photo from Unsplash, used under the Unspl
 | https://unsplash.com/photos/person-washing-vehicle-tire-G1WBNNhsn20 | person washing vehicle tire | member/arrival-car |
 | https://unsplash.com/photos/adding-cleaning-powder-to-a-mop-bucket-DyM3Cv1r4I0 | Adding cleaning powder to a mop bucket | member/arrival-cleaning |
 | https://unsplash.com/photos/a-pipe-in-the-grass-eoTd361ftk4 | a pipe in the grass | member/arrival-lawn |
-| https://unsplash.com/photos/a-white-stucco-house-with-a-red-tile-roof-lx-FLZx3iQk | A white stucco house with a red tile roof | member/complete-bundle, svc-lawn |
+| https://unsplash.com/photos/a-white-stucco-house-with-a-red-tile-roof-lx-FLZx3iQk | A white stucco house with a red tile roof | member/complete-bundle, svc-lawn, founding-step-lawn (resized copy) |
 | https://unsplash.com/photos/gray-vehicle-rim-with-tire-9e_ssIz4jB4 | gray vehicle rim with tire | member/complete-car |
 | https://unsplash.com/photos/modern-kitchen-with-island-and-stainless-steel-appliances-YFzqRFFyauw | Modern kitchen with island and stainless steel appliances | member/complete-cleaning, services-cleaning-20261004 |
 | https://unsplash.com/photos/sunlight-casts-striped-shadows-on-green-grass-near-fence-5kgLlXA0vlw | Sunlight casts striped shadows on green grass near fence | member/complete-lawn |
