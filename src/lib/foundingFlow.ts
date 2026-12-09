@@ -21,6 +21,11 @@ export const FLOW = {
   hint: { en: "Tap a service above", es: "Toca un servicio arriba" } as Copy,
   add: { en: "Add", es: "Agregar" } as Copy,
   added: { en: "Added", es: "Agregado" } as Copy,
+  /** Service cards carry a value line, never a price: the price is revealed once, on the Price step. */
+  cardLine: {
+    cleaning: { en: "Every room, top to bottom", es: "Cada habitación, de arriba abajo" } as Copy,
+    lawn: { en: "Mow, edge, trim, blow", es: "Corte, bordes, orillas y soplado" } as Copy,
+  },
   carSoon: { en: "coming soon", es: "próximamente" } as Copy,
   carNotify: { en: "Get notified", es: "Avísame" } as Copy,
   included: { en: "See everything included", es: "Ver todo lo que incluye" } as Copy,

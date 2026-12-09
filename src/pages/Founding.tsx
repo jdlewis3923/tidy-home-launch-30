@@ -111,7 +111,7 @@ import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
 import LegalRow from "@/components/trust/LegalRow";
 import { TRUST_BADGES } from "@/lib/brand";
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
-import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, servicePriceLines, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
+import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -619,14 +619,6 @@ export default function Founding() {
     if (service === "detailing") additions.car = s.car ?? 1;
     return additions;
   };
-  /** What an option would cost a month, from the same price path as the quote. Cleaning uses the bathrooms that option would carry. */
-  const optionPrice = (svc: Svc, size: SizeSelection, cadence?: CanonCadence, short?: boolean): string | null => {
-    const baths = svc === 'cleaning' && typeof size === 'number' ? Number(s.bathsSet && s.baths ? s.baths : typicalBaths(size)) : 0;
-    const pricedSize = svc === 'cleaning' ? cleaningSizeFromRange(size, baths) : size;
-    if (pricedSize === 'quote') return short ? (esL ? 'Cotiz.' : 'Quote') : FLOW.quote[lang];
-    const amount = monthlyOf(svc, pricedSize, svc === 'detailing' ? 'monthly' : cadence ?? s.cadence[svc]);
-    return `${money(amount)}${short ? '' : per}`;
-  };
   /** Step 2 selection: one door for the card, the switch and the bundle bar, so each change is logged once. */
   const toggleService = (service: Svc, picked: boolean, source: 'card' | 'switch' | 'bundle_bar') => {
     if (picked === services.includes(service)) return;
@@ -738,6 +730,8 @@ export default function Founding() {
   // Live Founding Member card: a presentation of the same wizard state and quote lines, nothing priced here.
   const storyStep = s.step === "services" || s.step === "sizes" || s.step === "price" || s.step === "reserve";
   const yearlyOne = !!s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning';
+  // Owner rule (Dec 9 2026): no price anywhere before the Price step; it is revealed there, with its value framing.
+  const priceRevealed = !!s.priceSeen || s.step === "price" || s.step === "reserve" || s.step === "done";
   const cardData: MembershipCardData = {
     lang, step: s.step === "zip" ? "services" : s.step, zip: s.zip, hood, cap: FOUNDING_CAP,
     founding: s.step === "done" ? result?.founding !== false : !foundingFull,
@@ -749,14 +743,14 @@ export default function Founding() {
         : svc === "lawn" ? (esL ? ["Pequeño", "Estándar", "Grande"] : ["Small", "Standard", "Large"])[(chosen as number) - 1]
         : (esL ? ["Sedán", "SUV", "Camioneta"] : ["Sedan", "SUV", "Truck"])[(chosen as number) - 1];
       const cadence = svc === "detailing" ? null : s.cadence[svc];
-      const parts = line && !line.quote ? priceLine(line.monthly, cadence, esL).split(" · ") : [];
+      const parts = priceRevealed && line && !line.quote ? priceLine(line.monthly, cadence, esL).split(" · ") : [];
       return { service: svc, name: t(SVC_LABEL[svc]), detail: sizeName ? [sizeName, cadence && chosen !== "quote" ? t(CAD_LABEL[cadence]) : ""].filter(Boolean).join(" · ") : undefined,
-        sub: parts.slice(1).join(" · ") || undefined, amount: line?.quote ? CARD.quote[lang] : line ? `${money(line.monthly)}${per}` : undefined };
+        sub: parts.slice(1).join(" · ") || undefined, amount: !priceRevealed ? undefined : line?.quote ? CARD.quote[lang] : line ? `${money(line.monthly)}${per}` : undefined };
     }),
-    total: priced.length ? total : null, per,
-    totalText: yearlyOne ? { label: esL ? 'Pago anual' : 'Yearly payment', value: `$${(cleaningAnnualCents(priced[0].size as CleaningSize, priced[0].cadence) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` } : undefined,
+    total: priceRevealed && priced.length ? total : null, per,
+    totalText: priceRevealed && yearlyOne ? { label: esL ? 'Pago anual' : 'Yearly payment', value: `$${(cleaningAnnualCents(priced[0].size as CleaningSize, priced[0].cadence) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` } : undefined,
     visits: priced.length ? `${aboutVisits(visitsShown, lang)} ${t("Visits a month").toLowerCase()}` : undefined,
-    perVisit: priced.length === 1 && priced[0].service !== "detailing" && !yearlyOne ? perVisitLine(priced[0].monthly, priced[0].cadence, lang) : undefined,
+    perVisit: priceRevealed && priced.length === 1 && priced[0].service !== "detailing" && !yearlyOne ? perVisitLine(priced[0].monthly, priced[0].cadence, lang) : undefined,
     note: s.step === "price" ? ZERO_TODAY[lang] : undefined,
     perks: s.gifts.map(g => t(GIFT_ELIGIBLE_ADDONS.find(x => x.key === g)?.name ?? g)), perkCount: giftCount,
     first: s.step === "reserve" || s.step === "done" ? s.first : undefined,
@@ -882,17 +876,16 @@ export default function Founding() {
                 <div key={pickHint} className={`sp-list fs-list${pickHint && !services.length ? " is-nudged" : ""}`}>
                   {(["cleaning", "lawn"] as const).map(svc => {
                     const on = services.includes(svc);
-                    const price = servicePriceLines(svc, lang);
                     return <button key={svc} type="button" className={`fs-card ${on ? "is-selected" : ""}`} aria-pressed={on} data-testid={`founding-service-${svc}`} data-service={svc} data-track={SVC_LABEL[svc]} onClick={() => toggleService(svc, !on, "card")}>
                       <img data-brand-edit="true" src={svc === "cleaning" ? livingRoom : tropicalLawn} alt="" width={800} height={500} decoding="async" />
                       <span className="fs-state" data-testid={`founding-service-state-${svc}`}><i aria-hidden="true">{on ? <Check /> : <Plus />}</i>{on ? FLOW.added[lang] : FLOW.add[lang]}</span>
-                      <span className="fs-copy"><strong>{t(SVC_LABEL[svc])}</strong><b className="fs-from">{price.from}</b><small>{price.detail}</small></span>
+                      <span className="fs-copy"><strong>{t(SVC_LABEL[svc])}</strong><b className="fs-from">{FLOW.cardLine[svc][lang]}</b></span>
                     </button>;
                   })}
                   {carEnabled && <div className="founding-service-row fs-car-row">
                     <img data-brand-edit="true" src={suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
                     <Switch aria-label={t(SVC_LABEL.detailing)} checked={services.includes("detailing")} onCheckedChange={picked => toggleService("detailing", picked, "switch")} />
-                    <span className="founding-service-copy"><strong>{t(SVC_LABEL.detailing)}</strong><small>{t("from")} {money(SIZE_PRICES.detailing[1])}{per}</small></span>
+                    <span className="founding-service-copy"><strong>{t(SVC_LABEL.detailing)}</strong></span>
                   </div>}
                   <FoundingBundleCallout selected={services} lang={lang} onAdd={service => { track("bundle_nudge_click", { service, source: "bundle_bar" }); toggleService(service, true, "bundle_bar"); }} />
                 </div>
@@ -912,10 +905,8 @@ export default function Founding() {
                 onSize={(service, size) => set({ edited: true, ...(service === 'cleaning' ? { cleaningRange: size, ...(typeof size === 'number' && !s.bathsSet ? { baths: typicalBaths(size) } : {}) } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] })}
                 onCadence={(service, cadence) => { if (service !== 'detailing') set({ edited: true, cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
                 onBathrooms={baths => set({ baths, bathsSet: true, edited: true })}
-                priceFor={optionPrice} total={anyQuote ? null : priced.length ? total : undefined} per={per}
-                bathNote={bathNote(s.cleaningRange ?? null, s.baths, lang, typeof cleanSize === 'number' ? `${money(monthlyOf('cleaning', cleanSize, s.cadence.cleaning))}${per}` : null)}
+                bathNote={bathNote(s.cleaningRange ?? null, s.baths, lang)}
                 estimateNote={s.estimate ? { cleaning: s.estimate.living_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.living_sqft.toLocaleString('en-US')} ${esL ? 'pies² habitables' : 'sq ft living area'}. ${ESTIMATE_NOTE[lang]}` : undefined, lawn: s.estimate.turf_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.turf_sqft.toLocaleString('en-US')} ${esL ? 'pies² de grama' : 'sq ft of grass'}. ${ESTIMATE_NOTE[lang]}` : undefined } : undefined}
-                planTotal={priced.length ? `${money(total)}${per}` : undefined}
                 onContinue={() => toPrice('sizes')}
                 onBack={back} />
             )}

@@ -121,7 +121,7 @@ describe("step 2 service cards (Dec 8 conversion pass)", () => {
     expect(foundingCounter(0, 25, "en")).toBe("Founding homes are fully reserved");
   });
   it("names the other service once exactly one is chosen, and unlocks at two", () => {
-    expect(bundleNudge([], "en")).toMatchObject({ state: "offer", text: "Add a 2nd service → free premium add-on every month (up to $55 value)" });
+    expect(bundleNudge([], "en")).toMatchObject({ state: "offer", text: "Add a 2nd service → free premium add-on every month" });
     expect(bundleNudge(["cleaning"], "en")).toMatchObject({ state: "add", add: "lawn", cta: "Add it", text: "Add Lawn Care and get a free add-on every month" });
     expect(bundleNudge(["lawn"], "en")).toMatchObject({ state: "add", add: "cleaning", text: "Add House Cleaning and get a free add-on every month" });
     expect(bundleNudge(["cleaning", "lawn"], "en")).toMatchObject({ state: "unlocked", text: "Bundle unlocked: free premium add-on every month" });

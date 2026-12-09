@@ -163,7 +163,7 @@ export function bundleNudge(selected: readonly string[], lang: Lang): { state: "
     const add = core[0] === "cleaning" ? "lawn" : "cleaning";
     return { state: "add", add, cta: lang === "es" ? "Agregar" : "Add it", text: lang === "es" ? `Agrega ${SERVICE_NAME[add].es} y recibe un extra gratis cada mes` : `Add ${SERVICE_NAME[add].en} and get a free add-on every month` };
   }
-  return { state: "offer", text: lang === "es" ? "Agrega un 2º servicio → extra premium gratis cada mes (valor hasta $55)" : "Add a 2nd service → free premium add-on every month (up to $55 value)" };
+  return { state: "offer", text: lang === "es" ? "Agrega un 2º servicio → extra premium gratis cada mes" : "Add a 2nd service → free premium add-on every month" };
 }
 export const STEP_BAR = {
   count: (n: number, lang: Lang) => lang === "es" ? `${n} ${n === 1 ? "servicio seleccionado" : "servicios seleccionados"}` : `${n} ${n === 1 ? "service" : "services"} selected`,

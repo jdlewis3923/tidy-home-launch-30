@@ -101,7 +101,7 @@ export default function FoundingSizeEditor(p: Props) {
     })}
     <div className={`fz-footer ${incomplete === null ? 'is-ready' : ''}`} data-testid="founding-size-footer">
       <Button type="button" variant="ghost" className="fz-back" aria-label={local('Back', 'Atrás')} onClick={p.onBack}><ArrowLeft aria-hidden="true" /></Button>
-      <p className="fz-plan" data-testid="founding-size-total">{incomplete === null && p.planTotal ? <><small>{STORY.yourPlan[lang]}</small><strong>{p.planTotal}</strong></> : <small>{STORY.pickFirst[lang]}</small>}</p>
+      <p className="fz-plan" data-testid="founding-size-total">{incomplete === null && p.planTotal ? <><small>{STORY.yourPlan[lang]}</small><strong>{p.planTotal}</strong></> : incomplete !== null ? <small>{STORY.pickFirst[lang]}</small> : null}</p>
       <Button type="button" variant="ghost" className="fz-continue" aria-disabled={incomplete !== null} onClick={continueToPrice}>{local('See my price', 'Ver mi precio')}<ArrowRight aria-hidden="true" /></Button>
     </div>
     <Sheet open={scopeOpen !== null} onOpenChange={open => { if (!open) setScopeOpen(null); }}><SheetContent side="bottom" className="founding-landing founding-editor-scope-sheet"><SheetHeader><SheetTitle>{scopeOpen ? GROUP_NAME[scopeOpen][es ? 1 : 0] : ''}</SheetTitle><SheetDescription>{local("Exactly what each visit includes and doesn't.", 'Exactamente lo que incluye y no incluye cada visita.')}</SheetDescription></SheetHeader>{scopeOpen && <ScopeFull group={scopeOpen} opts={{ monthlyLawn: p.frequencyFor('lawn') === 'monthly', weekly: p.frequencyFor('cleaning') === 'weekly' }} />}</SheetContent></Sheet>

@@ -30,7 +30,7 @@ describe("/founding Services → Size → Price (owner brief, Dec 9 2026)", () =
     expect(FLOW.addressTitle.en).toBe("Use my address to size my home");
     expect(FLOW.orPick.en).toBe("Or pick the closest");
     expect(FLOW.confirm.en).toBe("We confirm your size from county records before anything is charged.");
-    for (const copy of Object.values(FLOW)) expect(copy.es.trim().length).toBeGreaterThan(0);
+    for (const copy of Object.values(FLOW)) if ("es" in copy) expect(copy.es.trim().length).toBeGreaterThan(0);
     expect(pricesAt("biweekly", "en")).toBe("Monthly price · every 2 weeks");
     expect(pricesAt("biweekly", "es")).toBe("Precio mensual · cada 2 semanas");
   });
@@ -62,6 +62,17 @@ describe("/founding Services → Size → Price (owner brief, Dec 9 2026)", () =
       expect(sql).toContain(`'${event}'`);
       expect(page).toMatch(new RegExp(event.replace("services_dwell_ms", "_dwell_ms").replace("sizes_dwell_ms", "_dwell_ms")));
     }
+  });
+
+  it("shows no price before the Price step (owner decision, Dec 9 2026)", () => {
+    const page = read("src/pages/Founding.tsx");
+    const services = page.slice(page.indexOf('{s.step === "services" && ('), page.indexOf('{s.step === "price" && ('));
+    expect(services).not.toMatch(/money\(|servicePriceLines|priceFor=|planTotal=|total=/);
+    expect(services).toContain("FLOW.cardLine[svc][lang]");
+    expect(FLOW.cardLine.cleaning).toEqual({ en: "Every room, top to bottom", es: "Cada habitación, de arriba abajo" });
+    expect(FLOW.cardLine.lawn.en).toBe("Mow, edge, trim, blow");
+    for (const line of [...Object.values(FLOW.cardLine.cleaning), ...Object.values(FLOW.cardLine.lawn)]) expect(line).not.toMatch(/[$\d]/);
+    expect(page).toContain("const priceRevealed = !!s.priceSeen");
   });
 
   it("keeps Car Care a slim line and the service card one button", () => {
