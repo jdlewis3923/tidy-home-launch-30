@@ -275,7 +275,7 @@ const BundleInner = () => {
             {/* 3-Service — only while Car Care can be booked; its total includes Car Care. */}
             {!carLater && <Reveal delay={80}>
               <div data-testid="bundle-three" className={carLater ? "relative bg-muted/40 border rounded-xl p-6 h-full flex flex-col opacity-80" : "relative bg-card border-2 border-primary rounded-xl p-6 h-full flex flex-col hover-lift shadow-[0_0_28px_-8px_hsl(var(--primary)/0.3)] md:scale-[1.04] md:-my-1 z-10"}>
-                {carLater ? <span className="mb-2 self-start rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">{t("Car Care")} · {carChip}</span> : <span className="most-popular-ribbon">{t("Best Value")}</span>}
+                {carLater ? <span className="mb-2 self-start rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">{t("Car Care")} · {carChip}</span> : <span className="most-popular-ribbon">{t("Free add-on every month")}</span>}
                 <h3 className="text-lg font-bold text-foreground">{t("3-Service Bundle")}</h3>
                 <div className="mt-2 text-3xl font-extrabold text-primary">{t("1 free premium add-on a month")}</div>
                 <p className="text-sm text-text-mid mt-3 flex-1">

@@ -334,7 +334,6 @@ const translations: Record<string, string> = {
   "Everything your home needs. One simple plan.": "Todo lo que tu hogar necesita. Un plan simple.",
 "Three essential services. One subscription. Zero coordination required. Your schedule, your frequency — handled automatically every month.":
     "Tres servicios esenciales. Una suscripción. Cero coordinación. Tu horario, tu frecuencia — todo corre solo cada mes.",
-  "Best Value": "Mejor Precio",
   "Kitchen & bathroom cleaning": "Limpieza de cocina y baño",
   "Floors vacuumed & mopped": "Pisos aspirados y trapeados",
   "Dusting & surface wipe-down": "Limpieza de polvo y superficies",
@@ -460,8 +459,6 @@ const translations: Record<string, string> = {
     "¡Buena pregunta! Tidy es una suscripción de servicios del hogar todo-en-uno en Miami — manejamos tu limpieza, grama y Cuidado del Auto en un solo plan mensual. Sin malabarear varios proveedores, sin perseguir cotizaciones. Una suscripción y todo queda impecable.",
   "How do I sign up?": "¿Cómo me inscribo?",
   "Where is Tidy available?": "¿Dónde está disponible Tidy?",
-  "We're currently serving some of Miami's best neighborhoods: Kendall (33183, 33186) and Pinecrest (33156). Reserve your spot now.":
-    "Ahora mismo servimos los mejores vecindarios de Miami: Kendall (33183, 33186) y Pinecrest (33156). Vienen más áreas — ¡reserva tu lugar ahora!",
   "Is there a commitment?": "¿Hay algún compromiso?",
   "Nope — zero commitment! There are no contracts and no cancellation fees. You can cancel anytime, no questions asked. We earn your business every single month.":
     "¡Para nada — cero compromiso! Sin contratos y sin cargos por cancelación. Puedes cancelar cuando quieras, sin preguntas. Nos ganamos tu confianza cada mes.",
@@ -469,8 +466,6 @@ const translations: Record<string, string> = {
   "House cleaning and lawn care come as monthly, biweekly or weekly plans, and you can mix and match. Car Care is a single monthly plan.":
     "La limpieza y la grama vienen en planes mensuales, quincenales o semanales, y puedes combinarlos. Cuidado del Auto es un solo plan mensual.",
   "Do I need to be home?": "¿Tengo que estar en casa?",
-  "Not at all! Just give us access via a lockbox, gate code, or smart lock and our team handles everything while you're out living your best life. You'll get photo confirmation when each service is done.":
-    "¡Para nada! Danos acceso con caja de seguridad, código de puerta o cerradura inteligente y nuestro profesional se encarga de todo mientras tú haces lo tuyo. Recibes confirmación con fotos al terminar cada servicio.",
   "Can I reschedule or pause?": "¿Puedo reagendar o pausar?",
   "Absolutely! Life happens — just shoot us a message and we'll move things around for you. Need to pause for a vacation? No problem. We've got you covered.":
     "¡Claro que sí! Las cosas pasan — mándanos un mensaje y movemos todo. ¿Necesitas pausar por vacaciones? Sin problema. Te tenemos cubierto.",
@@ -723,15 +718,13 @@ const translations: Record<string, string> = {
   "Clippings mulched back into the lawn": "La grama cortada se tritura y queda en la grama",
     "Locked $45 a month — never surprise-priced": "$45 al mes, precio fijo — nunca con precios sorpresa",
   // Lawn Care testimonials
-  "Lawn looks sharp every week without me lifting a finger. Best money I spend monthly.":
-    "La grama se ve impecable cada semana sin mover un dedo. El mejor dinero que gasto al mes.",
   "Edges are crisp, beds are clean, no debris left behind. Pure consistency.":
     "Los bordes salen limpios, las jardineras quedan despejadas, sin escombros. Pura consistencia.",
   "They show up rain or shine. Locked price, never a surprise invoice.":
     "Llegan llueva o truene. Precio fijo, nunca una factura sorpresa.",
   // Lawn Care FAQs
-  "One price per visit, set by the size of your lawn: $45, $65 or $99 at the monthly plan. Coming more often lowers the price per visit — biweekly is 8% less per visit than monthly, weekly is 18% less. You are always billed monthly. Pick your best guess and we confirm the size from satellite imagery before your first visit.":
-    "Un precio por visita, según el tamaño de tu grama: $45, $65 o $99 en el plan mensual. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual y semanal 18% menos. Siempre se cobra al mes. Elige tu mejor estimación y confirmamos el tamaño con imágenes satelitales antes de la primera visita.",
+  "One price per visit, set by the size of your lawn: $45, $65 or $99 at the monthly plan. Coming more often lowers the price per visit — biweekly is 8% less per visit than monthly, weekly is 18% less. You are always billed monthly. Pick the closest size and we confirm the size from satellite imagery before your first visit.":
+    "Un precio por visita, según el tamaño de tu grama: $45, $65 o $99 en el plan mensual. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual y semanal 18% menos. Siempre se cobra al mes. Elige el tamaño más cercano y confirmamos el tamaño con imágenes satelitales antes de la primera visita.",
 "Mowing to precise height, edging all borders, blowing all hardscapes, weed-whacking fence lines, and mulching clippings back into the lawn. Hedges, trees, fertilizer, irrigation and hauling are not included.":
     "Corte a altura precisa, bordeado de todas las orillas, soplado de aceras y entradas, recorte a lo largo de las cercas y la grama cortada se tritura y queda en la grama. No incluye setos, árboles, fertilizante, riego ni acarreo.",
   "Who does the work?": "¿Quién hace el trabajo?",
@@ -769,8 +762,6 @@ const translations: Record<string, string> = {
     "Vienen a mi garaje cada mes — el carro queda como nuevo, sin tener que llevarlo a ningún lado.",
   "Ceramic-safe process protects the coating. Interior is spotless every time.":
     "El proceso seguro para cerámica protege el recubrimiento. El interior queda impecable cada vez.",
-  "Locked monthly price. Same detailer every visit. Best routine I've added all year.":
-    "Precio mensual fijo. El mismo detallador cada visita. La mejor rutina que añadí en todo el año.",
   // Car Care FAQs
   "Car Care is one flat monthly price set by what you drive: $149, $179 or $239. Every plan is 3 maintenance washes a month plus 2 full details a year.":
     "Cuidado del Auto es un precio fijo mensual según lo que conduces: $149, $179 o $239. Todos los planes incluyen 3 lavados de mantenimiento al mes más 2 detallados completos al año.",
@@ -950,7 +941,8 @@ const translations: Record<string, string> = {
   "Deep clean, inside oven, inside fridge, interior windows":
     "Limpieza profunda, interior del horno, interior del refrigerador, ventanas interiores",
   "See plans & details": "Ver planes y detalles",
-  "Best value · Pairs perfectly with cleaning": "Mejor valor · Combina perfecto con la limpieza",
+  "Pairs with cleaning on one membership": "Se combina con la limpieza en una sola membresía",
+  "Free add-on every month": "Extra gratis cada mes",
   "Biweekly from $82/mo": "Quincenal desde $82/mes",
   "Professional lawn maintenance to keep your Miami home's exterior sharp year-round. No scheduling required, ever.":
     "Mantenimiento profesional de la grama para que el exterior de tu casa en Miami luzca impecable todo el año. Sin programar nada, nunca.",
@@ -1587,11 +1579,11 @@ const translations: Record<string, string> = {
   "up to 3,000 sq ft of turf": "hasta 3,000 pies² de grama",
   "3,001–6,000 sq ft of turf": "3,001–6,000 pies² de grama",
   "Lawn: we check it from above before your first visit. If it's bigger, we tell you the new price and nothing is charged until you confirm. If it's smaller, we move you down. Cleaning and car care: we move you to the right price before your second visit and never bill retroactively for the first.": "Grama: lo revisamos desde arriba antes de tu primera visita. Si es más grande, te decimos el nuevo precio y no se cobra nada hasta que confirmes. Si es más pequeño, te bajamos de tamaño. Limpieza y auto: te pasamos al precio correcto antes de tu segunda visita y nunca cobramos retroactivamente la primera.",
-  "One price per visit, set by square feet of grass only — Small up to 3,000 sq ft ($45), Standard 3,000–7,000 ($65), Large 7,000–12,000 ($99) at the monthly plan. We don't count your house, driveway or pool; larger than 12,000 sq ft is a custom quote. Coming more often lowers the price per visit — biweekly is 8% less per visit than monthly, weekly is 18% less. You are always billed monthly. Pick your best guess — we check it from above and tell you before your first visit.": "Un precio por visita, según los pies² de grama solamente — Pequeño hasta 3,000 pies² ($45), Estándar 3,000–7,000 ($65), Grande 7,000–12,000 ($99) en el plan mensual. No contamos tu casa, entrada ni piscina; más de 12,000 pies² es una cotización a medida. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual, semanal 18% menos. Siempre se factura mensualmente. Elige tu mejor estimado — lo revisamos desde arriba y te avisamos antes de tu primera visita.",
+  "One price per visit, set by square feet of grass only — Small up to 3,000 sq ft ($45), Standard 3,000–7,000 ($65), Large 7,000–12,000 ($99) at the monthly plan. We don't count your house, driveway or pool; larger than 12,000 sq ft is a custom quote. Coming more often lowers the price per visit — biweekly is 8% less per visit than monthly, weekly is 18% less. You are always billed monthly. Pick the closest size — we check it from above and tell you before your first visit.": "Un precio por visita, según los pies² de grama solamente — Pequeño hasta 3,000 pies² ($45), Estándar 3,000–7,000 ($65), Grande 7,000–12,000 ($99) en el plan mensual. No contamos tu casa, entrada ni piscina; más de 12,000 pies² es una cotización a medida. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual, semanal 18% menos. Siempre se factura mensualmente. Elige el tamaño más cercano — lo revisamos desde arriba y te avisamos antes de tu primera visita.",
   "up to 3,000 sq ft of lawn": "hasta 3,000 pies² de grama",
   "3,000 – 7,000 sq ft of lawn": "3,000 – 7,000 pies² de grama",
   "7,000 – 12,000 sq ft of lawn": "7,000 – 12,000 pies² de grama",
-  "That's grass only — we don't count your house, driveway or pool. Not sure? Pick your best guess. We check it from above and tell you before your first visit.": "Es solo la grama — no contamos tu casa, entrada ni piscina. ¿No estás seguro? Elige tu mejor estimado. Lo revisamos desde arriba y te avisamos antes de tu primera visita.",
+  "That's grass only — we don't count your house, driveway or pool. Not sure? Pick the closest size. We check it from above and tell you before your first visit.": "Es solo la grama — no contamos tu casa, entrada ni piscina. ¿No estás seguro? Elige el tamaño más cercano. Lo revisamos desde arriba y te avisamos antes de tu primera visita.",
   "Larger than 12,000 sq ft — request a quote": "Más de 12,000 pies² — pide una cotización",
   "custom quote — no price online": "cotización a medida — sin precio en línea",
   "Confirm your lawn size": "Confirma el tamaño de tu grama",

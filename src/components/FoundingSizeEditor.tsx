@@ -73,7 +73,7 @@ export default function FoundingSizeEditor(p: Props) {
           </>}
           {service === 'lawn' && <>
             <LawnAerial options={options} size={size} onSize={value => p.onSize(service, value)} lang={lang} label={sizeLabel} quoteLabel={local('Larger than 12,000 sq ft', 'Más de 12,000 pies²')} />
-            <p className="fz-note">{local("That's grass only — we don't count your house, driveway or pool. Not sure? Pick your best guess. We check it from above and tell you before your first visit.", 'Es solo grama — no contamos tu casa, entrada ni piscina. ¿No estás seguro? Elige tu mejor estimación. Lo revisamos desde arriba y te avisamos antes de tu primera visita.')}</p>
+            <p className="fz-note">{local("That's grass only — we don't count your house, driveway or pool. Not sure? Pick the closest size. We check it from above and tell you before your first visit.", 'Es solo grama — no contamos tu casa, entrada ni piscina. ¿No estás seguro? Elige el tamaño más cercano. Lo revisamos desde arriba y te avisamos antes de tu primera visita.')}</p>
           </>}
           {service === 'detailing' && <>
             <div className="la-options" role="radiogroup" aria-label={sizeLabel}>{options.map(o => <Button key={String(o.value)} type="button" variant="ghost" role="radio" aria-checked={size === o.value} className="la-option" data-track={o.title} data-size={o.value} onClick={() => p.onSize(service, o.value)}><b>{o.title}</b></Button>)}</div>

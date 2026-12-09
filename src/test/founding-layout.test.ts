@@ -27,6 +27,16 @@ describe("/founding layout pass (owner, Dec 9 2026)", () => {
     expect(page).not.toContain("founding-quote-from-");
   });
 
+  it('never says "best" or "mejor" (superlative) in customer copy — owner rule', () => {
+    const skip = /src\/(pages\/Admin|components\/admin|integrations|test)\//;
+    const hits = files("src").filter(p => !skip.test(p) && /\.tsx?$/.test(p)).filter(p => {
+      const text = read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+      const strings = text.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|>[^<>{}\n]+</g) ?? [];
+      return strings.some(v => /\b(best|best-value)\b(?![- ]effort)|\bel mejor\b|\bla mejor\b|\blos mejores\b|\bmejor (valor|precio|estimad|estimaci|estado)/i.test(v) && !/founding-best-value/.test(v));
+    });
+    expect(hits).toEqual([]);
+  });
+
   it("makes no popularity claim anywhere on the site", () => {
     const hits = files("src").filter(p => /most popular|más popular|mas popular/i.test(read(p).replace(/\/\*[\s\S]*?\*\//g, "")));
     expect(hits).toEqual([]);

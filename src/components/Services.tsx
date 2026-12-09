@@ -44,7 +44,7 @@ const services = [
     badge: null,
     image: lawnImg,
     lpHref: "/lawn-care",
-    anchor: "Best value · Pairs perfectly with cleaning",
+    anchor: "Pairs with cleaning on one membership",
     priceMain: "From $45 a month",
     priceSub: "Biweekly from $82/mo",
     description: "Professional lawn maintenance to keep your Miami home's exterior sharp year-round. No scheduling required, ever.",

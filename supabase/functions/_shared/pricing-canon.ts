@@ -590,7 +590,7 @@ export const LAWN_QUOTE_ABOVE_SQFT = 12000;
 export const LAWN_SIZE_NAMES: Record<CanonSize, string> = { 1: 'Small', 2: 'Standard', 3: 'Large' };
 /** Shown directly under every lawn size picker, verbatim. */
 export const LAWN_GRASS_ONLY_NOTE =
-  "That's grass only — we don't count your house, driveway or pool. Not sure? Pick your best guess. We check it from above and tell you before your first visit.";
+  "That's grass only — we don't count your house, driveway or pool. Not sure? Pick the closest size. We check it from above and tell you before your first visit.";
 export const LAWN_OVER_OPTION = 'Larger than 12,000 sq ft — request a quote';
 
 /** Lawn size from turf area. Over 12,000 sq ft is a quote. */
