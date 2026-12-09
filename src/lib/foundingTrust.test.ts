@@ -4,6 +4,17 @@ import type { GoogleReview } from "./googleReviews";
 
 const review = (over: Partial<GoogleReview>): GoogleReview => ({ id: null, author: "Maria Garcia", author_photo: null, rating: 5, relative_time: null, publish_time: null, text: "The house looked great when I got home.", review_uri: null, neighborhood: null, service: "cleaning", ...over });
 
+import { visitsHeadline } from "./foundingTrust";
+describe("card visits headline", () => {
+  it("is singular and exact for one visit, rounded with About otherwise", () => {
+    expect(visitsHeadline(1, "en")).toBe("1 visit a month");
+    expect(visitsHeadline(1, "es")).toBe("1 visita al mes");
+    expect(visitsHeadline(4, "en")).toBe("4 visits a month");
+    expect(visitsHeadline(26 / 12, "en")).toBe("About 2 visits a month");
+    expect(visitsHeadline(26 / 12, "es")).toBe("Aprox. 2 visitas al mes");
+  });
+});
+
 describe("/founding trust copy", () => {
   it("mirrors the hanger promise only when src starts with hanger", () => {
     expect(heroSubline("hanger-33186-a", "en")).toBe(HANGER_SUBLINE.en);

@@ -111,7 +111,7 @@ import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
 import LegalRow from "@/components/trust/LegalRow";
 import { TRUST_BADGES } from "@/lib/brand";
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
-import { heroSubline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
+import { heroSubline, visitsHeadline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -749,7 +749,7 @@ export default function Founding() {
     }),
     total: priceRevealed && priced.length ? total : null, per,
     totalText: priceRevealed && yearlyOne ? { label: esL ? 'Pago anual' : 'Yearly payment', value: `$${(cleaningAnnualCents(priced[0].size as CleaningSize, priced[0].cadence) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` } : undefined,
-    visits: priced.length ? `${aboutVisits(visitsShown, lang)} ${t("Visits a month").toLowerCase()}` : undefined,
+    visits: priced.length ? visitsHeadline(visitsShown, lang) : undefined,
     perVisit: priceRevealed && priced.length === 1 && priced[0].service !== "detailing" && !yearlyOne ? perVisitLine(priced[0].monthly, priced[0].cadence, lang) : undefined,
     note: s.step === "price" ? ZERO_TODAY[lang] : undefined,
     perks: s.gifts.map(g => t(GIFT_ELIGIBLE_ADDONS.find(x => x.key === g)?.name ?? g)), perkCount: giftCount,

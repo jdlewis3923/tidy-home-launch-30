@@ -199,6 +199,12 @@ export function typicalBaths(size: number): string {
 }
 /** "About 4" visits a month on the price step; exact visits stay in each service line. */
 export const aboutVisits = (n: number, lang: Lang) => `${lang === "es" ? "Aprox." : "About"} ${Math.max(1, Math.round(n))}`;
+/** The card header: "1 visit a month" when the count is exact, "About 4 visits a month" when it is rounded. */
+export const visitsHeadline = (n: number, lang: Lang) => {
+  const shown = Math.max(1, Math.round(n));
+  const noun = lang === "es" ? `${shown === 1 ? "visita" : "visitas"} al mes` : `${shown === 1 ? "visit" : "visits"} a month`;
+  return Number.isInteger(n) ? `${shown} ${noun}` : `${aboutVisits(n, lang)} ${noun}`;
+};
 export const STEPS_COPY = {
   autosize: { en: "Auto-size from my address", es: "Medir con mi dirección" } as Copy,
   seePrice: { en: "See my price", es: "Ver mi precio" } as Copy,

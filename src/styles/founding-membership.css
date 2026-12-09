@@ -290,3 +290,5 @@
 }
 .mockup-complete-card { padding-top: 22px; }
 .mockup-complete .mockup-complete-actions button.tidy-button { background: transparent; color: hsl(0 0% 100%); border: 1px solid hsl(0 0% 100% / .55); }
+/* The seal wraps in Spanish on phones: balance the two lines instead of orphaning the last word. */
+.tm-assure .tm-seal { text-wrap: balance; }
