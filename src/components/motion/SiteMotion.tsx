@@ -14,7 +14,8 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (pathname !== '/founding' || interacted) return;
     const start = () => setInteracted(true);
-    const events = ['pointerdown', 'keydown', 'scroll'] as const;
+    // 'click', not 'pointerdown': the pass restyles form fields, and a layout change between press and release loses that first tap.
+    const events = ['click', 'keydown', 'scroll'] as const;
     events.forEach(event => window.addEventListener(event, start, { once: true, passive: true }));
     return () => events.forEach(event => window.removeEventListener(event, start));
   }, [pathname, interacted]);

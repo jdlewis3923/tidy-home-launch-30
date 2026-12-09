@@ -34,8 +34,8 @@ function flush(keepalive = false) {
 export function track(event: string, detail: Record<string, unknown> = {}, ms: number | null = null, stepOverride?: string) {
   if (!ctx) return;
   queue.push({ session_id: ctx.session, event, step: (stepOverride ?? ctx.step)?.slice(0, 40) || null, src: ctx.src, zip: ctx.zip, lang: ctx.lang, detail, ms: ms == null ? null : Math.round(ms), user_agent: navigator.userAgent.slice(0, 300) });
-  // A share tap opens Messages or WhatsApp and can leave the page, so it is sent at once.
-  if (event === "js_error" || event === "submit_failed" || event === "price_fallback" || event === "page_leave" || event === "referral_share_click") flush(event === "page_leave" || event === "referral_share_click");
+  // A share tap opens Messages or WhatsApp and a call tap opens the dialer; both can leave the page, so they are sent at once.
+  if (event === "js_error" || event === "submit_failed" || event === "price_fallback" || event === "page_leave" || event === "referral_share_click" || event === "call_tap" || event === "text_tap" || event === "hold_price_saved" || event === "reserve_submit_error") flush(event === "page_leave" || event === "referral_share_click" || event === "call_tap");
   else if (!timer) timer = window.setTimeout(() => flush(), 3000);
 }
 
@@ -89,7 +89,10 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
     const f = fieldOf(el); if (!f || f === "website") return;
     const v = validity();
     const valid = f in v ? v[f] : (el as HTMLInputElement).checkValidity?.() ?? true;
-    track("field_blur", { field: f, valid }, focusAt.has(f) ? Date.now() - (focusAt.get(f) as number) : null);
+    const ms = focusAt.has(f) ? Date.now() - (focusAt.get(f) as number) : null;
+    track("field_blur", { field: f, valid }, ms);
+    // The reserve form gets its own row per field so the admin funnel can show where people stop.
+    if (ctx?.step === "reserve") track("reserve_field_blur", { field: f, valid }, ms);
   };
   const onError = (ev: ErrorEvent | PromiseRejectionEvent) => {
     const msg = "reason" in ev ? String((ev.reason as Error)?.message ?? ev.reason) : ev.message;

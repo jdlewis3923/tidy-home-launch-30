@@ -13005,6 +13005,7 @@ export type Database = {
             Args: { _include_bots: boolean; _since: string; _until: string }
             Returns: Json
           }
+      admin_founding_funnel: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_founding_override: {
         Args: { _reason: string; _subscription: string; _target: number }
         Returns: string
@@ -13630,6 +13631,23 @@ export type Database = {
         Args: { _street: string; _zip: string }
         Returns: string
       }
+      founding_autosave: {
+        Args: {
+          _email: string
+          _email_consent: boolean
+          _lang: string
+          _name: string
+          _phone: string
+          _price_cents: number
+          _services: string[]
+          _session: string
+          _sms_consent: boolean
+          _src: string
+          _step: string
+          _zip: string
+        }
+        Returns: boolean
+      }
       founding_event_is_bot_ua: { Args: { ua: string }; Returns: boolean }
       founding_home_counts: {
         Args: Record<PropertyKey, never>
@@ -14217,6 +14235,10 @@ export type Database = {
           visit_date: string
           visit_kind: string
         }[]
+      }
+      missed_call_textback: {
+        Args: { _call_sid: string; _from: string; _reason: string }
+        Returns: Json
       }
       move_to_dlq: {
         Args: {
@@ -15129,6 +15151,10 @@ export type Database = {
         Returns: undefined
       }
       tidy_price_text_window: { Args: { _ts: string }; Returns: string }
+      tidy_sms_window: {
+        Args: { _open?: number; _ts: string }
+        Returns: string
+      }
       user_lang: { Args: { _uid: string }; Returns: string }
       verify_pro_badge: {
         Args: { _token: string }

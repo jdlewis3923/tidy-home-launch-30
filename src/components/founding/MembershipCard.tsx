@@ -16,6 +16,10 @@ export type MembershipCardData = {
   /** Replaces the counted total (yearly payment). */
   totalText?: { label: string; value: string };
   visits?: string;
+  /** One-service plans: "About $161 per visit · about 2 visits a month", under the total. */
+  perVisit?: string;
+  /** Bold reassurance under the total on the statement (the "$0 today" line). */
+  note?: string;
   /** Free add-on names picked so far, and how many the plan unlocks. */
   perks: string[]; perkCount: number;
   first?: string;
@@ -71,6 +75,8 @@ function Back({ d }: { d: MembershipCardData }) {
       {d.perkCount > 0 && <li className="tm-perk" key={d.perks.join("|") || "none"}><span><b><Gift aria-hidden="true" />{CARD.addon[d.lang]}</b><small>{d.perks.length ? d.perks.join(", ") : CARD.addonPick[d.lang]}</small></span><strong>{CARD.included[d.lang]}</strong></li>}
     </ul>
     <Total d={d} />
+    {d.perVisit && <p className="tm-per-visit" data-testid="member-card-per-visit">{d.perVisit}</p>}
+    {d.note && <p className="tm-note" data-testid="member-card-note">{d.note}</p>}
     <div className="tm-assure">
       {d.founding && <p className="tm-seal"><LockKeyhole aria-hidden="true" />{CARD.seal[d.lang]}</p>}
       <p><ShieldCheck aria-hidden="true" />{CARD.guarantee[d.lang]}</p>

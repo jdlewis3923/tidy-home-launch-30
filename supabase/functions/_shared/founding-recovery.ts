@@ -1,4 +1,4 @@
-// Tidy — unfinished-scan recovery (+2h, +48h). Rows are queued by the
+// Tidy — unfinished-scan recovery (+1h, +24h; rows queued before Dec 9 2026 are '2h'/'48h'). Rows are queued by the
 // founding_recovery_schedule SQL function (consent-checked, once per lead) and
 // canceled by the reservation trigger. This processor sends due EMAIL rows and
 // mirrors SMS rows' outbox outcome (quiet hours live in sms_outbox release_after),
@@ -10,14 +10,15 @@ import { isWindowOpen } from './sms-window.ts';
 const HOODS: Record<string, string> = { '33156': 'Pinecrest', '33183': 'Kendall', '33186': 'Kendall West' };
 export const recoveryHood = (zip: string | null | undefined) => HOODS[String(zip ?? '')] ?? null;
 
-export function recoveryLink(kind: '2h' | '48h', zip: string, lang: 'en' | 'es', services: string[] = []) {
+export type RecoveryKind = '1h' | '24h' | '2h' | '48h';
+export function recoveryLink(kind: RecoveryKind, zip: string, lang: 'en' | 'es', services: string[] = []) {
   return `jointidy.co/founding?src=recover-${kind}&zip=${zip}${services.length ? `&svc=${services.map((x) => ({ cleaning: 'c', lawn: 'l', detailing: 'd' } as Record<string, string>)[x] ?? x).join(',')}` : ''}${lang === 'es' ? '&lang=es' : ''}`;
 }
 
 /** Same words as the SMS (founding_recovery_sms_body), mirrored for email and tests. */
-export function recoveryCopy(kind: '2h' | '48h', lang: 'en' | 'es', zip: string, services: string[] = []) {
+export function recoveryCopy(kind: RecoveryKind, lang: 'en' | 'es', zip: string, services: string[] = []) {
   const hood = recoveryHood(zip) ?? zip; const link = recoveryLink(kind, zip, lang, services);
-  if (kind === '2h') return lang === 'es'
+  if (kind === '2h' || kind === '1h') return lang === 'es'
     ? { subject: `Tu precio fundador en ${hood} está guardado`, line: `Tu precio fundador en ${hood} está guardado: ${link}`, link }
     : { subject: `Your ${hood} founding price is saved`, line: `Your ${hood} founding price is saved: ${link}`, link };
   return lang === 'es'

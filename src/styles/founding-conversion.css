@@ -1,0 +1,70 @@
+/* /founding reservation conversion pass (Dec 9 2026): price-step proof, short reserve form, contact and hold-my-price. */
+.tm-per-visit { margin-top: -4px; color: hsl(0 0% 100% / .82); font-size: .76rem; font-weight: 500; text-align: right; }
+.tm-note { color: hsl(0 0% 100%); font-size: .82rem; font-weight: 700; line-height: 1.35; }
+
+.fc-chips { display: flex; gap: 6px; margin: 12px 0 0; padding: 0 0 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.fc-chips::-webkit-scrollbar { display: none; }
+.fc-chips li { display: inline-flex; flex: none; align-items: center; gap: 5px; border: 1px solid hsl(var(--navy) / .16); border-radius: 999px; background: hsl(var(--card)); padding: 6px 10px; color: hsl(var(--navy)); font-size: .7rem; font-weight: 600; white-space: nowrap; }
+.fc-chips svg { width: 14px; height: 14px; flex: none; color: hsl(var(--primary)); }
+.fc-scarcity { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; border-radius: 10px; background: hsl(var(--gold) / .16); padding: 9px 12px; color: hsl(var(--navy)); font-size: .78rem; line-height: 1.4; }
+.fc-scarcity svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.fc-scarcity strong { font-weight: 700; }
+
+.fc-included { display: grid; gap: 8px; margin-top: 14px; }
+.fc-included-item, .fc-faq .tidy-expander { border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 0 12px; }
+.fc-included-item .tidy-expander-trigger, .fc-faq .tidy-expander-trigger { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: space-between; gap: 10px; color: hsl(var(--navy)); font-size: .86rem; font-weight: 700; text-align: left; }
+.fc-included-item ul { display: grid; gap: 6px; padding: 0 0 12px; }
+.fc-included-item li { display: flex; gap: 8px; color: hsl(var(--navy)); font-size: .8rem; line-height: 1.4; }
+.fc-included-item li > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.fc-included-item li strong { font-weight: 700; }
+.fc-included-item li svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: hsl(var(--primary)); }
+.fc-reviews { display: grid; gap: 8px; margin-top: 14px; }
+.fc-reviews li { display: grid; gap: 3px; border-radius: 12px; background: hsl(var(--primary) / .06); padding: 10px 12px; color: hsl(var(--navy)); }
+.fc-reviews li > span { color: hsl(42 96% 42%); font-size: .72rem; letter-spacing: .08em; }
+.fc-reviews q { font-size: .8rem; line-height: 1.45; quotes: "“" "”"; }
+.fc-reviews cite { font-size: .7rem; font-style: normal; font-weight: 700; }
+.fc-faq { display: grid; gap: 8px; margin-top: 14px; }
+.fc-faq p { padding: 0 0 12px; color: hsl(var(--navy)); font-size: .8rem; line-height: 1.5; }
+
+.fc-contact { display: grid; gap: 6px; margin-top: 14px; border-radius: 12px; background: hsl(var(--primary) / .06); padding: 12px; text-align: center; }
+.fc-contact > p { color: hsl(var(--navy)); font-size: .78rem; font-weight: 700; }
+.fc-contact > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+.fc-contact a, .fc-contact button { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; color: hsl(var(--primary)); font-size: .86rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.fc-contact a { color: hsl(var(--navy)); }
+.fc-contact .is-primary { justify-content: center; border-radius: 10px; background: hsl(var(--navy)); padding: 0 16px; color: hsl(0 0% 100%); text-decoration: none; }
+.fc-contact svg { width: 16px; height: 16px; flex: none; }
+.fc-hold-lead { color: hsl(var(--navy)); font-size: .82rem; line-height: 1.4; }
+.fc-hold-consent { color: hsl(var(--navy) / .78); font-size: .68rem; line-height: 1.4; }
+.founding-price-prompt .fc-hold-lead { margin-top: 6px; }
+
+.founding-plan-bar-action { display: grid; min-width: 0; gap: 4px; }
+.founding-plan-bar-action > small { color: hsl(0 0% 100% / .8); font-size: .62rem; font-weight: 500; line-height: 1.25; text-align: center; }
+
+.fc-zip-line { color: hsl(var(--navy)); font-size: .82rem; font-weight: 600; }
+.fc-zip-line button { min-height: 44px; color: hsl(var(--primary)); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.fc-prefs { border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 0 12px; }
+.fc-prefs > summary { display: flex; min-height: 46px; cursor: pointer; align-items: center; color: hsl(var(--navy)); font-size: .84rem; font-weight: 700; }
+.fc-prefs[open] { padding-bottom: 12px; }
+.fc-summary-line { display: flex; align-items: center; gap: 8px; color: hsl(var(--navy)); font-size: .78rem; font-weight: 600; }
+.fc-summary-line svg { width: 16px; height: 16px; flex: none; color: hsl(var(--primary)); }
+.scope-view-toggle { min-height: 44px; margin-left: 34px; color: hsl(var(--primary)); font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.fc-meta-review { margin: 0 0 8px; border-radius: 10px; background: hsl(var(--primary) / .06); padding: 8px 10px; color: hsl(var(--navy)); font-size: .74rem; line-height: 1.4; }
+.fc-meta-review > span { color: hsl(42 96% 42%); letter-spacing: .06em; }
+.fc-meta-review q { quotes: "“" "”"; }
+.fc-meta-review cite { font-style: normal; font-weight: 700; white-space: nowrap; }
+.founding-landing .fc-meta-line { color: hsl(var(--navy)); font-size: .86rem; font-weight: 700; }
+
+@media (max-width: 767px) {
+  /* The Reserve button stays reachable while the form is filled in. */
+  .fc-submit { position: sticky; bottom: 0; z-index: 20; margin: 0 -8px; background: linear-gradient(hsl(var(--card) / 0), hsl(var(--card)) 22%); padding: 14px 8px calc(10px + env(safe-area-inset-bottom)); }
+  .founding-plan-bar-cta { font-size: .78rem; }
+}
+/* A tap leaves :hover stuck on phones; the Reserve button must never turn dark there. */
+.founding-landing .fc-submit .booking-submit, .founding-landing .fc-submit .booking-submit:is(:hover, :focus, :active) { background: hsl(var(--gold)) !important; color: hsl(var(--navy)) !important; }
+.art.founding-landing .rs .founding-reserve-summary .fc-summary-line { color: hsl(0 0% 100% / .9); }
+@media (max-width: 767px) {
+  /* Price step: the total, the "$0 today" line and the Reserve button share the first screen, in Spanish too. */
+  .founding-quote-card[data-step="price"] .st-sub { display: none; }
+}
+.fc-hold-field { position: relative; display: block; }

@@ -2,6 +2,10 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
+import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
+import { splitFullName } from "@/lib/fullName";
+import { openTidyChat } from "@/lib/chatLauncher";
+import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ScarcityChip, TrustChips, useCareOpen } from "@/components/founding/ReserveConversion";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
@@ -115,7 +119,7 @@ type State = {
   heardFrom?: string; priceSeen?: boolean; estimate?: AddressEstimate | null;
   editingService?: Svc; bathsSet?: boolean; sizeChoices?: Svc[]; frequencyChoices?: Svc[]; completedSizes?: Svc[];
   cadence: Record<"cleaning" | "lawn", CanonCadence>; gifts: string[];
-  first: string; last: string; email: string; phone: string; street: string; sms: boolean; emailOpt?: boolean;
+  first: string; last: string; name?: string; email: string; phone: string; street: string; sms: boolean; emailOpt?: boolean;
   day: string; time: "morning" | "afternoon";
 };
 const KEY = "tidy.founding.v1";
@@ -403,7 +407,7 @@ export default function Founding() {
   const giftCount = services.length >= 3 ? 2 : services.length === 2 ? 1 : 0;
   const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => services.includes(a.service));
   const BEST_VALUE_GIFTS = new Set(['inside_kitchen_cabinets', 'tile_grout_scrub', 'leaf_debris_cleanup', 'interior_protect_condition']);
-  const showPlanBar = !!s.priceSeen && (s.step === "services" || s.step === "sizes" || s.step === "price");
+  const showPlanBar = s.step === "price" || (!!s.priceSeen && (s.step === "services" || s.step === "sizes"));
 
   // One exit-save prompt per browser session; the reservation itself never triggers it.
   const [pricePromptOpen, setPricePromptOpen] = useState(false);
@@ -421,6 +425,7 @@ export default function Founding() {
     setPricePromptShown(true);
     setPricePromptOpen(true);
     track("price_text_prompt_shown", {});
+    track("hold_price_shown", { source: "exit_prompt" });
   }, [s.priceSeen, pricePromptShown, reservationComplete]);
   const dismissPriceTextPrompt = useCallback(() => {
     setPricePromptOpen(false);
@@ -464,7 +469,12 @@ export default function Founding() {
     return () => clearTimeout(timer);
   }, [emailOk, phoneOk, s.step, s.email, s.phone, s.first, s.zip, s.sms, lang]);
   const fieldValidity = useRef<Record<string, boolean>>({});
-  fieldValidity.current = { "f-first": !!s.first.trim(), "f-last": !!s.last.trim(), "f-email": emailOk, "f-phone": phoneOk, "f-street": s.street.trim().length >= 5 };
+  const fullName = s.name ?? [s.first, s.last].filter(Boolean).join(" ");
+  fieldValidity.current = { "f-name": !!fullName.trim(), "f-email": emailOk, "f-phone": phoneOk, "f-street": s.street.trim().length >= 5 };
+  // Reserve form: errors show only after a field has been left (or after a submit attempt).
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [zipEdit, setZipEdit] = useState(false);
+  const careIsOpen = useCareOpen();
   useEffect(() => { setTrackerContext({ session: sessionId(), src: s.src, zip: s.zip, lang: language, step: s.step }); }, [s.src, s.zip, language, s.step]);
   useEffect(() => {
     const root = motionRoot.current;
@@ -472,18 +482,21 @@ export default function Founding() {
     void supabase.auth.getSession().then(({ data }) => setTrackerToken(data.session?.access_token ?? null)).catch(() => {});
     return installFoundingTracker(root, () => fieldValidity.current);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Partial reservation: name + email or phone typed but not submitted → saved as a lead (no auto-texts).
+  // Unfinished reservation: saved the moment a valid mobile or email exists (on leaving the field, and again shortly after edits), so it can be recovered.
+  const savePartial = useRef(() => {});
+  savePartial.current = () => {
+    if (s.step !== "reserve" || !(emailOk || phoneOk)) return;
+    void supabase.rpc("founding_autosave", {
+      _session: sessionId(), _name: fullName, _email: emailOk ? s.email : null, _phone: phoneOk ? s.phone : null,
+      _zip: s.zip, _services: services, _step: s.step, _src: s.src || null, _lang: lang, _email_consent: !!s.emailOpt, _sms_consent: s.sms, _price_cents: Math.round(total * 100),
+    }).then(({ data }) => { if (data) track("partial_saved", {}); });
+  };
   useEffect(() => {
-    if (s.step !== "reserve" || !s.first.trim() || !(emailOk || phoneOk)) return;
-    const timer = setTimeout(() => {
-      void supabase.rpc("founding_save_partial", {
-        _session: sessionId(), _first: s.first, _last: s.last, _email: emailOk ? s.email : null, _phone: phoneOk ? s.phone : null,
-        _zip: s.zip, _services: services, _step: s.step, _src: s.src || null, _lang: lang, _email_consent: !!s.emailOpt, _sms_consent: s.sms,
-      }).then(({ data }) => { if (data) track("partial_saved", {}); });
-    }, 2500);
+    if (s.step !== "reserve" || !(emailOk || phoneOk)) return;
+    const timer = setTimeout(() => savePartial.current(), 2500);
     return () => clearTimeout(timer);
-  }, [s.step, s.first, s.last, s.email, s.phone, s.sms, s.emailOpt, emailOk, phoneOk]); // eslint-disable-line react-hooks/exhaustive-deps
-  const formOk = s.first.trim() && s.last.trim() && emailOk && phoneOk && s.street.trim().length >= 5 && isZip(s.zip) && (!s.heardFrom || validHeardFrom(s.heardFrom));
+  }, [s.step, s.name, s.first, s.last, s.email, s.phone, s.sms, s.emailOpt, emailOk, phoneOk]);
+  const formOk = fullName.trim() && emailOk && phoneOk && s.street.trim().length >= 5 && isZip(s.zip) && (!s.heardFrom || validHeardFrom(s.heardFrom));
   const partner = partnerFor(s.src);
   const hood = hoodFor(s.zip);
   const srcHeard = heardFromSrc(s.src);
@@ -500,8 +513,17 @@ export default function Founding() {
 
   async function reserve(e: React.FormEvent) {
     e.preventDefault();
-    if (!scopeOk) { validateBookingConsents(); return; }
-    if (!formOk || busy) return;
+    if (!formOk) {
+      // Show every missing field and move to the first one.
+      const bad = Object.entries(fieldValidity.current).filter(([, ok]) => !ok).map(([k]) => k);
+      setTouched(Object.fromEntries(Object.keys(fieldValidity.current).map(k => [k, true])));
+      track("reserve_submit_error", { field: bad.join(",") || "zip" });
+      document.getElementById(bad[0] ?? "f-name")?.focus();
+      if (!scopeOk) validateBookingConsents();
+      return;
+    }
+    if (!scopeOk) { validateBookingConsents(); track("reserve_submit_error", { field: "agreement" }); return; }
+    if (busy) return;
     setBusy(true); setErr("");
     track("submit_attempt", {});
     const acc = await recordScopeAcceptance({
@@ -510,7 +532,7 @@ export default function Founding() {
     });
     if (!acc.ok) { track("submit_failed", { reason: "scope acceptance not saved" }); setBusy(false); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
     const body = {
-      page: "founding", first_name: s.first, last_name: s.last, email: s.email, phone: s.phone, sms_consent: s.sms,
+      page: "founding", full_name: fullName, first_name: splitFullName(fullName).first, last_name: splitFullName(fullName).last, email: s.email, phone: s.phone, sms_consent: s.sms,
       services: services, street: s.street, city: "Miami", zip: s.zip, preferred_day: s.day || "No preference", preferred_time: s.time,
       heard_from: s.heardFrom || undefined,
        lang: language, src: s.src || undefined, session_id: sessionId(),
@@ -679,6 +701,8 @@ export default function Founding() {
     total: priced.length ? total : null, per,
     totalText: yearlyOne ? { label: esL ? 'Pago anual' : 'Yearly payment', value: `$${(cleaningAnnualCents(priced[0].size as CleaningSize, priced[0].cadence) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` } : undefined,
     visits: priced.length ? `${aboutVisits(visitsShown, lang)} ${t("Visits a month").toLowerCase()}` : undefined,
+    perVisit: priced.length === 1 && priced[0].service !== "detailing" && !yearlyOne ? perVisitLine(priced[0].monthly, priced[0].cadence, lang) : undefined,
+    note: s.step === "price" ? ZERO_TODAY[lang] : undefined,
     perks: s.gifts.map(g => t(GIFT_ELIGIBLE_ADDONS.find(x => x.key === g)?.name ?? g)), perkCount: giftCount,
     first: s.step === "reserve" || s.step === "done" ? s.first : undefined,
     number: s.step === "done" ? result?.number ?? null : null,
@@ -745,7 +769,8 @@ export default function Founding() {
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
       <main className="founding-landing-main">
         <div className={`founding-quote-wrap ${storyStep ? "has-member-card" : ""}`}>
-          {storyStep && <MembershipCardBar d={cardData} />}
+          {/* On the price step the statement itself is on screen, so the pinned card bar steps aside. */}
+          {storyStep && s.step !== "price" && <MembershipCardBar d={cardData} />}
           <section ref={quoteCardRef} data-step={s.step} data-testid="founding-quote-card" data-step-dir={stepSeen.current.dir} aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
             {s.step !== "done" && s.step !== "sizes" && (() => {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
@@ -758,7 +783,8 @@ export default function Founding() {
             })()}
             {isHangerSrc(s.src) && s.step !== "done" && s.step !== "zip" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
             {partner && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-partner-banner"><Gift aria-hidden="true" />{partnerBanner(partner.name, esL)}</p>}
-            {s.step === "zip" && <p className="founding-fine mb-3 text-xs text-ink-faint text-center">{/^hanger/i.test(s.src) ? (esL ? "Sin tarjeta. Sin cuenta." : "No card. No account.") : t("See your price in 60 seconds. No card. No account.")}</p>}
+            {s.step === "zip" && isMetaSrc(s.src) && heroReviews[0] && <p className="fc-meta-review" data-testid="founding-meta-review"><span aria-label={esL ? "5 de 5 estrellas" : "5 out of 5 stars"}>★★★★★</span> <q>{heroReviews[0].text}</q> <cite>{heroReviews[0].name} · Google</cite></p>}
+            {s.step === "zip" && <p className={`founding-fine mb-3 text-xs text-ink-faint text-center${isMetaSrc(s.src) ? " fc-meta-line" : ""}`} data-testid="founding-zip-promise">{isMetaSrc(s.src) ? META_LINE[lang] : /^hanger/i.test(s.src) ? (esL ? "Sin tarjeta. Sin cuenta." : "No card. No account.") : t("See your price in 60 seconds. No card. No account.")}</p>}
             {s.step !== "price" && s.step !== "sizes" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">
                 <span aria-hidden="true" />
@@ -861,6 +887,8 @@ export default function Founding() {
                     <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
                 )}
+                <TrustChips lang={lang} />
+                <ScarcityChip line={foundingFull ? null : scarcityLine(left, FOUNDING_CAP, s.zip, lang)} benefit={t(FOUNDING_BENEFITS[0])} />
                 <p className="founding-refer-line" data-testid="founding-refer-line"><Link to={`/refer${language === "es" ? "?lang=es" : ""}#how-it-works`}><Gift aria-hidden="true" />{PRICE_STEP_LINE[lang]}</Link></p>
 
                 {priced.some(l => l.service === 'cleaning') && <div className="mt-3 space-y-2">
@@ -896,6 +924,7 @@ export default function Founding() {
                     </div>;
                   })}
                 </div>
+                <PriceIncluded services={services} lang={lang} />
                 {anyQuote && <p className="mt-2 rounded-lg bg-accent p-2 text-xs">{language === 'es' ? 'Tu hogar necesita una cotización personalizada. No se cobra nada hoy.' : 'Your home needs a custom quote. Nothing is charged today.'}</p>}
                 {cleanSize === 'quote' && <CleaningWalkthroughSlots value={s.walkthroughSlot ?? ''} onChange={walkthroughSlot => set({ walkthroughSlot })} />}
 
@@ -908,7 +937,7 @@ export default function Founding() {
                         const picked = s.gifts.includes(a.key);
                         return <Button key={a.key} variant="outline" type="button" aria-pressed={picked} className={`founding-addon-choice ${picked ? 'is-selected' : ''}`} onClick={() => set({ gifts: picked ? s.gifts.filter(g => g !== a.key) : [...s.gifts, a.key].slice(-giftCount) })}>
                           <img src={addonPhotos[`/src/assets/founding-addons/${a.key}.jpg`]} alt="" width={88} height={66} loading="lazy" />
-                          {BEST_VALUE_GIFTS.has(a.key) && <em className="founding-best-value">{language === 'es' ? 'Mejor valor' : 'Best value'}</em>}
+                          {BEST_VALUE_GIFTS.has(a.key) && <em className="founding-best-value">{HIGHEST_VALUE[lang]}</em>}
                           <span><strong>{t(a.name)}</strong><small>{money(a.price)} {t("value")}</small></span><span className="founding-choice-check">{picked && <Check aria-hidden="true" />}</span>
                         </Button>;
                       })}
@@ -916,9 +945,11 @@ export default function Founding() {
                   </fieldset>
                 )}
 
-<TextMyPrice zip={s.zip} services={services} src={s.src} lang={lang} step={s.step} total={total} />
-                <Button variant="link" type="button" className="founding-faq-link" data-testid="founding-faq-link" onClick={() => openFaq('price')}>{esL ? '¿Preguntas?' : 'Questions?'}</Button>
-                {!showPlanBar && <Button className={`${primaryBtn} founding-continue`} disabled={!ready} onClick={() => go("reserve")}>{language === 'es' ? 'Continuar a fecha y hora' : 'Continue to Date & Time'} <ChevronRight /></Button>}
+                <PriceReviews reviews={heroReviews} lang={lang} />
+                <PriceFaq lang={lang} />
+                <Button variant="link" type="button" className="founding-faq-link" data-testid="founding-faq-link" onClick={() => openFaq('price')}>{esL ? 'Más preguntas' : 'More questions'}</Button>
+                <CareContact lang={lang} step="price" source="price" open={careIsOpen} onCall={() => logEvent("tap_to_call", s, language)} />
+                <HoldPrice session={sessionId()} zip={s.zip} services={services} src={s.src} lang={lang} step={s.step} total={total} />
                 <Button variant="link" className="founding-back" onClick={back}>← {t("Back")}</Button>
               </div>
             )}
@@ -928,33 +959,34 @@ export default function Founding() {
                 <p className="text-sm font-bold">{t("Reserve — no card, no account, no password.")}</p>
                 <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
                 <h3 className="rs-head">{STORY.details[lang]}</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  <Field id="f-first" label={t("First name")}><input id="f-first" autoComplete="given-name" className={input} value={s.first} onChange={(e) => set({ first: e.target.value })} required /></Field>
-                  <Field id="f-last" label={t("Last name")}><input id="f-last" autoComplete="family-name" className={input} value={s.last} onChange={(e) => set({ last: e.target.value })} required /></Field>
-                </div>
-                <Field id="f-email" label={t("Email")} error={s.email && !emailOk ? t("Enter a valid email.") : ""}><input id="f-email" type="email" autoComplete="email" className={input} value={s.email} onChange={(e) => set({ email: e.target.value })} required /></Field>
-                <Field id="f-phone" label={t("Mobile")} error={s.phone && !phoneOk ? t("Enter a 10-digit US mobile number.") : ""}><input id="f-phone" type="tel" inputMode="tel" autoComplete="tel-national" className={input} value={s.phone} onChange={(e) => set({ phone: e.target.value })} required /></Field>
-                <Field id="f-street" label={t("Service address")}><input id="f-street" autoComplete="street-address" className={input} value={s.street} onChange={(e) => set({ street: e.target.value })} required /></Field>
-                <Field id="f-zip" label={t("ZIP")}>
-                  <select id="f-zip" className={input} value={s.zip} onChange={(e) => set({ zip: e.target.value })}>{FOUNDING_ZIPS.map((z) => <option key={z}>{z}</option>)}</select>
-                </Field>
-                <h3 className="rs-head">{STORY.visit[lang]}</h3>
-                <Field id="f-day" label={`${t("Preferred day")} (${esL ? "opcional" : "optional"})`}>
-                  <select id="f-day" className={input} value={s.day} onChange={(e) => set({ day: e.target.value })}>
-                    <option value="">{esL ? "Sin preferencia" : "No preference"}</option>{DAYS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
-                  </select>
-                </Field>
-                <p id="f-time-label" className="text-xs font-semibold">{STEPS_COPY.time[lang]}</p>
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="f-time-label">
-                  {(["morning", "afternoon"] as const).map((v) => <Button variant="ghost" key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</Button>)}
-                </div>
-                <p className="text-xs text-ink-faint">{t("Mon–Sat, 8:00 AM – 6:00 PM ET.")}</p>
-                {!srcHeard && <HeardFromField optional value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />}
+                <Field id="f-name" label={RESERVE_FORM.fullName[lang]} error={touched["f-name"] && !fullName.trim() ? RESERVE_FORM.nameError[lang] : ""}><input id="f-name" autoComplete="name" className={input} value={fullName} onChange={(e) => { const n = splitFullName(e.target.value); set({ name: e.target.value, first: n.first, last: n.last }); }} onBlur={() => setTouched(o => ({ ...o, "f-name": true }))} required /></Field>
+                <Field id="f-phone" label={t("Mobile")} error={touched["f-phone"] && !phoneOk ? t("Enter a 10-digit US mobile number.") : ""}><input id="f-phone" type="tel" inputMode="tel" autoComplete="tel-national" className={input} value={s.phone} onChange={(e) => set({ phone: e.target.value })} onBlur={() => { setTouched(o => ({ ...o, "f-phone": true })); savePartial.current(); }} required /></Field>
+                <Field id="f-email" label={t("Email")} error={touched["f-email"] && !emailOk ? t("Enter a valid email.") : ""}><input id="f-email" type="email" autoComplete="email" className={input} value={s.email} onChange={(e) => set({ email: e.target.value })} onBlur={() => { setTouched(o => ({ ...o, "f-email": true })); savePartial.current(); }} required /></Field>
+                <Field id="f-street" label={t("Service address")} error={touched["f-street"] && s.street.trim().length < 5 ? RESERVE_FORM.streetError[lang] : ""}><input id="f-street" autoComplete="street-address" className={input} value={s.street} onChange={(e) => set({ street: e.target.value })} onBlur={() => setTouched(o => ({ ...o, "f-street": true }))} required /></Field>
+                {zipEdit
+                  ? <Field id="f-zip" label={t("ZIP")}><select id="f-zip" className={input} value={s.zip} onChange={(e) => { set({ zip: e.target.value }); setZipEdit(false); }}>{FOUNDING_ZIPS.map((z) => <option key={z}>{z}</option>)}</select></Field>
+                  : <p className="fc-zip-line" data-testid="founding-zip-line">ZIP {s.zip}{hood ? ` · ${hood}` : ""} · <button type="button" onClick={() => setZipEdit(true)}>{RESERVE_FORM.change[lang]}</button></p>}
+                <details className="fc-prefs" data-testid="founding-prefs">
+                  <summary>{RESERVE_FORM.prefs[lang]}</summary>
+                  <div className="space-y-3">
+                    <Field id="f-day" label={t("Preferred day")}>
+                      <select id="f-day" className={input} value={s.day} onChange={(e) => set({ day: e.target.value })}>
+                        <option value="">{esL ? "Sin preferencia" : "No preference"}</option>{DAYS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
+                      </select>
+                    </Field>
+                    <p id="f-time-label" className="text-xs font-semibold">{STEPS_COPY.time[lang]}</p>
+                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="f-time-label">
+                      {(["morning", "afternoon"] as const).map((v) => <Button variant="ghost" key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</Button>)}
+                    </div>
+                    <p className="text-xs text-ink-faint">{t("Mon–Sat, 8:00 AM – 6:00 PM ET.")}</p>
+                    {!srcHeard && <HeardFromField optional value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />}
+                    <ConsentCheckbox required={false} checked={!!s.emailOpt} onCheckedChange={v => set({ emailOpt: v })}>
+                      {esL ? "Envíame mi precio guardado por correo." : "Email me my saved price."}
+                    </ConsentCheckbox>
+                  </div>
+                </details>
                 <ConsentCheckbox required={false} checked={s.sms} onCheckedChange={v => set({ sms: v })}>
                   {esL ? "Envíame por texto mi confirmación y actualizaciones. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar." : "Text me my confirmation and updates. Msg & data rates may apply. Reply STOP to opt out."}
-                </ConsentCheckbox>
-                <ConsentCheckbox required={false} checked={!!s.emailOpt} onCheckedChange={v => set({ emailOpt: v })}>
-                  {esL ? "Envíame mi precio guardado por correo." : "Email me my saved price."}
                 </ConsentCheckbox>
                 {services.includes("detailing") && (
                   <div className="space-y-3">
@@ -962,15 +994,19 @@ export default function Founding() {
                     <OutletQuestion value={outlet} onChange={setOutlet} />
                   </div>
                 )}
-                <ScopeAcceptChecks groups={scopeGroups} checked={scopeChecked} onChange={setScopeChecked} cleaningSize={typeof cleanSize === 'number' ? cleanSize : null} single={singleAgree} />
+                <ScopeAcceptChecks groups={scopeGroups} checked={scopeChecked} onChange={setScopeChecked} cleaningSize={typeof cleanSize === 'number' ? cleanSize : null} single={singleAgree} collapsed={!!singleAgree} />
                 {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
                 {partner && <p className="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
 <div className="founding-reserve-summary" data-testid="founding-reserve-summary">
                   {priced.length > 0 && <p className="founding-reserve-total"><span>{STEPS_COPY.planTotal[lang]}</span><strong>{money(total)}{per}</strong></p>}
-                  <ul><li><Check aria-hidden="true" />{STEPS_COPY.noCharge[lang]}</li><li><CalendarDays aria-hidden="true" />{FIRST_VISITS_LINE[lang]}</li><li><ShieldCheck aria-hidden="true" />{STEPS_COPY.guarantee[lang]}</li></ul>
+                  <p className="fc-summary-line"><ShieldCheck aria-hidden="true" />{RESERVE_FORM.summary[lang]}</p>
                 </div>
-                <AfterReserveSteps lang={lang} compact />
-                <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!formOk || !scopeOk || busy}>{busy ? t("Saving…") : t("Reserve my spot — no charge")}</Button></ConsentContinue>
+                <div className="founding-after-compact" data-testid="founding-after-compact">
+                  <p>{RESERVE_FORM.nextTitle[lang]}</p>
+                  <ol>{nextSteps(lang).map((line, i) => <li key={i}><span aria-hidden="true">{i + 1}</span><span>{line}</span></li>)}</ol>
+                </div>
+                <CareContact lang={lang} step="reserve" source="reserve" open={careIsOpen} onCall={() => logEvent("tap_to_call", s, language)} />
+                <div className="fc-submit"><ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" data-testid="founding-reserve-submit" loading={busy} disabled={busy}>{busy ? t("Saving…") : RESERVE_CTA[lang]}</Button></ConsentContinue></div>
                 <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={back}>← {t("Back to my price")}</Button>
               </form>
             )}
@@ -1054,7 +1090,7 @@ export default function Founding() {
           <Link to={`/refer${language === "es" ? "?lang=es" : ""}`} className="founding-refer-card">
             <Gift aria-hidden="true" /><span><strong>{t("Give $50, Get $50")}</strong><small>{t("Share Tidy with a neighbor — you both get $50 off.")}</small></span><ArrowRight aria-hidden="true" />
           </Link>
-          <ConciergeNote lang={lang} onCall={() => logEvent("tap_to_call", s, language)} />
+          <ConciergeNote lang={lang} onCall={() => { logEvent("tap_to_call", s, language); track("call_tap", { source: "footer" }); }} />
           <p className="founding-cancel">{t("Cancel anytime. No contracts.")}</p>
           <LegalRow tone="light" className="founding-legal-row" />
         </Reveal>
@@ -1068,9 +1104,12 @@ export default function Founding() {
               ? giftCount === 2 ? "3er servicio: dos complementos premium gratis cada mes" : "2.º servicio: un complemento premium gratis cada mes"
               : giftCount === 2 ? "3rd service: two free premium add-ons every month" : "2nd service: a free premium add-on every month"}</p>}
           </div>
-          <Button type="button" className="founding-plan-bar-cta" disabled={!ready} onClick={() => go("reserve")}>
-            {language === "es" ? "Reservar mi lugar — sin tarjeta" : "Reserve my spot — no card"}<ArrowRight aria-hidden="true" />
-          </Button>
+          <div className="founding-plan-bar-action">
+            <Button type="button" className="founding-plan-bar-cta" data-testid="founding-reserve-cta" disabled={!ready} onClick={() => { track("price_cta_click", { source: "plan_bar" }); go("reserve"); }}>
+              {RESERVE_CTA[lang]}<ArrowRight aria-hidden="true" />
+            </Button>
+            <small data-testid="founding-plan-bar-trust">{BAR_TRUST[lang]}</small>
+          </div>
         </aside>
       )}
       <FoundingFaqDrawer open={faqOpen} onOpenChange={setFaqOpen} language={language} onQuestion={id => track("faq_question", { label: id })} />
@@ -1079,8 +1118,9 @@ export default function Founding() {
         <div className="founding-price-prompt-backdrop" onPointerDown={(event) => { if (event.target === event.currentTarget) dismissPriceTextPrompt(); }}>
           <section className="founding-price-prompt" role="dialog" aria-modal="true" aria-labelledby="founding-price-prompt-title">
             <Button ref={pricePromptCloseRef} type="button" variant="ghost" className="founding-price-prompt-close" aria-label={language === "es" ? "Cerrar" : "Close"} onClick={dismissPriceTextPrompt}><X aria-hidden="true" /></Button>
-            <h2 id="founding-price-prompt-title">{language === "es" ? "¿Quieres tu precio para después?" : "Want your price for later?"}</h2>
-            <TextMyPrice zip={s.zip} services={services} src={s.src} lang={lang} step={s.step} total={total} startOpen idPrefix="exit-tmp" onSaved={completePriceTextPrompt} />
+            <h2 id="founding-price-prompt-title">{HOLD.title[lang]}</h2>
+            <p className="fc-hold-lead">{HOLD.lead[lang]}</p>
+            <HoldPrice session={sessionId()} zip={s.zip} services={services} src={s.src} lang={lang} step={s.step} total={total} startOpen idPrefix="exit-hold" onSaved={completePriceTextPrompt} />
           </section>
         </div>
       )}
@@ -1099,7 +1139,9 @@ export default function Founding() {
             <span>{esL ? "Ver mi precio" : "See my price"}</span>
             {isZip(s.zip) && left !== null && <small>{foundingCounter(left, FOUNDING_CAP, lang)}</small>}
           </Button>
-          <a className="founding-sticky-call" href={`tel:${PHONE_TEL}`} aria-label={`${language === "es" ? "Llamar" : "Call"} ${PHONE_DISPLAY}`} onClick={() => logEvent("tap_to_call", s, language)}>{language === "es" ? "Llamar" : "Call"}</a>
+          {careIsOpen
+            ? <a className="founding-sticky-call" href={`tel:${PHONE_TEL}`} aria-label={`${CONTACT.call[lang]} ${PHONE_DISPLAY}`} onClick={() => { logEvent("tap_to_call", s, language); track("call_tap", { source: "sticky_bar" }); }}>{CONTACT.call[lang]}</a>
+            : <button type="button" className="founding-sticky-call" data-testid="founding-sticky-text" aria-label={CONTACT.afterHours[lang]} onClick={() => { track("text_tap", { source: "sticky_bar" }); openTidyChat({ kind: "reserve", step: s.step }); }}>{CONTACT.textShort[lang]}</button>}
         </div>
       )}
     </div>
@@ -1115,40 +1157,6 @@ function Ticker({ n, suffix = "" }: { n: number; suffix?: string }) {
 }
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return <div><label htmlFor={id} className="text-xs font-semibold">{label}</label>{children}{error && <p className="mt-1 text-xs text-destructive">{error}</p>}</div>;
-}
-
-/** "Text me my price": consented phone capture; the server queues one price text (8 AM–9 PM ET) and one 48h follow-up. */
-function TextMyPrice({ zip, services, src, lang, step, total, startOpen = false, idPrefix = "tmp", onSaved }: { zip: string; services: string[]; src?: string; lang: "en" | "es"; step: string; total: number; startOpen?: boolean; idPrefix?: string; onSaved?: () => void }) {
-  const es = lang === "es";
-  const [open, setOpen] = useState(startOpen);
-  const [first, setFirst] = useState("");
-  const [phone, setPhone] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [state, setState] = useState<"idle" | "busy" | "saved" | "error">("idle");
-  const digits = phone.replace(/\D/g, "");
-  const ok = first.trim().length > 0 && (digits.length === 10 || (digits.length === 11 && digits.startsWith("1"))) && consent;
-  if (state === "saved") return <p className="founding-text-price-done" role="status">{es ? "Listo. Te enviamos tu precio por texto (o a las 8 AM si es tarde)." : "Done. Your price is on its way by text (or at 8 AM if it's late)."}</p>;
-  if (!open) return <Button variant="link" type="button" className="founding-text-price-toggle" onClick={() => { setOpen(true); track("text_my_price_open", {}); }}>{es ? "¿No es buen momento? Envíame mi precio por texto" : "Not now? Text me my price"}</Button>;
-  return (
-    <form className="founding-text-price" noValidate onSubmit={async (e) => {
-      e.preventDefault(); if (!ok || state === "busy") return; setState("busy");
-      const { data, error } = await supabase.rpc("founding_text_my_price", {
-        _session: sessionId(), _first: first, _phone: digits, _zip: zip, _services: services,
-        _step: `text_my_price:${step}`, _src: src || null, _lang: lang, _price_cents: Math.round(total * 100),
-      });
-      if (!error && data) void supabase.functions.invoke("price-text-send", { body: { session: sessionId() } });
-      if (error || !data) { setState("error"); track("text_my_price_failed", { reason: String(error?.message ?? "not saved").slice(0, 80) }); return; }
-      track("text_my_price_saved", {}); setState("saved"); onSaved?.();
-    }}>
-      <label htmlFor={`${idPrefix}-first`} className="text-xs font-semibold">{es ? "Nombre" : "First name"}</label>
-      <input id={`${idPrefix}-first`} autoComplete="given-name" className="founding-text-price-input" value={first} onChange={(e) => setFirst(e.target.value)} />
-      <label htmlFor={`${idPrefix}-phone`} className="text-xs font-semibold">{es ? "Celular" : "Mobile"}</label>
-      <input id={`${idPrefix}-phone`} type="tel" inputMode="tel" autoComplete="tel-national" className="founding-text-price-input" value={phone} onChange={(e) => setPhone(e.target.value)} />
-      <label className="founding-text-price-consent"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>{es ? "Acepto recibir un texto de Tidy con mi precio. Pueden aplicar tarifas. Responde STOP para cancelar." : "Text me my price from Tidy. Msg & data rates may apply. Reply STOP to opt out."}</span></label>
-      {state === "error" && <p role="alert" className="text-xs text-destructive">{es ? "No se pudo guardar. Inténtalo de nuevo o llámanos." : "Couldn't save that. Try again or call us."}</p>}
-      <Button type="submit" variant="outline" disabled={!ok || state === "busy"}>{es ? "Envíame mi precio" : "Text me my price"}</Button>
-    </form>
-  );
 }
 
 /** Optional street address right after the ZIP: county records pre-select the sizes. Skipping is always allowed. */

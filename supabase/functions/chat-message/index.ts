@@ -104,7 +104,8 @@ Deno.serve(async (req) => {
     const result = await runSupportAssistant(history, "web", lang);
     const shouldAutoSend = !result.escalate && result.confidence >= 0.7;
     // Payment failures always reach Justin, even when the assistant answers.
-    const paymentIssue = /kind=payment_error/.test(context);
+    // Reserve-step questions too: someone asking before they reserve is the owner's most valuable message.
+    const paymentIssue = /kind=(payment_error|reserve)\b/.test(context);
     const replyToSend = shouldAutoSend
       ? result.reply
       : lang === "es"

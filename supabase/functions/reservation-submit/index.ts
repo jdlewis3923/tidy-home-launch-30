@@ -1,6 +1,7 @@
 // Public: create (or update) a founding reservation. No card, no account, no Stripe.
 // WRITE FIRST, NOTIFY SECOND: the row is saved and success returned before any
 // email/SMS is attempted; a notification failure is logged for admin only.
+import { splitFullName } from '../_shared/full-name.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
@@ -29,7 +30,9 @@ const Line = z.object({
 });
 const usPhone = (s: string) => { const d = s.replace(/\D/g, ''); return d.length === 10 || (d.length === 11 && d.startsWith('1')); };
 const Body = z.object({
-  first_name: z.string().trim().min(1).max(60), last_name: z.string().trim().max(60).default(''),
+  first_name: z.string().trim().max(60).default(''), last_name: z.string().trim().max(60).default(''),
+  // /founding sends one full-name field; it is split here on the last space.
+  full_name: z.string().trim().min(1).max(120).optional(),
   email: z.string().trim().email().max(200), phone: z.string().trim().min(7).max(30).refine(usPhone, 'US mobile number required'),
   sms_consent: z.boolean().default(false),
   services: z.array(z.enum(RESERVABLE_SERVICES)).min(1).max(3),
@@ -132,6 +135,8 @@ Deno.serve(async (req) => {
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return jsonResponse({ ok: false, error: 'invalid_body', details: parsed.error.flatten().fieldErrors }, 400);
   const b = parsed.data;
+  if (b.full_name) { const n = splitFullName(b.full_name); b.first_name = n.first.slice(0, 60); b.last_name = n.last.slice(0, 60); }
+  if (!b.first_name) return jsonResponse({ ok: false, error: 'invalid_body', details: { first_name: ['Required'] } }, 400);
   const liveTest = isLiveTestIdentity(b.email, b.phone, b.first_name);
   if (liveTest) b.is_test = true;
   else if (b.is_test) {

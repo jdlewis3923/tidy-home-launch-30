@@ -11,7 +11,7 @@ import '../_shared/http.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { vendorFetch } from '../_shared/http.ts';
-import { dialStatusTwiml, forwardConfig, validateTwilioSignature, voiceTwiml } from '../_shared/twilio-voice.ts';
+import { dialStatusTwiml, forwardConfig, missedCallReason, validateTwilioSignature, voiceTwiml } from '../_shared/twilio-voice.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -20,6 +20,14 @@ const FORWARD = () => forwardConfig((k) => Deno.env.get(k));
 const VOICE_URL = Deno.env.get('TWILIO_VOICE_URL') ?? `${URL_}/functions/v1/twilio-voice`;
 const esc = (s: string) => s.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const TEST_CALL_SID = 'CA00000000000000000000000000000000';
+
+/** Queues the missed-call text through the central outbox (quiet hours, one per number per day); never blocks the call. */
+async function textBack(from: string, callSid: string, reason: string) {
+  try {
+    const { error } = await admin.rpc('missed_call_textback', { _from: from, _call_sid: callSid, _reason: reason });
+    if (error) console.warn('[twilio-voice] missed-call text not queued', error.message);
+  } catch (e) { console.warn('[twilio-voice] missed-call text failed', (e as Error).message); }
+}
 
 type VoicemailContext = {
   caller_number?: string;
@@ -128,6 +136,9 @@ Deno.serve(async (req) => {
       return new Response('invalid signature', { status: 403 });
     }
     if (handler === 'dial_status') {
+      // Missed call (nobody answered, busy, failed, or connected for under 10 seconds): one text back per number per day.
+      const missed = missedCallReason(params.DialCallStatus, params.DialCallDuration);
+      if (missed) await textBack(String(params.From ?? ''), String(params.CallSid ?? ''), missed);
       return new Response(dialStatusTwiml({ dialCallStatus: params.DialCallStatus, voiceUrl: VOICE_URL }), {
         headers: { 'Content-Type': 'text/xml' },
       });
@@ -136,6 +147,8 @@ Deno.serve(async (req) => {
   }
 
   const caller = String(params.From ?? '');
+  // Forwarding off: every call goes straight to voicemail, so it counts as missed.
+  if (!FORWARD().enabled) await textBack(caller, String(params.CallSid ?? ''), 'voicemail_only');
   return new Response(voiceTwiml({ forwardTo: FORWARD().to, forwardEnabled: FORWARD().enabled, caller, voiceUrl: VOICE_URL }), {
     headers: { 'Content-Type': 'text/xml' },
   });

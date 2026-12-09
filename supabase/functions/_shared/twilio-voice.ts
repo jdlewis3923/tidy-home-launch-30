@@ -11,6 +11,17 @@ export function forwardConfig(env: (k: string) => string | undefined) {
 /** Dial outcomes that mean nobody picked up, so the caller gets voicemail. */
 export const DIAL_FALLBACK_STATUSES = ['no-answer', 'busy', 'failed', 'canceled'];
 
+/** Under this many seconds connected, a call counts as missed. */
+export const MISSED_CALL_MAX_SECONDS = 10;
+/** Why a forwarded call counts as missed, or null when it was a real conversation. */
+export function missedCallReason(dialCallStatus?: string, dialCallDuration?: string): string | null {
+  const status = String(dialCallStatus ?? '').toLowerCase();
+  if (DIAL_FALLBACK_STATUSES.includes(status)) return status;
+  const seconds = Number(dialCallDuration);
+  if ((status === 'completed' || status === 'answered') && Number.isFinite(seconds) && dialCallDuration !== undefined && dialCallDuration !== '' && seconds < MISSED_CALL_MAX_SECONDS) return 'under_10_seconds';
+  return null;
+}
+
 const TODAY_EN = 'Thank you for calling Tidy Home Concierge. We\'re with other members right now. Leave your name, number and ZIP code after the tone and we\'ll call you back today. You can also reserve anytime at join tidy dot co.';
 const TODAY_ES = 'Gracias por llamar a Tidy Home Concierge. Estamos atendiendo a otros miembros en este momento. Deje su nombre, número y código postal después del tono y le llamaremos hoy. También puede reservar en cualquier momento en join tidy punto co.';
 const NEXT_DAY_EN = 'Thank you for calling Tidy Home Concierge. Our member team is away right now. Leave your name, number and ZIP code after the tone and we\'ll call you back the next business day. You can also reserve anytime at join tidy dot co.';
