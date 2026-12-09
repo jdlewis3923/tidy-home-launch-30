@@ -1,5 +1,7 @@
 # Photo sources
 
+- `brand/tidy-welcome-house.jpg`: real house photograph supplied and approved by Justin on 9 Dec 2026; used only on the Pro orientation Welcome slide, unedited beneath the navy overlay.
+
 Rule (Justin, 7 Dec 2026): real photos only. Never AI images or 3D renders.
 
 Every photograph below is a real stock photo from Unsplash, used under the Unsplash License (free for commercial use, no attribution required). Replaced 7 Dec 2026. Logos, icons and colour surfaces are brand artwork.

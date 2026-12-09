@@ -385,9 +385,10 @@
 
 /* Dec 7 2026: graphic layouts replace the cover, kit, badge and Pro pictures (they showed polos) until real photos arrive. */
 .orientation-cover-graphic { background:hsl(var(--orientation-charcoal)); display:flex; align-items:center; justify-content:flex-end; gap:70px; padding-right:150px; }
+.orientation-cover-graphic > img { position:absolute; inset:0; }
 .orientation-cover-graphic svg { width:210px; height:210px; stroke-width:1.1; color:hsl(var(--orientation-yellow)); position:relative; z-index:1; }
-.orientation-cover-graphic svg:nth-child(2) { color:hsl(var(--orientation-light)); opacity:.9; }
-.orientation-cover-graphic:after { background:linear-gradient(90deg,hsl(var(--orientation-charcoal)),hsl(var(--orientation-blue) / .55)); }
+.orientation-cover-graphic svg:nth-of-type(2) { color:hsl(var(--orientation-light)); opacity:.9; }
+.orientation-cover-graphic:after { background:linear-gradient(90deg,hsl(var(--navy) / .98),hsl(var(--navy) / .85) 44%,hsl(var(--navy) / .2) 85%); }
 .orientation-id-silhouette { height:330px; display:grid; place-items:center; background:hsl(var(--orientation-blue) / .08); }
 .orientation-id-silhouette svg { width:230px; height:230px; color:hsl(var(--orientation-blue)); }
 .orientation-kit-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; }
@@ -400,7 +401,7 @@
 .orientation-kit-swatch { width:52px; height:52px; border-radius:8px; border:3px solid hsl(var(--slide-paper)); }
 .orientation-kit-swatch.is-navy { background:hsl(var(--orientation-blue)); }.orientation-kit-swatch.is-hivis { background:hsl(68 100% 50%); }
 .layout-kit .orientation-wide-copy p { font-size:24px; line-height:1.5; }
-@media(max-width:899px) { .orientation-app:not(.orientation-export) .orientation-kit-cards { grid-template-columns:1fr; } .orientation-app:not(.orientation-export) .orientation-cover-graphic { justify-content:center; padding:0; gap:24px; align-items:flex-end; padding-bottom:30px; } .orientation-app:not(.orientation-export) .orientation-cover-graphic svg { width:70px; height:70px; } }
+@media(max-width:899px) { .orientation-app:not(.orientation-export) .orientation-kit-cards { grid-template-columns:1fr; } .orientation-app:not(.orientation-export) .orientation-cover-graphic { justify-content:center; padding:0; gap:24px; align-items:flex-end; padding-bottom:30px; } .orientation-app:not(.orientation-export) .orientation-cover-graphic svg { width:70px; height:70px; } .orientation-app:not(.orientation-export) .layout-opener .orientation-cover-copy { padding-bottom:110px; } }
 .orientation-service-select { width:auto; min-height:44px; }
 /* Sized in real pixels: the PDF capture ignores zoom and clips scaled boxes. */
 .orientation-kit-badge { display:grid; place-items:center; min-width:0; }

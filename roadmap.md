@@ -1,3 +1,7 @@
+# Welcome slide only — Dec 9
+- [x] Save the supplied real house photo to brand assets; add it beneath the navy fade and show the matching car icon on Welcome only.
+- [x] Verify signed-in desktop/phone Welcome and 30 orientation tests; regenerate and inspect all v19 pages (43 cleaning / 35 lawn / 51 all); request publication.
+
 # Brand-consistent real photo editing
 - [x] Apply restrained matching photo grades, preserve original moving home hero, document all edited sources/licenses and placements.
 - [x] Inspect final branded-object edits at full resolution; discard the uniform trials.
