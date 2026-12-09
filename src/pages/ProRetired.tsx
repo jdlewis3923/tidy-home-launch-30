@@ -21,7 +21,7 @@ export default function ProRetired() {
         </h1>
         <p className="text-base opacity-90">
           {es ? "¿Preguntas? " : "Questions? "}
-          <a href="tel:+17868291141" className="font-semibold text-gold underline">(786) 829-1141</a>
+          <a href="tel:+13052404465" className="font-semibold text-gold underline">(305) 240-4465</a>
         </p>
       </div>
     </main>

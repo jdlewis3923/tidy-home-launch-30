@@ -48,7 +48,7 @@ export default function ProMessages() {
     setBusy(true); setErr(null);
     const { error } = await supabase.rpc("pro_send_message", { _body: text, _visit_id: visitId ?? undefined });
     setBusy(false);
-    if (error) { setErr("Message didn't send. Try again, or call (786) 829-1141."); return; }
+    if (error) { setErr("Message didn't send. Try again, or call (305) 240-4465."); return; }
     setText("");
     await load();
   };

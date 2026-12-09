@@ -22,8 +22,8 @@ const compositions: Record<string, string> = {
   "The 48-hour standard": "stat", "Boundaries": "boundary",
   "Scenario: no access": "scenario-graphic", "Scenario: extra request": "scenario-graphic", "Scenario: damage or safety concern": "alert",
   "Your first assignment": "finale", "Lawn care pay": "pay", "Car care pay": "pay", "More ways you're paid": "steps",
-  "Your shift notes": "steps", "The Visit Report": "steps", "Member changes": "steps", "What members are promised": "steps", "Member care and first visits": "steps", "Quarterly deep clean": "steps",
-  "Schedule and route": "steps", "Rain days and commitments": "steps", "Estate Plus and larger homes": "pay", "Home bigger than booked": "editorial", "Estate Plus team visits": "steps", "Cleaning add-on pay": "pay", "Lawn add-on pay": "pay",
+  "Member changes": "steps", "What members are promised": "steps", "Member care and first visits": "steps", "Quarterly deep clean": "steps",
+  "Rain days and commitments": "steps", "Estate Plus and larger homes": "pay", "Home bigger than booked": "editorial", "Estate Plus team visits": "steps", "Cleaning add-on pay": "pay", "Lawn add-on pay": "pay",
 };
 export function orientationVisual(block: OrientationBlock, sectionId: string, index: number) {
   const sectionIndex = ORIENTATION_SECTIONS.findIndex(s => s.id === sectionId);

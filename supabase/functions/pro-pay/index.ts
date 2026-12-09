@@ -185,7 +185,7 @@ async function statements(db: SupabaseClient, weekStart: string, dryRun: boolean
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:14px/1.5 Arial,sans-serif;color:#0f172a">${rows}
         <tr><td style="padding:10px 0;font-weight:700">${es ? 'Total de la semana' : 'Week total'}</td><td align="right" style="padding:10px 0;font-weight:700">${money(total)}</td></tr>
         <tr><td style="padding:4px 0;color:#5b6b80">${es ? 'Total del año' : 'Year to date'}</td><td align="right" style="padding:4px 0;color:#5b6b80">${money(ytd)}</td></tr></table>
-        <p style="color:#5b6b80">${es ? '¿Preguntas? Llama al (786) 829-1141.' : 'Questions? Call (786) 829-1141.'}</p>`,
+        <p style="color:#5b6b80">${es ? '¿Preguntas? Llama al (305) 240-4465.' : 'Questions? Call (305) 240-4465.'}</p>`,
     });
     if (dryRun) { sent.push({ pro: p.name, total, ytd, dry_run: true }); continue; }
     const res = await sendBrevoEmail({ to: [{ email: p.email, name: p.name }], marketing: false, subject: es ? `Tidy: tu pago ${built.payout_friday}` : `Tidy pay statement — ${built.payout_friday}`, htmlContent: html, tags: ['pro-pay-statement'], label: 'pro-pay-statement', idempotencyKey: messageIdentity('pro-pay', p.connecteam_user_id, built.week_start) });

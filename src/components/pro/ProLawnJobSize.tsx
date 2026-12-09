@@ -6,8 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { LAWN_SIZE_NAMES, type CanonSize } from "@/lib/pricing-canon";
 import { money } from "@/lib/pro-pay";
 
-const TIDY_PHONE = "(786) 829-1141";
-const TIDY_TEL = "tel:+17868291141";
+const TIDY_PHONE = "(305) 240-4465";
+const TIDY_TEL = "tel:+13052404465";
 
 export function lawnSizeLine(size: number | null, sqft: number | null): string {
   const name = size && LAWN_SIZE_NAMES[size as CanonSize] ? LAWN_SIZE_NAMES[size as CanonSize] : "Size not set";
