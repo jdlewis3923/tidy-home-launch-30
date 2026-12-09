@@ -6,10 +6,10 @@ import cleanA6 from "@/assets/founding-step-family-clean-home-600.avif.asset.jso
 import cleanA12 from "@/assets/founding-step-family-clean-home-1200.avif.asset.json";
 import cleanW6 from "@/assets/founding-step-family-clean-home-600.webp.asset.json";
 import cleanW12 from "@/assets/founding-step-family-clean-home-1200.webp.asset.json";
-import proA6 from "@/assets/founding-step-pro-badge-600.avif.asset.json";
-import proA12 from "@/assets/founding-step-pro-badge-1200.avif.asset.json";
-import proW6 from "@/assets/founding-step-pro-badge-600.webp.asset.json";
-import proW12 from "@/assets/founding-step-pro-badge-1200.webp.asset.json";
+import wipeA6 from "@/assets/founding-step-included-cleaning-600.avif.asset.json";
+import wipeA12 from "@/assets/founding-step-included-cleaning-1200.avif.asset.json";
+import wipeW6 from "@/assets/founding-step-included-cleaning-600.webp.asset.json";
+import wipeW12 from "@/assets/founding-step-included-cleaning-1200.webp.asset.json";
 import reserveA6 from "@/assets/founding-step-reserve-600.avif";
 import reserveA12 from "@/assets/founding-step-reserve-1200.avif";
 import reserveW6 from "@/assets/founding-step-reserve-600.webp";
@@ -21,7 +21,7 @@ type Src = { avif?: [string, string]; webp: [string, string]; w: number; h: numb
 const PHOTOS = {
   cleaning: { avif: [cleanA6.url, cleanA12.url], webp: [cleanW6.url, cleanW12.url], w: 1200, h: 900 },
   lawn: { webp: [lawnW6, lawnW12], w: 1200, h: 680 },
-  pro: { avif: [proA6.url, proA12.url], webp: [proW6.url, proW12.url], w: 1200, h: 900 },
+  pro: { avif: [wipeA6.url, wipeA12.url], webp: [wipeW6.url, wipeW12.url], w: 1200, h: 800 },
   reserve: { avif: [reserveA6, reserveA12], webp: [reserveW6, reserveW12], w: 1200, h: 900 },
 } satisfies Record<string, Src>;
 export type StepPhotoName = keyof typeof PHOTOS;

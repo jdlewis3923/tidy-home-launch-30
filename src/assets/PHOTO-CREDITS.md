@@ -60,7 +60,7 @@ Every photograph below is a real stock photo from Unsplash, used under the Unspl
 | https://unsplash.com/photos/green-coconut-palm-tree-under-blue-sky-during-daytime-kNEOX8ZEPwQ | green coconut palm tree under blue sky during daytime | pro-home-palms |
 | https://unsplash.com/photos/suburban-street-with-houses-and-palms-4T4AcGJvARQ | A quiet suburban street lined with houses, palm trees, and manicured lawns | refer-homes-desktop, refer-homes-mobile |
 | https://unsplash.com/photos/a-person-holding-a-blue-cloth-W3qKJSufN6o | a person holding a blue cloth | service-car-care-desktop, service-car-care-mobile |
-| https://unsplash.com/photos/a-person-wiping-up-a-piece-of-wood-uIjytgNbjgE | a person wiping up a piece of wood | service-cleaning-desktop, service-cleaning-mobile |
+| https://unsplash.com/photos/a-person-wiping-up-a-piece-of-wood-uIjytgNbjgE | a person wiping up a piece of wood | service-cleaning-desktop, service-cleaning-mobile, founding-step-included-cleaning (resized copy; hands-only CSS crop on the price step) |
 | https://unsplash.com/photos/a-person-mowing-the-grass-with-a-lawn-mower-YhxOrHGrQQc | a person mowing the grass with a lawn mower | service-lawn-desktop, service-lawn-mobile |
 | https://unsplash.com/photos/a-close-up-of-a-wheel-on-a-car-QKNkCh12rsI | a close up of a wheel on a car | services-car-20261004 |
 | https://unsplash.com/photos/debit-card-on-laptop-keyboard-s8F8yglbpjo | A blue and red gradient debit card resting on a dark laptop keyboard | email/billing |
