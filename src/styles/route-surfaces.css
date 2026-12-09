@@ -1633,16 +1633,23 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-partner-banner svg, .founding-partner-credit svg { width:16px; height:16px; flex:none; }
 .founding-partner-credit { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:14px; font-weight:700; color:hsl(var(--booking-navy)); }
 .founding-hero-copy .founding-hero-serving { margin-bottom:6px; font-weight:600; }
-.founding-referral-share { margin:16px 0 0; padding:14px; border-radius:14px; background:hsl(var(--booking-yellow) / 0.16); border:1.5px solid hsl(var(--booking-yellow)); text-align:left; }
-.founding-referral-share p { display:flex; align-items:center; gap:8px; margin:0; font-size:14px; color:hsl(var(--booking-navy)); }
-.founding-referral-share svg { width:16px; height:16px; flex:none; }
-.founding-referral-link { display:block; margin:6px 0 10px; font-size:13px; font-weight:600; color:hsl(var(--booking-navy)); overflow-wrap:anywhere; }
-.founding-referral-button { width:100%; min-height:44px; border-radius:999px; background:hsl(var(--booking-navy)); color:#fff; font-weight:800; }
-.founding-referral-button:hover { background:hsl(var(--booking-navy) / 0.92); color:#fff; }
-.mockup-complete .founding-referral-share { margin:18px 0 0; background:rgba(255,255,255,0.06); }
-.mockup-complete .founding-referral-share p, .mockup-complete .founding-referral-link { color:#fff; }
-.mockup-complete .founding-referral-share svg { color:hsl(var(--booking-yellow, 47 91% 52%)); }
-.mockup-complete .founding-referral-link { margin-bottom:0; opacity:0.85; }
+/* Give $50 / Get $50 share card: first thing on the reservation confirmation. */
+.founding-referral-share { width:min(100%, 560px); margin:18px auto 22px; padding:18px; border-radius:18px; border:2px solid hsl(var(--booking-yellow, 47 91% 52%)); background:hsl(0 0% 100% / .08); text-align:center; position:relative; z-index:2; }
+.founding-referral-title { display:flex; align-items:center; justify-content:center; gap:10px; margin:0; color:hsl(0 0% 100%); font-size:1.45rem; font-weight:800; line-height:1.15; }
+.founding-referral-title svg { width:24px; height:24px; flex:none; color:hsl(var(--booking-yellow, 47 91% 52%)); }
+.founding-referral-sub { margin:6px 0 14px; color:hsl(0 0% 100% / .86); font-size:.95rem; line-height:1.4; }
+.founding-referral-actions { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.founding-referral-action { display:inline-flex; min-height:52px; align-items:center; justify-content:center; gap:6px; border:1.5px solid hsl(0 0% 100% / .5); border-radius:999px; background:transparent; padding:0 8px; color:hsl(0 0% 100%); font-size:.9rem; font-weight:800; line-height:1.1; text-decoration:none; cursor:pointer; transition:transform var(--motion-fast, 150ms) ease, background-color var(--motion-fast, 150ms) ease; }
+.founding-referral-action svg { width:18px; height:18px; flex:none; }
+.founding-referral-action.is-primary { border-color:hsl(var(--booking-yellow, 47 91% 52%)); background:hsl(var(--booking-yellow, 47 91% 52%)); color:hsl(var(--booking-navy, 216 69% 14%)); }
+.founding-referral-action:active { transform:scale(.98); }
+.founding-referral-action:focus-visible { outline:2px solid hsl(0 0% 100%); outline-offset:2px; }
+.founding-referral-link { display:block; margin-top:12px; color:hsl(0 0% 100% / .8); font-size:.82rem; font-weight:600; overflow-wrap:anywhere; }
+@media (max-width: 480px) { .founding-referral-share { padding:16px 12px; } .founding-referral-action { font-size:.8rem; gap:5px; padding:0 6px; } .founding-referral-action svg { width:16px; height:16px; } }
+/* Small referral line under the price on /founding. */
+.founding-refer-line { margin:10px 0 0; text-align:center; font-size:.85rem; font-weight:600; line-height:1.4; }
+.founding-refer-line a { display:inline-flex; min-height:44px; align-items:center; gap:6px; color:hsl(var(--navy)); text-decoration:underline; text-underline-offset:3px; }
+.founding-refer-line svg { width:16px; height:16px; flex:none; color:hsl(var(--gold)); }
 /* Tappable step indicator: same look, 44px touch target. */
 .checkout-step-button { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:9px; min-width:44px; min-height:44px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .checkout-step-button:disabled, .checkout-step-button[aria-current="step"] { cursor:default; }

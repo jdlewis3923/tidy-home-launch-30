@@ -1,6 +1,7 @@
 // Reservation confirmation + convert-invite copy. Dates come from launch_config (passed in as cfg).
 import { RESERVATION_SERVICE_LABEL, CAR_OPENS_LINE, START_PENDING_LINE, startDatePublic, fmtLaunchDate, firstVisitOn, launchScope, startsLine, type LaunchConfig, type ReservableService } from './launch.ts';
 import { tidyEmailShell, TIDY_SITE } from './email-brand.ts';
+import { SHARE_SEND, SHARE_TITLE, referralPath, referralUrl, shareMessage, whatsappShareHref, type ShareLang } from './referral-share.ts';
 import { reservationV2Html, escapeEmail, type ReservationEmailPlan, type EmailScopeRow } from './reservation-email-v2.ts';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -36,7 +37,7 @@ export function nextSteps(cfg: LaunchConfig, services: string[]) {
   ] as const;
 }
 
-export function reservationConfirmEmail(r: { first_name: string; services: string[]; waitlist_services: string[]; preferred_day: string; preferred_time: string }, cfg: LaunchConfig, scopeHtml = '') {
+export function reservationConfirmEmail(r: { first_name: string; services: string[]; waitlist_services: string[]; preferred_day: string; preferred_time: string }, cfg: LaunchConfig, scopeHtml = '', referralCode?: string | null) {
   const reserved = r.services.filter((s) => !r.waitlist_services.includes(s));
   const steps = nextSteps(cfg, r.services).map(([w, t]) => `<tr><td style="padding:10px 0;border-top:1px solid #e9eff7;vertical-align:top;width:150px"><b style="color:#0f172a">${esc(w)}</b></td><td style="padding:10px 0;border-top:1px solid #e9eff7">${esc(t)}</td></tr>`).join('');
   const wl = r.waitlist_services.length
@@ -46,18 +47,29 @@ export function reservationConfirmEmail(r: { first_name: string; services: strin
     heading: reserved.length ? "You're reserved." : "You're on the waitlist.",
     eyebrow: 'Founding member · visit reservation',
     previewText: `${startsLine(cfg, 'en', r.services, 'long', true)}.`,
-    bodyHtml: `<p>Hi ${esc(r.first_name)},</p>${reserved.length ? `<p><b>Reserved:</b> ${esc(reserved.map(svcLabel).join(', '))} · preferred ${esc(r.preferred_day)} ${r.preferred_time === 'morning' ? 'mornings' : 'afternoons'}.</p>` : ''}${wl}<p style="margin:18px 0 4px"><b style="color:#0f172a">Here's what happens next:</b></p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:14px/1.5 Arial,sans-serif;color:#475569">${steps}</table><p style="margin-top:18px">No card today, nothing to pay now.</p><p>Questions any time: <a href="mailto:hello@jointidy.co">hello@jointidy.co</a> or (786) 829-1141.</p>${scopeHtml}`,
+    bodyHtml: `<p>Hi ${esc(r.first_name)},</p>${referralCode ? referralEmailBlock(referralCode, 'en', 'margin:10px 0') : ''}${reserved.length ? `<p><b>Reserved:</b> ${esc(reserved.map(svcLabel).join(', '))} · preferred ${esc(r.preferred_day)} ${r.preferred_time === 'morning' ? 'mornings' : 'afternoons'}.</p>` : ''}${wl}<p style="margin:18px 0 4px"><b style="color:#0f172a">Here's what happens next:</b></p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:14px/1.5 Arial,sans-serif;color:#475569">${steps}</table><p style="margin-top:18px">No card today, nothing to pay now.</p><p>Questions any time: <a href="mailto:hello@jointidy.co">hello@jointidy.co</a> or (786) 829-1141.</p>${scopeHtml}`,
     ctaUrl: TIDY_SITE, ctaLabel: 'Visit Tidy',
   });
   return { subject, html };
 }
 
-/** Give $50 / Get $50 personal link for a reservation's own referral code. */
-export const referralLink = (code: string) => `jointidy.co/refer?ref=${code}`;
-export const referralLine = (code: string, lang: 'en' | 'es') => lang === 'es' ? `Da $50, recibe $50: comparte tu enlace ${referralLink(code)}` : `Give $50, get $50. Share your link: ${referralLink(code)}`;
+/** Give $50 / Get $50: the member's own link and the forwardable message, placed in the first lines. */
+export const referralLink = referralPath;
+export const referralLine = (code: string, lang: ShareLang) => `${SHARE_TITLE[lang]}. ${SHARE_SEND[lang]} ${shareMessage(lang, referralPath(code))}`;
+/** Email block with the same message, shown first under the heading. */
+export function referralEmailBlock(code: string, lang: ShareLang, pStyle: string) {
+  const url = referralUrl(code);
+  const quoted = esc(shareMessage(lang, '\u0001')).replace('\u0001', `<a href="${url}" style="color:#2563EB">${referralPath(code)}</a>`);
+  return `<p class="f" style="${pStyle}"><b>${SHARE_TITLE[lang]}.</b> ${SHARE_SEND[lang]}<br>&ldquo;${quoted}&rdquo;<br><a href="${esc(whatsappShareHref(shareMessage(lang, url)))}" style="color:#2563EB;font-weight:700">${lang === 'es' ? 'Enviar por WhatsApp' : 'Send on WhatsApp'}</a></p>`;
+}
 export function reservationConfirmSms(first: string, cfg: LaunchConfig, services: string[], lang: 'en' | 'es' = 'en', partner?: string | null, referralCode?: string | null) {
   const withPartner = reservationConfirmSmsPartner(first, cfg, services, lang, partner);
-  return referralCode ? `${withPartner} ${referralLine(referralCode, lang)}` : withPartner;
+  if (!referralCode) return withPartner;
+  const share = referralLine(referralCode, lang);
+  const cut = withPartner.match(/(reserved|reservado)\. /);
+  if (!cut || cut.index === undefined) return `Tidy: ${share}\n\n${withPartner.replace(/^Tidy: /, '')}`;
+  const at = cut.index + cut[0].length;
+  return `${withPartner.slice(0, at)}${share}\n\n${withPartner.slice(at)}`;
 }
 function reservationConfirmSmsPartner(first: string, cfg: LaunchConfig, services: string[], lang: 'en' | 'es', partner?: string | null) {
   const base = reservationConfirmSmsBase(first, cfg, services, lang);
@@ -122,10 +134,10 @@ export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig,
  const es = r.lang === 'es';
  const line = startsLine(cfg, es ? 'es' : 'en', (r.lines ?? []).map(l=>l.service), 'long', true);
  const pStyle = 'margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937';
- const refer = referralCode ? `<p class="f" style="${pStyle}"><b>${es ? 'Da $50, recibe $50: comparte tu enlace' : 'Give $50, get $50 — share your link'}</b><br><a href="https://${referralLink(referralCode)}" style="color:#2563EB">${referralLink(referralCode)}</a></p>` : '';
+ const refer = referralCode ? referralEmailBlock(referralCode, es ? 'es' : 'en', pStyle) : '';
  const base = `<p class="f" style="${pStyle}">${es?'Sin cargo hoy.':'No charge today.'} ${esc(line)}${line ? '.' : ''}</p>`;
  const partnerP = partner ? `<p class="f" style="${pStyle}"><b>${esc(es?`Cortesía de ${partner.name}: $${partner.creditCents/100} de crédito en tu primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`)}</b></p>` : '';
- const paragraphs = partner || refer ? base + partnerP + refer : undefined;
+ const paragraphs = partner || refer ? refer + base + partnerP : undefined;
  return { subject: es ? `${r.first_name}, tu lugar está reservado` : `${r.first_name}, you're reserved`,
  html: reservationV2Html(r, {preview:line, starts:line, heading:es?'Tu lugar está reservado.':"You're reserved.", paragraphs, eyebrow:r.founding?(es?'RESERVA FUNDADORA':'FOUNDING RESERVATION'):(es?'RESERVA':'RESERVATION'), scopeRows}) };
 }

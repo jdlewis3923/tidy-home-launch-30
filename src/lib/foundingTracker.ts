@@ -34,7 +34,8 @@ function flush(keepalive = false) {
 export function track(event: string, detail: Record<string, unknown> = {}, ms: number | null = null, stepOverride?: string) {
   if (!ctx) return;
   queue.push({ session_id: ctx.session, event, step: (stepOverride ?? ctx.step)?.slice(0, 40) || null, src: ctx.src, zip: ctx.zip, lang: ctx.lang, detail, ms: ms == null ? null : Math.round(ms), user_agent: navigator.userAgent.slice(0, 300) });
-  if (event === "js_error" || event === "submit_failed" || event === "price_fallback" || event === "page_leave") flush(event === "page_leave");
+  // A share tap opens Messages or WhatsApp and can leave the page, so it is sent at once.
+  if (event === "js_error" || event === "submit_failed" || event === "price_fallback" || event === "page_leave" || event === "referral_share_click") flush(event === "page_leave" || event === "referral_share_click");
   else if (!timer) timer = window.setTimeout(() => flush(), 3000);
 }
 

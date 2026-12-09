@@ -82,7 +82,7 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
     const cfg = await loadLaunchConfig(admin);
     const em = page === 'founding'
       ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null, row.referral_code)
-      : reservationConfirmEmail(row, cfg, scopeHtml);
+      : reservationConfirmEmail(row, cfg, scopeHtml, row.referral_code);
     const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: T + em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
     if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, T + em.subject, sent, 'reservation-submit');
     if (!sent.sent) throw new Error(sent.reason ?? 'send failed');
@@ -210,6 +210,10 @@ Deno.serve(async (req) => {
 
   if (b.session_id && !b.is_test) {
     await admin.from('founding_events').insert({ session_id: b.session_id, event: 'reserved', src: b.src ?? null, zip: b.zip, lang: b.lang, reservation_id: row.id }).then(() => {}, () => {});
+  }
+  // Give $50 / Get $50: a new reservation that arrived on a member's link is one referral sign-up, with its src.
+  if (!existing && !b.is_test && (row.referred_by_reservation_id || row.referred_by_user_id)) {
+    await admin.from('founding_events').insert({ session_id: b.session_id ?? `res-${row.id}`, event: 'referral_signup', src: b.src ?? null, zip: b.zip, lang: b.lang, reservation_id: row.id, detail: { source: row.referred_by_reservation_id ? 'reservation' : 'member' } }).then(() => {}, () => {});
   }
 
   // Notifications run after the response; they can never fail the reservation.

@@ -1,6 +1,7 @@
 import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
+import { PRICE_STEP_LINE } from "@/lib/referralShare";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
@@ -860,6 +861,7 @@ export default function Founding() {
                     <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
                 )}
+                <p className="founding-refer-line" data-testid="founding-refer-line"><Link to={`/refer${language === "es" ? "?lang=es" : ""}#how-it-works`}><Gift aria-hidden="true" />{PRICE_STEP_LINE[lang]}</Link></p>
 
                 {priced.some(l => l.service === 'cleaning') && <div className="mt-3 space-y-2">
                   <div className="founding-billing-toggle" role="group" aria-label={language === 'es' ? 'Periodo de pago' : 'Payment period'}>

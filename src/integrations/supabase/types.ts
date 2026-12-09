@@ -9502,6 +9502,48 @@ export type Database = {
           },
         ]
       }
+      referral_nudge_sends: {
+        Row: {
+          created_at: string
+          detail: NonNullable<Json>
+          email_status: string
+          id: string
+          kind: string
+          reservation_id: string
+          sms_status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          email_status?: string
+          id?: string
+          kind: string
+          reservation_id: string
+          sms_status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          email_status?: string
+          id?: string
+          kind?: string
+          reservation_id?: string
+          sms_status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_nudge_sends_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referrals: {
         Row: {
           converted_at: string | null
@@ -13112,6 +13154,7 @@ export type Database = {
         Args: { _note?: string; _rows: Json; _service: string }
         Returns: number
       }
+      admin_referral_counts: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_reliability_checks: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -14665,6 +14708,23 @@ export type Database = {
       redo_pay_eligible: {
         Args: { _at: string; _member: string; _test?: boolean }
         Returns: boolean
+      }
+      referral_nudges_due: {
+        Args: { _limit?: number }
+        Returns: {
+          created_at: string
+          email: string
+          first_name: string
+          kind: string
+          lang: string
+          phone: string
+          referral_code: string
+          reservation_id: string
+          session_id: string
+          sms_consent: boolean
+          src: string
+          zip: string
+        }[]
       }
       release_subscription_sync: {
         Args: { _subscription: string; _token: string }

@@ -47,6 +47,13 @@ const ReferInner = () => {
     return ref;
   });
 
+  // Links such as the /founding price step land on "How it works".
+  useEffect(() => {
+    if (window.location.hash !== "#how-it-works") return;
+    const id = window.requestAnimationFrame(() => document.getElementById("how-it-works")?.scrollIntoView({ block: "start" }));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
   // Lazy-load Supabase only if dashboard auth is on, to avoid touching
   // the bundle when this page is browsed pre-launch.
   // Scan tracking: one page_view per visit, src from the printed QR (e.g. hanger-ref).
@@ -186,7 +193,7 @@ const ReferInner = () => {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="relative bg-background py-16 px-4 overflow-hidden">
+      <section id="how-it-works" className="relative bg-background py-16 px-4 overflow-hidden scroll-mt-24">
         <SectionDecor tone="primary" />
         <div className="relative max-w-5xl mx-auto">
           <Reveal className="text-center mb-10">
