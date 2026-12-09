@@ -390,7 +390,6 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
                         : ""
                     }`}
                   >
-                    {p.highlighted && <span className="most-popular-ribbon">{t("Most Popular")}</span>}
                     <h3 className="text-lg font-bold text-foreground">{t(p.name)}</h3>
                     <div className="mt-2 flex items-baseline gap-1">
                       {/* Cadence-priced cards must say "From" — the number is the

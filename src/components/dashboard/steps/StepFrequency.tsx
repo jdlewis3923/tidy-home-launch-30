@@ -29,11 +29,6 @@ const freqOptions: Record<ServiceType, Frequency[]> = {
   detailing:['monthly', 'biweekly', 'weekly'],
 };
 
-const popularBy: Record<ServiceType, Frequency> = {
-  cleaning: 'biweekly',
-  lawn:     'biweekly',
-  detailing:'biweekly',
-};
 
 export default function StepFrequency({ state, onChange }: Props) {
   const { language } = useLanguage();
@@ -63,7 +58,6 @@ export default function StepFrequency({ state, onChange }: Props) {
           <div className="grid grid-cols-3 gap-2">
             {freqOptions[svc].map(freq => {
               const selected = state.frequencies[svc] === freq;
-              const popular = freq === popularBy[svc];
               return (
                 <Button variant="outline"
                   aria-pressed={selected}
@@ -80,7 +74,6 @@ export default function StepFrequency({ state, onChange }: Props) {
                   <span className={`block text-[10px] mt-0.5 lowercase ${selected ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
                     {es ? `${({monthly:1,biweekly:2,weekly:4})[freq]} visitas al mes` : frequencyVisitCopy[freq]}
                   </span>
-                  {popular && <span className="mockup-popular">🔥 {es ? 'Más popular' : 'Most Popular'}</span>}
                 </Button>
               );
             })}

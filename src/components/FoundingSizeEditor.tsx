@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { CalendarDays, CarFront, Check, House, Leaf, ArrowRight, ArrowLeft, Info, LockKeyhole } from 'lucide-react';
+import { Check, ArrowRight, ArrowLeft, Info, LockKeyhole } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CLEANING_BANDS, LAWN_BANDS, type CanonService, type CanonCadence, type CleaningSize, type SizeSelection } from '@/lib/pricing-canon';
 import { firstMissingSizeService } from '@/lib/foundingSizeEditor';
@@ -7,8 +7,6 @@ import { stepTitle } from '@/lib/membershipCard';
 import { FLOW, typicalLine } from '@/lib/foundingFlow';
 import { StepTitle, HomeScale, BathPill, FrequencySegment, LawnAerial, type ScaleOption } from '@/components/founding/FunnelParts';
 
-// Section header icons; the size pickers themselves use real photos (FunnelParts).
-const icons = { cleaning: House, lawn: Leaf, detailing: CarFront };
 type Props = {
   language: string; services: CanonService[]; bathrooms: string;
   frequencyFor: (service: CanonService) => CanonCadence | null;
@@ -54,7 +52,6 @@ export default function FoundingSizeEditor(p: Props) {
     </StepTitle>
     {p.header && <p className="fz-or"><span>{FLOW.orPick[lang]}</span></p>}
     {selected.map(service => {
-      const Icon = icons[service];
       const size = p.sizeFor(service);
       const cadence = p.frequencyFor(service);
       const options: ScaleOption[] = service === 'cleaning'
@@ -63,7 +60,7 @@ export default function FoundingSizeEditor(p: Props) {
           : [1, 2, 3].map(n => ({ value: n as SizeSelection, title: local(['Sedan', 'SUV', 'Truck · 3-row · Van'][n - 1], ['Sedán', 'SUV', 'Camioneta · 3 filas · Van'][n - 1]), range: '' }));
       const sizeLabel = service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño de la grama') : local('Vehicle size', 'Tamaño del vehículo');
       return <section key={service} ref={node => { sections.current[service] = node; }} className={`fz-service ${missing === service ? 'is-missing' : ''}`} data-service={service} data-size={size ?? ''} data-frequency={service === 'detailing' ? 'none' : cadence ?? ''} aria-labelledby={`founding-${service}-heading`}>
-        <header className="fz-head"><span className="fz-icon"><Icon aria-hidden="true" /></span><div><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu auto')}</h3><p>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu grama?') : local('What do you drive?', '¿Qué vehículo tienes?')}</p></div></header>
+        <header className="fz-head"><p className="fl-eyebrow">{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu auto')}</p><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu grama?') : local('What do you drive?', '¿Qué vehículo tienes?')}</h3></header>
         <div className="fz-body">
           {p.estimateNote?.[service] && <p className="fz-note" data-testid={`founding-estimate-${service}`}><Info aria-hidden="true" />{p.estimateNote[service]}</p>}
           {service === 'cleaning' && <>
@@ -83,7 +80,7 @@ export default function FoundingSizeEditor(p: Props) {
             <div className="fz-car"><LockKeyhole aria-hidden="true" /><span>{local('3 washes a month + 2 full details a year', '3 lavados al mes + 2 detalles completos al año')}</span><Check aria-hidden="true" /></div>
           </>}
           {service !== 'detailing' && <div className="fz-frequency">
-            <div className="fz-subhead"><CalendarDays aria-hidden="true" /><div><h4>{local('How often?', '¿Con qué frecuencia?')}</h4><p>{service === 'cleaning' ? local('Choose your cleaning frequency.', 'Elige la frecuencia de limpieza.') : local('Choose your lawn care frequency.', 'Elige la frecuencia del cuidado de la grama.')}</p></div></div>
+            <h4 className="fz-subhead">{local('How often?', '¿Con qué frecuencia?')}</h4>
             <FrequencySegment service={service} size={typeof size === 'number' ? size : null} cadence={cadence} onCadence={value => p.onCadence(service, value)} lang={lang} />
           </div>}
         </div>

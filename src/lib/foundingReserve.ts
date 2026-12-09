@@ -18,6 +18,12 @@ export const ZERO_TODAY: Copy = {
 export const BAR_TRUST: Copy = { en: "No card · Cancel anytime · 48-hr redo guarantee", es: "Sin tarjeta · Cancela cuando quieras · Garantía de 48 h" };
 /** A factual dollar-value comparison between gifts; never "best". */
 export const HIGHEST_VALUE: Copy = { en: "Highest value", es: "Mayor valor" };
+/** The single add-on worth the most gets the badge; when the top value is shared, none does. */
+export function highestValueKey(pool: readonly { key: string; price: number }[]): string | null {
+  const top = Math.max(0, ...pool.map(a => a.price));
+  const best = pool.filter(a => a.price === top);
+  return top > 0 && best.length === 1 ? best[0].key : null;
+}
 export const INCLUDED_TITLE: Copy = { en: "What's included", es: "Qué incluye" };
 /** How many included items the price step lists per service. */
 export const INCLUDED_ITEMS = 6;

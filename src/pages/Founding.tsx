@@ -2,7 +2,7 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
-import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
+import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
 import { splitFullName } from "@/lib/fullName";
 import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -36,6 +36,7 @@ import { CARD, STORY, stepTitle, welcomeLine } from '@/lib/membershipCard';
 import '@/styles/founding-membership.css';
 import '@/styles/brand-system.css';
 import '@/styles/founding-flow.css';
+import '@/styles/founding-layout.css';
 import FoundingCompactHeader from '@/components/FoundingCompactHeader';
 import { FOUNDING_STEPS, furthestOpenStep, canOpenStep, stepHash } from '@/lib/foundingSteps';
 import { firstMissingSizeService } from '@/lib/foundingSizeEditor';
@@ -97,7 +98,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 const heroMotionOk = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && !window.matchMedia(REDUCED).matches;
 const livingRoom = livingRoomAsset.url, tropicalLawn = tropicalLawnAsset.url, suvThumb = suvThumbAsset.url;
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
-import { ArrowLeft, ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Plus, Clock3, Gift, Home, Leaf, LockKeyhole, MapPin, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Plus, Clock3, Gift, Home, Leaf, LockKeyhole, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
 import { usePageOpen } from "@/hooks/usePageOpen";
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion";
@@ -438,7 +439,7 @@ export default function Founding() {
   const fromTotal = total + lines.reduce((n, l) => n + (l?.quote ? quoteFrom(l) : 0), 0);
   const giftCount = services.length >= 3 ? 2 : services.length === 2 ? 1 : 0;
   const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => services.includes(a.service));
-  const BEST_VALUE_GIFTS = new Set(['inside_kitchen_cabinets', 'tile_grout_scrub', 'leaf_debris_cleanup', 'interior_protect_condition']);
+  const topGift = highestValueKey(giftPool);
   const showPlanBar = s.step === "price" || (!!s.priceSeen && (s.step === "services" || s.step === "sizes"));
 
   // One exit-save prompt per browser session; the reservation itself never triggers it.
@@ -738,7 +739,8 @@ export default function Founding() {
   };
   const priceStartLine = startsLine(launchCfg, lang, services, 'long', true);
   // Live Founding Member card: a presentation of the same wizard state and quote lines, nothing priced here.
-  const storyStep = s.step === "services" || s.step === "sizes" || s.step === "price" || s.step === "reserve";
+  // The summary exists only from the Price step on, once it has real figures (never an empty placeholder card).
+  const summaryStep = s.step === "price" || s.step === "reserve";
   const yearlyOne = !!s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning';
   // Owner rule (Dec 9 2026): no price anywhere before the Price step; it is revealed there, with its value framing.
   const priceRevealed = !!s.priceSeen || s.step === "price" || s.step === "reserve" || s.step === "done";
@@ -769,7 +771,7 @@ export default function Founding() {
   };
   if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:welcomeLine(s.first,result?.number??null,FOUNDING_CAP,lang),card:<MembershipCard d={cardData} face="front" />,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
-    <div ref={motionRoot} className={`founding-landing art brand min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""} ${prices === null ? "ts-loading-prices" : ""}`}>
+    <div ref={motionRoot} className={`founding-landing art brand fl min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""} ${prices === null ? "ts-loading-prices" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
       <Helmet>
         <html lang={language} />
@@ -828,9 +830,9 @@ export default function Founding() {
 
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
       <main className="founding-landing-main">
-        <div className={`founding-quote-wrap ${storyStep ? "has-member-card" : ""}`}>
-          {/* On the price step the statement itself is on screen, so the pinned card bar steps aside. */}
-          {storyStep && s.step !== "price" && <MembershipCardBar d={cardData} />}
+        <div className={`founding-quote-wrap ${summaryStep ? "has-member-card" : ""}`} data-step={s.step}>
+          {/* The card appears only once it has real figures: the statement on Price, the pinned bar on Reserve. */}
+          {s.step === "reserve" && <MembershipCardBar d={cardData} />}
           <section ref={quoteCardRef} data-step={s.step} data-testid="founding-quote-card" data-step-dir={stepSeen.current.dir} aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
             {s.step !== "done" && s.step !== "sizes" && (() => {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
@@ -959,16 +961,14 @@ export default function Founding() {
                     const selected = services.includes(svc);
                     const img = <img data-brand-edit="true" src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />;
                     if (svc === 'detailing' && !carEnabled) return <CarLine key={svc} lang={lang} name={t(SVC_LABEL[svc])} onOpen={() => setCarListOpen(true)} />;
-                    const band = line?.service === 'cleaning' && typeof line.size === 'number' ? (language === 'es' ? cleaningBand(line.size)?.name.replace('Size','Tamaño').replace('Estate','Residencia') : cleaningBand(line.size)?.name) : '';
-                    const priced1 = selected && line && !line.quote;
+                    const detail = cardData.lines.find(l => l.service === svc)?.detail;
                     return <div key={svc} className="founding-service-row">
                       {img}
                       <Switch aria-label={t(SVC_LABEL[svc])} checked={selected} onCheckedChange={picked => picked ? addServiceAtPrice(svc) : set({ services: services.filter(x => x !== svc) })} />
                       <Button variant="ghost" className="founding-service-detail" onClick={() => selected ? go('sizes', { editingService: svc }) : addServiceAtPrice(svc)}>
-                        <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}{band ? <em className="founding-service-band"> · {band}</em> : null}</strong>
-                          {priced1 ? <small className="founding-price-line" data-testid={`founding-price-line-${svc}`}>{priceLine(line.monthly, svc === 'detailing' ? null : line.cadence, esL)}</small>
-                            : <small>{svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL[selected ? s.cadence[svc] : 'monthly'])}</small>}</span>
-                        {!priced1 && <b data-testid={line?.quote ? `founding-quote-from-${svc}` : undefined}>{line?.quote ? `${FLOW.from[lang]} ${money(quoteFrom(line))}${per}` : `${t('from')} ${money(SIZE_PRICES[svc][1])}${per}`}</b>}<ChevronRight aria-hidden="true" />
+                        <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong>
+                          <small data-testid={selected ? `founding-service-detail-${svc}` : undefined}>{selected && detail ? detail : svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL['monthly'])}</small></span>
+                        {!selected && <b>{`${t('from')} ${money(SIZE_PRICES[svc][1])}${per}`}</b>}<ChevronRight aria-hidden="true" />
                       </Button>
                     </div>;
                   })}
@@ -986,7 +986,7 @@ export default function Founding() {
                         const picked = s.gifts.includes(a.key);
                         return <Button key={a.key} variant="outline" type="button" aria-pressed={picked} className={`founding-addon-choice ${picked ? 'is-selected' : ''}`} onClick={() => set({ gifts: picked ? s.gifts.filter(g => g !== a.key) : [...s.gifts, a.key].slice(-giftCount) })}>
                           <img src={addonPhotos[`/src/assets/founding-addons/${a.key}.jpg`]} alt="" width={88} height={66} loading="lazy" />
-                          {BEST_VALUE_GIFTS.has(a.key) && <em className="founding-best-value">{HIGHEST_VALUE[lang]}</em>}
+                          {topGift === a.key && <em className="founding-best-value">{HIGHEST_VALUE[lang]}</em>}
                           <span><strong>{t(a.name)}</strong><small>{money(a.price)} {t("value")}</small></span><span className="founding-choice-check">{picked && <Check aria-hidden="true" />}</span>
                         </Button>;
                       })}
@@ -1080,7 +1080,10 @@ export default function Founding() {
               </div>
             )}
           </section>
-          {storyStep && <aside className="tm-rail" aria-label={CARD.open[lang]}><MembershipCard d={cardData} /></aside>}
+          {summaryStep && <aside className="tm-rail" data-testid="founding-summary" aria-label={CARD.open[lang]}><MembershipCard d={cardData} face="back" footer={s.step === "price" ? <div className="fl-summary-action">
+            <Button type="button" className="founding-plan-bar-cta" data-testid="founding-summary-cta" disabled={!ready} onClick={() => { track("price_cta_click", { source: "summary" }); go("reserve"); }}>{RESERVE_CTA[lang]}<ArrowRight aria-hidden="true" /></Button>
+            <small>{BAR_TRUST[lang]}</small>
+          </div> : undefined} /></aside>}
         </div>
 
         {/* BELOW THE FOLD */}
@@ -1230,9 +1233,8 @@ function AddressEstimateField({ zip, street, es, estimate, onStreet, onEstimate 
   };
   return (
     <div className="founding-address-estimate fa" data-testid="founding-address-estimate">
-      <label htmlFor="fa-street"><MapPin aria-hidden="true" />{FLOW.addressTitle[lang]}</label>
       <div className="founding-address-row">
-        <input id="fa-street" autoComplete="street-address" placeholder={es ? "Dirección, ej. 12345 SW 120 St" : "Street address, e.g. 12345 SW 120 St"} value={street} onChange={e => { onStreet(e.target.value); if (state === "missed") setState("idle"); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void lookup(); } }} />
+        <input id="fa-street" autoComplete="street-address" aria-label={FLOW.addressTitle[lang]} placeholder={FLOW.addressPlaceholder[lang]} value={street} onChange={e => { onStreet(e.target.value); if (state === "missed") setState("idle"); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void lookup(); } }} />
         <Button type="button" className="ts-btn ts-btn-primary fa-go" data-testid="founding-autosize-go" data-track="Size my home" disabled={street.trim().length < 5 || state === "busy"} onClick={() => void lookup()}>{state === "busy" ? (es ? "Buscando…" : "Looking up…") : FLOW.addressButton[lang]}</Button>
       </div>
       {current

@@ -334,8 +334,6 @@ const translations: Record<string, string> = {
   "Everything your home needs. One simple plan.": "Todo lo que tu hogar necesita. Un plan simple.",
 "Three essential services. One subscription. Zero coordination required. Your schedule, your frequency — handled automatically every month.":
     "Tres servicios esenciales. Una suscripción. Cero coordinación. Tu horario, tu frecuencia — todo corre solo cada mes.",
-  "⭐ Most Popular": "⭐ Más Popular",
-  "Most Popular": "Más Popular",
   "Best Value": "Mejor Precio",
   "Kitchen & bathroom cleaning": "Limpieza de cocina y baño",
   "Floors vacuumed & mopped": "Pisos aspirados y trapeados",
@@ -934,8 +932,8 @@ const translations: Record<string, string> = {
   "Please try again": "Intenta de nuevo",
 
   // Service cards (homepage)
-  "Most popular · Members often pair with lawn care":
-    "Más popular · Los miembros suelen combinarlo con el cuidado de la grama",
+  "Pairs with lawn care on one membership":
+    "Se combina con el cuidado de la grama en una sola membresía",
   "From $149/mo": "Desde $149/mes",
   "Biweekly from $256/mo": "Quincenal desde $256/mes",
   "Consistent interior care for a home that always feels reset. Handled on your schedule without lifting a finger.":

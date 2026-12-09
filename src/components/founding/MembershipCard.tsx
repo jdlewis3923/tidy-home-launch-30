@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Gift, Home, Leaf, CarFront, LockKeyhole, ShieldCheck } from "lucide-react";
 import AnimatedNumber from "@/components/motion/AnimatedNumber";
 import logo from "@/assets/tidy-official-logo.webp";
@@ -67,7 +67,7 @@ function Front({ d }: { d: MembershipCardData }) {
   </div>;
 }
 
-function Back({ d }: { d: MembershipCardData }) {
+function Back({ d, footer }: { d: MembershipCardData; footer?: ReactNode }) {
   return <div className="tm-face tm-back" data-face="back">
     <div className="tm-back-head"><b>{CARD.statement[d.lang]}</b><small>{d.visits}</small></div>
     <ul className="tm-rows">
@@ -81,16 +81,17 @@ function Back({ d }: { d: MembershipCardData }) {
       {d.founding && <p className="tm-seal"><LockKeyhole aria-hidden="true" />{CARD.seal[d.lang]}</p>}
       <p><ShieldCheck aria-hidden="true" />{CARD.guarantee[d.lang]}</p>
     </div>
+    {footer}
   </div>;
 }
 
-/** The card itself. `face` defaults to the back on the price step (the statement) and the front elsewhere. */
-export function MembershipCard({ d, face, className = "" }: { d: MembershipCardData; face?: "front" | "back"; className?: string }) {
+/** The card itself. `face` defaults to the statement on the price and reserve steps (real figures only) and the front elsewhere. */
+export function MembershipCard({ d, face, className = "", footer }: { d: MembershipCardData; face?: "front" | "back"; className?: string; /** Shown under the statement (the desktop summary carries the reserve button). */ footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useSheen(ref);
-  const side = face ?? (d.step === "price" ? "back" : "front");
+  const side = face ?? (d.step === "price" || d.step === "reserve" ? "back" : "front");
   return <div ref={ref} className={`tm-card ${d.step === "done" ? "is-done" : ""} ${className}`} data-testid="member-card" data-side={side}>
-    <div className="tm-flip" key={side}>{side === "back" ? <Back d={d} /> : <Front d={d} />}</div>
+    <div className="tm-flip" key={side}>{side === "back" ? <Back d={d} footer={footer} /> : <Front d={d} />}</div>
   </div>;
 }
 

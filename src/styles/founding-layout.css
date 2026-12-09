@@ -1,0 +1,130 @@
+/* /founding layout pass (Dec 9 2026, owner): one grid shared by header, stepper and content; one surface level;
+   one price summary; yellow only on the primary button and selected check badges. Tokens only.
+   Scoped `#root .brand.fl` so specificity, not load order, decides. */
+#root .brand.fl { --fl-container: 1040px; --fl-col: 640px; --fl-content: 620px; --fl-summary: 360px; --fl-gap: var(--space-8); --fl-section: var(--space-12); --fl-pad: var(--card-pad); --fl-line: hsl(var(--role-ink) / .1); }
+@media (min-width: 1024px) { #root .brand.fl { --fl-section: var(--space-16); --fl-pad: var(--space-6); } }
+
+/* ── 1. One grid ── */
+#root .brand.fl .founding-compact-inner { width: min(100% - 40px, var(--fl-container)); }
+#root .brand.fl .founding-quote-wrap:not([data-step="zip"]):not([data-step="done"]) { display: block; width: min(100% - 28px, var(--fl-col)); margin-inline: auto; transform: none; }
+#root .brand.fl .tm-rail { display: none; }
+@media (min-width: 1024px) {
+  #root .brand.fl .founding-quote-wrap.has-member-card[data-step][data-step] { display: grid; width: min(100% - 40px, calc(var(--fl-content) + var(--fl-summary) + var(--fl-gap))); grid-template-columns: minmax(0, var(--fl-content)) var(--fl-summary); align-items: start; gap: var(--fl-gap); }
+  #root .brand.fl .has-member-card > .tm-rail { display: block; position: sticky; top: var(--space-6); grid-column: 2; }
+  #root .brand.fl .has-member-card > .founding-quote-card { grid-column: 1; grid-row: 1; }
+  #root .brand.fl :is(.tm-inline, .tm-bar) { display: none; }
+  /* Desktop: the sticky summary carries the button, so the floating bar steps aside. */
+  #root .brand.fl .founding-plan-bar { display: none; }
+  #root .brand.fl.founding-has-plan-bar { padding-bottom: 0; }
+}
+
+/* ── 2. One surface level: the step card is the only container; inside it, only options are bordered ── */
+#root .brand.fl .founding-quote-card[data-step]:not([data-step="zip"]):not([data-step="done"]) { border: 0; border-radius: var(--radius-lg); background: hsl(var(--role-raised)); padding: var(--fl-pad); box-shadow: var(--elev-2); }
+#root .brand.fl .fl-eyebrow, #root .brand.fl .founding-quote-card .fc-sec .fc-eyebrow { margin: 0 0 var(--space-1); color: hsl(var(--role-ink) / .62); font-family: var(--font-body); font-size: var(--fs-eyebrow); font-weight: 700; letter-spacing: var(--track-eyebrow); line-height: var(--lh-eyebrow); text-transform: uppercase; }
+#root .brand.fl .st-eyebrow::before { background: hsl(var(--role-ink) / .28); }
+
+/* Size step sections: eyebrow + heading, a divider between services, no bands */
+#root .brand.fl .fz-service { overflow: visible; margin-top: var(--fl-section); border-radius: 0; background: transparent; box-shadow: none; }
+#root .brand.fl .fz-or + .fz-service { margin-top: var(--space-6); }
+#root .brand.fl .fz-service + .fz-service { margin-top: calc(var(--fl-section) / 2); border-top: 1px solid var(--fl-line); padding-top: calc(var(--fl-section) / 2); }
+#root .brand.fl .fz-service.is-missing { border-radius: var(--radius-md); box-shadow: 0 0 0 3px hsl(var(--role-action) / .5); }
+#root .brand.fl .fz-head { display: block; background: none; padding: 0; color: hsl(var(--role-ink)); }
+#root .brand.fl .fz-head h3 { margin: 0; color: hsl(var(--role-ink)); font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); }
+#root .brand.fl .fz-body { padding: var(--space-4) 0 0; }
+#root .brand.fl .fz-frequency { margin: var(--space-8) 0 0; background: none; padding: 0; color: hsl(var(--role-ink)); }
+#root .brand.fl .fz-frequency h4.fz-subhead { display: block; margin: 0 0 var(--space-3); color: hsl(var(--role-ink)); font-family: var(--font-display); font-size: var(--fs-h4); font-weight: 700; line-height: var(--lh-h4); }
+#root .brand.fl .fz-note { color: hsl(var(--role-ink) / .7); }
+/* Address: one line, no panel */
+#root .brand.fl .fa { margin: var(--space-4) 0 0; border: 0; border-radius: 0; background: none; padding: 0; }
+#root .brand.fl .fa .founding-address-row { display: flex; flex-direction: row; align-items: stretch; gap: var(--space-2); margin: 0; }
+#root .brand.fl .fa .founding-address-row input { min-width: 0; flex: 1; min-height: 52px; }
+#root .brand.fl .fa .founding-address-row .fa-go { width: auto; flex: none; --btn-h: 52px; --btn-px: var(--space-4); }
+#root .brand.fl .fa .fa-confirm { margin-top: var(--space-2); font-size: .74rem; font-weight: 500; line-height: 1.35; }
+/* Size footer: back and the button on the page surface, not a navy bar */
+#root .brand.fl .fz-footer { margin-top: var(--fl-section); border-radius: 0; background: hsl(var(--role-raised)); padding: var(--space-3) 0 0; color: hsl(var(--role-ink)); box-shadow: none; grid-template-columns: 44px minmax(0, 1fr); border-top: 1px solid var(--fl-line); }
+#root .brand.fl .fz-footer .fz-plan { display: none; }
+#root .brand.fl .founding-quote-card .fz-back { border-color: hsl(var(--role-ink) / .2); color: hsl(var(--role-ink)); }
+#root .brand.fl .founding-quote-card .fz-continue { width: 100%; justify-content: center; }
+@media (max-width: 767px) {
+  #root .brand.fl .fz-footer { position: sticky; bottom: 0; z-index: 20; margin-inline: calc(var(--fl-pad) * -1); padding: var(--space-3) var(--fl-pad) calc(var(--space-3) + env(safe-area-inset-bottom)); box-shadow: 0 -8px 20px -14px hsl(var(--role-ink) / .3); }
+}
+
+/* Price step sections */
+#root .brand.fl .pr > :is(.fc-pros, .founding-services-title, .fc-sec, .founding-gift-panel, .fc-faq, .fc-contact) { margin-top: var(--fl-section); }
+#root .brand.fl .pr .founding-services-title { margin-bottom: var(--space-3); }
+#root .brand.fl .pr .founding-gift-panel { border: 0; border-radius: 0; background: none; padding: 0; box-shadow: none; }
+/* What's included: flat rows. Closed = 64px thumbnail + name + chevron; open = the photo beside its list. */
+#root .brand.fl .pr .fc-included { gap: 0; }
+#root .brand.fl .pr .fc-included .fc-head { margin-bottom: var(--space-3); }
+#root .brand.fl .pr .fc-inc-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); overflow: visible; border: 0; border-top: 1px solid var(--fl-line); border-radius: 0; background: none; padding: var(--space-4) 0; box-shadow: none; }
+#root .brand.fl .pr .fc-inc-card:last-of-type { border-bottom: 1px solid var(--fl-line); }
+#root .brand.fl .pr .fc-inc-card .fc-photo { min-height: 0; aspect-ratio: 16 / 8; border-radius: var(--radius-md); }
+#root .brand.fl .pr .fc-inc-card .fc-included-item { padding: 0; }
+#root .brand.fl .pr .fc-inc-card .tidy-expander-trigger { padding: 0; font-family: var(--font-display); font-size: var(--fs-h4); }
+#root .brand.fl .pr .fc-inc-card:has(.tidy-expander:not(.is-open)) { grid-template-columns: 64px minmax(0, 1fr); align-items: center; padding: var(--space-2) 0; }
+#root .brand.fl .pr .fc-inc-card:has(.tidy-expander:not(.is-open)) .fc-photo { width: 64px; height: 64px; aspect-ratio: 1; border-radius: var(--radius-sm); }
+@media (min-width: 768px) {
+  #root .brand.fl .pr .fc-inc-card:has(.tidy-expander.is-open) { grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+  #root .brand.fl .pr .fc-inc-card:has(.tidy-expander.is-open) .fc-photo { aspect-ratio: 4 / 5; }
+}
+
+/* ── 4. Summary: statement + button on desktop ── */
+#root .brand.fl .fl-summary-action { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+#root .brand.fl .fl-summary-action .founding-plan-bar-cta { width: 100%; }
+#root .brand.fl .fl-summary-action small { color: hsl(0 0% 100% / .74); font-size: .72rem; line-height: 1.4; text-align: center; }
+
+/* ── 5. Accent discipline: yellow stays on the primary button and selected check badges ── */
+#root .brand.fl .fs-from { color: hsl(0 0% 100% / .88); font-size: .95rem; font-weight: 600; }
+#root .brand.fl .fs-card.is-selected .fs-state { background: hsl(0 0% 100%); }
+#root .brand.fl .founding-bundle-callout { border: 0; border-radius: var(--radius-md); background: hsl(var(--role-tint)); color: hsl(var(--role-ink)); box-shadow: none; animation: none; }
+#root .brand.fl .founding-bundle-callout :is(small, .founding-bundle-text) { color: hsl(var(--role-ink)); }
+#root .brand.fl .fs-hint { background: hsl(var(--role-tint)); }
+#root .brand.fl .fc-scarcity { border: 0; background: hsl(var(--role-tint)); color: hsl(var(--role-ink)); }
+#root .brand.fl .fq-chip { background: none; color: hsl(var(--role-ink) / .66); }
+#root .brand.fl .founding-best-value { background: hsl(var(--role-ink)); color: hsl(0 0% 100%); }
+#root .brand.fl .founding-service-row button[role="switch"][data-state="checked"] { background: hsl(var(--role-ink)); box-shadow: none; }
+#root .brand.fl .tm-seal { border: 1px solid hsl(0 0% 100% / .2); background: hsl(0 0% 100% / .08); color: hsl(0 0% 100%); box-shadow: none; }
+#root .brand.fl .tm-back :is(.tm-back-head b, .tm-rows strong, .tm-total i, .tm-perk svg) { color: hsl(0 0% 100% / .86); }
+#root .brand.fl .founding-services-title h2::after { content: none; }
+#root .brand.fl .fc-pros .fc-eyebrow { color: hsl(0 0% 100% / .7); }
+#root .brand.fl .fc-pros li > span { background: hsl(0 0% 100% / .12); color: hsl(0 0% 100%); }
+#root .brand.fl .hs-caption small { color: hsl(0 0% 100% / .86); }
+#root .brand.fl .founding-refer-line svg { color: hsl(var(--role-ink) / .7); }
+
+/* ── 7. Header lockup: circle logo + HOME CONCIERGE (the logo already says TIDY®) ── */
+#root .brand.fl .founding-compact-brand .tidy-wordmark.is-tag-only .tidy-wordmark-tag { margin-right: 0; font-size: 13px; letter-spacing: .22em; }
+@media (max-width: 767px) { #root .brand.fl .founding-compact-brand .tidy-wordmark.is-tag-only .tidy-wordmark-tag { font-size: 10.5px; letter-spacing: .18em; } }
+#root .brand.fl .tm-assure .tm-seal svg { color: hsl(0 0% 100% / .86); }
+#root .brand.fl .tm-assure svg { color: hsl(0 0% 100% / .86); }
+@media (max-width: 767px) { #root .brand.fl .fa .founding-address-row .fa-go { --btn-px: 14px; --btn-fs: .88rem; } #root .brand.fl .fa .founding-address-row input { padding-inline: var(--space-3); } }
+
+/* ── Gutters and the remaining nested panels ── */
+@media (max-width: 767px) {
+  #root .brand.fl .founding-compact-inner, #root .brand.fl .founding-quote-wrap:not([data-step="zip"]):not([data-step="done"]) { width: calc(100% - var(--space-8)); }
+}
+#root .brand.fl .pr .founding-services-title h2 { margin: 0; padding: 0; font-family: var(--font-display); font-size: var(--fs-h3); line-height: var(--lh-h3); }
+#root .brand.fl .founding-gift-heading > svg { width: var(--icon-lg); height: var(--icon-lg); border-radius: 0; background: none; padding: 0; color: hsl(var(--role-ink) / .7); box-shadow: none; }
+#root .brand.fl .founding-gift-heading h3 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); }
+#root .brand.fl .pr .fc-reviews-sec { border-radius: 0; background: none; padding: 0; }
+#root .brand.fl .pr .fc-reviews li { border: 1px solid hsl(var(--role-line)); box-shadow: none; }
+#root .brand.fl .fc-quote-mark { color: hsl(var(--role-ink) / .18); fill: hsl(var(--role-ink) / .06); }
+#root .brand.fl .pr > :is(.founding-text-price-toggle, .founding-back) { display: flex; width: fit-content; margin-top: var(--space-4); }
+#root .brand.fl .founding-quote-card :is(.fs-zip, .founding-back, .founding-text-price-toggle, .founding-faq-link) { box-shadow: none; }
+/* Reserve: the form's own total is the phone summary; on desktop the sticky summary already shows it. */
+#root .brand.fl .rs .founding-reserve-summary { border: 0; border-radius: var(--radius-md); background: hsl(var(--role-tint)); box-shadow: none; }
+#root .brand.fl .rs .founding-reserve-total { border-color: var(--fl-line); color: hsl(var(--role-ink)); }
+#root .brand.fl .rs .founding-reserve-total :is(span, strong), #root .brand.fl .rs .founding-reserve-summary .fc-summary-line { color: hsl(var(--role-ink)); }
+#root .brand.fl .rs .founding-reserve-summary svg { color: hsl(var(--role-ink) / .7); }
+#root .brand.fl .rs-head::before { background: hsl(var(--role-ink) / .28); }
+#root .brand.fl .founding-after-compact li > span:first-child { background: hsl(var(--role-ink) / .1); color: hsl(var(--role-ink)); }
+@media (min-width: 1024px) { #root .brand.fl .rs .founding-reserve-total { display: none; } }
+#root .brand.fl .pr .founding-services-title { padding-inline: 0; }
+#root .brand.fl .founding-plan-bar-total small, #root .brand.fl .tm-bar :is(.tm-bar-copy b, .tm-bar-total i, .tm-bar-chips i) { color: hsl(0 0% 100% / .82); }
+#root .brand.fl .pr .founding-services-title { margin-inline: 0; }
+#root .brand.fl .founding-billing-toggle > button[aria-pressed="true"]:hover { background: hsl(var(--role-tint)); color: hsl(var(--role-ink)); }
+/* ZIP step: same column, heading on the card surface instead of a navy band */
+#root .brand.fl .founding-quote-wrap[data-step="zip"] { width: min(100% - var(--space-8), var(--fl-col)); }
+#root .brand.fl .founding-quote-card > .checkout-header-band { overflow: visible; margin-bottom: var(--space-3); border-radius: 0; background: none; color: hsl(var(--role-ink)); box-shadow: none; }
+#root .brand.fl .founding-quote-card > .checkout-header-band::after { content: none; }
+#root .brand.fl .founding-quote-card > .checkout-header-band > div { max-width: none; padding: 0; }
+#root .brand.fl .founding-quote-card > .checkout-header-band h2 { color: hsl(var(--role-ink)); font-family: var(--font-display); font-size: var(--fs-h2); line-height: var(--lh-h2); }

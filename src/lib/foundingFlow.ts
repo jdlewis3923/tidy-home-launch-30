@@ -38,6 +38,7 @@ export const FLOW = {
   included: { en: "See everything included", es: "Ver todo lo que incluye" } as Copy,
   includedLead: { en: "Exactly what each visit includes and doesn't.", es: "Exactamente lo que incluye y no incluye cada visita." } as Copy,
   addressTitle: { en: "Use my address to size my home", es: "Usa mi dirección para medir mi casa" } as Copy,
+  addressPlaceholder: { en: "Street address", es: "Tu dirección" } as Copy,
   addressButton: { en: "Size my home", es: "Medir mi casa" } as Copy,
   confirm: { en: "We confirm your size from county records before anything is charged.", es: "Confirmamos tu tamaño con los registros del condado antes de cualquier cobro." } as Copy,
   orPick: { en: "Or pick the closest", es: "O elige el más cercano" } as Copy,
