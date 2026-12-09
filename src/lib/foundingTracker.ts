@@ -5,6 +5,8 @@
 type Ctx = { session: string; src: string | null; zip: string | null; lang: string; step: string };
 type Row = { session_id: string; event: string; step: string | null; src: string | null; zip: string | null; lang: string; detail: Record<string, unknown>; ms: number | null; user_agent: string };
 
+import { repeatedTapDetector } from "./foundingFlow";
+
 const URL_BASE = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 let ctx: Ctx | null = null;
@@ -16,6 +18,7 @@ const focusAt = new Map<string, number>();
 let installed = false;
 let errorsSent = 0;
 let bearer: string | null = null;
+const repeated = repeatedTapDetector();
 /** Signed-in visitors (admins) send their token so the database marks their rows as test. */
 export function setTrackerToken(token: string | null) { bearer = token; }
 
@@ -54,6 +57,8 @@ function stepTime(step: string | undefined) {
   const ms = Date.now() - stepAt;
   stepAt = Date.now();
   if (step && ms >= 1000) track("step_time", { seconds: Math.round(ms / 1000) }, ms, step);
+  // Hesitation on the two steps where visitors stall, in milliseconds; rows for one visit add up.
+  if ((step === "services" || step === "sizes") && ms >= 1000) track(`${step}_dwell_ms`, {}, ms, step);
 }
 
 const labelOf = (el: Element) => (el.getAttribute("data-track") || el.getAttribute("aria-label") || (el as HTMLElement).innerText || "").replace(/\s+/g, " ").trim().slice(0, 60);
@@ -76,6 +81,9 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
       if (el.getAttribute('data-track')?.startsWith('Bathrooms ')) detail.bathrooms = el.getAttribute('data-track')?.slice(10);
     }
     if (label) track("click", detail);
+    // The same control tapped 3 times within 5 seconds: the visitor did not see it respond.
+    const taps = label ? repeated(`${ctx?.step}|${label}`, Date.now()) : null;
+    if (taps) track("repeated_tap", { label, count: taps });
   };
   const onFocus = (e: Event) => {
     const el = e.target as Element;

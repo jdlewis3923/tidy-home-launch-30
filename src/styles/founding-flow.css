@@ -1,0 +1,89 @@
+/* /founding Services → Size → Price flow (Dec 9 2026): tappable service cards, slim Car Care line,
+   address-first size step, a price on every option and the live total. Brand tokens only. */
+
+/* ── Services step ── */
+#root .brand .fs { display: grid; gap: var(--space-3); justify-items: stretch; }
+#root .brand .fs > .fs-zip { justify-self: center; }
+#root .brand .fs-list { display: grid; gap: var(--space-3); margin-top: 0; }
+#root .brand .fs-list > .founding-bundle-callout { order: 4; margin: 0; }
+#root .brand .fs-card { position: relative; z-index: 0; order: 0; display: flex; min-height: 148px; align-items: flex-end; overflow: hidden; border: 0; border-radius: var(--radius-lg); background: hsl(var(--role-ink)); padding: calc(var(--space-3) + 44px) var(--space-4) var(--space-4); color: hsl(0 0% 100%); text-align: left; cursor: pointer; box-shadow: var(--elev-1); outline: 3px solid transparent; outline-offset: 2px; -webkit-tap-highlight-color: transparent; transition: transform var(--motion-press) var(--ease-brand), outline-color var(--motion-hover) var(--ease-brand), box-shadow var(--motion-hover) var(--ease-brand); }
+#root .brand .fs-card > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: saturate(.8) brightness(.86); transition: filter var(--motion-ui) var(--ease-brand), transform var(--motion-reveal) var(--ease-brand); }
+#root .brand .fs-card[data-service="lawn"] > img { object-position: center 70%; }
+#root .brand .fs-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, hsl(var(--role-ink) / .08) 0%, hsl(var(--role-ink) / .5) 45%, hsl(var(--role-ink) / .94) 100%); }
+#root .brand .fs-card:active { transform: scale(.98); }
+#root .brand .fs-card:focus-visible { outline-color: hsl(var(--role-action)); }
+#root .brand .fs-card.is-selected { outline-color: hsl(var(--role-ink)); box-shadow: var(--elev-3); }
+#root .brand .fs-card.is-selected > img { filter: none; transform: scale(1.03); }
+#root .brand .fs-copy { display: grid; gap: 2px; min-width: 0; }
+#root .brand .fs-copy strong { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; letter-spacing: -.015em; line-height: 1.15; }
+#root .brand .fs-from { color: hsl(var(--role-accent)); font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+#root .brand .fs-copy small { color: hsl(0 0% 100% / .86); font-size: .78rem; line-height: 1.35; }
+#root .brand .fs-state { position: absolute; top: var(--space-3); right: var(--space-3); display: inline-flex; min-height: 36px; align-items: center; gap: 6px; border-radius: var(--radius-pill); background: hsl(0 0% 100%); padding: 0 14px 0 6px; color: hsl(var(--role-ink)); font-size: .84rem; font-weight: 800; box-shadow: var(--elev-1); transition: background-color var(--motion-hover) var(--ease-brand); }
+#root .brand .fs-state i { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: hsl(var(--role-ink) / .1); }
+#root .brand .fs-state svg { width: 16px; height: 16px; stroke-width: 2.6; }
+#root .brand .fs-card.is-selected .fs-state { background: hsl(var(--role-accent)); }
+#root .brand .fs-card.is-selected .fs-state i { background: hsl(var(--role-ink)); color: hsl(var(--role-accent)); animation: fs-pop var(--motion-ui) var(--ease-brand) both; }
+#root .brand .fs-list.is-nudged .fs-card { animation: fs-nudge var(--motion-reveal) var(--ease-brand) both; }
+#root .brand .fs-list.is-nudged .fs-card:nth-child(2) { animation-delay: 70ms; }
+#root .brand .fs-car { display: flex; min-height: 44px; width: 100%; align-items: center; justify-content: center; gap: var(--space-2); border: 0; background: transparent; padding: 0 var(--space-2); color: hsl(var(--role-ink) / .7); font-size: .84rem; font-weight: 600; cursor: pointer; }
+#root .brand .fs-car svg { width: 16px; height: 16px; flex: none; }
+#root .brand .fs-car u { color: hsl(var(--role-action)); text-underline-offset: 3px; }
+#root .brand .fs-hint { margin: 0; border-radius: var(--radius-md); background: hsl(var(--role-accent) / .22); padding: var(--space-2) var(--space-3); color: hsl(var(--role-ink)); font-size: .9rem; font-weight: 700; text-align: center; }
+#root .brand .fs-cta[aria-disabled="true"] { opacity: .55; }
+#root .brand .fs-included { justify-self: center; min-height: 44px; border: 0; background-color: transparent; padding: 0 var(--space-2); color: hsl(var(--role-ink) / .78); font-size: .88rem; font-weight: 600; cursor: pointer; }
+#root .brand .fs-trust { border-top: 0; padding-top: 0; text-align: center; }
+#root .brand .fs-car-row { order: 3; }
+.fs-scope + .fs-scope { margin-top: var(--space-6); }
+.fs-scope h3 { margin: 0 0 var(--space-3); font-size: 1.1rem; font-weight: 800; }
+#root .brand .founding-step-bar > button[aria-disabled="true"] { opacity: 1; background: hsl(var(--muted)); color: hsl(var(--role-ink) / .72); box-shadow: none; }
+@media (max-width: 767px) { #root .brand.founding-has-step-bar .fs-cta { display: none; } }
+@media (min-width: 768px) {
+  #root .brand .fs-list { grid-template-columns: 1fr 1fr; }
+  #root .brand .fs-list > .founding-bundle-callout, #root .brand .fs-car-row { grid-column: 1 / -1; }
+  #root .brand .fs-card { min-height: 220px; }
+}
+@media (hover: hover) { #root .brand .fs-card:hover:not(.is-selected) { box-shadow: var(--elev-2); } #root .brand .fs-card:hover > img { filter: none; } }
+
+/* ── Size step ── */
+#root .brand .fz-total { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-3) 0 0; border-radius: var(--radius-md); background: hsl(var(--role-ink)); padding: var(--space-3) var(--space-4); color: hsl(0 0% 100%); }
+#root .brand .fz-total > span { font-size: .78rem; font-weight: 600; opacity: .8; }
+#root .brand .fz-total strong { margin-left: auto; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+#root .brand .fz-total strong small { font-size: .8rem; font-weight: 600; opacity: .8; }
+#root .brand .fz-total em { border-radius: var(--radius-pill); background: hsl(var(--role-accent)); padding: 3px 9px; color: hsl(var(--role-ink)); font-size: .7rem; font-style: normal; font-weight: 800; white-space: nowrap; }
+#root .brand .fa { margin: var(--space-3) 0 0; border: 1.5px solid hsl(var(--role-ink) / .14); border-radius: var(--radius-md); background: hsl(var(--role-tint)); padding: var(--space-4); }
+#root .brand .fa > label { display: flex; align-items: center; gap: var(--space-2); color: hsl(var(--role-ink)); font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; }
+#root .brand .fa > label svg { width: 20px; height: 20px; flex: none; color: hsl(var(--role-action)); }
+#root .brand .fa .founding-address-row { margin-top: var(--space-3); }
+#root .brand .fa .founding-address-row input { min-height: 52px; border-width: 1.5px; }
+#root .brand .fa .fa-go { --btn-h: 52px; }
+#root .brand .fa-confirm { display: flex; align-items: flex-start; gap: 6px; margin-top: var(--space-3); color: hsl(var(--role-ink) / .78); font-size: .78rem; font-weight: 600; }
+#root .brand .fa-confirm svg { width: 15px; height: 15px; flex: none; margin: 1px 0 0; color: hsl(var(--role-action)); }
+#root .brand .fz-or { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0 var(--space-1); color: hsl(var(--role-ink) / .66); font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+#root .brand .fz-or::before, #root .brand .fz-or::after { content: ""; height: 1px; flex: 1; background: hsl(var(--role-ink) / .14); }
+#root .brand .fz-legend { margin: var(--space-2) 0 0; color: hsl(var(--role-ink) / .66); font-size: .72rem; font-weight: 600; text-align: center; }
+#root .brand .hs-price { color: hsl(var(--role-ink)); font-size: .68rem; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+#root .brand .hs-stop:not([aria-checked="true"]) .hs-price { opacity: .72; }
+#root .brand .la-price { margin-top: 2px; font-size: .86rem; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+#root .brand .vc-price { margin-left: auto; font-size: .98rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@keyframes fs-pop { from { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); } to { transform: none; opacity: 1; } }
+@keyframes fs-nudge { 30% { transform: translateY(-4px); outline-color: hsl(var(--role-accent)); } to { transform: none; } }
+/* Frequency rows: name, monthly price and check on one line; the saving chip sits beneath. */
+#root .brand .vc-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-2); row-gap: var(--space-1); }
+#root .brand .vc-top .vc-chip { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+#root .brand .vc-top .vc-price { margin-left: 0; }
+#root .brand .fz-total strong, #root .brand .fz-total strong small { color: hsl(0 0% 100%); }
+#root .brand .fz-total.fz-total > strong { color: hsl(0 0% 100%); font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1; }
+#root .brand .fz-total.fz-total > strong small { color: hsl(0 0% 100% / .8); font-size: .8rem; font-weight: 600; }
+/* Phones: the two service cards come straight after the title, so both are on the first screen; notices follow. */
+@media (max-width: 767px) {
+  #root .brand .founding-quote-card[data-step="services"] { display: flex; flex-direction: column; }
+  #root .brand .founding-quote-card[data-step="services"] > .fs { order: 1; margin-top: var(--space-3); }
+  #root .brand .founding-quote-card[data-step="services"] > :is(.founding-partner-banner, .founding-live-count, .tidy-capacity-track) { order: 2; margin-top: var(--space-3); }
+  #root .brand .fs-card { min-height: 136px; }
+}
+/* Wider screens show the three frequencies side by side, so the price takes its own line. */
+@media (min-width: 768px) {
+  #root .brand .vc-top { grid-template-columns: minmax(0, 1fr) auto; }
+  #root .brand .vc-top .vc-price { grid-column: 1 / -1; grid-row: 2; }
+  #root .brand .vc-top .vc-chip { grid-row: 3; }
+}

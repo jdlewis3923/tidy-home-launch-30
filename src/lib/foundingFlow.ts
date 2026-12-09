@@ -1,0 +1,72 @@
+/**
+ * /founding Services → Size → Price flow (owner brief, Dec 9 2026): pre-filled choices, the rule for
+ * skipping the size step, the wording of the service cards and size step, and the repeated-tap detector.
+ * Presentation and defaults only: every price still comes from the wizard's one quote path.
+ */
+import { cleaningBand, cleaningSizeFromRange, type CanonCadence, type CleaningSize, type SizeSelection } from "./pricing-canon";
+
+type Lang = "en" | "es";
+type Copy = Record<Lang, string>;
+
+/** Pre-filled so "See my price" works on the first tap; still editable, still confirmed before any charge. */
+export const DEFAULT_SIZE = { cleaning: 2, lawn: 2 } as const;
+export const DEFAULT_CADENCE: CanonCadence = "biweekly";
+
+/** One service with complete (pre-filled) choices goes straight from Services to Price. */
+export const canSkipSizes = (serviceCount: number, sizesDone: boolean) => serviceCount === 1 && sizesDone;
+
+export const FLOW = {
+  seePrice: { en: "See my price", es: "Ver mi precio" } as Copy,
+  hint: { en: "Tap a service above", es: "Toca un servicio arriba" } as Copy,
+  add: { en: "Add", es: "Agregar" } as Copy,
+  added: { en: "Added", es: "Agregado" } as Copy,
+  carSoon: { en: "coming soon", es: "próximamente" } as Copy,
+  carNotify: { en: "Get notified", es: "Avísame" } as Copy,
+  included: { en: "See everything included", es: "Ver todo lo que incluye" } as Copy,
+  includedLead: { en: "Exactly what each visit includes and doesn't.", es: "Exactamente lo que incluye y no incluye cada visita." } as Copy,
+  addressTitle: { en: "Use my address to size my home", es: "Usa mi dirección para medir mi casa" } as Copy,
+  addressButton: { en: "Size my home", es: "Medir mi casa" } as Copy,
+  confirm: { en: "We confirm your size from county records before anything is charged.", es: "Confirmamos tu tamaño con los registros del condado antes de cualquier cobro." } as Copy,
+  orPick: { en: "Or pick the closest", es: "O elige el más cercano" } as Copy,
+  total: { en: "Your plan so far", es: "Tu plan hasta ahora" } as Copy,
+  zero: { en: "$0 today", es: "$0 hoy" } as Copy,
+  quote: { en: "Custom quote", es: "Cotización personalizada" } as Copy,
+};
+
+const CADENCE: Record<CanonCadence, Copy> = {
+  monthly: { en: "once a month", es: "una vez al mes" },
+  biweekly: { en: "every 2 weeks", es: "cada 2 semanas" },
+  weekly: { en: "weekly", es: "cada semana" },
+};
+/** Legend under the size options: which frequency the prices shown are for. */
+export const pricesAt = (cadence: CanonCadence, lang: Lang) =>
+  lang === "es" ? `Precio mensual · ${CADENCE[cadence].es}` : `Monthly price · ${CADENCE[cadence].en}`;
+
+const bandName = (size: CleaningSize, lang: Lang) => {
+  const name = cleaningBand(size)?.name ?? "";
+  return lang === "es" ? name.replace("Size", "Tamaño").replace("Estate", "Residencia") : name;
+};
+
+/** How the bathroom count changes the size (and so the price), in one line under the stepper. */
+export function bathNote(range: SizeSelection | null, baths: string, lang: Lang, price?: string | null): string {
+  if (typeof range !== "number" || !baths) return "";
+  const band = cleaningBand(range);
+  if (!band) return "";
+  const priced = cleaningSizeFromRange(range, Number(baths));
+  if (priced === range) return lang === "es" ? `Hasta ${band.baths} baños entran en ${bandName(range, lang)}.` : `Up to ${band.baths} bathrooms fit ${bandName(range, lang)}.`;
+  if (priced === "quote") return lang === "es" ? `Con ${baths} baños, tu casa necesita una cotización personalizada.` : `With ${baths} bathrooms, your home needs a custom quote.`;
+  const tail = price ? ` · ${price}` : "";
+  return lang === "es" ? `Con ${baths} baños, tu casa se cotiza como ${bandName(priced as CleaningSize, lang)}${tail}.` : `${baths} bathrooms prices your home as ${bandName(priced as CleaningSize, lang)}${tail}.`;
+}
+
+/** Reports once when the same target is tapped `threshold` times inside `windowMs`. */
+export function repeatedTapDetector(threshold = 3, windowMs = 5000) {
+  let key = "";
+  let times: number[] = [];
+  return (target: string, now: number): number | null => {
+    if (target !== key) { key = target; times = []; }
+    times = times.filter(t => now - t <= windowMs);
+    times.push(now);
+    return times.length === threshold ? threshold : null;
+  };
+}
