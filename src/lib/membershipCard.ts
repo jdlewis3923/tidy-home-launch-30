@@ -73,7 +73,6 @@ export const STORY = {
   baths: { en: "Bathrooms", es: "Baños" } as Copy,
   next8: { en: "Your next 8 weeks", es: "Tus próximas 8 semanas" } as Copy,
   week: { en: "Wk", es: "Sem" } as Copy,
-  popular: { en: "Most popular", es: "Más popular" } as Copy,
   visits8: (n: number, lang: Lang) => lang === "es" ? `${n} visitas en 8 semanas` : `${n} visits in 8 weeks`,
   aerial: { en: "We measure grass only, from above.", es: "Medimos solo la grama, desde arriba." } as Copy,
   perks: { en: "Choose your free perk", es: "Elige tu beneficio gratis" } as Copy,

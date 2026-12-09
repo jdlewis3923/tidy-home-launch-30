@@ -91,3 +91,27 @@
 @media (max-width: 767px) {
   :lang(es) #root .brand .hs-stop b { max-width: 100%; font-size: .62rem; hyphens: manual; }
 }
+
+/* ── Size step (Dec 9 2026): size cards with their usual bedrooms/bathrooms, optional bathrooms, three frequency buttons, pinned button ── */
+#root .brand .hs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+#root .brand .founding-quote-card .hs-card { justify-items: start; min-height: 76px; padding: var(--space-3); text-align: left; white-space: normal; }
+#root .brand .hs-card b { font-size: .92rem; font-weight: 800; line-height: 1.15; }
+#root .brand .hs-card small { font-size: .72rem; line-height: 1.3; opacity: .86; }
+#root .brand .hs-card .hs-typical { font-weight: 600; opacity: 1; }
+#root .brand .fz-baths-link { justify-self: start; min-height: 44px; margin-top: var(--space-1); padding: 0; font-size: .84rem; font-weight: 600; }
+#root .brand .fz-note.is-bumped { border-radius: var(--radius-sm); background: hsl(var(--tm-yellow) / .22); padding: var(--space-2) var(--space-3); color: hsl(var(--role-ink)); font-weight: 700; }
+#root .brand .fq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+#root .brand .founding-quote-card .fq-option { align-content: center; justify-items: center; min-height: 64px; padding: var(--space-2) var(--space-1); text-align: center; white-space: normal; }
+#root .brand .fq-option b { font-size: .84rem; font-weight: 800; line-height: 1.15; }
+#root .brand .fq-option .fq-chip { font-size: .64rem; font-weight: 700; line-height: 1.2; opacity: .9; }
+#root .brand .founding-quote-path { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-3); border-radius: var(--radius-md); background: hsl(var(--tm-yellow) / .2); padding: var(--space-3) var(--space-4); color: hsl(var(--role-ink)); font-size: .88rem; line-height: 1.4; }
+#root .brand .founding-quote-path svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+#root .brand .founding-plan-bar-from { font-size: .72rem; font-style: normal; font-weight: 600; opacity: .8; }
+@media (max-width: 767px) {
+  /* Phones: the cards carry the size, so the photo stages give their height back to the choices. */
+  #root .brand .fz .hs-stage, #root .brand .fz .la-stage { display: none; }
+  #root .brand .fz .hs-grid, #root .brand .fz .la-options { margin-top: 0; }
+  #root .brand .fz-footer { position: sticky; bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); z-index: 20; }
+}
+@media (min-width: 768px) { #root .brand .hs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#root .brand .founding-quote-card .hs-card { grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-content: start; }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, pricesAt, repeatedTapDetector } from "@/lib/foundingFlow";
+import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, QUOTE_FROM_SIZE, bathNote, canSkipSizes, pricesAt, repeatedTapDetector, reselectCounter, typicalLine } from "@/lib/foundingFlow";
 import { CLEANING_MONTHLY, BILLED_MONTHLY } from "@/lib/pricing-canon";
 import { funnelCell } from "@/components/admin/FunnelBySourceCard";
 
@@ -35,12 +35,48 @@ describe("/founding Services → Size → Price (owner brief, Dec 9 2026)", () =
     expect(pricesAt("biweekly", "es")).toBe("Precio mensual · cada 2 semanas");
   });
 
-  it("says how bathrooms change the size and price", () => {
+  it("says plainly when bathrooms move the size, with no price before the Price step", () => {
     expect(bathNote(2, "2", "en")).toBe("Up to 2.5 bathrooms fit Size 2.");
-    expect(bathNote(2, "3", "en", "$514/mo")).toBe("3 bathrooms prices your home as Size 3 · $514/mo.");
-    expect(bathNote(2, "3", "es", "$514/mes")).toBe("Con 3 baños, tu casa se cotiza como Tamaño 3 · $514/mes.");
-    expect(bathNote(5, "7", "en")).toBe("With 7 bathrooms, your home needs a custom quote.");
+    expect(bathNote(2, "3.5", "en")).toBe("With 3.5 baths we'll price this as Size 3.");
+    expect(bathNote(2, "3", "es")).toBe("Con 3 baños lo cotizamos como Tamaño 3.");
+    expect(bathNote(5, "7", "en")).toBe("With 7 baths, a free walkthrough confirms your exact price.");
     expect(bathNote(null, "2", "en")).toBe("");
+    for (const lang of ["en", "es"] as const) expect(bathNote(2, "3.5", lang)).not.toContain("$");
+  });
+
+  it("shows each size's usual bedrooms and bathrooms", () => {
+    expect(typicalLine(1, "en")).toBe("Usually 1–2 bed · 1–2 bath");
+    expect(typicalLine(2, "en")).toBe("Usually 3 bed · 2–2.5 bath");
+    expect(typicalLine(3, "en")).toBe("Usually 4 bed · 3–3.5 bath");
+    expect(typicalLine(2, "es")).toBe("Generalmente 3 hab. · 2–2.5 baños");
+    expect(typicalLine(4, "en")).toBe("Usually 4–5 bath");
+  });
+
+  it("tapping a size always means that size, and bathrooms never block the button", () => {
+    const page = read("src/pages/Founding.tsx"), editor = read("src/components/FoundingSizeEditor.tsx");
+    expect(page).toContain("cleaningRange: size, bathsSet: false, ...(typeof size === 'number' ? { baths: typicalBaths(size) } : {})");
+    expect(page).toContain("effectiveCleaning={cleanSize}");
+    expect(FLOW.moreBaths).toEqual({ en: "More bathrooms than usual?", es: "¿Más baños de lo normal?" });
+    expect(editor).not.toMatch(/aria-disabled|fz-included|VisitCalendar|priceFor/);
+    expect(read("src/components/founding/FunnelParts.tsx") + read("src/lib/membershipCard.ts")).not.toMatch(/Most popular|Más popular|vc-ribbon/);
+  });
+
+  it("prices large homes and lawns From the largest listed size, and counts a second size change once", () => {
+    expect(QUOTE_FROM_SIZE).toEqual({ cleaning: 5, lawn: 3 });
+    expect(CLEANING_MONTHLY[QUOTE_FROM_SIZE.cleaning].monthly).toBe(595);
+    expect(BILLED_MONTHLY.lawn[QUOTE_FROM_SIZE.lawn].monthly).toBe(99);
+    expect(FLOW.walkthrough.en).toBe("Free walkthrough to confirm your exact price");
+    const again = reselectCounter();
+    expect(again("cleaning")).toBe(false); expect(again("cleaning")).toBe(true); expect(again("cleaning")).toBe(false); expect(again("lawn")).toBe(false);
+  });
+
+  it("records the four Size-step signals and the database accepts each one", () => {
+    const { readdirSync } = require("node:fs") as typeof import("node:fs");
+    const sql = read(`drizzle/migrations/${readdirSync("drizzle/migrations").find(f => f.includes("founding_size_signals"))}`);
+    const code = read("src/pages/Founding.tsx") + read("src/lib/foundingTracker.ts"), card = read("src/components/admin/FunnelBySourceCard.tsx");
+    for (const event of ["size_reselect", "bath_bump", "sizes_exit", "quote_path_shown"]) {
+      expect(sql).toContain(`'${event}'`); expect(code).toContain(`"${event}"`); expect(card).toContain(`"${event}"`);
+    }
   });
 
   it("reports a repeated tap once at the third tap on the same target within 5 seconds", () => {

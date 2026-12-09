@@ -4,7 +4,7 @@ import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrac
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
 import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
 import { splitFullName } from "@/lib/fullName";
-import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes } from "@/lib/foundingFlow";
+import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ScopeFull } from "@/components/scope/ServiceScope";
 import { openTidyChat } from "@/lib/chatLauncher";
@@ -433,6 +433,9 @@ export default function Founding() {
   const visits = priced.reduce((n, l) => n + l.visits, 0);
   const visitsShown = priced.reduce((n, l) => n + visitsPerMonth(l.service === 'detailing' ? null : l.cadence), 0);
   const anyQuote = lines.some((l) => l?.quote);
+  /** Over the listed sizes: shown "From" the largest listed size at the chosen frequency; the exact price is confirmed in person and billing is unchanged. */
+  const quoteFrom = (l: { service: Svc; cadence: CanonCadence }) => monthlyOf(l.service, QUOTE_FROM_SIZE[l.service === 'lawn' ? 'lawn' : 'cleaning'], l.cadence);
+  const fromTotal = total + lines.reduce((n, l) => n + (l?.quote ? quoteFrom(l) : 0), 0);
   const giftCount = services.length >= 3 ? 2 : services.length === 2 ? 1 : 0;
   const giftPool = GIFT_ELIGIBLE_ADDONS.filter((a) => services.includes(a.service));
   const BEST_VALUE_GIFTS = new Set(['inside_kitchen_cabinets', 'tile_grout_scrub', 'leaf_debris_cleanup', 'interior_protect_condition']);
@@ -653,6 +656,13 @@ export default function Founding() {
     if (!s.edited && !s.defaultsLogged) track("defaults_accepted", { source: from, count: services.length });
     go('price', { completedSizes: [...services], defaultsLogged: true });
   };
+  const sizeReselect = useRef(reselectCounter());
+  const quoteShown = useRef(false);
+  useEffect(() => {
+    if (s.step !== "price" || !anyQuote || quoteShown.current) return;
+    quoteShown.current = true;
+    track("quote_path_shown", { service: lines.filter(l => l?.quote).map(l => l!.service).join(",") });
+  }, [s.step, anyQuote]); // eslint-disable-line react-hooks/exhaustive-deps
   const [pickHint, setPickHint] = useState(0);
   const [includedOpen, setIncludedOpen] = useState(false);
   /** Services step button: nothing chosen → point at the cards; one service → straight to the price; more → sizes. */
@@ -737,18 +747,19 @@ export default function Founding() {
     founding: s.step === "done" ? result?.founding !== false : !foundingFull,
     lines: services.map(svc => {
       const line = lines.find(l => l?.service === svc);
-      const chosen = sizeForEditor(svc);
-      const sizeName = chosen === null ? "" : chosen === "quote" ? CARD.quote[lang]
+      const picked = sizeForEditor(svc);
+      const chosen = svc === "cleaning" && picked !== null ? cleanSize ?? picked : picked; // the size it is priced as
+      const sizeName = chosen === null ? "" : chosen === "quote" ? (svc === "lawn" ? (esL ? "Más de 12,000 pies²" : "Over 12,000 sq ft") : (esL ? "Más de 7,000 pies²" : "Over 7,000 sq ft"))
         : svc === "cleaning" ? (cleaningBand(chosen as CleaningSize)?.name ?? "").replace("Size", esL ? "Tamaño" : "Size").replace("Estate", esL ? "Residencia" : "Estate")
         : svc === "lawn" ? (esL ? ["Pequeño", "Estándar", "Grande"] : ["Small", "Standard", "Large"])[(chosen as number) - 1]
         : (esL ? ["Sedán", "SUV", "Camioneta"] : ["Sedan", "SUV", "Truck"])[(chosen as number) - 1];
       const cadence = svc === "detailing" ? null : s.cadence[svc];
       const parts = priceRevealed && line && !line.quote ? priceLine(line.monthly, cadence, esL).split(" · ") : [];
       return { service: svc, name: t(SVC_LABEL[svc]), detail: sizeName ? [sizeName, cadence && chosen !== "quote" ? t(CAD_LABEL[cadence]) : ""].filter(Boolean).join(" · ") : undefined,
-        sub: parts.slice(1).join(" · ") || undefined, amount: !priceRevealed ? undefined : line?.quote ? CARD.quote[lang] : line ? `${money(line.monthly)}${per}` : undefined };
+        sub: parts.slice(1).join(" · ") || undefined, amount: !priceRevealed ? undefined : line?.quote ? `${FLOW.from[lang]} ${money(quoteFrom(line))}${per}` : line ? `${money(line.monthly)}${per}` : undefined };
     }),
     total: priceRevealed && priced.length ? total : null, per,
-    totalText: priceRevealed && yearlyOne ? { label: esL ? 'Pago anual' : 'Yearly payment', value: `$${(cleaningAnnualCents(priced[0].size as CleaningSize, priced[0].cadence) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` } : undefined,
+    totalText: priceRevealed && anyQuote ? { label: FLOW.totalFrom[lang], value: `${money(fromTotal)}${per}` } : priceRevealed && yearlyOne ? { label: esL ? 'Pago anual' : 'Yearly payment', value: `$${(cleaningAnnualCents(priced[0].size as CleaningSize, priced[0].cadence) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` } : undefined,
     visits: priced.length ? visitsHeadline(visitsShown, lang) : undefined,
     perVisit: priceRevealed && priced.length === 1 && priced[0].service !== "detailing" && !yearlyOne ? perVisitLine(priced[0].monthly, priced[0].cadence, lang) : undefined,
     note: s.step === "price" ? ZERO_TODAY[lang] : undefined,
@@ -902,9 +913,14 @@ export default function Founding() {
               <FoundingSizeEditor language={language} services={services} bathrooms={s.baths}
                 frequencyFor={frequencyFor} sizeFor={sizeForEditor}
                 header={<AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} />}
-                onSize={(service, size) => set({ edited: true, ...(service === 'cleaning' ? { cleaningRange: size, ...(typeof size === 'number' && !s.bathsSet ? { baths: typicalBaths(size) } : {}) } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] })}
+                effectiveCleaning={cleanSize}
+                onSize={(service, size) => { if (size !== sizeForEditor(service) && sizeReselect.current(service)) track("size_reselect", { service, count: 2 }); set({ edited: true, ...(service === 'cleaning' ? { cleaningRange: size, bathsSet: false, ...(typeof size === 'number' ? { baths: typicalBaths(size) } : {}) } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] }); }}
                 onCadence={(service, cadence) => { if (service !== 'detailing') set({ edited: true, cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
-                onBathrooms={baths => set({ baths, bathsSet: true, edited: true })}
+                onBathrooms={baths => {
+                  const range = s.cleaningRange, after = typeof range === 'number' ? cleaningSizeFromRange(range, Number(baths)) : null;
+                  if (after !== null && after !== range && after !== cleanSize) track("bath_bump", { from: String(range), to: String(after), bathrooms: baths });
+                  set({ baths, bathsSet: true, edited: true });
+                }}
                 bathNote={bathNote(s.cleaningRange ?? null, s.baths, lang)}
                 estimateNote={s.estimate ? { cleaning: s.estimate.living_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.living_sqft.toLocaleString('en-US')} ${esL ? 'pies² habitables' : 'sq ft living area'}. ${ESTIMATE_NOTE[lang]}` : undefined, lawn: s.estimate.turf_sqft ? `${esL ? 'Aprox.' : 'About'} ${s.estimate.turf_sqft.toLocaleString('en-US')} ${esL ? 'pies² de grama' : 'sq ft of grass'}. ${ESTIMATE_NOTE[lang]}` : undefined } : undefined}
                 onContinue={() => toPrice('sizes')}
@@ -917,7 +933,7 @@ export default function Founding() {
                 <div className="founding-summary-panel">
                 {priced.length > 0 && (
                   <div className="founding-price-stats text-center">
-                    <Stat label={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? (language === 'es' ? 'Pago anual' : 'Yearly payment') : t("Monthly total")} value={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? `$${(cleaningAnnualCents(priced[0].size as CleaningSize,priced[0].cadence)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}` : <Ticker n={total} suffix={per} />} big className="founding-price-total" />
+                    <Stat label={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? (language === 'es' ? 'Pago anual' : 'Yearly payment') : anyQuote ? FLOW.totalFrom[lang] : t("Monthly total")} value={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? `$${(cleaningAnnualCents(priced[0].size as CleaningSize,priced[0].cadence)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}` : <Ticker n={anyQuote ? fromTotal : total} suffix={per} />} big className="founding-price-total" />
                     <Stat label={t("Visits a month")} value={<span data-testid="founding-visits">{aboutVisits(visitsShown, lang)}</span>} />
                     <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
@@ -952,13 +968,13 @@ export default function Founding() {
                         <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}{band ? <em className="founding-service-band"> · {band}</em> : null}</strong>
                           {priced1 ? <small className="founding-price-line" data-testid={`founding-price-line-${svc}`}>{priceLine(line.monthly, svc === 'detailing' ? null : line.cadence, esL)}</small>
                             : <small>{svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL[selected ? s.cadence[svc] : 'monthly'])}</small>}</span>
-                        {!priced1 && <b>{line?.quote ? t('Custom quote') : `${t('from')} ${money(SIZE_PRICES[svc][1])}${per}`}</b>}<ChevronRight aria-hidden="true" />
+                        {!priced1 && <b data-testid={line?.quote ? `founding-quote-from-${svc}` : undefined}>{line?.quote ? `${FLOW.from[lang]} ${money(quoteFrom(line))}${per}` : `${t('from')} ${money(SIZE_PRICES[svc][1])}${per}`}</b>}<ChevronRight aria-hidden="true" />
                       </Button>
                     </div>;
                   })}
                 </div>
                 <PriceIncluded services={services} lang={lang} />
-                {anyQuote && <p className="mt-2 rounded-lg bg-accent p-2 text-xs">{language === 'es' ? 'Tu hogar necesita una cotización personalizada. No se cobra nada hoy.' : 'Your home needs a custom quote. Nothing is charged today.'}</p>}
+                {anyQuote && <p className="founding-quote-path" data-testid="founding-quote-path"><ShieldCheck aria-hidden="true" /><span><strong>{(cleanSize === 'quote' ? FLOW.walkthrough : FLOW.lawnMeasure)[lang]}</strong> {language === 'es' ? '$0 hoy. No se cobra nada hasta que confirmes.' : '$0 today. Nothing is charged until you confirm.'}</span></p>}
                 {cleanSize === 'quote' && <CleaningWalkthroughSlots value={s.walkthroughSlot ?? ''} onChange={walkthroughSlot => set({ walkthroughSlot })} />}
 
                 {giftCount > 0 && (
@@ -1132,7 +1148,7 @@ export default function Founding() {
         <aside className="founding-plan-bar" data-testid="founding-plan-bar" aria-label={language === "es" ? "Tu plan" : "Your plan"}>
           <div className="founding-plan-bar-total min-w-0">
             <span>{language === "es" ? "Tu plan" : "Your plan"}</span>
-            <strong>{money(total)}<small>{per}</small></strong>
+            <strong>{anyQuote && <em className="founding-plan-bar-from">{FLOW.from[lang]} </em>}{money(anyQuote ? fromTotal : total)}<small>{per}</small></strong>
             {giftCount > 0 && <p>{language === "es"
               ? giftCount === 2 ? "3er servicio: dos complementos premium gratis cada mes" : "2.º servicio: un complemento premium gratis cada mes"
               : giftCount === 2 ? "3rd service: two free premium add-ons every month" : "2nd service: a free premium add-on every month"}</p>}

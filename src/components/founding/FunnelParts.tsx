@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, Minus, Plus, Ruler } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { STORY, visitWeeks, savingChip, type Cadence, type Lang } from "@/lib/membershipCard";
+import { STORY, savingChip, type Cadence, type Lang } from "@/lib/membershipCard";
 import { cadenceSavingPct, frequencyLabel, stepBaths, bathsLabel, BATHS_MIN, BATHS_MAX } from "@/lib/foundingTrust";
 import type { SizeSelection } from "@/lib/pricing-canon";
 import h1s from "@/assets/founding-scale/home-1-480.webp.asset.json"; import h1l from "@/assets/founding-scale/home-1-960.webp.asset.json";
@@ -26,37 +26,27 @@ export function StepTitle({ index, total = 5, label, parts, sub, lang, children,
   </div>;
 }
 
-export type ScaleOption = { value: SizeSelection; title: string; range: string; hint?: string };
+export type ScaleOption = { value: SizeSelection; title: string; range: string; hint?: string; typical?: string };
 
-/** Home size as a scale of real homes: tap a stop or drag along the track; the photo and the square footage follow. */
-export function HomeScale({ options, size, onSize, lang, label, priceFor, legend }: { options: ScaleOption[]; size: SizeSelection | null; onSize: (size: SizeSelection) => void; lang: Lang; label: string; priceFor?: (size: SizeSelection, short?: boolean) => string | null; legend?: string }) {
+/** Home size as cards: each one carries its square footage and its usual bedrooms and bathrooms, so a tap always means that size. */
+export function HomeScale({ options, size, onSize, lang, label }: { options: ScaleOption[]; size: SizeSelection | null; onSize: (size: SizeSelection) => void; lang: Lang; label: string }) {
   const at = options.findIndex(o => o.value === size);
   const shown = Math.min(HOMES.length - 1, Math.max(0, at));
   const [seen, setSeen] = useState<number[]>([shown]);
   if (!seen.includes(shown)) setSeen([...seen, shown]);
-  const track = useRef<HTMLDivElement>(null);
-  const dragTo = (e: React.PointerEvent) => {
-    if (e.pointerType === "mouse" && e.buttons !== 1) return;
-    const box = track.current?.getBoundingClientRect();
-    if (!box) return;
-    const i = Math.min(options.length - 1, Math.max(0, Math.floor((e.clientX - box.left) / box.width * options.length)));
-    if (i !== at) onSize(options[i].value);
-  };
   const active = at >= 0 ? options[at] : null;
   return <div className="hs" data-chosen={at >= 0}>
     <div className="hs-stage" style={{ ["--grow" as string]: at < 0 ? 0 : at / (options.length - 1) }}>
       {HOMES.map((h, i) => seen.includes(i) && <img key={i} className={i === shown ? "is-on" : ""} src={h.src} srcSet={h.srcSet} sizes={SIZES} alt="" width={960} height={600} loading="lazy" decoding="async" />)}
       <div className="hs-caption" key={at} aria-live="polite">
-        {active ? <><small>{at < STORY.homeKinds.length ? `${active.title} · ${STORY.homeKinds[at][lang]}` : active.range}</small><strong data-testid="founding-size-caption">{[at < STORY.homeKinds.length ? active.range : active.title, priceFor?.(active.value)].filter(Boolean).join(" · ")}</strong>{active.hint && <span>{active.hint}</span>}</> : <strong className="hs-prompt">{STORY.tapSize[lang]}</strong>}
+        {active ? <><small>{at < STORY.homeKinds.length ? `${active.title} · ${STORY.homeKinds[at][lang]}` : active.range}</small><strong data-testid="founding-size-caption">{at < STORY.homeKinds.length ? active.range : active.title}</strong>{active.typical && <span>{active.typical}</span>}</> : <strong className="hs-prompt">{STORY.tapSize[lang]}</strong>}
       </div>
     </div>
-    <div ref={track} className="hs-track" role="radiogroup" aria-label={label} onPointerMove={dragTo}>
-      <span className="hs-rail" aria-hidden="true"><i style={{ width: at < 0 ? 0 : `${at / (options.length - 1) * 100}%` }} /></span>
-      {options.map((o, i) => <Button key={String(o.value)} type="button" variant="ghost" role="radio" aria-checked={size === o.value} aria-label={[`${o.title}: ${o.range}`, priceFor?.(o.value)].filter(Boolean).join(" · ")} className="hs-stop" data-track={o.title} data-size={o.value} style={{ ["--n" as string]: i }} onClick={() => onSize(o.value)}>
-        <i className="hs-node" aria-hidden="true">{size === o.value && <Check />}</i><b>{o.value === "quote" ? "7,000+" : o.title.replace("Residencia", "Residen\u00ADcia")}</b>{priceFor && <em className="hs-price" data-testid={`founding-size-price-${o.value}`}>{priceFor(o.value, true)}</em>}
+    <div className="hs-grid" role="radiogroup" aria-label={label}>
+      {options.map(o => <Button key={String(o.value)} type="button" variant="ghost" role="radio" aria-checked={size === o.value} className="la-option hs-card" data-track={o.title} data-size={o.value} data-testid={`founding-size-${o.value}`} onClick={() => onSize(o.value)}>
+        <b>{o.title}</b><small>{o.range}</small>{o.typical && <small className="hs-typical">{o.typical.replace(/· /g, "·\u00A0").replace(/ (?=bath|baños)/g, "\u00A0")}</small>}
       </Button>)}
     </div>
-    {legend && <p className="fz-legend">{legend}</p>}
   </div>;
 }
 
@@ -72,37 +62,31 @@ export function BathPill({ value, onChange, lang }: { value: string; onChange: (
   </div>;
 }
 
-/** Frequency as the next 8 weeks: one dot per visit, the real per-visit saving as a chip. */
-export function VisitCalendar({ service, size, cadence, onCadence, lang, priceFor }: { service: "cleaning" | "lawn"; size: number | null; cadence: Cadence | null; onCadence: (cadence: Cadence) => void; lang: Lang; priceFor?: (cadence: Cadence) => string | null }) {
-  return <div className="vc" role="radiogroup" aria-label={lang === "es" ? "Frecuencia" : "Frequency"}>
-    <p className="vc-legend" aria-hidden="true">{STORY.next8[lang]}</p>
+/** How often: three segmented buttons, labels only (no price before the Price step); the real per-visit saving stays as a chip. */
+export function FrequencySegment({ service, size, cadence, onCadence, lang }: { service: "cleaning" | "lawn"; size: number | null; cadence: Cadence | null; onCadence: (cadence: Cadence) => void; lang: Lang }) {
+  return <div className="fq" role="radiogroup" aria-label={lang === "es" ? "Frecuencia" : "Frequency"}>
     {(["monthly", "biweekly", "weekly"] as const).map(value => {
-      const weeks = visitWeeks(value), on = cadence === value;
       const chip = savingChip(cadenceSavingPct(service, size, value), lang);
       const name = frequencyLabel(service, size, value, lang).split(" · ")[0];
-      return <Button key={value} type="button" variant="ghost" role="radio" aria-checked={on} aria-label={[frequencyLabel(service, size, value, lang), priceFor?.(value)].filter(Boolean).join(" · ")} data-track={frequencyLabel(service, null, value, "en").split(" · ")[0]} data-frequency={value} className="vc-option" onClick={() => onCadence(value)}>
-        {value === "biweekly" && <em className="vc-ribbon">{STORY.popular[lang]}</em>}
-        <span className="vc-top"><b>{name}</b>{priceFor?.(value) && <strong className="vc-price" data-testid={`founding-frequency-price-${service}-${value}`}>{priceFor(value)}</strong>}{chip && <i className="vc-chip">{chip}</i>}<span className="vc-check" aria-hidden="true">{on && <Check />}</span></span>
-        <span className="vc-weeks" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <span key={i} className={weeks.includes(i) ? "is-visit" : ""} style={{ ["--i" as string]: weeks.indexOf(i) }}><small><em>{STORY.week[lang]} </em>{i + 1}</small><i /></span>)}</span>
-        <small className="vc-count">{STORY.visits8(weeks.length, lang)}</small>
+      return <Button key={value} type="button" variant="ghost" role="radio" aria-checked={cadence === value} aria-label={[name, chip].filter(Boolean).join(" · ")} data-track={frequencyLabel(service, null, value, "en").split(" · ")[0]} data-frequency={value} data-testid={`founding-frequency-${service}-${value}`} className="la-option fq-option" onClick={() => onCadence(value)}>
+        <b>{name}</b>{chip && <small className="fq-chip">{chip}</small>}
       </Button>;
     })}
   </div>;
 }
 
 /** Lawn size over a real from-above photo: the green area grows with the size. */
-export function LawnAerial({ options, size, onSize, lang, label, quoteLabel, priceFor, legend }: { options: ScaleOption[]; size: SizeSelection | null; onSize: (size: SizeSelection) => void; lang: Lang; label: string; quoteLabel: string; priceFor?: (size: SizeSelection) => string | null; legend?: string }) {
+export function LawnAerial({ options, size, onSize, lang, label, quoteLabel }: { options: ScaleOption[]; size: SizeSelection | null; onSize: (size: SizeSelection) => void; lang: Lang; label: string; quoteLabel: string }) {
   const at = options.findIndex(o => o.value === size);
   return <div className="la" data-chosen={at >= 0}>
     <div className="la-stage" style={{ ["--grow" as string]: at < 0 ? 0 : (at + 1) / options.length }}>
       <img src={las.url} srcSet={`${las.url} 480w, ${lal.url} 960w`} sizes={SIZES} alt="" width={960} height={600} loading="lazy" decoding="async" />
       <span className="la-turf" aria-hidden="true" />
-      <div className="la-caption" aria-live="polite">{at >= 0 && <strong key={at}>{[options[at].title, options[at].range, priceFor?.(options[at].value)].filter(Boolean).join(" · ")}</strong>}<small>{STORY.aerial[lang]}</small></div>
+      <div className="la-caption" aria-live="polite">{at >= 0 && <strong key={at}>{[options[at].title, options[at].range].filter(Boolean).join(" · ")}</strong>}<small>{STORY.aerial[lang]}</small></div>
     </div>
     <div className="la-options" role="radiogroup" aria-label={label}>
-      {options.map(o => <Button key={String(o.value)} type="button" variant="ghost" role="radio" aria-checked={size === o.value} className="la-option" data-track={o.title} data-size={o.value} onClick={() => onSize(o.value)}><b>{o.title}</b><small>{o.range}</small>{priceFor && <em className="la-price" data-testid={`founding-lawn-price-${o.value}`}>{priceFor(o.value)}</em>}</Button>)}
+      {options.map(o => <Button key={String(o.value)} type="button" variant="ghost" role="radio" aria-checked={size === o.value} className="la-option" data-track={o.title} data-size={o.value} onClick={() => onSize(o.value)}><b>{o.title}</b><small>{o.range}</small></Button>)}
     </div>
-    {legend && <p className="fz-legend">{legend}</p>}
     <Button type="button" variant="ghost" className="la-quote" data-track="Over 12,000 sq ft" data-size="quote" aria-pressed={size === "quote"} onClick={() => onSize("quote")}><Ruler aria-hidden="true" /><span>{quoteLabel} →</span></Button>
   </div>;
 }

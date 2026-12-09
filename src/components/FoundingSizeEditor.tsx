@@ -1,19 +1,14 @@
 import { useRef, useState } from 'react';
-import { CalendarDays, CarFront, Check, ChevronDown, House, Leaf, ArrowRight, ArrowLeft, ClipboardList, Info, LockKeyhole } from 'lucide-react';
+import { CalendarDays, CarFront, Check, House, Leaf, ArrowRight, ArrowLeft, Info, LockKeyhole } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { ScopeFull } from '@/components/scope/ServiceScope';
-import { useServiceScope, GROUP_SCOPES, GROUP_NAME, txt, type ScopeGroup } from '@/lib/serviceScope';
-import { CLEANING_BANDS, LAWN_BANDS, type CanonService, type CanonCadence, type SizeSelection } from '@/lib/pricing-canon';
+import { CLEANING_BANDS, LAWN_BANDS, type CanonService, type CanonCadence, type CleaningSize, type SizeSelection } from '@/lib/pricing-canon';
 import { firstMissingSizeService } from '@/lib/foundingSizeEditor';
-import { STORY, stepTitle } from '@/lib/membershipCard';
-import AnimatedNumber from '@/components/motion/AnimatedNumber';
-import { FLOW, pricesAt } from '@/lib/foundingFlow';
-import { StepTitle, HomeScale, BathPill, VisitCalendar, LawnAerial, type ScaleOption } from '@/components/founding/FunnelParts';
+import { stepTitle } from '@/lib/membershipCard';
+import { FLOW, typicalLine } from '@/lib/foundingFlow';
+import { StepTitle, HomeScale, BathPill, FrequencySegment, LawnAerial, type ScaleOption } from '@/components/founding/FunnelParts';
 
 // Section header icons; the size pickers themselves use real photos (FunnelParts).
 const icons = { cleaning: House, lawn: Leaf, detailing: CarFront };
-const scopeGroups: Record<CanonService, ScopeGroup> = { cleaning: 'cleaning', lawn: 'lawn', detailing: 'car_care' };
 type Props = {
   language: string; services: CanonService[]; bathrooms: string;
   frequencyFor: (service: CanonService) => CanonCadence | null;
@@ -25,21 +20,18 @@ type Props = {
   estimateNote?: Partial<Record<CanonService, string | undefined>>;
   /** Optional helper shown under the heading (collapsed address auto-size). */
   header?: React.ReactNode;
-  /** Formatted monthly total for the footer bar, shown once every choice is made. */
-  planTotal?: string;
-  /** Monthly price of one option from the wizard's quote path; null when it has no price. */
-  priceFor?: (service: CanonService, size: SizeSelection, cadence?: CanonCadence, short?: boolean) => string | null;
-  /** Running monthly total, null while a custom quote is needed. */
-  total?: number | null; per?: string;
-  /** How the bathroom count changes the size and price. */
+  /** The size the home is priced as once bathrooms are counted; the highlight follows it so a bump is never silent. */
+  effectiveCleaning?: SizeSelection | null;
+  /** How the bathroom count changes the size. */
   bathNote?: string;
 };
 
 export default function FoundingSizeEditor(p: Props) {
   const es = p.language === 'es';
   const local = (en: string, spanish: string) => es ? spanish : en;
-  const { data: rows = [] } = useServiceScope();
-  const [scopeOpen, setScopeOpen] = useState<ScopeGroup | null>(null);
+  const bumped = p.effectiveCleaning != null && p.effectiveCleaning !== p.sizeFor('cleaning');
+  // Bathrooms are optional: the count is always pre-filled, so the stepper waits behind a link unless it already moved the size.
+  const [bathsOpen, setBathsOpen] = useState(bumped);
   const [missing, setMissing] = useState<CanonService | null>(null);
   const sections = useRef<Partial<Record<CanonService, HTMLElement | null>>>({});
   const incomplete = firstMissingSizeService(p.services, p.sizeFor, p.frequencyFor, p.bathrooms);
@@ -58,7 +50,6 @@ export default function FoundingSizeEditor(p: Props) {
   const lang = es ? 'es' : 'en';
   return <div className="founding-size-editor fz">
     <StepTitle index={3} label={local('Size', 'Tamaño')} parts={stepTitle('sizes', lang, !selected.includes('cleaning'))} lang={lang} sub={es ? `Cuéntanos sobre tu ${subjectLine}. Nosotros nos encargamos del resto.` : `Tell us about your ${subjectLine}. We'll handle the rest.`}>
-      {p.total !== undefined && <div className="fz-total" data-testid="founding-size-live-total" aria-live="polite"><span>{FLOW.total[lang]}</span><strong>{p.total === null ? FLOW.quote[lang] : <><AnimatedNumber value={p.total} duration={600} format={v => `$${Math.round(v).toLocaleString()}`} /><small>{p.per}</small></>}</strong><em>{FLOW.zero[lang]}</em></div>}
       {p.header}
     </StepTitle>
     {p.header && <p className="fz-or"><span>{FLOW.orPick[lang]}</span></p>}
@@ -66,24 +57,25 @@ export default function FoundingSizeEditor(p: Props) {
       const Icon = icons[service];
       const size = p.sizeFor(service);
       const cadence = p.frequencyFor(service);
-      const group = scopeGroups[service];
       const options: ScaleOption[] = service === 'cleaning'
-        ? [...CLEANING_BANDS.map(band => ({ value: band.size as SizeSelection, title: es ? band.name.replace('Size', 'Tamaño').replace('Estate', 'Residencia') : band.name, range: es ? band.range.replace('Up to', 'Hasta').replace('sq ft', 'pies²') : band.range, hint: es ? band.hint.replace('Usually', 'Generalmente').replace('bedrooms', 'habitaciones') : band.hint })), { value: 'quote' as SizeSelection, title: local('Over 7,000 sq ft', 'Más de 7,000 pies²'), range: local("Let's get a custom quote", 'Solicitemos una cotización personalizada') }]
+        ? [...CLEANING_BANDS.map(band => ({ value: band.size as SizeSelection, title: es ? band.name.replace('Size', 'Tamaño').replace('Estate', 'Residencia') : band.name, range: es ? band.range.replace('Up to', 'Hasta').replace('sq ft', 'pies²') : band.range, typical: typicalLine(band.size as CleaningSize, lang) })), { value: 'quote' as SizeSelection, title: local('Over 7,000 sq ft', 'Más de 7,000 pies²'), range: FLOW.overHome[lang] }]
         : service === 'lawn' ? LAWN_BANDS.map((band, i) => ({ value: band.size as SizeSelection, title: es ? ['Pequeño', 'Estándar', 'Grande'][i] : band.name, range: i === 0 ? local(`Up to ${band.maxSqFt.toLocaleString('en-US')} sq ft`, `Hasta ${band.maxSqFt.toLocaleString('en-US')} pies²`) : `${LAWN_BANDS[i - 1]?.maxSqFt.toLocaleString('en-US')} – ${band.maxSqFt.toLocaleString('en-US')} ${local('sq ft', 'pies²')}` }))
           : [1, 2, 3].map(n => ({ value: n as SizeSelection, title: local(['Sedan', 'SUV', 'Truck · 3-row · Van'][n - 1], ['Sedán', 'SUV', 'Camioneta · 3 filas · Van'][n - 1]), range: '' }));
-      const included = rows.filter(row => row.service === GROUP_SCOPES[group][0] && row.section === 'included').slice(0, 4);
       const sizeLabel = service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño de la grama') : local('Vehicle size', 'Tamaño del vehículo');
       return <section key={service} ref={node => { sections.current[service] = node; }} className={`fz-service ${missing === service ? 'is-missing' : ''}`} data-service={service} data-size={size ?? ''} data-frequency={service === 'detailing' ? 'none' : cadence ?? ''} aria-labelledby={`founding-${service}-heading`}>
         <header className="fz-head"><span className="fz-icon"><Icon aria-hidden="true" /></span><div><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu auto')}</h3><p>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu grama?') : local('What do you drive?', '¿Qué vehículo tienes?')}</p></div></header>
         <div className="fz-body">
           {p.estimateNote?.[service] && <p className="fz-note" data-testid={`founding-estimate-${service}`}><Info aria-hidden="true" />{p.estimateNote[service]}</p>}
           {service === 'cleaning' && <>
-            <HomeScale options={options} size={size} onSize={value => p.onSize(service, value)} lang={lang} label={sizeLabel} priceFor={p.priceFor && ((value, short) => p.priceFor!(service, value, undefined, short))} legend={p.priceFor && cadence ? pricesAt(cadence, lang) : undefined} />
-            <BathPill value={p.bathrooms} onChange={p.onBathrooms} lang={lang} />
-            <p className="fz-note" data-testid="founding-bath-note" aria-live="polite"><Info aria-hidden="true" />{p.bathNote || local('More bathrooms than your size allows moves your home up one size.', 'Más baños de los permitidos suben tu casa un tamaño.')}</p>
+            <HomeScale options={options} size={p.effectiveCleaning ?? size} onSize={value => p.onSize(service, value)} lang={lang} label={sizeLabel} />
+            {!bathsOpen && <Button type="button" variant="link" className="fz-baths-link" data-testid="founding-baths-link" aria-expanded={false} onClick={() => setBathsOpen(true)}>{FLOW.moreBaths[lang]}</Button>}
+            {bathsOpen && <>
+              <BathPill value={p.bathrooms} onChange={p.onBathrooms} lang={lang} />
+              {p.bathNote && <p className={`fz-note ${bumped ? 'is-bumped' : ''}`} data-testid="founding-bath-note" aria-live="polite"><Info aria-hidden="true" />{p.bathNote}</p>}
+            </>}
           </>}
           {service === 'lawn' && <>
-            <LawnAerial options={options} size={size} onSize={value => p.onSize(service, value)} lang={lang} label={sizeLabel} quoteLabel={local('Larger than 12,000 sq ft — request a quote', 'Más de 12,000 pies² — solicita una cotización')} priceFor={p.priceFor && (value => p.priceFor!(service, value))} legend={p.priceFor && cadence ? pricesAt(cadence, lang) : undefined} />
+            <LawnAerial options={options} size={size} onSize={value => p.onSize(service, value)} lang={lang} label={sizeLabel} quoteLabel={local('Larger than 12,000 sq ft', 'Más de 12,000 pies²')} />
             <p className="fz-note">{local("That's grass only — we don't count your house, driveway or pool. Not sure? Pick your best guess. We check it from above and tell you before your first visit.", 'Es solo grama — no contamos tu casa, entrada ni piscina. ¿No estás seguro? Elige tu mejor estimación. Lo revisamos desde arriba y te avisamos antes de tu primera visita.')}</p>
           </>}
           {service === 'detailing' && <>
@@ -92,18 +84,15 @@ export default function FoundingSizeEditor(p: Props) {
           </>}
           {service !== 'detailing' && <div className="fz-frequency">
             <div className="fz-subhead"><CalendarDays aria-hidden="true" /><div><h4>{local('How often?', '¿Con qué frecuencia?')}</h4><p>{service === 'cleaning' ? local('Choose your cleaning frequency.', 'Elige la frecuencia de limpieza.') : local('Choose your lawn care frequency.', 'Elige la frecuencia del cuidado de la grama.')}</p></div></div>
-            <VisitCalendar service={service} size={typeof size === 'number' ? size : null} cadence={cadence} onCadence={value => p.onCadence(service, value)} lang={lang} priceFor={p.priceFor && size !== null && size !== 'quote' ? (value => p.priceFor!(service, size, value)) : undefined} />
+            <FrequencySegment service={service} size={typeof size === 'number' ? size : null} cadence={cadence} onCadence={value => p.onCadence(service, value)} lang={lang} />
           </div>}
-          <details className="fz-included"><summary><ClipboardList aria-hidden="true" />{local("What's included", 'Qué incluye')}<ChevronDown aria-hidden="true" /></summary><ul>{included.map(row => <li key={row.id}>{txt(row, p.language)}</li>)}</ul>
-            <Button type="button" variant="link" className="fz-included-link" onClick={() => setScopeOpen(group)}>{local('See everything included and not included', 'Ver todo lo que incluye y no incluye')} →</Button></details>
         </div>
       </section>;
     })}
-    <div className={`fz-footer ${incomplete === null ? 'is-ready' : ''}`} data-testid="founding-size-footer">
+    <div className="fz-footer is-ready" data-testid="founding-size-footer">
       <Button type="button" variant="ghost" className="fz-back" aria-label={local('Back', 'Atrás')} onClick={p.onBack}><ArrowLeft aria-hidden="true" /></Button>
-      <p className="fz-plan" data-testid="founding-size-total">{incomplete === null && p.planTotal ? <><small>{STORY.yourPlan[lang]}</small><strong>{p.planTotal}</strong></> : incomplete !== null ? <small>{STORY.pickFirst[lang]}</small> : null}</p>
-      <Button type="button" variant="ghost" className="fz-continue" aria-disabled={incomplete !== null} onClick={continueToPrice}>{local('See my price', 'Ver mi precio')}<ArrowRight aria-hidden="true" /></Button>
+      <span className="fz-plan" aria-hidden="true" />
+      <Button type="button" variant="ghost" className="fz-continue" data-testid="founding-size-continue" onClick={continueToPrice}>{local('See my price', 'Ver mi precio')}<ArrowRight aria-hidden="true" /></Button>
     </div>
-    <Sheet open={scopeOpen !== null} onOpenChange={open => { if (!open) setScopeOpen(null); }}><SheetContent side="bottom" className="founding-landing founding-editor-scope-sheet"><SheetHeader><SheetTitle>{scopeOpen ? GROUP_NAME[scopeOpen][es ? 1 : 0] : ''}</SheetTitle><SheetDescription>{local("Exactly what each visit includes and doesn't.", 'Exactamente lo que incluye y no incluye cada visita.')}</SheetDescription></SheetHeader>{scopeOpen && <ScopeFull group={scopeOpen} opts={{ monthlyLawn: p.frequencyFor('lawn') === 'monthly', weekly: p.frequencyFor('cleaning') === 'weekly' }} />}</SheetContent></Sheet>
   </div>;
 }

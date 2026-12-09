@@ -111,6 +111,8 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
     if (document.visibilityState !== "hidden") { stepAt = Date.now(); return; }
     const v = validity();
     const missing = Object.entries(v).filter(([, ok]) => !ok).map(([k]) => k).join(",");
+    // Left the page from the Size step: the step where most visitors stop.
+    if (ctx?.step === "sizes") track("sizes_exit", {}, Date.now() - stepAt, "sizes");
     stepTime(ctx?.step);
     track("page_leave", ctx?.step === "reserve" ? { missing } : {}, Date.now() - pageAt);
   };

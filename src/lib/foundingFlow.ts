@@ -26,6 +26,13 @@ export const FLOW = {
     cleaning: { en: "Every room, top to bottom", es: "Cada habitación, de arriba abajo" } as Copy,
     lawn: { en: "Mow, edge, trim, blow", es: "Corte, bordes, orillas y soplado" } as Copy,
   },
+  moreBaths: { en: "More bathrooms than usual?", es: "¿Más baños de lo normal?" } as Copy,
+  recommended: { en: "Recommended", es: "Recomendado" } as Copy,
+  from: { en: "From", es: "Desde" } as Copy,
+  totalFrom: { en: "Monthly total from", es: "Total mensual desde" } as Copy,
+  walkthrough: { en: "Free walkthrough to confirm your exact price", es: "Visita gratis para confirmar tu precio exacto" } as Copy,
+  lawnMeasure: { en: "Free measurement to confirm your exact price", es: "Medición gratis para confirmar tu precio exacto" } as Copy,
+  overHome: { en: "Free walkthrough", es: "Visita gratis" } as Copy,
   carSoon: { en: "coming soon", es: "próximamente" } as Copy,
   carNotify: { en: "Get notified", es: "Avísame" } as Copy,
   included: { en: "See everything included", es: "Ver todo lo que incluye" } as Copy,
@@ -53,16 +60,35 @@ const bandName = (size: CleaningSize, lang: Lang) => {
   return lang === "es" ? name.replace("Size", "Tamaño").replace("Estate", "Residencia") : name;
 };
 
-/** How the bathroom count changes the size (and so the price), in one line under the stepper. */
-export function bathNote(range: SizeSelection | null, baths: string, lang: Lang, price?: string | null): string {
+/** How the bathroom count changes the size, in one plain line under the stepper. Never a silent change. */
+export function bathNote(range: SizeSelection | null, baths: string, lang: Lang): string {
   if (typeof range !== "number" || !baths) return "";
   const band = cleaningBand(range);
   if (!band) return "";
   const priced = cleaningSizeFromRange(range, Number(baths));
   if (priced === range) return lang === "es" ? `Hasta ${band.baths} baños entran en ${bandName(range, lang)}.` : `Up to ${band.baths} bathrooms fit ${bandName(range, lang)}.`;
-  if (priced === "quote") return lang === "es" ? `Con ${baths} baños, tu casa necesita una cotización personalizada.` : `With ${baths} bathrooms, your home needs a custom quote.`;
-  const tail = price ? ` · ${price}` : "";
-  return lang === "es" ? `Con ${baths} baños, tu casa se cotiza como ${bandName(priced as CleaningSize, lang)}${tail}.` : `${baths} bathrooms prices your home as ${bandName(priced as CleaningSize, lang)}${tail}.`;
+  if (priced === "quote") return lang === "es" ? `Con ${baths} baños, confirmamos tu precio exacto en una visita gratis.` : `With ${baths} baths, a free walkthrough confirms your exact price.`;
+  return lang === "es" ? `Con ${baths} baños lo cotizamos como ${bandName(priced as CleaningSize, lang)}.` : `With ${baths} baths we'll price this as ${bandName(priced as CleaningSize, lang)}.`;
+}
+
+/** "Usually 3 bed · 2–2.5 bath": how a visitor recognizes their home on each size card. Bathrooms run from the size's typical count to the most it allows. */
+export function typicalLine(size: CleaningSize, lang: Lang): string {
+  const band = cleaningBand(size);
+  if (!band) return "";
+  const low = Math.min(band.size, band.baths);
+  const baths = low === band.baths ? String(low) : `${low}–${band.baths}`;
+  const beds = band.hint.replace("Usually ", "").replace(" bedrooms", "");
+  if (lang === "es") return `Generalmente ${beds ? `${beds} hab. · ` : ""}${baths} baños`;
+  return `Usually ${beds ? `${beds} bed · ` : ""}${baths} bath`;
+}
+
+/** Homes and lawns above the listed sizes are shown "From" the largest listed size, then confirmed in person; billing and verification are unchanged. */
+export const QUOTE_FROM_SIZE = { cleaning: 5, lawn: 3 } as const;
+
+/** Counts real changes of one service's size; true once, at the second change. */
+export function reselectCounter() {
+  const counts: Record<string, number> = {};
+  return (service: string): boolean => (counts[service] = (counts[service] ?? 0) + 1) === 2;
 }
 
 /** Reports once when the same target is tapped `threshold` times inside `windowMs`. */

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 type Row = {
   grp: string; zip: number; services: number; sizes: number; price: number; reserve: number; reserved: number;
   services_dwell_s?: number | null; sizes_dwell_s?: number | null; repeated_tap?: number; defaults_accepted?: number; autosize_used?: number;
+  size_reselect?: number; bath_bump?: number; sizes_exit?: number; quote_path_shown?: number;
 };
 type Report = { today: Row[]; week: Row[]; all_today?: Row | null; all_week?: Row | null };
 type Key = keyof Omit<Row, "grp">;
@@ -15,6 +16,11 @@ const STAGES: { key: Key; label: string }[] = [
 const SIGNALS: { key: Key; label: string; seconds?: boolean }[] = [
   { key: "services_dwell_s", label: "Time on Services", seconds: true }, { key: "sizes_dwell_s", label: "Time on Sizes", seconds: true },
   { key: "repeated_tap", label: "Repeated taps" }, { key: "defaults_accepted", label: "Kept pre-filled" }, { key: "autosize_used", label: "Sized by address" },
+];
+/** Size step: visits that changed a size twice or more, had bathrooms move the size, left from the step, or saw the large-home "From" price. */
+const SIZE_SIGNALS: { key: Key; label: string }[] = [
+  { key: "size_reselect", label: "Changed size 2+ times" }, { key: "bath_bump", label: "Bathrooms moved the size" },
+  { key: "sizes_exit", label: "Left at Size" }, { key: "quote_path_shown", label: "Large home price shown" },
 ];
 const GROUPS: [string, string][] = [["hanger", "Hanger"], ["meta", "Meta"], ["direct", "Direct"], ["other", "Other"]];
 export const funnelCell = (value: number | null | undefined, seconds?: boolean) => seconds ? (value == null ? "–" : `${value}s`) : String(value ?? 0);
@@ -58,6 +64,9 @@ export default function FunnelBySourceCard() {
         <h3 className="mt-6 text-sm font-semibold" data-testid="admin-funnel-signals">Services → Size → Price · where visitors hesitate</h3>
         <p className="mt-1 text-sm text-muted-foreground">Time is the typical (median) seconds on the step. The other columns count visits. Recorded from Dec 9, 2026.</p>
         <div className="mt-3 grid gap-6 lg:grid-cols-2"><Table title="Today" rows={q.data.today} all={q.data.all_today} columns={SIGNALS} /><Table title="Last 7 days" rows={q.data.week} all={q.data.all_week} columns={SIGNALS} /></div>
+        <h3 className="mt-6 text-sm font-semibold" data-testid="admin-funnel-size-signals">Size step · what visitors did</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Each column counts visits. "Left at Size" counts visits that left from the Size step and never reached the price.</p>
+        <div className="mt-3 grid gap-6 lg:grid-cols-2"><Table title="Today" rows={q.data.today} all={q.data.all_today} columns={SIZE_SIGNALS} /><Table title="Last 7 days" rows={q.data.week} all={q.data.all_week} columns={SIZE_SIGNALS} /></div>
       </>}
     </section>
   );
