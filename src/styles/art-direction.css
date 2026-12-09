@@ -135,7 +135,8 @@
 
 /* ── "See the Tidy difference": the navy band, on every page ─────────── */
 .art .site-compare { background: var(--art-rule) top / 100% 1px no-repeat, var(--art-glow), hsl(var(--art-midnight)); padding-bottom: clamp(72px, 8vw, 112px); }
-.art .founding-landing-main.founding-landing-main > .founding-compare-section { background: var(--art-rule) top / 100% 1px no-repeat, var(--art-glow), hsl(var(--art-midnight)); box-shadow: 0 0 0 100vmax hsl(var(--art-midnight)); }
+/* Three-deep on purpose: route-surfaces.css sets a light band at equal weight and can load later on the published site. */
+.art .founding-landing-main.founding-landing-main.founding-landing-main > .founding-compare-section { background: var(--art-rule) top / 100% 1px no-repeat, var(--art-glow), hsl(var(--art-midnight)); box-shadow: 0 0 0 100vmax hsl(var(--art-midnight)); }
 .art .founding-compare-section.founding-compare-section { padding-top: clamp(72px, 8vw, 112px); }
 .art .founding-compare-section.founding-compare-section h2 { color: hsl(0 0% 100%); font-size: clamp(1.8rem, 4.3vw, 3.5rem); letter-spacing: -.025em; line-height: 1.08; }
 .art .founding-versus-panel.is-typical h3 { color: hsl(0 0% 100% / .5); }

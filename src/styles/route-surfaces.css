@@ -68,7 +68,7 @@
 .founding-text-price-consent input { width: 20px; height: 20px; flex: none; margin-top: 1px; }
 .founding-text-price-done { margin-top: 10px; font-size: .85rem; font-weight: 700; text-align: center; }
 .founding-sticky-quote span { font-size: .86rem; font-weight: 800; }
-.founding-sticky-quote small { max-width: 46%; color: hsl(var(--gold)); font-size: .7rem; font-weight: 700; line-height: 1.25; text-align: right; }
+.founding-sticky-quote small { max-width: 46%; color: inherit; font-size: .7rem; font-weight: 700; line-height: 1.25; text-align: right; }
 .founding-zip-choice { display: grid; grid-template-columns: 74px 1fr; align-items: center; text-align: left; }
 .founding-landing .founding-zip-choice strong { color: hsl(var(--primary)); font-family: "Inter", system-ui, sans-serif; font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .09em; }
 .founding-zip-choice span { color: hsl(var(--navy)); font-family: "Poppins", system-ui, sans-serif; font-size: .92rem; font-weight: 500; letter-spacing: -.015em; }
