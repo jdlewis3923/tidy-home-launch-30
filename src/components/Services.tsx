@@ -170,7 +170,7 @@ const Services = () => {
                 <div className="mt-auto pt-4">
                   {s.gate !== "car_care" ? (
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                      <Link to={foundingHref} data-testid={`home-card-cta-${s.gate}`} onClick={() => pushEvent("cta_click", { cta_id: `home_card_${s.gate}`, cta_text: "See my price" })} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gold px-5 text-sm font-bold text-gold-foreground hover:bg-gold/90 transition-colors">{UPGRADE.cta[es ? "es" : "en"]}<ArrowRight className="w-4 h-4" /></Link>
+                      <Link to={foundingHref} data-testid={`home-card-cta-${s.gate}`} onClick={() => pushEvent("cta_click", { cta_id: `home_card_${s.gate}`, cta_text: "See my price" })} className="[--btn-px:var(--space-4)] inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gold px-5 text-sm font-bold text-gold-foreground hover:bg-gold/90 transition-colors">{UPGRADE.cta[es ? "es" : "en"]}<ArrowRight className="w-4 h-4" /></Link>
                       {isOpen(s.lpHref) && <Link to={s.lpHref} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:text-primary-deep transition-colors">{es ? "Planes y detalles" : "Plans and details"}</Link>}
                     </div>
                   ) : live[s.gate] ? (

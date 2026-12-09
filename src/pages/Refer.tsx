@@ -1,3 +1,4 @@
+import "@/styles/brand-system.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Copy, Check, Gift, UserPlus, Sparkles, ShieldCheck, LockKeyhole, ArrowRight, House, Users } from "lucide-react";
@@ -137,7 +138,7 @@ const ReferInner = () => {
   };
 
   return (
-    <div className="offer-page min-h-screen bg-background flex flex-col">
+    <div className="offer-page brand min-h-screen bg-background flex flex-col">
       <SeoHead
         title={t("Refer a Neighbor — Give $50, Get $50 | Tidy Home Concierge")}
         description={t(

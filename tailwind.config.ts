@@ -61,9 +61,25 @@ export default {
       fontFamily: {
         sans: ["Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["Poppins", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        body: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        wordmark: ["Montserrat", "Poppins", "ui-sans-serif", "system-ui", "sans-serif"],
       },
-      transitionTimingFunction: { enter: "var(--motion-enter)", state: "var(--motion-state)" },
-      transitionDuration: { press: "120ms", hover: "180ms", ui: "320ms", reveal: "700ms" },
+      // Brand tokens (src/index.css): 4/8 spacing, type, elevation. Use these on customer pages instead of raw px.
+      spacing: { "ts-1": "var(--space-1)", "ts-2": "var(--space-2)", "ts-3": "var(--space-3)", "ts-4": "var(--space-4)", "ts-6": "var(--space-6)", "ts-8": "var(--space-8)", "ts-12": "var(--space-12)", "ts-16": "var(--space-16)", "ts-24": "var(--space-24)", "section-y": "var(--section-y)", gutter: "var(--gutter)", "card-pad": "var(--card-pad)" },
+      maxWidth: { copy: "var(--measure-copy)", cards: "var(--measure-cards)" },
+      boxShadow: { "elev-1": "var(--elev-1)", "elev-2": "var(--elev-2)", "elev-3": "var(--elev-3)" },
+      fontSize: {
+        h1: ["var(--fs-h1)", { lineHeight: "var(--lh-h1)", letterSpacing: "-.025em", fontWeight: "800" }],
+        h2: ["var(--fs-h2)", { lineHeight: "var(--lh-h2)", letterSpacing: "-.02em", fontWeight: "800" }],
+        h3: ["var(--fs-h3)", { lineHeight: "var(--lh-h3)", letterSpacing: "-.01em", fontWeight: "700" }],
+        h4: ["var(--fs-h4)", { lineHeight: "var(--lh-h4)", fontWeight: "700" }],
+        eyebrow: ["var(--fs-eyebrow)", { lineHeight: "var(--lh-eyebrow)", letterSpacing: "var(--track-eyebrow)", fontWeight: "700" }],
+        "body-brand": ["var(--fs-body)", { lineHeight: "var(--lh-body)" }],
+        "small-brand": ["var(--fs-small)", { lineHeight: "var(--lh-small)" }],
+        price: ["var(--fs-price)", { lineHeight: "var(--lh-price)", letterSpacing: "-.02em", fontWeight: "800" }],
+      },
+      transitionTimingFunction: { enter: "var(--motion-enter)", state: "var(--motion-state)", brand: "var(--ease-brand)" },
+      transitionDuration: { press: "var(--motion-press)", hover: "var(--motion-hover)", ui: "var(--motion-ui)", reveal: "var(--motion-reveal)" },
       colors: {
         "action-yellow": "hsl(var(--motion-yellow))",
         "action-hover": "hsl(var(--motion-yellow-hover))",
@@ -136,6 +152,7 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        "brand-sm": "var(--radius-sm)", "brand-md": "var(--radius-md)", "brand-lg": "var(--radius-lg)", pill: "var(--radius-pill)",
       },
       keyframes: {
         // /neighbor scarcity marquee — the track holds two duplicate halves,

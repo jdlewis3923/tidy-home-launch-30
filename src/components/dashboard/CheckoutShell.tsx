@@ -67,7 +67,7 @@ export default function CheckoutShell({ current, title, subtitle, children, labe
     <header className="checkout-topbar">
       <div className="checkout-topbar-inner">
         <a href={backTo ?? '/founding'} aria-label="Tidy"><img src={logo} alt="TIDY®" width={600} height={506} /></a>
-        <span className="checkout-brand"><sup>®</sup> Home Concierge</span>
+        <span className="checkout-brand tidy-tagline"><sup>®</sup> Home Concierge</span>
         <span className="checkout-secure"><Lock aria-hidden size={13} /><span>{es ? 'Pago seguro' : 'Secure Checkout'}</span></span>
         <Button className="checkout-language" size="sm" variant="ghost" onClick={() => setLanguage(es ? 'en' : 'es')} aria-label={es ? 'Switch to English' : 'Cambiar a español'}>{es ? 'EN' : 'ES'}</Button>
       </div>

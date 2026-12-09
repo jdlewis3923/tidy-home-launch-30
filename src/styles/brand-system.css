@@ -1,0 +1,169 @@
+/* Tidy brand system — component kit.
+   Tokens (spacing, radius, elevation, type, roles, motion) live in index.css :root; this file is the ONE rule per
+   component type. A page opts in with the `brand` class on its root. Selectors start at #root so the kit wins on
+   specificity, never on stylesheet order (route CSS loads in a different order when published).
+   Contexts tune a component through its custom properties (--btn-h, --btn-fs, --btn-px), never by re-declaring it. */
+
+/* ── Foundations ─────────────────────────────────────────────────────── */
+#root .brand svg.lucide { stroke-width: var(--icon-stroke); }
+#root .brand :is(.founding-price-total, .founding-plan-bar-total strong, .founding-reserve-total strong, .founding-price-line, .mc, .ts-price, [data-ticker]) { font-variant-numeric: tabular-nums; }
+#root .brand :is(a, button, [role="button"], [role="radio"], [role="switch"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible { outline: var(--focus-ring) !important; outline-offset: var(--focus-offset); box-shadow: none; }
+#root .brand :is(.founding-compact-header, .founding-plan-bar, .fc-trust-band, .founding-landing-hero, .founding-compare-section, .ts-on-navy) { --focus-ring: 3px solid hsl(213 92% 68%); }
+#root .brand :is(.founding-quote-card, .ts-anchor) { scroll-margin-top: calc(var(--nav-h, 64px) + var(--space-4)); }
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+#root .brand :is(.ts-btn, .cta-arrow, .founding-referral-action, .checkout-primary, .booking-submit, .founding-plan-bar-cta, .founding-versus-cta, .founding-sticky-quote, .founding-step-bar > button, .fz-continue, .site-menu-cta, button.bg-gold, a.bg-gold, .tidy-button[data-variant="default"]) {
+  position: relative; display: inline-flex; min-height: var(--btn-h, 54px); align-items: center; justify-content: center; gap: var(--space-2);
+  border-radius: var(--radius-pill); padding: 0 var(--btn-px, var(--space-6)); font-family: var(--font-display); font-size: var(--btn-fs, 15px); font-weight: 700; line-height: 1.2; letter-spacing: -.005em; text-decoration: none;
+  transition: transform var(--motion-hover) var(--ease-brand), box-shadow var(--motion-hover) var(--ease-brand), background-color var(--motion-hover) var(--ease-brand), color var(--motion-hover) var(--ease-brand), border-color var(--motion-hover) var(--ease-brand);
+  animation: none; filter: none; -webkit-tap-highlight-color: transparent;
+}
+#root .brand :is(.ts-btn, .cta-arrow, .founding-referral-action, .checkout-primary, .booking-submit, .founding-plan-bar-cta, .founding-versus-cta, .founding-sticky-quote, .founding-step-bar > button, .fz-continue, .site-menu-cta, button.bg-gold, a.bg-gold, .tidy-button[data-variant="default"]) svg { width: var(--icon-md); height: var(--icon-md); flex: none; transition: transform var(--motion-hover) var(--ease-brand); }
+/* Primary: yellow, navy text — the only yellow surface besides highlights. */
+#root .brand :is(.ts-btn-primary, .founding-referral-action.is-primary, .checkout-primary, .booking-submit, .founding-plan-bar-cta, .founding-versus-cta, .founding-sticky-quote, .founding-step-bar > button, .fz-continue, .site-menu-cta, button.bg-gold, a.bg-gold, .tidy-button[data-variant="default"]) {
+  border: 0; background: hsl(var(--role-accent)); color: hsl(var(--role-ink));
+  box-shadow: inset 0 1px 0 hsl(var(--brand-white) / .5), inset 0 -1px 0 hsl(var(--brand-navy) / .1), var(--elev-1);
+}
+#root .brand :is(.ts-btn-primary, .founding-referral-action.is-primary, .checkout-primary, .booking-submit, .founding-plan-bar-cta, .founding-versus-cta, .founding-sticky-quote, .founding-step-bar > button, .fz-continue, .site-menu-cta, button.bg-gold, a.bg-gold, .tidy-button[data-variant="default"]):is(::before, ::after) { content: none; animation: none; }
+#root .brand :is(.ts-btn, .cta-arrow, .founding-referral-action, .checkout-primary, .booking-submit, .founding-plan-bar-cta, .founding-versus-cta, .founding-step-bar > button, .fz-continue, button.bg-gold):is(:disabled, [aria-disabled="true"]) { opacity: .45; box-shadow: none; cursor: not-allowed; }
+#root .brand :is(.ts-btn, .booking-submit, .checkout-primary)[aria-busy="true"] { opacity: 1; cursor: progress; }
+#root .brand :is(.ts-btn, .booking-submit, .checkout-primary) .tidy-button-status:empty { display: none; }
+/* Large size for a page's lead action. */
+#root .brand :is(.ts-btn-lg, button.bg-gold.text-lg, button.bg-gold.text-base, a.bg-gold.text-lg) { --btn-h: 56px; --btn-fs: 17px; --btn-px: var(--space-8); }
+#root .brand .cta-arrow.bg-primary { --btn-h: 48px; border: 0; background: hsl(var(--role-action)); color: hsl(var(--brand-white)); box-shadow: var(--elev-1); }
+/* Secondary: navy outline that fills on hover. */
+#root .brand :is(.ts-btn-secondary) { border: 1.5px solid hsl(var(--role-ink)); background: transparent; color: hsl(var(--role-ink)); box-shadow: none; --btn-h: 48px; }
+/* Secondary on a navy surface: white outline that fills white. */
+#root .brand :is(.ts-btn-secondary.ts-on-navy, .founding-referral-action:not(.is-primary), .mockup-complete .tidy-button[data-variant="outline"]) { min-height: var(--btn-h, 48px); border: 1.5px solid hsl(var(--brand-white) / .55); border-radius: var(--radius-pill); background: transparent; color: hsl(var(--brand-white)); box-shadow: none; }
+#root .brand .founding-referral-action { --btn-h: 52px; --btn-px: var(--space-2); --btn-fs: 14px; }
+@media (hover: hover) { #root .brand :is(.ts-btn-secondary.ts-on-navy, .founding-referral-action:not(.is-primary), .mockup-complete .tidy-button[data-variant="outline"]):hover { border-color: hsl(var(--brand-white)); background: hsl(var(--brand-white)); color: hsl(var(--role-ink)); } }
+/* Tertiary / link: underline grows from the left. */
+#root .brand :is(.ts-link, .founding-faq-link, .founding-text-price-toggle, .founding-header-faq, .founding-back, .fc-zip-line button, .tidy-button[data-variant="link"]:not(.founding-autosize-link)) {
+  display: inline-flex; min-height: var(--tap); align-items: center; gap: var(--space-2); border-radius: var(--radius-check); padding: 0; background-color: transparent; font-weight: 600; text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 calc(50% + .72em), 0 calc(50% + .72em); background-size: 0 1.5px, 100% 1px;
+  transition: background-size var(--motion-ui) var(--ease-brand), color var(--motion-hover) var(--ease-brand);
+}
+#root .brand .fc-zip-line button { display: inline; min-height: 0; padding-block: 13px; font-weight: inherit; background-origin: content-box; background-position: 0 100%, 0 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (hover: hover) {
+  #root .brand :is(.ts-btn-primary, .founding-referral-action.is-primary, .checkout-primary, .booking-submit, .founding-plan-bar-cta, .founding-versus-cta, .founding-sticky-quote, .founding-step-bar > button, .fz-continue, .site-menu-cta, button.bg-gold, a.bg-gold, .tidy-button[data-variant="default"]):hover:not(:disabled, [aria-disabled="true"]) { background: hsl(var(--role-accent-hover)); transform: translateY(-1px); box-shadow: inset 0 1px 0 hsl(var(--brand-white) / .5), inset 0 -1px 0 hsl(var(--brand-navy) / .1), var(--elev-2); }
+  #root .brand :is(.ts-btn, .cta-arrow, .founding-referral-action, .checkout-primary, .booking-submit, .founding-plan-bar-cta, .founding-versus-cta, .founding-sticky-quote, .founding-step-bar > button, .fz-continue, .site-menu-cta, button.bg-gold, a.bg-gold, .tidy-button[data-variant="default"]):hover:not(:disabled, [aria-disabled="true"]) svg:last-child { transform: translateX(3px); }
+  #root .brand :is(.ts-btn-secondary, .cta-arrow.bg-card):hover:not(:disabled) { background: hsl(var(--role-ink)); color: hsl(var(--brand-white)); }
+  #root .brand :is(.ts-btn-secondary, .cta-arrow.bg-card):hover:not(:disabled) svg:first-child { transform: translateX(-3px); }
+  #root .brand :is(.ts-link, .founding-faq-link, .founding-text-price-toggle, .founding-header-faq, .founding-back, .fc-zip-line button, .tidy-button[data-variant="link"]:not(.founding-autosize-link)):hover { background-size: 100% 1.5px, 100% 1px; text-decoration: none; }
+}
+#root .brand :is(.ts-btn, .cta-arrow, .founding-referral-action, .checkout-primary, .booking-submit, .founding-plan-bar-cta, .founding-versus-cta, .founding-sticky-quote, .founding-step-bar > button, .fz-continue, .site-menu-cta, button.bg-gold, a.bg-gold, .tidy-button[data-variant="default"]):active:not(:disabled, [aria-disabled="true"]) { transform: scale(.98); transition-duration: var(--motion-press); }
+
+/* ── Selectable cards (ZIP, sizes, frequency, add-ons, Monthly/Yearly, time of day) ── */
+#root .brand :is(.ts-select, .founding-zip-choice, .founding-addon-choice, .founding-billing-toggle > button, .la-option, .checkout-option, .tidy-button[role="radio"]) {
+  position: relative; border: 1.5px solid hsl(var(--role-line)); border-radius: var(--radius-md); background: hsl(var(--role-raised)); color: hsl(var(--role-ink)); box-shadow: none; animation: none;
+  transition: transform var(--motion-hover) var(--ease-brand), box-shadow var(--motion-hover) var(--ease-brand), border-color var(--motion-hover) var(--ease-brand), background-color var(--motion-hover) var(--ease-brand);
+}
+#root .brand :is(.ts-select, .founding-zip-choice, .founding-addon-choice, .founding-billing-toggle > button, .la-option, .checkout-option, .tidy-button[role="radio"]):is([aria-pressed="true"], [aria-checked="true"], .is-selected, .founding-chip-on) { border-color: hsl(var(--role-ink)); background: hsl(var(--role-tint)); color: hsl(var(--role-ink)); transform: none; box-shadow: var(--elev-1); }
+/* Check badge pops in on the selected card. */
+#root .brand :is(.ts-select, .founding-zip-choice, .founding-billing-toggle > button, .la-option, .tidy-button[role="radio"]:not(.vc-option)):is([aria-pressed="true"], [aria-checked="true"], .is-selected, .founding-chip-on)::after {
+  content: ''; position: absolute; top: -8px; right: -8px; z-index: 2; width: 22px; height: 22px; border: 2px solid hsl(var(--role-raised)); border-radius: 50%; background: hsl(var(--role-accent)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1F3A' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 11px no-repeat;
+  animation: ts-pop var(--motion-ui) var(--ease-brand) both; inset-inline-start: auto; inset-block-end: auto; opacity: 1; box-shadow: none;
+}
+#root .brand .founding-addon-choice.is-selected :is(strong, small) { color: hsl(var(--role-ink)); }
+#root .brand .founding-addon-choice.is-selected small { opacity: .72; }
+#root .brand .founding-addon-choice .founding-choice-check { animation: ts-pop var(--motion-ui) var(--ease-brand) both; }
+/* One celebratory spark when a gift add-on is chosen. */
+#root .brand .founding-addon-choice.is-selected::before { content: ''; position: absolute; top: 50%; right: 18px; z-index: 3; width: 4px; height: 4px; border-radius: 50%; background: transparent; pointer-events: none; opacity: 0; animation: ts-spark var(--motion-reveal) var(--ease-brand) 1; }
+#root .brand .pk .founding-addon-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+#root .brand .pk .founding-addon-choice { width: 100%; min-height: 64px; justify-content: flex-start; padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3); text-align: left; }
+@media (min-width: 640px) { #root .brand .pk .founding-addon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); } }
+#root .brand .founding-service-card { border-radius: var(--radius-lg); transition: transform var(--motion-hover) var(--ease-brand), box-shadow var(--motion-hover) var(--ease-brand); }
+@media (hover: hover) {
+  #root .brand :is(.ts-select, .founding-zip-choice, .founding-addon-choice, .founding-billing-toggle > button, .la-option, .checkout-option, .tidy-button[role="radio"]):hover:not([aria-pressed="true"], [aria-checked="true"], .is-selected, .founding-chip-on, :disabled) { border-color: hsl(var(--role-action)); background: hsl(var(--role-raised)); transform: translateY(-2px); box-shadow: var(--elev-2); }
+  #root .brand .founding-service-card:hover { transform: translateY(-2px); }
+}
+#root .brand :is(.ts-select, .founding-zip-choice, .founding-addon-choice, .founding-billing-toggle > button, .la-option, .checkout-option, .tidy-button[role="radio"]):focus-visible:not([aria-pressed="true"], [aria-checked="true"], .is-selected, .founding-chip-on) { border-color: hsl(var(--role-action)); }
+#root .brand .founding-billing-toggle { gap: var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; padding: 0; box-shadow: none; }
+#root .brand .founding-billing-toggle > button { min-height: 52px; font-family: var(--font-display); font-weight: 600; }
+
+/* ── Inputs ──────────────────────────────────────────────────────────── */
+#root .brand :is(.founding-quote-card, .founding-price-prompt, .ts-form) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea) {
+  min-height: 52px; border: 1.5px solid hsl(var(--role-line)); border-radius: var(--radius-sm); background-color: hsl(var(--role-raised)); padding-inline: var(--space-4); color: hsl(var(--role-ink)); font-family: var(--font-body); font-size: 16px;
+  transition: border-color var(--motion-hover) var(--ease-brand), box-shadow var(--motion-hover) var(--ease-brand);
+}
+#root .brand :is(.founding-quote-card, .founding-price-prompt, .ts-form) :is(input, select, textarea):focus-visible { border-color: hsl(var(--role-action)); outline-offset: 0; box-shadow: 0 0 0 4px hsl(var(--role-action) / .14); }
+@media (hover: hover) { #root .brand :is(.founding-quote-card, .founding-price-prompt, .ts-form) :is(input, select, textarea):hover:not(:focus-visible) { border-color: hsl(var(--role-ink) / .42); } }
+/* Floating label field. */
+#root .brand .ts-field { position: relative; }
+#root .brand .ts-field > label { position: absolute; top: 0; left: 17px; z-index: 1; display: flex; height: 52px; align-items: center; color: hsl(var(--role-ink) / .62); font-family: var(--font-body); font-size: 15px; font-weight: 500; line-height: 1; pointer-events: none; transform-origin: left center; transition: transform var(--motion-hover) var(--ease-brand); }
+#root .brand .ts-field:is(:focus-within, .is-filled) > label, #root .brand .ts-field:has(:-webkit-autofill) > label { transform: translateY(-12px) scale(.76); }
+#root .brand .ts-field :is(input, select) { margin-top: 0; padding-top: 18px; padding-bottom: 2px; padding-right: 44px; }
+#root .brand .ts-field::after { content: ''; position: absolute; top: 16px; right: 14px; width: 20px; height: 20px; border-radius: 50%; background: hsl(var(--success)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 11px no-repeat; opacity: 0; transform: scale(.6); transition: opacity var(--motion-ui) var(--ease-brand), transform var(--motion-ui) var(--ease-brand); pointer-events: none; }
+#root .brand .ts-field.is-valid::after { opacity: 1; transform: none; }
+#root .brand .ts-field.has-error :is(input, select) { border-color: hsl(var(--destructive)); animation: ts-shake var(--motion-ui) var(--ease-brand-inout) 1; }
+#root .brand .ts-field > p { margin-top: var(--space-1); color: hsl(var(--destructive)); font-size: var(--fs-small); line-height: var(--lh-small); }
+
+#root .brand .booking-consent-box { border-radius: var(--radius-check); }
+#root .brand .founding-language button { min-width: var(--tap); min-height: var(--tap); border-radius: var(--radius-pill); }
+
+/* ── Chips and badges ────────────────────────────────────────────────── */
+#root .brand :is(.ts-chip, .founding-later-chip, .founding-best-value, .founding-live-count, .fc-scarcity, .mockup-confirmed-pill) { border-radius: var(--radius-pill); font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
+#root .brand :is(.ts-chip, .founding-live-count, .fc-scarcity) svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+/* ── Accordions ──────────────────────────────────────────────────────── */
+#root .brand :is(.tidy-expander-trigger, details > summary) { min-height: var(--tap); cursor: pointer; }
+#root .brand .tidy-expander-panel { transition: grid-template-rows var(--motion-ui) var(--ease-brand), opacity var(--motion-ui) var(--ease-brand); }
+#root .brand :is(.tidy-expander-trigger, details > summary) > svg { width: var(--icon-md); height: var(--icon-md); flex: none; transition: transform var(--motion-ui) var(--ease-brand); }
+#root .brand :is(.tidy-expander.is-open > .tidy-expander-trigger, details[open] > summary) > svg { transform: rotate(180deg); }
+#root .brand details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--motion-ui) var(--ease-brand), opacity var(--motion-ui) var(--ease-brand), content-visibility var(--motion-ui) allow-discrete; }
+#root .brand details[open]::details-content { block-size: auto; opacity: 1; }
+#root .brand details { interpolate-size: allow-keywords; }
+
+/* ── Stepper ─────────────────────────────────────────────────────────── */
+#root .brand .checkout-step-button { min-width: var(--tap); min-height: var(--tap); border-radius: var(--radius-sm); }
+#root .brand .checkout-step-line span { transition: transform var(--motion-reveal) var(--ease-brand); }
+#root .brand .checkout-step-circle { transition: background-color var(--motion-ui) var(--ease-brand), border-color var(--motion-ui) var(--ease-brand), color var(--motion-ui) var(--ease-brand); }
+#root .brand .checkout-steps li.is-current .checkout-step-circle { position: relative; }
+#root .brand .checkout-steps li.is-current .checkout-step-circle::after { content: ''; position: absolute; inset: 0; border: 2px solid hsl(var(--role-accent)); border-radius: 50%; pointer-events: none; animation: ts-pulse-once var(--motion-reveal) var(--ease-brand) 1 both; }
+#root .brand .checkout-steps li.is-complete .checkout-step-circle svg { animation: ts-pop var(--motion-ui) var(--ease-brand) both; }
+
+/* ── Surfaces: one radius and elevation per type ─────────────────────── */
+#root .brand :is(.founding-quote-card, .founding-summary-panel, .founding-gift-panel, .founding-plan-card, .founding-refer-card, .fc-inc-card, .fc-trust-band, .fc-quote, .checkout-card, .checkout-total, .ts-panel) { border-radius: var(--radius-lg); }
+#root .brand :is(.founding-plan-card, .fc-inc-card, .fc-quote, .ts-panel) { box-shadow: var(--elev-1); }
+#root .brand .founding-quote-card { box-shadow: var(--elev-3); }
+#root .brand .founding-plan-bar { border-radius: var(--radius-lg); box-shadow: var(--elev-3); animation: ts-bar-up var(--motion-ui) var(--ease-brand) both; --btn-fs: 14px; --btn-px: var(--space-6); }
+#root .brand :is(.founding-step-bar, .founding-sticky-bar) { animation: ts-bar-up var(--motion-ui) var(--ease-brand) both; }
+#root .brand .founding-step-bar.founding-step-bar > button { width: 100%; justify-content: space-between; --btn-h: 56px; }
+#root .brand .fz-footer { --btn-px: var(--space-4); --btn-fs: 14px; --btn-h: 48px; }
+#root .brand .fc-submit .booking-submit, #root .brand .checkout-primary.w-full { width: 100%; }
+@media (max-width: 640px) {
+  #root .brand .founding-plan-bar { border-radius: var(--radius-lg) var(--radius-lg) 0 0; --btn-fs: 13px; --btn-px: var(--space-3); }
+  #root .brand .founding-plan-bar-cta { gap: var(--space-1); }
+  #root .brand .founding-plan-bar-cta svg { width: var(--icon-sm); height: var(--icon-sm); }
+}
+/* Prices still loading: amounts hold their box and shimmer instead of jumping to a new number. */
+#root .brand.ts-loading-prices :is(.tm-total, .tm-bar-total, .founding-plan-bar-total > strong, .founding-price-total, .founding-reserve-total strong, .founding-price-line strong) { border-radius: var(--radius-sm); background: linear-gradient(90deg, hsl(215 30% 60% / .22) 25%, hsl(215 30% 60% / .4) 50%, hsl(215 30% 60% / .22) 75%) 0 0 / 200% 100%; color: transparent; animation: ts-shimmer 1.2s linear infinite; }
+#root .brand.ts-loading-prices :is(.tm-total, .tm-bar-total, .founding-plan-bar-total > strong, .founding-price-total, .founding-reserve-total strong, .founding-price-line strong) * { color: transparent; }
+@keyframes ts-shimmer { to { background-position: -200% 0; } }
+#root .brand .tidy-skeleton { border-radius: var(--radius-sm); background: hsl(var(--role-ink) / .08); color: transparent; }
+
+/* ── Type roles ──────────────────────────────────────────────────────── */
+#root .brand :is(.st-eyebrow, .art-eyebrow, .founding-eyebrow, .fc-eyebrow, .ts-eyebrow) { font-family: var(--font-body); font-size: var(--fs-eyebrow); font-weight: 700; line-height: var(--lh-eyebrow); letter-spacing: var(--track-eyebrow); text-transform: uppercase; }
+#root .brand.founding-landing .st .st-title, #root .brand .ts-h2 { font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 800; line-height: var(--lh-h2); letter-spacing: -.02em; }
+#root .brand :is(.ts-h3, .fc-head) { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); letter-spacing: -.01em; }
+#root .brand :is(.st-sub, .ts-lead) { max-width: var(--measure-copy); font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body); }
+
+/* ── Layout rhythm ───────────────────────────────────────────────────── */
+#root .brand .founding-section-shell, #root .brand .ts-shell { width: min(100%, var(--measure-cards)); margin-inline: auto; }
+#root .brand .ts-section { padding-block: var(--section-y); padding-inline: var(--gutter); }
+#root .brand .ts-copy { max-width: var(--measure-copy); }
+
+/* ── Motion: one-shot only. The header palm sway is the single loop. ─── */
+#root .brand .founding-anim :is(.founding-continue, .founding-sticky-quote, .booking-submit, .founding-live-count strong, .founding-sparkle), #root .brand .founding-anim.founding-sticky-quote, #root .brand .founding-anim.founding-cap-pill > svg, #root .brand .founding-live-count > span, #root .brand .founding-showcase-cta { animation: none !important; }
+#root .brand h2::after { animation-iteration-count: 1 !important; }
+@keyframes ts-pop { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } to { opacity: 1; transform: none; } }
+@keyframes ts-pulse-once { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+@keyframes ts-bar-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes ts-shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } to { transform: none; } }
+@keyframes ts-spark { from { opacity: 1; box-shadow: 0 0 0 0 hsl(var(--role-accent)), 0 0 0 0 hsl(var(--role-accent)), 0 0 0 0 hsl(var(--role-accent)), 0 0 0 0 hsl(var(--role-accent)), 0 0 0 0 hsl(var(--role-accent)), 0 0 0 0 hsl(var(--role-accent)); } to { opacity: 0; box-shadow: 0 -22px 0 0 hsl(var(--role-accent)), 19px -11px 0 0 hsl(var(--role-accent)), 19px 11px 0 0 hsl(var(--role-accent)), 0 22px 0 0 hsl(var(--role-accent)), -19px 11px 0 0 hsl(var(--role-accent)), -19px -11px 0 0 hsl(var(--role-accent)); } }
+@media (prefers-reduced-motion: reduce) {
+  #root .brand *:not(.tidy-inline-spinner), #root .brand *::before, #root .brand *::after { animation: none !important; transition-property: opacity, background-color, border-color, color !important; transition-duration: var(--motion-press) !important; }
+  #root .brand :is(a, button, [role="button"], .founding-service-card):is(:hover, :active) { transform: none !important; }
+  #root .brand :is(a, button):hover svg { transform: none !important; }
+  #root .brand details::details-content { transition: none; }
+}

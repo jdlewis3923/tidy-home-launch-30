@@ -1,3 +1,9 @@
+# Brand system + wordmark — Dec 9
+- [x] Montserrat wordmark component (founding header; checkout and loader taglines).
+- [x] Tokens in index.css + Tailwind; motion 120/180/320/600.
+- [x] Component kit (brand-system.css): buttons, selectable cards, inputs with floating labels, chips, accordions, stepper, surfaces; applied to /founding, home, /refer, confirmation.
+- [ ] Not done in this pass: full hand audit of every remaining hard-coded colour and shadow in route-surfaces.css; price skeleton shimmer (prices are computed in the page, no loading state); per-section "eyebrow + heading + visual" rebuild of the older home sections.
+
 # Welcome slide only — Dec 9
 - [x] Save the supplied real house photo to brand assets; add it beneath the navy fade and show the matching car icon on Welcome only.
 - [x] Verify signed-in desktop/phone Welcome and 30 orientation tests; regenerate and inspect all v19 pages (43 cleaning / 35 lawn / 51 all); request publication.

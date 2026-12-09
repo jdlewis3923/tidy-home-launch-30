@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 export const MOTION = {
   enter: [0.2, 0.8, 0.2, 1] as const,
   state: [0.2, 0.8, 0.2, 1] as const,
-  press: 150, hover: 250, ui: 300, route: 200, reveal: 600, stagger: 60,
+  press: 120, hover: 180, ui: 320, route: 200, reveal: 600, stagger: 70,
   rise: 16, cardLift: 2, pressScale: 0.98, parallax: 0.08,
 };
 

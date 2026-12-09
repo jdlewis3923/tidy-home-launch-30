@@ -1043,10 +1043,10 @@ iframe[src*="lovable"] {
 .founding-showcase-eyebrow, .why-tidy-eyebrow, .who-showcase-eyebrow { color: hsl(var(--primary)); font-size: .82rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .founding-showcase-title { margin-top: 10px; color: hsl(var(--primary-foreground)); font-size: clamp(2.25rem, 4vw, 4.15rem); }
 .founding-showcase-intro { max-width: 1240px; margin: 14px auto 0; color: hsl(var(--primary-foreground) / .92); font-size: 1.15rem; line-height: 1.5; }
-.founding-showcase-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1560px; margin: 30px auto 0; border-radius: 18px; background: hsl(var(--card) / .96); box-shadow: 0 18px 45px hsl(var(--navy) / .28); }
+.founding-showcase-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1560px; margin: 30px auto 0; border-radius: var(--radius-lg); background: hsl(var(--card) / .96); box-shadow: 0 18px 45px hsl(var(--navy) / .28); }
 .founding-showcase-benefit { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 22px; min-height: 176px; padding: 28px 34px; color: hsl(var(--foreground)); }
 .founding-showcase-benefit + .founding-showcase-benefit { border-left: 1px solid hsl(var(--primary) / .5); }
-.founding-showcase-icon, .why-tidy-icon, .who-showcase-icon { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: hsl(var(--navy)); background: hsl(var(--primary) / .08); }
+.founding-showcase-icon, .why-tidy-icon, .who-showcase-icon { display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); color: hsl(var(--navy)); background: hsl(var(--primary) / .08); }
 .founding-showcase-icon { width: 88px; height: 88px; border: 1px solid hsl(var(--primary) / .18); }
 .founding-showcase-icon svg { width: 42px; height: 42px; color: hsl(var(--gold)); stroke-width: 2.2; }
 .founding-showcase-benefit:nth-child(2) .founding-showcase-icon svg { color: hsl(var(--primary-deep)); }
@@ -1055,7 +1055,7 @@ iframe[src*="lovable"] {
 .founding-showcase-benefit p { margin-top: 8px; color: hsl(var(--text-mid)); font-size: .9rem; line-height: 1.45; }
 .founding-showcase-proof { margin-top: 20px; color: hsl(var(--primary-foreground)); font-size: .95rem; font-weight: 600; }
 .founding-showcase-proof-secondary { margin-top: 5px; }
-.founding-showcase-cta { height: 64px; min-width: 420px; margin-top: 22px; border-radius: 12px; background: hsl(var(--gold)); color: hsl(var(--gold-foreground)); font-size: 1.05rem; box-shadow: 0 0 34px hsl(var(--gold) / .58); }
+.founding-showcase-cta { height: 64px; min-width: 420px; margin-top: 22px; border-radius: var(--radius-md); background: hsl(var(--gold)); color: hsl(var(--gold-foreground)); font-size: 1.05rem; box-shadow: 0 0 34px hsl(var(--gold) / .58); }
 .founding-showcase-cta:hover { background: hsl(var(--gold) / .92); transform: translateY(-2px); }
 .founding-showcase-cta { animation: founding-glow 7s ease-in-out infinite; }
 @keyframes founding-glow {
@@ -1171,11 +1171,11 @@ body { color-scheme: light; }
 :root {
   --motion-enter: cubic-bezier(.2,.8,.2,1);
   --motion-state: cubic-bezier(.2,.8,.2,1);
-  --motion-press: 150ms;
-  --motion-hover: 250ms;
-  --motion-ui: 300ms;
+  --motion-press: 120ms;
+  --motion-hover: 180ms;
+  --motion-ui: 320ms;
   --motion-reveal: 600ms;
-  --motion-stagger: 60ms;
+  --motion-stagger: 70ms;
   --motion-yellow: 48 100% 50%;
   --motion-yellow-hover: 46.968 91.701% 52.745%;
   --motion-focus: 215.94 81.46% 51.37%;
@@ -1188,6 +1188,40 @@ body { color-scheme: light; }
   --d-ui: var(--motion-ui);
   --d-section: var(--motion-reveal);
 }
+/* Tidy brand tokens — the one source for spacing, radius, elevation, type, colour roles and layout
+   (mirrored as Tailwind utilities in tailwind.config.ts; the component kit is styles/brand-system.css). */
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; --radius-pill: 999px; --radius-check: 6px;
+  --brand-navy: 215 68% 14%; --brand-midnight: 215 67% 10%; --brand-blue: 213 83% 52%; --brand-yellow: 48 100% 48%; --brand-yellow-deep: 46 100% 45%;
+  --brand-ivory: 43 41% 97%; --brand-tint: 213 76% 96%; --brand-cream: 45 100% 93%; --brand-white: 0 0% 100%;
+  --role-surface: var(--brand-ivory); --role-raised: var(--brand-white); --role-navy: var(--brand-navy); --role-band: var(--brand-midnight);
+  --role-action: var(--brand-blue); --role-accent: var(--brand-yellow); --role-accent-hover: var(--brand-yellow-deep);
+  --role-tint: var(--brand-tint); --role-tint-warm: var(--brand-cream); --role-ink: var(--brand-navy); --role-line: 215 28% 86%;
+  --elev-1: 0 1px 2px hsl(var(--brand-navy) / .06), 0 4px 12px -6px hsl(var(--brand-navy) / .1);
+  --elev-2: 0 2px 4px hsl(var(--brand-navy) / .06), 0 14px 32px -14px hsl(var(--brand-navy) / .2);
+  --elev-3: 0 4px 10px hsl(var(--brand-navy) / .08), 0 28px 64px -24px hsl(var(--brand-navy) / .32);
+  --font-display: "Poppins", "Inter", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif; --font-wordmark: "Montserrat", "Poppins", system-ui, sans-serif;
+  --fs-h1: 36px; --lh-h1: 40px; --fs-h2: 28px; --lh-h2: 32px; --fs-h3: 20px; --lh-h3: 26px; --fs-h4: 16px; --lh-h4: 22px;
+  --fs-eyebrow: 11px; --lh-eyebrow: 16px; --track-eyebrow: .2em; --fs-body: 16px; --lh-body: 24px; --fs-small: 13px; --lh-small: 18px; --fs-price: 32px; --lh-price: 36px;
+  --section-y: var(--space-12); --gutter: var(--space-4); --card-pad: 20px; --measure-copy: 640px; --measure-cards: 1120px;
+  --ease-brand: cubic-bezier(.2,.8,.2,1); --ease-brand-inout: cubic-bezier(.4,0,.2,1);
+  --focus-ring: 3px solid hsl(var(--brand-blue)); --focus-offset: 2px;
+  --icon-sm: 16px; --icon-md: 20px; --icon-lg: 24px; --icon-stroke: 1.75; --tap: 44px;
+}
+@media (min-width: 768px) {
+  :root { --fs-h1: 56px; --lh-h1: 60px; --fs-h2: 40px; --lh-h2: 44px; --fs-h3: 24px; --lh-h3: 30px; --fs-h4: 18px; --lh-h4: 24px; --fs-price: 44px; --lh-price: 48px; --section-y: var(--space-24); --gutter: var(--space-6); --card-pad: var(--space-6); }
+}
+/* Brand wordmark: Montserrat, as on the printed materials. The tagline's size is tied to the name so both lines share one width. */
+.tidy-wordmark { --wm: 42px; display: inline-grid; justify-items: start; gap: 4px; font-family: var(--font-wordmark); line-height: 1; white-space: nowrap; }
+.tidy-wordmark .tidy-wordmark-name { position: relative; font-size: var(--wm); font-weight: 800; letter-spacing: -.01em; line-height: .78; }
+.tidy-wordmark .tidy-wordmark-name sup { position: absolute; top: 0; left: 100%; margin-left: .06em; font-size: .28em; font-weight: 700; letter-spacing: 0; line-height: 1; vertical-align: baseline; }
+/* .1908 = width of "TIDY" (800) ÷ width of "HOME CONCIERGE" (700, .22em tracking), both per em: the two lines end on the same edge. Never under 8px, so --wm stays ≥ 42px. */
+.tidy-wordmark .tidy-wordmark-tag { margin-right: -.22em; font-size: max(8px, calc(var(--wm) * .1908)); font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.tidy-tagline { font-family: var(--font-wordmark); font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.checkout-brand.tidy-tagline { font-size: 10px; line-height: 1.6; }
+.checkout-brand.tidy-tagline sup { font-size: .8em; letter-spacing: 0; }
+@media (min-width: 768px) { .checkout-brand.tidy-tagline { font-size: 12px; } }
 html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .tidy-motion { min-height:100dvh; background:hsl(var(--background)); }
 .tidy-motion :is(h1,h2,h3,h4,button,a,input,textarea) { letter-spacing:0; }
@@ -1231,7 +1265,7 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 }
 .tidy-motion :is(.founding-plan-card,.tidy-card) picture, .tidy-how-photo { overflow:hidden; }
 .tidy-motion :is(.founding-plan-card,.tidy-card) picture img, .tidy-how-photo img { transition:transform var(--motion-ui) var(--motion-enter); }
-.tidy-motion :is(.checkout-card,.checkout-option,.checkout-total,.checkout-error-card,.checkout-error-btn,.checkout-primary,.checkout-embedded .checkout-header-band,.founding-summary-panel,.founding-gift-panel) { border-radius:8px; }
+.tidy-motion :is(.checkout-card,.checkout-option,.checkout-total,.checkout-error-card,.checkout-error-btn,.checkout-primary,.checkout-embedded .checkout-header-band,.founding-summary-panel,.founding-gift-panel) { border-radius:var(--radius-sm); }
 .tidy-motion .checkout-option:hover { box-shadow:var(--checkout-shadow); }
 .tidy-motion .checkout-transition { animation:tidy-step-in var(--motion-ui) var(--motion-enter) both; }
 .founding-quote-card > :is(fieldset,form), .founding-quote-card > div:not(.founding-live-count):not(.tidy-capacity-track) { animation:tidy-step-in var(--motion-ui) var(--motion-enter) both; }
@@ -1377,7 +1411,7 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 :where(.tidy-motion) :where(.tidy-card,.motion-card) { border:1px solid hsl(var(--navy) / .1); box-shadow:0 1px 2px hsl(var(--navy) / .04),0 8px 24px -14px hsl(var(--navy) / .18); }
 .tidy-motion :is(.tidy-primary,.tidy-button[data-variant=default],.checkout-primary,.booking-submit,button.bg-gold,.founding-continue)::after { content:''; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(105deg,transparent 40%,hsl(0 0% 100% / .45) 50%,transparent 60%) no-repeat 160% 0 / 250% 100%; pointer-events:none; }
 @media (hover:hover) and (pointer:fine) {
-  .tidy-motion :is(.tidy-primary,.tidy-button[data-variant=default],.checkout-primary,.booking-submit,button.bg-gold,.founding-continue):hover:not(:disabled)::after { background-position:-60% 0; transition:background-position 700ms var(--motion-enter); }
+  .tidy-motion :is(.tidy-primary,.tidy-button[data-variant=default],.checkout-primary,.booking-submit,button.bg-gold,.founding-continue):hover:not(:disabled)::after { background-position:-60% 0; transition:background-position var(--motion-reveal) var(--motion-enter); }
   .tidy-motion .tidy-faq-item { transition:background-color var(--motion-hover) var(--motion-state); }
   .tidy-motion .tidy-faq-item:hover { background:hsl(var(--primary) / .03); }
 }

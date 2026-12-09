@@ -31,6 +31,7 @@ import { MembershipCard, MembershipCardBar, type MembershipCardData } from '@/co
 import { StepTitle } from '@/components/founding/FunnelParts';
 import { CARD, STORY, stepTitle, welcomeLine } from '@/lib/membershipCard';
 import '@/styles/founding-membership.css';
+import '@/styles/brand-system.css';
 import FoundingCompactHeader from '@/components/FoundingCompactHeader';
 import { FOUNDING_STEPS, furthestOpenStep, canOpenStep, stepHash } from '@/lib/foundingSteps';
 import { firstMissingSizeService } from '@/lib/foundingSizeEditor';
@@ -92,7 +93,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 const heroMotionOk = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && !window.matchMedia(REDUCED).matches;
 const livingRoom = livingRoomAsset.url, tropicalLawn = tropicalLawnAsset.url, suvThumb = suvThumbAsset.url;
 const addonPhotos = import.meta.glob<string>("/src/assets/founding-addons/*.jpg", { eager: true, import: "default" });
-import { ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Home, Leaf, LockKeyhole, MapPin, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Camera, CarFront, Check, ChevronRight, Clock3, Gift, Home, Leaf, LockKeyhole, MapPin, Menu, ShieldCheck, Sparkles, Star, UserRoundCheck, Users, X } from "lucide-react";
 import { usePageOpen } from "@/hooks/usePageOpen";
 import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutShell";
 import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion";
@@ -572,11 +573,11 @@ export default function Founding() {
 
   const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
   const per = t("/mo");
-  const chip = "min-h-[44px] rounded-xl border-2 px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/60";
-  const on = "founding-chip-on border-navy bg-primary/[.06] text-navy";
-  const off = "border-border bg-card text-ink hover:border-primary/50";
-  const input = "mt-1 w-full min-h-[44px] rounded-xl border-2 border-border bg-card px-3 text-base text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 focus-visible:border-primary";
-  const primaryBtn = "checkout-primary w-full min-h-[52px] rounded-xl bg-gold px-5 text-base font-extrabold text-navy shadow-lg disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/60";
+  const chip = "ts-select min-h-[48px] rounded-brand-md px-3 py-2 text-sm font-semibold";
+  const on = "founding-chip-on";
+  const off = "";
+  const input = "mt-1 w-full";
+  const primaryBtn = "ts-btn ts-btn-primary checkout-primary w-full";
   const featuredReview = useMemo(() => {
     if (!listing) return null;
     const complete = listing.reviews.filter((review) => !/(?:…|\.\.\.)\s*$/.test(review.text.trim()));
@@ -709,7 +710,7 @@ export default function Founding() {
   };
   if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:welcomeLine(s.first,result?.number??null,FOUNDING_CAP,lang),card:<MembershipCard d={cardData} face="front" />,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
-    <div ref={motionRoot} className={`founding-landing art min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""}`}>
+    <div ref={motionRoot} className={`founding-landing art brand min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""} ${prices === null ? "ts-loading-prices" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
       <Helmet>
         <html lang={language} />
@@ -818,7 +819,7 @@ export default function Founding() {
                       <Button variant="ghost" className={`${primaryBtn} mt-3`}>{t("Tell me when you're here")}</Button>
                     </form>)}
                 </details>
-                <Button variant="ghost" className={`${primaryBtn} mt-4`} disabled={!isZip(s.zip)} onClick={() => go("services")}>{t("Next")} →</Button>
+                <Button variant="ghost" className={`${primaryBtn} mt-4`} disabled={!isZip(s.zip)} onClick={() => go("services")}>{t("Next")} <ArrowRight aria-hidden="true" /></Button>
               </fieldset>
             )}
 
@@ -859,7 +860,7 @@ export default function Founding() {
                   })}
                   <FoundingBundleCallout selected={services} lang={lang} onAdd={service => { track("bundle_nudge_click", { service, source: "bundle_bar" }); toggleService(service, true, 'bundle_bar'); }} />
                 </div>
-                <Button className={`${primaryBtn} mt-4`} disabled={!services.length} onClick={() => go("sizes")}>{t("Next")} <ChevronRight /></Button>
+                <Button className={`${primaryBtn} mt-4`} disabled={!services.length} onClick={() => go("sizes")}>{t("Next")} <ArrowRight aria-hidden="true" /></Button>
               </div>
             )}
 
@@ -959,10 +960,10 @@ export default function Founding() {
                 <ReserveHeader line={t("Reserve — no card, no account, no password.")} />
                 <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
                 <h3 className="rs-head">{STORY.details[lang]}</h3>
-                <Field id="f-name" label={RESERVE_FORM.fullName[lang]} error={touched["f-name"] && !fullName.trim() ? RESERVE_FORM.nameError[lang] : ""}><input id="f-name" autoComplete="name" className={input} value={fullName} onChange={(e) => { const n = splitFullName(e.target.value); set({ name: e.target.value, first: n.first, last: n.last }); }} onBlur={() => setTouched(o => ({ ...o, "f-name": true }))} required /></Field>
-                <Field id="f-phone" label={t("Mobile")} error={touched["f-phone"] && !phoneOk ? t("Enter a 10-digit US mobile number.") : ""}><input id="f-phone" type="tel" inputMode="tel" autoComplete="tel-national" className={input} value={s.phone} onChange={(e) => set({ phone: e.target.value })} onBlur={() => { setTouched(o => ({ ...o, "f-phone": true })); savePartial.current(); }} required /></Field>
-                <Field id="f-email" label={t("Email")} error={touched["f-email"] && !emailOk ? t("Enter a valid email.") : ""}><input id="f-email" type="email" autoComplete="email" className={input} value={s.email} onChange={(e) => set({ email: e.target.value })} onBlur={() => { setTouched(o => ({ ...o, "f-email": true })); savePartial.current(); }} required /></Field>
-                <Field id="f-street" label={t("Service address")} error={touched["f-street"] && s.street.trim().length < 5 ? RESERVE_FORM.streetError[lang] : ""}><input id="f-street" autoComplete="street-address" className={input} value={s.street} onChange={(e) => set({ street: e.target.value })} onBlur={() => setTouched(o => ({ ...o, "f-street": true }))} required /></Field>
+                <Field id="f-name" filled={!!fullName} valid={fullName.trim().length > 1} label={RESERVE_FORM.fullName[lang]} error={touched["f-name"] && !fullName.trim() ? RESERVE_FORM.nameError[lang] : ""}><input id="f-name" autoComplete="name" className={input} value={fullName} onChange={(e) => { const n = splitFullName(e.target.value); set({ name: e.target.value, first: n.first, last: n.last }); }} onBlur={() => setTouched(o => ({ ...o, "f-name": true }))} required /></Field>
+                <Field id="f-phone" filled={!!s.phone} valid={phoneOk} label={t("Mobile")} error={touched["f-phone"] && !phoneOk ? t("Enter a 10-digit US mobile number.") : ""}><input id="f-phone" type="tel" inputMode="tel" autoComplete="tel-national" className={input} value={s.phone} onChange={(e) => set({ phone: e.target.value })} onBlur={() => { setTouched(o => ({ ...o, "f-phone": true })); savePartial.current(); }} required /></Field>
+                <Field id="f-email" filled={!!s.email} valid={emailOk} label={t("Email")} error={touched["f-email"] && !emailOk ? t("Enter a valid email.") : ""}><input id="f-email" type="email" autoComplete="email" className={input} value={s.email} onChange={(e) => set({ email: e.target.value })} onBlur={() => { setTouched(o => ({ ...o, "f-email": true })); savePartial.current(); }} required /></Field>
+                <Field id="f-street" filled={!!s.street} valid={s.street.trim().length >= 5} label={t("Service address")} error={touched["f-street"] && s.street.trim().length < 5 ? RESERVE_FORM.streetError[lang] : ""}><input id="f-street" autoComplete="street-address" className={input} value={s.street} onChange={(e) => set({ street: e.target.value })} onBlur={() => setTouched(o => ({ ...o, "f-street": true }))} required /></Field>
                 {zipEdit
                   ? <Field id="f-zip" label={t("ZIP")}><select id="f-zip" className={input} value={s.zip} onChange={(e) => { set({ zip: e.target.value }); setZipEdit(false); }}>{FOUNDING_ZIPS.map((z) => <option key={z}>{z}</option>)}</select></Field>
                   : <p className="fc-zip-line" data-testid="founding-zip-line">ZIP {s.zip}{hood ? ` · ${hood}` : ""} · <button type="button" onClick={() => setZipEdit(true)}>{RESERVE_FORM.change[lang]}</button></p>}
@@ -1007,7 +1008,7 @@ export default function Founding() {
                 </div>
                 <CareContact lang={lang} step="reserve" source="reserve" open={careIsOpen} onCall={() => logEvent("tap_to_call", s, language)} />
                 <div className="fc-submit"><ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" data-testid="founding-reserve-submit" loading={busy} disabled={busy}>{busy ? t("Saving…") : RESERVE_CTA[lang]}</Button></ConsentContinue></div>
-                <Button variant="ghost" type="button" className={`${chip} ${off} w-full`} onClick={back}>← {t("Back to my price")}</Button>
+                <Button variant="ghost" type="button" className="ts-btn ts-btn-secondary w-full" onClick={back}><ArrowLeft aria-hidden="true" />{t("Back to my price")}</Button>
               </form>
             )}
 
@@ -1155,8 +1156,9 @@ function Stat({ label, value, big, className = "" }: { label: string; value: Rea
 function Ticker({ n, suffix = "" }: { n: number; suffix?: string }) {
   return <span className="founding-ticker"><AnimatedNumber value={n} duration={600} format={v => `$${Math.round(v).toLocaleString()}`} /><span className="founding-price-suffix">{suffix}</span></span>;
 }
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
-  return <div><label htmlFor={id} className="text-xs font-semibold">{label}</label>{children}{error && <p className="mt-1 text-xs text-destructive">{error}</p>}</div>;
+/** Floating-label field (brand kit `.ts-field`): the label rises when focused or filled; a check fades in once valid. */
+function Field({ id, label, error, filled = true, valid = false, children }: { id: string; label: string; error?: string; filled?: boolean; valid?: boolean; children: React.ReactNode }) {
+  return <div className={`ts-field${filled ? " is-filled" : ""}${valid && !error ? " is-valid" : ""}${error ? " has-error" : ""}`}><label htmlFor={id}>{label}</label>{children}{error && <p role="alert">{error}</p>}</div>;
 }
 
 /** Optional street address right after the ZIP: county records pre-select the sizes. Skipping is always allowed. */

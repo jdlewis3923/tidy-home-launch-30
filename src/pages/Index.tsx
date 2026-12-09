@@ -1,3 +1,4 @@
+import "@/styles/brand-system.css";
 import { useState, useEffect, useCallback, lazy, Suspense, useRef, Children, type ReactNode } from "react";
 import { RESERVATIONS_MODE } from "@/lib/launch";
 import { initScrollTracking } from "@/lib/tracking";
@@ -122,7 +123,7 @@ const Index = () => {
   }, [canShowPopup, popupOpen]);
 
   return (
-    <div className="art min-h-screen">
+    <div className="art brand min-h-screen">
       {/* index.html no longer hardcodes any head tags — every route owns its own. */}
       <SeoHead
         title="Tidy Home Concierge | Miami Subscription Home Services"
