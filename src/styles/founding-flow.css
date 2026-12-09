@@ -87,3 +87,7 @@
   #root .brand .vc-top .vc-price { grid-column: 1 / -1; grid-row: 2; }
   #root .brand .vc-top .vc-chip { grid-row: 3; }
 }
+/* Spanish size names are longer ("Residencia"): on phones they break at a syllable instead of clipping. */
+@media (max-width: 767px) {
+  :lang(es) #root .brand .hs-stop b { max-width: 100%; font-size: .62rem; hyphens: manual; }
+}

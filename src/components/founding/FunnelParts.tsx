@@ -53,7 +53,7 @@ export function HomeScale({ options, size, onSize, lang, label, priceFor, legend
     <div ref={track} className="hs-track" role="radiogroup" aria-label={label} onPointerMove={dragTo}>
       <span className="hs-rail" aria-hidden="true"><i style={{ width: at < 0 ? 0 : `${at / (options.length - 1) * 100}%` }} /></span>
       {options.map((o, i) => <Button key={String(o.value)} type="button" variant="ghost" role="radio" aria-checked={size === o.value} aria-label={[`${o.title}: ${o.range}`, priceFor?.(o.value)].filter(Boolean).join(" · ")} className="hs-stop" data-track={o.title} data-size={o.value} style={{ ["--n" as string]: i }} onClick={() => onSize(o.value)}>
-        <i className="hs-node" aria-hidden="true">{size === o.value && <Check />}</i><b>{o.value === "quote" ? "7,000+" : o.title}</b>{priceFor && <em className="hs-price" data-testid={`founding-size-price-${o.value}`}>{priceFor(o.value, true)}</em>}
+        <i className="hs-node" aria-hidden="true">{size === o.value && <Check />}</i><b>{o.value === "quote" ? "7,000+" : o.title.replace("Residencia", "Residen\u00ADcia")}</b>{priceFor && <em className="hs-price" data-testid={`founding-size-price-${o.value}`}>{priceFor(o.value, true)}</em>}
       </Button>)}
     </div>
     {legend && <p className="fz-legend">{legend}</p>}
