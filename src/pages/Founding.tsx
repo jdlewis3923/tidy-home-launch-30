@@ -4,7 +4,7 @@ import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrac
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
 import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
 import { splitFullName } from "@/lib/fullName";
-import { DEFAULT_SIZE, FLOW, bathNote, canSkipSizes } from "@/lib/foundingFlow";
+import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes } from "@/lib/foundingFlow";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ScopeFull } from "@/components/scope/ServiceScope";
 import { openTidyChat } from "@/lib/chatLauncher";
@@ -162,10 +162,10 @@ const isZip = (z: string) => (FOUNDING_ZIPS as readonly string[]).includes(z);
 
 const blank = (zip: string, src: string): State => ({
   zip, src, step: zip ? "services" : "zip", services: [], beds: "", baths: "", lawn: null, car: null,
-  cadence: { cleaning: "biweekly", lawn: "biweekly" }, gifts: [], first: "", last: "", email: "", phone: "", street: "", sms: false, day: "", time: "morning",
+  cadence: { cleaning: DEFAULT_CADENCE, lawn: DEFAULT_CADENCE }, gifts: [], first: "", last: "", email: "", phone: "", street: "", sms: false, day: "", time: "morning",
 });
 
-/** Pre-filled size and bathrooms for selected services with no choice yet (Size 2 home, Standard lawn; every 2 weeks is already the cadence default). Still editable; Tidy confirms the size before any charge. */
+/** Pre-filled size and bathrooms for selected services with no choice yet (Size 2 home, Standard lawn; once a month is already the cadence default). Still editable; Tidy confirms the size before any charge. */
 function defaultChoices(o: State, list: Svc[]): Partial<State> {
   if (o.priceSeen && o.completedSizes === undefined) return {};
   const chosen = new Set(o.sizeChoices ?? []);
@@ -631,7 +631,7 @@ export default function Founding() {
   const toggleService = (service: Svc, picked: boolean, source: 'card' | 'switch' | 'bundle_bar') => {
     if (picked === services.includes(service)) return;
     set(picked ? serviceAddition(service) : { services: services.filter(x => x !== service) });
-    track("service_selected", { service, frequency: service === 'detailing' ? '' : 'biweekly', outcome: picked ? 'on' : 'off', source });
+    track("service_selected", { service, frequency: service === 'detailing' ? '' : s.cadence[service], outcome: picked ? 'on' : 'off', source });
   };
   // County-records estimate: pre-selects sizes; the visitor can still change them and Tidy confirms before any charge.
   const applyEstimate = (estimate: AddressEstimate | null) => {

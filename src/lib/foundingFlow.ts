@@ -10,7 +10,8 @@ type Copy = Record<Lang, string>;
 
 /** Pre-filled so "See my price" works on the first tap; still editable, still confirmed before any charge. */
 export const DEFAULT_SIZE = { cleaning: 2, lawn: 2 } as const;
-export const DEFAULT_CADENCE: CanonCadence = "biweekly";
+/** Once a month, so the first price sits close to the "From" price on the card; every 2 weeks and weekly are one tap away with their prices. */
+export const DEFAULT_CADENCE: CanonCadence = "monthly";
 
 /** One service with complete (pre-filled) choices goes straight from Services to Price. */
 export const canSkipSizes = (serviceCount: number, sizesDone: boolean) => serviceCount === 1 && sizesDone;
