@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { validateBatch, type EnginePost } from "../../supabase/functions/_shared/social-engine-rules";
+import { reviewFlags, validateBatch, type EnginePost } from "../../supabase/functions/_shared/social-engine-rules";
 
 const img = (n: number) => `https://jointidy.co/__l5e/assets-v1/0f0f0f0f-0000-0000-0000-00000000000${n}/p${n}.png`;
 const post = (n: number, template: string, extra: Partial<EnginePost> = {}): EnginePost => ({
   channel: "meta_combined", scheduled_for: `2026-12-${String(4 + n).padStart(2, "0")}T17:30:00Z`, template,
-  caption: "More life. jointidy.co/founding\n\n#TidyHome #Pinecrest #Kendall", alt: "alt", image_hash: `h${n}`, image_url: img(n), ...extra,
+  caption: "More life. See your price: link on our page.\n\n#TidyHome #Pinecrest #Kendall", alt: "alt", image_hash: `h${n}`, image_url: img(n), ...extra,
 });
 
 describe("social content engine rules", () => {
@@ -24,17 +24,34 @@ describe("social content engine rules", () => {
     expect(validateBatch([post(0, "quote"), post(1, "quote", { scheduled_for: null }), post(2, "quote", { scheduled_for: null })], new Set())).toEqual([]);
   });
   it("blocks best, cheaper, easy, #1 and backup, but allows a New Year greeting", () => {
-    const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} jointidy.co/founding\n\n#a #b #c` })], new Set()).join();
+    const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} See your price: link on our page.\n\n#a #b #c` })], new Set()).join();
     for (const word of ["The best clean", "Cheaper than most", "Super easy", "Miami's #1 service", "A backup Pro", "Our new service"]) expect(cap(word)).toMatch(/banned word/);
     expect(cap("Happy New Year from Tidy.")).toBe("");
   });
   it("allows only (786) 829-1141 as a phone number", () => {
-    const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} jointidy.co/founding\n\n#a #b #c` })], new Set()).join();
+    const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} See your price: link on our page.\n\n#a #b #c` })], new Set()).join();
     expect(cap("Call (305) 240-4465.")).toMatch(/only \(786\) 829-1141/);
     expect(cap("Call or text (786) 829-1141.")).toBe("");
   });
   it("rejects banned words, expired promos, missing CTA and posts without images", () => {
     const e = validateBatch([post(0, "quote", { caption: "Launching soon! TIDY50 #a #b #c", image_url: "" })], new Set()).join();
     expect(e).toMatch(/banned word/); expect(e).toMatch(/expired promo/); expect(e).toMatch(/CTA/); expect(e).toMatch(/image required/);
+  });
+  it("never allows a jointidy.co link on Facebook + Instagram, and requires it on LinkedIn", () => {
+    const run = (channel: string, caption: string) => validateBatch([post(0, "quote", { channel, caption: `${caption}\n\n#a #b #c` })], new Set()).join();
+    expect(run("meta_combined", "More life. jointidy.co/founding")).toMatch(/cannot contain a jointidy\.co link/);
+    expect(run("meta_combined", "More life. See your price: link on our page.")).toBe("");
+    expect(run("meta_combined", "Más vida. Mira tu precio: enlace en nuestra página.")).toBe("");
+    expect(run("meta_combined", "More life.")).toMatch(/CTA must say/);
+    expect(run("linkedin", "More life. jointidy.co/founding")).toBe("");
+    expect(run("linkedin", "More life. See your price: link on our page.")).toMatch(/CTA must link/);
+  });
+  it("flags lawn copy for review unless the photo shows grass", () => {
+    const lawn = { caption: "Curb appeal, every week. See your price: link on our page.\n\n#a #b #c" };
+    expect(reviewFlags([post(0, "tip", { ...lawn, alt: "A kitchen counter" })])).toEqual(["meta_combined 2026-12-04: lawn copy needs a photo with visible grass"]);
+    expect(reviewFlags([post(0, "tip", { ...lawn, alt: "Front lawn with edged grass" })])).toEqual([]);
+    expect(reviewFlags([post(0, "tip", { ...lawn, alt: "A kitchen counter", grass_visible: true })])).toEqual([]);
+    for (const word of ["Fresh grass.", "We mow weekly.", "Clean edging.", "A tidy lawn.", "Tu grama, lista."]) expect(reviewFlags([post(0, "tip", { caption: word, alt: "A sofa" })])).toHaveLength(1);
+    expect(reviewFlags([post(0, "tip", { alt: "A sofa" })])).toEqual([]);
   });
 });
