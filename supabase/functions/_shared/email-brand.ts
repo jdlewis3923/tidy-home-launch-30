@@ -1,12 +1,12 @@
 import { emailV2Frame } from './email-v2-layout.ts';
 import { extractEmailContent, templateMergeTokens } from './email-html.ts';
 /**
- * Tidy's single email design system — light mode only.
+ * Tidy's single email design system — dark-first (navy) since Dec 10 2026, so phone email apps don't recolor it.
  *
  * All code-generated email is normalized through ensureTidyEmailBranding() in
  * brevo-send.ts. Provider-hosted templates are lightened + given hero art by
  * brandHostedTemplate(). Markup is table-based and inline-styled for broad
- * email-client support. No dark panels anywhere.
+ * email-client support. emailV2Frame recolors caller content for the dark frame.
  */
 
 export const TIDY_SITE = 'https://jointidy.co';
@@ -127,7 +127,7 @@ export interface TidyEmailShellOptions {
 }
 
 export function emailButton(url:string,label:string):string {
- return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td bgcolor="#FFCC00" style="background:#FFCC00;border-radius:6px"><a href="${url}" style="display:inline-block;padding:16px 32px;font:800 18px Montserrat,Arial,sans-serif;color:#0B1F3A;text-decoration:none">${label} &rarr;</a></td></tr></table>`;
+ return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center" bgcolor="#F5C400" style="background:#F5C400;border-radius:12px"><a href="${url}" style="display:block;padding:20px 24px;font:900 20px Montserrat,Arial,sans-serif;color:#06122A;text-decoration:none;text-transform:uppercase;letter-spacing:0.3px">${label} &rarr;</a></td></tr></table>`;
 }
 
 /** Image fills also work when a phone client strips CSS gradients.
@@ -169,7 +169,7 @@ export interface TidyEmailV2Options extends Omit<TidyEmailShellOptions,'bodyHtml
 const v2Icon:Record<TidyEmailIcon,string>={'calendar-days':'cal',car:'car',clock:'cal','credit-card':'lock',gift:'sparkles',hash:'clear',house:'bed',leaf:'grass','map-pin':'pin',ruler:'clear',sparkles:'sparkles','spray-can':'spray',star:'sparkles',tag:'clear'};
 const safeText=(s:string)=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c));
 export function emailV2Summary(title:string,facts:TidyEmailFact[]):string {
- return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#EEF3FA" style="background:#EEF3FA;border-radius:14px"><tr><td bgcolor="#E2EBF7" style="background:#E2EBF7;border-radius:14px 14px 0 0;padding:14px 20px;font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#0B1F3A">${title}</td></tr>${facts.map(f=>`<tr><td style="padding:14px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="40" valign="top"><img src="${PHOTO_BASE}icons-v2%2F${v2Icon[f.icon]}.png" width="28" height="28" alt="" style="display:block;border:0"></td><td style="padding-left:6px;font:700 14px/1.35 Montserrat,Arial,sans-serif;color:#0B1F3A">${f.label}<br><span style="font-weight:500;color:#334155">${f.value}</span></td></tr></table></td></tr>`).join('')}</table>`;
+ return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#132B4F" style="background:#132B4F;border-radius:14px"><tr><td bgcolor="#1E6BF0" style="background:#1E6BF0;border-radius:14px 14px 0 0;padding:14px 20px;font:900 14px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#FFFFFF">${title}</td></tr>${facts.map(f=>`<tr><td style="padding:14px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="40" valign="top"><img src="${PHOTO_BASE}icons-v2%2F${v2Icon[f.icon]}.png" width="28" height="28" alt="" style="display:block;border:0"></td><td style="padding-left:6px;font:700 14px/1.35 Montserrat,Arial,sans-serif;color:#0B1F3A">${f.label}<br><span style="font-weight:500;color:#334155">${f.value}</span></td></tr></table></td></tr>`).join('')}</table>`;
 }
 export function emailV2Scope(opts:Pick<TidyEmailV2Options,'included'|'notIncluded'|'needs'|'lang'>):string {
  const es=opts.lang==='es',list=(items:string[]|undefined)=>`<ul style="padding-left:18px;font:500 14px/1.5 Montserrat,Arial,sans-serif;color:#1F2937">${(items??[]).map(i=>`<li>${i}</li>`).join('')}</ul>`;

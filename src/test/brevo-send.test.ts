@@ -193,7 +193,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     // Light mode only: no dark panels anywhere.
     expect(html).not.toMatch(/background(?:-color)?\s*:\s*#0f172a/i);
     expect(html).not.toMatch(/bgcolor\s*=\s*"#0f172a"/i);
-    expect(html).toContain('Hero banner: navy panel + photo');
+    expect(html).toContain('Hero: full-width photo + bold line');
   });
 
   it('lightens dark panels inside the caller HTML and keeps a hero focal point', async () => {
@@ -214,7 +214,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     const html = String(payload.htmlContent ?? '');
     expect(html).not.toMatch(/background\s*:\s*#0f172a/i);
     expect(html).toContain('Dark block</p>');
-    expect(html).toContain('Hero banner: navy panel + photo');
+    expect(html).toContain('Hero: full-width photo + bold line');
     expect(html).toContain('email%2Freal%2Fvisit-brand-v1.jpg');
   });
 

@@ -1,22 +1,49 @@
 export interface EmailFrameOptions {lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
-const icon=(name:string,size:number,style:string)=>`<img src="https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Ficons-v2%2F${name}.png" width="${size}" height="${size}" alt="" style="${style}">`;
 const escapeEmail=(s:string)=>s.split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g).map(part=>/^\{[{%]/.test(part)?part:part.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c))).join('');
-export function emailV2Frame(o:EmailFrameOptions){const es=o.lang==='es',t=(en:string,sp:string)=>es?sp:en;return `<!doctype html>
-<html lang="${o.lang}" data-tidy-designed="reservation-v2">
+/** Dark-first palette (Dec 10 2026): email apps leave a dark email alone instead of recoloring a light one. */
+export const EMAIL_DARK = { page:'#06122A', card:'#0B1F3A', panel:'#132B4F', blue:'#1E6BF0', yellow:'#F5C400', text:'#FFFFFF', body:'#E6EDF7', muted:'#A9B8D0' };
+const YELLOW_BG=/#(?:F5C518|F5C400|FFCC00|FCCC00|FBD24A|FFD54A|FACC15)\b/i;
+const TEXT_MAP:Record<string,string>={'0b1f3a':'#FFFFFF','0f172a':'#FFFFFF','111827':'#FFFFFF','1f2937':'#E6EDF7','1e293b':'#E6EDF7','334155':'#E6EDF7','374151':'#E6EDF7','475569':'#A9B8D0','4b5563':'#A9B8D0','64748b':'#A9B8D0','6b7280':'#A9B8D0','94a3b8':'#A9B8D0','1e6fe8':'#7FB0FF','2563eb':'#7FB0FF','1d4ed8':'#7FB0FF','1e6bf0':'#7FB0FF','b48a00':'#F5C400','000000':'#FFFFFF','000':'#FFFFFF','333333':'#E6EDF7','333':'#E6EDF7','666666':'#A9B8D0','666':'#A9B8D0'};
+const isLight=(hex:string)=>{const h=hex.replace('#','');const f=h.length===3?h.split('').map(c=>c+c).join(''):h.slice(0,6);if(f.length!==6)return false;const [r,g,b]=[0,2,4].map(i=>parseInt(f.slice(i,i+2),16));return 0.299*r+0.587*g+0.114*b>200;};
+/** Recolors caller-built content for the dark frame: light panels go navy, dark text goes light; anything on a yellow fill keeps navy text. */
+export function darkenEmailContent(html:string):string{
+ let yellowDepth=0;const stack:boolean[]=[];
+ return html.replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g,(tag,name:string)=>{
+  const lower=name.toLowerCase();
+  if(tag.startsWith('</')){if(['td','table','div','span','a','p','tr','th'].includes(lower)&&stack.length){const was=stack.pop();if(was)yellowDepth--;}return tag;}
+  const onYellow=YELLOW_BG.test((tag.match(/(?:bgcolor="([^"]*)")|(?:background(?:-color)?\s*:\s*([^;"']+))/gi)??[]).join(' '));
+  let out=tag;
+  if(!onYellow){
+   out=out.replace(/(bgcolor=")(#[0-9a-f]{3,8})(")/gi,(m,a,c,b)=>isLight(c)?a+(/^#f{3}$|^#f{6}$/i.test(c)?EMAIL_DARK.card:EMAIL_DARK.panel)+b:m)
+    .replace(/(background(?:-color)?\s*:\s*)(#[0-9a-f]{3,8})/gi,(m,a,c)=>isLight(c)?a+(/^#f{3}$|^#f{6}$/i.test(c)?EMAIL_DARK.card:EMAIL_DARK.panel):m)
+    .replace(/(border(?:-[a-z]+)?\s*:[^;"]*?)(#[0-9a-f]{3,8})/gi,(m,a,c)=>isLight(c)?a+'#2A4470':m);
+   if(yellowDepth===0)out=out.replace(/((?:^|[;"\s])color\s*:\s*)(#[0-9a-f]{3,8})/gi,(m,a,c)=>{const k=c.slice(1).toLowerCase();return TEXT_MAP[k]?a+TEXT_MAP[k]:m;});
+  }
+  if(lower==='img'&&/icons?(?:-v2)?%2F|icon-[a-z]+\.png/i.test(out)&&!/data-dark-chip/.test(out))out=out.replace(/style="/,'data-dark-chip="1" style="background:#FFFFFF;border-radius:8px;padding:3px;').replace(/<img(?![^>]*style=)/,'<img data-dark-chip="1" style="background:#FFFFFF;border-radius:8px;padding:3px"');
+  if(['td','table','div','span','a','p','tr','th'].includes(lower)&&!tag.endsWith('/>')){stack.push(onYellow);if(onYellow)yellowDepth++;}
+  return out;
+ });
+}
+export function emailV2Frame(o:EmailFrameOptions){const es=o.lang==='es',t=(en:string,sp:string)=>es?sp:en,D=EMAIL_DARK;
+ const intro=darkenEmailContent(o.introHtml),summary=o.summaryHtml?darkenEmailContent(o.summaryHtml):'',sections=darkenEmailContent(o.sectionsHtml??''),cta=darkenEmailContent(o.ctaHtml??''),footerCtx=o.footerContext?darkenEmailContent(o.footerContext):'';
+ return `<!doctype html>
+<html lang="${o.lang}" data-tidy-designed="reservation-v2" data-tidy-dark="20261210">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="dark only"><meta name="supported-color-schemes" content="dark only">
 <title>${escapeEmail(o.heading)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;0,900;1,800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light only}
-body{margin:0;padding:0;background:#F1F4F9}
+:root{color-scheme:dark only;supported-color-schemes:dark only}
+body{margin:0;padding:0;background:${D.page}}
 .f{font-family:'Montserrat',Arial,Helvetica,sans-serif}
+.v2-content h1,.v2-content .h1{text-transform:uppercase;letter-spacing:-0.5px;font-weight:900!important}
+.v2-content a{color:${D.yellow}}
 @media (max-width:620px){
  .w{width:100%!important}
  .stack{display:block!important;width:100%!important;box-sizing:border-box}
  .pad{padding-left:20px!important;padding-right:20px!important}
- .h1{font-size:${o.fluidReservation?30:38}px!important}
+ .h1{font-size:${o.fluidReservation?30:34}px!important}
  .pill{font-size:28px!important}
  .hide-m{display:none!important}
  .v2-content table{max-width:100%!important}
@@ -32,43 +59,28 @@ body{margin:0;padding:0;background:#F1F4F9}
 ${o.fluidReservation?'@media (min-width:621px){.reservation-h1{font-size:36px!important}.convert-h1{font-size:34px!important}.reservation-total-cell{display:table-cell!important;width:55%!important;padding:14px 12px 14px 0!important}.reservation-total-price{width:45%!important;text-align:right!important;padding:14px 0 14px 12px!important}}':''}
 </style>
 </head>
-<body style="margin:0;padding:0;background:#F1F4F9">
+<body style="margin:0;padding:0;background:${D.page}" bgcolor="${D.page}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeEmail(o.preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F1F4F9" style="background:#F1F4F9">
-<tr><td align="center" style="padding:20px 8px">
-<table class="w" role="presentation" width="${o.fluidReservation?'100%':'640'}" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="width:${o.fluidReservation?'100%;max-width:640px':'640px'};background:#FFFFFF;border-radius:14px${o.fluidReservation?';table-layout:fixed':''}">
-<!-- Header -->
-<tr><td class="pad" style="padding:22px 36px 18px">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-  <td valign="middle" width="80"><a href="https://jointidy.co"><img src="${o.logo}" width="72" alt="Tidy" style="display:block;width:72px;height:auto;border:0"></a></td>
-  <td valign="middle" style="padding-left:12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-left:2px solid #0B1F3A;height:30px;padding-left:12px" class="f"><span class="f" style="font:800 19px Montserrat,Arial,sans-serif;color:#0B1F3A">${t('Home Concierge','Servicios para el hogar')}</span></td></tr></table></td>
-  <td valign="top" align="right" class="hide-m"><a href="${o.viewUrl}" class="f" style="font:500 12px Montserrat,Arial,sans-serif;color:#64748B;text-decoration:underline">${t('View in browser','Ver en el navegador')}</a></td>
- </tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${D.page}" style="background:${D.page}">
+<tr><td align="center" style="padding:0">
+<table class="w" role="presentation" width="${o.fluidReservation?'100%':'640'}" cellpadding="0" cellspacing="0" bgcolor="${D.card}" style="width:${o.fluidReservation?'100%;max-width:640px':'640px'};background:${D.card}${o.fluidReservation?';table-layout:fixed':''}">
+<!-- Header: centered logo -->
+<tr><td align="center" class="pad" style="padding:30px 28px 18px">
+ <a href="https://jointidy.co"><img src="${o.logo}" width="84" alt="Tidy" style="display:block;width:84px;height:auto;border:0;margin:0 auto"></a>
+ <div class="f" style="margin-top:10px;font:800 11px Montserrat,Arial,sans-serif;letter-spacing:3px;color:${D.yellow}">${t('HOME CONCIERGE','SERVICIOS PARA EL HOGAR')}</div>
 </td></tr>
-${o.minimal?'':`<!-- Hero banner: navy panel + photo -->
-<tr><td class="pad" style="padding:0 28px">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:12px;overflow:hidden"><tr>
-  <td width="44%" valign="middle" bgcolor="#0B1F3A" style="background:#0B1F3A;border-radius:12px 0 0 12px;border-right:6px solid #F5C518;padding:26px 24px">
-   <div class="f" style="font:italic 800 28px/1.12 Montserrat,Arial,sans-serif;color:#FFFFFF">${t('More life.','Más vida.')}</div>
-   <div class="f" style="font:italic 800 28px/1.12 Montserrat,Arial,sans-serif;color:#F5C518">${t('Less chores.','Menos tareas.')}</div>
-  </td>
-  <td width="56%" valign="middle" style="padding:0;font-size:0;line-height:0;border-radius:0 12px 12px 0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''} src="${o.hero.image}" width="300" alt="${o.hero.alt}" style="display:block;width:100%;height:150px;object-fit:cover;border:0;border-radius:0 12px 12px 0"></td>
- </tr></table>
-</td></tr>
+${o.minimal?'':`<!-- Hero: full-width photo + bold line -->
+<tr><td style="padding:0;font-size:0;line-height:0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''} src="${o.hero.image}" width="640" alt="${o.hero.alt}" style="display:block;width:100%;height:auto;max-height:300px;object-fit:cover;border:0"></td></tr>
+<tr><td class="pad" style="padding:16px 28px;border-bottom:4px solid ${D.yellow}"><span class="f" style="font:900 22px/1.1 Montserrat,Arial,sans-serif;color:${D.text};text-transform:uppercase">${t('More life.','Más vida.')}</span> <span class="f" style="font:900 22px/1.1 Montserrat,Arial,sans-serif;color:${D.yellow};text-transform:uppercase">${t('Less chores.','Menos tareas.')}</span></td></tr>
 `}
-${o.fluidReservation?`<tr><td class="pad" style="padding:28px 28px 8px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${o.introHtml}</td></tr>${o.summaryHtml?`<tr><td class="pad" style="padding:18px 28px 0">${o.summaryHtml}</td></tr>`:''}`:`<tr><td class="pad" style="padding:28px 28px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="stack v2-content" ${o.summaryHtml?'width="58%"':''} valign="top" style="padding:6px 16px 0 8px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${o.introHtml}</td>${o.summaryHtml?`<td class="stack" width="42%" valign="top" style="padding:0">${o.summaryHtml}</td>`:''}</tr></table></td></tr>`}
-${o.sectionsHtml??''}
-${o.ctaHtml??''}
+${o.fluidReservation?`<tr><td class="pad v2-content" style="padding:28px 28px 8px;font:500 16px/1.6 Montserrat,Arial,sans-serif;color:${D.body}">${intro}</td></tr>${summary?`<tr><td class="pad" style="padding:18px 28px 0">${summary}</td></tr>`:''}`:`<tr><td class="pad" style="padding:28px 28px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="stack v2-content" ${summary?'width="58%"':''} valign="top" style="padding:6px 16px 0 8px;font:500 16px/1.6 Montserrat,Arial,sans-serif;color:${D.body}">${intro}</td>${summary?`<td class="stack" width="42%" valign="top" style="padding:0">${summary}</td>`:''}</tr></table></td></tr>`}
+${sections}
+${cta}
 <!-- Footer -->
-<tr><td class="pad" style="padding:0 28px 26px">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E2E8F0"><tr>
-  <td width="80" valign="middle" style="padding-top:18px"><img src="${o.logo}" width="64" alt="Tidy" style="display:block;width:64px;height:auto;border:0"></td>
-  <td valign="middle" style="padding:18px 0 0 14px;border-left:1px solid #E2E8F0"><div class="f" style="font:800 14px Montserrat,Arial,sans-serif;color:#0B1F3A">Tidy Home Concierge LLC</div><div class="f" style="margin-top:4px;font:500 13px Montserrat,Arial,sans-serif;color:#475569">2121 Biscayne Blvd #1562, Miami, FL 33137</div>${o.footerContext?`<div style="margin-top:4px;font:500 11px Montserrat,Arial,sans-serif;color:#64748B">${o.footerContext}</div>`:''}</td>
-  <td valign="middle" align="right" style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" style="border-left:1px solid #E2E8F0"><tr><td style="padding-left:20px">
-   <div class="f" style="font:500 14px Montserrat,Arial,sans-serif;color:#334155">${icon('phone',16,'vertical-align:-3px;border:0')}&nbsp; <a href="tel:+17868291141" style="color:#334155;text-decoration:none">(786) 829-1141</a></div>
-   <div class="f" style="margin-top:6px;font:700 14px Montserrat,Arial,sans-serif;color:#0B1F3A">${icon('link',16,'vertical-align:-3px;border:0')}&nbsp; <a href="https://jointidy.co" style="color:#0B1F3A;text-decoration:none">jointidy.co</a></div>
-  </td></tr></table></td>
- </tr></table>
+<tr><td class="pad" style="padding:22px 28px 28px;border-top:4px solid ${D.yellow}">
+ <div class="f" style="font:800 14px Montserrat,Arial,sans-serif;color:${D.text}">Tidy Home Concierge LLC</div>
+ <div class="f" style="margin-top:6px;font:500 13px/1.7 Montserrat,Arial,sans-serif;color:${D.muted}"><a href="tel:+17868291141" style="color:${D.yellow};text-decoration:none;font-weight:700">(786) 829-1141</a> &nbsp;·&nbsp; <a href="https://jointidy.co" style="color:${D.yellow};text-decoration:none;font-weight:700">jointidy.co</a><br>2121 Biscayne Blvd #1562, Miami, FL 33137</div>${footerCtx?`<div style="margin-top:6px;font:500 11px/1.6 Montserrat,Arial,sans-serif;color:${D.muted}">${footerCtx}</div>`:''}
+ <div class="hide-m" style="margin-top:8px"><a href="${o.viewUrl}" class="f" style="font:500 11px Montserrat,Arial,sans-serif;color:${D.muted};text-decoration:underline">${t('View in browser','Ver en el navegador')}</a></div>
 </td></tr>
 </table>
 </td></tr></table>

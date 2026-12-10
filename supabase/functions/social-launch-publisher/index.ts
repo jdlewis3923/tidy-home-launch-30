@@ -30,7 +30,7 @@ Deno.serve(withCronCompletion(async req=>{
   const image=async(u:string|null)=>{
    if(!u)throw new Error('missing_image');
    // Only our public social bucket; never fetch arbitrary client URLs or redirects.
-   if(!u.startsWith(`${url}/storage/v1/object/public/social-images/`) && !/^https:\/\/jointidy\.co\/__l5e\/assets-v1\/[a-f0-9-]+\/[a-zA-Z0-9._-]+$/.test(u))throw new Error('Image must be uploaded to the social calendar');
+   if(!u.startsWith(`${url}/storage/v1/object/public/social-images/`) && !/^https:\/\/jointidy\.co\/__l5e\/assets-v1\/[a-f0-9-]+\/[a-zA-Z0-9._-]+$/.test(u) && !/^https:\/\/jointidy\.co\/social\/[a-z0-9-]+\/[a-zA-Z0-9._-]+\.(?:png|jpe?g)$/.test(u))throw new Error('Image must be uploaded to the social calendar');
    const r=await fetch(u,{redirect:'error'});if(!r.ok)throw new Error(`Image unavailable [${r.status}]`);
    const bytes=await r.arrayBuffer();if(bytes.byteLength>15*1024*1024)throw new Error('Image too large');
    if(!(r.headers.get('content-type')??'').startsWith('image/'))throw new Error('Not an image');
