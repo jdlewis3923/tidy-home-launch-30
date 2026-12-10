@@ -149,3 +149,16 @@ Fresh per-image license recheck limitation: Unsplash challenged/blocked automate
 The 135 post graphics under `src/assets/social-engine/` (rendered by `scripts/social-engine/render.py`) use no photo that is not already listed above. Photo cards crop a listed photo and lay a navy fade and text over it; nothing in a scene is added, removed or generated. Text-only cards carry no photo. The only logo is the real circle badge, on hiring and pricing cards.
 
 Photos used (asset name as listed above): neighbor-hero-sunset-mobile, neighbor-hero-sunset-desktop, login-miami-dusk-hd, founding-exterior-mobile, neighbor-florida-desktop, neighbor-florida-mobile, lawn-florida-desktop, lawn-florida-mobile, hero-bundle, hero-lawn, hero-miami-home, service-cleaning-desktop, arrival-cleaning, arrival-lawn, planner, complete-cleaning, complete-lawn, complete-bundle, founding-plan-lawn, cleaning-interior, cleaning-kitchen-mobile, svc-cleaning-hd, testimonials-bg, founding-step-family-clean-home, leisure.
+
+## /founding people photos, 10 Dec 2026 (Pexels License: free for commercial use, no attribution required)
+
+Real photographs, resized and given one shared grade (levels, a small pull toward neutral white balance, slightly calmer colour); nothing added or removed. Homeowners only: never presented as Tidy staff.
+
+| Photo page | Subject | Used for |
+|---|---|---|
+| https://www.pexels.com/photo/happy-african-american-female-stretching-on-sofa-3960427/ | Woman stretching on a white sofa in a bright living room | founding-faces/founding-face-clean (Services step, House Cleaning card) |
+| https://www.pexels.com/photo/a-family-playing-at-the-backyard-together-8798984/ | Family playing on a sunny backyard lawn | founding-faces/founding-face-lawn (Services step, Lawn Care card; cropped) |
+| https://www.pexels.com/photo/a-couple-holding-a-welcome-mat-8292828/ | Couple holding a welcome mat at their front door | founding-faces/founding-face-firstvisit (Price step, first-visit band) |
+| https://www.pexels.com/photo/woman-sitting-on-sofa-in-living-room-1595589/ | Woman on a sofa in a sunlit living room | founding-faces/founding-face-home (Price step, cleaning inclusions) |
+| https://www.pexels.com/photo/a-family-playing-flying-disc-in-the-garden-8798922/ | Family playing with flying discs on a garden lawn | founding-faces/founding-face-yard (Price step, lawn inclusions) |
+| https://www.pexels.com/photo/woman-in-white-long-sleeve-shirt-using-a-mobile-phone-by-the-window-7330716/ | Woman using a phone by a window | founding-faces/founding-face-reserve (Reserve step header) |

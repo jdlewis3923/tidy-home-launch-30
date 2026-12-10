@@ -2,27 +2,27 @@
  * Real, credited photos (PHOTO-CREDITS.md) for the /founding price and reserve steps.
  * Always lazy: they sit below the first phone screen and must never slow first paint.
  */
-import cleanA6 from "@/assets/founding-step-family-clean-home-600.avif.asset.json";
-import cleanA12 from "@/assets/founding-step-family-clean-home-1200.avif.asset.json";
-import cleanW6 from "@/assets/founding-step-family-clean-home-600.webp.asset.json";
-import cleanW12 from "@/assets/founding-step-family-clean-home-1200.webp.asset.json";
 import wipeA6 from "@/assets/founding-step-included-cleaning-600.avif.asset.json";
 import wipeA12 from "@/assets/founding-step-included-cleaning-1200.avif.asset.json";
 import wipeW6 from "@/assets/founding-step-included-cleaning-600.webp.asset.json";
 import wipeW12 from "@/assets/founding-step-included-cleaning-1200.webp.asset.json";
-import reserveA6 from "@/assets/founding-step-reserve-600.avif";
-import reserveA12 from "@/assets/founding-step-reserve-1200.avif";
-import reserveW6 from "@/assets/founding-step-reserve-600.webp";
-import reserveW12 from "@/assets/founding-step-reserve-1200.webp";
-import lawnW6 from "@/assets/founding-step-lawn-600.webp";
-import lawnW12 from "@/assets/founding-step-lawn-1200.webp";
+// People at home (Dec 10 2026): real Pexels photos, one shared grade, never presented as Tidy staff.
+import home6 from "@/assets/founding-faces/founding-face-home-600.webp.asset.json";
+import home12 from "@/assets/founding-faces/founding-face-home-1200.webp.asset.json";
+import yard6 from "@/assets/founding-faces/founding-face-yard-600.webp.asset.json";
+import yard12 from "@/assets/founding-faces/founding-face-yard-1200.webp.asset.json";
+import reserve6 from "@/assets/founding-faces/founding-face-reserve-600.webp.asset.json";
+import reserve12 from "@/assets/founding-faces/founding-face-reserve-1200.webp.asset.json";
+import first6 from "@/assets/founding-faces/founding-face-firstvisit-600.webp.asset.json";
+import first12 from "@/assets/founding-faces/founding-face-firstvisit-1200.webp.asset.json";
 
 type Src = { avif?: [string, string]; webp: [string, string]; w: number; h: number };
 const PHOTOS = {
-  cleaning: { avif: [cleanA6.url, cleanA12.url], webp: [cleanW6.url, cleanW12.url], w: 1200, h: 900 },
-  lawn: { webp: [lawnW6, lawnW12], w: 1200, h: 680 },
+  cleaning: { webp: [home6.url, home12.url], w: 1200, h: 800 },
+  lawn: { webp: [yard6.url, yard12.url], w: 1200, h: 800 },
   pro: { avif: [wipeA6.url, wipeA12.url], webp: [wipeW6.url, wipeW12.url], w: 1200, h: 800 },
-  reserve: { avif: [reserveA6, reserveA12], webp: [reserveW6, reserveW12], w: 1200, h: 900 },
+  reserve: { webp: [reserve6.url, reserve12.url], w: 1200, h: 800 },
+  firstVisit: { webp: [first6.url, first12.url], w: 1200, h: 800 },
 } satisfies Record<string, Src>;
 export type StepPhotoName = keyof typeof PHOTOS;
 

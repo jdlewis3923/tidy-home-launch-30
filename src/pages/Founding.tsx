@@ -111,6 +111,12 @@ import CarWaitlist, { CAR_SOON } from "@/components/CarWaitlist";
 import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
 import LegalRow from "@/components/trust/LegalRow";
 import { TRUST_BADGES } from "@/lib/brand";
+import { FirstVisitBand, TrustMarquee } from "@/components/founding/TrustPass";
+import Stars from "@/components/founding/Stars";
+import faceClean6 from "@/assets/founding-faces/founding-face-clean-600.webp.asset.json";
+import faceClean12 from "@/assets/founding-faces/founding-face-clean-1200.webp.asset.json";
+import faceLawn6 from "@/assets/founding-faces/founding-face-lawn-600.webp.asset.json";
+import faceLawn12 from "@/assets/founding-faces/founding-face-lawn-1200.webp.asset.json";
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
 import { heroSubline, visitsHeadline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
 
@@ -821,7 +827,7 @@ export default function Founding() {
             </div>}
             {s.step === "zip" && <p className="founding-hero-serving">{esL ? "Servimos Pinecrest, Kendall y Kendall West." : "Serving Pinecrest, Kendall & Kendall West."}</p>}
             <p data-testid="founding-hero-subline">{heroSubline(s.src, lang)}</p>
-            {listing && <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><span>★★★★★</span> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a>}
+            {listing && <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><Stars lang={lang} /> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a>}
             {s.step === "zip" && <FoundingReviewStrip reviews={heroReviews} lang={lang} />}
             <div data-testid="founding-left" className="founding-cap-pill"><Users aria-hidden="true" /><div>
               {!isZip(s.zip) || left === null
@@ -835,7 +841,9 @@ export default function Founding() {
         </div>
       </header>
 
+      {s.step !== "zip" && <TrustMarquee lang={lang} />}
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
+      {s.step === "zip" && <TrustMarquee lang={lang} />}
       <main className="founding-landing-main">
         <div className={`founding-quote-wrap ${summaryStep ? "has-member-card" : ""}`} data-step={s.step}>
           {/* The card appears only once it has real figures: the statement on Price, the pinned bar on Reserve. */}
@@ -852,7 +860,7 @@ export default function Founding() {
             })()}
             {isHangerSrc(s.src) && s.step !== "done" && s.step !== "zip" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
             {partner && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-partner-banner"><Gift aria-hidden="true" />{partnerBanner(partner.name, esL)}</p>}
-            {s.step === "zip" && isMetaSrc(s.src) && heroReviews[0] && <p className="fc-meta-review" data-testid="founding-meta-review"><span aria-label={esL ? "5 de 5 estrellas" : "5 out of 5 stars"}>★★★★★</span> <q>{heroReviews[0].text}</q> <cite>{heroReviews[0].name} · Google</cite></p>}
+            {s.step === "zip" && isMetaSrc(s.src) && heroReviews[0] && <p className="fc-meta-review" data-testid="founding-meta-review"><Stars lang={lang} /> <q>{heroReviews[0].text}</q> <cite>{heroReviews[0].name} · Google</cite></p>}
             {s.step === "zip" && <p className={`founding-fine mb-3 text-xs text-ink-faint text-center${isMetaSrc(s.src) ? " fc-meta-line" : ""}`} data-testid="founding-zip-promise">{isMetaSrc(s.src) ? META_LINE[lang] : /^hanger/i.test(s.src) ? (esL ? "Sin tarjeta. Sin cuenta." : "No card. No account.") : t("See your price in 60 seconds. No card. No account.")}</p>}
             {s.step !== "price" && s.step !== "sizes" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">
@@ -897,7 +905,7 @@ export default function Founding() {
                   {(["cleaning", "lawn"] as const).map(svc => {
                     const on = services.includes(svc);
                     return <button key={svc} type="button" className={`fs-card ${on ? "is-selected" : ""}`} aria-pressed={on} data-testid={`founding-service-${svc}`} data-service={svc} data-track={SVC_LABEL[svc]} onClick={() => toggleService(svc, !on, "card")}>
-                      <img data-brand-edit="true" src={svc === "cleaning" ? livingRoom : tropicalLawn} alt="" width={800} height={500} decoding="async" />
+                      {(([small, large]) => <img src={small.url} srcSet={`${small.url} 600w, ${large.url} 1200w`} sizes="(min-width: 768px) 640px, 92vw" alt="" width={1200} height={800} decoding="async" />)(svc === "cleaning" ? [faceClean6, faceClean12] : [faceLawn6, faceLawn12])}
                       <span className="fs-state" data-testid={`founding-service-state-${svc}`}><i aria-hidden="true">{on ? <Check /> : <Plus />}</i>{on ? FLOW.added[lang] : FLOW.add[lang]}</span>
                       <span className="fs-copy"><strong>{t(SVC_LABEL[svc])}</strong><b className="fs-from">{FLOW.cardLine[svc][lang]}</b></span>
                     </button>;
@@ -960,6 +968,7 @@ export default function Founding() {
                 {partner && <p className="founding-partner-credit" data-testid="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
                 <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? We come back within 48 hours, free.")}</p>
                 </div>
+                {!foundingFull && <FirstVisitBand lang={lang} />}
                 <TrustBand lang={lang} />
                 <div className="founding-services-title"><h2>{language === 'es' ? 'Tus servicios' : 'Your Services'}</h2><Button variant="link" onClick={() => go('services')}>{language === 'es' ? 'Cambiar servicios' : 'Change services'}</Button></div>
                 <div className="founding-service-list">
@@ -1006,7 +1015,7 @@ export default function Founding() {
                 <Button variant="link" type="button" className="founding-faq-link" data-testid="founding-faq-link" onClick={() => openFaq('price')}>{esL ? 'Más preguntas' : 'More questions'}</Button>
                 <CareContact lang={lang} step="price" source="price" open={careIsOpen} onCall={() => logEvent("tap_to_call", s, language)} />
                 <HoldPrice session={sessionId()} zip={s.zip} services={services} src={s.src} lang={lang} step={s.step} total={total} />
-                <Button variant="link" className="founding-back" onClick={back}>← {t("Back")}</Button>
+                <Button variant="link" className="founding-back" onClick={back}><ArrowLeft aria-hidden="true" />{t("Back")}</Button>
               </div>
             )}
 

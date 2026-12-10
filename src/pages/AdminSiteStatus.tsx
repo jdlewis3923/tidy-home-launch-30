@@ -13,6 +13,7 @@ import { useSiteLive } from "@/hooks/useSiteLive";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
 import ServiceGateCards from "@/components/admin/hiring/ServiceGateCards";
+import TrustMarqueeEditor from "@/components/admin/TrustMarqueeEditor";
 import { TOGGLEABLE_PAGES, FOUNDING_DEPENDENCIES } from "@/lib/pageVisibility";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -119,6 +120,7 @@ const AdminSiteStatus = () => {
           })}
         </div>
 
+        <TrustMarqueeEditor />
         <ServiceGateCards />
 
         <p className="mt-6 text-sm text-muted-foreground">Always reachable: <code>/admin/*</code>, <code>/login</code>, <code>/forgot-password</code>, <code>/reset-password</code>. Preview the visitor view: <Link to="/coming-soon" className="text-primary underline">/coming-soon</Link></p>

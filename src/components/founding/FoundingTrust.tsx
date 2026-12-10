@@ -6,6 +6,7 @@ import { useReveal } from "@/lib/motion";
 import { GROUP_SCOPES, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
 import { AFTER_RESERVE, CONCIERGE, UPGRADE, UPGRADE_CLOSE, upgradeRows, type ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
+import Stars from "@/components/founding/Stars";
 
 type Lang = "en" | "es";
 
@@ -90,7 +91,7 @@ export function FoundingReviewStrip({ reviews, lang, placement = "hero" }: { rev
   if (!reviews.length) return null;
   return (
     <ul ref={strip} className={`founding-review-strip founding-review-strip--${placement}`} data-testid={placement === "hero" ? "founding-review-strip" : "founding-review-strip-below"} aria-label={lang === "es" ? "Reseñas de Google" : "Google reviews"} tabIndex={0}>
-      {reviews.map(r => <li key={r.id}><span aria-label={lang === "es" ? "5 de 5 estrellas" : "5 out of 5 stars"}>★★★★★</span><cite>{r.name}</cite><q>{r.text}</q></li>)}
+      {reviews.map(r => <li key={r.id}><Stars lang={lang} /><cite>{r.name}</cite><q>{r.text}</q></li>)}
     </ul>
   );
 }

@@ -38,6 +38,7 @@
 - Automated checkout acceptance confirms the test member's own first invoice server-side via `test-checkout-confirm` (pm_card_visa, test key only, 403 for any non-isolated account) — why: no hosted captcha, and live members can never reach it.
 - Lawn auto-measure: reservations trigger → `lawn-auto-measure` (Miami-Dade PA parcel lot − footprint − hardscape, else ZIP median; rules in `_shared/lawn-measure.ts`) → `lawn_auto_verify`, which never raises the customer's size or blocks payment and flags <0.8 confidence or larger estimates for review — why: no hand measuring, no silent repricing.
 - Content-engine posts load only through `social-engine-seed` (CDN manifest, `_shared/social-engine-rules.ts` validation, idempotent by image hash, theme 'content-engine', manual_schedule) — why: every post is pre-checked for image, uniqueness and copy rules before it can publish.
+- Facebook + Instagram captions never carry a jointidy.co link (rule in `validateBatch`, and `social_queue_refill` skips such reserves); lawn copy without a grass photo is returned by `reviewFlags` and marked REVIEW in notes — why: Facebook caps link posts, and a lawn post must show a lawn.
 - Isolated agent-test accounts (test keys) may pass the car conversion gate; `test-checkout-confirm` accepts `card: 'declined'` — why: car and failed-payment acceptance without live members or launch dates.
 - Health stale counts skip inactive cron jobs — why: paused is not failing.
 - Cron staleness = 1.5x each schedule's longest gap (_shared/cron-stale.ts, mirrored) — why: no fixed window.

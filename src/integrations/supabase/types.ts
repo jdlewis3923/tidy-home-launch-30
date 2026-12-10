@@ -12212,6 +12212,40 @@ export type Database = {
         }
         Relationships: []
       }
+      trust_marquee: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          label_en: string
+          label_es: string
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label_en: string
+          label_es: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label_en?: string
+          label_es?: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       unmatched_texts: {
         Row: {
           body: string

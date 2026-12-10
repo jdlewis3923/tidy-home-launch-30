@@ -1,0 +1,57 @@
+/* /founding trust pass (Dec 10 2026, owner): thin trust strip, first-visit band, one icon weight, one photo treatment.
+   Tokens only; scoped `#root .brand.fl` so specificity, not load order, decides. No yellow here: it stays on the button and check badges. */
+
+/* ── One icon set: lucide at one stroke weight; row icons at one size ── */
+#root .brand.fl svg.lucide, .founding-landing svg.lucide { stroke-width: 1.75; }
+#root .brand.fl :is(.founding-launch-note, .founding-partner-banner, .founding-partner-credit, .founding-refer-line a, .fc-scarcity, .fc-summary-line, .founding-quote-path, .founding-cap-pill, .fc-contact a, .fc-contact button) > svg.lucide { width: 20px; height: 20px; flex: none; }
+
+/* ── Thin trust strip ── */
+#root .brand.fl .ft-marquee { position: sticky; top: 0; z-index: 28; overflow: hidden; height: 30px; border-top: 1px solid hsl(var(--brand-white) / .1); background: hsl(var(--brand-midnight)); color: hsl(var(--brand-white) / .88); }
+#root .brand.fl .ft-marquee-track { display: flex; width: max-content; height: 100%; animation: ft-drift 44s linear infinite; }
+#root .brand.fl .ft-marquee ul { display: flex; flex: none; align-items: center; margin: 0; padding: 0; list-style: none; }
+#root .brand.fl .ft-marquee li { display: inline-flex; align-items: center; gap: 6px; padding-inline: 18px; font-family: var(--font-wordmark, "Montserrat", sans-serif); font-size: 11px; font-weight: 600; letter-spacing: .09em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+#root .brand.fl .ft-marquee li svg { width: 13px; height: 13px; flex: none; opacity: .7; }
+#root .brand.fl .ft-marquee:is(:hover, :focus-within) .ft-marquee-track { animation-play-state: paused; }
+@keyframes ft-drift { to { transform: translateX(-50%); } }
+/* First screen: the strip closes the photo, so the ZIP card starts below it instead of tucking under it. */
+#root .brand.fl .ft-marquee + .founding-landing-main > .founding-quote-wrap[data-step="zip"] { margin-top: var(--space-4); }
+/* Reserve photo: the person sits clear of the text shade. */
+#root .brand.fl .fc-rs-strip .fc-photo img { object-position: 50% 24%; transform: scale(1.16); transform-origin: 0 30%; }
+#root .brand.fl .fc-rs-strip::after { background: linear-gradient(90deg, hsl(var(--brand-navy) / .95) 0%, hsl(var(--brand-navy) / .84) 40%, hsl(var(--brand-navy) / 0) 76%); }
+#root .brand.fl .rs .fc-rs-strip p { max-width: 58%; }
+/* The pinned plan bar and the desktop summary sit below the strip, never under it. */
+#root .brand.fl .tm-bar { top: 38px; }
+@media (min-width: 1024px) { #root .brand.fl .has-member-card > .tm-rail { top: calc(30px + var(--space-4)); } }
+
+/* ── First-visit band ── */
+#root .brand.fl .ft-first { display: grid; overflow: hidden; margin-top: var(--fl-section); border-radius: var(--radius-lg); background: hsl(var(--brand-navy)); box-shadow: var(--elev-2); color: hsl(var(--brand-white)); }
+#root .brand.fl .ft-first .fc-photo { aspect-ratio: 16 / 10; background: hsl(var(--brand-midnight)); }
+#root .brand.fl .ft-first .fc-photo img { object-position: 50% 30%; }
+#root .brand.fl .ft-first-copy { display: grid; align-content: center; gap: var(--space-2); padding: var(--space-6) var(--card-pad) calc(var(--space-6) + 2px); }
+#root .brand.fl .ft-first h3 { margin: 0; color: hsl(var(--brand-white)); font-family: var(--font-display); font-size: clamp(1.45rem, 6.4vw, 1.8rem); font-weight: 700; letter-spacing: -.015em; line-height: 1.12; text-wrap: balance; }
+#root .brand.fl .ft-first h3 span { display: block; }
+#root .brand.fl .ft-first h3 span + span { color: hsl(var(--brand-white) / .78); font-weight: 600; }
+#root .brand.fl .ft-first p { margin: 0; color: hsl(var(--brand-white) / .72); font-family: var(--font-body); font-size: .92rem; font-weight: 500; }
+#root .brand.fl .ft-first p::before { content: ""; display: block; width: 28px; height: 2px; margin-bottom: var(--space-3); border-radius: 2px; background: hsl(var(--brand-white) / .4); }
+@media (min-width: 640px) {
+  #root .brand.fl .ft-first { grid-template-columns: 44% minmax(0, 1fr); }
+  #root .brand.fl .ft-first .fc-photo { aspect-ratio: auto; min-height: 220px; }
+  #root .brand.fl .ft-first-copy { padding: var(--space-8) var(--space-6); }
+}
+
+/* ── Subtle motion: first view only, transform and opacity only ── */
+#root .brand.fl .ft-first { opacity: 0; transform: translateY(16px); transition: opacity var(--motion-reveal) var(--ease-brand), transform var(--motion-reveal) var(--ease-brand); }
+#root .brand.fl .ft-first .fc-photo img { transform: scale(1.05); transition: transform 1200ms var(--ease-brand); }
+#root .brand.fl .ft-first-copy > * { opacity: 0; transform: translateY(8px); transition: opacity var(--motion-reveal) var(--ease-brand), transform var(--motion-reveal) var(--ease-brand); }
+#root .brand.fl .ft-first.is-in, #root .brand.fl .ft-first.is-in .ft-first-copy > * { opacity: 1; transform: none; }
+#root .brand.fl .ft-first.is-in .fc-photo img { transform: none; }
+#root .brand.fl .ft-first.is-in .ft-first-copy > :nth-child(1) { transition-delay: 140ms; }
+#root .brand.fl .ft-first.is-in .ft-first-copy > :nth-child(2) { transition-delay: 210ms; }
+/* Photos with people settle in softly when they load into view. */
+#root .brand.fl .fs-card > img { object-position: center 22%; }
+@media (prefers-reduced-motion: reduce) {
+  #root .brand.fl .ft-marquee { overflow-x: auto; scrollbar-width: none; }
+  #root .brand.fl .ft-marquee-track { animation: none; margin-inline: auto; }
+  #root .brand.fl .ft-marquee ul[aria-hidden] { display: none; }
+  #root .brand.fl .ft-first, #root .brand.fl .ft-first-copy > *, #root .brand.fl .ft-first .fc-photo img { opacity: 1; transform: none; transition: none; }
+}
