@@ -812,6 +812,13 @@ export default function Founding() {
                 {line.split(" ").map((w, wi, ws) => <span key={wi}><span className="founding-word" style={{ ["--w" as string]: li * 2 + wi }}>{w}</span>{wi < ws.length - 1 ? " " : ""}</span>)}
               </span>
             ))}</h1>
+            {s.step === "zip" && <div className="founding-hero-zips" data-testid="founding-hero-zips">
+              <p className="founding-hero-zips-label">{esL ? "Mira tu precio · elige tu zona" : "See your price · choose your area"}</p>
+              <div className="founding-hero-zips-row" role="group" aria-label={t("Your ZIP code")}>
+                {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <button key={z} type="button" className="founding-hero-zip" aria-label={`${z} ${t(area)}`} onClick={() => { track("hero_zip_tap", { zip: z }); go("services", { zip: z }); }}><strong>{t(area)}</strong><span>{z}</span></button>)}
+              </div>
+              <button type="button" className="founding-hero-zip-other" onClick={() => { quoteCardRef.current?.querySelector('details.founding-other-zip')?.setAttribute('open', ''); quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{t("My ZIP isn't listed")}</button>
+            </div>}
             {s.step === "zip" && <p className="founding-hero-serving">{esL ? "Servimos Pinecrest, Kendall y Kendall West." : "Serving Pinecrest, Kendall & Kendall West."}</p>}
             <p data-testid="founding-hero-subline">{heroSubline(s.src, lang)}</p>
             {listing && <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><span>★★★★★</span> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a>}
@@ -865,7 +872,7 @@ export default function Founding() {
               <fieldset>
                 <legend className="text-sm font-bold">{t("Your ZIP code")}</legend>
                 <div className="founding-zip-grid mt-2 grid gap-2">
-                  {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <Button variant="ghost" key={z} type="button" aria-label={`${z} ${t(area)}`} aria-pressed={s.zip === z} className={`${chip} ${s.zip === z ? on : off} founding-zip-choice`} onClick={() => go("services", { zip: z })}><strong>{z}</strong><span>{t(area)}</span></Button>)}
+                  {([['33156', 'Pinecrest'], ['33183', 'Kendall'], ['33186', 'Kendall West']] as const).map(([z, area]) => <Button variant="ghost" key={z} type="button" aria-label={`${z} ${t(area)}`} aria-pressed={s.zip === z} className={`${chip} ${s.zip === z ? on : off} founding-zip-choice`} onClick={() => { track("zip_step_tap", { zip: z }); go("services", { zip: z }); }}><strong>{z}</strong><span>{t(area)}</span></Button>)}
                 </div>
                 <details className="founding-other-zip mt-3">
                   <summary>{t("My ZIP isn't listed")}</summary>

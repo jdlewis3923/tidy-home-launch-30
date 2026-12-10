@@ -2151,3 +2151,22 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .founding-reserve-summary ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .founding-reserve-summary li { display: flex; align-items: flex-start; gap: 8px; font-size: .84rem; line-height: 1.35; color: hsl(var(--ink)); }
 .founding-reserve-summary li svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: hsl(var(--navy)); }
+
+/* Hero ZIP chips (Dec 10 2026): the first action is visible on the first screen. */
+.founding-hero-zips { margin-top: 22px; max-width: 520px; }
+.founding-hero-zips-label { margin: 0 0 10px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--primary-foreground) / .85); }
+.founding-hero-zips-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.founding-hero-zip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 12px 14px; border: 1.5px solid hsl(var(--primary-foreground) / .35); border-radius: var(--radius-sm); background: hsl(var(--primary-foreground) / .12); color: hsl(var(--primary-foreground)); text-align: left; backdrop-filter: blur(8px); cursor: pointer; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+.founding-hero-zip strong { font-size: .98rem; font-weight: 800; line-height: 1.15; }
+.founding-hero-zip span { font-size: .78rem; opacity: .85; font-variant-numeric: tabular-nums; }
+.founding-hero-zip:focus-visible { outline: 3px solid hsl(var(--brand-yellow, 48 100% 50%)); outline-offset: 2px; }
+@media (hover: hover) { .founding-hero-zip:hover { background: hsl(var(--primary-foreground) / .22); border-color: hsl(var(--primary-foreground) / .7); transform: translateY(-1px); } }
+.founding-hero-zip:active { transform: scale(.98); }
+.founding-hero-zip-other { margin-top: 10px; background: none; border: 0; padding: 0; color: hsl(var(--primary-foreground) / .85); font-size: .8rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 767px) {
+  .founding-hero-zips { margin-top: 18px; }
+  .founding-hero-zips-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .founding-hero-zip { flex-direction: row; align-items: center; justify-content: space-between; min-height: 54px; padding: 10px 14px; }
+  .founding-hero-copy .founding-review-strip--hero { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .founding-hero-zip { transition: none; } }
