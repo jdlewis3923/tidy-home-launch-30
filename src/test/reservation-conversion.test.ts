@@ -85,4 +85,21 @@ describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
     expect(isMetaSrc("hanger-33156")).toBe(false);
     expect(isMetaSrc("")).toBe(false);
   });
+
+  it("shows the real spots left and the rate lock under the price, and nothing invented", () => {
+    expect(copy.spotsLeftLine(21, "33156", "en")).toBe("Only 21 founding spots left in 33156");
+    expect(copy.spotsLeftLine(21, "33183", "es")).toBe("Quedan solo 21 lugares de fundador en 33183");
+    expect(copy.spotsLeftLine(1, "33186", "en")).toBe("Only 1 founding spot left in 33186");
+    expect(copy.spotsLeftLine(null, "33156", "en")).toBeNull();
+    expect(copy.spotsLeftLine(0, "33156", "en")).toBeNull();
+    expect(copy.spotsLeftLine(5, "", "en")).toBeNull();
+    expect(copy.RATE_LOCK).toEqual({ en: "Your founding rate never goes up. No card to reserve.", es: "Tu tarifa de fundador nunca sube. No necesitas tarjeta para reservar." });
+  });
+
+  it("treats every giveaway source as a giveaway visit and nothing else", () => {
+    for (const src of ["giveaway", "giveaway-ig", "giveaway-fb", "giveaway-fbgroup", "giveaway-nd", "giveaway-gbp", "giveaway-ad"]) expect(copy.isGiveawaySrc(src)).toBe(true);
+    for (const src of ["", null, "meta", "doorhanger_en", "ig-giveaway"]) expect(copy.isGiveawaySrc(src)).toBe(false);
+    expect(copy.GIVEAWAY.entered).toEqual({ en: "You're entered. Winner drawn January 5.", es: "Ya estás participando. El ganador se anuncia el 5 de enero." });
+    expect(copy.GIVEAWAY.rulesHref).toBe("/giveaway/index.html");
+  });
 });

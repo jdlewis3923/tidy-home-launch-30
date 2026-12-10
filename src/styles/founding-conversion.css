@@ -5,6 +5,11 @@
 .fc-scarcity { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; border-radius: var(--radius-sm); background: hsl(var(--gold) / .16); padding: 9px 12px; color: hsl(var(--navy)); font-size: .78rem; line-height: 1.4; }
 .fc-scarcity svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
 .fc-scarcity strong { font-weight: 700; }
+.fc-rate-lock { align-items: center; text-align: left; }
+.fc-rate-lock p { display: grid; gap: 1px; margin: 0; }
+.fc-rate-lock strong { font-size: .86rem; }
+.fc-giveaway { margin: 0; background: hsl(var(--gold)); padding: 6px 14px; color: hsl(var(--navy)); font-size: .75rem; font-weight: 600; line-height: 1.3; text-align: center; text-wrap: balance; }
+.fc-giveaway a { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 
 .fc-faq .tidy-expander { border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); background: hsl(var(--card)); padding: 0 12px; }
 .fc-included-item .tidy-expander-trigger, .fc-faq .tidy-expander-trigger { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: space-between; gap: 10px; color: hsl(var(--navy)); font-size: .86rem; font-weight: 700; text-align: left; }

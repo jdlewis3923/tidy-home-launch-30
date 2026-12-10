@@ -5,7 +5,7 @@
  */
 import "@/styles/founding-conversion.css";
 import { useEffect, useState } from "react";
-import { CalendarDays, Camera, Check, Clock3, MessageCircle, Phone, Quote, ShieldCheck, Star, UserRoundCheck, Users } from "lucide-react";
+import { CalendarDays, Camera, Check, Clock3, LockKeyhole, MessageCircle, Phone, Quote, ShieldCheck, Star, UserRoundCheck, Users } from "lucide-react";
 import Expander from "@/components/motion/Expander";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,9 +66,14 @@ export function ReserveHeader({ line }: { line: string }) {
 }
 
 /** Real founding count for the visitor's ZIP plus the price-lock benefit. */
-export function ScarcityChip({ line, benefit }: { line: string | null; benefit: string }) {
-  if (!line) return null;
-  return <p className="fc-scarcity" data-testid="founding-price-scarcity"><Users aria-hidden="true" /><span><strong>{line}</strong> · {benefit}</span></p>;
+/** Under the monthly price: real spots left (hidden when unknown) and the rate lock. Nothing once founding is full. */
+export function PriceScarcity({ line, lock }: { line: string | null; lock: string }) {
+  return <div className="fc-scarcity fc-rate-lock" data-testid="founding-price-scarcity"><LockKeyhole aria-hidden="true" /><p>{line && <strong data-testid="founding-spots-left">{line}</strong>}<span>{lock}</span></p></div>;
+}
+
+/** Slim giveaway strip at the top of the funnel (not a modal, no dismiss). */
+export function GiveawayBanner({ text, rules, href }: { text: string; rules: string; href: string }) {
+  return <p className="fc-giveaway" data-testid="founding-giveaway-banner" role="note"><span>{text}</span> <a href={href} target="_blank" rel="noopener noreferrer">{rules}</a></p>;
 }
 
 /** One or two real Google reviews, whole and unedited, as quote cards. */

@@ -116,3 +116,20 @@ export const SECTION = {
   reviews: { eyebrow: { en: "Google reviews", es: "Reseñas de Google" } as Copy, title: { en: "In their words", es: "En sus palabras" } as Copy },
   faq: { eyebrow: { en: "Questions", es: "Preguntas" } as Copy, title: { en: "Before you reserve", es: "Antes de reservar" } as Copy },
 };
+
+/** Giveaway visitors (src starts "giveaway"): slim banner on every step until they reserve, and the entry line on the confirmation. */
+export const isGiveawaySrc = (src?: string | null) => /^giveaway/i.test((src ?? "").trim());
+export const GIVEAWAY = {
+  banner: { en: "You're one step from entering the giveaway. Reserving your founding spot is free and is your entry.", es: "Estás a un paso de participar en el sorteo. Reservar tu lugar de fundador es gratis y es tu entrada." } as Copy,
+  rules: { en: "Rules", es: "Reglas" } as Copy,
+  rulesHref: "/giveaway/index.html",
+  entered: { en: "You're entered. Winner drawn January 5.", es: "Ya estás participando. El ganador se anuncia el 5 de enero." } as Copy,
+};
+
+/** Price step, under the monthly price: the real remaining count (cap minus founding homes), or nothing when unknown or full. */
+export function spotsLeftLine(left: number | null, zip: string, lang: Lang): string | null {
+  if (left === null || !Number.isInteger(left) || left <= 0 || !/^\d{5}$/.test(zip)) return null;
+  if (lang === "es") return left === 1 ? `Queda solo 1 lugar de fundador en ${zip}` : `Quedan solo ${left} lugares de fundador en ${zip}`;
+  return left === 1 ? `Only 1 founding spot left in ${zip}` : `Only ${left} founding spots left in ${zip}`;
+}
+export const RATE_LOCK: Copy = { en: "Your founding rate never goes up. No card to reserve.", es: "Tu tarifa de fundador nunca sube. No necesitas tarjeta para reservar." };

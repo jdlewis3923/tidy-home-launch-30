@@ -49,3 +49,4 @@ Never imply one Pro handles different services. Say “the same pro for each ser
 - [Founding homes](mem://features/founding-homes) — 25 homes per ZIP, one per household, waitlist per ZIP
 - [Door-hanger service claims](mem://features/door-hanger-service-claims) — 48-hour Terms promise, photo proof, one combined bill, service-specific Pro wording
 - [Text me my price](mem://features/price-text) — Auto price SMS in 1 min, 8 AM–9 PM ET, one 48h follow-up, tests never send
+- [Giveaway banner and price-step scarcity](features/giveaway-and-price-scarcity.md) — Dec 10 giveaway banner/confirmation wording, real spots-left line at any N on the Price step, rate-lock line

@@ -113,6 +113,8 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
     const missing = Object.entries(v).filter(([, ok]) => !ok).map(([k]) => k).join(",");
     // Left the page from the Size step: the step where most visitors stop.
     if (ctx?.step === "sizes") track("sizes_exit", {}, Date.now() - stepAt, "sizes");
+    // Left from the ZIP step without ever choosing a ZIP.
+    if (ctx?.step === "zip" && !ctx.zip) track("zip_exit", {}, Date.now() - stepAt, "zip");
     stepTime(ctx?.step);
     track("page_leave", ctx?.step === "reserve" ? { missing } : {}, Date.now() - pageAt);
   };

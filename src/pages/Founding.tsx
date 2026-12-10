@@ -2,13 +2,13 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
-import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
+import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, isGiveawaySrc, spotsLeftLine } from "@/lib/foundingReserve";
 import { splitFullName } from "@/lib/fullName";
 import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ScopeFull } from "@/components/scope/ServiceScope";
 import { openTidyChat } from "@/lib/chatLauncher";
-import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ReserveHeader, ScarcityChip, TrustBand, useCareOpen } from "@/components/founding/ReserveConversion";
+import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ReserveHeader, GiveawayBanner, PriceScarcity, TrustBand, useCareOpen } from "@/components/founding/ReserveConversion";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
@@ -516,6 +516,13 @@ export default function Founding() {
   const [zipEdit, setZipEdit] = useState(false);
   const careIsOpen = useCareOpen();
   useEffect(() => { setTrackerContext({ session: sessionId(), src: s.src, zip: s.zip, lang: language, step: s.step }); }, [s.src, s.zip, language, s.step]);
+  // Giveaway visitors: the source is kept in the saved wizard state, so the banner survives step changes and reloads.
+  const giveaway = isGiveawaySrc(s.src);
+  useEffect(() => {
+    if (!giveaway) return;
+    try { if (sessionStorage.getItem("tidy_giveaway_banner_seen")) return; sessionStorage.setItem("tidy_giveaway_banner_seen", "1"); } catch { /* still count it once per load */ }
+    track("giveaway_banner_view", { source: s.src });
+  }, [giveaway]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const root = motionRoot.current;
     if (!root) return;
@@ -776,7 +783,7 @@ export default function Founding() {
     first: s.step === "reserve" || s.step === "done" ? s.first : undefined,
     number: s.step === "done" ? result?.number ?? null : null,
   };
-  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:welcomeLine(s.first,result?.number??null,FOUNDING_CAP,lang),card:<MembershipCard d={cardData} face="front" />,note:partner?partnerBanner(partner.name,language==='es'):undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
+  if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:welcomeLine(s.first,result?.number??null,FOUNDING_CAP,lang),card:<MembershipCard d={cardData} face="front" />,note:[partner?partnerBanner(partner.name,language==='es'):'',giveaway?GIVEAWAY.entered[lang]:''].filter(Boolean).join(' ')||undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
     <div ref={motionRoot} className={`founding-landing art brand fl min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""} ${prices === null ? "ts-loading-prices" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
@@ -795,6 +802,7 @@ export default function Founding() {
         <meta name="twitter:image" content="https://jointidy.co/og-founding.jpg" />
       </Helmet>
 
+      {giveaway && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
       <header className="founding-landing-hero text-primary-foreground">
         <div className="founding-hero-stage">
           {/* The bright lit photo is the base, always. Motion adds layers over it; reduced motion gets the still. */}
@@ -956,7 +964,7 @@ export default function Founding() {
                     <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
                 )}
-                <ScarcityChip line={foundingFull ? null : scarcityLine(left, FOUNDING_CAP, s.zip, lang)} benefit={t(FOUNDING_BENEFITS[0])} />
+                {!foundingFull && <PriceScarcity line={spotsLeftLine(left, s.zip, lang)} lock={RATE_LOCK[lang]} />}
                 <p className="founding-refer-line" data-testid="founding-refer-line"><Link to={`/refer${language === "es" ? "?lang=es" : ""}#how-it-works`}><Gift aria-hidden="true" />{PRICE_STEP_LINE[lang]}</Link></p>
 
                 {priced.some(l => l.service === 'cleaning') && <div className="mt-3 space-y-2">
