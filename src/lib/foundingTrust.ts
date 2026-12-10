@@ -92,7 +92,7 @@ export function afterReserveSteps(lead: "cleaning" | "lawn" = "cleaning") {
 }
 
 export const CAR_CHIP: Copy = { en: "Priority list", es: "Lista prioritaria" };
-export const CAR_LATER: Copy = { en: "Opening soon", es: "Próximamente" };
+export const CAR_LATER: Copy = { en: "Coming soon", es: "Próximamente" };
 
 /** What the "from" price buys: the smallest size at the once-a-month cadence it is quoted at. */
 export function fromPriceDetail(service: "cleaning" | "lawn", lang: Lang): string {

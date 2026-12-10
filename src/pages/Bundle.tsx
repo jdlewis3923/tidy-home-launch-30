@@ -217,7 +217,7 @@ const BundleInner = () => {
                   })}
                 </div>
 
-                {carLater && <p data-testid="bundle-car-chip" className="mt-4 self-start rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{t("Car Care")} · {carChip} · {language === "es" ? "próximamente" : "opening soon"}</p>}
+                {carLater && <p data-testid="bundle-car-chip" className="mt-4 self-start rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{t("Car Care")} · {carChip} · {language === "es" ? "próximamente" : "coming soon"}</p>}
                 <div className="mt-4 min-h-[44px]">
                   {twoBundle.valid ? (
                     <>

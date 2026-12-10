@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
-export const CAR_SOON = { en: "Opening soon — join the priority list", es: "Próximamente — únete a la lista prioritaria" };
+export const CAR_SOON = { en: "Coming soon — join the priority list", es: "Próximamente — únete a la lista prioritaria" };
 
 /** Car Care priority list form: name, phone, ZIP and vehicle. Nothing is booked or priced. */
 export function CarWaitlistForm({ language, zip = "", src, page, onJoined }: { language: string; zip?: string; src?: string; page: string; onJoined?: () => void }) {
@@ -46,7 +46,7 @@ export default function CarWaitlist({ open, onOpenChange, language, zip = "", sr
       <DialogContent className="founding-landing max-w-md" data-testid="car-waitlist">
         <DialogHeader>
           <DialogTitle>{es ? "Lista prioritaria de Car Care" : "Car Care priority list"}</DialogTitle>
-          <DialogDescription>{es ? "Car Care abre pronto. Deja tus datos y te avisamos primero." : "Car Care opens soon. Leave your details and you hear first."}</DialogDescription>
+          <DialogDescription>{es ? "Car Care: próximamente. Deja tus datos y te avisamos primero." : "Car Care is coming soon. Leave your details and you hear first."}</DialogDescription>
         </DialogHeader>
         <CarWaitlistForm language={language} zip={zip} src={src} page={page} onJoined={onJoined} />
       </DialogContent>

@@ -562,7 +562,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
 
       {/* FINAL CTA — rich navy with bouncing logo + sparkles */}
       <LpFinalCta
-        headline={carLater ? (lang === "es" ? "Car Care abre pronto." : "Car Care opens soon.") : t(`Ready to lock in your ${config.eyebrow.toLowerCase()}?`)}
+        headline={carLater ? (lang === "es" ? "Car Care: próximamente." : "Car Care is coming soon.") : t(`Ready to lock in your ${config.eyebrow.toLowerCase()}?`)}
         subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. The same Pro for each service, every visit. Locked price.")}
          ctaLabel={t(config.ctaPrimaryLabel ?? "Reserve your spot")}
         trackingId={`lp_${config.serviceSlug}_final`}

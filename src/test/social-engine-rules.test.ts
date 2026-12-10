@@ -28,6 +28,14 @@ describe("social content engine rules", () => {
     for (const word of ["The best clean", "Cheaper than most", "Super easy", "Miami's #1 service", "A backup Pro", "Our new service"]) expect(cap(word)).toMatch(/banned word/);
     expect(cap("Happy New Year from Tidy.")).toBe("");
   });
+  it("requires coming soon or próximamente whenever car care is mentioned, and still blocks other launch words", () => {
+    const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} See your price: link on our page.\n\n#a #b #c` })], new Set()).join();
+    for (const c of ["Cleaning, lawn and car care on one plan.", "Mobile detailing at your door.", "A car wash in your driveway.", "Cuidado del Auto en tu casa."]) expect(cap(c)).toMatch(/car care must say/);
+    expect(cap("Car care is coming soon.")).toBe("");
+    expect(cap("Cuidado del Auto: próximamente.")).toBe("");
+    expect(cap("Cleaning and lawn care, coming soon to more homes.")).toBe("");
+    for (const c of ["Now open in Kendall.", "Launching in Pinecrest.", "Our new car care, coming soon."]) expect(cap(c)).toMatch(/banned word/);
+  });
   it("allows only (786) 829-1141 as a phone number", () => {
     const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} See your price: link on our page.\n\n#a #b #c` })], new Set()).join();
     expect(cap("Call (305) 240-4465.")).toMatch(/only \(786\) 829-1141/);

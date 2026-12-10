@@ -783,8 +783,8 @@ export default function Founding() {
       <Helmet>
         <html lang={language} />
         <meta name="color-scheme" content="light dark" />
-        <title>{t("Founding Homes · Cleaning, Lawn & Car Care in Pinecrest & Kendall | Tidy")}</title>
-        <meta name="description" content={t("See your Tidy price in 60 seconds — house cleaning, lawn care and car care for Pinecrest, Kendall and Kendall West (33156, 33183, 33186). No card. No account.")} />
+        <title>{t("Founding Homes · House Cleaning & Lawn Care in Pinecrest & Kendall | Tidy")}</title>
+        <meta name="description" content={t("See your Tidy price in 60 seconds — house cleaning and lawn care, with car care coming soon, for Pinecrest, Kendall and Kendall West (33156, 33183, 33186). No card. No account.")} />
         <link rel="canonical" href="https://jointidy.co/founding" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://jointidy.co/founding" />

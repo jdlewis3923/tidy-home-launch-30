@@ -4,7 +4,10 @@
 export type EnginePost = { channel: string; scheduled_for: string | null; template: string; caption: string; alt: string; image_hash: string; image_url: string; grass_visible?: boolean };
 export const TEMPLATES = ['quote','stat','checklist','split','tip','faq','pro','map','pricing','testimonial','myth','steps','seasonal','hiring','bts','lifestyle'] as const;
 // Owner copy rules: established-company tone. "New Year" is a greeting, not a claim.
-const BANNED = /\bnew\b(?!\s+year)|\b(launching|coming soon|best|cheaper|easy|backup)\b|#1\b/i;
+const BANNED = /\bnew\b(?!\s+year)|\b(launching|now open|grand opening|just opened|best|cheaper|easy|backup)\b|#1\b/i;
+// Car care is not bookable: any caption that names it must say "coming soon" (ES "próximamente").
+const CAR_COPY = /\b(car care|car wash\w*|(auto |car |mobile )?detailing|cuidado del (auto|carro)|lavado de (autos?|carros?))\b/i;
+const CAR_SOON = /coming soon|pr[oó]ximamente/i;
 const PHONE = /\(\d{3}\)\s*\d{3}-\d{4}/g;
 const EXPIRED = /\bTIDY50\b|\$50 off|Tidy Laundry/i;
 // Facebook caps link posts at 2 a month: Facebook + Instagram captions carry no Tidy link, only this line.
@@ -29,6 +32,7 @@ export function validateBatch(posts: EnginePost[], usedHashes: Set<string>): str
     if (!(TEMPLATES as readonly string[]).includes(p.template)) errs.push(`${id}: unknown template`);
     if (BANNED.test(p.caption)) errs.push(`${id}: banned word`);
     if (EXPIRED.test(p.caption)) errs.push(`${id}: expired promo`);
+    if (CAR_COPY.test(p.caption) && !CAR_SOON.test(p.caption)) errs.push(`${id}: car care must say "coming soon" or "próximamente"`);
     if ((p.caption.match(PHONE) ?? []).some(n => n.replace(/\s+/g, ' ') !== '(786) 829-1141')) errs.push(`${id}: only (786) 829-1141 may appear`);
     if (p.channel === 'meta_combined') {
       if (/jointidy\.co/i.test(p.caption)) errs.push(`${id}: Facebook + Instagram captions cannot contain a jointidy.co link`);
