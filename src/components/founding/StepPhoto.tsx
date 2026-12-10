@@ -9,8 +9,9 @@ import wipeW12 from "@/assets/founding-step-included-cleaning-1200.webp.asset.js
 // People at home (Dec 10 2026): real Pexels photos, one shared grade, never presented as Tidy staff.
 import home6 from "@/assets/founding-faces/founding-face-home-600.webp.asset.json";
 import home12 from "@/assets/founding-faces/founding-face-home-1200.webp.asset.json";
-import yard6 from "@/assets/founding-faces/founding-face-yard-600.webp.asset.json";
-import yard12 from "@/assets/founding-faces/founding-face-yard-1200.webp.asset.json";
+// Lawn stays a real front lawn with clear grass (owner, Dec 10): no props or toys in frame.
+import yard6Url from "@/assets/founding-step-lawn-600.webp";
+import yard12Url from "@/assets/founding-step-lawn-1200.webp";
 import reserve6 from "@/assets/founding-faces/founding-face-reserve-600.webp.asset.json";
 import reserve12 from "@/assets/founding-faces/founding-face-reserve-1200.webp.asset.json";
 import first6 from "@/assets/founding-faces/founding-face-firstvisit-600.webp.asset.json";
@@ -19,7 +20,7 @@ import first12 from "@/assets/founding-faces/founding-face-firstvisit-1200.webp.
 type Src = { avif?: [string, string]; webp: [string, string]; w: number; h: number };
 const PHOTOS = {
   cleaning: { webp: [home6.url, home12.url], w: 1200, h: 800 },
-  lawn: { webp: [yard6.url, yard12.url], w: 1200, h: 800 },
+  lawn: { webp: [yard6Url, yard12Url], w: 1200, h: 680 },
   pro: { avif: [wipeA6.url, wipeA12.url], webp: [wipeW6.url, wipeW12.url], w: 1200, h: 800 },
   reserve: { webp: [reserve6.url, reserve12.url], w: 1200, h: 800 },
   firstVisit: { webp: [first6.url, first12.url], w: 1200, h: 800 },

@@ -115,8 +115,9 @@ import { FirstVisitBand, TrustMarquee } from "@/components/founding/TrustPass";
 import Stars from "@/components/founding/Stars";
 import faceClean6 from "@/assets/founding-faces/founding-face-clean-600.webp.asset.json";
 import faceClean12 from "@/assets/founding-faces/founding-face-clean-1200.webp.asset.json";
-import faceLawn6 from "@/assets/founding-faces/founding-face-lawn-600.webp.asset.json";
-import faceLawn12 from "@/assets/founding-faces/founding-face-lawn-1200.webp.asset.json";
+import lawnCard6 from "@/assets/founding-step-lawn-600.webp";
+import lawnCard12 from "@/assets/founding-step-lawn-1200.webp";
+const faceLawn6 = { url: lawnCard6 }, faceLawn12 = { url: lawnCard12 };
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
 import { heroSubline, visitsHeadline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
 
@@ -975,7 +976,7 @@ export default function Founding() {
                   {SVCS.map(svc => {
                     const line = lines.find(l => l?.service === svc);
                     const selected = services.includes(svc);
-                    const img = <img data-brand-edit="true" src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? tropicalLawn : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />;
+                    const img = <img data-brand-edit="true" src={svc === 'cleaning' ? livingRoom : svc === 'lawn' ? lawnCard6 : suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />;
                     if (svc === 'detailing' && !carEnabled) return <CarLine key={svc} lang={lang} name={t(SVC_LABEL[svc])} onOpen={() => setCarListOpen(true)} />;
                     const detail = cardData.lines.find(l => l.service === svc)?.detail;
                     return <div key={svc} className="founding-service-row">
