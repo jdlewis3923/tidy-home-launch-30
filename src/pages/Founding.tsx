@@ -23,7 +23,7 @@ import { ConsentCheckbox, ConsentContinue } from "@/components/scope/ConsentChec
 import { validateBookingConsents } from "@/lib/booking-consent";
 import { groupsFor, recordScopeAcceptance, type ScopeGroup } from "@/lib/serviceScope";
 import { Link, useSearchParams } from "react-router-dom";
-import { leadEventId, metaBrowserIds, metaTrack } from "@/lib/metaPixel";
+import { leadEventId, metaBrowserIds, metaFunnelStep, metaTags, metaTrack } from "@/lib/metaPixel";
 import { Helmet } from "react-helmet-async";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useFoundingCounts } from "@/hooks/useFoundingCounts";
@@ -372,7 +372,7 @@ export default function Founding() {
   const logged = useRef(false);
   useEffect(() => { if (!logged.current) { logged.current = true; logEvent("page_view", s, language); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const lastStep = useRef(s.step);
-  useEffect(() => { if (lastStep.current !== s.step) { lastStep.current = s.step; logEvent("step", s, language, s.step); } }, [s.step]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (lastStep.current !== s.step) { lastStep.current = s.step; logEvent("step", s, language, s.step); if (s.step !== "zip") metaFunnelStep(s.step, ["zip", "services", "sizes", "price", "reserve", "done"].indexOf(s.step) + 1, { services: s.services, src: s.src, lang: language }); } }, [s.step]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (s.step === "price" && !s.priceSeen) set({ priceSeen: true }); }, [s.step, s.priceSeen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const carEnabled = useCarBooking();
@@ -609,7 +609,7 @@ export default function Founding() {
     setBusy(false);
     if (error || !data?.ok) { track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
     setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null });
-    if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(total), currency: 'USD', content_name: 'Founding reservation' }, leadEventId(String(data.id)));
+    if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(total), currency: 'USD', content_name: 'Founding reservation', content_category: [...services].sort().join(','), ...metaTags(s.src, language) }, leadEventId(String(data.id)));
     setReservationComplete(true);
     void counts.refetch();
     go("done");

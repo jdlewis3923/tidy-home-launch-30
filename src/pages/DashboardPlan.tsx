@@ -8,6 +8,7 @@ import { isServiceAvailable } from '@/lib/service-availability';
 import { ConfigState, ServiceType, Frequency, loadState, saveState, clearState, hasCustomQuote, sizeFor, VALID_ZIPS, calculatePricing } from '@/lib/dashboard-pricing';
 import { supabase } from '@/integrations/supabase/client';
 import { trackBeginCheckout, trackCheckoutStep } from '@/lib/tracking';
+import { metaFunnelStep } from '@/lib/metaPixel';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { sameCheckoutEmail } from '@/lib/checkout-identity';
 
@@ -214,6 +215,7 @@ export default function DashboardPlan() {
   // pushed — only service/cadence/size/price.
   useEffect(() => {
     trackCheckoutStep(step, STEP_NAMES[step] ?? String(step));
+    if (step > 0) metaFunnelStep(STEP_NAMES[step] ?? String(step), step + 1, { services: state.services, lang: language });
     if (step !== 7 && !paymentReady) return;
     const pricing = calculatePricing(state);
     state.services.forEach((svc) => {

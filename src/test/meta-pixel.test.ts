@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { leadEventId, metaReady, metaTrack, resetMetaForTest } from '@/lib/metaPixel';
+import { leadEventId, metaFunnelStep, metaReady, metaTrack, resetMetaForTest } from '@/lib/metaPixel';
 
 describe('Meta pixel events', () => {
   let fbq: ReturnType<typeof vi.fn>;
@@ -51,5 +51,26 @@ describe('Meta pixel events', () => {
     metaReady();
     metaTrack('Lead', {}, leadEventId('r1'));
     expect(fbq).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends InitiateCheckout once per session and ReserveStep once per step, with services, src and lang', () => {
+    metaReady();
+    metaFunnelStep('services', 2, { src: 'meta-ad', lang: 'es' });
+    metaFunnelStep('sizes', 3, { services: ['lawn', 'cleaning'], src: 'meta-ad', lang: 'es' });
+    metaFunnelStep('services', 2, { src: 'meta-ad', lang: 'es' });
+    expect(fbq.mock.calls).toEqual([
+      ['track', 'InitiateCheckout', { src: 'meta-ad', lang: 'es' }],
+      ['trackCustom', 'ReserveStep', { step: 'services', step_number: 2, src: 'meta-ad', lang: 'es' }],
+      ['trackCustom', 'ReserveStep', { step: 'sizes', step_number: 3, content_category: 'cleaning,lawn', src: 'meta-ad', lang: 'es' }],
+    ]);
+  });
+
+  it('does not repeat funnel steps after a reload in the same session', () => {
+    metaReady();
+    metaFunnelStep('price', 4, {});
+    resetMetaForTest();
+    metaReady();
+    metaFunnelStep('price', 4, {});
+    expect(fbq).toHaveBeenCalledTimes(2);
   });
 });

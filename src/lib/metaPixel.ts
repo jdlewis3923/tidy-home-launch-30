@@ -12,23 +12,52 @@ let ready = false;
 const fbq = (): ((...a: unknown[]) => void) | undefined =>
   typeof window !== 'undefined' && typeof window.fbq === 'function' ? window.fbq : undefined;
 
-export function metaTrack(event: string, params?: Record<string, unknown>, eventId?: string): void {
-  if (typeof window === 'undefined') return;
-  if (eventId) {
-    if (sentIds.has(eventId)) return;
-    sentIds.add(eventId);
-    try {
-      const key = `tidy_meta_evt:${eventId}`;
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
-    } catch { /* storage unavailable: the in-memory set still dedupes */ }
-  }
-  const args: FbqArgs = eventId ? ['track', event, params ?? {}, { eventID: eventId }] : params ? ['track', event, params] : ['track', event];
+/** True the first time a key is seen in this browser session. */
+function once(key: string): boolean {
+  if (sentIds.has(key)) return false;
+  sentIds.add(key);
+  try {
+    const k = `tidy_meta_evt:${key}`;
+    if (sessionStorage.getItem(k)) return false;
+    sessionStorage.setItem(k, '1');
+  } catch { /* storage unavailable: the in-memory set still dedupes */ }
+  return true;
+}
+
+function send(args: FbqArgs): void {
   const f = ready ? fbq() : undefined;
   if (f) { f(...args); return; }
   // A redirect before the pixel is ready must not count as two page views.
-  if (event === 'PageView' && pending.some((a) => a[1] === 'PageView')) return;
+  if (args[1] === 'PageView' && pending.some((a) => a[1] === 'PageView')) return;
   pending.push(args);
+}
+
+export function metaTrack(event: string, params?: Record<string, unknown>, eventId?: string): void {
+  if (typeof window === 'undefined') return;
+  if (eventId && !once(eventId)) return;
+  send(eventId ? ['track', event, params ?? {}, { eventID: eventId }] : params ? ['track', event, params] : ['track', event]);
+}
+
+/** Where the visitor came from and their language, as custom params. Passed values win over the URL. */
+export function metaTags(src?: string | null, lang?: string | null): { src?: string; lang?: string } {
+  let q: URLSearchParams | null = null;
+  try { q = new URLSearchParams(window.location.search); } catch { /* ignore */ }
+  const s = (src || q?.get('src') || '').slice(0, 60);
+  const l = (lang || q?.get('lang') || '').slice(0, 5);
+  return { ...(s ? { src: s } : {}), ...(l ? { lang: l } : {}) };
+}
+
+/**
+ * Reservation form progress, for retargeting by where a visitor stopped.
+ * InitiateCheckout fires once per session on the first step completed;
+ * the custom ReserveStep fires once per step per session.
+ */
+export function metaFunnelStep(step: string, stepNumber: number, o: { services?: readonly string[]; src?: string | null; lang?: string | null } = {}): void {
+  if (typeof window === 'undefined' || !step) return;
+  const tags = metaTags(o.src, o.lang);
+  const cat = o.services?.length ? { content_category: [...o.services].sort().join(',') } : {};
+  if (once('initiate-checkout')) send(['track', 'InitiateCheckout', { ...cat, ...tags }]);
+  if (once(`reserve-step:${step}`)) send(['trackCustom', 'ReserveStep', { step, step_number: stepNumber, ...cat, ...tags }]);
 }
 
 /** Called once, right after fbq('init'). */
