@@ -80,15 +80,28 @@ export const nextSteps = (lang: Lang): string[] => lang === "es"
 
 /** Customer Care picks up Monday to Saturday, 8 AM to 6 PM Eastern (the hours shown across the site); outside those hours the Call button becomes a text button. */
 export const CARE_OPEN_HOUR = 8, CARE_CLOSE_HOUR = 18;
-export function careOpen(now = new Date()): boolean {
+const careClock = (now: Date) => {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false, weekday: "short" }).formatToParts(now);
-  const hour = Number(parts.find(p => p.type === "hour")?.value) % 24;
-  return parts.find(p => p.type === "weekday")?.value !== "Sun" && hour >= CARE_OPEN_HOUR && hour < CARE_CLOSE_HOUR;
+  return { day: parts.find(p => p.type === "weekday")?.value ?? "", hour: Number(parts.find(p => p.type === "hour")?.value) % 24 };
+};
+export function careOpen(now = new Date()): boolean {
+  const { day, hour } = careClock(now);
+  return day !== "Sun" && hour >= CARE_OPEN_HOUR && hour < CARE_CLOSE_HOUR;
+}
+/** The after-hours text button names the next open morning: Monday from Saturday evening through Sunday, tomorrow on other evenings, and just "by 8 AM" before opening the same day. */
+export function afterHoursLine(lang: Lang, now = new Date()): string {
+  const { day, hour } = careClock(now);
+  const when = day === "Sun" || (day === "Sat" && hour >= CARE_CLOSE_HOUR) ? "monday" : hour >= CARE_CLOSE_HOUR ? "tomorrow" : "today";
+  return CONTACT.afterHours[when][lang];
 }
 export const CONTACT = {
   call: { en: "Call", es: "Llamar" } as Copy,
   orText: { en: "or text us", es: "o escríbenos" } as Copy,
-  afterHours: { en: "Text us — we reply by 8 AM", es: "Escríbenos — respondemos antes de las 8 AM" } as Copy,
+  afterHours: {
+    today: { en: "Text us — we reply by 8 AM", es: "Escríbenos — respondemos antes de las 8 AM" } as Copy,
+    tomorrow: { en: "Text us — we reply tomorrow by 8 AM", es: "Escríbenos — respondemos mañana antes de las 8 AM" } as Copy,
+    monday: { en: "Text us — we reply Monday by 8 AM", es: "Escríbenos — respondemos el lunes antes de las 8 AM" } as Copy,
+  },
   textShort: { en: "Text us", es: "Escríbenos" } as Copy,
   questions: { en: "Questions before you reserve?", es: "¿Preguntas antes de reservar?" } as Copy,
 };

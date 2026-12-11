@@ -2,7 +2,7 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
-import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, adZipFirst, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
+import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, adZipFirst, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
 import { splitFullName } from "@/lib/fullName";
 import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
@@ -1243,7 +1243,7 @@ export default function Founding() {
           </Button>
           {careIsOpen
             ? <a className="founding-sticky-call" href={`tel:${PHONE_TEL}`} aria-label={`${CONTACT.call[lang]} ${PHONE_DISPLAY}`} onClick={() => { logEvent("tap_to_call", s, language); track("call_tap", { source: "sticky_bar" }); }}>{CONTACT.call[lang]}</a>
-            : <button type="button" className="founding-sticky-call" data-testid="founding-sticky-text" aria-label={CONTACT.afterHours[lang]} onClick={() => { track("text_tap", { source: "sticky_bar" }); openTidyChat({ kind: "reserve", step: s.step }); }}>{CONTACT.textShort[lang]}</button>}
+            : <button type="button" className="founding-sticky-call" data-testid="founding-sticky-text" aria-label={afterHoursLine(lang)} onClick={() => { track("text_tap", { source: "sticky_bar" }); openTidyChat({ kind: "reserve", step: s.step }); }}>{CONTACT.textShort[lang]}</button>}
         </div>
       )}
     </div>

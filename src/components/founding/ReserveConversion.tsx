@@ -13,7 +13,7 @@ import { TRUST_BADGES } from "@/lib/brand";
 import { openTidyChat } from "@/lib/chatLauncher";
 import { track } from "@/lib/foundingTracker";
 import StepPhoto from "@/components/founding/StepPhoto";
-import { CONTACT, HOLD, INCLUDED_ITEMS, INCLUDED_TITLE, PRICE_FAQ, SECTION, careOpen, AD_ZIP } from "@/lib/foundingReserve";
+import { CONTACT, HOLD, INCLUDED_ITEMS, INCLUDED_TITLE, PRICE_FAQ, SECTION, afterHoursLine, careOpen, AD_ZIP } from "@/lib/foundingReserve";
 import type { ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import { GROUP_NAME, GROUP_SCOPES, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
@@ -135,7 +135,7 @@ export function CareContact({ lang, step, source, open, onCall }: { lang: Lang; 
       <p>{CONTACT.questions[lang]}</p>
       {open
         ? <div><a href={`tel:${PHONE_TEL}`} data-testid="founding-care-call" onClick={() => { track("call_tap", { source }); onCall?.(); }}><Phone aria-hidden="true" />{CONTACT.call[lang]} {PHONE_DISPLAY}</a><button type="button" data-testid="founding-care-text" onClick={text}>{CONTACT.orText[lang]}</button></div>
-        : <div><button type="button" className="is-primary" data-testid="founding-care-text" onClick={text}><MessageCircle aria-hidden="true" />{CONTACT.afterHours[lang]}</button></div>}
+        : <div><button type="button" className="is-primary" data-testid="founding-care-text" onClick={text}><MessageCircle aria-hidden="true" />{afterHoursLine(lang)}</button></div>}
     </div>
   );
 }

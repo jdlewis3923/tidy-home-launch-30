@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import * as copy from "@/lib/foundingReserve";
-import { BAR_TRUST, HIGHEST_VALUE, PRICE_FAQ, RESERVE_CTA, ZERO_TODAY, careOpen, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
+import { BAR_TRUST, HIGHEST_VALUE, PRICE_FAQ, RESERVE_CTA, ZERO_TODAY, afterHoursLine, careOpen, isMetaSrc, nextSteps, perVisitLine, scarcityLine } from "@/lib/foundingReserve";
 import { splitFullName } from "@/lib/fullName";
 import { missedCallReason } from "../../supabase/functions/_shared/twilio-voice.ts";
 
@@ -47,6 +47,16 @@ describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
     expect(careOpen(new Date("2026-12-09T23:00:00Z"))).toBe(false); // Wed 6:00 PM ET
     expect(careOpen(new Date("2026-12-12T17:00:00Z"))).toBe(true); // Sat noon ET
     expect(careOpen(new Date("2026-12-13T17:00:00Z"))).toBe(false); // Sun noon ET
+  });
+
+  it("names the next open morning on the after-hours text button", () => {
+    expect(afterHoursLine("en", new Date("2026-12-09T23:30:00Z"))).toBe("Text us — we reply tomorrow by 8 AM"); // Wed 6:30 PM ET
+    expect(afterHoursLine("es", new Date("2026-12-09T23:30:00Z"))).toBe("Escríbenos — respondemos mañana antes de las 8 AM");
+    expect(afterHoursLine("en", new Date("2026-12-12T23:30:00Z"))).toBe("Text us — we reply Monday by 8 AM"); // Sat 6:30 PM ET
+    expect(afterHoursLine("en", new Date("2026-12-13T17:00:00Z"))).toBe("Text us — we reply Monday by 8 AM"); // Sun noon ET
+    expect(afterHoursLine("es", new Date("2026-12-13T17:00:00Z"))).toBe("Escríbenos — respondemos el lunes antes de las 8 AM");
+    expect(afterHoursLine("en", new Date("2026-12-12T03:30:00Z"))).toBe("Text us — we reply tomorrow by 8 AM"); // Fri 10:30 PM ET, Saturday is open
+    expect(afterHoursLine("en", new Date("2026-12-09T11:00:00Z"))).toBe("Text us — we reply by 8 AM"); // Wed 6 AM ET, same morning
   });
 
   it("counts a call as missed when nobody answered or it lasted under 10 seconds", () => {
