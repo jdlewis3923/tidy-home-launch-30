@@ -1,3 +1,9 @@
+# Social v4 rebuild + email fixes — Dec 11
+- [x] Instagram/Facebook and LinkedIn held; 22 drafts (Dec 14–27) stored as drafts; /admin/social-previews; rule tests; 1,343 tests pass.
+- [x] Payment email photo replaced with the brand-free home photo (code, stored templates #15/#43/#59, storage files); "within 24 hours" → "within 48 hours" in #40 and #42.
+- [ ] Waiting on Justin: approve the drafts; choose the reply hours (emails and most pages say Mon–Sat 8am–6pm ET, the call button uses 8 AM–8 PM ET); carousels, PDFs and polls need hand posting or a new publish path.
+- [ ] Open: nudge the Kitchen slide (text sits 8px above the stamp); three older stored emails (#5, #7, #16) still use an older card-and-receipt image from before the real-photo rule; owner digest photo shows device marks.
+
 # MAP phone leads — Dec 11
 - [x] RESERVE call type, one follow-up text with YES reply, out-of-area waitlist, admin text previews; 1,255 tests pass; replies still off.
 - [ ] Waiting on Justin: approve the texts, ask MAP to text every message to the Tidy number, save MAP's sender number in the MAP inbox, then turn on Automatic replies.

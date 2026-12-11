@@ -63,7 +63,7 @@ Every photograph below is a real stock photo from Unsplash, used under the Unspl
 | https://unsplash.com/photos/a-person-wiping-up-a-piece-of-wood-uIjytgNbjgE | a person wiping up a piece of wood | service-cleaning-desktop, service-cleaning-mobile, founding-step-included-cleaning (resized copy; hands-only CSS crop on the price step) |
 | https://unsplash.com/photos/a-person-mowing-the-grass-with-a-lawn-mower-YhxOrHGrQQc | a person mowing the grass with a lawn mower | service-lawn-desktop, service-lawn-mobile |
 | https://unsplash.com/photos/a-close-up-of-a-wheel-on-a-car-QKNkCh12rsI | a close up of a wheel on a car | services-car-20261004 |
-| https://unsplash.com/photos/debit-card-on-laptop-keyboard-s8F8yglbpjo | A blue and red gradient debit card resting on a dark laptop keyboard | email/billing |
+| https://unsplash.com/photos/debit-card-on-laptop-keyboard-s8F8yglbpjo | A blue and red gradient debit card resting on a dark laptop keyboard | retired 11 Dec 2026 (card network and bank logos visible); no longer used anywhere |
 | https://unsplash.com/photos/a-couple-of-people-sitting-in-lawn-chairs-FyQUetpMaVQ | a couple of people sitting in lawn chairs | email/community |
 | https://unsplash.com/photos/person-writing-on-white-paper-GJao3ZTX9gU | person writing on white paper | email/contract |
 | https://unsplash.com/photos/a-man-in-an-orange-vest-and-a-blue-helmet-jNxYj6sFEoE | a man in an orange vest and a blue helmet | email/kit |
@@ -116,7 +116,7 @@ Other graded email banners (no AI changes to these scenes or people):
 |---|---|---|---|
 | support-20261018-brand-v1.jpg | Email: a cup of coffee next to a keyboard and a phone | https://unsplash.com/photos/a-cup-of-coffee-next-to-a-keyboard-and-a-phone-R5M6zS0zRKI · Unsplash License | Shared restrained grade only |
 | lawn-brand-v1.jpg | Email: green grass field during daytime | https://unsplash.com/photos/green-grass-field-during-daytime-1wAmm_d2TDM · Unsplash License | Shared restrained grade only |
-| billing-brand-v1.jpg | Email: A blue and red gradient debit card resting on a dark laptop keyboard | https://unsplash.com/photos/debit-card-on-laptop-keyboard-s8F8yglbpjo · Unsplash License | Shared restrained grade only |
+| billing-brand-v1.jpg, billing.jpg | Email: retired 11 Dec 2026. Both files now hold the home photo below (a white building with palm trees in front of it) so already-sent emails show no third-party brand; payment emails use home-brand-v1.jpg | https://unsplash.com/photos/a-white-building-with-palm-trees-in-front-of-it-d3fCvj-ZiJ8 · Unsplash License | Shared restrained grade only |
 | community-brand-v1.jpg | Email: a couple of people sitting in lawn chairs | https://unsplash.com/photos/a-couple-of-people-sitting-in-lawn-chairs-FyQUetpMaVQ · Unsplash License | Shared restrained grade only |
 | report-brand-v1.jpg | Email: A laptop computer sitting on top of a white desk | https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-white-desk-JQk7Ect2Igw · Unsplash License | Shared restrained grade only |
 | contract-brand-v1.jpg | Email: person writing on white paper | https://unsplash.com/photos/person-writing-on-white-paper-GJao3ZTX9gU · Unsplash License | Shared restrained grade only |

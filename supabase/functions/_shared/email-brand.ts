@@ -77,6 +77,7 @@ export function refreshEmailAssets(input: string): string {
   const art = visitEmailArt(es ? 'es' : 'en');
   return html.replace(/<img\b[^>]*>/gi, tag => {
     const src = tag.match(/\bsrc="([^"]*)"/i)?.[1];
+    if (src === PHOTO_BASE + 'billing.jpg' || src === PHOTO_BASE + 'billing-brand-v1.jpg') return tag.replace(src, PHOTO_BASE + 'home-brand-v1.jpg').replace(/\balt="[^"]*"/i, 'alt="A white home with palm trees under a blue sky"');
     if (src !== PHOTO_BASE + 'visit.jpg' && src !== PHOTO_BASE + 'visit-brand-v1.jpg') return tag;
     return tag.replace(src, art.image).replace(/\balt="[^"]*"/i, `alt="${art.alt}"`);
   }).split('SERVICIOS PARA EL HOGAR').join('HOME CONCIERGE')
@@ -103,13 +104,16 @@ export interface TidyEmailArt {
 
 const photo = (name: string, label: string, alt: string): TidyEmailArt => ({ image: `${PHOTO_BASE}${name}-brand-v1.jpg`, label, alt, brandEdit: true });
 
+// Payment emails show the home: the former card photo carried a card network's logo, and no third-party brand may appear.
+const HOME_ALT = 'A white home with palm trees under a blue sky';
+const BILLING_ART: TidyEmailArt = photo('home', 'Billing', HOME_ALT);
 // Order matters: the first match wins.
 const ART: Array<{ match: RegExp; art: TidyEmailArt }> = [
   { match: /(needs help|still open|support|urgent|alert|redo|damage|safety|no access|necesita ayuda|ayuda|problema)/i, art: photo('support-20261018', 'Tidy support', 'A phone and keyboard on a wooden desk') },
   { match: /(meet (?:the|your) team|meet (?:the|your) pro|your pro|team|equipo|conoce|pro.changed)/i, art: photo('team-20261018', 'Meet Tidy', 'Hands cleaning a counter with a navy microfiber towel') },
   { match: /(equipment|proof|loaded vehicle|work photos|herramientas|equipamiento)/i, art: photo('equipment-20261018', 'Equipment readiness', 'Cleaning spray bottles in a caddy') },
   { match: /(lawn size|turf|sqft|sq ft|grama|cesped)/i, art: photo('lawn', 'Lawn', 'A freshly cut green lawn') },
-  { match: /(payment|invoice|receipt|billing|payout|deposit|card exp|credit.card|price|quote|rate|\bbill\b|precio|cotización|pago|factura|tarjeta)/i, art: photo('billing', 'Billing', 'A payment card resting on a laptop') },
+  { match: /(payment|invoice|receipt|billing|payout|deposit|card exp|credit.card|price|quote|rate|\bbill\b|precio|cotización|pago|factura|tarjeta)/i, art: BILLING_ART },
   { match: /(founding.full|waitlist|founding (?:spot|perks)|bundle|gift|regalo|lista de espera)/i, art: photo('community', 'Your Tidy community', 'Two neighbors sitting together in a backyard') },
   { match: /(digest|report|summary|kpi|metrics|snapshot|resumen)/i, art: photo('report', 'Your snapshot', 'A laptop on a desk') },
   { match: /(review|rating|feedback|referral|refer a|neighbor|reseña|recomienda)/i, art: photo('community', 'Your neighbors', 'Two neighbors sitting together in a backyard') },
@@ -123,7 +127,7 @@ const ART: Array<{ match: RegExp; art: TidyEmailArt }> = [
   { match: /(lawn|yard|mow)/i, art: photo('lawn', 'Lawn', 'A freshly cut green lawn') },
   { match: /(car care|shine complete|detail)/i, art: photo('car', 'Car Care', 'A freshly polished car') },
   { match: /(clean)/i, art: photo('cleaning', 'Cleaning', 'A bright, tidy living room') },
-  { match: /(payment|invoice|receipt|billing|payout|deposit|card)/i, art: photo('billing', 'Billing', 'A payment card resting on a laptop') },
+  { match: /(payment|invoice|receipt|billing|payout|deposit|card)/i, art: BILLING_ART },
   { match: /(review|rating|feedback|\bstar\b|referral|refer a|friend|credit|neighbor)/i, art: photo('community', 'Your neighbors', 'Two neighbors sitting together in a backyard') },
   { match: /(applicant|apply|hiring|interview|offer|candidate)/i, art: photo('team-20261018', 'Hiring', 'Hands cleaning a counter with a navy microfiber towel') },
   { match: /(digest|report|summary|kpi|weekly|metrics|alert|urgent|failed|attention|issue|action required)/i, art: photo('report', 'Your snapshot', 'A laptop on a desk') },

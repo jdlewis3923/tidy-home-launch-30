@@ -121,6 +121,7 @@ const AdminProChecklists = lazy(() => import("./pages/AdminProChecklists.tsx"));
 const AdminSizeReview = lazy(() => import("./pages/AdminSizeReview.tsx"));
 const AdminEvidencePack = lazy(() => import("./pages/AdminEvidencePack.tsx"));
 const AdminSocial = lazy(() => import("./pages/AdminSocial.tsx"));
+const AdminSocialPreviews = lazy(() => import("./pages/AdminSocialPreviews.tsx"));
 const AdminDemand = lazy(() => import("./pages/AdminDemand.tsx"));
 const AdminDocuments = lazy(() => import("./pages/AdminDocuments.tsx"));
 const AdminLivingDocument = lazy(() => import("./pages/AdminLivingDocument.tsx"));
@@ -440,6 +441,7 @@ const App = () => (
                   <Route path="/admin/orientations" element={<AdminServiceHandoff />} />
                   <Route path="/admin/orientations/preview" element={<ProOrientationPreview />} />
                   <Route path="/admin/social" element={<AdminSocial />} />
+                  <Route path="/admin/social-previews" element={<AdminSocialPreviews />} />
                   <Route path="/admin/demand" element={<AdminDemand />} />
                   <Route path="/admin/social-launch" element={<Navigate to="/admin/social" replace />} />
                   <Route path="/admin/nextdoor-verify" element={<AdminNextdoorVerify />} />
