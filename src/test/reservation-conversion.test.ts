@@ -40,11 +40,13 @@ describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
     expect(body("supabase/functions/_shared/full-name.ts")).toBe(body("src/lib/fullName.ts"));
   });
 
-  it("offers Call from 8 AM to 8 PM Eastern and the text button outside those hours", () => {
-    expect(careOpen(new Date("2026-12-09T12:59:00Z"))).toBe(false); // 7:59 AM ET
-    expect(careOpen(new Date("2026-12-09T13:00:00Z"))).toBe(true); // 8:00 AM ET
-    expect(careOpen(new Date("2026-12-10T00:59:00Z"))).toBe(true); // 7:59 PM ET
-    expect(careOpen(new Date("2026-12-10T01:00:00Z"))).toBe(false); // 8:00 PM ET
+  it("offers Call Monday to Saturday from 8 AM to 6 PM Eastern and the text button outside those hours", () => {
+    expect(careOpen(new Date("2026-12-09T12:59:00Z"))).toBe(false); // Wed 7:59 AM ET
+    expect(careOpen(new Date("2026-12-09T13:00:00Z"))).toBe(true); // Wed 8:00 AM ET
+    expect(careOpen(new Date("2026-12-09T22:59:00Z"))).toBe(true); // Wed 5:59 PM ET
+    expect(careOpen(new Date("2026-12-09T23:00:00Z"))).toBe(false); // Wed 6:00 PM ET
+    expect(careOpen(new Date("2026-12-12T17:00:00Z"))).toBe(true); // Sat noon ET
+    expect(careOpen(new Date("2026-12-13T17:00:00Z"))).toBe(false); // Sun noon ET
   });
 
   it("counts a call as missed when nobody answered or it lasted under 10 seconds", () => {

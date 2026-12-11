@@ -78,11 +78,12 @@ export const nextSteps = (lang: Lang): string[] => lang === "es"
   ? ["Confirmamos tu tamaño por texto o correo en 24 horas.", "Tú apruebas tu precio final. No se cobra nada antes de que confirmes.", FIRST_VISITS_LINE.es]
   : ["We confirm your size by text or email within 24 hours.", "You approve your final price. Nothing is charged before you confirm.", FIRST_VISITS_LINE.en];
 
-/** Customer Care picks up 8 AM to 8 PM Eastern; outside those hours the Call button becomes a text button. */
-export const CARE_OPEN_HOUR = 8, CARE_CLOSE_HOUR = 20;
+/** Customer Care picks up Monday to Saturday, 8 AM to 6 PM Eastern (the hours shown across the site); outside those hours the Call button becomes a text button. */
+export const CARE_OPEN_HOUR = 8, CARE_CLOSE_HOUR = 18;
 export function careOpen(now = new Date()): boolean {
-  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }).format(now)) % 24;
-  return hour >= CARE_OPEN_HOUR && hour < CARE_CLOSE_HOUR;
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false, weekday: "short" }).formatToParts(now);
+  const hour = Number(parts.find(p => p.type === "hour")?.value) % 24;
+  return parts.find(p => p.type === "weekday")?.value !== "Sun" && hour >= CARE_OPEN_HOUR && hour < CARE_CLOSE_HOUR;
 }
 export const CONTACT = {
   call: { en: "Call", es: "Llamar" } as Copy,

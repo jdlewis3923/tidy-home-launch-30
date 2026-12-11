@@ -118,14 +118,14 @@ export function PriceFaq({ lang }: { lang: Lang }) {
   return <section className="fc-sec fc-faq" data-testid="founding-price-faq"><SectionHead head={SECTION.faq} lang={lang} />{PRICE_FAQ.map(f => <Expander key={f.id} label={f.q[lang]} testId={`founding-price-faq-${f.id}`}><p>{f.a[lang]}</p></Expander>)}</section>;
 }
 
-/** Re-checks the Customer Care hours every minute so the button swaps at 8 AM and 8 PM Eastern. */
+/** Re-checks the Customer Care hours every minute so the button swaps at 8 AM and 6 PM Eastern. */
 export function useCareOpen() {
   const [open, setOpen] = useState(() => careOpen());
   useEffect(() => { const t = window.setInterval(() => setOpen(careOpen()), 60_000); return () => window.clearInterval(t); }, []);
   return open;
 }
 
-/** 8 AM–8 PM ET: Call plus "or text us". Outside: "Text us — we reply by 8 AM". Both text buttons open the site chat with the reserve context. */
+/** Mon–Sat 8 AM–6 PM ET: Call plus "or text us". Outside: "Text us — we reply by 8 AM". Both text buttons open the site chat with the reserve context. */
 export function CareContact({ lang, step, source, open, onCall }: { lang: Lang; step: string; source: string; open: boolean; onCall?: () => void }) {
   // Deferred one tick: on a reload straight into this step the page sets the tracking context after this mounts.
   useEffect(() => { if (open) return; const id = window.setTimeout(() => track("after_hours_swap_shown", { source }), 0); return () => window.clearTimeout(id); }, [open, source]);

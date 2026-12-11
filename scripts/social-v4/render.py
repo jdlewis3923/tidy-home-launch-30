@@ -1,11 +1,12 @@
 """Renders the v4 Instagram/Facebook and LinkedIn images from content.json (one design system:
 same margins, type scale and stamp position on every slide). Real photos only; nothing is generated.
-Run: python3 scripts/social-v4/render.py <fonts dir> <photos dir> <lockup png> <out dir>
+Run: python3 scripts/social-v4/render.py <fonts dir> <photos dir> <lockup png> <out dir> [post id ...]
 Photos are the credited Pexels files named <pexels id>.jpg (see src/assets/PHOTO-CREDITS.md)."""
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
-FONTS, PHOTOS, LOCKUP, OUT = sys.argv[1:5]
+FONTS, PHOTOS, LOCKUP, OUT = sys.argv[1:5]; ONLY = sys.argv[5:]  # optional post ids: re-render just those, manifest untouched
 W, H, M = 1080, 1350, 84
+CLEAR = 56  # least gap between the last line of text and the brand stamp
 NAVY = (11, 31, 58); BLUE = (30, 107, 240); YELLOW = (245, 197, 24); WHITE = (255, 255, 255); SOFT = (222, 230, 243)
 font = lambda w, s: ImageFont.truetype(os.path.join(FONTS, f'Montserrat-{w}.ttf'), s)
 warnings = []
@@ -60,7 +61,7 @@ def check(d, x, y, size=44):
     d.rounded_rectangle([x, y, x + size, y + size], radius=12, fill=BLUE)
     d.line([(x + 11, y + 23), (x + 19, y + 31), (x + 33, y + 14)], fill=WHITE, width=5, joint='curve')
 def limit(name, y, sh):
-    if y > H - M - sh - 24: warnings.append(f'{name}: text reaches {y}, stamp starts {H - M - sh}')
+    if y > H - M - sh - CLEAR: warnings.append(f'{name}: text reaches {y}, stamp starts {H - M - sh}')
 
 def t_photo(s, name):
     im = shade(cover(s['photo'], s.get('focus', .5)), 0.42); d = ImageDraw.Draw(im); sh = stamp(im)
@@ -82,10 +83,7 @@ def centered(draw, top, sh, name):
     if h > room: warnings.append(f'{name}: text block {h}px, room {room}px')
     return max(top, top + int((room - h) * 0.42))
 def t_value(s, name):
-    im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); top = M + 8; big = not s.get('photo')
-    if not big:
-        im.paste(cover(s['photo'], s.get('focus', .5), W, 430, s.get('vfocus', .5)), (0, 0)); top = 430 + 48
-    eyebrow(d, M, top, s['count']); top += 70; sh = stamp(im)
+    im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); big = not s.get('photo'); sh = stamp(im)
     ts, bs, lh, gap = (78, 46, 60, 34) if big else (66, 39, 51, 22)
     def draw(dd, y):
         f, size = fit(s['title'], 'Bold', ts, W - 2 * M, 3)
@@ -94,9 +92,13 @@ def t_value(s, name):
         for line in s['lines']:
             check(dd, M, y + (bs - 36) // 2 + 1); y = block(dd, M + 70, y, line, fb, SOFT, W - 2 * M - 70, lh) + gap
         return y - gap
-    draw(d, centered(draw, top, sh, name) if big else top)
-    if not big:
-        probe = ImageDraw.Draw(Image.new('RGB', (W, H))); limit(name, draw(probe, top), sh)
+    if big:
+        top = M + 8; eyebrow(d, M, top, s['count']); draw(d, centered(draw, top + 70, sh, name)); return im
+    # Photo slides: a long list shortens the photo so the text always ends CLEAR px above the stamp.
+    probe = ImageDraw.Draw(Image.new('RGB', (W, H))); ph = 430
+    while ph > 300 and draw(probe, ph + 118) > H - M - sh - CLEAR: ph -= 6
+    im.paste(cover(s['photo'], s.get('focus', .5), W, ph, s.get('vfocus', .5)), (0, 0))
+    eyebrow(d, M, ph + 48, s['count']); limit(name, draw(d, ph + 118), sh)
     return im
 def t_close(s, name):
     im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); top = M + 8
@@ -134,6 +136,7 @@ os.makedirs(OUT, exist_ok=True)
 posts = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content.json')))['posts']
 manifest = {}
 for p in posts:
+    if ONLY and p['id'] not in ONLY: continue
     slides = p.get('slides') or []; total = len(slides); files = []; ims = []
     for i, s in enumerate(slides):
         s = dict(s); s.setdefault('count', f'{i + 1:02d} / {total:02d}')
@@ -143,5 +146,5 @@ for p in posts:
     if p.get('format') == 'document' and ims:
         doc = f"{p['id']}.pdf"; ims[0].save(os.path.join(OUT, doc), save_all=True, append_images=ims[1:], resolution=150.0)
     manifest[p['id']] = {'files': files, 'document': doc}
-json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
+if not ONLY: json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
 print(len(posts), 'posts,', sum(len(m['files']) for m in manifest.values()), 'images'); print('\n'.join(warnings) or 'no layout warnings')
