@@ -263,21 +263,6 @@ const AdminOnly = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-/** The chat widget loads once the page is idle, so it never delays first paint. */
-const DeferUntilIdle = ({ children }: { children: React.ReactNode }) => {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let idleId = 0;
-    const deferredWindow = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
-    const timer = window.setTimeout(() => {
-      if (deferredWindow.requestIdleCallback) idleId = deferredWindow.requestIdleCallback(() => setReady(true));
-      else setReady(true);
-    }, 8000);
-    return () => { clearTimeout(timer); if (idleId) deferredWindow.cancelIdleCallback?.(idleId); };
-  }, []);
-  return ready ? <>{children}</> : null;
-};
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <HelmetProvider>
@@ -290,9 +275,7 @@ const App = () => (
             <DoorhangerRescue />
             <AppInstallHead />
 
-            <DeferUntilIdle>
-              <MetaPixel />
-            </DeferUntilIdle>
+            <MetaPixel />
             <ChatbotMount />
             <HomeButton />
             <AdminOnly>

@@ -1,4 +1,5 @@
 import "@/styles/route-surfaces.css";
+import { leadEventId, metaBrowserIds, metaTrack } from '@/lib/metaPixel';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
 import RatingLine from '@/components/reviews/RatingLine';
@@ -77,10 +78,12 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
         cleaning_selected_size: state.cleaningRange === 'quote' ? 'custom' : state.cleaningRange ? String(state.cleaningRange) : undefined,
         cleaning_selected_range: typeof state.cleaningRange === 'number' ? cleaningBand(state.cleaningRange)?.range : undefined,
         cleaning_bathrooms: state.bathrooms ? Number(state.bathrooms) : undefined,
+        meta: metaBrowserIds(),
       },
     });
     setBusy(false);
     if (error || !data?.ok) { setErr(t("That didn't go through. Please try again, or call (786) 829-1141.")); return; }
+    if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(lines.reduce((n, l) => n + (l.monthly || 0), 0)), currency: 'USD', content_name: 'Reservation' }, leadEventId(String(data.id)));
     try { sessionStorage.setItem(RESERVE_RESULT_KEY, JSON.stringify({ first: state.firstName.trim(), services, waitlist: data.waitlist ?? [] })); } catch { /* ignore */ }
     qc.invalidateQueries({ queryKey: ['founding-spot-counts'] });
     clearState();

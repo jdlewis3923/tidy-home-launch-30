@@ -23,6 +23,7 @@ import { ConsentCheckbox, ConsentContinue } from "@/components/scope/ConsentChec
 import { validateBookingConsents } from "@/lib/booking-consent";
 import { groupsFor, recordScopeAcceptance, type ScopeGroup } from "@/lib/serviceScope";
 import { Link, useSearchParams } from "react-router-dom";
+import { leadEventId, metaBrowserIds, metaTrack } from "@/lib/metaPixel";
 import { Helmet } from "react-helmet-async";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useFoundingCounts } from "@/hooks/useFoundingCounts";
@@ -599,6 +600,7 @@ export default function Founding() {
       cleaning_selected_range: typeof s.cleaningRange === 'number' ? cleaningBand(s.cleaningRange)?.range : s.cleaningRange === 'quote' ? 'Over 7,000 sq ft' : undefined,
       cleaning_bathrooms: s.baths ? Number(s.baths) : undefined,
       cleaning_walkthrough_slot_id: cleanSize === 'quote' ? s.walkthroughSlot || undefined : undefined,
+      meta: metaBrowserIds(),
       referred_by_code: (() => { try { return sessionStorage.getItem(REF_KEY) || undefined; } catch { return undefined; } })(),
       size_estimate: s.estimate ?? undefined,
       scope_acceptance_ref: acc.ref, spigot_at_parking: services.includes("detailing") ? spigot ?? undefined : undefined,
@@ -607,6 +609,7 @@ export default function Founding() {
     setBusy(false);
     if (error || !data?.ok) { track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
     setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null });
+    if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(total), currency: 'USD', content_name: 'Founding reservation' }, leadEventId(String(data.id)));
     setReservationComplete(true);
     void counts.refetch();
     go("done");

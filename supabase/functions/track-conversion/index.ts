@@ -69,6 +69,8 @@ const EventSchema = z.enum(['signup', 'lead', 'subscription', 'purchase']);
 
 const BodySchema = z.object({
   event: EventSchema,
+  // Shared with the browser pixel event so Meta deduplicates the pair.
+  event_id: z.string().min(1).max(100).optional(),
   // Stable per-user identifier for GA4 (auth user_id is fine).
   client_id: z.string().min(1).optional(),
   user_id: z.string().uuid().optional(),
@@ -205,6 +207,7 @@ async function sendMetaCAPI(body: Body): Promise<PlatformResult> {
     event_source_url: body.source_url,
     user_data: userData,
   };
+  if (body.event_id) event.event_id = body.event_id;
   if (typeof body.value === 'number') {
     event.custom_data = { value: body.value, currency: body.currency };
   }

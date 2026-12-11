@@ -1,15 +1,19 @@
 // Tidy — Client-side Meta Pixel bootstrap.
 //
 // Fetches the captured pixel ID from /functions/v1/meta-pixel-id (no auth,
-// 5-min CDN cache), injects the standard fbq snippet once, then fires
-// PageView on every React Router navigation. Runs server-side dual with
-// the CAPI relay in track-conversion for full attribution.
+// 5-min CDN cache) as soon as the app mounts, injects the standard fbq
+// snippet once the browser is idle (1.5 s at most, never the old 8 s wait
+// that lost every short visit), then fires PageView on every route change
+// and ViewContent on /founding. Events go through lib/metaPixel, which
+// queues them until the pixel is ready. Reservation Lead is mirrored
+// server-side by track-conversion with the same event id.
 //
 // Designed to no-op gracefully when the OAuth flow hasn't been completed
 // yet (pixel id missing or BLOCKED_*) — never throws, never blocks render.
 
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { metaReady, metaTrack } from '@/lib/metaPixel';
 
 const PIXEL_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/meta-pixel-id`;
 
@@ -63,22 +67,26 @@ function injectFbqSnippet(pixelId: string): void {
   s.parentNode?.insertBefore(t, s);
   /* eslint-enable @typescript-eslint/no-explicit-any */
   window.fbq?.('init', pixelId);
-  window.fbq?.('track', 'PageView');
+  metaReady();
+}
+
+function whenIdle(run: () => void): void {
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 1500 });
+  else window.setTimeout(run, 1);
 }
 
 /**
- * Mount once at the top of the React tree. Fetches the pixel id on first
- * render, injects the fbq snippet (idempotent), then fires PageView on
- * every route change.
+ * Mount once at the top of the React tree, inside the router.
  */
 export function MetaPixel(): null {
-  const location = useLocation();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     let cancelled = false;
     loadPixelId().then((id) => {
       if (cancelled || !id) return;
-      injectFbqSnippet(id);
+      whenIdle(() => injectFbqSnippet(id));
     });
     return () => {
       cancelled = true;
@@ -86,12 +94,11 @@ export function MetaPixel(): null {
   }, []);
 
   useEffect(() => {
-    // Only fire if fbq is initialized — otherwise the first PageView from
-    // injectFbqSnippet covers the initial load.
-    if (bootstrapped && typeof window.fbq === 'function') {
-      window.fbq('track', 'PageView');
+    metaTrack('PageView');
+    if (pathname === '/founding' || pathname.startsWith('/founding/')) {
+      metaTrack('ViewContent', { content_name: 'Founding membership', content_category: 'founding' });
     }
-  }, [location.pathname, location.search]);
+  }, [pathname]);
 
   return null;
 }

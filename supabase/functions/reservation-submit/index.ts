@@ -56,6 +56,8 @@ const Body = z.object({
   cleaning_selected_range: z.string().max(60).optional(),
   cleaning_bathrooms: z.number().min(0).max(30).optional(),
   cleaning_walkthrough_slot_id: z.string().uuid().optional(),
+  // Meta browser/click ids so the server copy of the Lead event matches the browser's.
+  meta: z.object({ fbp: z.string().max(200).optional(), fbc: z.string().max(500).optional(), url: z.string().max(500).optional() }).optional(),
   referred_by_code: z.string().trim().regex(/^TIDY-[A-Za-z0-9]{3,12}$/).optional(),
 });
 
@@ -228,6 +230,21 @@ Deno.serve(async (req) => {
   // deno-lint-ignore no-explicit-any
   const rt = (globalThis as any).EdgeRuntime;
   if (rt?.waitUntil) rt.waitUntil(job);
+
+  // Server copy of the browser's Lead event (same event id, so Meta counts it once). New, non-test reservations only.
+  if (!existing && !b.is_test) {
+    const lead = fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/track-conversion`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}` },
+      body: JSON.stringify({
+        event: 'lead', event_id: `res-${row.id}`, email: b.email, phone: b.phone,
+        value: Math.round(b.lines.reduce((n, l) => n + l.monthly, 0)), currency: 'USD',
+        fbp: b.meta?.fbp, fbc: b.meta?.fbc, source_url: /^https?:\/\//.test(b.meta?.url ?? '') ? b.meta!.url : undefined,
+        ip: (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || undefined, user_agent: req.headers.get('user-agent') ?? undefined,
+      }),
+    }).then((r) => r.text()).catch((e) => console.error('[reservation-submit] lead relay', e));
+    if (rt?.waitUntil) rt.waitUntil(lead);
+  }
 
   const { data: grant } = await admin.from('founding_grants').select('founding_number').eq('reservation_id', row.id).is('cancelled_at', null).maybeSingle();
   return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, founding_number: grant?.founding_number ?? null, referral_code: row.referral_code ?? null, waitlist: [] });

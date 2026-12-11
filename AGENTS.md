@@ -54,7 +54,7 @@
 - Stripe mode is server-set (unset = live); only `agent-test+<id>@example.com` get test keys/prices via `stripeModeFor`; webhook suppresses their Zaps/dunning — why: test checkout without touching live members.
 - Customer "Text us" entries open the in-site chat via `openTidyChat(context)`; payment-error chats always notify the owner — why: help stays on the page with context.
 - Routes and payment steps remain dynamic imports; Stripe uses the pure loader, animation uses LazyMotion/domAnimation, and scroll geometry is cached outside scroll handlers — why: preserve interactions without blocking customer first paint.
-- English startup omits the Spanish dictionary; toasts load on interaction, chat/pixels after idle — why: first paint.
+- English startup omits the Spanish dictionary; toasts load on interaction, chat/pixels at idle — why: first paint.
 - Checkout reuses only a server-verified same-email user; other emails still authenticate — why: no duplicate login or cross-account provisioning.
 - Checkout email/SMS use durable send-time ledgers with stable reservation/template keys; ambiguous sends await receipts — why: navigation cannot duplicate notifications.
 - Member screens read only active/paused subs with a Stripe ID; no launching/new copy — why: no fake billing; established brand.
