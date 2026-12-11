@@ -2,13 +2,13 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
-import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, isGiveawaySrc, spotsLeftLine } from "@/lib/foundingReserve";
+import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, adZipFirst, spotsLeftLine } from "@/lib/foundingReserve";
 import { splitFullName } from "@/lib/fullName";
 import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ScopeFull } from "@/components/scope/ServiceScope";
 import { openTidyChat } from "@/lib/chatLauncher";
-import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ReserveHeader, GiveawayBanner, PriceScarcity, TrustBand, useCareOpen } from "@/components/founding/ReserveConversion";
+import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ReserveHeader, GiveawayBanner, AdZipFirst, PriceScarcity, TrustBand, useCareOpen } from "@/components/founding/ReserveConversion";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
@@ -517,7 +517,14 @@ export default function Founding() {
   const careIsOpen = useCareOpen();
   useEffect(() => { setTrackerContext({ session: sessionId(), src: s.src, zip: s.zip, lang: language, step: s.step }); }, [s.src, s.zip, language, s.step]);
   // Giveaway visitors: the source is kept in the saved wizard state, so the banner survives step changes and reloads.
-  const giveaway = isGiveawaySrc(s.src);
+  const giveaway = entersGiveaway(s.src);
+  // Ad visitors open on the ZIP ask; the hero follows it. Every other source keeps the page as it is.
+  const adFirst = adZipFirst(s.src) && s.step === "zip";
+  useEffect(() => {
+    if (!adFirst) return;
+    try { if (sessionStorage.getItem("tidy_ad_zip_first_seen")) return; sessionStorage.setItem("tidy_ad_zip_first_seen", "1"); } catch { /* still count it once per load */ }
+    track("ad_zip_first_view", { source: s.src });
+  }, [adFirst]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!giveaway) return;
     try { if (sessionStorage.getItem("tidy_giveaway_banner_seen")) return; sessionStorage.setItem("tidy_giveaway_banner_seen", "1"); } catch { /* still count it once per load */ }
@@ -803,6 +810,18 @@ export default function Founding() {
       </Helmet>
 
       {giveaway && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
+      {adFirst && <AdZipFirst lang={lang} value={otherZip}
+        onChange={z => { setOtherZip(z); if (isZip(z)) { track("hero_zip_tap", { zip: z, via: "ad_input" }); go("services", { zip: z }); } }}
+        onPick={z => { track("hero_zip_tap", { zip: z, via: "ad_chip" }); go("services", { zip: z }); }}
+        top={<div className="founding-topbar"><TidyLogo size="md" priority /><div className="founding-language"><LanguageToggle /></div></div>}>
+        {outside && (waitDone
+          ? <p className="fc-adzip-wait">{t("Thanks — we'll email you when we reach")} {otherZip}.</p>
+          : <form onSubmit={joinWaitlist} className="fc-adzip-wait">
+            <p>{t("We're not in your ZIP yet — we'll tell you when we are.")}</p>
+            <input type="email" autoComplete="email" required aria-label={t("Email")} placeholder={t("Email")} value={waitEmail} onChange={(e) => setWaitEmail(e.target.value)} />
+            <button type="submit">{t("Tell me when you're here")}</button>
+          </form>)}
+      </AdZipFirst>}
       <header className="founding-landing-hero text-primary-foreground">
         <div className="founding-hero-stage">
           {/* The bright lit photo is the base, always. Motion adds layers over it; reduced motion gets the still. */}

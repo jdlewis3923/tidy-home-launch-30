@@ -4,7 +4,7 @@
  * in service_scope, reviews and counts are real or the piece renders nothing.
  */
 import "@/styles/founding-conversion.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, Camera, Check, Clock3, LockKeyhole, MessageCircle, Phone, Quote, ShieldCheck, Star, UserRoundCheck, Users } from "lucide-react";
 import Expander from "@/components/motion/Expander";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { TRUST_BADGES } from "@/lib/brand";
 import { openTidyChat } from "@/lib/chatLauncher";
 import { track } from "@/lib/foundingTracker";
 import StepPhoto from "@/components/founding/StepPhoto";
-import { CONTACT, HOLD, INCLUDED_ITEMS, INCLUDED_TITLE, PRICE_FAQ, SECTION, careOpen } from "@/lib/foundingReserve";
+import { CONTACT, HOLD, INCLUDED_ITEMS, INCLUDED_TITLE, PRICE_FAQ, SECTION, careOpen, AD_ZIP } from "@/lib/foundingReserve";
 import type { ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import { GROUP_NAME, GROUP_SCOPES, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
@@ -74,6 +74,24 @@ export function PriceScarcity({ line, lock }: { line: string | null; lock: strin
 /** Slim giveaway strip at the top of the funnel (not a modal, no dismiss). */
 export function GiveawayBanner({ text, rules, href }: { text: string; rules: string; href: string }) {
   return <p className="fc-giveaway" data-testid="founding-giveaway-banner" role="note"><span>{text}</span> <a href={href} target="_blank" rel="noopener noreferrer">{rules}</a></p>;
+}
+
+/** Ad visitors' first screen: the giveaway headline, the ZIP field (styled as focused, never auto-focused) and one trust line. */
+export function AdZipFirst({ lang, value, onChange, onPick, top, children }: { lang: Lang; value: string; onChange: (zip: string) => void; onPick: (zip: string) => void; top: ReactNode; children?: ReactNode }) {
+  return (
+    <section className="fc-adzip" data-testid="founding-ad-zip-first" aria-labelledby="fc-adzip-title">
+      <div className="fc-adzip-inner">
+        {top}
+        <h2 id="fc-adzip-title">{AD_ZIP.headline[lang]}</h2>
+        <input className="fc-adzip-input" data-testid="founding-ad-zip-input" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder={AD_ZIP.placeholder[lang]} aria-label={AD_ZIP.placeholder[lang]} value={value} onChange={e => onChange(e.target.value.replace(/\D/g, ""))} />
+        <div className="fc-adzip-chips" role="group" aria-label={AD_ZIP.placeholder[lang]}>
+          {([["33156", "Pinecrest"], ["33183", "Kendall"], ["33186", "Kendall West"]] as const).map(([z, area]) => <button key={z} type="button" aria-label={`${z} ${area}`} onClick={() => onPick(z)}><strong>{z}</strong><span>{area}</span></button>)}
+        </div>
+        {children}
+        <p className="fc-adzip-trust">{AD_ZIP.trust[lang]}</p>
+      </div>
+    </section>
+  );
 }
 
 /** One or two real Google reviews, whole and unedited, as quote cards. */
