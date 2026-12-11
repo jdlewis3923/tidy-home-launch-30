@@ -24,6 +24,24 @@ const LEGACY_ART_ROW = /<tr data-tidy-hero-art="true">[\s\S]*?<\/p>\s*<\/td><\/t
 const LEGACY_STRIP_ROW = /<tr data-tidy-service-strip="true">[\s\S]*?<\/table><\/td><\/tr>/i;
 
 export const PHOTO_BASE = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Freal%2F'; // Licensed real photographs; reviewed brand edits have versioned filenames.
+/** Icons are brand artwork beside real/, not inside the photograph folder. */
+export const EMAIL_ICON_BASE = PHOTO_BASE.replace(/real%2F$/, '') + 'icons-v2%2F';
+/** Owner-selected, credited living-room photo for every visit email hero. */
+export const visitEmailArt = (lang: 'en' | 'es' = 'en'): TidyEmailArt => ({
+  image: PHOTO_BASE + 'cleaning.jpg', label: 'Your visit',
+  alt: lang === 'es' ? 'Una sala limpia y luminosa' : 'A bright, clean living room',
+});
+/** Refresh only the owner-approved assets in previously rendered emails; keep layout and merge fields intact. */
+export function refreshEmailAssets(html: string): string {
+  if (html.includes('data-tidy-paperwork="true"')) return html;
+  const art = visitEmailArt(/<html\b[^>]*lang=["']es["']/i.test(html) ? 'es' : 'en');
+  return html.replace(/<img\b[^>]*>/gi, tag => {
+    const src = tag.match(/\bsrc="([^"]*)"/i)?.[1];
+    if (src !== PHOTO_BASE + 'visit.jpg' && src !== PHOTO_BASE + 'visit-brand-v1.jpg') return tag;
+    return tag.replace(src, art.image).replace(/\balt="[^"]*"/i, `alt="${art.alt}"`);
+  }).split('SERVICIOS PARA EL HOGAR').join('HOME CONCIERGE')
+    .split(PHOTO_BASE + 'icons-v2%2F').join(EMAIL_ICON_BASE);
+}
 export const isReservationDesigned = (html: string): boolean => html.includes('data-tidy-designed="reservation-v2"') && html.includes(TIDY_LOGO);
 
 export interface TidyEmailArt {
@@ -52,7 +70,7 @@ const ART: Array<{ match: RegExp; art: TidyEmailArt }> = [
   { match: /(insurance|coi|certificate|liability)/i, art: photo('verify', 'Insurance', 'A checklist on a clipboard beside a laptop') },
   { match: /(kit|vest|badge|magnet|chaleco)/i, art: photo('kit', 'Your Tidy kit', 'Cleaning supplies in a caddy with a small Tidy mark') },
   { match: /(all set|you're set|ready to start|welcome|onboard|getting started|next step|bienvenid)/i, art: photo('welcome', 'Welcome to Tidy', 'The front entrance of a modern home') },
-  { match: /(visit|appointment|schedule|booking|arriv|reschedul)/i, art: photo('visit', 'Your visit', 'A phone and calendar beside fresh flowers') },
+  { match: /(visit|appointment|schedule|booking|arriv|reschedul)/i, art: visitEmailArt() },
   { match: /(lawn|yard|mow)/i, art: photo('lawn', 'Lawn', 'A freshly cut green lawn') },
   { match: /(car care|shine complete|detail)/i, art: photo('car', 'Car Care', 'A freshly polished car') },
   { match: /(clean)/i, art: photo('cleaning', 'Cleaning', 'A bright, tidy living room') },
@@ -169,21 +187,23 @@ export interface TidyEmailV2Options extends Omit<TidyEmailShellOptions,'bodyHtml
 const v2Icon:Record<TidyEmailIcon,string>={'calendar-days':'cal',car:'car',clock:'cal','credit-card':'lock',gift:'sparkles',hash:'clear',house:'bed',leaf:'grass','map-pin':'pin',ruler:'clear',sparkles:'sparkles','spray-can':'spray',star:'sparkles',tag:'clear'};
 const safeText=(s:string)=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c));
 export function emailV2Summary(title:string,facts:TidyEmailFact[]):string {
- return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#132B4F" style="background:#132B4F;border-radius:14px"><tr><td bgcolor="#1E6BF0" style="background:#1E6BF0;border-radius:14px 14px 0 0;padding:14px 20px;font:900 14px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#FFFFFF">${title}</td></tr>${facts.map(f=>`<tr><td style="padding:14px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="40" valign="top"><img src="${PHOTO_BASE}icons-v2%2F${v2Icon[f.icon]}.png" width="28" height="28" alt="" style="display:block;border:0"></td><td style="padding-left:6px;font:700 14px/1.35 Montserrat,Arial,sans-serif;color:#0B1F3A">${f.label}<br><span style="font-weight:500;color:#334155">${f.value}</span></td></tr></table></td></tr>`).join('')}</table>`;
+ return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#132B4F" style="background:#132B4F;border-radius:14px"><tr><td bgcolor="#1E6BF0" style="background:#1E6BF0;border-radius:14px 14px 0 0;padding:14px 20px;font:900 14px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#FFFFFF">${title}</td></tr>${facts.map(f=>`<tr><td style="padding:14px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="40" valign="top"><img src="${EMAIL_ICON_BASE}${v2Icon[f.icon]}.png" width="28" height="28" alt="" style="display:block;border:0"></td><td style="padding-left:6px;font:700 14px/1.35 Montserrat,Arial,sans-serif;color:#0B1F3A">${f.label}<br><span style="font-weight:500;color:#334155">${f.value}</span></td></tr></table></td></tr>`).join('')}</table>`;
 }
 export function emailV2Scope(opts:Pick<TidyEmailV2Options,'included'|'notIncluded'|'needs'|'lang'>):string {
  const es=opts.lang==='es',list=(items:string[]|undefined)=>`<ul style="padding-left:18px;font:500 14px/1.5 Montserrat,Arial,sans-serif;color:#1F2937">${(items??[]).map(i=>`<li>${i}</li>`).join('')}</ul>`;
  const cards=opts.included?.length||opts.notIncluded?.length?`<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="stack" width="49%" valign="top" bgcolor="#F1F5FB" style="background:#F1F5FB;border-radius:12px;padding:18px 20px;font:800 17px Montserrat,Arial,sans-serif;color:#0B1F3A">${es?'INCLUIDO':'INCLUDED'}${list(opts.included)}</td><td class="hide-m" width="2%">&nbsp;</td><td class="stack" width="49%" valign="top" bgcolor="#F1F5FB" style="background:#F1F5FB;border-radius:12px;padding:18px 20px;font:800 17px Montserrat,Arial,sans-serif;color:#0B1F3A">${es?'NO INCLUIDO':'NOT INCLUDED'}${list(opts.notIncluded)}</td></tr></table></td></tr>`:'';
- const needs=opts.needs?.length?`<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FEF7D9" style="background:#FEF7D9;border-radius:12px"><tr><td class="stack" style="padding:20px;font:italic 800 21px Montserrat,Arial,sans-serif;color:#0B1F3A">${es?'DEBES':'YOU NEED TO'}</td>${opts.needs.map(n=>`<td class="stack" style="padding:14px;border-left:1px solid #EADFAE;font:500 14px/1.3 Montserrat,Arial,sans-serif;color:#1F2937"><img src="${PHOTO_BASE}icons-v2%2F${n.icon}.png" width="26" height="26" alt="" style="display:block;margin-bottom:6px">${n.text}</td>`).join('')}</tr></table></td></tr>`:'';
+ const needs=opts.needs?.length?`<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FEF7D9" style="background:#FEF7D9;border-radius:12px"><tr><td class="stack" style="padding:20px;font:italic 800 21px Montserrat,Arial,sans-serif;color:#0B1F3A">${es?'DEBES':'YOU NEED TO'}</td>${opts.needs.map(n=>`<td class="stack" style="padding:14px;border-left:1px solid #EADFAE;font:500 14px/1.3 Montserrat,Arial,sans-serif;color:#1F2937"><img src="${EMAIL_ICON_BASE}${n.icon}.png" width="26" height="26" alt="" style="display:block;margin-bottom:6px">${n.text}</td>`).join('')}</tr></table></td></tr>`:'';
  return cards+needs;
 }
 export function tidyEmailV2(opts:TidyEmailV2Options):string {
- const lang=opts.lang??'en',es=lang==='es',topic=opts.artTopic??`${opts.heading??''} ${opts.eyebrow??''} ${opts.previewText??''}`;
+  const lang=opts.lang??'en',es=lang==='es',topic=opts.artTopic??`${opts.heading??''} ${opts.eyebrow??''} ${opts.previewText??''}`;
+ const selectedArt=opts.art??pickEmailArt(topic);
+ const art=!opts.art&&selectedArt.image===visitEmailArt().image?visitEmailArt(lang):selectedArt;
  const highlight=opts.highlight?`<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FBD24A" style="background:#FBD24A;border-radius:10px;padding:6px 16px 8px"><span style="font:italic 800 30px Montserrat,Arial,sans-serif;color:#0B1F3A">${opts.highlight}</span></td></tr></table>`:'';
  const intro=opts.rawIntroHtml??`${opts.eyebrow?`<div style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${opts.eyebrow}</div>`:''}${opts.heading?`<h1 class="h1" style="margin:10px 0 8px;font:800 40px/1.08 Montserrat,Arial,sans-serif;color:#0B1F3A">${opts.heading}</h1>`:''}${highlight}<div style="margin-top:18px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${opts.bodyHtml??''}</div>`;
  const facts=opts.facts??[];const summary=opts.rawSummaryHtml??(facts.length?emailV2Summary(opts.summaryTitle??(es?'RESUMEN':'SUMMARY'),facts):'');
  const cta=opts.ctaUrl?`<tr><td align="center" style="padding:24px 28px 26px">${emailButton(opts.ctaUrl,opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy'))}</td></tr>`:'';
- return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:opts.art??pickEmailArt(topic),minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
+ return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:art,minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
 }
 /** Compatibility entry point: all existing callers now render V2, without changing delivery logic. */
 export function tidyEmailShell(opts:TidyEmailShellOptions):string {
@@ -191,7 +211,7 @@ export function tidyEmailShell(opts:TidyEmailShellOptions):string {
  return tidyEmailV2({...opts,lang:es?'es':'en',bodyHtml:opts.bodyHtml,minimal:/password|magic link|reset|sign.in link|contraseña|enlace de acceso/i.test(opts.heading??'')});
 }
 export function ensureTidyEmailBranding(html:string,subject?:string):string {
- if (isReservationDesigned(html) || html.includes('data-tidy-paperwork="true"')) return html;
+ if (isReservationDesigned(html) || html.includes('data-tidy-paperwork="true"')) return refreshEmailAssets(html);
  return brandHostedTemplate(html,subject??'Tidy').html;
 }
 export function isTidyEmailCompliant(html:string):boolean {
@@ -202,7 +222,7 @@ export function isTidyEmailCompliant(html:string):boolean {
 /** Historical API retained for callers; appearance is never recolored in V2. */
 export function lightenEmailHtml(html:string):string {return html;}
 export function brandHostedTemplate(html:string,heading:string):{html:string;changed:boolean;mode:'updated'|'wrapped'|'unchanged'} {
- if(isReservationDesigned(html)||html.includes('data-tidy-paperwork="true"'))return {html,changed:false,mode:'unchanged'};
+ if(isReservationDesigned(html)||html.includes('data-tidy-paperwork="true"')){const refreshed=refreshEmailAssets(html);return {html:refreshed,changed:refreshed!==html,mode:refreshed===html?'unchanged':'updated'};}
  const content=extractEmailContent(html);
  const minimal=/password|magic link|reset|sign.in link|contraseña|enlace de acceso/i.test(heading);
  const facts:TidyEmailFact[]=[];

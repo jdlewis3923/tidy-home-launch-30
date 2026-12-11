@@ -10,7 +10,7 @@ Every photograph below is a real stock photo from Unsplash, used under the Unspl
 |---|---|---|
 | https://unsplash.com/photos/a-blue-car-parked-in-front-of-a-white-house-Se9N2dUOvMY | A blue car parked in front of a white house | bundle-home-car-desktop, bundle-home-car-mobile, hero-miami-home |
 | https://unsplash.com/photos/a-man-using-a-car-B7hVEFTFUWs | a man using a car | car-detailing, email/car |
-| https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-TPzXRLb64XM | a living room filled with furniture and a fire place | cleaning-interior, email/cleaning, member/hero-cleaning |
+| https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-TPzXRLb64XM | a living room filled with furniture and a fire place | cleaning-interior, email/cleaning, member/hero-cleaning; owner-selected visit/reservation/convert email hero (cleaning.jpg, 11 Dec 2026) |
 | https://unsplash.com/photos/modern-white-house-with-illuminated-pathway-at-dusk-eLG6MsOeupk | Modern white house with illuminated pathway at dusk | coming-soon-frontyard, founding-exterior, founding-exterior-mobile, founding-exterior-reference, public/hero/founding-exterior, public/og-founding |
 | https://unsplash.com/photos/a-living-room-with-a-couch-and-a-coffee-table-10wiineWd_s | a living room with a couch and a coffee table | email/owner/cleaning, founding-step-family-clean-home, who-its-for-family |
 | https://unsplash.com/photos/green-grass-field-during-daytime-1wAmm_d2TDM | green grass field during daytime | email/lawn, email/owner/lawn, founding-plan-lawn, services-lawn-20261004 |
@@ -123,7 +123,7 @@ Other graded email banners (no AI changes to these scenes or people):
 | photo-brand-v1.jpg | Email: a tripod with a camera attached to it | https://unsplash.com/photos/a-tripod-with-a-camera-attached-to-it-Kob7AC4EIWA · Unsplash License | Shared restrained grade only |
 | verify-brand-v1.jpg | Email: white printer paper beside silver laptop computer | https://unsplash.com/photos/white-printer-paper-beside-silver-laptop-computer-Q2J2qQsoYH8 · Unsplash License | Shared restrained grade only |
 | welcome-brand-v1.jpg | Email: a building with glass windows | https://unsplash.com/photos/a-building-with-glass-windows-y8pxowXGKTE · Unsplash License | Shared restrained grade only |
-| visit-brand-v1.jpg | Email: black iphone 5 on white paper | https://unsplash.com/photos/black-iphone-5-on-white-paper-LXWUK-gypVc · Unsplash License | Shared restrained grade only |
+| visit-brand-v1.jpg | Retired visit email hero (11 Dec 2026); retained historical source: black iphone 5 on white paper | https://unsplash.com/photos/black-iphone-5-on-white-paper-LXWUK-gypVc · Unsplash License | Shared restrained grade only |
 | car-brand-v1.jpg | Email: a man using a car | https://unsplash.com/photos/a-man-using-a-car-B7hVEFTFUWs · Unsplash License | Shared restrained grade only |
 | cleaning-brand-v1.jpg | Email: a living room filled with furniture and a fire place | https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-TPzXRLb64XM · Unsplash License | Shared restrained grade only |
 | home-brand-v1.jpg | Email: a white building with palm trees in front of it | https://unsplash.com/photos/a-white-building-with-palm-trees-in-front-of-it-d3fCvj-ZiJ8 · Unsplash License | Shared restrained grade only |

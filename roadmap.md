@@ -1,3 +1,7 @@
+# Selected member email photo — Dec 11
+- [x] Apply the credited living-room photo and English brand header in EN/ES; fix production icon paths only.
+- [x] 106 email/referral tests pass; live no-send EN/ES previews show the selected photo, header and working icons; affected functions deployed.
+
 # Brand system + wordmark — Dec 9
 - [x] Montserrat wordmark component (founding header; checkout and loader taglines).
 - [x] Tokens in index.css + Tailwind; motion 120/180/320/600.

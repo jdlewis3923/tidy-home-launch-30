@@ -1,5 +1,5 @@
-import { tidyEmailV2, PHOTO_BASE, TIDY_SITE } from './email-brand.ts';
-export const RESERVATION_ICON_BASE = PHOTO_BASE + 'icons-v2%2F';
+import { tidyEmailV2, EMAIL_ICON_BASE, visitEmailArt, TIDY_SITE } from './email-brand.ts';
+export const RESERVATION_ICON_BASE = EMAIL_ICON_BASE;
 export const escapeEmail = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] ?? c));
 export interface ReservationEmailPlan {
  first_name: string; lang?: string; founding?: boolean; monthly_cents?: number; custom_quote?: boolean;
@@ -114,7 +114,7 @@ export function serviceSections(r:ReservationEmailPlan,rows:EmailScopeRow[]){
 export function reservationV2Html(r:ReservationEmailPlan,o:{preview:string;starts:string;heading:string;eyebrow:string;paragraphs?:string;visit?:string;ctaUrl?:string;ctaLabel?:string;scopeRows?:EmailScopeRow[];convert?:boolean}){
  const es=r.lang==='es',t=(en:string,sp:string)=>es?sp:en;
  const total=r.custom_quote||typeof r.monthly_cents!=='number'?'':`<tr><td style="padding:0 20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #D5DFEC;border-bottom:1px solid #D5DFEC"><tr><td class="f reservation-total-cell" width="100%" style="display:block;width:100%;box-sizing:border-box;padding:14px 0 12px;font:700 14px Montserrat,Arial,sans-serif;color:#0B1F3A">${t('Monthly Total','Total mensual')}</td><td align="left" class="f reservation-total-cell reservation-total-price" width="100%" style="display:block;width:100%;box-sizing:border-box;padding:0 0 14px;white-space:nowrap;font:800 22px Montserrat,Arial,sans-serif;color:#0B1F3A">$${(r.monthly_cents/100).toLocaleString('en-US',{maximumFractionDigits:2})}/${t('mo','mes')}</td></tr></table></td></tr>`;
- return tidyEmailV2({fluidReservation:true,lang:es?'es':'en',heading:o.heading,previewText:o.preview,art:{image:PHOTO_BASE+'visit.jpg',alt:es?'Un teléfono y un calendario junto a flores frescas':'A phone and a calendar beside fresh flowers',label:'Your visit'},rawIntroHtml:`   <div class="f" style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${escapeEmail(o.eyebrow)}</div>
+ return tidyEmailV2({fluidReservation:true,lang:es?'es':'en',heading:o.heading,previewText:o.preview,art:visitEmailArt(es?'es':'en'),rawIntroHtml:`   <div class="f" style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${escapeEmail(o.eyebrow)}</div>
    <div class="f h1 ${o.convert?'convert-h1':'reservation-h1'}" style="margin:10px 0 8px;font:800 30px/1.08 Montserrat,Arial,sans-serif;color:#0B1F3A;letter-spacing:0">${escapeEmail(o.heading)}</div>
    ${o.convert?'':`<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FBD24A" style="background:#FBD24A;border-radius:10px;padding:6px 16px 8px"><span class="f pill" style="font:italic 800 30px Montserrat,Arial,sans-serif;color:#0B1F3A">${t('No charge today.','Sin cargo hoy.')}</span></td></tr></table>`}
    <p class="f" style="margin:18px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${t('Hi','Hola')} ${escapeEmail(r.first_name)},</p>

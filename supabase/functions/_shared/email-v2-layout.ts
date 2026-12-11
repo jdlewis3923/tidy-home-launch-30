@@ -67,7 +67,7 @@ ${o.fluidReservation?'@media (min-width:621px){.reservation-h1{font-size:36px!im
 <!-- Header: centered logo -->
 <tr><td align="center" class="pad" style="padding:30px 28px 18px">
  <a href="https://jointidy.co"><img src="${o.logo}" width="84" alt="Tidy" style="display:block;width:84px;height:auto;border:0;margin:0 auto"></a>
- <div class="f" style="margin-top:10px;font:800 11px Montserrat,Arial,sans-serif;letter-spacing:3px;color:${D.yellow}">${t('HOME CONCIERGE','SERVICIOS PARA EL HOGAR')}</div>
+ <div class="f" style="margin-top:10px;font:800 11px Montserrat,Arial,sans-serif;letter-spacing:3px;color:${D.yellow}">HOME CONCIERGE</div>
 </td></tr>
 ${o.minimal?'':`<!-- Hero: full-width photo + bold line -->
 <tr><td style="padding:0;font-size:0;line-height:0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''} src="${o.hero.image}" width="640" alt="${o.hero.alt}" style="display:block;width:100%;height:auto;max-height:300px;object-fit:cover;border:0"></td></tr>

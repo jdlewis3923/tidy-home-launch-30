@@ -10,7 +10,7 @@ describe('email intent artwork', () => {
     ['Your lawn size is verified', 'lawn'],
     ['Your equipment proof photos', 'equipment-20261018'],
     ['Your badge photo needs a retake', 'photo'],
-    ['Your visit is confirmed', 'visit'],
+    ['Your visit is confirmed', 'cleaning.jpg'],
     ['Your visit review', 'community'],
     ['Your referral credit', 'community'],
     ['Your background check from Tidy', 'verify'],
@@ -22,6 +22,6 @@ describe('email intent artwork', () => {
     ['A founding spot opened', 'community'],
     ['res started email', 'home'],
   ])('%s has congruent artwork', (topic, filename) => {
-    expect(pickEmailArt(topic).image).toContain(`email%2Freal%2F${filename}-brand-v1.jpg`);
+    expect(pickEmailArt(topic).image).toContain(`email%2Freal%2F${filename.endsWith('.jpg') ? filename : filename + '-brand-v1.jpg'}`);
   });
 });
