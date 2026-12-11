@@ -225,3 +225,24 @@ Crops of photographs already credited above, taken from their graded brand versi
 | includes-lawn-20261211.jpg | Banner above "Your Lawn Care plan includes" | https://unsplash.com/photos/white-wooden-house-near-palm-trees-t1rycmptPQU · Unsplash License | Wide crop of the striped lawn and home |
 
 The email header lockup, yellow callouts, rules, buttons and icon tiles are brand artwork, not photographs.
+
+
+## Email photo variety, 11 Dec 2026
+
+Owner rule: each email type has its own photo and no two emails in one member journey share a hero. No new photographs were added: these are crops (1200x500) of photos already credited above, stored under `brand/email/real/`.
+
+| Email file | Subject | Source (credited above) | Used for |
+|---|---|---|---|
+| cleaning-sofa-20261212.jpg | A tidy living room with a sofa and coffee table | https://unsplash.com/photos/a-living-room-with-a-couch-and-a-coffee-table-10wiineWd_s | Visit complete (cleaning) |
+| cleaning-bright-20261212.jpg | A bright living room with a white sofa | https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-large-window-QzPaSzdgnZ8 | Visit rating (cleaning) |
+| lawn-front-20261212.jpg | A freshly cut lawn in front of a white home | https://unsplash.com/photos/white-wooden-house-near-palm-trees-t1rycmptPQU | Lawn size and lawn plan emails |
+| lawn-backyard-20261212.jpg | A freshly cut backyard lawn beside a fence | https://unsplash.com/photos/sunlight-casts-striped-shadows-on-green-grass-near-fence-5kgLlXA0vlw | Visit complete (lawn) |
+| lawn-pool-20261212.jpg | A backyard lawn with lounge chairs by a pool | https://unsplash.com/photos/lush-green-lawn-with-lounge-chairs-by-a-swimming-pool-wGm9SXmpCKc | Visit rating (lawn) |
+| street-20261212.jpg | A quiet street of homes with palm trees | https://unsplash.com/photos/suburban-street-with-houses-and-palms-4T4AcGJvARQ | Referral emails |
+| welcome-20261208.jpg | A Florida home with an arched front entrance | https://unsplash.com/photos/white-and-brown-concrete-building-MTSILZYVcdw | Welcome emails |
+| community-20261208.jpg | A palm-lined neighborhood street | https://unsplash.com/photos/a-park-with-palm-trees-and-a-sidewalk-Jeav9GZ00Ik | Review request emails |
+| welcome-brand-v1.jpg | The front entrance of a modern home | https://unsplash.com/photos/a-building-with-glass-windows-y8pxowXGKTE | Visit reminder emails |
+
+Not in the library yet (no credited photo that fits, so nothing was repeated or invented): a bathroom, a bedroom, a kitchen hero with no appliance brand (the one clean kitchen is already used inside the reservation email), lawn edging without weeds, and a keys handoff. `star-1…5-20261212.png` (rating stars) are brand artwork, not photographs.
+
+Flagged, not yet replaced: `support-20261018` shows a phone with its maker's mark on the back (used on support and safety emails).

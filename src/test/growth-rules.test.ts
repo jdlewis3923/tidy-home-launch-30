@@ -14,6 +14,9 @@ describe("growth triggers", () => {
   });
   it("review + Nextdoor ask only after visit 2", () => {
     expect(asksForVisit(2, base)).toContain("review");
+    // Already tapped Google from the rating thank-you page: no second review request.
+    expect(asksForVisit(2, { ...base, tappedGoogle: true })).not.toContain("review");
+    expect(asksForVisit(2, { ...base, tappedGoogle: true })).toContain("referral");
     expect(asksForVisit(1, base)).not.toContain("review");
     expect(asksForVisit(5, base)).not.toContain("review");
   });

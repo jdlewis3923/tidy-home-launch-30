@@ -1,5 +1,5 @@
 import { EMAIL_BUTTON_SLUGS } from './email-buttons.ts';
-export interface EmailFrameOptions {member?:boolean;middleHtml?:string;lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
+export interface EmailFrameOptions {member?:boolean;middleHtml?:string;lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};heroPicked?:boolean;minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
 const escapeEmail=(s:string)=>s.split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g).map(part=>/^\{[{%]/.test(part)?part:part.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c))).join('');
 /** Raster brand pieces (Dec 11 2026): phone mail apps recolor text and CSS fills in dark mode, never images. */
 export const EMAIL_ASSET_BASE='https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2F';
@@ -103,7 +103,7 @@ ${o.fluidReservation?'@media (min-width:621px){.reservation-h1{font-size:36px!im
 <!-- Header: brand lockup image -->
 <tr><td align="center" class="pad" style="padding:26px 28px 18px">${emailLockup()}</td></tr>
 ${o.minimal?'':`<!-- Hero: full-width photo + bold line -->
-<tr><td style="padding:0;font-size:0;line-height:0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''} src="${o.hero.image}" width="640" alt="${o.hero.alt}" style="display:block;width:100%;height:auto;max-height:300px;object-fit:cover;border:0"></td></tr>
+<tr><td style="padding:0;font-size:0;line-height:0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''}${o.heroPicked ? ' data-tidy-hero="picked"' : ''} src="${o.hero.image}" width="640" alt="${o.hero.alt}" style="display:block;width:100%;height:auto;max-height:300px;object-fit:cover;border:0"></td></tr>
 ${emailTaglineRow(es)}
 ${emailRuleRow()}
 `}

@@ -11,10 +11,10 @@ type Item = { en: string; es: string; group_en: string | null; group_es: string 
  * A photo is optional but requested (signed-in members only).
  * Pass `token` (post-visit email link) or `visitId` (signed-in member).
  */
-export default function RedoButton({ visitId, token, completedAt, className = "" }: { visitId?: string; token?: string; completedAt?: string | null; className?: string }) {
+export default function RedoButton({ visitId, token, completedAt, className = "", defaultOpen = false }: { visitId?: string; token?: string; completedAt?: string | null; className?: string; /** Opens the request form straight away (rating page after 1–3 stars). */ defaultOpen?: boolean }) {
   const { t, language } = useLanguage();
   const es = language === "es";
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [note, setNote] = useState("");
   const [items, setItems] = useState<Item[] | null>(null);
   const [excluded,setExcluded]=useState<Array<{en:string;es:string}>>([]);

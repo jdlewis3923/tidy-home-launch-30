@@ -1,0 +1,2 @@
+ALTER TABLE public.visit_ratings ADD COLUMN IF NOT EXISTS google_clicked_at timestamptz;
+COMMENT ON COLUMN public.visit_ratings.google_clicked_at IS 'When the member tapped the Google review button on the rating thank-you page; a later review-request email is skipped.';

@@ -38,7 +38,7 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const GOOGLE_REVIEW_URL = 'https://g.page/r/Cd7-Iz6HobqzEBI/review';
+import { GOOGLE_REVIEW_URL } from '../_shared/review-request.ts';
 const OPS_ALERT_EMAIL = 'hello@jointidy.co';
 
 // Unverified submissions are throttled per client fingerprint so the open
@@ -160,7 +160,8 @@ Deno.serve(async (req) => {
     const followupId = typeof body?.rating_id === 'string' ? body.rating_id.trim() : '';
     if (followupId && UUID_RE.test(followupId)) {
       const note = typeof body?.comment === 'string' ? body.comment.slice(0, 2000).trim() : '';
-      if (!note) return jsonResponse({ ok: false, error: 'empty_followup' }, 400);
+      const googleClick = body?.google_click === true;
+      if (!note && !googleClick) return jsonResponse({ ok: false, error: 'empty_followup' }, 400);
 
       const { data: existing } = await admin
         .from('visit_ratings')
@@ -179,7 +180,20 @@ Deno.serve(async (req) => {
       const ownerOk = !!uid && !!existing.user_id && uid === existing.user_id;
       if (!tokenOk && !ownerOk) return jsonResponse({ ok: false, error: 'forbidden' }, 403);
 
+      // The member tapped the Google button on the thank-you page: remembered so no second review request is sent.
+      if (googleClick) {
+        await admin.from('visit_ratings').update({ google_clicked_at: new Date().toISOString() }).eq('id', followupId).is('google_clicked_at', null);
+        return jsonResponse({ ok: true, google_click: true, rating_id: followupId });
+      }
+
+      const fStars = Number(existing.stars ?? existing.rating ?? 0);
       const merged = existing.comment ? `${existing.comment}\n\n--- follow-up ---\n${note}` : note;
+      // A note left after 4–5 stars is praise, not a fix request: saved with the rating, no alert.
+      if (fStars >= 4) {
+        const { error: e } = await admin.from('visit_ratings').update({ comment: merged }).eq('id', followupId);
+        if (e) return jsonResponse({ ok: false, error: 'followup_failed' }, 500);
+        return jsonResponse({ ok: true, followup: true, rating_id: followupId });
+      }
       const { error: updErr } = await admin
         .from('visit_ratings')
         .update({ comment: merged, needs_followup: true })
@@ -189,7 +203,6 @@ Deno.serve(async (req) => {
         return jsonResponse({ ok: false, error: 'followup_failed' }, 500);
       }
 
-      const fStars = Number(existing.stars ?? existing.rating ?? 0);
       const { error: alertErr } = await admin.from('admin_alerts').insert({
         alert_type: 'low_visit_rating',
         title: `Make-it-right request (${fStars}★)`,
@@ -276,16 +289,21 @@ Deno.serve(async (req) => {
     if (verified && visitId) {
       const { data: prior } = await admin
         .from('visit_ratings')
-        .select('id')
+        .select('id, stars, rating, followup_token')
         .eq('visit_id', visitId)
         .maybeSingle();
       if (prior?.id) {
+        // One rating per visit: a second tap (or a mail scanner opening every star) returns the first one unchanged.
+        // The caller proved the visit, so the page may still add a note or record the Google tap.
+        const first = Number(prior.stars ?? prior.rating ?? stars);
         return jsonResponse({
           ok: true,
           matched: true,
           already_rated: true,
-          stars,
+          stars: first,
+          needs_followup: first <= 3,
           rating_id: prior.id,
+          followup_token: prior.followup_token ?? null,
           google_review_url: GOOGLE_REVIEW_URL,
         });
       }
@@ -307,7 +325,7 @@ Deno.serve(async (req) => {
       needs_followup: needsFollowup,
       verified,
       followup_token: followupToken,
-      source: verified ? 'sms_rate_link' : 'sms_rate_link_unverified',
+      source: `${body?.source === 'email_star' ? 'email_star' : 'sms_rate_link'}${verified ? '' : '_unverified'}`,
       lang,
       google_prompted: true,
     };

@@ -1468,6 +1468,18 @@ const translations: Record<string, string> = {
   "Need us sooner? Call": "¿Nos necesitas antes? Llama al",
   "or email": "o escribe a",
 
+  // /rate one-tap stars
+  "Thank you!": "¡Gracias!",
+  "Share it on Google": "Compártelo en Google",
+  "You finish the review on Google.": "Terminas la reseña en Google.",
+  "We'll make it right": "Lo vamos a resolver",
+  "Tell us within 48 hours and we'll send your Pro back, free.": "Avísanos dentro de 48 horas y enviamos a tu Pro de vuelta, gratis.",
+  "Tell us what happened (optional)": "Cuéntanos qué pasó (opcional)",
+  "or leave a Google review": "o deja una reseña en Google",
+  "Your rating for this visit is already saved.": "Tu calificación de esta visita ya está guardada.",
+  "Saving your rating...": "Guardando tu calificación...",
+  "Thanks, we got your note.": "Gracias, recibimos tu nota.",
+
   // /rate rebuild — ungated Google prompt
   "How was your visit?": "¿Cómo te fue la visita?",
   "Anything you want us to know?": "¿Algo que quieras contarnos?",

@@ -29,7 +29,7 @@ import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { parseCarWashKey, pickPro, type PoolPro } from '../_shared/jobber-rules.ts';
 import { stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
 import { CLEANING_PER_VISIT, PER_VISIT_PRICES } from '../_shared/pricing-canon.ts';
-import { reviewRequestCopy } from '../_shared/review-request.ts';
+import { reviewRequestCopy, tappedGoogle } from '../_shared/review-request.ts';
 import { memberPhotoSeconds } from '../_shared/visit-photo-access.ts';
 import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import {memberJobNotes} from '../_shared/member-job-notes.ts';
@@ -729,7 +729,7 @@ async function processReport(db: SupabaseClient, s: any, sid: string, v: any, op
     // Every member (no rating gate, per Google policy) gets one review request after their 2nd completed visit.
     if (!v.is_test && v.user_id) {
       const { count } = await db.from('jobber_visits').select('id', { count: 'exact', head: true }).eq('user_id', v.user_id).eq('status', 'complete').eq('is_test', false);
-      if (count === 2) {
+      if (count === 2 && !(await tappedGoogle(db, v.user_id))) {
         const { data: pro } = v.connecteam_user_id ? await db.from('jobber_service_pros').select('pro_name').eq('connecteam_user_id', v.connecteam_user_id).limit(1).maybeSingle() : { data: null };
         const { data: lang } = await db.from('profiles').select('language').eq('user_id', v.user_id).maybeSingle();
         await db.from('member_notifications').upsert({ user_id: v.user_id, kind: 'review_request', dedupe_key: `review_request:${v.user_id}`, related_visit_id: null,
@@ -753,7 +753,7 @@ async function emailCustomer(db: SupabaseClient, v: any, after: string[], forceT
     to: [{ email }], marketing: false,
     subject: es ? `Tu ${svc} está completa` : `Your ${svc} visit is complete`,
     htmlContent: tidyEmailShell({ member: true,
-      heading: es ? 'Visita completa' : 'Visit complete', eyebrow: 'Tidy Home Concierge', artTopic: 'visit',
+      heading: es ? 'Visita completa' : 'Visit complete', eyebrow: 'Tidy Home Concierge', artTopic: `visit complete ${v.service_line === 'lawn' ? 'lawn' : ''}`,
       bodyHtml: `<p>${es ? `Hola ${esc(prof?.first_name ?? '')}, tu Pro terminó. Aquí están las fotos de después:` : `Hi ${esc(prof?.first_name ?? '')}, your Pro just finished. Here are the after photos:`}</p><div>${imgs}</div>`,
       ctaUrl: 'https://jointidy.co/account', ctaLabel: es ? 'Abrir mi cuenta' : 'Open your account',
     }),

@@ -40,7 +40,7 @@ export function recommendAskEmail(lang: ShareLang, first: string, code: string) 
       heading: glad, eyebrow: es ? 'Tu visita' : 'Your visit',
       previewText: rest,
       bodyHtml: `<p>${es ? 'Hola' : 'Hi'} ${esc(first)},</p>${nextdoorEmailBlock(code, lang, 'member', rest.slice(0, q), rest.slice(q).trim())}`,
-      artTopic: 'your visit',
+      artTopic: 'nextdoor referral',
     }),
   };
 }

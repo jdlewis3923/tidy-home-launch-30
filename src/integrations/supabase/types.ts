@@ -12519,6 +12519,7 @@ export type Database = {
           customer_id: string | null
           excluded_from_average: boolean
           followup_token: string | null
+          google_clicked_at: string | null
           google_prompted: boolean
           id: string
           job_id: string | null
@@ -12548,6 +12549,7 @@ export type Database = {
           customer_id?: string | null
           excluded_from_average?: boolean
           followup_token?: string | null
+          google_clicked_at?: string | null
           google_prompted?: boolean
           id?: string
           job_id?: string | null
@@ -12576,6 +12578,7 @@ export type Database = {
           customer_id?: string | null
           excluded_from_average?: boolean
           followup_token?: string | null
+          google_clicked_at?: string | null
           google_prompted?: boolean
           id?: string
           job_id?: string | null

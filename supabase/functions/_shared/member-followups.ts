@@ -10,6 +10,7 @@
 //   - a review ask and a referral ask never land in the same 7 days.
 // Texts are parked in sms_outbox (quiet hours + release worker), never sent inline.
 // deno-lint-ignore-file no-explicit-any
+import { ratingEmail } from './rating-email.ts';
 import { queueSms, isWindowOpen, nextOpenWindow } from './sms-window.ts';
 import { preferenceAllows } from './sms-policy.ts';
 import { sendBrevoEmail } from './brevo-send.ts';
@@ -101,22 +102,10 @@ export async function afterVisitComplete(admin: any, visit: Visit, now = new Dat
       out.post_visit_sms = r.queued ? 'queued' : r.error;
     } else out.post_visit_sms = 'no_phone_or_opted_out';
 
-    // 2. "How was your visit" email with the one-tap redo button.
+    // 2. "How was your visit" email: five tappable stars, one tap records the rating.
     if (email) {
-      const html = tidyEmailShell({ member: true,
-        heading: 'How was your visit?',
-        eyebrow: 'Your visit',
-        previewText: 'One tap to rate it. Not right? We come back within 48 hours.',
-        bodyHtml: `<p style="margin:0 0 12px">Hi ${first}, your Pro just finished today's visit. How did it go?</p>
-          ${emailButton(rateUrl, 'Rate your visit')}
-          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;width:100%"><tr><td style="border:1px solid #dbe4ef;border-radius:10px;padding:14px 16px;background:#f6f9fc;font:14px Arial,sans-serif;color:#0f172a">
-            <b>&#10003; The 48-hour guarantee.</b> If anything isn't right, tell us within 48 hours and we'll send your Pro back to fix it, free.
-            <div style="margin-top:12px"><a href="${redoUrl}" style="display:inline-block;padding:10px 16px;border:1px solid #0f172a;border-radius:8px;font-weight:700;color:#0f172a;text-decoration:none">Something wasn't right</a></div>
-          </td></tr></table>
-          <p style="margin:18px 0 0;color:#475569">${GUARANTEE_REPLY_LINE}</p>`,
-        artTopic: 'your visit',
-      });
-      const r = await sendBrevoEmail({ to: email, marketing: false, subject: 'How was your Tidy visit?', htmlContent: html, tags: ['post-visit'], label: 'post-visit', idempotencyKey: `post-visit-email:${visit.id}` });
+      const mail = ratingEmail({ first: (profile?.first_name ?? '').trim(), token: visit.rate_token ?? '', lang: String(profile?.language ?? '').trim() === 'es' ? 'es' : 'en', service: visit.service_type });
+      const r = await sendBrevoEmail({ to: email, marketing: false, subject: mail.subject, htmlContent: mail.html, tags: ['post-visit'], label: 'post-visit', idempotencyKey: `post-visit-email:${visit.id}` });
       out.post_visit_email = r.sent ? 'sent' : r.reason;
     }
 

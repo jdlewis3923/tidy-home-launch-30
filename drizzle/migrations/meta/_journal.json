@@ -2801,6 +2801,13 @@
       "when": 1797024381797,
       "tag": "0399_social_v4_hold_and_formats",
       "breakpoints": true
+    },
+    {
+      "idx": 400,
+      "version": "7",
+      "when": 1797029233108,
+      "tag": "0400_visit_rating_google_click",
+      "breakpoints": true
     }
   ]
 }

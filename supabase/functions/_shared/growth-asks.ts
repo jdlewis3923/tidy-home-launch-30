@@ -14,6 +14,7 @@ import { sendBrevoEmail } from './brevo-send.ts';
 import { tidyEmailShell, emailButton, TIDY_SITE } from './email-brand.ts';
 import { eveningET, toE164 } from './member-followups.ts';
 import { asksForVisit, promoAllowed, addonTextAllowed, pickAddon, type GrowthAsk, type PromoChannel } from './growth-rules.ts';
+import { tappedGoogle } from './review-request.ts';
 import { BILLED_MONTHLY, SHINE_MONTHLY } from './pricing-canon.ts';
 
 const DAY = 86_400_000;
@@ -106,7 +107,7 @@ async function send(admin: any, ctx: any, d: { user_id: string; kind: GrowthAsk 
   }
   if (emailGov.ok) {
     const text = copy(d.kind, es, first, link, d.extra).replace(/^Tidy: /, '');
-    const html = tidyEmailShell({ member: true, heading: es ? d.subject![1] : d.subject![0], eyebrow: 'Tidy', bodyHtml: `<p style="margin:0 0 12px;white-space:pre-line">${text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!))}</p>${emailButton(link, es ? 'Abrir' : 'Open')}`, artTopic: d.kind === 'review' ? 'review' : 'your visit' });
+    const html = tidyEmailShell({ member: true, heading: es ? d.subject![1] : d.subject![0], eyebrow: 'Tidy', bodyHtml: `<p style="margin:0 0 12px;white-space:pre-line">${text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!))}</p>${emailButton(link, es ? 'Abrir' : 'Open')}`, artTopic: d.kind === 'addon' ? 'your visit' : d.kind });
     const e = await sendBrevoEmail({ to: ctx.email, marketing: true, subject: es ? d.subject![1] : d.subject![0], htmlContent: html, tags: [`${d.kind}-ask`], label: `growth-${d.kind}`, idempotencyKey: `growth-email:${ask.id}`, scheduledAt: d.release.toISOString() }).catch(() => ({ sent: false }));
     if ((e as any).sent) channels.push('email'); out.email = (e as any).sent ? 'sent' : 'failed';
   }
@@ -137,7 +138,7 @@ export async function runGrowthTick(admin: any, now = new Date(), dryRun = false
     const n = (jc ?? 0) > 0 ? jc ?? 0 : sc ?? 0;
     const ctx = await memberContext(admin, userId, now);
     if (!ctx.sub) continue; // members only
-    const asks = asksForVisit(n, { serviceCount: ctx.services.length, latestRating: ctx.latestRating, openRedo: ctx.openRedo });
+    const asks = asksForVisit(n, { serviceCount: ctx.services.length, latestRating: ctx.latestRating, openRedo: ctx.openRedo, tappedGoogle: n === 2 ? await tappedGoogle(admin, userId) : false });
     for (const kind of asks) {
       if (kind === 'referral') {
         decisions.push(await send(admin, ctx, { user_id: userId, kind, seq: n, visit_id: last.id, release: evening, link: (id) => `${TIDY_SITE}/go/${id}` }, now, dryRun));
