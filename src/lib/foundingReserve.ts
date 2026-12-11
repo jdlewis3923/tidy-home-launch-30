@@ -127,8 +127,11 @@ export const GIVEAWAY = {
 };
 
 /** Price step, under the monthly price: the real remaining count (cap minus founding homes), or nothing when unknown or full. */
-export function spotsLeftLine(left: number | null, zip: string, lang: Lang): string | null {
+/** Under the price: while fewer than SPOTS_COUNT_AT homes are claimed in the ZIP the line says founding is open; from then on it gives the real count. */
+export const SPOTS_COUNT_AT = 10;
+export function spotsLeftLine(left: number | null, zip: string, lang: Lang, cap = 25): string | null {
   if (left === null || !Number.isInteger(left) || left <= 0 || !/^\d{5}$/.test(zip)) return null;
+  if (cap - left < SPOTS_COUNT_AT) return lang === "es" ? `Cupos fundadores abiertos en ${zip} · tu tarifa queda fija` : `Founding spots open in ${zip} · your rate is locked`;
   if (lang === "es") return left === 1 ? `Queda solo 1 lugar de fundador en ${zip}` : `Quedan solo ${left} lugares de fundador en ${zip}`;
   return left === 1 ? `Only 1 founding spot left in ${zip}` : `Only ${left} founding spots left in ${zip}`;
 }

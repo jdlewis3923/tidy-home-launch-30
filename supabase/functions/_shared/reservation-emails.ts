@@ -1,6 +1,7 @@
 // Reservation confirmation + convert-invite copy. Dates come from launch_config (passed in as cfg).
 import { RESERVATION_SERVICE_LABEL, CAR_OPENS_LINE, START_PENDING_LINE, startDatePublic, fmtLaunchDate, firstVisitOn, launchScope, startsLine, type LaunchConfig, type ReservableService } from './launch.ts';
 import { tidyEmailShell, TIDY_SITE } from './email-brand.ts';
+import { nextdoorEmailBlock } from './nextdoor-ask.ts';
 import { SHARE_SEND, SHARE_TITLE, referralPath, referralUrl, shareMessage, whatsappShareHref, type ShareLang } from './referral-share.ts';
 import { reservationV2Html, escapeEmail, type ReservationEmailPlan, type EmailScopeRow } from './reservation-email-v2.ts';
 
@@ -37,7 +38,7 @@ export function nextSteps(cfg: LaunchConfig, services: string[]) {
   ] as const;
 }
 
-export function reservationConfirmEmail(r: { first_name: string; services: string[]; waitlist_services: string[]; preferred_day: string; preferred_time: string }, cfg: LaunchConfig, scopeHtml = '', referralCode?: string | null) {
+export function reservationConfirmEmail(r: { first_name: string; services: string[]; waitlist_services: string[]; preferred_day: string; preferred_time: string }, cfg: LaunchConfig, scopeHtml = '', referralCode?: string | null, nextdoor = false) {
   const reserved = r.services.filter((s) => !r.waitlist_services.includes(s));
   const steps = nextSteps(cfg, r.services).map(([w, t]) => `<tr><td style="padding:10px 0;border-top:1px solid #e9eff7;vertical-align:top;width:150px"><b style="color:#0f172a">${esc(w)}</b></td><td style="padding:10px 0;border-top:1px solid #e9eff7">${esc(t)}</td></tr>`).join('');
   const wl = r.waitlist_services.length
@@ -47,7 +48,7 @@ export function reservationConfirmEmail(r: { first_name: string; services: strin
     heading: reserved.length ? "You're reserved." : "You're on the waitlist.",
     eyebrow: 'Founding member · visit reservation',
     previewText: `${startsLine(cfg, 'en', r.services, 'long', true)}.`,
-    bodyHtml: `<p>Hi ${esc(r.first_name)},</p>${referralCode ? referralEmailBlock(referralCode, 'en', 'margin:10px 0') : ''}${reserved.length ? `<p><b>Reserved:</b> ${esc(reserved.map(svcLabel).join(', '))} · preferred ${esc(r.preferred_day)} ${r.preferred_time === 'morning' ? 'mornings' : 'afternoons'}.</p>` : ''}${wl}<p style="margin:18px 0 4px"><b style="color:#0f172a">Here's what happens next:</b></p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:14px/1.5 Arial,sans-serif;color:#475569">${steps}</table><p style="margin-top:18px">No card today, nothing to pay now.</p><p>Questions any time: <a href="mailto:hello@jointidy.co">hello@jointidy.co</a> or (786) 829-1141.</p>${scopeHtml}`,
+    bodyHtml: `<p>Hi ${esc(r.first_name)},</p>${referralCode ? referralEmailBlock(referralCode, 'en', 'margin:10px 0') : ''}${referralCode && nextdoor ? nextdoorEmailBlock(referralCode, 'en') : ''}${reserved.length ? `<p><b>Reserved:</b> ${esc(reserved.map(svcLabel).join(', '))} · preferred ${esc(r.preferred_day)} ${r.preferred_time === 'morning' ? 'mornings' : 'afternoons'}.</p>` : ''}${wl}<p style="margin:18px 0 4px"><b style="color:#0f172a">Here's what happens next:</b></p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:14px/1.5 Arial,sans-serif;color:#475569">${steps}</table><p style="margin-top:18px">No card today, nothing to pay now.</p><p>Questions any time: <a href="mailto:hello@jointidy.co">hello@jointidy.co</a> or (786) 829-1141.</p>${scopeHtml}`,
     ctaUrl: TIDY_SITE, ctaLabel: 'Visit Tidy',
   });
   return { subject, html };
@@ -130,14 +131,16 @@ export async function logEmail(admin: any, template: string, to: string, subject
 }
 
 // Founding and standard reservation confirmations share Justin's exact approved design.
-export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = [], partner?: { name: string; creditCents: number } | null, referralCode?: string | null) {
+export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = [], partner?: { name: string; creditCents: number } | null, referralCode?: string | null, nextdoor = false) {
  const es = r.lang === 'es';
  const line = startsLine(cfg, es ? 'es' : 'en', (r.lines ?? []).map(l=>l.service), 'long', true);
  const pStyle = 'margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937';
  const refer = referralCode ? referralEmailBlock(referralCode, es ? 'es' : 'en', pStyle) : '';
  const base = `<p class="f" style="${pStyle}">${es?'Sin cargo hoy.':'No charge today.'} ${esc(line)}${line ? '.' : ''}</p>`;
  const partnerP = partner ? `<p class="f" style="${pStyle}"><b>${esc(es?`Cortesía de ${partner.name}: $${partner.creditCents/100} de crédito en tu primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`)}</b></p>` : '';
- const paragraphs = partner || refer ? refer + base + partnerP : undefined;
+ // Nextdoor share card: only while the owner's switch is live.
+ const nd = referralCode && nextdoor ? nextdoorEmailBlock(referralCode, es ? 'es' : 'en') : '';
+ const paragraphs = partner || refer ? refer + base + partnerP + nd : undefined;
  return { subject: es ? `${r.first_name}, tu lugar está reservado` : `${r.first_name}, you're reserved`,
  html: reservationV2Html(r, {preview:line, starts:line, heading:es?'Tu lugar está reservado.':"You're reserved.", paragraphs, eyebrow:r.founding?(es?'RESERVA FUNDADORA':'FOUNDING RESERVATION'):(es?'RESERVA':'RESERVATION'), scopeRows}) };
 }

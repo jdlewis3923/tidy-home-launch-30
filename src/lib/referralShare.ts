@@ -21,7 +21,7 @@ export const NUDGE_LINE = {
 /** Small line under the price on /founding. */
 export const PRICE_STEP_LINE = { en: 'Reserving with a neighbor? You each get $50.', es: '¿Reservas con un vecino? Cada uno recibe $50.' } as const;
 
-export const SHARE_CHANNELS = ['text', 'whatsapp', 'copy'] as const;
+export const SHARE_CHANNELS = ['text', 'whatsapp', 'copy', 'nextdoor'] as const;
 export type ShareChannel = typeof SHARE_CHANNELS[number];
 /** One-tap links. `sms:?&body=` opens a new message on both iPhone and Android. */
 export const smsShareHref = (text: string) => `sms:?&body=${encodeURIComponent(text)}`;
@@ -37,3 +37,31 @@ export function nudgeKind(createdAt: string | Date, now: Date = new Date()): 'd3
 export const nudgeSms = (lang: ShareLang, code: string) => lang === 'es'
   ? `Tidy: ${NUDGE_LINE.es} ${referralPath(code)} Responde STOP para cancelar.`
   : `Tidy: ${NUDGE_LINE.en} ${referralPath(code)} Reply STOP to opt out.`;
+
+/** Nextdoor share after reserving and after a 4–5 star visit (owner brief, Dec 11). Shown and sent only while this switch is live. */
+export const NEXTDOOR_SWITCH = 'nextdoor_referral';
+export const NEXTDOOR = {
+  headline: { en: "Know a neighbor who'd love this?", es: '¿Conoces a un vecino a quien le encantaría?' },
+  line: { en: 'Share Tidy on Nextdoor. When a neighbor joins with your link, you each get $50.', es: 'Comparte Tidy en Nextdoor. Cuando un vecino se une con tu enlace, cada uno recibe $50.' },
+  share: { en: 'Share on Nextdoor', es: 'Compartir en Nextdoor' },
+  copy: { en: 'Copy my link', es: 'Copiar mi enlace' },
+  copied: { en: 'Link copied', es: 'Enlace copiado' },
+  toast: { en: 'Copied — paste it in a new post', es: 'Copiado — pégalo en una publicación' },
+} as const;
+/** The ready-made neighborhood post: 'reserved' right after reserving, 'member' after a visit. */
+export const nextdoorPost = (lang: ShareLang, link: string, kind: 'reserved' | 'member' = 'reserved') => lang === 'es'
+  ? `${kind === 'member' ? 'Usamos Tidy' : 'Acabamos de reservar un lugar fundador con Tidy'} para limpieza del hogar y cuidado de la grama: el mismo Pro en cada visita y un reporte con fotos después de cada una. Los vecinos de Pinecrest, Kendall y Kendall West pueden ver su precio aquí: ${link}`
+  : `${kind === 'member' ? 'We use Tidy' : 'We just reserved a founding spot with Tidy'} for house cleaning and lawn care: same Pro every visit, photo report after each one. Neighbors in Pinecrest, Kendall and Kendall West can see their price here: ${link}`;
+/** Nextdoor's share page with the post pre-filled (their documented share link). */
+export const nextdoorShareHref = (text: string) => `https://nextdoor.com/sharekit/?source=tidy&body=${encodeURIComponent(text)}`;
+
+/** Post-visit ask: only after 4 or 5 stars. The $50 comes from a neighbor joining, never from the recommendation. */
+export const RECOMMEND_ASK = {
+  en: 'Glad it went well! Would you recommend Tidy on Nextdoor? Neighbors who join with your link get $50, and so do you.',
+  es: '¡Qué bueno que todo salió bien! ¿Recomendarías Tidy en Nextdoor? Los vecinos que se unen con tu enlace reciben $50, y tú también.',
+} as const;
+export const asksRecommend = (stars: number) => Number.isInteger(stars) && stars >= 4 && stars <= 5;
+/** Follow-up text after a 4–5 star rating. English stays GSM-7. */
+export const recommendSms = (lang: ShareLang, code: string) => lang === 'es'
+  ? `Tidy: ${RECOMMEND_ASK.es} ${referralPath(code)} Responde STOP para cancelar.`
+  : `Tidy: ${RECOMMEND_ASK.en} ${referralPath(code)} Reply STOP to opt out.`;

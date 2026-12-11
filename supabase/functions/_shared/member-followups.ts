@@ -43,14 +43,14 @@ export function eveningET(from: Date): Date {
   return nextOpenWindow(from);
 }
 
-function soon(from: Date, hours: number): Date {
+export function soon(from: Date, hours: number): Date {
   const t = new Date(from.getTime() + hours * 3_600_000);
   return isWindowOpen(t) ? t : nextOpenWindow(t);
 }
 
 type Visit = { id: string; user_id: string; rate_token?: string | null; service_type?: string | null; is_redo?: boolean | null };
 
-async function loadMember(admin: any, userId: string) {
+export async function loadMember(admin: any, userId: string) {
   const { data: p } = await admin.from('profiles')
     .select('first_name, phone, sms_opt_out, sms_preference, referral_code, language')
     .eq('user_id', userId).maybeSingle();
@@ -58,7 +58,7 @@ async function loadMember(admin: any, userId: string) {
   return { profile: p ?? null, email: u?.user?.email ?? null };
 }
 
-function canText(profile: any): string | null {
+export function canText(profile: any): string | null {
   if (!profile || profile.sms_opt_out) return null;
   if (!preferenceAllows(profile.sms_preference, 'post_visit_review').allow) return null;
   return toE164(profile.phone);

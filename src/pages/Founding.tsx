@@ -983,7 +983,7 @@ export default function Founding() {
                     <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
                 )}
-                {!foundingFull && <PriceScarcity line={spotsLeftLine(left, s.zip, lang)} lock={RATE_LOCK[lang]} />}
+                {!foundingFull && <PriceScarcity line={spotsLeftLine(left, s.zip, lang, FOUNDING_CAP)} lock={RATE_LOCK[lang]} />}
                 <p className="founding-refer-line" data-testid="founding-refer-line"><Link to={`/refer${language === "es" ? "?lang=es" : ""}#how-it-works`}><Gift aria-hidden="true" />{PRICE_STEP_LINE[lang]}</Link></p>
 
                 {priced.some(l => l.service === 'cleaning') && <div className="mt-3 space-y-2">

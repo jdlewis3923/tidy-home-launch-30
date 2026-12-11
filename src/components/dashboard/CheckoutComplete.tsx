@@ -14,6 +14,9 @@ import logo from '@/assets/tidy-official-logo.webp';
 import '@/styles/member-mockups.css';
 import { serviceSubtitle } from '@/lib/service-subtitle';
 import ReferralShareCard from '@/components/founding/ReferralShareCard';
+import NextdoorShareBlock from '@/components/founding/NextdoorShareBlock';
+import { useFeatureSwitch } from '@/hooks/useFeatureSwitch';
+import { NEXTDOOR_SWITCH } from '@/lib/referralShare';
 export { serviceSubtitle } from '@/lib/service-subtitle';
 export type ReservationCompleteData = { first?: string; services?: string[]; firstVisit?: string; preferred?: string; founding?: boolean; updated?: boolean; waitlist?: string[]; identity?: string; nextSteps?: string; welcome?: string; note?: string; /** Finished membership card shown above the confirmation (reservations). */ card?: import('react').ReactNode; referralCode?: string | null };
 export default function CheckoutComplete({ status, reservation }: { status?: 'verifying' | 'succeeded' | 'processing' | 'failed'; reservation?: ReservationCompleteData }) {
@@ -38,12 +41,13 @@ export default function CheckoutComplete({ status, reservation }: { status?: 've
   {key:'pro',to:'/dashboard/schedule',icon:<UserRoundCheck size={34}/>,title:es?'Tu Pro':'Your Pro',body:(!reservation&&data.nextVisit?.crew_name)||(es?'Los datos de tu Pro aparecerán al confirmar la asignación.':'Your Pro’s details will appear when the assignment is confirmed.')},
   {key:'next',to:'/account',icon:<ClipboardCheck size={34}/>,title:es?'Próximos pasos':'Next steps',body:nextSteps},
  ];
+ const nextdoor=useFeatureSwitch(NEXTDOOR_SWITCH); // Nextdoor share card: hidden until the owner turns the switch on.
  const share=async()=>{const url=`${window.location.origin}/refer`;const text=es?'Reservé mi Hogar Fundador con Tidy. Mira tu precio:':'I reserved my Tidy Founding Home. See your price:';try{if(navigator.share){await navigator.share({title:'Tidy',text,url});return;}await navigator.clipboard?.writeText(`${text} ${url}`);}catch{/* dismissed */}};
  return <div className="checkout-premium mockup-page mockup-complete brand">
   {celebrate&&<div className="mockup-confetti" aria-hidden="true">{Array.from({length:24},(_,i)=><span key={i}/>)}</div>}
   <header className="checkout-topbar"><div className="checkout-topbar-inner"><Link to="/founding" className="checkout-logo"><img src={logo} alt="TIDY®" width={58} height={58}/></Link><span className="checkout-brand tidy-tagline"><sup>®</sup> Home Concierge</span>{reservation?<span className="checkout-secure">{es?'Reserva':'Reservation'}</span>:<span className="checkout-secure"><ShieldCheck size={14}/>{es?'Pago seguro':'Secure Checkout'}</span>}<Button variant="ghost" className="checkout-language" onClick={()=>setLanguage(es?'en':'es')}>{es?'EN':'ES'}</Button></div></header>
   {!reservation&&<CheckoutStepper labels={es?['Plan','Extras','Datos','Revisión','Pago','Listo']:['Plan','Add-ons','Details','Review','Payment','Complete']} current={5}/>}
-  <div className="mockup-complete-inner">{reservation?.referralCode&&<ReferralShareCard code={reservation.referralCode} lang={es?'es':'en'}/>}{reservation?.card&&<div className="mockup-complete-card" data-testid="complete-member-card">{reservation.card}</div>}<section className="mockup-complete-hero">
+  <div className="mockup-complete-inner">{nextdoor&&reservation?.referralCode&&<NextdoorShareBlock code={reservation.referralCode} lang={es?'es':'en'}/>}{reservation?.referralCode&&<ReferralShareCard code={reservation.referralCode} lang={es?'es':'en'}/>}{reservation?.card&&<div className="mockup-complete-card" data-testid="complete-member-card">{reservation.card}</div>}<section className="mockup-complete-hero">
    <div className="mockup-complete-copy mockup-enter"><span className="mockup-confirmed-pill"><Check size={19}/>{waitlistOnly?(es?'En la lista de espera':'You’re on the waitlist'):reservation?(es?'Reserva confirmada':'Reservation Confirmed'):(es?'Membresía confirmada':'Membership Confirmed')}</span><h1>{reservation?.welcome?<>{reservation.welcome} <span className="mockup-sparkle">✦</span></>:<>{es?'¡Todo listo':'You’re all set'}{first&&<>, <em>{first}</em></>}! <span className="mockup-sparkle">✦</span></>}</h1><p>{serviceSubtitle(services,es,true)}</p>{reservation?.note&&<p className="text-sm font-semibold">{reservation.note}</p>}{reservation?.updated&&<p className="text-sm">{es?'Actualizamos tu reserva anterior.':'We updated your earlier reservation.'}</p>}</div>
    <MemberPhoto topic={photoTopic} hero className="mockup-complete-photo" alt={memberPhotoAlt(photoTopic,es)}/>
   </section>

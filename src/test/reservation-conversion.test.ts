@@ -86,9 +86,11 @@ describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
     expect(isMetaSrc("")).toBe(false);
   });
 
-  it("shows the real spots left and the rate lock under the price, and nothing invented", () => {
-    expect(copy.spotsLeftLine(21, "33156", "en")).toBe("Only 21 founding spots left in 33156");
-    expect(copy.spotsLeftLine(21, "33183", "es")).toBe("Quedan solo 21 lugares de fundador en 33183");
+  it("says founding is open until 10 homes are claimed in the ZIP, then shows the real spots left", () => {
+    expect(copy.spotsLeftLine(24, "33156", "en")).toBe("Founding spots open in 33156 · your rate is locked");
+    expect(copy.spotsLeftLine(16, "33183", "es")).toBe("Cupos fundadores abiertos en 33183 · tu tarifa queda fija");
+    expect(copy.spotsLeftLine(15, "33156", "en")).toBe("Only 15 founding spots left in 33156");
+    expect(copy.spotsLeftLine(15, "33183", "es")).toBe("Quedan solo 15 lugares de fundador en 33183");
     expect(copy.spotsLeftLine(1, "33186", "en")).toBe("Only 1 founding spot left in 33186");
     expect(copy.spotsLeftLine(null, "33156", "en")).toBeNull();
     expect(copy.spotsLeftLine(0, "33156", "en")).toBeNull();

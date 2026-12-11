@@ -5,6 +5,8 @@ import TidyLogo from "@/components/TidyLogo";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { pushEvent } from "@/lib/tracking";
+import NextdoorShareBlock from "@/components/founding/NextdoorShareBlock";
+import { RECOMMEND_ASK, asksRecommend } from "@/lib/referralShare";
 
 /**
  * /rate — the post-visit SMS destination ("Rate your visit here: jointidy.co/rate").
@@ -19,7 +21,7 @@ import { pushEvent } from "@/lib/tracking";
 const GOOGLE_REVIEW_URL = "https://g.page/r/Cd7-Iz6HobqzEBI/review";
 
 const Rate = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [params] = useSearchParams();
 
   const jobId = useMemo(
@@ -58,6 +60,8 @@ const Rate = () => {
   // the rating row rather than trying to focus a field that no longer exists.
   const [ratingId, setRatingId] = useState<string | null>(null);
   const [followupToken, setFollowupToken] = useState<string | null>(null);
+  // Sent back only after 4–5 stars on a verified visit while the Nextdoor switch is live.
+  const [recommendCode, setRecommendCode] = useState<string | null>(null);
   const [followupOpen, setFollowupOpen] = useState(false);
   const [followup, setFollowup] = useState("");
   const [followupSending, setFollowupSending] = useState(false);
@@ -83,6 +87,7 @@ const Rate = () => {
       if (fnError || !data?.ok) throw new Error(fnError?.message || "failed");
       setRatingId(typeof data?.rating_id === "string" ? data.rating_id : null);
       setFollowupToken(typeof data?.followup_token === "string" ? data.followup_token : null);
+      setRecommendCode(typeof data?.recommend_code === "string" && data.recommend_code ? data.recommend_code : null);
       setDone(true);
       pushEvent("visit_rating", { stars: rating, has_comment: comment.trim().length > 0 });
     } catch {
@@ -198,6 +203,13 @@ const Rate = () => {
             <p className="text-sm text-text-mid mb-8">
               {t("It takes 20 seconds and it's the single biggest thing that helps a small local company.")}
             </p>
+
+            {recommendCode && asksRecommend(rating) && (() => {
+              const lang = language === "es" ? "es" : "en";
+              const ask = RECOMMEND_ASK[lang];
+              const cut = ask.indexOf("!") + 1;
+              return <NextdoorShareBlock code={recommendCode} lang={lang} kind="member" headline={ask.slice(0, cut)} line={ask.slice(cut).trim()} />;
+            })()}
 
             {rating <= 3 && (
               <div className="rounded-xl border border-border bg-card p-5 text-left mb-6">

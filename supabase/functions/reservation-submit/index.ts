@@ -1,6 +1,7 @@
 // Public: create (or update) a founding reservation. No card, no account, no Stripe.
 // WRITE FIRST, NOTIFY SECOND: the row is saved and success returned before any
 // email/SMS is attempted; a notification failure is logged for admin only.
+import { nextdoorOn } from '../_shared/nextdoor-ask.ts';
 import { splitFullName } from '../_shared/full-name.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
@@ -83,9 +84,10 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
     const monthlyLawn = (row.lines ?? []).some((l: { service: string; cadence: string | null }) => l.service === 'lawn' && l.cadence === 'monthly');
     const scopeHtml = await scopeEmailHtml(admin, groupsFor(row.services ?? []), row.lang === 'es' ? 'es' : 'en', { monthlyLawn }).catch(() => '');
     const cfg = await loadLaunchConfig(admin);
+    const nextdoor = await nextdoorOn(admin).catch(() => false);
     const em = page === 'founding'
-      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null, row.referral_code)
-      : reservationConfirmEmail(row, cfg, scopeHtml, row.referral_code);
+      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null, row.referral_code, nextdoor)
+      : reservationConfirmEmail(row, cfg, scopeHtml, row.referral_code, nextdoor);
     const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: T + em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
     if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, T + em.subject, sent, 'reservation-submit');
     if (!sent.sent) throw new Error(sent.reason ?? 'send failed');
