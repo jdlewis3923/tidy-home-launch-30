@@ -211,3 +211,17 @@ Real photographs from Pexels, used under the Pexels License (free for commercial
 | https://www.pexels.com/photo/7060826/ | A bedroom with a made bed and built-in shelves (Max Vakhtbovych) | social daily: google_business reserve |
 | https://www.pexels.com/photo/6489127/ | A modern kitchen with a stone counter and dark cabinets (Max Vakhtbovych) | social daily: google_business reserve |
 | https://www.pexels.com/photo/4832509/ | A two-story home with a garage and a green front lawn (Curtis Adams) | social daily: google_business reserve |
+
+
+## Member email photo pass, 11 Dec 2026 (owner request: real photos instead of icons)
+
+Crops of photographs already credited above, taken from their graded brand versions (shared restrained grade only, no other edits); stored under `brand/email/real/` and rendered with `data-brand-edit="true"`.
+
+| Email image | Placement | Source / license | Edit |
+|---|---|---|---|
+| plan-cleaning-20261211.jpg | Plan card, House Cleaning row | https://unsplash.com/photos/dining-set-photography-_AK42TQRyCw · Unsplash License | Square crop of the counter (no appliances, labels or logos in frame) |
+| includes-cleaning-20261211.jpg | Banner above "Your House Cleaning plan includes" | https://unsplash.com/photos/modern-kitchen-with-island-and-stainless-steel-appliances-YFzqRFFyauw · Unsplash License | Wide crop of sink, counters and island (book shelf left out of frame) |
+| plan-lawn-20261211.jpg | Plan card, Lawn Care row | https://unsplash.com/photos/white-wooden-house-near-palm-trees-t1rycmptPQU · Unsplash License | Square crop of lawn and hedge |
+| includes-lawn-20261211.jpg | Banner above "Your Lawn Care plan includes" | https://unsplash.com/photos/white-wooden-house-near-palm-trees-t1rycmptPQU · Unsplash License | Wide crop of the striped lawn and home |
+
+The email header lockup, yellow callouts, rules, buttons and icon tiles are brand artwork, not photographs.

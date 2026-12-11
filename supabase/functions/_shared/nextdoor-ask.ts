@@ -3,6 +3,7 @@
 // The $50 comes from a neighbor joining with the link, never from the recommendation itself.
 // deno-lint-ignore-file no-explicit-any
 import { tidyEmailShell } from './email-brand.ts';
+import { emailImageButton } from './email-v2-layout.ts';
 import { NEXTDOOR, NEXTDOOR_SWITCH, RECOMMEND_SWITCH, recommendParts, asksRecommend, nextdoorPost, nextdoorShareHref, recommendSms, referralPath, referralUrl, type ShareLang } from './referral-share.ts';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ?? c));
@@ -23,7 +24,7 @@ export function nextdoorEmailBlock(code: string, lang: ShareLang, kind: 'reserve
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0B1F3A" style="margin:18px 0 0;background:#0B1F3A;border-radius:14px"><tr><td style="padding:20px 20px 18px">
 <div style="font:800 19px/1.25 ${FONT};color:#FFFFFF">${esc(headline)}</div>
 <div style="margin:8px 0 0;font:500 14px/1.5 ${FONT};color:#DCE6F5">${esc(line)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 0"><tr><td align="center" bgcolor="#F5C400" style="background:#F5C400;border-radius:10px"><a href="${esc(share)}" style="display:block;padding:14px 18px;font:800 15px ${FONT};color:#06122A;text-decoration:none">${NEXTDOOR.share[lang]}</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 0"><tr><td align="center">${emailImageButton(esc(share), NEXTDOOR.share[lang])}</td></tr></table>
 <div style="margin:12px 0 0;font:600 13px/1.4 ${FONT};color:#DCE6F5">${lang === 'es' ? 'Tu enlace' : 'Your link'}: <a href="${url}" style="color:#FBD24A;text-decoration:underline">${referralPath(code)}</a></div>
 </td></tr></table>`;
 }

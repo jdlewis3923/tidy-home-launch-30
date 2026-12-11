@@ -1,4 +1,4 @@
-import { emailV2Frame } from './email-v2-layout.ts';
+import { emailV2Frame, emailLockup, emailRuleRow, emailImageButton, EMAIL_LOCKUP } from './email-v2-layout.ts';
 import { extractEmailContent, templateMergeTokens } from './email-html.ts';
 /**
  * Tidy's single email design system — dark-first (navy) since Dec 10 2026, so phone email apps don't recolor it.
@@ -25,7 +25,18 @@ const LEGACY_STRIP_ROW = /<tr data-tidy-service-strip="true">[\s\S]*?<\/table><\
 
 export const PHOTO_BASE = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Freal%2F'; // Licensed real photographs; reviewed brand edits have versioned filenames.
 /** Icons are brand artwork beside real/, not inside the photograph folder. */
-export const EMAIL_ICON_BASE = PHOTO_BASE.replace(/real%2F$/, '') + 'icons-v2%2F';
+export const EMAIL_ICON_BASE = PHOTO_BASE.replace(/real%2F$/, '') + 'icons-v3%2F';
+/** Fixed yellow callouts are images so no mail app can recolor them; other text gets a solid cell. */
+const PILLS: Record<string, [string, number]> = { 'No charge today.': ['pill-no-charge-en', 290], 'Sin cargo hoy.': ['pill-no-charge-es', 244], 'Action needed': ['pill-action-en', 251], 'Acción necesaria': ['pill-action-es', 290] };
+export function emailPill(text: string): string {
+  const p = PILLS[text];
+  if (p) return `<img data-tidy-pill="1" src="${PHOTO_BASE.replace(/real%2F$/, '')}${p[0]}-20261211.png" width="${p[1]}" height="49" alt="${text}" style="display:block;width:${p[1]}px;max-width:100%;height:auto;border:0">`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#F5C518" style="background-color:#F5C518;border-radius:10px;padding:6px 16px 8px"><span class="f pill" style="font:italic 800 28px Montserrat,Arial,sans-serif;color:#0B1F3A">${text}</span></td></tr></table>`;
+}
+const OLD_PILL = /<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FBD24A" style="background:#FBD24A;border-radius:10px;padding:6px 16px 8px"><span[^>]*>([^<]*)<\/span><\/td><\/tr><\/table>/g;
+const OLD_HEADER = /<a href="https:\/\/jointidy\.co"><img src="[^"]*tidy-logo-email\.png" width="84"[^>]*><\/a>\s*<div class="f" style="margin-top:10px;font:800 11px[^"]*">[^<]*<\/div>/;
+const OLD_HERO_RULE = /(<td class="pad" style="padding:16px 28px);border-bottom:4px solid #F5C400(">[\s\S]*?<\/td><\/tr>)/;
+const OLD_FOOT_RULE = '<tr><td class="pad" style="padding:22px 28px 28px;border-top:4px solid #F5C400">';
 /** Owner-selected, credited living-room photo for every visit email hero. */
 export const visitEmailArt = (lang: 'en' | 'es' = 'en'): TidyEmailArt => ({
   image: PHOTO_BASE + 'cleaning.jpg', label: 'Your visit',
@@ -40,9 +51,14 @@ export function refreshEmailAssets(html: string): string {
     if (src !== PHOTO_BASE + 'visit.jpg' && src !== PHOTO_BASE + 'visit-brand-v1.jpg') return tag;
     return tag.replace(src, art.image).replace(/\balt="[^"]*"/i, `alt="${art.alt}"`);
   }).split('SERVICIOS PARA EL HOGAR').join('HOME CONCIERGE')
-    .split(PHOTO_BASE + 'icons-v2%2F').join(EMAIL_ICON_BASE);
+    .split(PHOTO_BASE + 'icons-v2%2F').join(EMAIL_ICON_BASE).split('icons-v2%2F').join('icons-v3%2F')
+    .replace(/ data-dark-chip="1"/g, '').split('background:#FFFFFF;border-radius:8px;padding:3px;').join('').split(' style="background:#FFFFFF;border-radius:8px;padding:3px"').join('')
+    .replace(OLD_HEADER, emailLockup())
+    .replace(OLD_HERO_RULE, (_m, a: string, b: string) => `${a}${b}\n${emailRuleRow()}`)
+    .split(OLD_FOOT_RULE).join(`${emailRuleRow()}\n<tr><td class="pad" style="padding:22px 28px 28px">`)
+    .replace(OLD_PILL, (_m, text: string) => emailPill(text));
 }
-export const isReservationDesigned = (html: string): boolean => html.includes('data-tidy-designed="reservation-v2"') && html.includes(TIDY_LOGO);
+export const isReservationDesigned = (html: string): boolean => html.includes('data-tidy-designed="reservation-v2"') && (html.includes(EMAIL_LOCKUP) || html.includes(TIDY_LOGO));
 
 export interface TidyEmailArt {
   /** Photographic banner (1200x500, light, Miami). */
@@ -145,6 +161,8 @@ export interface TidyEmailShellOptions {
 }
 
 export function emailButton(url:string,label:string):string {
+ const img=emailImageButton(url,label);
+ if(img)return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center">${img}</td></tr></table>`;
  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center" bgcolor="#F5C400" style="background:#F5C400;border-radius:12px"><a href="${url}" style="display:block;padding:20px 24px;font:900 20px Montserrat,Arial,sans-serif;color:#06122A;text-decoration:none;text-transform:uppercase;letter-spacing:0.3px">${label} &rarr;</a></td></tr></table>`;
 }
 
@@ -199,7 +217,7 @@ export function tidyEmailV2(opts:TidyEmailV2Options):string {
   const lang=opts.lang??'en',es=lang==='es',topic=opts.artTopic??`${opts.heading??''} ${opts.eyebrow??''} ${opts.previewText??''}`;
  const selectedArt=opts.art??pickEmailArt(topic);
  const art=!opts.art&&selectedArt.image===visitEmailArt().image?visitEmailArt(lang):selectedArt;
- const highlight=opts.highlight?`<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FBD24A" style="background:#FBD24A;border-radius:10px;padding:6px 16px 8px"><span style="font:italic 800 30px Montserrat,Arial,sans-serif;color:#0B1F3A">${opts.highlight}</span></td></tr></table>`:'';
+ const highlight=opts.highlight?emailPill(opts.highlight):'';
  const intro=opts.rawIntroHtml??`${opts.eyebrow?`<div style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${opts.eyebrow}</div>`:''}${opts.heading?`<h1 class="h1" style="margin:10px 0 8px;font:800 40px/1.08 Montserrat,Arial,sans-serif;color:#0B1F3A">${opts.heading}</h1>`:''}${highlight}<div style="margin-top:18px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${opts.bodyHtml??''}</div>`;
  const facts=opts.facts??[];const summary=opts.rawSummaryHtml??(facts.length?emailV2Summary(opts.summaryTitle??(es?'RESUMEN':'SUMMARY'),facts):'');
  const cta=opts.ctaUrl?`<tr><td align="center" style="padding:24px 28px 26px">${emailButton(opts.ctaUrl,opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy'))}</td></tr>`:'';

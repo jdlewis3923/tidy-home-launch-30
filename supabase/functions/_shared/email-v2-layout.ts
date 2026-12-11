@@ -1,5 +1,20 @@
 export interface EmailFrameOptions {lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
 const escapeEmail=(s:string)=>s.split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g).map(part=>/^\{[{%]/.test(part)?part:part.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c))).join('');
+/** Raster brand pieces (Dec 11 2026): phone mail apps recolor text and CSS fills in dark mode, never images. */
+export const EMAIL_ASSET_BASE='https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2F';
+/** Logo + ® + HOME CONCIERGE (Montserrat SemiBold, white) as one image; the same file in English and Spanish. */
+export const EMAIL_LOCKUP=EMAIL_ASSET_BASE+'lockup-20261211.png';
+export const EMAIL_YELLOW=EMAIL_ASSET_BASE+'yellow-f5c518.png';
+export const emailLockup=()=>`<a href="https://jointidy.co"><img data-tidy-lockup="1" src="${EMAIL_LOCKUP}" width="200" height="137" alt="Tidy Home Concierge" style="display:block;width:200px;height:auto;border:0;margin:0 auto"></a>`;
+/** Solid #F5C518 rule drawn as an image so it cannot turn olive. */
+export const emailRule=(h=4,w?:number)=>`<img data-tidy-rule="1" src="${EMAIL_YELLOW}" width="${w??640}" height="${h}" alt="" style="display:block;width:${w?w+'px':'100%'};height:${h}px;border:0">`;
+export const emailRuleRow=(h=4)=>`<tr><td style="padding:0;font-size:0;line-height:0">${emailRule(h)}</td></tr>`;
+/** The usual yellow buttons as images; any other label keeps the table button. */
+const BUTTONS:Record<string,[string,number]>={'Visit Tidy':['btn-visit-en',60],'Visitar Tidy':['btn-visit-es',60],'Open Tidy':['btn-open-en',60],'Abrir Tidy':['btn-open-es',60],'Confirm & add card':['btn-confirm-en',60],'Confirmar y añadir tarjeta':['btn-confirm-es',60],'Share on Nextdoor':['btn-nextdoor-en',48],'Compartir en Nextdoor':['btn-nextdoor-es',48]};
+export function emailImageButton(url:string,label:string):string|null{
+ const b=BUTTONS[label];if(!b)return null;
+ return `<a href="${url}" style="display:block;text-decoration:none"><img data-tidy-button="1" src="${EMAIL_ASSET_BASE}${b[0]}-20261211.png" width="350" height="${b[1]}" alt="${escapeEmail(label)}" style="display:block;width:100%;max-width:350px;height:auto;border:0;margin:0 auto"></a>`;
+}
 /** Dark-first palette (Dec 10 2026): email apps leave a dark email alone instead of recoloring a light one. */
 export const EMAIL_DARK = { page:'#06122A', card:'#0B1F3A', panel:'#132B4F', blue:'#1E6BF0', yellow:'#F5C400', text:'#FFFFFF', body:'#E6EDF7', muted:'#A9B8D0' };
 const YELLOW_BG=/#(?:F5C518|F5C400|FFCC00|FCCC00|FBD24A|FFD54A|FACC15)\b/i;
@@ -19,7 +34,8 @@ export function darkenEmailContent(html:string):string{
     .replace(/(border(?:-[a-z]+)?\s*:[^;"]*?)(#[0-9a-f]{3,8})/gi,(m,a,c)=>isLight(c)?a+'#2A4470':m);
    if(yellowDepth===0)out=out.replace(/((?:^|[;"\s])color\s*:\s*)(#[0-9a-f]{3,8})/gi,(m,a,c)=>{const k=c.slice(1).toLowerCase();return TEXT_MAP[k]?a+TEXT_MAP[k]:m;});
   }
-  if(lower==='img'&&/icons?(?:-v2)?%2F|icon-[a-z]+\.png/i.test(out)&&!/data-dark-chip/.test(out))out=out.replace(/style="/,'data-dark-chip="1" style="background:#FFFFFF;border-radius:8px;padding:3px;').replace(/<img(?![^>]*style=)/,'<img data-dark-chip="1" style="background:#FFFFFF;border-radius:8px;padding:3px"');
+  // Icons are finished blue tiles (icons-v3); no CSS chip behind them, which phone dark mode turned black.
+  if(lower==='img')out=out.split('icons-v2%2F').join('icons-v3%2F');
   if(['td','table','div','span','a','p','tr','th'].includes(lower)&&!tag.endsWith('/>')){stack.push(onYellow);if(onYellow)yellowDepth++;}
   return out;
  });
@@ -64,20 +80,19 @@ ${o.fluidReservation?'@media (min-width:621px){.reservation-h1{font-size:36px!im
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${D.page}" style="background:${D.page}">
 <tr><td align="center" style="padding:0">
 <table class="w" role="presentation" width="${o.fluidReservation?'100%':'640'}" cellpadding="0" cellspacing="0" bgcolor="${D.card}" style="width:${o.fluidReservation?'100%;max-width:640px':'640px'};background:${D.card}${o.fluidReservation?';table-layout:fixed':''}">
-<!-- Header: centered logo -->
-<tr><td align="center" class="pad" style="padding:30px 28px 18px">
- <a href="https://jointidy.co"><img src="${o.logo}" width="84" alt="Tidy" style="display:block;width:84px;height:auto;border:0;margin:0 auto"></a>
- <div class="f" style="margin-top:10px;font:800 11px Montserrat,Arial,sans-serif;letter-spacing:3px;color:${D.yellow}">HOME CONCIERGE</div>
-</td></tr>
+<!-- Header: brand lockup image -->
+<tr><td align="center" class="pad" style="padding:26px 28px 18px">${emailLockup()}</td></tr>
 ${o.minimal?'':`<!-- Hero: full-width photo + bold line -->
 <tr><td style="padding:0;font-size:0;line-height:0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''} src="${o.hero.image}" width="640" alt="${o.hero.alt}" style="display:block;width:100%;height:auto;max-height:300px;object-fit:cover;border:0"></td></tr>
-<tr><td class="pad" style="padding:16px 28px;border-bottom:4px solid ${D.yellow}"><span class="f" style="font:900 22px/1.1 Montserrat,Arial,sans-serif;color:${D.text};text-transform:uppercase">${t('More life.','Más vida.')}</span> <span class="f" style="font:900 22px/1.1 Montserrat,Arial,sans-serif;color:${D.yellow};text-transform:uppercase">${t('Less chores.','Menos tareas.')}</span></td></tr>
+<tr><td class="pad" style="padding:16px 28px"><span class="f" style="font:900 22px/1.1 Montserrat,Arial,sans-serif;color:${D.text};text-transform:uppercase">${t('More life.','Más vida.')}</span> <span class="f" style="font:900 22px/1.1 Montserrat,Arial,sans-serif;color:${D.yellow};text-transform:uppercase">${t('Less chores.','Menos tareas.')}</span></td></tr>
+${emailRuleRow()}
 `}
 ${o.fluidReservation?`<tr><td class="pad v2-content" style="padding:28px 28px 8px;font:500 16px/1.6 Montserrat,Arial,sans-serif;color:${D.body}">${intro}</td></tr>${summary?`<tr><td class="pad" style="padding:18px 28px 0">${summary}</td></tr>`:''}`:`<tr><td class="pad" style="padding:28px 28px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="stack v2-content" ${summary?'width="58%"':''} valign="top" style="padding:6px 16px 0 8px;font:500 16px/1.6 Montserrat,Arial,sans-serif;color:${D.body}">${intro}</td>${summary?`<td class="stack" width="42%" valign="top" style="padding:0">${summary}</td>`:''}</tr></table></td></tr>`}
 ${sections}
 ${cta}
 <!-- Footer -->
-<tr><td class="pad" style="padding:22px 28px 28px;border-top:4px solid ${D.yellow}">
+${emailRuleRow()}
+<tr><td class="pad" style="padding:22px 28px 28px">
  <div class="f" style="font:800 14px Montserrat,Arial,sans-serif;color:${D.text}">Tidy Home Concierge LLC</div>
  <div class="f" style="margin-top:6px;font:500 13px/1.7 Montserrat,Arial,sans-serif;color:${D.muted}"><a href="tel:+17868291141" style="color:${D.yellow};text-decoration:none;font-weight:700">(786) 829-1141</a> &nbsp;·&nbsp; <a href="https://jointidy.co" style="color:${D.yellow};text-decoration:none;font-weight:700">jointidy.co</a><br>2121 Biscayne Blvd #1562, Miami, FL 33137</div>${footerCtx?`<div style="margin-top:6px;font:500 11px/1.6 Montserrat,Arial,sans-serif;color:${D.muted}">${footerCtx}</div>`:''}
  <div class="hide-m" style="margin-top:8px"><a href="${o.viewUrl}" class="f" style="font:500 11px Montserrat,Arial,sans-serif;color:${D.muted};text-decoration:underline">${t('View in browser','Ver en el navegador')}</a></div>

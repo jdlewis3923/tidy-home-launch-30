@@ -7,7 +7,8 @@ import { ownerEmail } from '../../supabase/functions/_shared/owner-email';
 const SEND_URL = 'https://connector-gateway.lovable.dev/brevo/smtp/email';
 const CONTACT_PREFIX = 'https://connector-gateway.lovable.dev/brevo/contacts/';
 const TEMPLATE_PREFIX = 'https://connector-gateway.lovable.dev/brevo/smtp/templates/';
-const OFFICIAL_LOGO = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Ftidy-logo-email.png';
+// Header lockup image (real logo + ® + HOME CONCIERGE), Dec 11 2026.
+const OFFICIAL_LOGO = 'https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2Flockup-20261211.png';
 const COMPLIANT_TEMPLATE = tidyEmailShell({ heading: 'Test', bodyHtml: '<p>Ready</p>' });
 
 function mockFetch(handler: (url: string, init?: RequestInit) => { status: number; body?: unknown } | Error) {
