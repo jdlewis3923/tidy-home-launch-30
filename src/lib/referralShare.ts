@@ -38,7 +38,7 @@ export const nudgeSms = (lang: ShareLang, code: string) => lang === 'es'
   ? `Tidy: ${NUDGE_LINE.es} ${referralPath(code)} Responde STOP para cancelar.`
   : `Tidy: ${NUDGE_LINE.en} ${referralPath(code)} Reply STOP to opt out.`;
 
-/** Nextdoor share after reserving and after a 4–5 star visit (owner brief, Dec 11). Shown and sent only while this switch is live. */
+/** Nextdoor share after reserving: the confirmation screen block and the confirmation email card (owner brief, Dec 11). Shown only while this switch is live. */
 export const NEXTDOOR_SWITCH = 'nextdoor_referral';
 export const NEXTDOOR = {
   headline: { en: "Know a neighbor who'd love this?", es: '¿Conoces a un vecino a quien le encantaría?' },
@@ -55,11 +55,14 @@ export const nextdoorPost = (lang: ShareLang, link: string, kind: 'reserved' | '
 /** Nextdoor's share page with the post pre-filled (their documented share link). */
 export const nextdoorShareHref = (text: string) => `https://nextdoor.com/sharekit/?source=tidy&body=${encodeURIComponent(text)}`;
 
-/** Post-visit ask: only after 4 or 5 stars. The $50 comes from a neighbor joining, never from the recommendation. */
+/** Post-visit ask: only after 4 or 5 stars, only while this switch is live. The $50 comes from a neighbor joining, never from the recommendation. */
+export const RECOMMEND_SWITCH = 'recommend_ask';
 export const RECOMMEND_ASK = {
   en: 'Glad it went well! Would you recommend Tidy on Nextdoor? Neighbors who join with your link get $50, and so do you.',
   es: '¡Qué bueno que todo salió bien! ¿Recomendarías Tidy en Nextdoor? Los vecinos que se unen con tu enlace reciben $50, y tú también.',
 } as const;
+/** The ask split for a headline and a line: ["Glad it went well!", "Would you recommend…"]. */
+export const recommendParts = (lang: ShareLang): [string, string] => { const a = RECOMMEND_ASK[lang], cut = a.indexOf('!') + 1; return [a.slice(0, cut), a.slice(cut).trim()]; };
 export const asksRecommend = (stars: number) => Number.isInteger(stars) && stars >= 4 && stars <= 5;
 /** Follow-up text after a 4–5 star rating. English stays GSM-7. */
 export const recommendSms = (lang: ShareLang, code: string) => lang === 'es'

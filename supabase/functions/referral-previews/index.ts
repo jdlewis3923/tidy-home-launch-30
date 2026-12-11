@@ -6,7 +6,7 @@ import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { foundingConfirmEmail } from '../_shared/reservation-emails.ts';
 import { reservationScopeRows } from '../_shared/reservation-email-v2.ts';
 import { loadLaunchConfig } from '../_shared/launch-config.ts';
-import { nextdoorOn, recommendAskEmail, recommendSms } from '../_shared/nextdoor-ask.ts';
+import { nextdoorOn, recommendOn, recommendAskEmail, recommendSms } from '../_shared/nextdoor-ask.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const CODE = 'TIDY-SAMPLE';
@@ -28,5 +28,5 @@ Deno.serve(async (req) => {
     ask_email: recommendAskEmail(lang, 'Maria', CODE),
     ask_sms: recommendSms(lang, CODE),
   });
-  return jsonResponse({ ok: true, live: await nextdoorOn(admin), code: CODE, en: out('en'), es: out('es') });
+  return jsonResponse({ ok: true, live: { nextdoor_referral: await nextdoorOn(admin), recommend_ask: await recommendOn(admin) }, code: CODE, en: out('en'), es: out('es') });
 });

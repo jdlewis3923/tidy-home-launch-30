@@ -31,7 +31,7 @@ import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { queueSms, isWindowOpen, nextOpenWindow } from '../_shared/sms-window.ts';
-import { maybePromoteProPartner, toE164 } from '../_shared/member-followups.ts';
+import { maybePromoteProPartner, toE164, loadMember, canText, soon } from '../_shared/member-followups.ts';
 import { recommendAfterRating } from './recommend.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -374,9 +374,9 @@ Deno.serve(async (req) => {
       proPartner = ap?.id ? await maybePromoteProPartner(admin, ap.id) : null;
     }
 
-    // 4–5 stars only, and only while the owner's Nextdoor switch is live; never blocks the rating.
+    // 4–5 stars only, and only while the owner's recommend_ask switch is live; never blocks the rating.
     const recommendCode = verified && userId && inserted?.id && !needsFollowup
-      ? await recommendAfterRating(admin, { userId, ratingId: inserted.id, stars }).catch((e) => { console.warn('[submit-visit-rating] recommend ask failed', (e as Error).message); return null; })
+      ? await recommendAfterRating(admin, { userId, ratingId: inserted.id, stars }, { loadMember, canText, soon, queueSms, sendEmail: sendBrevoEmail }).catch((e) => { console.warn('[submit-visit-rating] recommend ask failed', (e as Error).message); return null; })
       : null;
 
     return jsonResponse({

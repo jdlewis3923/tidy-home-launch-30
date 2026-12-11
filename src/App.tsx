@@ -112,6 +112,7 @@ const AdminAgents = lazy(() => import("./pages/AdminAgents.tsx"));
 const AdminNotificationSettings = lazy(() => import("./pages/AdminNotificationSettings.tsx"));
 const AdminCosts = lazy(() => import("./pages/AdminCosts.tsx"));
 const AdminSiteStatus = lazy(() => import("./pages/AdminSiteStatus.tsx"));
+const AdminReferralPreviews = lazy(() => import("./pages/AdminReferralPreviews.tsx"));
 const AdminLaunchDates = lazy(() => import("./pages/AdminLaunchDates.tsx"));
 const AdminRoadmap = lazy(() => import("./pages/AdminRoadmap.tsx"));
 const AdminServiceScope = lazy(() => import("./pages/AdminServiceScope.tsx"));
@@ -443,6 +444,7 @@ const App = () => (
                   <Route path="/admin/site-status" element={<AdminSiteStatus />} />
                   <Route path="/admin/launch-dates" element={<AdminLaunchDates />} />
                   <Route path="/admin/roadmap" element={<AdminRoadmap />} />
+                  <Route path="/admin/referral-previews" element={<AdminReferralPreviews />} />
                   <Route path="/admin/service-scope" element={<AdminServiceScope />} />
                   <Route path="/admin/pro-checklists" element={<AdminProChecklists />} />
                   <Route path="/admin/size-review" element={<AdminSizeReview />} />

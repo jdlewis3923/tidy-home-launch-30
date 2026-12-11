@@ -2,19 +2,20 @@ import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { track } from "@/lib/foundingTracker";
 import { pushEvent } from "@/lib/tracking";
-import { NEXTDOOR, nextdoorPost, nextdoorShareHref, referralPath, referralUrl, type ShareLang } from "@/lib/referralShare";
+import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
+import { NEXTDOOR, NEXTDOOR_SWITCH, recommendParts, nextdoorPost, nextdoorShareHref, referralPath, referralUrl, type ShareLang } from "@/lib/referralShare";
 
-type Props = { code: string; lang: ShareLang; kind?: "reserved" | "member"; headline?: string; line?: string };
+type Props = { code: string; lang: ShareLang; kind?: "reserved" | "member"; headline?: string; line?: string; /** Admin preview: nothing is recorded. */ preview?: boolean };
 
 /**
  * Nextdoor share: opens Nextdoor's share page with the ready-made post and copies the same post, so it can be pasted
  * if Nextdoor opens without it. The $50 comes from a neighbor joining with the link, never from the post itself.
  */
-export default function NextdoorShareBlock({ code, lang, kind = "reserved", headline, line }: Props) {
+export default function NextdoorShareBlock({ code, lang, kind = "reserved", headline, line, preview }: Props) {
   const [copied, setCopied] = useState<"post" | "link" | null>(null);
   const url = referralUrl(code);
   const post = nextdoorPost(lang, url, kind);
-  const log = (channel: "nextdoor" | "copy") => { track("referral_share_click", { channel }); pushEvent("referral_share_click", { channel }); };
+  const log = (channel: "nextdoor" | "copy") => { if (preview) return; track("referral_share_click", { channel }); pushEvent("referral_share_click", { channel }); };
   const put = async (text: string, what: "post" | "link", message: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -40,4 +41,15 @@ export default function NextdoorShareBlock({ code, lang, kind = "reserved", head
       </p>
     </section>
   );
+}
+
+/** Confirmation screen: renders nothing until the owner turns the `nextdoor_referral` switch on. */
+export function NextdoorShareWhenOn(props: Props) {
+  return useFeatureSwitch(NEXTDOOR_SWITCH) ? <NextdoorShareBlock {...props} /> : null;
+}
+
+/** /rate thank-you after 4–5 stars. The code only arrives from the server while `recommend_ask` is live. */
+export function RecommendAsk({ code, lang, preview }: Pick<Props, "code" | "lang" | "preview">) {
+  const [headline, line] = recommendParts(lang);
+  return <NextdoorShareBlock code={code} lang={lang} kind="member" headline={headline} line={line} preview={preview} />;
 }

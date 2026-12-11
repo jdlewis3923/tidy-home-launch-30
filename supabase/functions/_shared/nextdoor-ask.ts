@@ -1,17 +1,20 @@
 // Nextdoor share: the block in the reservation confirmation email and the ask after a 4–5 star visit.
-// Everything here is shown or sent only while the `nextdoor_referral` switch is live (feature_enabled).
+// The confirmation card runs only while `nextdoor_referral` is live; the post-visit ask only while `recommend_ask` is live (feature_enabled).
 // The $50 comes from a neighbor joining with the link, never from the recommendation itself.
 // deno-lint-ignore-file no-explicit-any
 import { tidyEmailShell } from './email-brand.ts';
-import { NEXTDOOR, NEXTDOOR_SWITCH, RECOMMEND_ASK, asksRecommend, nextdoorPost, nextdoorShareHref, recommendSms, referralPath, referralUrl, type ShareLang } from './referral-share.ts';
+import { NEXTDOOR, NEXTDOOR_SWITCH, RECOMMEND_SWITCH, recommendParts, asksRecommend, nextdoorPost, nextdoorShareHref, recommendSms, referralPath, referralUrl, type ShareLang } from './referral-share.ts';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ?? c));
 const FONT = 'Montserrat,Arial,sans-serif';
 
-export async function nextdoorOn(admin: any): Promise<boolean> {
-  const { data, error } = await admin.rpc('feature_enabled', { _key: NEXTDOOR_SWITCH });
+/** True only when the owner's switch is live; any error counts as off. */
+export async function switchOn(admin: any, key: string): Promise<boolean> {
+  const { data, error } = await admin.rpc('feature_enabled', { _key: key });
   return !error && data === true;
 }
+export const nextdoorOn = (admin: any) => switchOn(admin, NEXTDOOR_SWITCH);
+export const recommendOn = (admin: any) => switchOn(admin, RECOMMEND_SWITCH);
 
 /** Navy card with the share button and the personal link; the same card in light and dark mail apps. */
 export function nextdoorEmailBlock(code: string, lang: ShareLang, kind: 'reserved' | 'member' = 'reserved', headline: string = NEXTDOOR.headline[lang], line: string = NEXTDOOR.line[lang]) {
@@ -28,14 +31,14 @@ export function nextdoorEmailBlock(code: string, lang: ShareLang, kind: 'reserve
 /** Email after a 4–5 star rating. */
 export function recommendAskEmail(lang: ShareLang, first: string, code: string) {
   const es = lang === 'es';
-  const ask = RECOMMEND_ASK[lang];
-  const cut = ask.indexOf('!') + 1;
+  const [glad, rest] = recommendParts(lang);
+  const q = rest.indexOf('?') + 1;
   return {
     subject: es ? '¿Recomendarías Tidy en Nextdoor?' : 'Would you recommend Tidy on Nextdoor?',
     html: tidyEmailShell({
-      heading: ask.slice(0, cut), eyebrow: es ? 'Tu visita' : 'Your visit',
-      previewText: ask.slice(cut).trim(),
-      bodyHtml: `<p>${es ? 'Hola' : 'Hi'} ${esc(first)},</p>${nextdoorEmailBlock(code, lang, 'member', es ? '¿Recomendarías Tidy en Nextdoor?' : 'Would you recommend Tidy on Nextdoor?', ask.slice(ask.indexOf('?') + 1).trim())}`,
+      heading: glad, eyebrow: es ? 'Tu visita' : 'Your visit',
+      previewText: rest,
+      bodyHtml: `<p>${es ? 'Hola' : 'Hi'} ${esc(first)},</p>${nextdoorEmailBlock(code, lang, 'member', rest.slice(0, q), rest.slice(q).trim())}`,
       artTopic: 'your visit',
     }),
   };

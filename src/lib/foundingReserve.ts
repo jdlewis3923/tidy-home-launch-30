@@ -127,13 +127,25 @@ export const GIVEAWAY = {
 };
 
 /** Price step, under the monthly price: the real remaining count (cap minus founding homes), or nothing when unknown or full. */
-/** Under the price: while fewer than SPOTS_COUNT_AT homes are claimed in the ZIP the line says founding is open; from then on it gives the real count. */
-export const SPOTS_COUNT_AT = 10;
-export function spotsLeftLine(left: number | null, zip: string, lang: Lang, cap = 25): string | null {
+export function spotsLeftLine(left: number | null, zip: string, lang: Lang): string | null {
   if (left === null || !Number.isInteger(left) || left <= 0 || !/^\d{5}$/.test(zip)) return null;
-  if (cap - left < SPOTS_COUNT_AT) return lang === "es" ? `Cupos fundadores abiertos en ${zip} · tu tarifa queda fija` : `Founding spots open in ${zip} · your rate is locked`;
   if (lang === "es") return left === 1 ? `Queda solo 1 lugar de fundador en ${zip}` : `Quedan solo ${left} lugares de fundador en ${zip}`;
   return left === 1 ? `Only 1 founding spot left in ${zip}` : `Only ${left} founding spots left in ${zip}`;
+}
+
+/** "Founding spots open" line (owner brief, Dec 11): shipped behind this switch; off keeps the count line at any number. */
+export const SCARCITY_SWITCH = "founding_scarcity_line";
+export const SPOTS_COUNT_AT = 10;
+/** Only while fewer than SPOTS_COUNT_AT founding homes are claimed in the ZIP (founding_grants); null from then on. */
+export function foundingOpenLine(claimed: number | null, zip: string, lang: Lang): string | null {
+  if (claimed === null || !Number.isInteger(claimed) || claimed < 0 || claimed >= SPOTS_COUNT_AT || !/^\d{5}$/.test(zip)) return null;
+  return lang === "es" ? `Cupos fundadores abiertos en ${zip} · tu tarifa queda fija` : `Founding spots open in ${zip} · your rate is locked`;
+}
+/** The line under the price. Switch off: the real count at any number. Switch on: "open" under 10 claimed, the real count from 10 on. */
+export function priceScarcityLine(a: { on: boolean; claimed: number | null; cap: number; zip: string; lang: Lang }): string | null {
+  const left = a.claimed === null ? null : Math.max(0, a.cap - a.claimed);
+  if (left === 0) return null;
+  return (a.on ? foundingOpenLine(a.claimed, a.zip, a.lang) : null) ?? spotsLeftLine(left, a.zip, a.lang);
 }
 export const RATE_LOCK: Copy = { en: "Your founding rate never goes up. No card to reserve.", es: "Tu tarifa de fundador nunca sube. No necesitas tarjeta para reservar." };
 

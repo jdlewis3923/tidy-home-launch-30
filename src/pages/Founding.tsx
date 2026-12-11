@@ -2,7 +2,8 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
-import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, adZipFirst, spotsLeftLine } from "@/lib/foundingReserve";
+import { BAR_TRUST, CONTACT, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, adZipFirst, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
+import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
 import { splitFullName } from "@/lib/fullName";
 import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -383,6 +384,7 @@ export default function Founding() {
   const homes = s.zip && counts.data ? counts.data.byZip[s.zip] ?? 0 : null;
   const left = homes === null ? null : Math.max(0, FOUNDING_CAP - homes);
   const foundingFull = isZip(s.zip) && left === 0;
+  const scarcityOn = useFeatureSwitch(SCARCITY_SWITCH); // "Founding spots open" line: off until the owner turns the switch on.
   const prices = usePrices();
   const listing = useGoogleListing();
   const launchCfg = useLaunchConfig();
@@ -983,7 +985,7 @@ export default function Founding() {
                     <Stat label={language === 'es' ? 'Servicios' : 'Services'} value={String(priced.length)} />
                   </div>
                 )}
-                {!foundingFull && <PriceScarcity line={spotsLeftLine(left, s.zip, lang, FOUNDING_CAP)} lock={RATE_LOCK[lang]} />}
+                {!foundingFull && <PriceScarcity line={priceScarcityLine({ on: scarcityOn, claimed: homes, cap: FOUNDING_CAP, zip: s.zip, lang })} lock={RATE_LOCK[lang]} />}
                 <p className="founding-refer-line" data-testid="founding-refer-line"><Link to={`/refer${language === "es" ? "?lang=es" : ""}#how-it-works`}><Gift aria-hidden="true" />{PRICE_STEP_LINE[lang]}</Link></p>
 
                 {priced.some(l => l.service === 'cleaning') && <div className="mt-3 space-y-2">
