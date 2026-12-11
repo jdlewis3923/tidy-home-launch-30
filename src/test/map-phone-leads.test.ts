@@ -56,9 +56,9 @@ describe('MAP RESERVE on the call', () => {
 describe('MAP speed-to-lead follow-up', () => {
   const signup = (cat: string, extra: string[] = []) => call(['Caller: Maria Lopez', 'Phone: 305-555-0100', 'ZIP: 33183', 'Service: cleaning', `Category: ${cat}`, 'Message: asked about price', ...extra]);
   it.each(['SIGNUP', 'PRICING', 'FAQ NOT ANSWERED', 'FAQ', 'WANTS THE LINK', 'LINK'])('%s in area gets exactly one follow-up text', c => expect(keys(signup(c))).toEqual(['sms:followup', 'owner:digest']));
-  it('gives the entry price when the size is unknown and that size\'s range when it is known', () => {
+  it('gives one "from" price per service, the entry price or the known size\'s once-a-month price, never a range', () => {
     expect(mapPriceRange(signup('SIGNUP'), false)).toBe(`House Cleaning: from $${CLEANING_MONTHLY[1].monthly}/mo.`);
-    expect(mapPriceRange(signup('SIGNUP', ['Home size: 1800 sq ft', 'Bathrooms: 2']), false)).toBe(`House Cleaning: $${CLEANING_MONTHLY[2].monthly}-$${CLEANING_MONTHLY[2].weekly}/mo.`);
+    expect(mapPriceRange(signup('SIGNUP', ['Home size: 1800 sq ft', 'Bathrooms: 2']), false)).toBe(`House Cleaning: from $${CLEANING_MONTHLY[2].monthly}/mo.`);
     expect(mapPriceRange({ ...signup('SIGNUP'), services: ['detailing'] }, false)).toContain('Car Care: coming soon.');
   });
   it('a YES reply counts once, and only after a text went out for that call', () => {
@@ -111,6 +111,23 @@ describe('MAP customer copy rules', () => {
   const all = mapLeadPreviews().flatMap(p => [p.en, p.es]);
   const old = ['waitlist', 'cancel', 'complaint', 'signup', 'convert', 'billing', 'reschedule', 'reminder'].flatMap(k => [mapReply(k, '', false).text, mapReply(k, '', true).text]);
   it('renders every new text in English and Spanish', () => expect(all).toHaveLength(12));
+  it('every text opens with the same greeting and signature, with or without a first name', () => {
+    for (const p of mapLeadPreviews()) {
+      expect(p.en.startsWith('Hi Maria! Tidy Home Concierge Customer Service, ')).toBe(true);
+      expect(p.es.startsWith('¡Hola Maria! Servicio al Cliente de Tidy Home Concierge, ')).toBe(true);
+    }
+    const anon = (language: 'en' | 'es') => ({ caller: '', phone: '+13055550100', email: '', address: '', zip: '33156', reason: '', message: '', category: 'SIGNUP', service: 'cleaning', services: ['cleaning'], language, confidence: .9, plan: {} }) as never;
+    for (const k of ['followup', 'reserve', 'plan_link', 'waitlist', 'yes_ack'] as const) {
+      expect(mapLeadText(k, anon('en'), 'https://jointidy.co/x').startsWith('Hi! Tidy Home Concierge Customer Service, ')).toBe(true);
+      expect(mapLeadText(k, anon('es'), 'https://jointidy.co/x').startsWith('¡Hola! Servicio al Cliente de Tidy Home Concierge, ')).toBe(true);
+    }
+  });
+  it('never shows a monthly-to-weekly price range', () => {
+    for (const t of all) expect(t).not.toMatch(/\$\d[\d,]*\s*[-–]\s*\$?\d/);
+    const sized = mapLeadPreviews().find(p => p.key === 'followup_sized')!;
+    expect(sized.en).toContain(`House Cleaning: from $${CLEANING_MONTHLY[2].monthly}/mo. Lawn Care: from $`);
+    expect(sized.es).toContain(`desde $${CLEANING_MONTHLY[2].monthly}/mes`);
+  });
   it('is signed by Customer Service and never names a person', () => {
     for (const t of all) expect(t).toMatch(/Tidy Home Concierge Customer Service|Servicio al Cliente de Tidy Home Concierge/);
     for (const t of [...all, ...old]) expect(t).not.toMatch(/Justin/i);

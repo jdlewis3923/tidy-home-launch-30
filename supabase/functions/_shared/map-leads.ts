@@ -17,8 +17,8 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const firstName = (p: MapParsed) => p.caller.trim().split(/\s+/)[0] ?? '';
 
 /**
- * The price range for the services the caller asked about. A known home or lawn size gives that size's
- * lowest and highest monthly price across visit frequencies; an unknown size gives the entry price only.
+ * The price range for the services the caller asked about. Always one "from" price per service, never a range: a known
+ * home or lawn size gives that size's once-a-month price, an unknown size gives the entry price.
  */
 export function mapPriceRange(p: MapParsed, es: boolean): string {
   const i = es ? 1 : 0, mo = es ? '/mes' : '/mo';
@@ -31,7 +31,8 @@ export function mapPriceRange(p: MapParsed, es: boolean): string {
     const s = size(svc);
     const table = svc === 'cleaning' ? CLEANING_MONTHLY : BILLED_MONTHLY.lawn;
     const row = s ? (table as Record<number, Record<CanonCadence, number>>)[s] : null;
-    return row ? `${SERVICE[svc][i]}: ${money(row.monthly)}-${money(row.weekly)}${mo}` : `${SERVICE[svc][i]}: ${es ? 'desde' : 'from'} ${money((table as Record<number, Record<CanonCadence, number>>)[1].monthly)}${mo}`;
+    const from = (row ?? (table as Record<number, Record<CanonCadence, number>>)[1]).monthly;
+    return `${SERVICE[svc][i]}: ${es ? 'desde' : 'from'} ${money(from)}${mo}`;
   });
   const car = (p.services ?? []).includes('detailing') ? (es ? ' Cuidado del auto: próximamente.' : ' Car Care: coming soon.') : '';
   return `${parts.join('. ')}.${car}`;
@@ -42,23 +43,25 @@ const planLines = (lines: MapPlanLine[], es: boolean) => lines.map(l => `${SERVI
 /** One customer text per kind. `url` is the caller's private link ('' for kinds that carry none). */
 export function mapLeadText(kind: MapLeadKind, p: MapParsed, url: string, lines: MapPlanLine[] = []): string {
   const es = p.language === 'es', first = firstName(p), total = lines.reduce((n, l) => n + l.monthly, 0);
+  // Every caller text opens the same way: greeting, then the signature, then a comma.
+  const open = es ? `¡Hola${first ? ` ${first}` : ''}! ${SIGN[1]},` : `Hi${first ? ` ${first}` : ''}! ${SIGN[0]},`;
   const when = p.plan?.day ? (es ? ` Anotamos tu preferencia de día y la confirmaremos.` : ` We noted your preferred day and will confirm it.`) : '';
   const text = {
     followup: es
-      ? `¡Hola${first ? ` ${first}` : ''}! ${SIGN[1]}, dando seguimiento a tu llamada. ${mapPriceRange(p, true)} Tu plan: ${url} Responde con una buena hora y un miembro de nuestro equipo te llamará, o responde SI y reservamos tu lugar de fundador por ti. No necesitas tarjeta. ${STOP[1]}`
-      : `Hi${first ? ` ${first}` : ''}! ${SIGN[0]}, following up on your call. ${mapPriceRange(p, false)} Your plan: ${url} Reply with a good time and a member of our team will call you, or reply YES and we'll reserve your founding spot for you. No card needed. ${STOP[0]}`,
+      ? `${open} dando seguimiento a tu llamada. ${mapPriceRange(p, true)} Tu plan: ${url} Responde con una buena hora y un miembro de nuestro equipo te llamará, o responde SI y reservamos tu lugar de fundador por ti. No necesitas tarjeta. ${STOP[1]}`
+      : `${open} following up on your call. ${mapPriceRange(p, false)} Your plan: ${url} Reply with a good time and a member of our team will call you, or reply YES and we'll reserve your founding spot for you. No card needed. ${STOP[0]}`,
     reserve: es
-      ? `${SIGN[1]}: ${first}, tu lugar de fundador está guardado a tu nombre. No necesitas tarjeta. ${planLines(lines, true)}. Total ${totalLine(total, true)}.${when} Revisa y confirma con un toque: ${url} ¿Algo que cambiar? Llama al ${MAP_PHONE}. ${STOP[1]}`
-      : `${SIGN[0]}: ${first}, your founding spot is saved under your name. No card needed. ${planLines(lines, false)}. Total ${totalLine(total)}.${when} Review and confirm in one tap: ${url} Anything to change? Call ${MAP_PHONE}. ${STOP[0]}`,
+      ? `${open} tu lugar de fundador está guardado a tu nombre. No necesitas tarjeta. ${planLines(lines, true)}. Total ${totalLine(total, true)}.${when} Revisa y confirma con un toque: ${url} ¿Algo que cambiar? Llama al ${MAP_PHONE}. ${STOP[1]}`
+      : `${open} your founding spot is saved under your name. No card needed. ${planLines(lines, false)}. Total ${totalLine(total)}.${when} Review and confirm in one tap: ${url} Anything to change? Call ${MAP_PHONE}. ${STOP[0]}`,
     plan_link: es
-      ? `${SIGN[1]}: ${first ? `${first}, gracias` : 'Gracias'} por tu llamada. Tu plan está listo para revisar: ${url} Elige tus opciones y reserva tu lugar de fundador, sin tarjeta. O responde con una buena hora y un miembro de nuestro equipo te llamará. ${MAP_PHONE}. ${STOP[1]}`
-      : `${SIGN[0]}: ${first ? `${first}, thank` : 'Thank'} you for your call. Your plan is ready to review: ${url} Choose your options and reserve your founding spot, no card needed. Or reply with a good time and a member of our team will call you. ${MAP_PHONE}. ${STOP[0]}`,
+      ? `${open} gracias por tu llamada. Tu plan está listo para revisar: ${url} Elige tus opciones y reserva tu lugar de fundador, sin tarjeta. O responde con una buena hora y un miembro de nuestro equipo te llamará. ${MAP_PHONE}. ${STOP[1]}`
+      : `${open} thank you for your call. Your plan is ready to review: ${url} Choose your options and reserve your founding spot, no card needed. Or reply with a good time and a member of our team will call you. ${MAP_PHONE}. ${STOP[0]}`,
     waitlist: es
-      ? `${SIGN[1]}: ${first ? `${first}, gracias` : 'Gracias'} por tu llamada. Todavía no atendemos el código postal ${p.zip}. Ya estás en nuestra lista y serás de los primeros en saber cuando abramos allí. ${STOP[1]}`
-      : `${SIGN[0]}: ${first ? `${first}, thank` : 'Thank'} you for your call. We do not serve ZIP ${p.zip} yet. You are on our list and will hear first when we open there. ${STOP[0]}`,
+      ? `${open} gracias por tu llamada. Todavía no atendemos el código postal ${p.zip}. Ya estás en nuestra lista y serás de los primeros en saber cuando abramos allí. ${STOP[1]}`
+      : `${open} thank you for your call. We do not serve ZIP ${p.zip} yet. You are on our list and will hear first when we open there. ${STOP[0]}`,
     yes_ack: es
-      ? `${SIGN[1]}: Gracias${first ? `, ${first}` : ''}. Un miembro de nuestro equipo te llamará para completar tu reserva. No necesitas tarjeta. ${MAP_PHONE}. ${STOP[1]}`
-      : `${SIGN[0]}: Thank you${first ? `, ${first}` : ''}. A member of our team will call you to complete your reservation. No card needed. ${MAP_PHONE}. ${STOP[0]}`,
+      ? `${open} gracias. Un miembro de nuestro equipo te llamará para completar tu reserva. No necesitas tarjeta. ${MAP_PHONE}. ${STOP[1]}`
+      : `${open} thank you. A member of our team will call you to complete your reservation. No card needed. ${MAP_PHONE}. ${STOP[0]}`,
   }[kind];
   return toGsm(text, es ? 'es' : 'en');
 }
