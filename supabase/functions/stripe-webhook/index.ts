@@ -576,7 +576,7 @@ async function seedSubscriptionAndVisits(stripe: Stripe, supabase: any, opts: {
           to: { email: to, name: prof?.first_name ?? undefined }, marketing: false,
           messagePurpose: 'customer_transactional',
           subject: es ? 'Lo que incluye tu plan Tidy' : 'What your Tidy plan includes',
-          htmlContent: tidyEmailShell({ heading: es ? 'Tu plan incluye' : 'Your plan includes', eyebrow: es ? 'Confirmación' : 'Confirmation',
+          htmlContent: tidyEmailShell({ member: true, heading: es ? 'Tu plan incluye' : 'Your plan includes', eyebrow: es ? 'Confirmación' : 'Confirmation',
             bodyHtml: `<p>${es ? 'Este es exactamente lo que incluye y no incluye cada visita. También está en tu cuenta.' : "Here's exactly what each visit includes and doesn't. It's on your Account page too."}</p><p><a href="https://jointidy.co/account">${es?'Lo que incluye tu plan':'What’s included in your plan'}</a></p>${services.some((s:{service:string})=>s.service==='cleaning')?`<p>${es?'Puedes añadir una Limpieza profunda a cualquier visita regular, con precio según el tamaño de tu hogar.':'Add a Deep Clean to any regular visit, priced for your home size.'}</p>`:''}${scope}<h2>${es?'GUÍA PARA MIEMBROS DE TIDY':'TIDY MEMBER GUIDE'}</h2><p>${MEMBER_GUIDE_INTRO[es?'es':'en']}</p>${MEMBER_GUIDE.map(s=>`<h3>${s[es?'es':'en'].heading}</h3><ul>${s[es?'es':'en'].items.map(i=>`<li>${i}</li>`).join('')}</ul>`).join('')}`,
             ctaUrl: 'https://jointidy.co/account', ctaLabel: es ? 'Abrir mi cuenta' : 'Open my account' }),
           label: 'plan-scope-confirm', tags: ['plan-scope'],

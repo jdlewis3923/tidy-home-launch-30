@@ -106,7 +106,7 @@ async function send(admin: any, ctx: any, d: { user_id: string; kind: GrowthAsk 
   }
   if (emailGov.ok) {
     const text = copy(d.kind, es, first, link, d.extra).replace(/^Tidy: /, '');
-    const html = tidyEmailShell({ heading: es ? d.subject![1] : d.subject![0], eyebrow: 'Tidy', bodyHtml: `<p style="margin:0 0 12px;white-space:pre-line">${text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!))}</p>${emailButton(link, es ? 'Abrir' : 'Open')}`, artTopic: d.kind === 'review' ? 'review' : 'your visit' });
+    const html = tidyEmailShell({ member: true, heading: es ? d.subject![1] : d.subject![0], eyebrow: 'Tidy', bodyHtml: `<p style="margin:0 0 12px;white-space:pre-line">${text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!))}</p>${emailButton(link, es ? 'Abrir' : 'Open')}`, artTopic: d.kind === 'review' ? 'review' : 'your visit' });
     const e = await sendBrevoEmail({ to: ctx.email, marketing: true, subject: es ? d.subject![1] : d.subject![0], htmlContent: html, tags: [`${d.kind}-ask`], label: `growth-${d.kind}`, idempotencyKey: `growth-email:${ask.id}`, scheduledAt: d.release.toISOString() }).catch(() => ({ sent: false }));
     if ((e as any).sent) channels.push('email'); out.email = (e as any).sent ? 'sent' : 'failed';
   }

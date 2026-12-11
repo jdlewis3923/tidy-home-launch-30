@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     else if (b.dry_run) email = 'dry_run';
     else {
       const rows = b.lines.map(l => `<p style="margin:0 0 8px"><b>${esc(NAME[l.service][es ? 1 : 0])}</b>${l.label ? ` · ${esc(l.label)}` : ''}<br>${esc(priceLine(l.monthly, l.service === 'detailing' ? null : l.cadence, es))}</p>`).join('');
-      const html = tidyEmailShell({
+      const html = tidyEmailShell({ member: true,
         heading: es ? 'Tu precio de Tidy' : 'Your Tidy price', eyebrow: es ? 'Cotización' : 'Quote',
         bodyHtml: `<p>${es ? `Hola${b.first_name ? ` ${esc(b.first_name)}` : ''}, este es el plan del que hablamos.` : `Hi${b.first_name ? ` ${esc(b.first_name)}` : ''}, here is the plan we talked about.`}</p>${rows}<p><b>${es ? 'Total' : 'Total'}: ${esc(totalLine(total, es))}</b></p><p>${es ? 'Reservar no requiere tarjeta. Confirmaremos tu Pro, el día y tu primera visita antes de cualquier cobro.' : "Reserving needs no card. We'll confirm your Pro, day and first visit before anything is charged."}</p>`,
         ctaUrl: b.url, ctaLabel: es ? 'Ver mi precio y reservar' : 'See my price and reserve',

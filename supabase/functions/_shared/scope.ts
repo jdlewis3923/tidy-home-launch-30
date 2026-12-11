@@ -101,7 +101,7 @@ export async function scopeEmailHtml(admin: any, groups: ScopeGroup[], lang: 'en
     for (const sec of ['included', 'not_included', 'add_on', 'customer_must']) {
       const items = mine.filter((r) => r.section === sec);
       if (!items.length) continue;
-      html += `<p style="margin:10px 0 4px;font-weight:700;font-size:13px">${SECTIONS[sec][L]}</p><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.5">`;
+      html += `<p style="margin:10px 0 4px;font-weight:700;font-size:13px">${SECTIONS[sec][L]}</p><ul data-list="${sec}" style="margin:0;padding-left:18px;font-size:13px;line-height:1.5">`;
       let group: string | null = null;
       for (const r of items) {
         const g = L ? r.group_es : r.group_en;

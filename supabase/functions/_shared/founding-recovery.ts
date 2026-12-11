@@ -54,7 +54,7 @@ export async function runFoundingRecovery(db: any, now = new Date()) {
       const res = await sendBrevoEmail({
         to: { email: l.email, name: l.first_name ?? undefined }, marketing: true, subject: c.subject, label: 'founding-recovery', tags: ['founding-recovery'],
         idempotencyKey: `founding-recovery:${r.kind}:${l.id}`,
-        htmlContent: tidyEmailShell({
+        htmlContent: tidyEmailShell({ member: true,
           heading: c.subject, eyebrow: lang === 'es' ? 'Tu reserva fundadora' : 'Founding homes',
           bodyHtml: `<p>${lang === 'es' ? 'Hola' : 'Hi'} ${(l.first_name ?? '').replace(/[<>&"]/g, '')},</p><p>${c.line.replace(c.link, `<a href="${href}">${c.link.replace(/\?.*/, '')}</a>`)}</p><p>${lang === 'es' ? 'Sin tarjeta. Sin cargo hoy.' : 'No card. No charge today.'}</p>`,
           ctaUrl: href, ctaLabel: lang === 'es' ? 'Ver mi precio' : 'See my price',

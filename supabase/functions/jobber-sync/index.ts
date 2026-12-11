@@ -752,7 +752,7 @@ async function emailCustomer(db: SupabaseClient, v: any, after: string[], forceT
   const res = await sendBrevoEmail({
     to: [{ email }], marketing: false,
     subject: es ? `Tu ${svc} está completa` : `Your ${svc} visit is complete`,
-    htmlContent: tidyEmailShell({
+    htmlContent: tidyEmailShell({ member: true,
       heading: es ? 'Visita completa' : 'Visit complete', eyebrow: 'Tidy Home Concierge', artTopic: 'visit',
       bodyHtml: `<p>${es ? `Hola ${esc(prof?.first_name ?? '')}, tu Pro terminó. Aquí están las fotos de después:` : `Hi ${esc(prof?.first_name ?? '')}, your Pro just finished. Here are the after photos:`}</p><div>${imgs}</div>`,
       ctaUrl: 'https://jointidy.co/account', ctaLabel: es ? 'Abrir mi cuenta' : 'Open your account',

@@ -119,7 +119,7 @@ export async function processMapMessage(db:MapDB,id:string):Promise<void>{
       const url=saved?saved.url:lead==='waitlist'&&a.channel==='sms'?'':await linkFor(db,m,lead),reply=mapReply(a.kind,url,m.parsed.language==='es');const key=`map:${id}:${a.action_key}`;
       const smsBody=isMapLeadKind(lead)?mapLeadText(lead as MapLeadKind,m.parsed,url,saved?.lines??[]):`${reply.text}\n${m.parsed.language==='es'?'Responde STOP para dejar de recibir mensajes.':'Reply STOP to opt out'}`;
       if(a.channel==='email'){
-       const sent=await sendBrevoEmail({to:m.parsed.email,marketing:a.marketing,subject:reply.subject,htmlContent:tidyEmailV2({lang:m.parsed.language,heading:reply.subject,bodyHtml:`<p>${escapeEmail(reply.text)}</p>`,ctaUrl:url||undefined,ctaLabel:reply.label,artTopic:m.parsed.service}),idempotencyKey:key,label:'map-reply',messagePurpose:'customer_transactional'});
+       const sent=await sendBrevoEmail({to:m.parsed.email,marketing:a.marketing,subject:reply.subject,htmlContent:tidyEmailV2({ member: true,lang:m.parsed.language,heading:reply.subject,bodyHtml:`<p>${escapeEmail(reply.text)}</p>`,ctaUrl:url||undefined,ctaLabel:reply.label,artTopic:m.parsed.service}),idempotencyKey:key,label:'map-reply',messagePurpose:'customer_transactional'});
        provider=sent.messageId??null;result={sent:sent.sent,reason:sent.reason,alreadySent:sent.alreadySent};
        if(!sent.sent){state=sent.reason==='blacklisted'?'canceled':sent.reason==='delivery_pending'||sent.reason==='network_error'||sent.reason==='delivery_tracking_error'?'uncertain':'failed';errorText=sent.reason??'Email not accepted';}
       }else{

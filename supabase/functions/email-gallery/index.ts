@@ -2,6 +2,7 @@ import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { EMAIL_GALLERY, EMAIL_GALLERY_META } from './catalog.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
+import { refreshEmailAssets } from '../_shared/email-brand.ts';
 import { logEmail } from '../_shared/reservation-emails.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 const SAMPLES = ['brevo-41','brevo-42','brevo-44','brevo-64'];
@@ -10,7 +11,7 @@ Deno.serve(async req=>{
  const auth=await requireServiceOrAdmin(req);if(!auth.ok)return jsonResponse({error:auth.error},auth.status);
  if(req.method==='GET'){
   const id=new URL(req.url).searchParams.get('id');
-  if(id){if(id.length>240)return jsonResponse({error:'invalid_id'},400);const template=EMAIL_GALLERY.find(t=>t.id===id);return template?jsonResponse({template}):jsonResponse({error:'not_found'},404);}
+  if(id){if(id.length>240)return jsonResponse({error:'invalid_id'},400);const template=EMAIL_GALLERY.find(t=>t.id===id);return template?jsonResponse({template:template.source?.startsWith('Paperwork')||template.source==='Owner report'?template:{...template,html:refreshEmailAssets(template.html)}}):jsonResponse({error:'not_found'},404);}
   return jsonResponse({meta:EMAIL_GALLERY_META,templates:EMAIL_GALLERY.map(({html,...t})=>t)});
  }
  if(req.method!=='POST')return jsonResponse({error:'method_not_allowed'},405);

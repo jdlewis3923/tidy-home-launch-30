@@ -53,7 +53,7 @@ export function renderLifecycleEmail(opts: {
     facts.push({ icon: f.icon, label: lang === 'es' ? f.es : f.en, value: f.fmt ? f.fmt(String(v)) : String(v) });
   }
 
-  const html = tidyEmailV2({
+  const html = tidyEmailV2({ member: true,
     lang,
     heading: heading ?? subject.replace(/^\[TEST\]\s*/, ''),
     previewText: subject.replace(/^\[TEST\]\s*/, ''),

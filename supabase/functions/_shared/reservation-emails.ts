@@ -44,7 +44,7 @@ export function reservationConfirmEmail(r: { first_name: string; services: strin
   const wl = r.waitlist_services.length
     ? `<p>The founding group for ${esc(r.waitlist_services.map(svcLabel).join(' and '))} is full, so you're first on the waitlist for it.</p>` : '';
   const subject = reserved.length ? `${r.first_name}, you're reserved` : `${r.first_name}, you're on the waitlist`;
-  const html = tidyEmailShell({
+  const html = tidyEmailShell({ member: true,
     heading: reserved.length ? "You're reserved." : "You're on the waitlist.",
     eyebrow: 'Founding member · visit reservation',
     previewText: `${startsLine(cfg, 'en', r.services, 'long', true)}.`,

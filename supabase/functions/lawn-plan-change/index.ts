@@ -87,7 +87,7 @@ async function tell(change: any, v: any) {
   const { data: row } = await admin.from('lawn_plan_notices').insert({ change_id: change.id, kind: v.kind, email: m.email, subject: n.subject, body: n.text }).select('id').single();
   try {
     const sent = await sendBrevoEmail({ to: { email: m.email, name: m.first_name }, marketing: false, subject: n.subject, label: 'lawn-size-notice',
-      htmlContent: tidyEmailShell({ heading: n.subject, eyebrow: 'Lawn Care', bodyHtml: `<p>${m.first_name},</p><p>${n.text}</p>`, ctaUrl: n.cta, ctaLabel: n.cta ? (m.es ? 'Revisar y confirmar' : 'Review and confirm') : undefined }) });
+      htmlContent: tidyEmailShell({ member: true, heading: n.subject, eyebrow: 'Lawn Care', bodyHtml: `<p>${m.first_name},</p><p>${n.text}</p>`, ctaUrl: n.cta, ctaLabel: n.cta ? (m.es ? 'Revisar y confirmar' : 'Review and confirm') : undefined }) });
     await admin.from('lawn_plan_notices').update({ email_status: sent.sent ? 'sent' : 'failed', email_error: sent.sent ? null : (sent.reason ?? 'send failed'), sent_at: sent.sent ? new Date().toISOString() : null }).eq('id', row?.id);
     if (!sent.sent) throw new Error(sent.reason ?? 'send failed');
     return 'sent';

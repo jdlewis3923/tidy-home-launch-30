@@ -58,7 +58,7 @@ export async function runSizeConfirmations(admin: any, now = new Date(), dryRun 
       // Email carries it alone without consent, alongside a text that waits past 24 hours, or if the text could not be queued.
       if (channel !== 'sms' || !ok) {
         const es = r.lang === 'es';
-        const html = tidyEmailShell({ heading: msg.subject, eyebrow: es ? 'Tu reserva' : 'Your reservation', bodyHtml: `<p>${esc(r.first_name ?? '')},</p><p>${esc(msg.text)}</p>`, ctaUrl: msg.cta, ctaLabel: msg.ctaLabel });
+        const html = tidyEmailShell({ member: true, heading: msg.subject, eyebrow: es ? 'Tu reserva' : 'Your reservation', bodyHtml: `<p>${esc(r.first_name ?? '')},</p><p>${esc(msg.text)}</p>`, ctaUrl: msg.cta, ctaLabel: msg.ctaLabel });
         const sent = await sendBrevoEmail({ to: { email: r.email, name: r.first_name ?? undefined }, marketing: false, subject: msg.subject, htmlContent: html, label: 'reservation-size-confirm', tags: ['reservation'], idempotencyKey: `size_confirm:${r.id}` });
         if (!sent.alreadySent) await logEmail(admin, 'reservation-size-confirm', r.email, msg.subject, sent, 'size-confirm');
         detail.email = sent.sent || sent.alreadySent ? 'sent' : `error:${sent.reason ?? 'send failed'}`;

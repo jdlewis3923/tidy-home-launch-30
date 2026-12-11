@@ -103,7 +103,7 @@ export async function afterVisitComplete(admin: any, visit: Visit, now = new Dat
 
     // 2. "How was your visit" email with the one-tap redo button.
     if (email) {
-      const html = tidyEmailShell({
+      const html = tidyEmailShell({ member: true,
         heading: 'How was your visit?',
         eyebrow: 'Your visit',
         previewText: 'One tap to rate it. Not right? We come back within 48 hours.',
@@ -163,7 +163,7 @@ async function queueAsk(admin: any, visit: Visit, kind: 'review' | 'referral', s
   // Review asks also go by email, released at the same moment, same one-tap link.
   let emailed = false;
   if (kind === 'review' && email) {
-    const html = tidyEmailShell({
+    const html = tidyEmailShell({ member: true,
       heading: 'Would you leave us a Google review?', eyebrow: 'One tap',
       bodyHtml: `<p>Hi ${first}, glad your Tidy visits are going well. A quick Google review helps your neighbors find us.</p>${emailButton(link, 'Leave a Google review')}`,
       artTopic: 'review',
@@ -193,7 +193,7 @@ export async function maybePromoteProPartner(admin: any, applicantId: string | n
     await sendBrevoEmail({
       to: TIDY_OWNER_EMAIL, marketing: false,
       subject: `${a?.first_name ?? 'A Pro'} ${a?.last_name?.[0] ?? ''}. is now a Pro Partner`,
-      htmlContent: tidyEmailShell({
+      htmlContent: tidyEmailShell({ member: true,
         heading: 'New Pro Partner', eyebrow: 'Pro Partner',
         bodyHtml: `<p>${a?.first_name ?? 'A Pro'} met all three conditions — 50 completed visits, a 4.8 average rating and 60 days active. The 10% raise applied automatically and starts on their next visit. Nothing for you to approve.</p>`,
         artTopic: 'report',

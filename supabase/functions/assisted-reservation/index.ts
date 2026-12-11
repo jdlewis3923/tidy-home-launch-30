@@ -42,7 +42,7 @@ async function send(row: Row, reminder: boolean, textNow = true): Promise<{ emai
   const es = row.lang === 'es'; const url = link(row.token, es); const total = row.monthly_cents / 100;
   const lines = row.payload.lines.map(l => `<p style="margin:0 0 8px"><b>${esc(NAME[l.service][es ? 1 : 0])}</b><br>${l.size === 'quote' ? (es ? 'Cotización personalizada' : 'Custom quote') : esc(priceLine(l.monthly, l.service === 'detailing' ? null : l.cadence as 'monthly' | 'biweekly' | 'weekly', es))}</p>`).join('');
   const subject = es ? 'Confirma tu reserva de Tidy' : 'Confirm your Tidy reservation';
-  const html = tidyEmailShell({
+  const html = tidyEmailShell({ member: true,
     heading: subject, eyebrow: es ? 'Reserva por teléfono' : 'Phone reservation',
     bodyHtml: `<p>${es ? `Hola ${esc(row.first_name)}, gracias por llamar. Este es el plan que preparamos contigo:` : `Hi ${esc(row.first_name)}, thanks for calling. Here is the plan we set up with you:`}</p>${lines}<p><b>Total: ${esc(totalLine(total, es))}</b></p><p>${es ? 'Un toque lo confirma. Sin tarjeta. Confirmaremos tu Pro, el día y tu primera visita antes de cualquier cobro. Este enlace vence en 7 días.' : "One tap confirms it. No card. We'll confirm your Pro, day and first visit before anything is charged. This link expires in 7 days."}</p>`,
     ctaUrl: url, ctaLabel: es ? 'Revisar y confirmar' : 'Review and confirm',

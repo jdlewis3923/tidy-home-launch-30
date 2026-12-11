@@ -25,7 +25,7 @@ export function nextdoorEmailBlock(code: string, lang: ShareLang, kind: 'reserve
 <div style="font:800 19px/1.25 ${FONT};color:#FFFFFF">${esc(headline)}</div>
 <div style="margin:8px 0 0;font:500 14px/1.5 ${FONT};color:#DCE6F5">${esc(line)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 0"><tr><td align="center">${emailImageButton(esc(share), NEXTDOOR.share[lang])}</td></tr></table>
-<div style="margin:12px 0 0;font:600 13px/1.4 ${FONT};color:#DCE6F5">${lang === 'es' ? 'Tu enlace' : 'Your link'}: <a href="${url}" style="color:#FBD24A;text-decoration:underline">${referralPath(code)}</a></div>
+<div style="margin:12px 0 0;font:600 13px/1.4 ${FONT};color:#DCE6F5">${lang === 'es' ? 'Tu enlace' : 'Your link'}: <a href="${url}" style="color:#FFFFFF;text-decoration:underline">${referralPath(code)}</a></div>
 </td></tr></table>`;
 }
 
@@ -36,7 +36,7 @@ export function recommendAskEmail(lang: ShareLang, first: string, code: string) 
   const q = rest.indexOf('?') + 1;
   return {
     subject: es ? '¿Recomendarías Tidy en Nextdoor?' : 'Would you recommend Tidy on Nextdoor?',
-    html: tidyEmailShell({
+    html: tidyEmailShell({ member: true,
       heading: glad, eyebrow: es ? 'Tu visita' : 'Your visit',
       previewText: rest,
       bodyHtml: `<p>${es ? 'Hola' : 'Hi'} ${esc(first)},</p>${nextdoorEmailBlock(code, lang, 'member', rest.slice(0, q), rest.slice(q).trim())}`,

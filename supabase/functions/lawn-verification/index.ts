@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
       const { data: row } = await admin.from('lawn_size_notices').insert({ reservation_id: r.id, kind: v.kind, email: r.email, subject: n.subject, body: n.text }).select('id').single();
       try {
         const sent = await sendBrevoEmail({ to: { email: r.email, name: r.first_name }, marketing: false, subject: n.subject, label: 'lawn-size-notice',
-          htmlContent: tidyEmailShell({ heading: n.subject, eyebrow: 'Lawn Care', bodyHtml: `<p>${r.first_name},</p><p>${n.text}</p>`, ctaUrl: n.cta, ctaLabel: n.cta ? (r.lang === 'es' ? 'Revisar y confirmar' : 'Review and confirm') : undefined }) });
+          htmlContent: tidyEmailShell({ member: true, heading: n.subject, eyebrow: 'Lawn Care', bodyHtml: `<p>${r.first_name},</p><p>${n.text}</p>`, ctaUrl: n.cta, ctaLabel: n.cta ? (r.lang === 'es' ? 'Revisar y confirmar' : 'Review and confirm') : undefined }) });
         email_status = sent.sent ? 'sent' : 'failed';
         await admin.from('lawn_size_notices').update({ email_status, email_error: sent.sent ? null : (sent.reason ?? 'send failed'), sent_at: sent.sent ? new Date().toISOString() : null }).eq('id', row?.id);
         if (!sent.sent) throw new Error(sent.reason ?? 'send failed');

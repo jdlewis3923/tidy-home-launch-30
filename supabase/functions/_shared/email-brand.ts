@@ -1,4 +1,4 @@
-import { emailV2Frame, emailLockup, emailRuleRow, emailImageButton, EMAIL_LOCKUP } from './email-v2-layout.ts';
+import { emailV2Frame, emailLockup, emailRuleRow, emailImageButton, emailTaglineRow, emailFooterLinks, EMAIL_LOCKUP } from './email-v2-layout.ts';
 import { extractEmailContent, templateMergeTokens } from './email-html.ts';
 /**
  * Tidy's single email design system — dark-first (navy) since Dec 10 2026, so phone email apps don't recolor it.
@@ -42,10 +42,39 @@ export const visitEmailArt = (lang: 'en' | 'es' = 'en'): TidyEmailArt => ({
   image: PHOTO_BASE + 'cleaning.jpg', label: 'Your visit',
   alt: lang === 'es' ? 'Una sala limpia y luminosa' : 'A bright, clean living room',
 });
-/** Refresh only the owner-approved assets in previously rendered emails; keep layout and merge fields intact. */
-export function refreshEmailAssets(html: string): string {
-  if (html.includes('data-tidy-paperwork="true"')) return html;
-  const art = visitEmailArt(/<html\b[^>]*lang=["']es["']/i.test(html) ? 'es' : 'en');
+const OLD_TAGLINE = /<tr><td class="pad" style="padding:16px 28px"><span class="f" style="font:900 22px\/1\.1 Montserrat,Arial,sans-serif;color:#FFFFFF;text-transform:uppercase">(More life\.|Más vida\.)<\/span> <span class="f" style="font:900 22px\/1\.1 Montserrat,Arial,sans-serif;color:#F5C400;text-transform:uppercase">[^<]*<\/span><\/td><\/tr>/;
+const OLD_FOOT_LINKS = /<a href="(tel:[^"]+)" style="color:#F5C400;text-decoration:none;font-weight:700">\(786\) 829-1141<\/a> &nbsp;·&nbsp; <a href="https:\/\/jointidy\.co" style="color:#F5C400;text-decoration:none;font-weight:700">jointidy\.co<\/a>/;
+/** Any earlier yellow table button: the shell's own, or the lighter ones older hosted templates carry. */
+const OLD_BUTTON = /<table role="presentation"(?: width="100%")? cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td(?: align="center")? bgcolor="#(?:F5C400|F5C518|FFCC00|FCCC00)" style="[^"]*"><a href="([^"]*)" style="[^"]*">([^<]*)<\/a><\/td><\/tr><\/table>/gi;
+const OLD_ICONS: Record<string, string> = { shield: 'shield', headset: 'headset', coins: 'coins', payouts: 'wallet', rates: 'tag', areas: 'map', work: 'briefcase' };
+const LEGACY_REPO = /https:\/\/raw\.githubusercontent\.com\/jdlewis3923\/tidy-home-launch-30\/main\//;
+/** Earlier light-framed emails are rebuilt in the dark frame; their message, links and merge fields are carried over untouched. */
+function reframeLegacyV2(html: string): string {
+  const start = html.indexOf('<tr><td class="pad" style="padding:28px 28px 8px">'), end = html.lastIndexOf('<!-- Footer -->');
+  if (start < 0 || end < start) return html;
+  const lang = /<html\b[^>]*lang=["']es["']/i.test(html) ? 'es' : 'en';
+  const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? 'Tidy Home Concierge';
+  const preview = html.match(/<div style="display:none;max-height:0;overflow:hidden;opacity:0">([\s\S]*?)<\/div>/)?.[1] ?? title;
+  const middle = html.slice(start, end)
+    .replace(new RegExp(LEGACY_REPO.source + 'icon-(\\w+)\\.png', 'g'), (m, n: string) => OLD_ICONS[n] ? `${EMAIL_ICON_BASE}${OLD_ICONS[n]}.png` : m)
+    .replace(new RegExp(LEGACY_REPO.source + 'hero-home\\.jpg', 'g'), PHOTO_BASE + 'home-brand-v1.jpg')
+    .replace(OLD_BUTTON, (_m, url: string, label: string) => emailButton(url, label.replace(/\s*&rarr;\s*$/, '').trim()))
+    // Fixed desktop widths from the old frame would push a phone screen sideways.
+    .replace(/\bwidth="(\d{3,})"/g, (m, n: string) => Number(n) >= 300 ? 'width="100%"' : m)
+    .replace(/([;"])\s*width\s*:\s*(\d{3,})px/g, (m, q: string, n: string) => Number(n) >= 300 ? `${q}width:100%;max-width:${n}px` : m);
+  const picked = pickEmailArt(`${title} ${preview}`.replace(/\{\{[\s\S]*?\}\}/g, ' '));
+  const hero = picked.image === visitEmailArt().image ? visitEmailArt(lang) : picked;
+  const banner = emailServiceBanner(`${title} ${middle.replace(/\{\{[\s\S]*?\}\}/g, ' ')}`, hero.image, lang === 'es');
+  const out = emailV2Frame({ lang, logo: TIDY_LOGO, viewUrl: TIDY_SITE, preview, heading: title, hero, introHtml: '', member: true, middleHtml: banner + middle });
+  const kept = templateMergeTokens(out);
+  return templateMergeTokens(html).every((t) => kept.includes(t)) ? out : html;
+}
+/** Bring previously rendered emails up to the current brand pieces; keep the message and merge fields intact. */
+export function refreshEmailAssets(input: string): string {
+  if (input.includes('data-tidy-paperwork="true"')) return input;
+  const html = input.includes('data-tidy-designed="reservation-v2"') && !input.includes('data-tidy-dark=') ? reframeLegacyV2(input) : input;
+  const es = /<html\b[^>]*lang=["']es["']/i.test(html);
+  const art = visitEmailArt(es ? 'es' : 'en');
   return html.replace(/<img\b[^>]*>/gi, tag => {
     const src = tag.match(/\bsrc="([^"]*)"/i)?.[1];
     if (src !== PHOTO_BASE + 'visit.jpg' && src !== PHOTO_BASE + 'visit-brand-v1.jpg') return tag;
@@ -56,7 +85,11 @@ export function refreshEmailAssets(html: string): string {
     .replace(OLD_HEADER, emailLockup())
     .replace(OLD_HERO_RULE, (_m, a: string, b: string) => `${a}${b}\n${emailRuleRow()}`)
     .split(OLD_FOOT_RULE).join(`${emailRuleRow()}\n<tr><td class="pad" style="padding:22px 28px 28px">`)
-    .replace(OLD_PILL, (_m, text: string) => emailPill(text));
+    .replace(OLD_PILL, (_m, text: string) => emailPill(text))
+    .replace(OLD_TAGLINE, () => emailTaglineRow(es))
+    .replace(OLD_FOOT_LINKS, (_m, tel: string) => emailFooterLinks(tel))
+    .replace(OLD_BUTTON, (_m, url: string, label: string) => emailButton(url, label.replace(/\s*&rarr;\s*$/, '').trim()))
+    .split('.v2-content a{color:#F5C400}').join('.v2-content a{color:#FFFFFF}');
 }
 export const isReservationDesigned = (html: string): boolean => html.includes('data-tidy-designed="reservation-v2"') && (html.includes(EMAIL_LOCKUP) || html.includes(TIDY_LOGO));
 
@@ -80,7 +113,7 @@ const ART: Array<{ match: RegExp; art: TidyEmailArt }> = [
   { match: /(founding.full|waitlist|founding (?:spot|perks)|bundle|gift|regalo|lista de espera)/i, art: photo('community', 'Your Tidy community', 'Two neighbors sitting together in a backyard') },
   { match: /(digest|report|summary|kpi|metrics|snapshot|resumen)/i, art: photo('report', 'Your snapshot', 'A laptop on a desk') },
   { match: /(review|rating|feedback|referral|refer a|neighbor|reseña|recomienda)/i, art: photo('community', 'Your neighbors', 'Two neighbors sitting together in a backyard') },
-  { match: /(contract|agreement|signed|signature|firma)/i, art: photo('contract', 'Contractor agreement', 'A hand signing a document') },
+  { match: /(contract|agreement|signed|signature|\bfirma\b)/i, art: photo('contract', 'Contractor agreement', 'A hand signing a document') },
   { match: /(badge photo|badge_photo|photo retake|photo_retake|retake|foto de (?:perfil|identificación))/i, art: photo('photo', 'Badge photo', 'A camera tripod in a photo studio') },
   { match: /(background check|checkr|screening)/i, art: photo('verify', 'Background check', 'A checklist on a clipboard beside a laptop') },
   { match: /(insurance|coi|certificate|liability)/i, art: photo('verify', 'Insurance', 'A checklist on a clipboard beside a laptop') },
@@ -146,6 +179,8 @@ export function emailFactsCard(facts: TidyEmailFact[]): string {
 }
 
 export interface TidyEmailShellOptions {
+  /** Member/customer email: adds a credited service photo where the copy names a service, and draws lists as a checklist. */
+  member?: boolean;
   /** Icon tiles shown above the body copy. */
   facts?: TidyEmailFact[];
   heading?: string;
@@ -163,7 +198,7 @@ export interface TidyEmailShellOptions {
 export function emailButton(url:string,label:string):string {
  const img=emailImageButton(url,label);
  if(img)return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center">${img}</td></tr></table>`;
- return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center" bgcolor="#F5C400" style="background:#F5C400;border-radius:12px"><a href="${url}" style="display:block;padding:20px 24px;font:900 20px Montserrat,Arial,sans-serif;color:#06122A;text-decoration:none;text-transform:uppercase;letter-spacing:0.3px">${label} &rarr;</a></td></tr></table>`;
+ return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center" bgcolor="#F5C518" style="background-color:#F5C518;border-radius:12px"><a href="${url}" style="display:block;padding:20px 24px;font:900 20px Montserrat,Arial,sans-serif;color:#0B1F3A;text-decoration:none;text-transform:uppercase;letter-spacing:0.3px">${label} &rarr;</a></td></tr></table>`;
 }
 
 /** Image fills also work when a phone client strips CSS gradients.
@@ -208,10 +243,24 @@ export function emailV2Summary(title:string,facts:TidyEmailFact[]):string {
  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#132B4F" style="background:#132B4F;border-radius:14px"><tr><td bgcolor="#1E6BF0" style="background:#1E6BF0;border-radius:14px 14px 0 0;padding:14px 20px;font:900 14px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#FFFFFF">${title}</td></tr>${facts.map(f=>`<tr><td style="padding:14px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="40" valign="top"><img src="${EMAIL_ICON_BASE}${v2Icon[f.icon]}.png" width="28" height="28" alt="" style="display:block;border:0"></td><td style="padding-left:6px;font:700 14px/1.35 Montserrat,Arial,sans-serif;color:#0B1F3A">${f.label}<br><span style="font-weight:500;color:#334155">${f.value}</span></td></tr></table></td></tr>`).join('')}</table>`;
 }
 export function emailV2Scope(opts:Pick<TidyEmailV2Options,'included'|'notIncluded'|'needs'|'lang'>):string {
- const es=opts.lang==='es',list=(items:string[]|undefined)=>`<ul style="padding-left:18px;font:500 14px/1.5 Montserrat,Arial,sans-serif;color:#1F2937">${(items??[]).map(i=>`<li>${i}</li>`).join('')}</ul>`;
- const cards=opts.included?.length||opts.notIncluded?.length?`<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="stack" width="49%" valign="top" bgcolor="#F1F5FB" style="background:#F1F5FB;border-radius:12px;padding:18px 20px;font:800 17px Montserrat,Arial,sans-serif;color:#0B1F3A">${es?'INCLUIDO':'INCLUDED'}${list(opts.included)}</td><td class="hide-m" width="2%">&nbsp;</td><td class="stack" width="49%" valign="top" bgcolor="#F1F5FB" style="background:#F1F5FB;border-radius:12px;padding:18px 20px;font:800 17px Montserrat,Arial,sans-serif;color:#0B1F3A">${es?'NO INCLUIDO':'NOT INCLUDED'}${list(opts.notIncluded)}</td></tr></table></td></tr>`:'';
- const needs=opts.needs?.length?`<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FEF7D9" style="background:#FEF7D9;border-radius:12px"><tr><td class="stack" style="padding:20px;font:italic 800 21px Montserrat,Arial,sans-serif;color:#0B1F3A">${es?'DEBES':'YOU NEED TO'}</td>${opts.needs.map(n=>`<td class="stack" style="padding:14px;border-left:1px solid #EADFAE;font:500 14px/1.3 Montserrat,Arial,sans-serif;color:#1F2937"><img src="${EMAIL_ICON_BASE}${n.icon}.png" width="26" height="26" alt="" style="display:block;margin-bottom:6px">${n.text}</td>`).join('')}</tr></table></td></tr>`:'';
- return cards+needs;
+ const es=opts.lang==='es',ic=(n:string,z:number)=>`<img src="${EMAIL_ICON_BASE}${n}.png" width="${z}" height="${z}" alt="" style="display:block;border:0">`;
+ const card=(title:string,items:string[]|undefined,ok:boolean)=>items?.length?`<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="100%" valign="top" bgcolor="#F1F5FB" style="background:#F1F5FB;border-radius:12px;padding:18px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td>${ic(ok?'checkcircle':'ban',26)}</td><td style="padding-left:10px;font:800 17px Montserrat,Arial,sans-serif;letter-spacing:2px;color:#0B1F3A">${title}</td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:10px">${items.map(t=>ok?`<tr><td width="26" valign="top" style="padding:4px 0">${ic('check',20)}</td><td style="padding:4px 0;font:500 14px/1.4 Montserrat,Arial,sans-serif;color:#1F2937">${t}</td></tr>`:`<tr><td width="18" valign="top" style="padding:3px 0;font:500 14px Montserrat,Arial,sans-serif;color:#1F2937">&bull;</td><td style="padding:3px 0;font:500 14px/1.4 Montserrat,Arial,sans-serif;color:#1F2937">${t}</td></tr>`).join('')}</table></td></tr></table></td></tr>`:'';
+ const needs=opts.needs?.length?`<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FEF7D9" style="background:#FEF7D9;border-radius:12px"><tr><td width="100%" style="padding:20px 14px 8px 24px;font:italic 800 21px Montserrat,Arial,sans-serif;color:#0B1F3A">${es?'DEBES':'YOU NEED TO'}</td></tr>${opts.needs.map(n=>`<tr><td width="100%" style="padding:8px 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="32" valign="top" style="width:32px">${ic(n.icon,32)}</td><td valign="middle" style="padding-left:12px;font:500 14px/1.4 Montserrat,Arial,sans-serif;color:#1F2937">${n.text}</td></tr></table></td></tr>`).join('')}<tr><td height="14" style="font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>`:'';
+ return card(es?'INCLUIDO':'INCLUDED',opts.included,true)+card(es?'NO INCLUIDO':'NOT INCLUDED',opts.notIncluded,false)+needs;
+}
+/** Credited real service photo (PHOTO-CREDITS.md) for member emails whose copy names a service the hero does not already show. */
+const SERVICE_BANNERS:Array<[RegExp,string,string,string]>=[
+ [/\b(?:lawn|mow(?:ing|ed)?|turf|yard|grama)\b/i,'lawn','A freshly cut lawn in front of a white home','Grama recién cortada frente a una casa blanca'],
+ [/\b(?:clean(?:ing|ed|s)?|limpieza)\b/i,'cleaning','A bright, clean kitchen','Una cocina limpia y luminosa'],
+];
+export function emailServiceBanner(copy:string,heroImage:string,es:boolean):string {
+ const text=copy.replace(/<[^>]+>/g,' ');
+ for(const [re,key,en,sp] of SERVICE_BANNERS){
+  if(!re.test(text))continue;
+  if(heroImage.includes(`/${key}`)||heroImage.includes(`%2F${key}`))return '';
+  return `<tr data-tidy-service-photo="${key}"><td class="pad" style="padding:22px 28px 0;font-size:0;line-height:0"><img data-tidy-photo="1" data-brand-edit="true" src="${PHOTO_BASE}includes-${key}-20261211.jpg" width="584" alt="${es?sp:en}" style="display:block;width:100%;height:auto;border:0;border-radius:14px"></td></tr>`;
+ }
+ return '';
 }
 export function tidyEmailV2(opts:TidyEmailV2Options):string {
   const lang=opts.lang??'en',es=lang==='es',topic=opts.artTopic??`${opts.heading??''} ${opts.eyebrow??''} ${opts.previewText??''}`;
@@ -220,12 +269,13 @@ export function tidyEmailV2(opts:TidyEmailV2Options):string {
  const highlight=opts.highlight?emailPill(opts.highlight):'';
  const intro=opts.rawIntroHtml??`${opts.eyebrow?`<div style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${opts.eyebrow}</div>`:''}${opts.heading?`<h1 class="h1" style="margin:10px 0 8px;font:800 40px/1.08 Montserrat,Arial,sans-serif;color:#0B1F3A">${opts.heading}</h1>`:''}${highlight}<div style="margin-top:18px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${opts.bodyHtml??''}</div>`;
  const facts=opts.facts??[];const summary=opts.rawSummaryHtml??(facts.length?emailV2Summary(opts.summaryTitle??(es?'RESUMEN':'SUMMARY'),facts):'');
+ const banner=opts.member&&!opts.minimal&&!opts.fluidReservation?emailServiceBanner(`${opts.heading??''} ${opts.eyebrow??''} ${opts.bodyHtml??''} ${opts.rawIntroHtml??''}`,art.image,es):'';
  const cta=opts.ctaUrl?`<tr><td align="center" style="padding:24px 28px 26px">${emailButton(opts.ctaUrl,opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy'))}</td></tr>`:'';
- return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:art,minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
+ return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:art,minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:banner+(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,member:opts.member,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
 }
 /** Compatibility entry point: all existing callers now render V2, without changing delivery logic. */
 export function tidyEmailShell(opts:TidyEmailShellOptions):string {
- const es=/[áéíóúñ¿¡]|(?:tu visita|tu plan|bienvenid|confirma|reserva)/i.test(`${opts.heading??''} ${opts.eyebrow??''}`);
+ const es=/[áéíóúñ¿¡]|\b(?:tu visita|tu plan|bienvenid[oa]s?|confirma|reserva)\b/i.test(`${opts.heading??''} ${opts.eyebrow??''}`);
  return tidyEmailV2({...opts,lang:es?'es':'en',bodyHtml:opts.bodyHtml,minimal:/password|magic link|reset|sign.in link|contraseña|enlace de acceso/i.test(opts.heading??'')});
 }
 export function ensureTidyEmailBranding(html:string,subject?:string):string {

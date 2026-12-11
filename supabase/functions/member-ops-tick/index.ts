@@ -137,7 +137,7 @@ Deno.serve(withCronCompletion(async (req) => {
             to: [{ email }],
             marketing: false,
             subject: n.title,
-            htmlContent: tidyEmailShell({
+            htmlContent: tidyEmailShell({ member: true,
               heading: esc(n.title),
               eyebrow: 'Tidy Home Concierge',
               artTopic: n.kind.startsWith('car_wash') ? 'car care' : 'visit',
