@@ -11,10 +11,12 @@ import { loadLaunchConfig } from '../_shared/launch-config.ts';
 import { logIntegrationEvent } from '../_shared/integration-log.ts';
 import { sha256 } from '../_shared/social-publish-policy.ts';
 import { linkedinPayload } from '../_shared/linkedin-contract.ts';
+import { carouselSlideUrls, combinedHash, fbMultiPhotoPost, fbUnpublishedPhoto, igCarouselChild, igCarouselParent, linkedinDocumentPost, linkedinDocumentTitle, linkedinGatewayPath, linkedinPollPost, pollAsText, LINKEDIN_VERSION, STORED_PDF, type Poll } from '../_shared/social-formats.ts';
+const LINKEDIN_GATEWAY='https://connector-gateway.lovable.dev/linkedin';
 const graph = 'https://graph.facebook.com/v19.0';
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
-const Body=z.object({action:z.enum(['publish','audit','dry_run','history','status','linkedin_test','linkedin_live_photo','linkedin_live_text','linkedin_enable']).default('publish'),post_id:z.string().uuid().optional()});
-type Post={id:string;channel:string;caption:string;template_copy:string|null;image_url:string|null;image_hash:string|null;scheduled_for:string|null;post_number:number|null;media_kind?:string;is_test:boolean;external_post_id:string|null;posted_at:string|null};
+const Body=z.object({action:z.enum(['publish','audit','dry_run','history','status','linkedin_test','linkedin_live_photo','linkedin_live_text','linkedin_enable','verify_formats']).default('publish'),post_id:z.string().uuid().optional()});
+type Post={id:string;channel:string;caption:string;template_copy:string|null;image_url:string|null;image_hash:string|null;scheduled_for:string|null;post_number:number|null;media_kind?:string;format?:string|null;slides?:unknown;poll?:Poll|null;document_url?:string|null;is_test:boolean;external_post_id:string|null;posted_at:string|null};
 Deno.serve(withCronCompletion(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
  const cron=await isCronAuthorized(req); const auth=cron?null:await requireServiceOrAdmin(req);
@@ -56,6 +58,35 @@ Deno.serve(withCronCompletion(async req=>{
   const response=await fetch(`${graph}/${path}`,body?{method:'POST',body:new URLSearchParams({...body,access_token:token})}:{headers:{Authorization:`Bearer ${token}`}});
   if(!response.ok)throw new Error(`Meta [${response.status}]: ${await response.text()}`);
   const result=await response.json();if(result.error)throw new Error(`Meta: ${JSON.stringify(result.error)}`);return result;
+ };
+ // Instagram prepares each image before it can be published; an image that is not ready in time is held, never guessed.
+ const igReady=async(id:string,token:string)=>{
+  for(let attempt=0;attempt<12;attempt++){
+   const state=await api(`${id}?fields=status_code`,token);
+   if(state.status_code==='FINISHED')return;if(state.status_code==='ERROR')throw new Error('Instagram image processing failed');
+   await new Promise(resolve=>setTimeout(resolve,2000));
+  }
+  throw new Error('Instagram image not ready; held for manual review');
+ };
+ const pdf=async(u:string|null|undefined)=>{
+  if(!u||!STORED_PDF.test(u))throw new Error('Document must be a stored PDF');
+  const r=await fetch(u,{redirect:'error'});if(!r.ok)throw new Error(`Document unavailable [${r.status}]`);
+  if(!(r.headers.get('content-type')??'').startsWith('application/pdf'))throw new Error('Not a PDF');
+  const bytes=await r.arrayBuffer();if(bytes.byteLength>50*1024*1024)throw new Error('Document too large');return bytes;
+ };
+ // LinkedIn polls and documents need the LinkedIn connection plus the page to post as (app_settings.linkedin_api_author). Null means not connected.
+ const linkedinApi=async()=>{
+  const lov=Deno.env.get('LOVABLE_API_KEY'),conn=Deno.env.get('LINKEDIN_API_KEY');
+  const {data}=await sb.from('app_settings').select('value').eq('key','linkedin_api_author').maybeSingle();
+  const author=typeof data?.value==='string'?data.value:'';
+  if(!lov||!conn||!/^urn:li:(organization|person):[A-Za-z0-9_-]+$/.test(author))return null;
+  const call=async(path:string,init:RequestInit)=>{
+   const r=await fetch(`${LINKEDIN_GATEWAY}/${path}`,{...init,headers:{Authorization:`Bearer ${lov}`,'X-Connection-Api-Key':conn,'LinkedIn-Version':LINKEDIN_VERSION,'X-Restli-Protocol-Version':'2.0.0',...(init.headers as Record<string,string>|undefined??{})}});
+   const text=await r.text();if(!r.ok)throw new Error(`LinkedIn [${r.status}]: ${text.slice(0,600)}`);
+   let body:Record<string,unknown>={};try{body=text?JSON.parse(text):{};}catch{/* empty or non-JSON success */}
+   return {headers:r.headers,body};
+  };
+  return {author,call};
  };
  const cfg=await loadLaunchConfig(sb);
  const render=(p:Post)=>renderTemplate(p.template_copy??p.caption,{launch:cfg.cleaning?.first_visit_date??null,conversion:cfg.cleaning?.conversion_date??null,carLaunch:cfg.car?.first_visit_date??null,hangerDrop1:(cfg.global?.hanger_drops??[]).map(d=>d.start).sort()[0]??null,datesPublic:cfg.global?.start_date_public===true},etDate(p.scheduled_for??new Date().toISOString()));
@@ -141,6 +172,46 @@ Deno.serve(withCronCompletion(async req=>{
    }
    return json({run,timeline,no_provider_calls:true});
   }
+  if(action==='verify_formats'){
+   // Checks a carousel, document or poll against the real services and publishes nothing: Instagram containers are never
+   // published and expire, Facebook uploads are hidden and removed again, LinkedIn only opens an upload.
+   if(!post_id)return json({error:'post_id required'},400);
+   const {data:row,error:rowError}=await sb.from('social_launch_posts').select('*').eq('id',post_id).maybeSingle();if(rowError)throw rowError;
+   if(!row)return json({error:'Post not found'},404);
+   const p=row as Post;const out:Record<string,unknown>={post_id,channel:p.channel,format:p.format,published:false};
+   if(p.channel==='meta_combined'&&p.format==='carousel'){
+    const slides=carouselSlideUrls(p.slides);
+    for(const u of slides){const s=await image(u);if(s.type!=='image/jpeg')throw new Error('Carousel slides must be JPEG');}
+    const token=await vault('meta_fb_page_access_token'),fb=await vault('meta_fb_page_id'),ig=await vault('meta_ig_user_id');
+    if(!token||!fb||!ig)return json({error:'Meta connection unavailable'},409);
+    try{
+     const kids:string[]=[];for(const u of slides){const c=await api(`${ig}/media`,token,igCarouselChild(u));await igReady(c.id,token);kids.push(c.id);}
+     const parent=await api(`${ig}/media`,token,igCarouselParent(kids,instagramVersion(render(p))));await igReady(parent.id,token);
+     out.instagram={slides:kids.length,container_ready:true};
+    }catch(e){out.instagram={error:String(e)};}
+    const ids:string[]=[];let hidden:string|null=null;
+    try{
+     for(const u of slides){const ph=await api(`${fb}/photos`,token,fbUnpublishedPhoto(u,true));ids.push(ph.id);}
+     const made=await api(`${fb}/feed`,token,fbMultiPhotoPost(ids,render(p),false));hidden=made.id;
+     out.facebook={slides:ids.length,hidden_post_built:!!hidden};
+    }catch(e){out.facebook={slides_uploaded:ids.length,error:String(e)};}
+    const remove=async(id:string)=>(await fetch(`${graph}/${id}`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}})).ok;
+    let removed=0;if(hidden&&await remove(hidden))removed++;for(const id of ids)if(await remove(id))removed++;
+    out.facebook_cleanup={removed,of:ids.length+(hidden?1:0)};
+   }else if(p.channel==='linkedin'&&(p.format==='document'||p.format==='poll')){
+    const li=await linkedinApi();
+    if(!li)out.linkedin='not_connected';
+    else try{
+     const me=await li.call('v2/userinfo',{method:'GET'});out.linkedin={connected_as:me.body.name??null,posts_as:li.author};
+     if(p.format==='document'){
+      await pdf(p.document_url);
+      const init=await li.call('rest/documents?action=initializeUpload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initializeUploadRequest:{owner:li.author}})});
+      out.linkedin_document_upload_opened=!!(init.body.value as {uploadUrl?:string}|undefined)?.uploadUrl;
+     }else if(p.poll)linkedinPollPost(li.author,render(p),p.poll);
+    }catch(e){out.linkedin_error=String(e);}
+   }else out.note='This format uses the single-image or text path';
+   return json(out);
+  }
   const liveKind=action==='linkedin_live_photo'?'photo':action==='linkedin_live_text'?'text':null;
   const {data:posts,error}=liveKind?await sb.rpc('linkedin_prepare_live_test',{_kind:liveKind}):await sb.rpc('claim_due_social_posts',{_limit:1,_only:post_id??null});if(error)throw error;
   const results=[];
@@ -148,7 +219,18 @@ Deno.serve(withCronCompletion(async req=>{
     try{
      if(p.channel==='nextdoor')continue; // manual-only; never auto-posted
      const textOnly=p.channel==='linkedin' && p.media_kind==='text';
-     const im=textOnly?{hash:'',type:null,bytes:new ArrayBuffer(0)}:await image(p.image_url);const caption=render(p);if(/\{(?:LAUNCH|CONVERT)\}/.test(caption))throw new Error('Launch date missing');
+     const carousel=p.channel==='meta_combined'&&p.format==='carousel'?carouselSlideUrls(p.slides):null;
+     const li=p.channel==='linkedin'&&(p.format==='document'||p.format==='poll')?await linkedinApi():null;
+     if(p.channel==='linkedin'&&p.format==='document'&&!li)throw new Error('LinkedIn is not connected for document posts; this post was held, not sent');
+     let im:{hash:string;type:string|null;bytes:ArrayBuffer};
+     if(carousel){
+      const parts:string[]=[];for(const u of carousel){const s=await image(u);if(s.type!=='image/jpeg')throw new Error('Carousel slides must be JPEG');parts.push(s.hash);}
+      im={hash:await combinedHash(parts),type:'image/jpeg',bytes:new ArrayBuffer(0)};
+     }else im=textOnly?{hash:'',type:null,bytes:new ArrayBuffer(0)}:await image(p.image_url);
+     const firstImage=carousel?carousel[0]:p.image_url??'';
+     const base=render(p);if(/\{(?:LAUNCH|CONVERT)\}/.test(base))throw new Error('Launch date missing');
+     // A poll without the LinkedIn connection goes out as a text post: the same caption followed by the options.
+     const caption=p.format==='poll'&&p.poll&&!li?pollAsText(base,p.poll):base;
      const targets=platforms(p.channel);
      const needsMeta=targets.some(t=>t==='facebook'||t==='instagram');
      const token=needsMeta?await vault('meta_fb_page_access_token'):null;
@@ -161,7 +243,7 @@ Deno.serve(withCronCompletion(async req=>{
      if(targets.includes('facebook')&&!fb)throw new Error('Facebook page missing');
      if(targets.includes('instagram')&&!ig)throw new Error('Instagram account missing');
      // Instagram publishes a JPEG derived from the locked image; Facebook keeps the original.
-     const igImage=targets.includes('instagram')?(im.type==='image/jpeg'?{url:p.image_url??'',hash:im.hash}:await instagramJpeg(im.bytes)):null;
+     const igImage=targets.includes('instagram')?(im.type==='image/jpeg'?{url:firstImage,hash:im.hash}:await instagramJpeg(im.bytes)):null;
      let linkedinImage={url:p.image_url??'',hash:im.hash};
      if(p.channel==='linkedin'&&!textOnly&&im.type!=='image/jpeg'){
       const img=await Image.decode(new Uint8Array(im.bytes));const jpg=await img.encodeJPEG(90);
@@ -171,7 +253,7 @@ Deno.serve(withCronCompletion(async req=>{
      }
      for(const platform of targets){
       const copy=platform==='instagram'?instagramVersion(caption):caption;
-      const platformImage=platform==='instagram'?igImage:platform==='linkedin'?linkedinImage:{url:p.image_url??'',hash:im.hash};
+      const platformImage=platform==='instagram'?igImage:platform==='linkedin'?linkedinImage:{url:firstImage,hash:im.hash};
       if(!platformImage)throw new Error('Platform image missing');
       const {data:r,error:reserveError}=await sb.rpc('social_reserve_publish',{_id:p.id,_platform:platform,_caption:copy,_image_hash:platformImage.hash,_image_url:platformImage.url});if(reserveError)throw reserveError;
       const reservation=r as {ok:boolean;reason?:string;ledger_id:string;image_url:string;caption:string};
@@ -180,8 +262,30 @@ Deno.serve(withCronCompletion(async req=>{
       try{
        if(platform==='facebook'){
         if(!token)throw new Error('Meta token missing');
-        const response=await api(`${fb}/photos`,token,{url:reservation.image_url,caption:reservation.caption});id=response.post_id??response.id;
+        if(carousel){
+         // Each slide is uploaded hidden, then one post attaches them in order.
+         const ids:string[]=[];for(const u of carousel){const ph=await api(`${fb}/photos`,token,fbUnpublishedPhoto(u));if(!ph.id)throw new Error('Facebook slide upload failed');ids.push(ph.id);}
+         const response=await api(`${fb}/feed`,token,fbMultiPhotoPost(ids,reservation.caption));id=response.id;
+        }else{const response=await api(`${fb}/photos`,token,{url:reservation.image_url,caption:reservation.caption});id=response.post_id??response.id;}
        }else if(platform==='linkedin'){
+        if(li){
+         let content:unknown;
+         if(p.format==='poll'&&p.poll)content=linkedinPollPost(li.author,reservation.caption,p.poll);
+         else{
+          const bytes=await pdf(p.document_url);
+          const init=await li.call('rest/documents?action=initializeUpload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initializeUploadRequest:{owner:li.author}})});
+          const slot=init.body.value as {uploadUrl?:string;document?:string}|undefined;if(!slot?.uploadUrl||!slot.document)throw new Error('LinkedIn did not open a document upload');
+          await li.call(linkedinGatewayPath(slot.uploadUrl),{method:'PUT',headers:{'Content-Type':'application/pdf'},body:bytes});
+          content=linkedinDocumentPost(li.author,reservation.caption,slot.document,linkedinDocumentTitle(p.slides));
+         }
+         const made=await li.call('rest/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(content)});
+         const urn=made.headers.get('x-restli-id')??made.headers.get('x-linkedin-id')??(typeof made.body.id==='string'?made.body.id:null);
+         if(!urn)throw new Error('LinkedIn did not return a post ID');id=urn;
+         const {data:receipt,error:receiptError}=await sb.from('social_delivery_tokens').insert({ledger_id:reservation.ledger_id}).select('token').single();if(receiptError)throw receiptError;
+         const {error:confirmError}=await sb.rpc('linkedin_confirm_receipt',{_post:p.id,_token:receipt.token,_urn:urn,_url:`https://www.linkedin.com/feed/update/${urn}`});if(confirmError)throw confirmError;
+         await logIntegrationEvent({source:'internal',event:'linkedin_api_publish',status:'success'});
+         continue;
+        }
         if(!linkedinHook)throw new Error('LinkedIn hook missing');
         const {data:receipt,error:receiptError}=await sb.from('social_delivery_tokens').insert({ledger_id:reservation.ledger_id}).select('token').single();if(receiptError)throw receiptError;
         const callbackUrl=`${url}/functions/v1/linkedin-delivery?receipt=${receipt.token}`;
@@ -194,14 +298,13 @@ Deno.serve(withCronCompletion(async req=>{
         continue;
        }else{
         if(!token)throw new Error('Meta token missing');
-        const container=await api(`${ig}/media`,token,{image_url:reservation.image_url,caption:reservation.caption});if(!container.id)throw new Error('Instagram container missing');
-        let ready=false;
-        for(let attempt=0;attempt<12;attempt++){
-         const state=await api(`${container.id}?fields=status_code`,token);
-         if(state.status_code==='FINISHED'){ready=true;break;}if(state.status_code==='ERROR')throw new Error('Instagram image processing failed');
-         await new Promise(resolve=>setTimeout(resolve,2000));
-        }
-        if(!ready)throw new Error('Instagram image not ready; held for manual review');
+        let container:{id?:string};
+        if(carousel){
+         const kids:string[]=[];for(const u of carousel){const c=await api(`${ig}/media`,token,igCarouselChild(u));if(!c.id)throw new Error('Instagram slide missing');await igReady(c.id,token);kids.push(c.id);}
+         container=await api(`${ig}/media`,token,igCarouselParent(kids,reservation.caption));
+        }else container=await api(`${ig}/media`,token,{image_url:reservation.image_url,caption:reservation.caption});
+        if(!container.id)throw new Error('Instagram container missing');
+        await igReady(container.id,token);
         const response=await api(`${ig}/media_publish`,token,{creation_id:container.id});id=response.id;
        }
        if(!id)throw new Error('Platform did not return a post ID');

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateV4, V4_HAND_POSTED, type V4Post } from "../../supabase/functions/_shared/social-v4-rules";
+import { validateV4, V4_HAND_POSTED, V4_NEEDS_LINKEDIN, type V4Post } from "../../supabase/functions/_shared/social-v4-rules";
 import content from "../../scripts/social-v4/content.json";
 
 const url = (n: number) => `https://jointidy.co/__l5e/assets-v1/0f0f0f0f-0000-0000-0000-00000000000${n % 10}/s${n}.jpg`;
@@ -74,7 +74,8 @@ describe("v4 social rules", () => {
     expect(errs([li("a", "2026-12-14", "07:40", "Inspiration", { format: "poll", poll: { question: "Q?", options: ["One"], days: 7 } })])).toMatch(/polls need 2–4 options/);
     expect(errs([li("a", "2026-12-14", "07:40", "Milestones", { format: "milestone", slides: slides(1) })])).toMatch(/added by hand/);
   });
-  it("names the formats the app cannot publish by itself", () => {
-    expect([...V4_HAND_POSTED]).toEqual(["carousel", "document", "poll"]);
+  it("leaves no format to post by hand, and names the two that need the LinkedIn connection", () => {
+    expect([...V4_HAND_POSTED]).toEqual([]);
+    expect([...V4_NEEDS_LINKEDIN]).toEqual(["document", "poll"]);
   });
 });

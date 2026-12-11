@@ -14,7 +14,7 @@ import logo from "@/assets/tidy-official-logo.webp";
 type Slide = { url: string; alt: string };
 type Poll = { question: string; options: string[]; days: number };
 type Draft = { id: string; channel: string; scheduled_for: string | null; title: string | null; caption: string | null; status: string; format: string | null; pillar: string | null; slides: Slide[] | null; poll: Poll | null; document_url: string | null; source_key: string | null };
-const HAND = ["carousel", "document", "poll"];
+const LINKEDIN_NOTE: Record<string, string> = { document: "Publishes automatically once LinkedIn is connected; held until then.", poll: "Publishes as a poll once LinkedIn is connected; otherwise as a text post with the options." };
 const when = (iso: string | null) => iso ? new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso)) + " ET" : "No time set";
 const summary = (d: Draft) => (d.title ?? "").replace(/^\[v4\]\s*/, "");
 
@@ -36,7 +36,7 @@ function Meta({ d }: { d: Draft }) {
     <p className="m-0 font-semibold uppercase tracking-wide text-foreground">{when(d.scheduled_for)}</p>
     <p className="m-0">{summary(d)}</p>
     <p className="m-0">{[d.format, d.pillar, d.slides?.length ? `${d.slides.length} image${d.slides.length === 1 ? "" : "s"}` : null, `status: ${d.status}`].filter(Boolean).join(" · ")}</p>
-    {HAND.includes(d.format ?? "") && <p className="m-0 font-semibold text-amber-700">Posted by hand: the app publishes single images and text only.</p>}
+    {d.channel === "linkedin" && LINKEDIN_NOTE[d.format ?? ""] && <p className="m-0 font-semibold text-amber-700">{LINKEDIN_NOTE[d.format ?? ""]}</p>}
   </div>;
 }
 

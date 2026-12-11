@@ -9,8 +9,10 @@ export type V4Post = {
 };
 export const V4_FORMATS = { meta_combined: ['carousel', 'photo', 'type'], linkedin: ['text', 'document', 'photo', 'poll', 'milestone'] } as const;
 export const V4_PILLARS = ['Operator notes', 'Leadership & management', 'Inspiration', 'Team & hiring', 'Market point of view', 'Milestones'] as const;
-/** Formats the app cannot publish by itself: several images, a PDF or a poll. */
-export const V4_HAND_POSTED = ['carousel', 'document', 'poll'] as const;
+/** Formats the app cannot publish by itself: none. Carousels publish to both Meta pages; polls and documents go through the LinkedIn connection. */
+export const V4_HAND_POSTED: readonly string[] = [];
+/** Needs the LinkedIn connection: a document is held without it, a poll goes out as a text post with its options. */
+export const V4_NEEDS_LINKEDIN = ['document', 'poll'] as const;
 const TOKEN = /\{[A-Z_]+\}/;
 const INVENTED = /testimonial|behind the scenes|orientation|\b\d[\d,.]*\+? (members|homes served|customers|five-star reviews)\b|\b\d+\s?%\s+of\b/i;
 const EXACT_DAY = /\b(January|Jan\.?|enero)\s+\d{1,2}(?!\d)|\b\d{1,2}\s+de\s+enero\b/i;
