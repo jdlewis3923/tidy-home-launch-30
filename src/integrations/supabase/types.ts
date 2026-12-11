@@ -11218,8 +11218,10 @@ export type Database = {
           channel: string
           content_hash: string | null
           created_at: string
+          document_url: string | null
           drop_if_bumped: boolean
           external_post_id: string | null
+          format: string | null
           id: string
           image_filename: string | null
           image_flag: string | null
@@ -11235,6 +11237,8 @@ export type Database = {
           not_before: string
           notes: string | null
           original_scheduled_for: string | null
+          pillar: string | null
+          poll: Json | null
           post_number: number
           posted_at: string | null
           priority: number | null
@@ -11242,6 +11246,7 @@ export type Database = {
           rendered_caption: string | null
           scheduled_for: string | null
           scheduled_in_native_tool_at: string | null
+          slides: Json | null
           source_key: string | null
           status: string
           template_copy: string | null
@@ -11261,8 +11266,10 @@ export type Database = {
           channel: string
           content_hash?: never
           created_at?: string
+          document_url?: string | null
           drop_if_bumped?: boolean
           external_post_id?: string | null
+          format?: string | null
           id?: string
           image_filename?: string | null
           image_flag?: string | null
@@ -11278,6 +11285,8 @@ export type Database = {
           not_before?: string
           notes?: string | null
           original_scheduled_for?: string | null
+          pillar?: string | null
+          poll?: Json | null
           post_number: number
           posted_at?: string | null
           priority?: number | null
@@ -11285,6 +11294,7 @@ export type Database = {
           rendered_caption?: string | null
           scheduled_for?: string | null
           scheduled_in_native_tool_at?: string | null
+          slides?: Json | null
           source_key?: string | null
           status?: string
           template_copy?: string | null
@@ -11303,8 +11313,10 @@ export type Database = {
           channel?: string
           content_hash?: never
           created_at?: string
+          document_url?: string | null
           drop_if_bumped?: boolean
           external_post_id?: string | null
+          format?: string | null
           id?: string
           image_filename?: string | null
           image_flag?: string | null
@@ -11320,6 +11332,8 @@ export type Database = {
           not_before?: string
           notes?: string | null
           original_scheduled_for?: string | null
+          pillar?: string | null
+          poll?: Json | null
           post_number?: number
           posted_at?: string | null
           priority?: number | null
@@ -11327,6 +11341,7 @@ export type Database = {
           rendered_caption?: string | null
           scheduled_for?: string | null
           scheduled_in_native_tool_at?: string | null
+          slides?: Json | null
           source_key?: string | null
           status?: string
           template_copy?: string | null
@@ -13403,8 +13418,10 @@ export type Database = {
           channel: string
           content_hash: string | null
           created_at: string
+          document_url: string | null
           drop_if_bumped: boolean
           external_post_id: string | null
+          format: string | null
           id: string
           image_filename: string | null
           image_flag: string | null
@@ -13420,6 +13437,8 @@ export type Database = {
           not_before: string
           notes: string | null
           original_scheduled_for: string | null
+          pillar: string | null
+          poll: Json | null
           post_number: number
           posted_at: string | null
           priority: number | null
@@ -13427,6 +13446,7 @@ export type Database = {
           rendered_caption: string | null
           scheduled_for: string | null
           scheduled_in_native_tool_at: string | null
+          slides: Json | null
           source_key: string | null
           status: string
           template_copy: string | null
@@ -14211,8 +14231,10 @@ export type Database = {
           channel: string
           content_hash: string | null
           created_at: string
+          document_url: string | null
           drop_if_bumped: boolean
           external_post_id: string | null
+          format: string | null
           id: string
           image_filename: string | null
           image_flag: string | null
@@ -14228,6 +14250,8 @@ export type Database = {
           not_before: string
           notes: string | null
           original_scheduled_for: string | null
+          pillar: string | null
+          poll: Json | null
           post_number: number
           posted_at: string | null
           priority: number | null
@@ -14235,6 +14259,7 @@ export type Database = {
           rendered_caption: string | null
           scheduled_for: string | null
           scheduled_in_native_tool_at: string | null
+          slides: Json | null
           source_key: string | null
           status: string
           template_copy: string | null

@@ -1,0 +1,738 @@
+{
+ "note": "v4 social drafts, Dec 14-27 2026. Source for scripts/social-v4/render.py and seed.py. Times are Eastern. Every fact comes from the project's canon; nothing here is scheduled to publish.",
+ "photos": {
+  "12558933": "A white Florida home with palms and a green lawn (Christopher Moon)",
+  "19889112": "A bright living room with a cream sectional sofa (Lisa Anna)",
+  "5008385": "A bright living room with a fireplace and white sofas (Curtis Adams)",
+  "15409475": "A white kitchen with a clear island counter (Curtis Adams)",
+  "36777893": "A bright bathroom with a double vanity and tub (Curtis Adams)",
+  "8583606": "A bedroom with a neatly made bed (Curtis Adams)",
+  "36777853": "A bright living room with a gray sofa and wood floors (Curtis Adams)",
+  "8031955": "A gray and white living room with a sectional sofa (Curtis Adams)",
+  "7031581": "A modern home with a striped green lawn and stone path (Max Vakhtbovych)",
+  "8031915": "A sunlit dining and living area with wood floors (Curtis Adams)",
+  "5502214": "A gray two-story home with an edged green lawn (Curtis Adams)",
+  "24245796": "A light living room with shelves and a gray sofa (Curtis Adams)",
+  "10827193": "A kitchen with a marble counter and gray cabinets (Curtis Adams)",
+  "8406992": "A quiet residential street lined with palm trees (Tara Winstead)",
+  "35996696": "A home with a wide green lawn, palms and a brick drive (Alexander F Ungerer)",
+  "4469133": "A two-story home with a wide front lawn and shrubs (Curtis Adams)"
+ },
+ "posts": [
+  {
+   "id": "ig01",
+   "channel": "meta_combined",
+   "date": "2026-12-14",
+   "time": "12:15",
+   "format": "carousel",
+   "lang": "en",
+   "summary": "Carousel: your first visit, step by step",
+   "caption": "Here is exactly what happens after you reserve.\n\nWe confirm your home size by text or email within 24 hours.\nWe confirm your Pro and your day before any charge.\nOn visit day: a GPS check-in, a set checklist and a photo report.\n\nFirst visit perfect or it's free.\n\nSee your price: link on our page.\n\n#Pinecrest #Kendall #KendallWest #HouseCleaning #LawnCare",
+   "slides": [
+    {
+     "t": "hook",
+     "photo": "12558933",
+     "focus": 0.62,
+     "eyebrow": "Founding members",
+     "title": "Your first visit, step by step.",
+     "swipe": "SWIPE →"
+    },
+    {
+     "t": "value",
+     "title": "Reserve your spot",
+     "lines": [
+      "Pick your ZIP, your services and your home size.",
+      "No card to reserve.",
+      "Your founding rate never goes up."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "We confirm your size",
+     "lines": [
+      "By text or email, within 24 hours.",
+      "Lawns are measured by turf area.",
+      "Your size never goes up without your OK."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "We confirm your Pro and your day",
+     "lines": [
+      "Your Pro, your day and your first visit are confirmed before any charge.",
+      "The same Pro for each service, every visit.",
+      "Background-checked and insured."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "Visit day",
+     "lines": [
+      "A GPS check-in when your Pro arrives.",
+      "A set checklist for every room and every cut.",
+      "A photo report when the visit is done."
+     ]
+    },
+    {
+     "t": "close",
+     "title": "First visit perfect or it's free.",
+     "sub": "If something was missed, reply within 48 hours and we return to fix it.",
+     "cta": "SEE YOUR PRICE",
+     "cta_note": "Link on our page",
+     "foot": "Visits begin January 2027"
+    }
+   ]
+  },
+  {
+   "id": "ig02",
+   "channel": "meta_combined",
+   "date": "2026-12-15",
+   "time": "18:40",
+   "format": "photo",
+   "lang": "en",
+   "summary": "Photo: \"Come home to done.\"",
+   "caption": "The house was cleaned while you were out.\n\nSame Pro every visit.\nA set checklist.\nA photo report sent when it's finished.\n\nSee your price: link on our page.\n\n#HouseCleaning #Pinecrest #Kendall #MiamiHomes",
+   "slides": [
+    {
+     "t": "photo",
+     "photo": "19889112",
+     "focus": 0.35,
+     "line": "Come home to done."
+    }
+   ]
+  },
+  {
+   "id": "ig03",
+   "channel": "meta_combined",
+   "date": "2026-12-16",
+   "time": "12:30",
+   "format": "carousel",
+   "lang": "en",
+   "summary": "Carousel: what a cleaning visit includes, room by room",
+   "caption": "\"Clean\" should mean the same thing every visit.\n\nSo we wrote it down, room by room: kitchen, bathrooms, bedrooms, living areas, and the details most people stop noticing.\n\nSwipe through, then save it.\n\nSee your price: link on our page.\n\n#HouseCleaning #Pinecrest #Kendall #KendallWest",
+   "slides": [
+    {
+     "t": "hook",
+     "photo": "5008385",
+     "focus": 0.55,
+     "eyebrow": "House cleaning",
+     "title": "What a cleaning visit includes, room by room.",
+     "swipe": "SWIPE →"
+    },
+    {
+     "t": "value",
+     "photo": "15409475",
+     "title": "Kitchen",
+     "lines": [
+      "Counters, backsplash and stovetop cleaned",
+      "Sink and faucet cleaned and shined",
+      "Appliance fronts wiped, inside of the microwave too",
+      "Floor vacuumed and mopped, trash taken out"
+     ]
+    },
+    {
+     "t": "value",
+     "photo": "36777893",
+     "focus": 0.3,
+     "title": "Bathrooms",
+     "lines": [
+      "Toilet inside and out",
+      "Tub, shower, sink and vanity",
+      "Mirrors cleaned, fixtures shined",
+      "Floor vacuumed and mopped"
+     ]
+    },
+    {
+     "t": "value",
+     "photo": "8583606",
+     "focus": 0.6,
+     "title": "Bedrooms",
+     "lines": [
+      "Beds made",
+      "Linens changed when you leave a fresh set",
+      "Surfaces dusted, floors vacuumed"
+     ]
+    },
+    {
+     "t": "value",
+     "photo": "36777853",
+     "title": "Living areas",
+     "lines": [
+      "Reachable surfaces, frames and lamps dusted",
+      "Sofa cushions straightened, crumbs vacuumed off",
+      "Rugs vacuumed, hard floors mopped"
+     ]
+    },
+    {
+     "t": "value",
+     "title": "The details, every visit",
+     "lines": [
+      "Baseboards dusted and wiped",
+      "Ceiling fan blades dusted",
+      "Blinds dusted",
+      "Mirrors and glass tabletops cleaned",
+      "Fingerprints cleaned off doors and switches"
+     ]
+    },
+    {
+     "t": "close",
+     "title": "Everything you'd expect from a clean home.",
+     "sub": "Add-ons are for the extras.",
+     "cta": "SEE YOUR PRICE",
+     "cta_note": "Link on our page",
+     "foot": "Visits begin January 2027"
+    }
+   ]
+  },
+  {
+   "id": "ig04",
+   "channel": "meta_combined",
+   "date": "2026-12-17",
+   "time": "08:20",
+   "format": "type",
+   "lang": "en",
+   "summary": "Type: \"Same Pro. Every visit.\"",
+   "caption": "You shouldn't have to explain your home twice.\n\nYour Pro learns it once: the entry, the rooms, how you like things left.\nThen it's the same person, on the same day, every visit.\n\nSee your price: link on our page.\n\n#HouseCleaning #LawnCare #Pinecrest #Kendall",
+   "slides": [
+    {
+     "t": "type",
+     "line": "Same Pro.\nEvery visit.",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "id": "ig05",
+   "channel": "meta_combined",
+   "date": "2026-12-18",
+   "time": "17:10",
+   "format": "carousel",
+   "lang": "es",
+   "summary": "Carousel (Spanish): \"Sábado libre\"",
+   "caption": "¿Qué harías con un sábado sin tareas?\n\nTu casa limpia entre semana.\nLa grama cortada y perfilada.\nEl mismo Pro en cada visita, con un reporte de fotos al terminar.\n\nMira tu precio: enlace en nuestra página.\n\n#Kendall #Pinecrest #LimpiezaDeCasas #SabadoLibre",
+   "slides": [
+    {
+     "t": "hook",
+     "photo": "8031955",
+     "focus": 0.6,
+     "eyebrow": "Tidy Home Concierge",
+     "title": "Sábado libre.",
+     "swipe": "DESLIZA →"
+    },
+    {
+     "t": "value",
+     "title": "El sábado no es para limpiar",
+     "lines": [
+      "Tu casa queda limpia entre semana.",
+      "La grama, cortada y perfilada.",
+      "Tú no coordinas nada."
+     ],
+     "photo": "4469133",
+     "focus": 0.5,
+     "vfocus": 0.75
+    },
+    {
+     "t": "value",
+     "title": "Cómo funciona",
+     "lines": [
+      "Eliges tus servicios y el tamaño de tu casa.",
+      "Confirmamos tu Pro y tu día antes de cualquier cobro.",
+      "El mismo Pro en cada visita."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "En cada visita",
+     "lines": [
+      "Registro de llegada por GPS.",
+      "Una lista de tareas fija.",
+      "Un reporte con fotos al terminar."
+     ]
+    },
+    {
+     "t": "close",
+     "title": "Recupera tu sábado.",
+     "sub": "Limpieza de casa y cuidado de la grama en una sola membresía.",
+     "cta": "MIRA TU PRECIO",
+     "cta_note": "Enlace en nuestra página",
+     "foot": "Visitas desde enero de 2027"
+    }
+   ],
+   "grass": true
+  },
+  {
+   "id": "ig06",
+   "channel": "meta_combined",
+   "date": "2026-12-20",
+   "time": "10:05",
+   "format": "photo",
+   "lang": "en",
+   "grass": true,
+   "summary": "Photo: \"Mowed, edged, trimmed and blown clean.\"",
+   "caption": "Every cut ends the same way.\n\nAll turf mowed at a consistent height, front and back.\nDriveways, walkways and curbs edged.\nClippings blown off every hard surface.\nGates closed and latched.\n\nSee your price: link on our page.\n\n#LawnCare #Pinecrest #Kendall #KendallWest",
+   "slides": [
+    {
+     "t": "photo",
+     "photo": "7031581",
+     "focus": 0.5,
+     "line": "Mowed, edged, trimmed and blown clean."
+    }
+   ]
+  },
+  {
+   "id": "ig07",
+   "channel": "meta_combined",
+   "date": "2026-12-21",
+   "time": "12:45",
+   "format": "carousel",
+   "lang": "en",
+   "summary": "Carousel: the holiday-hosting reset checklist",
+   "caption": "Guests this week? Here is a quick reset, room by room.\n\nSave it for the next time people are coming over.\n\nIn January, most of this list becomes ours.\n\nSee your price: link on our page.\n\n#HolidayHosting #Pinecrest #Kendall #MiamiHomes",
+   "slides": [
+    {
+     "t": "hook",
+     "photo": "8031915",
+     "focus": 0.4,
+     "eyebrow": "Before guests arrive",
+     "title": "The holiday-hosting reset.",
+     "swipe": "SWIPE →"
+    },
+    {
+     "t": "value",
+     "title": "Entry and living room",
+     "lines": [
+      "Clear the entry table and the shoe pile.",
+      "Straighten cushions and fold the throws.",
+      "Dust frames, lamps and the TV."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "Kitchen",
+     "lines": [
+      "Empty the sink and run the dishwasher.",
+      "Clear and wipe the counters.",
+      "Take the trash and recycling out."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "Guest bathroom",
+     "lines": [
+      "Set out a fresh hand towel and full soap.",
+      "Wipe the mirror and the faucet.",
+      "Empty the bin."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "Outside",
+     "lines": [
+      "Sweep the walkway and the front step.",
+      "Put away toys and hoses out front.",
+      "Turn the porch light on."
+     ]
+    },
+    {
+     "t": "close",
+     "title": "After the holidays, hand us the list.",
+     "sub": "Your home, kept on a schedule.",
+     "cta": "SEE YOUR PRICE",
+     "cta_note": "Link on our page",
+     "foot": "Visits begin January 2027"
+    }
+   ]
+  },
+  {
+   "id": "ig08",
+   "channel": "meta_combined",
+   "date": "2026-12-22",
+   "time": "19:15",
+   "format": "type",
+   "lang": "en",
+   "summary": "Type: \"First visit perfect or it's free.\"",
+   "caption": "We put it in writing.\n\nIf your first visit isn't right, you don't pay for it.\nAfter that, every visit has a 48-hour window: tell us what was missed and we return to fix it.\n\nSee your price: link on our page.\n\n#FoundingMember #Pinecrest #Kendall #KendallWest",
+   "slides": [
+    {
+     "t": "type",
+     "line": "First visit\nperfect or\nit's free.",
+     "accent": 2
+    }
+   ]
+  },
+  {
+   "id": "ig09",
+   "channel": "meta_combined",
+   "date": "2026-12-23",
+   "time": "12:10",
+   "format": "carousel",
+   "lang": "en",
+   "grass": true,
+   "summary": "Carousel: how lawn pricing works (measured turf)",
+   "caption": "Two homes on the same street can have very different lawns.\n\nSo we price the grass, not the lot.\nWe measure your turf for you and send your size within 24 hours.\nYour size never goes up without your OK.\n\nSee your price: link on our page.\n\n#LawnCare #Pinecrest #Kendall #KendallWest",
+   "slides": [
+    {
+     "t": "hook",
+     "photo": "5502214",
+     "focus": 0.35,
+     "eyebrow": "Lawn care",
+     "title": "How lawn pricing works.",
+     "swipe": "SWIPE →"
+    },
+    {
+     "t": "value",
+     "title": "We price the grass, not the lot",
+     "lines": [
+      "Your price follows your turf area.",
+      "The house, driveway, patio and garden beds are left out."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "Three sizes",
+     "lines": [
+      "Small: up to 3,000 sq ft of turf",
+      "Standard: up to 7,000 sq ft of turf",
+      "Large: up to 12,000 sq ft of turf"
+     ]
+    },
+    {
+     "t": "value",
+     "title": "We measure it for you",
+     "lines": [
+      "We estimate your turf from county property records.",
+      "You get your size by text or email within 24 hours.",
+      "Your size never goes up without your OK."
+     ]
+    },
+    {
+     "t": "close",
+     "title": "A fair price for the lawn you actually have.",
+     "sub": "Mowed, edged, trimmed and blown clean, every visit.",
+     "cta": "SEE YOUR PRICE",
+     "cta_note": "Link on our page",
+     "foot": "Visits begin January 2027"
+    }
+   ]
+  },
+  {
+   "id": "ig10",
+   "channel": "meta_combined",
+   "date": "2026-12-24",
+   "time": "09:30",
+   "format": "photo",
+   "lang": "es",
+   "holiday": true,
+   "summary": "Photo (Spanish): \"Feliz Nochebuena.\"",
+   "caption": "Feliz Nochebuena, Miami.\n\nQue tu casa se llene de familia, de comida y de calma.\n\n#Nochebuena #Kendall #Pinecrest",
+   "slides": [
+    {
+     "t": "photo",
+     "photo": "24245796",
+     "focus": 0.55,
+     "line": "Feliz Nochebuena."
+    }
+   ]
+  },
+  {
+   "id": "ig11",
+   "channel": "meta_combined",
+   "date": "2026-12-25",
+   "time": "10:00",
+   "format": "type",
+   "lang": "en",
+   "holiday": true,
+   "summary": "Type: \"Merry Christmas.\"",
+   "caption": "Merry Christmas from all of us at Tidy Home Concierge.\n\nEnjoy the day, and the people in your home.\n\n#MerryChristmas #Pinecrest #Kendall",
+   "slides": [
+    {
+     "t": "type",
+     "line": "Merry\nChristmas.",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "id": "ig12",
+   "channel": "meta_combined",
+   "date": "2026-12-27",
+   "time": "11:20",
+   "format": "carousel",
+   "lang": "en",
+   "summary": "Carousel: the Tidy standard (GPS check-in, checklist, photo report)",
+   "caption": "How do you know a visit was done right when you weren't home?\n\nA GPS check-in at your address.\nA written checklist.\nBefore and after photos, sent when the visit is finished.\n\nAnd 48 hours to tell us if anything was missed.\n\nSee your price: link on our page.\n\n#HouseCleaning #LawnCare #Pinecrest #Kendall",
+   "slides": [
+    {
+     "t": "hook",
+     "photo": "10827193",
+     "focus": 0.3,
+     "eyebrow": "The Tidy standard",
+     "title": "How we know a visit was done right.",
+     "swipe": "SWIPE →"
+    },
+    {
+     "t": "value",
+     "title": "A GPS check-in",
+     "lines": [
+      "Every visit starts with a check-in at your address.",
+      "The visit is on record from the first minute."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "A written checklist",
+     "lines": [
+      "Every room and every cut follows the same list.",
+      "Nothing depends on memory."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "A photo report",
+     "lines": [
+      "Before and after photos with every visit.",
+      "Sent when the visit is finished."
+     ]
+    },
+    {
+     "t": "close",
+     "title": "Something missed? Reply within 48 hours.",
+     "sub": "We return to fix it.",
+     "cta": "SEE YOUR PRICE",
+     "cta_note": "Link on our page",
+     "foot": "Visits begin January 2027"
+    }
+   ]
+  },
+  {
+   "id": "li01",
+   "channel": "linkedin",
+   "date": "2026-12-14",
+   "time": "07:40",
+   "format": "text",
+   "pillar": "Operator notes",
+   "lang": "en",
+   "summary": "Text: why we cap founding membership at 25 homes per ZIP",
+   "caption": "We cap founding membership at 25 homes per ZIP code.\n\nPeople ask why we would turn down demand. The answer is routes.\n\nA Pro who serves the same streets every week learns them. The gate codes. The dogs. The driveway that floods. Quality in home services is mostly familiarity, and familiarity needs density.\n\nTwenty-five homes in one ZIP is a route we can staff with dedicated Pros and inspect properly. Two hundred homes scattered across the county is a dispatch problem.\n\nSo we fill a ZIP, staff it, and hold the standard there before we open the next one.\n\nGrowth that outruns the standard is not growth we want."
+  },
+  {
+   "id": "li02",
+   "channel": "linkedin",
+   "date": "2026-12-15",
+   "time": "12:10",
+   "format": "document",
+   "pillar": "Leadership & management",
+   "lang": "en",
+   "summary": "Document (6 slides): how we review a visit",
+   "caption": "\"Was the visit good?\" is not a question we leave to opinion.\n\nEvery Tidy visit produces the same four pieces of evidence: a GPS check-in, a completed checklist, before and after photos, and a short Visit Report from the Pro.\n\nThe slides walk through what we look at and why.\n\nThe point is not surveillance. A clear record protects the Pro as much as the member. When the work was done right, the Pro can show it.\n\n#Operations #HomeServices",
+   "slides": [
+    {
+     "t": "type",
+     "eyebrow": "Standards",
+     "line": "How we\nreview\na visit.",
+     "accent": 2
+    },
+    {
+     "t": "value",
+     "title": "1. Arrival",
+     "lines": [
+      "A GPS check-in at the member's address.",
+      "The visit is on record from the first minute, not on someone's word."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "2. The work",
+     "lines": [
+      "A written checklist for every service.",
+      "Out-of-scope work is photographed and reported, never improvised."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "3. The proof",
+     "lines": [
+      "Before and after photos, every visit.",
+      "A ten-question Visit Report before the Pro leaves, including notes for next time."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "4. The 48 hours after",
+     "lines": [
+      "Members have 48 hours to tell us what was missed.",
+      "We return and fix it."
+     ]
+    },
+    {
+     "t": "close",
+     "title": "A standard you cannot check is a hope.",
+     "sub": "Tidy Home Concierge. House cleaning and lawn care in Pinecrest and Kendall."
+    }
+   ]
+  },
+  {
+   "id": "li03",
+   "channel": "linkedin",
+   "date": "2026-12-16",
+   "time": "08:15",
+   "format": "photo",
+   "pillar": "Market point of view",
+   "lang": "en",
+   "summary": "Photo + text: why three vendors per household fails",
+   "caption": "The typical Miami household runs three vendor relationships for the home alone. A cleaner. A lawn crew. Someone for the cars.\n\nThree people to text. Three schedules. Three prices that change when the person does. And when one doesn't show, the homeowner becomes the dispatcher.\n\nNobody chose that system. It accumulated.\n\nOur view: the unit of service is the home, not the task. One membership, one standard, one place to ask. The membership covers house cleaning and lawn care, with car care coming soon.\n\nThe old model sells hours. We think people are buying their weekends back.\n\n#Miami #HomeServices",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "35996696",
+     "focus": 0.5
+    }
+   ],
+   "grass": true
+  },
+  {
+   "id": "li04",
+   "channel": "linkedin",
+   "date": "2026-12-17",
+   "time": "17:30",
+   "format": "poll",
+   "pillar": "Operator notes",
+   "lang": "en",
+   "summary": "Poll: when you add routes, what strains first?",
+   "caption": "A question for people who run field teams.\n\nWhen you add routes, what strains first?\n\nWe have our answer. Curious about yours.",
+   "poll": {
+    "question": "When you add routes, what strains first?",
+    "options": [
+     "Recruiting",
+     "Scheduling",
+     "Quality control",
+     "Customer communication"
+    ],
+    "days": 7
+   }
+  },
+  {
+   "id": "li05",
+   "channel": "linkedin",
+   "date": "2026-12-18",
+   "time": "09:05",
+   "format": "text",
+   "pillar": "Inspiration",
+   "lang": "en",
+   "summary": "Text: Earl Nightingale, \"We become what we think about\"",
+   "caption": "\"We become what we think about.\"\n\nEarl Nightingale said it in The Strangest Secret in 1956, and it has outlived most of the business advice written since.\n\nIn a service company it shows up in small ways. If we think about the complaint we might get, we build a company that avoids blame. If we think about the home the member walks back into, we build one that checks the baseboards.\n\nSame people. Same hours. Different company.\n\nStandards are not a document. They are what a team is thinking about at 2 PM on a Thursday when nobody is watching.\n\nSo we try to be careful about what we think about."
+  },
+  {
+   "id": "li06",
+   "channel": "linkedin",
+   "date": "2026-12-21",
+   "time": "07:55",
+   "format": "text",
+   "pillar": "Team & hiring",
+   "lang": "en",
+   "summary": "Text: what working with Tidy looks like for a Pro (pay, schedule, growth), with the apply link",
+   "caption": "What working with Tidy looks like, for anyone considering it.\n\nYou are an independent Pro. You bring experience, your own equipment and your own insurance. We bring the homes, the schedule and the standard.\n\nPay is per visit. It is set by the service and the size of the home, never by how often the member books. Discounts come out of our margin, not yours.\n\nPayday is every Friday, by direct deposit.\n\nYou serve the same homes on the same days, so the route gets faster as you learn it.\n\nAfter 50 visits, a 4.8 rating and 60 days, pay steps up 10%.\n\nThe checklist is long and we do check it. If that sounds like respect for the work rather than a burden, we should talk.\n\nHouse cleaning and lawn care Pros in Pinecrest and Kendall: jointidy.co/apply"
+  },
+  {
+   "id": "li07",
+   "channel": "linkedin",
+   "date": "2026-12-22",
+   "time": "12:20",
+   "format": "document",
+   "pillar": "Operator notes",
+   "lang": "en",
+   "grass": true,
+   "summary": "Document (6 slides): how we measure a lawn (turf, not lot size)",
+   "caption": "We had to decide what a \"lawn size\" is.\n\nLot size was the simple answer, and the wrong one. A 9,000 square foot lot with a large house, a circular drive and a pool deck can have less grass than a 6,000 square foot lot with a bungalow on it.\n\nSo we measure turf: the lot, minus the building footprint, minus hardscape and beds.\n\nIt is more work up front. But the price matches the job, and the Pro's pay matches the yard they actually mow.\n\nThe slides show how it works.",
+   "slides": [
+    {
+     "t": "type",
+     "eyebrow": "Operator notes",
+     "line": "We price\nthe grass,\nnot the lot.",
+     "accent": 1
+    },
+    {
+     "t": "value",
+     "title": "The problem with lot size",
+     "lines": [
+      "A lot includes the house, the driveway, the patio and the pool deck.",
+      "None of that gets mowed."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "What we measure",
+     "lines": [
+      "Turf area only.",
+      "The lot, minus the building footprint, minus hardscape and beds."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "Three bands",
+     "lines": [
+      "Small: up to 3,000 sq ft of turf",
+      "Standard: up to 7,000 sq ft of turf",
+      "Large: up to 12,000 sq ft of turf",
+      "Above that, we quote."
+     ]
+    },
+    {
+     "t": "value",
+     "title": "Two rules we hold",
+     "lines": [
+      "A member's size never goes up without their agreement.",
+      "A Pro never absorbs an oversized yard."
+     ]
+    },
+    {
+     "t": "close",
+     "title": "Fair to the member. Fair to the Pro.",
+     "sub": "Tidy Home Concierge. House cleaning and lawn care in Pinecrest and Kendall."
+    }
+   ]
+  },
+  {
+   "id": "li08",
+   "channel": "linkedin",
+   "date": "2026-12-23",
+   "time": "08:30",
+   "format": "text",
+   "pillar": "Leadership & management",
+   "lang": "en",
+   "summary": "Text: how a checklist protects the worker and the member",
+   "caption": "A checklist is usually sold as protection for the customer. It protects the worker just as much.\n\nWithout one, \"clean\" means whatever the last person in the room expected. The Pro is judged against a standard nobody wrote down.\n\nWith one, the scope is settled before anyone arrives. What is included gets done. What is not included is photographed and reported, not quietly absorbed as free labor.\n\nWhen a member says something was missed, we don't argue from memory. We look at the list and the photos. Sometimes we missed it, and we go back. Sometimes it was never in scope, and the Pro is covered.\n\nEither way, nobody is guessing.\n\nClear scope is a form of respect. For the member's money and for the Pro's time.\n\n#Leadership #Operations"
+  },
+  {
+   "id": "li09",
+   "channel": "linkedin",
+   "date": "2026-12-24",
+   "time": "09:20",
+   "format": "photo",
+   "pillar": "Team & hiring",
+   "lang": "en",
+   "holiday": true,
+   "summary": "Photo + short holiday thank-you",
+   "caption": "Before the holiday, a thank you.\n\nTo everyone who trusted us with their home or their time this year: we take that seriously.\n\nEnjoy the days with your family. We will be ready in January.",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "8406992",
+     "focus": 0.5
+    }
+   ]
+  },
+  {
+   "id": "li10",
+   "channel": "linkedin",
+   "date": "2026-12-25",
+   "time": "08:05",
+   "format": "text",
+   "pillar": "Inspiration",
+   "lang": "en",
+   "holiday": true,
+   "summary": "Text: short Christmas note",
+   "caption": "Merry Christmas from Tidy Home Concierge.\n\nA home is made for days like this one. We hope yours is full today."
+  }
+ ]
+}

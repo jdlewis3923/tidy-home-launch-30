@@ -2794,6 +2794,13 @@
       "when": 1797014564018,
       "tag": "0398_map_waitlist_policy_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 399,
+      "version": "7",
+      "when": 1797024381797,
+      "tag": "0399_social_v4_hold_and_formats",
+      "breakpoints": true
     }
   ]
 }

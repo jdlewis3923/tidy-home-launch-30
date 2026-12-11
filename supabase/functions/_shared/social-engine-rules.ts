@@ -12,16 +12,16 @@ export const GIVEAWAY_RULES = 'jointidy.co/giveaway/index.html';
 const GIVEAWAY_LAST = '2027-01-05T05:00:00Z';
 export const TEMPLATES = ['quote','stat','checklist','split','tip','faq','pro','map','pricing','testimonial','myth','steps','seasonal','hiring','bts','lifestyle'] as const;
 // Owner copy rules: established-company tone. "New Year" is a greeting, not a claim.
-const BANNED = /\bnew\b(?!\s+year)|\b(launching|now open|grand opening|just opened|best|cheaper|easy|backup)\b|#1\b/i;
+export const BANNED = /\bnew\b(?!\s+year)|\b(launching|now open|grand opening|just opened|best|cheaper|easy|backup)\b|#1\b/i;
 // Car care is not bookable: any caption that names it must say "coming soon" (ES "próximamente").
-const CAR_COPY = /\b(car care|car wash\w*|(auto |car |mobile )?detailing|cuidado del (auto|carro)|lavado de (autos?|carros?))\b/i;
-const CAR_SOON = /coming soon|pr[oó]ximamente/i;
-const PHONE = /\(\d{3}\)\s*\d{3}-\d{4}/g;
-const EXPIRED = /\bTIDY50\b|\$50 off|Tidy Laundry/i;
+export const CAR_COPY = /\b(car care|car wash\w*|(auto |car |mobile )?detailing|cuidado del (auto|carro)|lavado de (autos?|carros?))\b/i;
+export const CAR_SOON = /coming soon|pr[oó]ximamente/i;
+export const PHONE = /\(\d{3}\)\s*\d{3}-\d{4}/g;
+export const EXPIRED = /\bTIDY50\b|\$50 off|Tidy Laundry/i;
 // Facebook caps link posts at 2 a month: Facebook + Instagram captions carry no Tidy link, only this line.
 export const META_CTA = { en: 'See your price: link on our page.', es: 'Mira tu precio: enlace en nuestra página.' };
 const META_CTA_RE = /link on our page|enlace en nuestra página/i;
-const LAWN_COPY = /\b(lawn|grass|curb appeal|mow\w*|edging|grama)\b/i;
+export const LAWN_COPY = /\b(lawn|grass|curb appeal|mow\w*|edging|grama)\b/i;
 const GRASS_ALT = /\b(lawn|grass|turf|yard|grama)\b/i;
 
 /** Posts a person must look at before they publish: lawn copy needs a photo where grass is clearly visible. */
