@@ -62,4 +62,17 @@ describe("social content engine rules", () => {
     for (const word of ["Fresh grass.", "We mow weekly.", "Clean edging.", "A tidy lawn.", "Tu grama, lista."]) expect(reviewFlags([post(0, "tip", { caption: word, alt: "A sofa" })])).toHaveLength(1);
     expect(reviewFlags([post(0, "tip", { alt: "A sofa" })])).toEqual([]);
   });
+  it("holds Nextdoor and Google posts to their own link, length and giveaway rules", () => {
+    const run = (channel: string, caption: string, extra: Record<string, unknown> = {}) => validateBatch([post(0, "tip", { channel, caption, ...extra })], new Set()).join();
+    expect(run("nextdoor", "Hi Kendall neighbors. https://jointidy.co/founding?src=nd-daily")).toBe("");
+    expect(run("nextdoor", "Hi Kendall neighbors. jointidy.co/founding")).toMatch(/Nextdoor posts must link/);
+    const gbp = { cta_url: "https://jointidy.co/founding?src=gbp-daily" };
+    expect(run("google_business", "House cleaning Pinecrest.", gbp)).toBe("");
+    expect(run("google_business", "House cleaning Pinecrest.")).toMatch(/Google button must be SIGN_UP/);
+    expect(run("google_business", "x".repeat(750), gbp)).toMatch(/under 750 characters/);
+    expect(run("google_business", "Giveaway: one home wins.", gbp)).toMatch(/must link the rules/);
+    expect(run("google_business", "Sorteo. Reglas: jointidy.co/giveaway/index.html", { ...gbp, scheduled_for: "2027-01-05T16:30:00Z" })).toMatch(/end Jan 4/);
+    expect(run("google_business", "Giveaway. Rules: jointidy.co/giveaway/index.html", { ...gbp, scheduled_for: "2027-01-04T16:30:00Z" })).toBe("");
+    expect(run("nextdoor", "The best cleaning. https://jointidy.co/founding?src=nd-daily")).toMatch(/banned word/);
+  });
 });

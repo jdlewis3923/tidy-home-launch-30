@@ -301,17 +301,17 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
       url: `${SITE}/admin/documents`, label: 'Open documents',
     }] });
     sections.push({ title: 'Unresolved urgent', red: true, items: urgentOpen.map(item) });
-    // Nextdoor can't be auto-posted: today's post, with its copy, image and a Mark posted button.
-    const { data: nd, error: ndError } = await admin.from('social_launch_posts').select('id, caption, template_copy, image_url, scheduled_for, status')
-      .eq('channel', 'nextdoor').eq('is_test', false).eq('status', 'scheduled').is('archived_at', null).is('posted_at', null)
+    // Nextdoor and Google Business Profile can't be auto-posted: today's posts, with copy, image and a Mark posted button.
+    const { data: nd, error: ndError } = await admin.from('social_launch_posts').select('id, channel, caption, template_copy, image_url, scheduled_for, status')
+      .in('channel', ['nextdoor', 'google_business']).eq('is_test', false).order('scheduled_for').eq('status', 'scheduled').is('archived_at', null).is('posted_at', null)
       .gte('scheduled_for', etMidnightUtc(today)).lt('scheduled_for', etMidnightUtc(addDays(today, 1)));
     if (ndError) throw new Error(ndError.message);
     const lc = await loadLaunchConfig(admin as never);
     const anchors = { launch: lc.cleaning?.first_visit_date ?? null, conversion: lc.cleaning?.conversion_date ?? null, carLaunch: lc.car?.first_visit_date ?? null, hangerDrop1: (lc.global?.hanger_drops ?? []).map((d) => d.start).sort()[0] ?? null, datesPublic: lc.global?.start_date_public === true };
-    sections.push({ title: 'Post to Nextdoor today (6 PM)', items: (nd ?? []).map((p) => {
+    sections.push({ title: 'Post by hand today · Nextdoor 10:30 AM, Google 11:30 AM', items: (nd ?? []).map((p) => {
       const copy = renderTemplate((p.template_copy ?? p.caption ?? '').trim(), anchors, today);
       return {
-      text: copy ? `${copy}${p.image_url ? `\n\nImage: ${p.image_url}` : ''}` : 'Needs a post — no copy written for this slot yet',
+      text: copy ? `${p.channel === 'google_business' ? 'Google Business Profile' : 'Nextdoor'}:\n${copy}${p.channel === 'google_business' ? '\n\nButton: Sign up → https://jointidy.co/founding?src=gbp-daily' : ''}${p.image_url ? `\n\nImage: ${p.image_url}` : ''}` : 'Needs a post — no copy written for this slot yet',
       url: `${SITE}/admin/social?post=${p.id}`, label: 'Copy + Mark posted', copyReady: true,
     }; }) });
     // Car care opens on demand: running count until the threshold, then the advance line.

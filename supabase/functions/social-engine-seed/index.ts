@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
   for (const p of fresh) {
     const spare = !p.scheduled_for;
     const row = { post_number: num++, source_key: `engine:${p.image_hash}`, channel: p.channel, scheduled_for: p.scheduled_for, is_spare: spare, title: `[engine] ${p.template} ${p.scheduled_for?.slice(0, 10) ?? 'reserve'}`, caption: p.caption, template_copy: p.caption,
-      image_url: p.image_url, image_filename: p.image_url.split('/').pop(), image_hash: p.image_hash, image_subject: `template: ${p.template}`, notes: `alt: ${p.alt}${flagged.has(p.image_hash) ? '\nREVIEW: lawn copy needs a photo with visible grass' : ''}`,
+      image_url: p.image_url, image_filename: p.image_url.split('/').pop(), image_hash: p.image_hash, image_subject: `template: ${p.template}`, notes: `alt: ${p.alt}${p.channel === 'google_business' && p.cta_url ? `\ncta: SIGN_UP ${p.cta_url}` : ''}${p.credit ? `\nphoto: ${p.credit}` : ''}${flagged.has(p.image_hash) ? '\nREVIEW: lawn copy needs a photo with visible grass' : ''}`,
       media_kind: 'image', theme: 'content-engine', manual_schedule: true, status: 'draft' };
     const { data, error } = await sb.from('social_launch_posts').insert(row).select('id').single();
     if (error) { failed.push({ day: p.scheduled_for ?? 'reserve', error: error.message }); continue; }

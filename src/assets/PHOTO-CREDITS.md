@@ -162,3 +162,52 @@ Real photographs, resized and given one shared grade (levels, a small pull towar
 | https://www.pexels.com/photo/woman-sitting-on-sofa-in-living-room-1595589/ | Woman on a sofa in a sunlit living room | founding-faces/founding-face-home (Price step, cleaning inclusions) |
 | https://www.pexels.com/photo/a-family-playing-flying-disc-in-the-garden-8798922/ | Family playing with flying discs on a garden lawn | founding-faces/founding-face-yard (Price step, lawn inclusions) |
 | https://www.pexels.com/photo/woman-in-white-long-sleeve-shirt-using-a-mobile-phone-by-the-window-7330716/ | Woman using a phone by a window | founding-faces/founding-face-reserve (Reserve step header) |
+
+## Daily Nextdoor and Google Business Profile posts (11 Dec 2026)
+
+Real photographs from Pexels, used under the Pexels License (free for commercial use), unedited apart from resizing. Files are on the Tidy CDN; pointers in `social-assets/daily-2026-12/`.
+
+| Photo page | Subject (photographer) | Used for |
+|---|---|---|
+| https://www.pexels.com/photo/8406992/ | A quiet residential street lined with palm trees (Tara Winstead) | social daily: nextdoor 2026-12-11 |
+| https://www.pexels.com/photo/20708166/ | A Florida home with a green front lawn and palms (Ron Greenberg) | social daily: nextdoor 2026-12-12 |
+| https://www.pexels.com/photo/36777853/ | A bright living room with a gray sofa and wood floors (Curtis Adams) | social daily: nextdoor 2026-12-13 |
+| https://www.pexels.com/photo/12559018/ | A palm-lined driveway with trimmed green lawn on both sides (Christopher Moon) | social daily: nextdoor 2026-12-14 |
+| https://www.pexels.com/photo/15409475/ | A white kitchen with a clear island counter (Curtis Adams) | social daily: nextdoor 2026-12-15 |
+| https://www.pexels.com/photo/8583606/ | A bedroom with a neatly made bed (Curtis Adams) | social daily: nextdoor 2026-12-16 |
+| https://www.pexels.com/photo/19889112/ | A bright living room with a cream sectional sofa (Lisa Anna) | social daily: nextdoor 2026-12-17 |
+| https://www.pexels.com/photo/5502214/ | A gray two-story home with an edged green lawn (Curtis Adams) | social daily: nextdoor 2026-12-18 |
+| https://www.pexels.com/photo/39025458/ | A white home with a terracotta tile roof (Tiago Chaves) | social daily: nextdoor 2026-12-19 |
+| https://www.pexels.com/photo/12558933/ | A white Florida home with palms and a green lawn (Christopher Moon) | social daily: nextdoor 2026-12-20 |
+| https://www.pexels.com/photo/36777893/ | A bright bathroom with a double vanity and tub (Curtis Adams) | social daily: nextdoor 2026-12-21 |
+| https://www.pexels.com/photo/7031581/ | A modern home with a striped green lawn and stone path (Max Vakhtbovych) | social daily: nextdoor 2026-12-22 |
+| https://www.pexels.com/photo/10099312/ | A kitchen sink under a window with a stone counter (Curtis Adams) | social daily: nextdoor 2026-12-23 |
+| https://www.pexels.com/photo/8031915/ | A sunlit dining and living area with wood floors (Curtis Adams) | social daily: nextdoor 2026-12-24 |
+| https://www.pexels.com/photo/24245796/ | A light living room with shelves and a gray sofa (Curtis Adams) | social daily: nextdoor reserve |
+| https://www.pexels.com/photo/35996696/ | A home with a wide green lawn, palms and a brick drive (Alexander F Ungerer) | social daily: nextdoor reserve |
+| https://www.pexels.com/photo/31267711/ | A bedroom with a made bed and folded towels (Alexander F Ungerer) | social daily: nextdoor reserve |
+| https://www.pexels.com/photo/7587878/ | A long green lawn beside a dark modern home (Max Vakhtbovych) | social daily: nextdoor reserve |
+| https://www.pexels.com/photo/8406999/ | A light-colored home behind palm trees (Tara Winstead) | social daily: nextdoor reserve |
+| https://www.pexels.com/photo/4092032/ | A kitchen with white cabinets beside a glass door (Curtis Adams) | social daily: nextdoor reserve |
+| https://www.pexels.com/photo/4469133/ | A two-story home with a wide front lawn and shrubs (Curtis Adams) | social daily: nextdoor reserve |
+| https://www.pexels.com/photo/19219055/ | White homes behind palms and coastal greenery (Trent Staats) | social daily: google_business 2026-12-11 |
+| https://www.pexels.com/photo/5178060/ | A brick home with a green front lawn (Curtis Adams) | social daily: google_business 2026-12-12 |
+| https://www.pexels.com/photo/5008385/ | A bright living room with a fireplace and white sofas (Curtis Adams) | social daily: google_business 2026-12-13 |
+| https://www.pexels.com/photo/21297784/ | A brick home with a covered patio and a green lawn (Alexander F Ungerer) | social daily: google_business 2026-12-14 |
+| https://www.pexels.com/photo/18288704/ | A clean kitchen counter with wooden boards and utensils (Osmany Mederos) | social daily: google_business 2026-12-15 |
+| https://www.pexels.com/photo/7587731/ | A white bathroom with a wide vanity and mirror (Max Vakhtbovych) | social daily: google_business 2026-12-16 |
+| https://www.pexels.com/photo/7546721/ | A living room with a beige sofa and sheer curtains (Max Vakhtbovych) | social daily: google_business 2026-12-17 |
+| https://www.pexels.com/photo/34030968/ | A cream cottage with a green lawn and garden beds (Arshad Khan) | social daily: google_business 2026-12-18 |
+| https://www.pexels.com/photo/19878553/ | A white kitchen island with a blue accent wall (Lisa Anna) | social daily: google_business 2026-12-19 |
+| https://www.pexels.com/photo/8031955/ | A gray and white living room with a sectional sofa (Curtis Adams) | social daily: google_business 2026-12-20 |
+| https://www.pexels.com/photo/24245759/ | A white powder room with a pedestal sink and towels (Curtis Adams) | social daily: google_business 2026-12-21 |
+| https://www.pexels.com/photo/8894806/ | A white home with a shaded green lawn and a front walk (Clay Elliot) | social daily: google_business 2026-12-22 |
+| https://www.pexels.com/photo/10827193/ | A kitchen with a marble counter and gray cabinets (Curtis Adams) | social daily: google_business 2026-12-23 |
+| https://www.pexels.com/photo/10061396/ | A bedroom with white bedding and a large plant (cottonbro studio) | social daily: google_business 2026-12-24 |
+| https://www.pexels.com/photo/19899062/ | A living and dining room with gray seating (Lisa Anna) | social daily: google_business reserve |
+| https://www.pexels.com/photo/10486204/ | A two-story home with a front porch and green lawn (Curtis Adams) | social daily: google_business reserve |
+| https://www.pexels.com/photo/28080318/ | A kitchen shelf with wooden boards and mugs (isabel ph) | social daily: google_business reserve |
+| https://www.pexels.com/photo/5178034/ | An aerial view of a home with green lawn and landscaped beds (Curtis Adams) | social daily: google_business reserve |
+| https://www.pexels.com/photo/7060826/ | A bedroom with a made bed and built-in shelves (Max Vakhtbovych) | social daily: google_business reserve |
+| https://www.pexels.com/photo/6489127/ | A modern kitchen with a stone counter and dark cabinets (Max Vakhtbovych) | social daily: google_business reserve |
+| https://www.pexels.com/photo/4832509/ | A two-story home with a garage and a green front lawn (Curtis Adams) | social daily: google_business reserve |

@@ -23,7 +23,9 @@ type Post = {
   image_url: string | null; image_hash: string | null; image_subject: string | null; image_flag: string | null; status: string; posted_at: string | null; external_post_id: string | null;
   media_kind?: string; source_key?: string | null; notes?: string | null; content_hash: string | null; publish_error: string | null; waiting_reason: string | null; priority: number | null; is_spare: boolean;
 };
-const CH: Record<string, string> = { meta_combined: "Facebook + Instagram", instagram: "Instagram", facebook: "Facebook", nextdoor: "Nextdoor", linkedin: "LinkedIn" };
+const CH: Record<string, string> = { meta_combined: "Facebook + Instagram", instagram: "Instagram", facebook: "Facebook", nextdoor: "Nextdoor", google_business: "Google Business Profile", linkedin: "LinkedIn" };
+/** Posted by hand: the app queues these and never marks them posted itself. */
+const MANUAL = ["nextdoor", "google_business"];
 const fmt = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const fmtDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
 const monthKey = (iso: string) => etDate(iso).slice(0, 7);
@@ -240,8 +242,9 @@ export default function AdminSocial() {
         {!locked && (
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => void save(p)}>Save copy</Button>
-            {p.channel === 'nextdoor' && (
+            {MANUAL.includes(p.channel) && (
               <>
+                {p.channel === 'google_business' && <p className="w-full text-xs text-muted-foreground">Post by hand · Button: Sign up → https://jointidy.co/founding?src=gbp-daily</p>}
                 <Button size="sm" variant="outline" onClick={() => void copyCaption(p)}>Copy caption</Button>
                 {p.image_url && <a href={p.image_url} download target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent">Download image</a>}
                 <Button size="sm" onClick={() => void markPosted(p)} disabled={busy}>Mark posted</Button>

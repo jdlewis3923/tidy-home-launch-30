@@ -1,7 +1,15 @@
 // Content-engine rules (pure) — tested in src/test/social-engine-rules.test.ts.
 /** `scheduled_for: null` is a reserve post: stored unscheduled and placed later by `social_queue_refill()`. */
 /** `grass_visible` is set by whoever prepared the image after looking at it; alt text that names grass also counts. */
-export type EnginePost = { channel: string; scheduled_for: string | null; template: string; caption: string; alt: string; image_hash: string; image_url: string; grass_visible?: boolean };
+/** `cta_url` is the Google Business Profile button link (button type SIGN_UP); `credit` is the photo's source page and photographer. */
+export type EnginePost = { channel: string; scheduled_for: string | null; template: string; caption: string; alt: string; image_hash: string; image_url: string; grass_visible?: boolean; cta_url?: string; credit?: string };
+/** Posted by hand (no publishing connection): the app queues them and never marks them posted itself. */
+export const MANUAL_CHANNELS = ['nextdoor', 'google_business'] as const;
+export const DAILY_LINKS = { nextdoor: 'jointidy.co/founding?src=nd-daily', google_business: 'https://jointidy.co/founding?src=gbp-daily' };
+/** Giveaway copy must carry the rules link and cannot be dated after the last entry day (Jan 4, 2027 ET; the draw is Jan 5). */
+const GIVEAWAY = /giveaway|sorteo/i;
+export const GIVEAWAY_RULES = 'jointidy.co/giveaway/index.html';
+const GIVEAWAY_LAST = '2027-01-05T05:00:00Z';
 export const TEMPLATES = ['quote','stat','checklist','split','tip','faq','pro','map','pricing','testimonial','myth','steps','seasonal','hiring','bts','lifestyle'] as const;
 // Owner copy rules: established-company tone. "New Year" is a greeting, not a claim.
 const BANNED = /\bnew\b(?!\s+year)|\b(launching|now open|grand opening|just opened|best|cheaper|easy|backup)\b|#1\b/i;
@@ -37,8 +45,18 @@ export function validateBatch(posts: EnginePost[], usedHashes: Set<string>): str
     if (p.channel === 'meta_combined') {
       if (/jointidy\.co/i.test(p.caption)) errs.push(`${id}: Facebook + Instagram captions cannot contain a jointidy.co link`);
       else if (!META_CTA_RE.test(p.caption)) errs.push(`${id}: CTA must say "${META_CTA.en}"`);
+    } else if (p.channel === 'nextdoor') {
+      if (!p.caption.includes(DAILY_LINKS.nextdoor)) errs.push(`${id}: Nextdoor posts must link to ${DAILY_LINKS.nextdoor}`);
+    } else if (p.channel === 'google_business') {
+      if (p.caption.length >= 750) errs.push(`${id}: Google posts must be under 750 characters`);
+      if (p.cta_url !== DAILY_LINKS.google_business) errs.push(`${id}: Google button must be SIGN_UP to ${DAILY_LINKS.google_business}`);
     } else if (!/jointidy\.co\/(founding|apply)/.test(p.caption)) errs.push(`${id}: CTA must link to /founding or /apply`);
-    const tags = (p.caption.match(/#\w+/g) ?? []).length; if (tags < 3 || tags > 6) errs.push(`${id}: needs 3–6 hashtags`);
+    if (GIVEAWAY.test(p.caption)) {
+      if (!p.caption.includes(GIVEAWAY_RULES)) errs.push(`${id}: giveaway posts must link the rules`);
+      if (p.scheduled_for && Date.parse(p.scheduled_for) >= Date.parse(GIVEAWAY_LAST)) errs.push(`${id}: giveaway posts end Jan 4`);
+    }
+    // Hashtags are a Facebook/Instagram/LinkedIn habit; Nextdoor and Google posts read as plain neighbor and business updates.
+    const tags = (p.caption.match(/#\w+/g) ?? []).length; if (!(MANUAL_CHANNELS as readonly string[]).includes(p.channel) && (tags < 3 || tags > 6)) errs.push(`${id}: needs 3–6 hashtags`);
     if (!p.alt?.trim()) errs.push(`${id}: alt text required`);
   }
   for (const ch of new Set(posts.map(p => p.channel))) {
