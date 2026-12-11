@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Admins read the phone waitlist" ON public.map_waitlist;
+CREATE POLICY "Admins read the phone waitlist" ON public.map_waitlist FOR SELECT TO authenticated USING ((select public.has_role((select auth.uid()), 'admin'::public.app_role)));

@@ -15,6 +15,7 @@ import { createHmac } from "node:crypto";
 import { runSupportAssistant, notifyAdminEmail, type SupportMsg } from "../_shared/support-assistant.ts";
 import { vendorFetch } from '../_shared/http.ts';
 import { handleHiringInbound } from '../_shared/hiring-inbound.ts';
+import { handleMapYes, mapDb } from '../_shared/map-worker.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -221,7 +222,12 @@ Deno.serve(async (req) => {
     // MAP texts only enter intake from the explicitly configured service
     // number, and always require a real signature even if legacy debug skips
     // are enabled. Caller phone is extracted from the message, not From.
-    const mapSender = Deno.env.get('MAP_SMS_SENDER');
+    let mapSender = Deno.env.get('MAP_SMS_SENDER') || '';
+    if (!mapSender) {
+      // The owner can save MAP's sender number in the MAP inbox instead of a secret.
+      const { data: senderRow } = await supabase.from('app_settings').select('value').eq('key', 'map_sms_sender').maybeSingle();
+      if (typeof senderRow?.value === 'string') mapSender = senderRow.value;
+    }
     if (mapSender && from === mapSender) {
       if (!validateTwilioSignature(authToken, signature, fnUrl, params)) return twiml(403);
       const mapSecret = Deno.env.get('MAP_INTAKE_SECRET');
@@ -335,6 +341,10 @@ Deno.serve(async (req) => {
     });
     if (lifecycleError) console.error('[twilio-inbound-sms] lifecycle reply failed', lifecycleError.message);
     if (lifecycleReply?.handled) return twiml();
+
+    // A YES to the MAP follow-up text saves the caller's founding spot (or alerts the owner). Off while MAP replies are off.
+    const mapYes = await handleMapYes(mapDb(), from, body).catch((e) => { console.error('[twilio-inbound-sms] MAP YES failed', e instanceof Error ? e.message : 'error'); return false; });
+    if (mapYes) return twiml();
 
     // Answer Twilio now; finish the assistant work in the background.
     if (!convId) return twiml(503);

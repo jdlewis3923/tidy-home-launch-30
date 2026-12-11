@@ -2,13 +2,16 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { mapDb, processMapMessage, maintainMap, mapSendingEnabled } from '../_shared/map-worker.ts';
-import { parseMapLabels, mapActionPlan } from '../_shared/map-policy.ts';
+import { parseMapLabels, mapActionPlan, normalizeMapPhone } from '../_shared/map-policy.ts';
+import { mapLeadPreviews } from '../_shared/map-leads.ts';
 const Command=z.discriminatedUnion('action',[
  z.object({action:z.literal('handled'),id:z.string().uuid()}),
  z.object({action:z.literal('signup'),id:z.string().uuid()}),
  z.object({action:z.literal('retry'),id:z.string().uuid()}),
  z.object({action:z.literal('simulate'),body_text:z.string().min(1).max(12000),message_id:z.string().min(1).max(200)}),
  z.object({action:z.literal('maintenance')}),
+ z.object({action:z.literal('previews')}),
+ z.object({action:z.literal('sender'),phone:z.string().max(40)}),
  z.object({action:z.literal('enabled'),enabled:z.boolean()}),
  z.object({action:z.literal('inventory'),source:z.enum(['zapier','outlook']),source_day:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),message_ids:z.array(z.string().min(1).max(250)).max(10000)})
 ]);
@@ -25,11 +28,21 @@ Deno.serve(async req=>{
    const {data:messages,error}=id?await q.eq('id',id):await q;if(error)throw error;
    const {data:actions,error:actionError}=await db.from('map_actions').select('*').in('message_id',(messages??[]).map(m=>m.id));if(actionError)throw actionError;
    const {data:inventory,error:inventoryError}=await db.from('map_source_inventory').select('source,source_day,expected_count,checked_at,missing_ids,is_test').order('source_day',{ascending:false}).limit(10);if(inventoryError)throw inventoryError;
-   return json({messages,actions,inventory,enabled:await mapSendingEnabled(db),secret_set:!!Deno.env.get('MAP_INTAKE_SECRET'),sms_sender_set:!!Deno.env.get('MAP_SMS_SENDER')});
+   const {data:waitRows,error:waitError}=await db.from('map_waitlist').select('zip,caller,phone,service,created_at').eq('is_test',false).order('created_at',{ascending:false}).limit(1000);if(waitError)throw waitError;
+   const wait=(waitRows??[]) as {zip:string}[];const byZip:Record<string,number>={};for(const w of wait)byZip[w.zip]=(byZip[w.zip]??0)+1;
+   const {data:senderRow}=await db.from('app_settings').select('value').eq('key','map_sms_sender').maybeSingle();
+   const sender=Deno.env.get('MAP_SMS_SENDER')||(typeof senderRow?.value==='string'?senderRow.value:'');
+   return json({messages,actions,inventory,enabled:await mapSendingEnabled(db),secret_set:!!Deno.env.get('MAP_INTAKE_SECRET'),sms_sender_set:!!sender,sms_sender:sender,waitlist:{total:(waitRows??[]).length,by_zip:Object.entries(byZip).map(([zip,count])=>({zip,count})).sort((a,b)=>b.count-a.count),recent:(waitRows??[]).slice(0,25)}});
   }
   if(req.method!=='POST')return json({error:'Method not allowed'},405);
   const input=Command.safeParse(await req.json().catch(()=>null));if(!input.success)return json({error:'Invalid action'},400);const b=input.data;
   if(b.action==='maintenance')return json({ok:true,...await maintainMap(db)});
+  if(b.action==='previews')return json({ok:true,enabled:await mapSendingEnabled(db),previews:mapLeadPreviews()});
+  if(b.action==='sender'){
+   // The number MAP's texts come from. Not a secret: only texts from it are read as call messages.
+   const phone=b.phone.trim()?normalizeMapPhone(b.phone):'';if(b.phone.trim()&&!phone)return json({error:'Enter a full phone number'},400);
+   const {error}=await db.from('app_settings').upsert({key:'map_sms_sender',value:phone},{onConflict:'key'});if(error)throw error;return json({ok:true,sms_sender:phone});
+  }
   if(b.action==='enabled'){
    if(b.enabled&&!Deno.env.get('MAP_INTAKE_SECRET'))return json({error:'Set MAP_INTAKE_SECRET before enabling replies'},409);
    const {error}=await db.from('app_settings').upsert({key:'map_auto_reply_enabled',value:b.enabled},{onConflict:'key'});if(error)throw error;return json({ok:true});

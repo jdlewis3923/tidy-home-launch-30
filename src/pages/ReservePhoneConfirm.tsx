@@ -20,7 +20,7 @@ import { priceLine, totalLine } from "@/lib/priceDisplay";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 
 type Line = { service: "cleaning" | "lawn" | "detailing"; size: number | string; cadence: "monthly" | "biweekly" | "weekly" | null; monthly: number };
-type View = { ok: boolean; status: string; first_name: string; email: string; lang: string; zip: string; street: string; services: Line["service"][]; lines: Line[]; monthly_cents: number };
+type View = { ok: boolean; status: string; first_name: string; email: string; lang: string; zip: string; street: string; services: Line["service"][]; lines: Line[]; monthly_cents: number; needs_email?: boolean };
 const NAME: Record<Line["service"], [string, string]> = { cleaning: ["House Cleaning", "Limpieza del hogar"], lawn: ["Lawn Care", "Cuidado de la grama"], detailing: ["Car Care", "Cuidado del auto"] };
 
 export default function ReservePhoneConfirm() {
@@ -41,6 +41,7 @@ export default function ReservePhoneConfirm() {
   const groups = useMemo(() => groupsFor(plan.data?.services ?? []), [plan.data?.services]);
   const [checked, setChecked] = useState<Partial<Record<ScopeGroup, boolean>>>({});
   const [sms, setSms] = useState(false);
+  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState<{ number: number | null; founding: boolean } | null>(null);
@@ -51,11 +52,13 @@ export default function ReservePhoneConfirm() {
     e.preventDefault();
     if (!scopeOk) { validateBookingConsents(); return; }
     if (busy || !plan.data) return;
+    const mail = (plan.data.email || email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { setErr(es ? "Escribe tu correo electrónico para enviarte la confirmación." : "Enter your email so we can send your confirmation."); return; }
     setBusy(true); setErr("");
     const fail = () => { setBusy(false); setErr(es ? "No pudimos confirmar. Inténtalo de nuevo o llámanos." : "We couldn't confirm that. Try again or call us."); };
-    const acc = await recordScopeAcceptance({ groups, email: plan.data.email, language: es ? "es" : "en", surface: "founding", checkboxText: Object.fromEntries(groups.map(g => [g, checkboxText(g, language)])) });
+    const acc = await recordScopeAcceptance({ groups, email: mail, language: es ? "es" : "en", surface: "founding", checkboxText: Object.fromEntries(groups.map(g => [g, checkboxText(g, language)])) });
     if (!acc.ok) return fail();
-    const { data, error } = await supabase.functions.invoke("assisted-reservation", { body: { action: "confirm", token, terms: true, sms_consent: sms, scope_acceptance_ref: acc.ref } });
+    const { data, error } = await supabase.functions.invoke("assisted-reservation", { body: { action: "confirm", token, terms: true, sms_consent: sms, scope_acceptance_ref: acc.ref, ...(plan.data.needs_email ? { email: mail } : {}) } });
     if (error || !data?.ok) return fail();
     setBusy(false);
     setDone({ number: typeof data.founding_number === "number" ? data.founding_number : null, founding: data.founding !== false });
@@ -85,6 +88,9 @@ export default function ReservePhoneConfirm() {
                 <p className="flex items-baseline justify-between border-t border-border pt-3"><span className="font-bold">Total</span><span className="text-2xl font-extrabold" data-testid="phone-total">{totalLine(plan.data!.monthly_cents / 100, es)}</span></p>
                 <p className="mt-2 text-xs text-ink-faint">{plan.data!.street} · {plan.data!.zip}</p>
               </section>
+              {plan.data!.needs_email && <label className="block text-sm font-bold" data-testid="phone-confirm-email">{es ? "Tu correo electrónico" : "Your email"}
+                <input type="email" inputMode="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} className="mt-1 block min-h-[48px] w-full rounded-xl border border-border bg-card px-3 text-base font-normal" />
+                <span className="mt-1 block text-xs font-normal text-ink-faint">{es ? "Aquí enviamos tu confirmación." : "Your confirmation goes here."}</span></label>}
               <ScopeAcceptChecks groups={groups} checked={checked} onChange={setChecked} cleaningSize={cleaning && typeof cleaning.size === "number" ? cleaning.size as 1 | 2 | 3 | 4 | 5 : null} />
               <ConsentCheckbox required={false} checked={sms} onCheckedChange={setSms}>
                 {es ? "Envíame por texto mi confirmación y actualizaciones. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar." : "Text me my confirmation and updates. Msg & data rates may apply. Reply STOP to opt out."}

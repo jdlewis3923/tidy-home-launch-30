@@ -1434,6 +1434,7 @@ export type Database = {
           is_test: boolean
           lang: string
           last_name: string
+          map_message_id: string | null
           monthly_cents: number
           payload: NonNullable<Json>
           phone: string
@@ -1460,6 +1461,7 @@ export type Database = {
           is_test?: boolean
           lang?: string
           last_name: string
+          map_message_id?: string | null
           monthly_cents?: number
           payload: NonNullable<Json>
           phone: string
@@ -1485,6 +1487,7 @@ export type Database = {
           is_test?: boolean
           lang?: string
           last_name?: string
+          map_message_id?: string | null
           monthly_cents?: number
           payload?: NonNullable<Json>
           phone?: string
@@ -1499,7 +1502,15 @@ export type Database = {
           updated_at?: string
           zip?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "assisted_reservations_map_message_id_fkey"
+            columns: ["map_message_id"]
+            isOneToOne: false
+            referencedRelation: "map_messages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       auto_decline_blocks: {
         Row: {
@@ -6408,6 +6419,51 @@ export type Database = {
           source_day?: string
         }
         Relationships: []
+      }
+      map_waitlist: {
+        Row: {
+          caller: string
+          created_at: string
+          id: string
+          is_test: boolean
+          lang: string
+          message_id: string
+          phone: string
+          service: string
+          zip: string
+        }
+        ComputedFields: never
+        Insert: {
+          caller?: string
+          created_at?: string
+          id?: string
+          is_test?: boolean
+          lang?: string
+          message_id: string
+          phone?: string
+          service?: string
+          zip: string
+        }
+        Update: {
+          caller?: string
+          created_at?: string
+          id?: string
+          is_test?: boolean
+          lang?: string
+          message_id?: string
+          phone?: string
+          service?: string
+          zip?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "map_waitlist_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "map_messages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       member_asks: {
         Row: {

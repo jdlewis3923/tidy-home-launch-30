@@ -1,3 +1,7 @@
+# MAP phone leads — Dec 11
+- [x] RESERVE call type, one follow-up text with YES reply, out-of-area waitlist, admin text previews; 1,255 tests pass; replies still off.
+- [ ] Waiting on Justin: approve the texts, ask MAP to text every message to the Tidy number, save MAP's sender number in the MAP inbox, then turn on Automatic replies.
+
 # Selected member email photo — Dec 11
 - [x] Apply the credited living-room photo and English brand header in EN/ES; fix production icon paths only.
 - [x] 106 email/referral tests pass; live no-send EN/ES previews show the selected photo, header and working icons; affected functions deployed.

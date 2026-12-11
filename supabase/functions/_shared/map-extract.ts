@@ -15,7 +15,8 @@ export async function extractMap(text: string): Promise<MapParsed> {
   let output='';
   for await(const event of stream) if(event.type==='response.output_text.delta') output+=event.delta;
   const parsed=Extracted.parse(JSON.parse(output));
-  return {...parsed,phone:normalizeMapPhone(parsed.phone),email:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parsed.email)?parsed.email.toLowerCase():'',zip:/^\d{5}$/.test(parsed.zip)?parsed.zip:''};
+  // Reservation answers come only from the operator's labelled lines; the model never fills them in.
+  return {...parsed,services:labels.services?.length?labels.services:parsed.service?[parsed.service]:[],plan:labels.plan,phone:normalizeMapPhone(parsed.phone),email:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parsed.email)?parsed.email.toLowerCase():'',zip:/^\d{5}$/.test(parsed.zip)?parsed.zip:''};
  } catch(error) {
   // Unknown inference outcomes are not replayed. Persist the original call for
   // owner review instead of losing a message or inventing a confident reply.
