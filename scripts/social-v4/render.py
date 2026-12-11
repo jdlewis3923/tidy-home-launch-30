@@ -1,5 +1,7 @@
 """Renders the v4 Instagram/Facebook and LinkedIn images from content.json (one design system:
-same margins, type scale and stamp position on every slide). Real photos only; nothing is generated.
+same margins, type and colours; five rotating Instagram layouts). Real photos only; nothing is generated.
+Instagram/Facebook images carry NO logo or wordmark (the profile is the brand). LinkedIn slides carry the
+real lockup placed straight on the navy field: never inside a box, tile or rounded square.
 Run: python3 scripts/social-v4/render.py <fonts dir> <photos dir> <lockup png> <out dir> [post id ...]
 Photos are the credited Pexels files named <pexels id>.jpg (see src/assets/PHOTO-CREDITS.md)."""
 import json, os, sys
@@ -44,17 +46,19 @@ def shade(im, start, strength=0.94):
     for y in range(im.height):
         t = max(0.0, (y / im.height - start) / (1 - start)); g.putpixel((0, y), int(255 * strength * min(1.0, t ** 0.8)))
     im.paste(Image.new('RGB', im.size, NAVY), (0, 0), g.resize(im.size)); return im
-_lock = None
-def stamp(im):
-    """The one brand mark: real TIDY logo with (R) and HOME CONCIERGE, on a navy tile, bottom-left on every slide."""
+_lock = None; BRAND = False  # BRAND is set per post: True for LinkedIn only
+def stamp(im, name=''):
+    """The brand mark: real TIDY logo with (R) and HOME CONCIERGE, placed directly on the artwork, bottom-left.
+    No box behind it, so it only goes where the field is dark enough. Returns the height it takes (0 when unbranded)."""
     global _lock
+    if not BRAND: return 0
     if _lock is None:
-        l = Image.open(LOCKUP).convert('RGBA'); l = l.crop(l.getbbox()); sw = 190
+        l = Image.open(LOCKUP).convert('RGBA'); l = l.crop(l.getbbox()); sw = 200
         _lock = l.resize((sw, round(l.height * sw / l.width)), Image.LANCZOS)
-    tw, th = _lock.width + 48, _lock.height + 40
-    tile = Image.new('RGBA', (tw, th), (0, 0, 0, 0)); d = ImageDraw.Draw(tile)
-    d.rounded_rectangle([0, 0, tw - 1, th - 1], radius=22, fill=NAVY + (255,), outline=(52, 84, 134, 255), width=2)
-    tile.alpha_composite(_lock, (24, 20)); im.paste(tile, (M, H - M - th), tile); return th
+    x, y = M, H - M - _lock.height
+    under = im.crop((x, y, x + _lock.width, y + _lock.height)).convert('L').resize((1, 1)).getpixel((0, 0))
+    if under > 70: warnings.append(f'{name}: field under the logo is too light ({under}) for a logo with no background')
+    im.paste(_lock, (x, y), _lock); return _lock.height
 def eyebrow(d, x, y, text, size=26): tracked(d, (x, y), text.upper(), font('SemiBold', size), YELLOW, size * 0.22)
 def rule(d, x, y): d.rounded_rectangle([x, y, x + 72, y + 6], radius=3, fill=YELLOW)
 def check(d, x, y, size=44):
@@ -63,19 +67,46 @@ def check(d, x, y, size=44):
 def limit(name, y, sh):
     if y > H - M - sh - CLEAR: warnings.append(f'{name}: text reaches {y}, stamp starts {H - M - sh}')
 
-def t_photo(s, name):
-    im = shade(cover(s['photo'], s.get('focus', .5)), 0.42); d = ImageDraw.Draw(im); sh = stamp(im)
-    f, size = fit(s['line'], 'Bold', 92, W - 2 * M, 3); lines = wrap(s['line'], f, W - 2 * M); lh = int(size * 1.16)
-    y = H - M - sh - 52 - lh * len(lines); rule(d, M, y - 34)
-    for l in lines: d.text((M, y), l, font=f, fill=WHITE); y += lh
-    return im
-def t_hook(s, name):
-    im = shade(cover(s['photo'], s.get('focus', .5)), 0.16); d = ImageDraw.Draw(im); sh = stamp(im)
-    f, size = fit(s['title'], 'ExtraBold', 96, W - 2 * M, 4); lines = wrap(s['title'], f, W - 2 * M); lh = int(size * 1.1)
-    y = H - M - sh - 56 - lh * len(lines); eyebrow(d, M, y - 58, s['eyebrow'])
-    for l in lines: d.text((M, y), l, font=f, fill=WHITE); y += lh
+def panel(im, x, y, w, h, r=26):
+    ImageDraw.Draw(im).rounded_rectangle([x, y, x + w, y + h], radius=r, fill=NAVY)
+def swipe(d, s, x_right, y):
     if s.get('swipe'):
-        f2 = font('SemiBold', 26); w2 = tracked_w(s['swipe'], f2, 5.5); tracked(d, (W - M - w2, H - M - 44), s['swipe'], f2, WHITE, 5.5)
+        f2 = font('SemiBold', 24); w2 = tracked_w(s['swipe'], f2, 5); tracked(d, (x_right - w2, y), s['swipe'], f2, SOFT, 5)
+def t_bleed(s, name):  # a) the photo alone; the caption carries the words
+    return cover(s['photo'], s.get('focus', .5), vfocus=s.get('vfocus', .5))
+def t_corner(s, name):  # b) photo with one short line on a small navy label in a corner (no gradient band)
+    im = cover(s['photo'], s.get('focus', .5), vfocus=s.get('vfocus', .5)); f = font('SemiBold', 40); pad = 30
+    lines = wrap(s['line'], f, s.get('maxw', 520)); tw = max(f.getlength(l) for l in lines); lh = 52
+    w, h = int(tw) + 2 * pad, pad + 22 + lh * len(lines) + pad - 8; pos = s.get('pos', 'bl')
+    x = M if 'l' in pos else W - M - w; y = M if 't' in pos else H - M - h
+    panel(im, x, y, w, h, 20); d = ImageDraw.Draw(im); d.rounded_rectangle([x + pad, y + pad, x + pad + 48, y + pad + 5], radius=3, fill=YELLOW)
+    for i, l in enumerate(lines): d.text((x + pad, y + pad + 22 + i * lh), l, font=f, fill=WHITE)
+    return im
+def t_split(s, name):  # c) photo on the top two thirds, navy band with one line
+    im = Image.new('RGB', (W, H), NAVY); ph = 900; im.paste(cover(s['photo'], s.get('focus', .5), W, ph, s.get('vfocus', .5)), (0, 0)); d = ImageDraw.Draw(im)
+    f, size = fit(s['title'], 'Bold', 68, W - 2 * M, 3); lines = wrap(s['title'], f, W - 2 * M); lh = int(size * 1.14)
+    block_h = (44 if s.get('eyebrow') else 0) + lh * len(lines); y = ph + (H - ph - block_h) // 2 - 6
+    if s.get('eyebrow'): eyebrow(d, M, y, s['eyebrow'], 24); y += 44
+    for l in lines: d.text((M, y), l, font=f, fill=WHITE); y += lh
+    swipe(d, s, W - M, H - 62); return im
+def t_cover(s, name):  # e) carousel cover: photo with a big number or a question on a navy panel
+    im = cover(s['photo'], s.get('focus', .5), vfocus=s.get('vfocus', .5)); pad = 40; top = s.get('pos', 'b') == 't'
+    if s.get('num'):
+        fn = font('ExtraBold', 230); nb = ImageDraw.Draw(im).textbbox((0, 0), s['num'], font=fn); nw = nb[2] - nb[0]; nh = nb[3] - nb[1]
+        f = font('Bold', 50); lines = wrap(s['title'], f, 470); lh = 60; tw = max(f.getlength(l) for l in lines)
+        w = pad + nw + 34 + int(tw) + pad; h = pad + max(nh, lh * len(lines)) + pad + (40 if s.get('swipe') else 0)
+        x, y = M, (M if top else H - M - h); panel(im, x, y, w, h); d = ImageDraw.Draw(im)
+        d.text((x + pad - nb[0], y + pad - nb[1]), s['num'], font=fn, fill=YELLOW)
+        ty = y + pad + (max(nh, lh * len(lines)) - lh * len(lines)) // 2
+        for i, l in enumerate(lines): d.text((x + pad + nw + 34, ty + i * lh), l, font=f, fill=WHITE)
+        swipe(d, s, x + w - pad, y + h - pad - 22)
+    else:
+        f, size = fit(s['title'], 'Bold', 68, W - 2 * M - 2 * pad, 3); lines = wrap(s['title'], f, W - 2 * M - 2 * pad); lh = int(size * 1.14)
+        w = W - 2 * M; h = pad + (44 if s.get('eyebrow') else 0) + lh * len(lines) + pad + (36 if s.get('swipe') else 0)
+        x, y = M, (M if top else H - M - h); panel(im, x, y, w, h); d = ImageDraw.Draw(im); ty = y + pad
+        if s.get('eyebrow'): eyebrow(d, x + pad, ty, s['eyebrow'], 24); ty += 44
+        for l in lines: d.text((x + pad, ty), l, font=f, fill=WHITE); ty += lh
+        swipe(d, s, x + w - pad, y + h - pad - 20)
     return im
 def centered(draw, top, sh, name):
     """Draws a text block vertically centred between `top` and the stamp."""
@@ -83,7 +114,7 @@ def centered(draw, top, sh, name):
     if h > room: warnings.append(f'{name}: text block {h}px, room {room}px')
     return max(top, top + int((room - h) * 0.42))
 def t_value(s, name):
-    im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); big = not s.get('photo'); sh = stamp(im)
+    im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); big = not s.get('photo'); sh = stamp(im, name)
     ts, bs, lh, gap = (78, 46, 60, 34) if big else (66, 39, 51, 22)
     def draw(dd, y):
         f, size = fit(s['title'], 'Bold', ts, W - 2 * M, 3)
@@ -102,7 +133,7 @@ def t_value(s, name):
     return im
 def t_close(s, name):
     im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); top = M + 8
-    eyebrow(d, M, top, s['count']); top += 70; sh = stamp(im)
+    eyebrow(d, M, top, s['count']); top += 70; sh = stamp(im, name)
     def draw(dd, y):
         rule(dd, M, y); y += 50
         f, size = fit(s['title'], 'ExtraBold', 92, W - 2 * M, 4)
@@ -119,25 +150,29 @@ def t_close(s, name):
         f3 = font('SemiBold', 22); w3 = tracked_w(s['foot'].upper(), f3, 4.5)
         tracked(d, (W - M - w3, H - M - 40), s['foot'].upper(), f3, SOFT, 4.5)
     return im
-def t_type(s, name):
-    im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); lines = s['line'].split('\n'); size = 124
-    while size > 56 and max(font('ExtraBold', size).getlength(l) for l in lines) > W - 2 * M: size -= 4
-    f = font('ExtraBold', size); lh = int(size * 1.1); y = (H - lh * len(lines)) // 2 - 70
-    if s.get('eyebrow'): eyebrow(d, M, M + 8, s['eyebrow'])
+def t_type(s, name):  # d) one statement on a navy or white field, one accent line in yellow
+    light = s.get('field') == 'white'; im = Image.new('RGB', (W, H), WHITE if light else NAVY); d = ImageDraw.Draw(im); lines = s['line'].split('\n'); size = 124
+    while size > 56 and max(font('ExtraBold', size).getlength(l) for l in lines) > W - 2 * M - (24 if light else 0): size -= 4
+    f = font('ExtraBold', size); lh = int(size * 1.16 if light else size * 1.1); y = (H - lh * len(lines)) // 2 - (20 if not BRAND else 70)
+    if s.get('eyebrow'): tracked(d, (M, M + 8), s['eyebrow'].upper(), font('SemiBold', 26), BLUE if light else YELLOW, 26 * 0.22)
     rule(d, M, y - 52)
-    for i, l in enumerate(lines): d.text((M, y), l, font=f, fill=YELLOW if i == s.get('accent', -1) else WHITE); y += lh
-    if s.get('sub'): y = block(d, M, y + 30, s['sub'], font('Medium', 36), SOFT, W - 2 * M, 50)
-    limit(name, y, stamp(im)); return im
+    for i, l in enumerate(lines):
+        hit = i == s.get('accent', -1)
+        if light and hit:  # on white the accent is a yellow marker stroke behind navy type
+            bb = d.textbbox((M, y), l, font=f); d.rounded_rectangle([bb[0] - 14, bb[1] - 10, bb[2] + 14, bb[3] + 12], radius=14, fill=YELLOW)
+        d.text((M, y), l, font=f, fill=NAVY if light else (YELLOW if hit else WHITE)); y += lh
+    if s.get('sub'): y = block(d, M, y + 30, s['sub'], font('Medium', 36), (71, 85, 105) if light else SOFT, W - 2 * M, 50)
+    limit(name, y, stamp(im, name)); return im
 def t_plain(s, name):  # an unbranded real photo, the way a person posts one
     return cover(s['photo'], s.get('focus', .5), s.get('w', 1200), s.get('h', 900))
-TEMPLATES = {'photo': t_photo, 'hook': t_hook, 'value': t_value, 'close': t_close, 'type': t_type, 'plain': t_plain}
+TEMPLATES = {'bleed': t_bleed, 'corner': t_corner, 'split': t_split, 'cover': t_cover, 'value': t_value, 'close': t_close, 'type': t_type, 'plain': t_plain}
 
 os.makedirs(OUT, exist_ok=True)
 posts = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content.json')))['posts']
 manifest = {}
 for p in posts:
     if ONLY and p['id'] not in ONLY: continue
-    slides = p.get('slides') or []; total = len(slides); files = []; ims = []
+    BRAND = p['channel'] == 'linkedin'; slides = p.get('slides') or []; total = len(slides); files = []; ims = []
     for i, s in enumerate(slides):
         s = dict(s); s.setdefault('count', f'{i + 1:02d} / {total:02d}')
         name = f"{p['id']}-{i + 1:02d}.jpg"; im = TEMPLATES[s['t']](s, name)

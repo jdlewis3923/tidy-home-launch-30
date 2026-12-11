@@ -50,6 +50,7 @@ export function validateV4(posts: V4Post[]): string[] {
       if (t.length < 3 || t.length > 5) errs.push(`${id}: needs 3–5 hashtags`);
       if (p.format === 'carousel' && ((p.slides?.length ?? 0) < 4 || (p.slides?.length ?? 0) > 7)) errs.push(`${id}: carousels are 4–7 slides`);
       if (p.format !== 'carousel' && p.slides?.length !== 1) errs.push(`${id}: one image`);
+      if (/jointidy|tidy\s*®|home concierge/i.test(p.slideText ?? '')) errs.push(`${id}: no logo or wordmark on Instagram/Facebook images`);
     } else {
       if ([0, 6].includes(day(p).getUTCDay())) errs.push(`${id}: LinkedIn posts on weekdays only`);
       if (t.length > 3) errs.push(`${id}: at most 3 hashtags`);
@@ -70,6 +71,7 @@ export function validateV4(posts: V4Post[]): string[] {
     });
     const weeks = new Map<string, number>(); list.forEach(p => weeks.set(mondayOf(p), (weeks.get(mondayOf(p)) ?? 0) + 1));
     for (const [w, n] of weeks) if (n > (ch === 'linkedin' ? 5 : 6)) errs.push(`${ch} week of ${w}: ${n} posts`);
+    if (ch === 'meta_combined' && list.filter(p => p.format === 'type').length > Math.ceil(list.length / 6)) errs.push('meta_combined: at most 2 text-only tiles in 12 posts');
     if (ch === 'linkedin') {
       list.forEach((_, i) => { if (i + 5 <= list.length && list.slice(i, i + 5).filter(p => /jointidy\.co/i.test(p.caption)).length > 1) errs.push(`linkedin from ${list[i].date}: more than one link in five posts`); });
       if (list.some(p => /more at jointidy\.co\/founding/i.test(p.caption))) errs.push('linkedin: "More at jointidy.co/founding" sign-off');

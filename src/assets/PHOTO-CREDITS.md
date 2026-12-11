@@ -246,3 +246,24 @@ Owner rule: each email type has its own photo and no two emails in one member jo
 Not in the library yet (no credited photo that fits, so nothing was repeated or invented): a bathroom, a bedroom, a kitchen hero with no appliance brand (the one clean kitchen is already used inside the reservation email), lawn edging without weeds, and a keys handoff. `star-1…5-20261212.png` (rating stars) are brand artwork, not photographs.
 
 Flagged, not yet replaced: `support-20261018` shows a phone with its maker's mark on the back (used on support and safety emails).
+
+
+## Instagram/Facebook draft photos with people, 11 Dec 2026 (owner request)
+
+Real photographs from Pexels, used under the Pexels License (free for commercial use), cropped and resized only; nothing is generated, added or removed. People are shown as homeowners and families, or as hands and figures at work with no face presented as a Tidy Pro. Checked at full size for third-party brands. Rendered by `scripts/social-v4/render.py`; pointers in `social-assets/v4-2026-12/`. These images carry no logo or wordmark.
+
+| Photo page | Subject (photographer) | Used for |
+|---|---|---|
+| https://www.pexels.com/photo/31989061/ | A hand holding house keys at an open front door (Jakub Zerdzicki) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/6348115/ | A woman reading a magazine on a sofa by a bright window (Liza Summer) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/4108775/ | A woman wiping a kitchen counter with a cloth (cottonbro studio) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/6309258/ | A couple laughing over morning coffee in a kitchen (Vitalik Yamskiy) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/6728930/ | A person mowing a sunlit green lawn with a push mower (Magic K) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/4262004/ | A family setting the table for dinner in a white kitchen (August de Richelieu) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/8384365/ | A smiling boy running across a green lawn (RDNE Stock project) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/10842459/ | A smiling woman hanging lights on a Christmas tree (Roman Tymochko) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/9788329/ | Hands smoothing white bed linens (Marcus Aurelius) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/15293006/ | A gloved hand wiping a marble counter with a yellow cloth (Jason Deines) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/5624272/ | Two children playing on a green lawn (Allan Mas) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/4153165/ | A person smoothing a white sheet across a bed (cottonbro studio) | Instagram/Facebook drafts, Dec 14–27 |
+| https://www.pexels.com/photo/8841186/ | A woman reading on a covered patio beside a green lawn (Julia M Cameron) | Instagram/Facebook drafts, Dec 14–27 |

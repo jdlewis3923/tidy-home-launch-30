@@ -2,6 +2,7 @@
 - [x] Instagram/Facebook and LinkedIn held; 22 drafts (Dec 14–27) stored as drafts; /admin/social-previews; rule tests; 1,343 tests pass.
 - [x] Payment email photo replaced with the brand-free home photo (code, stored templates #15/#43/#59, storage files); "within 24 hours" → "within 48 hours" in #40 and #42.
 - [x] Call button follows Mon–Sat 8 AM–6 PM ET; LinkedIn Dec 16 opener reworded; Kitchen slide clears the stamp by 56px.
+- [x] Instagram/Facebook images redone: no logo, people photos, five rotating layouts; LinkedIn logo sits on the navy with no box; drafts refreshed.
 - [ ] Waiting on Justin: approve the drafts; carousels, PDFs and polls need hand posting or a new publish path.
 - [ ] Open: three older stored emails (#5, #7, #16) still use an older card-and-receipt image from before the real-photo rule; owner digest photo shows device marks.
 

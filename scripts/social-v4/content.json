@@ -1,22 +1,23 @@
 {
  "note": "v4 social drafts, Dec 14-27 2026. Source for scripts/social-v4/render.py and seed.py. Times are Eastern. Every fact comes from the project's canon; nothing here is scheduled to publish.",
  "photos": {
-  "12558933": "A white Florida home with palms and a green lawn (Christopher Moon)",
-  "19889112": "A bright living room with a cream sectional sofa (Lisa Anna)",
-  "5008385": "A bright living room with a fireplace and white sofas (Curtis Adams)",
-  "15409475": "A white kitchen with a clear island counter (Curtis Adams)",
   "36777893": "A bright bathroom with a double vanity and tub (Curtis Adams)",
-  "8583606": "A bedroom with a neatly made bed (Curtis Adams)",
   "36777853": "A bright living room with a gray sofa and wood floors (Curtis Adams)",
-  "8031955": "A gray and white living room with a sectional sofa (Curtis Adams)",
-  "7031581": "A modern home with a striped green lawn and stone path (Max Vakhtbovych)",
-  "8031915": "A sunlit dining and living area with wood floors (Curtis Adams)",
-  "5502214": "A gray two-story home with an edged green lawn (Curtis Adams)",
-  "24245796": "A light living room with shelves and a gray sofa (Curtis Adams)",
-  "10827193": "A kitchen with a marble counter and gray cabinets (Curtis Adams)",
   "8406992": "A quiet residential street lined with palm trees (Tara Winstead)",
   "35996696": "A home with a wide green lawn, palms and a brick drive (Alexander F Ungerer)",
-  "4469133": "A two-story home with a wide front lawn and shrubs (Curtis Adams)"
+  "31989061": "A hand holding house keys at an open front door (Jakub Zerdzicki)",
+  "6348115": "A woman reading a magazine on a sofa by a bright window (Liza Summer)",
+  "4108775": "A woman wiping a kitchen counter with a cloth (cottonbro studio)",
+  "6309258": "A couple laughing over morning coffee in a kitchen (Vitalik Yamskiy)",
+  "6728930": "A person mowing a sunlit green lawn with a push mower (Magic K)",
+  "4262004": "A family setting the table for dinner in a white kitchen (August de Richelieu)",
+  "8384365": "A smiling boy running across a green lawn (RDNE Stock project)",
+  "10842459": "A smiling woman hanging lights on a Christmas tree (Roman Tymochko)",
+  "9788329": "Hands smoothing white bed linens (Marcus Aurelius)",
+  "15293006": "A gloved hand wiping a marble counter with a yellow cloth (Jason Deines)",
+  "5624272": "Two children playing on a green lawn (Allan Mas)",
+  "4153165": "A person smoothing a white sheet across a bed (cottonbro studio)",
+  "8841186": "A woman reading on a covered patio beside a green lawn (Julia M Cameron)"
  },
  "posts": [
   {
@@ -30,11 +31,11 @@
    "caption": "Here is exactly what happens after you reserve.\n\nWe confirm your home size by text or email within 24 hours.\nWe confirm your Pro and your day before any charge.\nOn visit day: a GPS check-in, a set checklist and a photo report.\n\nFirst visit perfect or it's free.\n\nSee your price: link on our page.\n\n#Pinecrest #Kendall #KendallWest #HouseCleaning #LawnCare",
    "slides": [
     {
-     "t": "hook",
-     "photo": "12558933",
-     "focus": 0.62,
-     "eyebrow": "Founding members",
-     "title": "Your first visit, step by step.",
+     "t": "cover",
+     "photo": "31989061",
+     "focus": 0.5,
+     "num": "4",
+     "title": "steps to your first visit.",
      "swipe": "SWIPE →"
     },
     {
@@ -90,14 +91,14 @@
    "time": "18:40",
    "format": "photo",
    "lang": "en",
-   "summary": "Photo: \"Come home to done.\"",
+   "summary": "Photo: \"Come home to done.\" (words in the caption only)",
    "caption": "The house was cleaned while you were out.\n\nSame Pro every visit.\nA set checklist.\nA photo report sent when it's finished.\n\nSee your price: link on our page.\n\n#HouseCleaning #Pinecrest #Kendall #MiamiHomes",
    "slides": [
     {
-     "t": "photo",
-     "photo": "19889112",
-     "focus": 0.35,
-     "line": "Come home to done."
+     "t": "bleed",
+     "photo": "6348115",
+     "focus": 0.5,
+     "vfocus": 0.35
     }
    ]
   },
@@ -112,16 +113,17 @@
    "caption": "\"Clean\" should mean the same thing every visit.\n\nSo we wrote it down, room by room: kitchen, bathrooms, bedrooms, living areas, and the details most people stop noticing.\n\nSwipe through, then save it.\n\nSee your price: link on our page.\n\n#HouseCleaning #Pinecrest #Kendall #KendallWest",
    "slides": [
     {
-     "t": "hook",
-     "photo": "5008385",
-     "focus": 0.55,
+     "t": "split",
+     "photo": "4108775",
+     "focus": 0.5,
+     "vfocus": 0.7,
      "eyebrow": "House cleaning",
      "title": "What a cleaning visit includes, room by room.",
      "swipe": "SWIPE →"
     },
     {
      "t": "value",
-     "photo": "15409475",
+     "photo": "15293006",
      "title": "Kitchen",
      "lines": [
       "Counters, backsplash and stovetop cleaned",
@@ -144,8 +146,8 @@
     },
     {
      "t": "value",
-     "photo": "8583606",
-     "focus": 0.6,
+     "photo": "4153165",
+     "focus": 0.5,
      "title": "Bedrooms",
      "lines": [
       "Beds made",
@@ -212,11 +214,12 @@
    "caption": "¿Qué harías con un sábado sin tareas?\n\nTu casa limpia entre semana.\nLa grama cortada y perfilada.\nEl mismo Pro en cada visita, con un reporte de fotos al terminar.\n\nMira tu precio: enlace en nuestra página.\n\n#Kendall #Pinecrest #LimpiezaDeCasas #SabadoLibre",
    "slides": [
     {
-     "t": "hook",
-     "photo": "8031955",
-     "focus": 0.6,
-     "eyebrow": "Tidy Home Concierge",
-     "title": "Sábado libre.",
+     "t": "cover",
+     "photo": "6309258",
+     "focus": 0.5,
+     "vfocus": 0.3,
+     "eyebrow": "Sábado libre",
+     "title": "¿Qué harías con un sábado libre?",
      "swipe": "DESLIZA →"
     },
     {
@@ -227,9 +230,9 @@
       "La grama, cortada y perfilada.",
       "Tú no coordinas nada."
      ],
-     "photo": "4469133",
+     "photo": "5624272",
      "focus": 0.5,
-     "vfocus": 0.75
+     "vfocus": 0.5
     },
     {
      "t": "value",
@@ -272,10 +275,13 @@
    "caption": "Every cut ends the same way.\n\nAll turf mowed at a consistent height, front and back.\nDriveways, walkways and curbs edged.\nClippings blown off every hard surface.\nGates closed and latched.\n\nSee your price: link on our page.\n\n#LawnCare #Pinecrest #Kendall #KendallWest",
    "slides": [
     {
-     "t": "photo",
-     "photo": "7031581",
+     "t": "corner",
+     "photo": "6728930",
      "focus": 0.5,
-     "line": "Mowed, edged, trimmed and blown clean."
+     "vfocus": 0.5,
+     "line": "Mowed, edged, trimmed and blown clean.",
+     "pos": "tl",
+     "maxw": 470
     }
    ]
   },
@@ -290,9 +296,10 @@
    "caption": "Guests this week? Here is a quick reset, room by room.\n\nSave it for the next time people are coming over.\n\nIn January, most of this list becomes ours.\n\nSee your price: link on our page.\n\n#HolidayHosting #Pinecrest #Kendall #MiamiHomes",
    "slides": [
     {
-     "t": "hook",
-     "photo": "8031915",
-     "focus": 0.4,
+     "t": "split",
+     "photo": "4262004",
+     "focus": 0.5,
+     "vfocus": 0.45,
      "eyebrow": "Before guests arrive",
      "title": "The holiday-hosting reset.",
      "swipe": "SWIPE →"
@@ -348,15 +355,19 @@
    "channel": "meta_combined",
    "date": "2026-12-22",
    "time": "19:15",
-   "format": "type",
+   "format": "photo",
    "lang": "en",
-   "summary": "Type: \"First visit perfect or it's free.\"",
+   "summary": "Photo: \"First visit perfect or it's free.\"",
    "caption": "We put it in writing.\n\nIf your first visit isn't right, you don't pay for it.\nAfter that, every visit has a 48-hour window: tell us what was missed and we return to fix it.\n\nSee your price: link on our page.\n\n#FoundingMember #Pinecrest #Kendall #KendallWest",
    "slides": [
     {
-     "t": "type",
-     "line": "First visit\nperfect or\nit's free.",
-     "accent": 2
+     "t": "corner",
+     "photo": "8841186",
+     "focus": 0.5,
+     "vfocus": 0.7,
+     "line": "First visit perfect or it's free.",
+     "pos": "tl",
+     "maxw": 420
     }
    ]
   },
@@ -372,12 +383,14 @@
    "caption": "Two homes on the same street can have very different lawns.\n\nSo we price the grass, not the lot.\nWe measure your turf for you and send your size within 24 hours.\nYour size never goes up without your OK.\n\nSee your price: link on our page.\n\n#LawnCare #Pinecrest #Kendall #KendallWest",
    "slides": [
     {
-     "t": "hook",
-     "photo": "5502214",
-     "focus": 0.35,
-     "eyebrow": "Lawn care",
-     "title": "How lawn pricing works.",
-     "swipe": "SWIPE →"
+     "t": "cover",
+     "photo": "8384365",
+     "focus": 0.5,
+     "vfocus": 0.8,
+     "num": "3",
+     "title": "things to know about lawn pricing.",
+     "swipe": "SWIPE →",
+     "pos": "t"
     },
     {
      "t": "value",
@@ -423,14 +436,14 @@
    "format": "photo",
    "lang": "es",
    "holiday": true,
-   "summary": "Photo (Spanish): \"Feliz Nochebuena.\"",
+   "summary": "Photo (Spanish caption): Nochebuena, no words on the image",
    "caption": "Feliz Nochebuena, Miami.\n\nQue tu casa se llene de familia, de comida y de calma.\n\n#Nochebuena #Kendall #Pinecrest",
    "slides": [
     {
-     "t": "photo",
-     "photo": "24245796",
-     "focus": 0.55,
-     "line": "Feliz Nochebuena."
+     "t": "bleed",
+     "photo": "10842459",
+     "focus": 0.5,
+     "vfocus": 0.4
     }
    ]
   },
@@ -447,6 +460,7 @@
    "slides": [
     {
      "t": "type",
+     "field": "white",
      "line": "Merry\nChristmas.",
      "accent": 1
     }
@@ -463,11 +477,12 @@
    "caption": "How do you know a visit was done right when you weren't home?\n\nA GPS check-in at your address.\nA written checklist.\nBefore and after photos, sent when the visit is finished.\n\nAnd 48 hours to tell us if anything was missed.\n\nSee your price: link on our page.\n\n#HouseCleaning #LawnCare #Pinecrest #Kendall",
    "slides": [
     {
-     "t": "hook",
-     "photo": "10827193",
-     "focus": 0.3,
-     "eyebrow": "The Tidy standard",
-     "title": "How we know a visit was done right.",
+     "t": "corner",
+     "photo": "9788329",
+     "focus": 0.35,
+     "line": "How we know a visit was done right.",
+     "pos": "tl",
+     "maxw": 470,
      "swipe": "SWIPE →"
     },
     {

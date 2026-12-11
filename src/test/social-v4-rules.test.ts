@@ -53,6 +53,12 @@ describe("v4 social rules", () => {
     expect(errs([ig("a", "2026-12-14", "12:15", "photo", { caption: `A fresh-cut lawn.\n${CAP}`, hasPhoto: true })])).toMatch(/visible grass/);
     expect(errs([ig("a", "2026-12-14", "12:15", "photo", { caption: `A fresh-cut lawn.\n${CAP}`, hasPhoto: true, grass: true })])).toBe("");
   });
+  it("keeps Instagram/Facebook images free of the logo and limits text-only tiles", () => {
+    expect(errs([ig("a", "2026-12-14", "12:15", "photo", { slideText: "Tidy Home Concierge" })])).toMatch(/no logo or wordmark/);
+    expect(errs([ig("a", "2026-12-14", "12:15", "photo", { slideText: "jointidy.co" })])).toMatch(/no logo or wordmark/);
+    expect(errs([ig("a", "2026-12-14", "12:15", "type"), ig("b", "2026-12-15", "18:40", "photo"), ig("c", "2026-12-16", "09:10", "type")])).toMatch(/at most 2 text-only tiles in 12/);
+    expect(errs([ig("a", "2026-12-14", "12:15", "type"), ig("b", "2026-12-15", "18:40", "photo")])).toBe("");
+  });
   it("varies format, pillar and posting minute, one post a day", () => {
     expect(errs([ig("a", "2026-12-14", "12:15", "photo"), ig("b", "2026-12-15", "18:40", "photo")])).toMatch(/same format twice in a row/);
     expect(errs([ig("a", "2026-12-14", "12:15", "photo"), ig("b", "2026-12-15", "12:15", "type")])).toMatch(/same posting minute/);
