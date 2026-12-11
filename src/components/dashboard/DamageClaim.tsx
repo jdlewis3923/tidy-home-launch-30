@@ -30,7 +30,7 @@ export default function DamageClaim({ visitId, completedAt }: { visitId: string;
     setState(error ? "error" : "done");
   };
 
-  if (state === "done") return <p className="mt-3 rounded-lg border border-[hsl(var(--hairline))] bg-white p-3 text-sm text-ink">{es ? "Recibimos su reporte. Lo revisaremos con las fotos de la visita y le escribiremos." : "We got your report. We'll review it with the visit photos and get back to you."}</p>;
+  if (state === "done") return <p className="mt-3 rounded-lg border border-[hsl(var(--hairline))] bg-white p-3 text-sm text-ink">{es ? "Recibimos tu reporte. Lo revisaremos con las fotos de la visita y te escribiremos." : "We got your report. We'll review it with the visit photos and get back to you."}</p>;
   return (
     <div className="mt-3">
       {!open ? (
@@ -50,7 +50,7 @@ export default function DamageClaim({ visitId, completedAt }: { visitId: string;
             className="w-full rounded-lg bg-primary py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
             {state === "sending" ? (es ? "Enviando…" : "Sending…") : (es ? "Enviar reporte" : "Send report")}
           </button>
-          {state === "error" && <p className="text-xs text-destructive">{es ? "No se pudo enviar. Intente de nuevo." : "Couldn't send — try again."}</p>}
+          {state === "error" && <p className="text-xs text-destructive">{es ? "No se pudo enviar. Intenta de nuevo." : "Couldn't send — try again."}</p>}
         </div>
       )}
     </div>

@@ -70,7 +70,7 @@ function doneText(visit: Visit, profile: any, rateUrl: string): string {
   const photo = `${TIDY_SITE}/dashboard/visit/${visit.id}`;
   if (es) {
     const name = svc === 'lawn' ? 'servicio de grama' : svc === 'detailing' ? 'cuidado del auto' : svc === 'cleaning' ? 'limpieza' : 'visita';
-    return `Tidy: su ${name} está lista. Vea la foto del después: ${photo}\n¿Cómo le fue? Califíquela: ${rateUrl}\n${GUARANTEE_REPLY_LINE}`;
+    return `Tidy: tu ${name} está lista. Mira la foto del después: ${photo}\n¿Cómo te fue? Califícala: ${rateUrl}\n${GUARANTEE_REPLY_LINE}`;
   }
   const name = svc === 'lawn' ? 'lawn care' : svc === 'detailing' ? 'car care' : svc === 'cleaning' ? 'cleaning' : 'visit';
   return `Tidy: your ${name} is done. See the after photo: ${photo}\nHow was it? Rate it in one tap: ${rateUrl}\n${GUARANTEE_REPLY_LINE}`;

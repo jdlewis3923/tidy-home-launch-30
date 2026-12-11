@@ -89,7 +89,7 @@ export async function scopeEmailHtml(admin: any, groups: ScopeGroup[], lang: 'en
   const rows = (data ?? []) as Row[];
   const L = lang === 'es' ? 1 : 0;
   const t = (r: Row) => esc(L ? r.text_es : r.text_en);
-  let html = `<h2 style="font-size:18px;margin:24px 0 8px">${L ? 'Su plan incluye' : 'Your plan includes'}</h2>`;
+  let html = `<h2 style="font-size:18px;margin:24px 0 8px">${L ? 'Tu plan incluye' : 'Your plan includes'}</h2>`;
   for (const svc of scopes) {
     const mine = rows.filter((r) => r.service === svc);
     if (!mine.length) continue;

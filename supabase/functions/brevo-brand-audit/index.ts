@@ -36,7 +36,9 @@ Deno.serve(async (req) => {
   const apply = req.method === 'POST';
   if (!apply && req.method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, 405);
 
-  const ids = [...new Set(Object.values(EMAIL))].sort((a, b) => a - b);
+  // ?ids=68,70 limits the run to named hosted templates, including ones no sender uses yet.
+  const only = (new URL(req.url).searchParams.get('ids') ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  const ids = only.length ? only : [...new Set(Object.values(EMAIL))].sort((a, b) => a - b);
   const results: Array<Record<string, unknown>> = [];
   for (const id of ids) {
     try {

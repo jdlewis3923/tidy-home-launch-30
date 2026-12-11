@@ -55,7 +55,7 @@ export async function runSupportAssistant(
 
   const languageGuide =
     lang === "es"
-      ? "Reply in the same language the customer writes in. If unclear, reply in Latin-American Spanish."
+      ? "Reply in the same language the customer writes in. If unclear, reply in Latin-American Spanish. In Spanish always address the customer as tú, never usted."
       : "Reply in the same language the customer writes in. If unclear, reply in English.";
 
   const systemPrompt = `You are Tidy's support assistant for ${channel.toUpperCase()} customers.

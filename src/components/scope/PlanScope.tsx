@@ -36,7 +36,7 @@ export function PlanScope({ services, carWash, monthlyLawn, weekly }: { services
   if (!scopes.length) return null;
   return (
     <div className="rounded-2xl border border-[hsl(var(--hairline))] bg-white p-6 shadow-[0_4px_20px_rgba(15,23,42,0.04)]" data-testid="plan-scope">
-      <h2 className="text-lg font-black text-ink">{es ? "Su plan incluye" : "Your plan includes"}</h2>
+      <h2 className="text-lg font-black text-ink">{es ? "Tu plan incluye" : "Your plan includes"}</h2>
       <ScopeChangeNotice />
       <div className="mt-4 space-y-8">
         {scopes.map((s) => <section key={s}><ScopeBlock service={s} rows={rows} lang={language} opts={{ monthlyLawn, weekly }} />
@@ -70,7 +70,7 @@ export function SizeReviewPrompt() {
     if (consent.error) { setError(consent.error.message); setBusy(false); return; }
     if (confirm) {
       const applied = await supabase.functions.invoke('member-size-change', { body: { review_id: id } });
-      if (applied.error || !applied.data?.ok) setError(es ? 'Guardamos su aprobación. El cambio necesita revisión; no vuelva a confirmar.' : 'Your approval is saved. The change needs review; do not confirm again.');
+      if (applied.error || !applied.data?.ok) setError(es ? 'Guardamos tu aprobación. El cambio necesita revisión; no vuelvas a confirmar.' : 'Your approval is saved. The change needs review; do not confirm again.');
     }
     setBusy(false);
     void q.refetch();
@@ -81,10 +81,10 @@ export function SizeReviewPrompt() {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {(q.data ?? []).map((r) => (
         <div key={r.id} className="rounded-2xl border-2 border-primary/40 bg-white p-6">
-          <h2 className="text-base font-black text-ink">{es ? "Revise el tamaño de su plan" : "Check your plan size"}</h2>
+          <h2 className="text-base font-black text-ink">{es ? "Revisa el tamaño de tu plan" : "Check your plan size"}</h2>
           <p className="mt-2 text-sm text-ink">
             {es
-              ? `En su primera visita su Pro encontró un ${r.service === "cleaning" ? "hogar" : "vehículo"} más grande que su plan. El plan correcto es $${((r.new_monthly_cents ?? 0) / 100).toFixed(2)} al mes (ahora $${((r.old_monthly_cents ?? 0) / 100).toFixed(2)}). Nada cambia hasta que confirme. También puede cancelar.`
+              ? `En tu primera visita tu Pro encontró un ${r.service === "cleaning" ? "hogar" : "vehículo"} más grande que tu plan. El plan correcto es $${((r.new_monthly_cents ?? 0) / 100).toFixed(2)} al mes (ahora $${((r.old_monthly_cents ?? 0) / 100).toFixed(2)}). Nada cambia hasta que confirmes. También puedes cancelar.`
               : `At your first visit your Pro found a larger ${r.service === "cleaning" ? "home" : "vehicle"} than your plan covers. The right plan is $${((r.new_monthly_cents ?? 0) / 100).toFixed(2)} a month (now $${((r.old_monthly_cents ?? 0) / 100).toFixed(2)}). Nothing changes until you confirm. You can cancel instead.`}
           </p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">

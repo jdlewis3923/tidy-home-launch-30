@@ -567,17 +567,17 @@ async function seedSubscriptionAndVisits(stripe: Stripe, supabase: any, opts: {
       const scope = await scopeEmailHtml(supabase, groupsFor(services.map((s: { service: string }) => s.service), !!meta.car_wash_json), es ? 'es' : 'en', { monthlyLawn });
       // Write first (dedupe on the subscription) so a replayed webhook never re-sends.
       const { error: dupErr } = scope ? await supabase.from('member_notifications').insert({
-        user_id: userId, kind: 'plan_scope', title: es ? 'Lo que incluye su plan' : 'What your plan includes',
-        body: es ? 'Lo que incluye y no incluye su plan está en su cuenta.' : "What your plan includes and doesn't is on your Account page.",
+        user_id: userId, kind: 'plan_scope', title: es ? 'Lo que incluye tu plan' : 'What your plan includes',
+        body: es ? 'Lo que incluye y no incluye tu plan está en tu cuenta.' : "What your plan includes and doesn't is on your Account page.",
         email_status: 'skipped', dedupe_key: `plan_scope:${subRow.id}`,
       }) : { error: { message: 'no scope' } };
       if (scope && !dupErr) {
         const sent = await sendBrevoEmail({
           to: { email: to, name: prof?.first_name ?? undefined }, marketing: false,
           messagePurpose: 'customer_transactional',
-          subject: es ? 'Lo que incluye su plan Tidy' : 'What your Tidy plan includes',
-          htmlContent: tidyEmailShell({ heading: es ? 'Su plan incluye' : 'Your plan includes', eyebrow: es ? 'Confirmación' : 'Confirmation',
-            bodyHtml: `<p>${es ? 'Este es exactamente lo que incluye y no incluye cada visita. También está en su cuenta.' : "Here's exactly what each visit includes and doesn't. It's on your Account page too."}</p><p><a href="https://jointidy.co/account">${es?'Lo que incluye tu plan':'What’s included in your plan'}</a></p>${services.some((s:{service:string})=>s.service==='cleaning')?`<p>${es?'Puedes añadir una Limpieza profunda a cualquier visita regular, con precio según el tamaño de tu hogar.':'Add a Deep Clean to any regular visit, priced for your home size.'}</p>`:''}${scope}<h2>${es?'GUÍA PARA MIEMBROS DE TIDY':'TIDY MEMBER GUIDE'}</h2><p>${MEMBER_GUIDE_INTRO[es?'es':'en']}</p>${MEMBER_GUIDE.map(s=>`<h3>${s[es?'es':'en'].heading}</h3><ul>${s[es?'es':'en'].items.map(i=>`<li>${i}</li>`).join('')}</ul>`).join('')}`,
+          subject: es ? 'Lo que incluye tu plan Tidy' : 'What your Tidy plan includes',
+          htmlContent: tidyEmailShell({ heading: es ? 'Tu plan incluye' : 'Your plan includes', eyebrow: es ? 'Confirmación' : 'Confirmation',
+            bodyHtml: `<p>${es ? 'Este es exactamente lo que incluye y no incluye cada visita. También está en tu cuenta.' : "Here's exactly what each visit includes and doesn't. It's on your Account page too."}</p><p><a href="https://jointidy.co/account">${es?'Lo que incluye tu plan':'What’s included in your plan'}</a></p>${services.some((s:{service:string})=>s.service==='cleaning')?`<p>${es?'Puedes añadir una Limpieza profunda a cualquier visita regular, con precio según el tamaño de tu hogar.':'Add a Deep Clean to any regular visit, priced for your home size.'}</p>`:''}${scope}<h2>${es?'GUÍA PARA MIEMBROS DE TIDY':'TIDY MEMBER GUIDE'}</h2><p>${MEMBER_GUIDE_INTRO[es?'es':'en']}</p>${MEMBER_GUIDE.map(s=>`<h3>${s[es?'es':'en'].heading}</h3><ul>${s[es?'es':'en'].items.map(i=>`<li>${i}</li>`).join('')}</ul>`).join('')}`,
             ctaUrl: 'https://jointidy.co/account', ctaLabel: es ? 'Abrir mi cuenta' : 'Open my account' }),
           label: 'plan-scope-confirm', tags: ['plan-scope'],
         });

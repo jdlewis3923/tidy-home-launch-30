@@ -65,16 +65,16 @@ function govern(ctx: any, ch: PromoChannel, now: Date) {
 function copy(kind: GrowthAsk | 'addon', es: boolean, first: string, link: string, extra: Record<string, string> = {}) {
   const hi = first ? `${first}, ` : '';
   if (kind === 'referral') return es
-    ? `Tidy: ${hi}¿conoce a un vecino que lo disfrutaría? Usted recibe $50 y él también. Su enlace: ${link}`
+    ? `Tidy: ${hi}¿conoces a un vecino que lo disfrutaría? Recibes $50 y él también. Tu enlace: ${link}`
     : `Tidy: ${hi}know a neighbor who'd like this? Give $50, get $50. Your link: ${link}`;
   if (kind === 'review') return es
-    ? `Tidy: ${hi}gracias por ser miembro fundador. ¿Nos deja una reseña en Google? ${link}\nY si le gusta, recomiéndenos en Nextdoor: ${NEXTDOOR_URL}`
+    ? `Tidy: ${hi}gracias por ser miembro fundador. ¿Nos dejas una reseña en Google? ${link}\nY si te gusta, recomiéndanos en Nextdoor: ${NEXTDOOR_URL}`
     : `Tidy: ${hi}thanks for being a founding member. Would you leave us a Google review? ${link}\nAnd if you like us, recommend us on Nextdoor: ${NEXTDOOR_URL}`;
   if (kind === 'bundle') return es
-    ? `Tidy: ${hi}¿agregamos ${extra.svc}? Su precio: $${extra.price}/mes. Con 2 servicios recibe un extra premium gratis cada mes. Agréguelo: ${link}`
+    ? `Tidy: ${hi}¿agregamos ${extra.svc}? Tu precio: $${extra.price}/mes. Con 2 servicios recibes un extra premium gratis cada mes. Agrégalo: ${link}`
     : `Tidy: ${hi}add ${extra.svc}? Your price: $${extra.price}/month. With 2 services you get a free premium add-on every month. Add it: ${link}`;
   return es
-    ? `Tidy: ${hi}su visita es mañana. ¿Agregamos ${extra.addon} ($${extra.price})? Toque para agregarlo: ${link}`
+    ? `Tidy: ${hi}tu visita es mañana. ¿Agregamos ${extra.addon} ($${extra.price})? Toca para agregarlo: ${link}`
     : `Tidy: ${hi}your visit is tomorrow. Add ${extra.addon} ($${extra.price})? Tap to add: ${link}`;
 }
 
@@ -149,7 +149,7 @@ export async function runGrowthTick(admin: any, now = new Date(), dryRun = false
         const es = String(ctx.profile?.language ?? '').trim() === 'es';
         decisions.push(await send(admin, ctx, { user_id: userId, kind, seq: 1, visit_id: last.id, release: evening, emailToo: true,
           extra: { svc: SVC_NAME[pick.service][es ? 1 : 0], price: String(pick.monthly) },
-          subject: ['Add a 2nd service, get a free add-on every month', 'Agregue un 2.º servicio y reciba un extra gratis cada mes'],
+          subject: ['Add a 2nd service, get a free add-on every month', 'Agrega un 2.º servicio y recibe un extra gratis cada mes'],
           link: () => `${TIDY_SITE}/dashboard/plan?src=bundle_offer&add=${pick.service}` }, now, dryRun));
       }
     }
