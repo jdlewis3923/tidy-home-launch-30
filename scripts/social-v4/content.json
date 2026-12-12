@@ -535,56 +535,11 @@
    "channel": "linkedin",
    "date": "2026-12-15",
    "time": "12:10",
-   "format": "document",
+   "format": "text",
    "pillar": "Leadership & management",
    "lang": "en",
-   "summary": "Document (6 slides): how we review a visit",
-   "caption": "\"Was the visit good?\" is not a question we leave to opinion.\n\nEvery Tidy visit produces the same four pieces of evidence: a GPS check-in, a completed checklist, before and after photos, and a short Visit Report from the Pro.\n\nThe slides walk through what we look at and why.\n\nThe point is not surveillance. A clear record protects the Pro as much as the member. When the work was done right, the Pro can show it.\n\n#Operations #HomeServices",
-   "slides": [
-    {
-     "t": "type",
-     "eyebrow": "Standards",
-     "line": "How we\nreview\na visit.",
-     "accent": 2
-    },
-    {
-     "t": "value",
-     "title": "1. Arrival",
-     "lines": [
-      "A GPS check-in at the member's address.",
-      "The visit is on record from the first minute, not on someone's word."
-     ]
-    },
-    {
-     "t": "value",
-     "title": "2. The work",
-     "lines": [
-      "A written checklist for every service.",
-      "Out-of-scope work is photographed and reported, never improvised."
-     ]
-    },
-    {
-     "t": "value",
-     "title": "3. The proof",
-     "lines": [
-      "Before and after photos, every visit.",
-      "A ten-question Visit Report before the Pro leaves, including notes for next time."
-     ]
-    },
-    {
-     "t": "value",
-     "title": "4. The 48 hours after",
-     "lines": [
-      "Members have 48 hours to tell us what was missed.",
-      "We return and fix it."
-     ]
-    },
-    {
-     "t": "close",
-     "title": "A standard you cannot check is a hope.",
-     "sub": "Tidy Home Concierge. House cleaning and lawn care in Pinecrest and Kendall."
-    }
-   ]
+   "summary": "Text: how we review a visit",
+   "caption": "\"Was the visit good?\" is not a question we leave to opinion.\n\nEvery Tidy visit produces the same four pieces of evidence: a GPS check-in, a completed checklist, before and after photos, and a short Visit Report from the Pro.\n\nHere is what we look at, and why.\n\n1. Arrival\nA GPS check-in at the member's address. The visit is on record from the first minute, not on someone's word.\n\n2. The work\nA written checklist for every service. Out-of-scope work is photographed and reported, never improvised.\n\n3. The proof\nBefore and after photos, every visit. A ten-question Visit Report before the Pro leaves, including notes for next time.\n\n4. The 48 hours after\nMembers have 48 hours to tell us what was missed. We return and fix it.\n\nThe point is not surveillance. A clear record protects the Pro as much as the member. When the work was done right, the Pro can show it.\n\nA standard you cannot check is a hope.\n\n#Operations #HomeServices"
   },
   {
    "id": "li03",
@@ -653,59 +608,11 @@
    "channel": "linkedin",
    "date": "2026-12-22",
    "time": "12:20",
-   "format": "document",
+   "format": "text",
    "pillar": "Operator notes",
    "lang": "en",
-   "grass": true,
-   "summary": "Document (6 slides): how we measure a lawn (turf, not lot size)",
-   "caption": "We had to decide what a \"lawn size\" is.\n\nLot size was the simple answer, and the wrong one. A 9,000 square foot lot with a large house, a circular drive and a pool deck can have less grass than a 6,000 square foot lot with a bungalow on it.\n\nSo we measure turf: the lot, minus the building footprint, minus hardscape and beds.\n\nIt is more work up front. But the price matches the job, and the Pro's pay matches the yard they actually mow.\n\nThe slides show how it works.",
-   "slides": [
-    {
-     "t": "type",
-     "eyebrow": "Operator notes",
-     "line": "We price\nthe grass,\nnot the lot.",
-     "accent": 1
-    },
-    {
-     "t": "value",
-     "title": "The problem with lot size",
-     "lines": [
-      "A lot includes the house, the driveway, the patio and the pool deck.",
-      "None of that gets mowed."
-     ]
-    },
-    {
-     "t": "value",
-     "title": "What we measure",
-     "lines": [
-      "Turf area only.",
-      "The lot, minus the building footprint, minus hardscape and beds."
-     ]
-    },
-    {
-     "t": "value",
-     "title": "Three bands",
-     "lines": [
-      "Small: up to 3,000 sq ft of turf",
-      "Standard: up to 7,000 sq ft of turf",
-      "Large: up to 12,000 sq ft of turf",
-      "Above that, we quote."
-     ]
-    },
-    {
-     "t": "value",
-     "title": "Two rules we hold",
-     "lines": [
-      "A member's size never goes up without their agreement.",
-      "A Pro never absorbs an oversized yard."
-     ]
-    },
-    {
-     "t": "close",
-     "title": "Fair to the member. Fair to the Pro.",
-     "sub": "Tidy Home Concierge. House cleaning and lawn care in Pinecrest and Kendall."
-    }
-   ]
+   "summary": "Text: how we measure a lawn (turf, not lot size)",
+   "caption": "We had to decide what a \"lawn size\" is.\n\nLot size was the simple answer, and the wrong one. A lot includes the house, the driveway, the patio and the pool deck. None of that gets mowed.\n\nA 9,000 square foot lot with a large house, a circular drive and a pool deck can have less grass than a 6,000 square foot lot with a bungalow on it.\n\nSo we measure turf area only: the lot, minus the building footprint, minus hardscape and beds.\n\nThree bands:\nSmall: up to 3,000 sq ft of turf\nStandard: up to 7,000 sq ft of turf\nLarge: up to 12,000 sq ft of turf\nAbove that, we quote.\n\nTwo rules we hold:\nA member's size never goes up without their agreement.\nA Pro never absorbs an oversized yard.\n\nIt is more work up front. But the price matches the job, and the Pro's pay matches the yard they actually mow.\n\nWe price the grass, not the lot. Fair to the member. Fair to the Pro."
   },
   {
    "id": "li08",

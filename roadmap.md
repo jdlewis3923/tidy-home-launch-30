@@ -4,7 +4,8 @@
 - [x] Call button follows Mon–Sat 8 AM–6 PM ET; LinkedIn Dec 16 opener reworded; Kitchen slide clears the stamp by 56px.
 - [x] Instagram/Facebook images redone: no logo, people photos, five rotating layouts; LinkedIn logo sits on the navy with no box; drafts refreshed.
 - [x] Approved Dec 11: 22 posts scheduled Dec 14–27; carousels publish to Instagram and Facebook (no-publish check passed on the Dec 14 carousel); these channels accept only v4 posts.
-- [ ] Waiting on Justin: connect LinkedIn (company page) so the Dec 15 and Dec 22 documents and the Dec 17 poll publish as designed; LinkedIn Zap is not sending confirmations back.
+- [x] Dec 15 and Dec 22 LinkedIn documents converted to text posts (owner decision); both scheduled through the Zap.
+- [ ] Waiting on Justin: LinkedIn company-page access (Community Management API) for a real poll; until then the Dec 17 poll goes out as text. LinkedIn Zap is not sending confirmations back.
 - [ ] Next week: v4 posts for Dec 28 onward.
 - [ ] Open: three older stored emails (#5, #7, #16) still use an older card-and-receipt image from before the real-photo rule; owner digest photo shows device marks.
 
