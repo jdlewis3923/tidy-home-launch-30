@@ -18,10 +18,14 @@ describe("v4 social rules", () => {
       // deno-lint-ignore no-explicit-any
       const text = (p.slides ?? []).map((s: any) => [s.eyebrow, s.title, s.line, ...(s.lines ?? []), s.sub, s.cta, s.cta_note, s.foot].filter(Boolean).join(". ")).join("\n");
       // deno-lint-ignore no-explicit-any
-      return { id: p.id, channel: p.channel, date: p.date, time: p.time, format: p.format, caption: p.caption, pillar: p.pillar, slides: slides((p.slides ?? []).length), slideText: text, poll: p.poll, grass: p.grass, hasPhoto: (p.slides ?? []).some((s: any) => s.photo), holiday: p.holiday };
+      return { id: p.id, channel: p.channel, date: p.date, time: p.time, format: p.format, caption: p.caption, pillar: p.pillar, slides: slides((p.slides ?? []).length), slideText: text, poll: p.poll, grass: p.grass, hasPhoto: (p.slides ?? []).some((s: any) => s.photo), holiday: p.holiday, place: p.place, cta: p.cta };
     });
     expect(posts.filter(p => p.channel === "meta_combined")).toHaveLength(12);
     expect(posts.filter(p => p.channel === "linkedin")).toHaveLength(10);
+    expect(posts.filter(p => p.channel === "nextdoor")).toHaveLength(7);
+    expect(posts.filter(p => p.channel === "google_business")).toHaveLength(4);
+    // deno-lint-ignore no-explicit-any
+    expect((content.posts as any[]).filter(p => p.channel === "nextdoor" && p.lang === "es")).toHaveLength(2);
     expect(validateV4(posts)).toEqual([]);
   });
   it("accepts a valid pair on each channel", () => {
@@ -77,5 +81,38 @@ describe("v4 social rules", () => {
   it("leaves no format to post by hand, and names the two that need the LinkedIn connection", () => {
     expect([...V4_HAND_POSTED]).toEqual([]);
     expect([...V4_NEEDS_LINKEDIN]).toEqual(["document", "poll"]);
+  });
+  describe("Nextdoor and Google Business Profile", () => {
+    const ND = "Kendall neighbors, what does a lawn visit include?\n\nMowed, edged, trimmed and blown clean.\n\nHow often do you cut?\n\njointidy.co/founding?src=nd-daily";
+    const nd = (id: string, date: string, place: string, extra: Partial<V4Post> = {}): V4Post => ({ id, channel: "nextdoor", date, time: "10:30", format: "photo", place, caption: ND.replace("Kendall", place), slides: slides(1), hasPhoto: true, grass: true, ...extra });
+    const gb = (id: string, date: string, extra: Partial<V4Post> = {}): V4Post => ({ id, channel: "google_business", date, time: "11:30", format: "update", caption: "House cleaning in Pinecrest on a set schedule. Visits begin January 2027.", slides: slides(1), cta: { type: "LEARN_MORE", url: "https://jointidy.co/founding?src=gbp-daily" }, ...extra });
+    it("accepts a neighborly Nextdoor pair and a Google pair", () => {
+      expect(validateV4([nd("a", "2026-12-14", "Pinecrest"), nd("b", "2026-12-16", "Kendall"), gb("c", "2026-12-15"), gb("d", "2026-12-18", { cta: { type: "CALL" }, caption: "Questions? Call or text (786) 829-1141." })])).toEqual([]);
+    });
+    it("keeps Nextdoor to every 2 days, rotating neighborhoods, with a question, the link, no hashtags and no hard sell", () => {
+      expect(errs([nd("a", "2026-12-14", "Pinecrest"), nd("b", "2026-12-15", "Kendall")])).toMatch(/at most every 2 days/);
+      expect(errs([nd("a", "2026-12-14", "Kendall"), nd("b", "2026-12-16", "Kendall")])).toMatch(/same neighborhood twice/);
+      expect(errs([nd("a", "2026-12-14", "Kendall", { caption: "Kendall neighbors, we mow.\n\njointidy.co/founding?src=nd-daily" })])).toMatch(/light question/);
+      expect(errs([nd("a", "2026-12-14", "Kendall", { caption: "Kendall neighbors, how often do you cut?" })])).toMatch(/close with/);
+      expect(errs([nd("a", "2026-12-14", "Kendall", { caption: ND + "\n#Kendall" })])).toMatch(/no hashtags/);
+      expect(errs([nd("a", "2026-12-14", "Kendall", { caption: ND.replace("How often", "Reserve now! How often") })])).toMatch(/no hard sell/);
+      expect(errs([nd("a", "2026-12-14", "Kendall", { grass: false })])).toMatch(/visible grass/);
+      expect(errs([nd("a", "2026-12-24", "Kendall", { holiday: true, caption: "Happy holidays, Kendall neighbors.\n\nWhat's on your table tonight?", grass: undefined })])).toBe("");
+    });
+    it("keeps Google posts short, twice a week at most, with a Learn more or Call button", () => {
+      expect(errs([gb("a", "2026-12-14"), gb("b", "2026-12-16"), gb("c", "2026-12-18")])).toMatch(/week of 2026-12-14: 3 posts/);
+      expect(errs([gb("a", "2026-12-15", { cta: { type: "SIGN_UP", url: "https://jointidy.co/founding?src=gbp-daily" } })])).toMatch(/Learn more or Call button/);
+      expect(errs([gb("a", "2026-12-15", { cta: { type: "LEARN_MORE", url: "https://jointidy.co/" } })])).toMatch(/Learn more goes to/);
+      expect(errs([gb("a", "2026-12-15", { cta: { type: "CALL" } })])).toMatch(/shows \(786\) 829-1141/);
+      expect(errs([gb("a", "2026-12-15", { caption: "x".repeat(750) })])).toMatch(/under 750/);
+    });
+    it("allows the giveaway draw date only with the rules link, and the usual copy rules still apply", () => {
+      const give = "One home in 33156 wins up to $189 off the first month. Winner drawn Jan 5.";
+      expect(errs([gb("a", "2026-12-15", { caption: give })])).toMatch(/link the rules/);
+      expect(errs([gb("a", "2026-12-15", { caption: `${give} Rules: jointidy.co/giveaway/index.html` })])).toBe("");
+      expect(errs([gb("a", "2027-01-05", { caption: `${give} Rules: jointidy.co/giveaway/index.html` })])).toMatch(/end Jan 4/);
+      expect(errs([gb("a", "2026-12-15", { caption: "Visits begin January 12." })])).toMatch(/exact January date/);
+      expect(errs([gb("a", "2026-12-15", { caption: "The best car care in Kendall." })])).toMatch(/banned word[\s\S]*coming soon/);
+    });
   });
 });

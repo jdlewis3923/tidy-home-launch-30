@@ -1,19 +1,19 @@
 import "@/styles/area-utilities.css";
 /**
- * /admin/social-previews — the v4 Instagram/Facebook and LinkedIn drafts shown as they would appear in each feed,
+ * /admin/social-previews — the v4 Instagram/Facebook, LinkedIn, Nextdoor and Google Business Profile drafts shown as they would appear in each feed,
  * read straight from the calendar rows. Read-only: nothing here schedules, approves or posts.
  */
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, ChevronLeft, ChevronRight, Heart, MessageCircle, Repeat2, Send, ThumbsUp } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Heart, MessageCircle, Repeat2, Send, Share2, ThumbsUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useHasRoleState } from "@/hooks/useHasRole";
 import logo from "@/assets/tidy-official-logo.webp";
 
 type Slide = { url: string; alt: string };
 type Poll = { question: string; options: string[]; days: number };
-type Draft = { id: string; channel: string; scheduled_for: string | null; title: string | null; caption: string | null; status: string; format: string | null; pillar: string | null; slides: Slide[] | null; poll: Poll | null; document_url: string | null; source_key: string | null };
+type Draft = { id: string; channel: string; scheduled_for: string | null; title: string | null; caption: string | null; status: string; format: string | null; pillar: string | null; slides: Slide[] | null; poll: Poll | null; document_url: string | null; source_key: string | null; notes: string | null };
 const LINKEDIN_NOTE: Record<string, string> = { document: "Publishes automatically once LinkedIn is connected; held until then.", poll: "Publishes as a poll once LinkedIn is connected; otherwise as a text post with the options." };
 const when = (iso: string | null) => iso ? new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso)) + " ET" : "No time set";
 const summary = (d: Draft) => (d.title ?? "").replace(/^\[v4\]\s*/, "");
@@ -70,13 +70,42 @@ function LinkedIn({ d }: { d: Draft }) {
   </figure>;
 }
 
+const HAND_NOTE = "Posted by hand once approved; nothing here is scheduled.";
+const BUTTONS: Record<string, string> = { LEARN_MORE: "Learn more", CALL: "Call now" };
+/** The Google post's button, read from the "cta:" line saved with the draft. */
+const cta = (d: Draft) => { const m = /^cta: (\S+)(?: (\S+))?$/m.exec(d.notes ?? ""); return m ? { label: BUTTONS[m[1]] ?? m[1], url: m[2] ?? null } : null; };
+
+function Nextdoor({ d }: { d: Draft }) {
+  const s = d.slides?.[0];
+  return <figure className="m-0 w-full max-w-[440px]" data-testid="social-preview-nextdoor"><Meta d={d} /><p className="-mt-1 mb-2 text-xs font-semibold text-amber-700">{HAND_NOTE}</p>
+    <div className="overflow-hidden rounded-xl border border-border bg-white text-slate-900">
+      <div className="flex items-center gap-2 px-4 py-3"><img src={logo} alt="" className="h-10 w-10 rounded-full" /><div><p className="m-0 text-sm font-semibold">Tidy Home Concierge</p><p className="m-0 text-xs text-slate-500">Local business · Pinecrest and Kendall</p></div></div>
+      <p className="m-0 whitespace-pre-wrap break-words px-4 pb-3 text-sm leading-relaxed">{d.caption}</p>
+      {s && <img src={s.url} alt={s.alt} loading="lazy" className="block w-full" />}
+      <div className="flex items-center gap-6 border-t border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600"><span className="flex items-center gap-1"><Heart size={16} />Like</span><span className="flex items-center gap-1"><MessageCircle size={16} />Comment</span><span className="flex items-center gap-1"><Share2 size={16} />Share</span></div>
+    </div>
+  </figure>;
+}
+
+function Google({ d }: { d: Draft }) {
+  const s = d.slides?.[0]; const b = cta(d);
+  return <figure className="m-0 w-full max-w-[400px]" data-testid="social-preview-google"><Meta d={d} /><p className="-mt-1 mb-2 text-xs font-semibold text-amber-700">{HAND_NOTE}</p>
+    <div className="overflow-hidden rounded-xl border border-border bg-white text-slate-900">
+      {s && <img src={s.url} alt={s.alt} loading="lazy" className="block w-full object-cover" style={{ aspectRatio: "4 / 3" }} />}
+      <div className="flex items-center gap-2 px-4 pt-3"><img src={logo} alt="" className="h-7 w-7 rounded-full" /><p className="m-0 text-sm font-semibold">Tidy Home Concierge</p></div>
+      <p className="m-0 whitespace-pre-wrap break-words px-4 pt-2 text-sm leading-relaxed">{d.caption}</p>
+      <p className="m-0 px-4 pb-3 pt-2 text-sm font-semibold text-blue-700" data-testid="social-preview-google-button">{b ? b.label : "No button set"}{b?.url && <span className="block break-all text-xs font-normal text-slate-500">{b.url}</span>}</p>
+    </div>
+  </figure>;
+}
+
 export default function AdminSocialPreviews() {
   const { hasRole, isLoading } = useHasRoleState("admin");
   const q = useQuery({
     queryKey: ["social-previews"], enabled: !!hasRole, staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("social_launch_posts")
-        .select("id, channel, scheduled_for, title, caption, status, format, pillar, slides, poll, document_url, source_key")
+        .select("id, channel, scheduled_for, title, caption, status, format, pillar, slides, poll, document_url, source_key, notes")
         .eq("theme", "v4").is("archived_at", null).order("scheduled_for");
       if (error) throw error;
       return (data ?? []) as unknown as Draft[];
@@ -86,13 +115,15 @@ export default function AdminSocialPreviews() {
   if (!hasRole) return <Navigate to="/" replace />;
   const ig = (q.data ?? []).filter(d => d.channel === "meta_combined");
   const li = (q.data ?? []).filter(d => d.channel === "linkedin");
+  const nd = (q.data ?? []).filter(d => d.channel === "nextdoor");
+  const gb = (q.data ?? []).filter(d => d.channel === "google_business");
   return <main className="mx-auto max-w-[1120px] px-4 py-8">
     <Link to="/admin/social" className="text-sm text-primary underline">Social calendar</Link>
     <h1 className="mt-2 text-2xl font-bold text-foreground">Social post previews</h1>
-    <p className="mt-1 text-sm text-muted-foreground">Instagram/Facebook and LinkedIn posts, shown as they would appear in each feed. This page only shows them; approved posts publish by themselves at the time shown.</p>
+    <p className="mt-1 text-sm text-muted-foreground">Posts shown as they would appear in each feed. This page only shows them. Approved Instagram/Facebook and LinkedIn posts publish by themselves at the time shown; Nextdoor and Google posts are drafts until approved, then posted by hand.</p>
     {q.isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading the drafts…</p>}
     {q.isError && <p className="mt-6 text-sm text-destructive">The drafts could not load.</p>}
-    {q.data && <p className="mt-3 inline-block rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground" data-testid="social-preview-count">{ig.length} Instagram/Facebook · {li.length} LinkedIn · {(q.data ?? []).filter(d => d.status !== "draft").length} not a draft</p>}
+    {q.data && <p className="mt-3 inline-block rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground" data-testid="social-preview-count">{ig.length} Instagram/Facebook · {li.length} LinkedIn · {nd.length} Nextdoor · {gb.length} Google · {(q.data ?? []).filter(d => d.status !== "draft").length} not a draft</p>}
 
     {ig.length > 0 && <section className="mt-10" data-testid="social-preview-grid">
       <h2 className="text-lg font-bold text-foreground">Instagram grid</h2>
@@ -104,5 +135,11 @@ export default function AdminSocialPreviews() {
       <div className="mt-4 grid justify-items-center gap-10 md:grid-cols-2">{ig.map(d => <Instagram key={d.id} d={d} />)}</div></section>}
     {li.length > 0 && <section className="mt-12"><h2 className="text-lg font-bold text-foreground">LinkedIn feed</h2>
       <div className="mt-4 grid justify-items-center gap-10 md:grid-cols-2">{li.map(d => <LinkedIn key={d.id} d={d} />)}</div></section>}
+    {nd.length > 0 && <section className="mt-12" data-testid="social-preview-nextdoor-section"><h2 className="text-lg font-bold text-foreground">Nextdoor</h2>
+      <p className="mt-1 text-sm text-muted-foreground">One post every 2 days, written to Pinecrest, Kendall and Kendall West neighbors.</p>
+      <div className="mt-4 grid justify-items-center gap-10 md:grid-cols-2">{nd.map(d => <Nextdoor key={d.id} d={d} />)}</div></section>}
+    {gb.length > 0 && <section className="mt-12" data-testid="social-preview-google-section"><h2 className="text-lg font-bold text-foreground">Google Business Profile</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Two short updates a week, each with one button.</p>
+      <div className="mt-4 grid justify-items-center gap-10 md:grid-cols-2">{gb.map(d => <Google key={d.id} d={d} />)}</div></section>}
   </main>;
 }

@@ -164,7 +164,7 @@ def t_type(s, name):  # d) one statement on a navy or white field, one accent li
     if s.get('sub'): y = block(d, M, y + 30, s['sub'], font('Medium', 36), (71, 85, 105) if light else SOFT, W - 2 * M, 50)
     limit(name, y, stamp(im, name)); return im
 def t_plain(s, name):  # an unbranded real photo, the way a person posts one
-    return cover(s['photo'], s.get('focus', .5), s.get('w', 1200), s.get('h', 900))
+    return cover(s['photo'], s.get('focus', .5), s.get('w', 1200), s.get('h', 900), s.get('vfocus', .5))
 TEMPLATES = {'bleed': t_bleed, 'corner': t_corner, 'split': t_split, 'cover': t_cover, 'value': t_value, 'close': t_close, 'type': t_type, 'plain': t_plain}
 
 os.makedirs(OUT, exist_ok=True)
@@ -181,5 +181,7 @@ for p in posts:
     if p.get('format') == 'document' and ims:
         doc = f"{p['id']}.pdf"; ims[0].save(os.path.join(OUT, doc), save_all=True, append_images=ims[1:], resolution=150.0)
     manifest[p['id']] = {'files': files, 'document': doc}
-if not ONLY: json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
+mf = os.path.join(OUT, 'manifest.json')
+if ONLY and os.path.exists(mf): manifest = {**json.load(open(mf)), **manifest}  # a partial run adds to the manifest
+json.dump(manifest, open(mf, 'w'), indent=1)
 print(len(posts), 'posts,', sum(len(m['files']) for m in manifest.values()), 'images'); print('\n'.join(warnings) or 'no layout warnings')

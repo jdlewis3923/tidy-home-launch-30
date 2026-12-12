@@ -1,5 +1,5 @@
 {
- "note": "v4 social drafts, Dec 14-27 2026. Source for scripts/social-v4/render.py and seed.py. Times are Eastern. Every fact comes from the project's canon; nothing here is scheduled to publish.",
+ "note": "v4 social drafts, Dec 14-27 2026. Source for scripts/social-v4/render.py and seed.py. Times are Eastern. Every fact comes from the project's canon; nothing here is scheduled to publish. Nextdoor (nd*) and Google Business Profile (gb*) posts are hand-posted channels: plain real photos, no logo.",
  "photos": {
   "36777893": "A bright bathroom with a double vanity and tub (Curtis Adams)",
   "36777853": "A bright living room with a gray sofa and wood floors (Curtis Adams)",
@@ -655,6 +655,232 @@
    "holiday": true,
    "summary": "Text: short Christmas note",
    "caption": "Merry Christmas from Tidy Home Concierge.\n\nA home is made for days like this one. We hope yours is full today."
+  },
+  {
+   "id": "nd01",
+   "channel": "nextdoor",
+   "date": "2026-12-14",
+   "time": "10:30",
+   "format": "photo",
+   "lang": "en",
+   "place": "Pinecrest",
+   "summary": "Holiday hosting tips for Pinecrest neighbors",
+   "caption": "Hosting this month, Pinecrest neighbors? A few things that save time before guests arrive:\n\n• Start with the rooms guests actually use: entry, kitchen, guest bath, living room.\n• Wipe fingerprints off the sliding door glass and the fridge handle. People notice those first.\n• Dust the ceiling fan blades before you vacuum, not after.\n• Put out a fresh hand towel and an extra roll in the guest bath.\n• Blow off the walkway and the front step the morning of.\n\nWe're Tidy Home Concierge, a home care company serving Pinecrest and Kendall. Visits begin January 2027, so this month the tips are on us.\n\nWhat's the one thing you always do before company comes over?\n\njointidy.co/founding?src=nd-daily",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "4262004",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "nd02",
+   "channel": "nextdoor",
+   "date": "2026-12-16",
+   "time": "10:15",
+   "format": "photo",
+   "lang": "en",
+   "place": "Kendall",
+   "summary": "What a lawn visit includes",
+   "caption": "Kendall neighbors, a fair question before you hire anyone for the yard: what does a lawn visit actually include?\n\nWith Tidy, every visit is the same four things: the lawn is mowed, edged, trimmed and blown clean. Light leaves on the lawn are mulched in with the cut. The same Pro comes on your set day.\n\nTwo things people don't expect:\n• We size a lawn by its turf area, not the lot. The driveway, the pool deck and the house don't count.\n• Your size never goes up without your OK.\n\nVisits begin January 2027.\n\nHow often do you cut in the cooler months here: every week, or every other?\n\njointidy.co/founding?src=nd-daily",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "6728930",
+     "w": 1080,
+     "h": 1350
+    }
+   ],
+   "grass": true
+  },
+  {
+   "id": "nd03",
+   "channel": "nextdoor",
+   "date": "2026-12-18",
+   "time": "10:40",
+   "format": "photo",
+   "lang": "es",
+   "place": "Kendall West",
+   "summary": "El mismo Pro en cada visita (español)",
+   "caption": "Vecinos de Kendall West: ¿a ti también te cansa explicarle tu casa a una persona distinta cada vez?\n\nEn Tidy Home Concierge, el mismo Pro va a tu casa en cada visita. Conoce tu hogar, sigue una lista fija y te envía un reporte con fotos al terminar. Nuestros Pros tienen verificación de antecedentes y seguro.\n\nGarantía de Servicio de 48 horas: si algo no queda bien, regresamos y lo corregimos sin costo.\n\nServimos hogares en Kendall West, Kendall y Pinecrest. Las visitas comienzan en enero de 2027.\n\n¿Qué es lo más importante para ti cuando alguien trabaja en tu casa?\n\njointidy.co/founding?src=nd-daily",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "6348115",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "nd04",
+   "channel": "nextdoor",
+   "date": "2026-12-20",
+   "time": "10:30",
+   "format": "photo",
+   "lang": "en",
+   "place": "Pinecrest",
+   "summary": "How founding membership works: 25 homes per ZIP (giveaway)",
+   "caption": "A quick note for Pinecrest neighbors on how founding membership with Tidy works.\n\nWe take 25 founding homes per ZIP code (33156, 33183 and 33186). A founding home keeps its rate: it never goes up. Reserving takes no card, and we confirm your home size by text or email within 24 hours.\n\nAlso this month: one home in 33156, 33183 or 33186 wins up to $189 off the first month. Reserving your founding spot is free and is your entry. Winner drawn Jan 5. Rules: jointidy.co/giveaway/index.html\n\nVisits begin January 2027.\n\nWould you rather have house cleaning and lawn care on one membership, or keep them separate?\n\njointidy.co/founding?src=nd-daily",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "8841186",
+     "w": 1080,
+     "h": 1350
+    }
+   ],
+   "grass": true
+  },
+  {
+   "id": "nd05",
+   "channel": "nextdoor",
+   "date": "2026-12-22",
+   "time": "10:20",
+   "format": "photo",
+   "lang": "es",
+   "place": "Kendall",
+   "summary": "La grama en los meses frescos (español)",
+   "caption": "Vecinos de Kendall, un dato útil sobre la grama en esta época: en los meses frescos crece más lento, pero bordear y soplar sigue marcando la diferencia en cómo se ve la entrada de tu casa.\n\nEn cada visita de Tidy la grama queda cortada, bordeada, recortada y soplada. Las hojas ligeras se trituran con el corte. Va el mismo Pro, en tu día fijo.\n\nMedimos solo el área de grama, no el lote completo, y tu tamaño nunca sube sin tu aprobación.\n\nLas visitas comienzan en enero de 2027.\n\n¿Cada cuánto cortas la grama en esta época: cada semana o cada dos?\n\njointidy.co/founding?src=nd-daily",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "5624272",
+     "w": 1200,
+     "h": 900
+    }
+   ],
+   "grass": true
+  },
+  {
+   "id": "nd06",
+   "channel": "nextdoor",
+   "date": "2026-12-24",
+   "time": "09:30",
+   "format": "photo",
+   "lang": "en",
+   "place": "Kendall West",
+   "summary": "Christmas Eve: a short, warm note",
+   "caption": "Happy holidays to our neighbors in Kendall West, Kendall and Pinecrest.\n\nHowever you're spending the next few days, we hope the house is full and the to-do list is short.\n\nWhat's on your table tonight?\n\nFrom all of us at Tidy Home Concierge.",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "10842459",
+     "w": 1080,
+     "h": 1350
+    }
+   ],
+   "holiday": true
+  },
+  {
+   "id": "nd07",
+   "channel": "nextdoor",
+   "date": "2026-12-26",
+   "time": "10:45",
+   "format": "photo",
+   "lang": "en",
+   "place": "Pinecrest",
+   "summary": "Give $50, get $50 (giveaway)",
+   "caption": "Pinecrest neighbors: if you've reserved a founding spot with Tidy, there's something sitting in your confirmation email.\n\nIt's your personal link. When a neighbor joins with it, you each get $50. That's the whole program: no points, no tiers.\n\nIf you haven't looked yet, Tidy is home care on one membership, with the same Pro every visit. Car care is coming soon. Visits begin January 2027.\n\nOne home in 33156, 33183 or 33186 also wins up to $189 off the first month. Reserving free is the entry. Winner drawn Jan 5. Rules: jointidy.co/giveaway/index.html\n\nIs there a neighbor you already trade recommendations with?\n\njointidy.co/founding?src=nd-daily",
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "6309258",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "gb01",
+   "channel": "google_business",
+   "date": "2026-12-15",
+   "time": "11:30",
+   "format": "update",
+   "lang": "en",
+   "summary": "House cleaning on a set schedule (Learn more)",
+   "caption": "House cleaning in Pinecrest and Kendall on a set schedule. The same background-checked, insured Pro every visit, a set checklist for every room and a photo report when it's done. Baseboards, ceiling fan blades and blinds are dusted as part of every clean. Visits begin January 2027. No card to reserve.",
+   "cta": {
+    "type": "LEARN_MORE",
+    "url": "https://jointidy.co/founding?src=gbp-daily"
+   },
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "4108775",
+     "w": 1200,
+     "h": 900
+    }
+   ]
+  },
+  {
+   "id": "gb02",
+   "channel": "google_business",
+   "date": "2026-12-19",
+   "time": "11:15",
+   "format": "update",
+   "lang": "es",
+   "summary": "Cuidado de la grama (español, Learn more)",
+   "caption": "Cuidado de la grama en Kendall, Kendall West y Pinecrest. En cada visita: cortada, bordeada, recortada y soplada, con el mismo Pro en tu día fijo. Medimos solo el área de grama y tu tamaño nunca sube sin tu aprobación. Las visitas comienzan en enero de 2027. Reserva sin tarjeta.",
+   "cta": {
+    "type": "LEARN_MORE",
+    "url": "https://jointidy.co/founding?src=gbp-daily"
+   },
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "5624272",
+     "w": 1200,
+     "h": 900
+    }
+   ],
+   "grass": true
+  },
+  {
+   "id": "gb03",
+   "channel": "google_business",
+   "date": "2026-12-22",
+   "time": "11:40",
+   "format": "update",
+   "lang": "en",
+   "summary": "Founding membership: 25 homes per ZIP (giveaway, Learn more)",
+   "caption": "Founding membership in 33156, 33183 and 33186: 25 homes per ZIP, and a founding rate that never goes up. House cleaning and lawn care on one membership; car care is coming soon. One home wins up to $189 off the first month: reserving your founding spot is free and is your entry. Winner drawn Jan 5. Rules: jointidy.co/giveaway/index.html",
+   "cta": {
+    "type": "LEARN_MORE",
+    "url": "https://jointidy.co/founding?src=gbp-daily"
+   },
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "8841186",
+     "w": 1200,
+     "h": 900
+    }
+   ],
+   "grass": true
+  },
+  {
+   "id": "gb04",
+   "channel": "google_business",
+   "date": "2026-12-26",
+   "time": "11:20",
+   "format": "update",
+   "lang": "en",
+   "summary": "Questions? Customer Care hours (Call)",
+   "caption": "Questions about service for your home in Pinecrest or Kendall? Tidy Customer Care answers Monday to Saturday, 8 AM to 6 PM ET. Call or text (786) 829-1141. Every visit is covered by our 48-hour Service Guarantee: if it's not right, we return and make it right at no charge.",
+   "cta": {
+    "type": "CALL"
+   },
+   "slides": [
+    {
+     "t": "plain",
+     "photo": "9788329",
+     "w": 1200,
+     "h": 900
+    }
+   ]
   }
  ]
 }
