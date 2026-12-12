@@ -2822,6 +2822,13 @@
       "when": 1797041740551,
       "tag": "0402_founding_events_ad_first_screen_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 403,
+      "version": "7",
+      "when": 1797045290226,
+      "tag": "0403_social_v4_owned_dates",
+      "breakpoints": true
     }
   ]
 }

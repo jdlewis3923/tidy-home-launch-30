@@ -70,14 +70,14 @@ function LinkedIn({ d }: { d: Draft }) {
   </figure>;
 }
 
-const HAND_NOTE = "Draft, not scheduled. Once approved it goes out through the same daily queue as the current posts and replaces the old post on its date.";
+const HAND_NOTE = "Approved and scheduled. It goes out through the same daily queue as the other Nextdoor and Google posts and replaces the old post on its date.";
 const BUTTONS: Record<string, string> = { LEARN_MORE: "Learn more", CALL: "Call now" };
 /** The Google post's button, read from the "cta:" line saved with the draft. */
 const cta = (d: Draft) => { const m = /^cta: (\S+)(?: (\S+))?$/m.exec(d.notes ?? ""); return m ? { label: BUTTONS[m[1]] ?? m[1], url: m[2] ?? null } : null; };
 
 function Nextdoor({ d }: { d: Draft }) {
   const s = d.slides?.[0];
-  return <figure className="m-0 w-full max-w-[440px]" data-testid="social-preview-nextdoor"><Meta d={d} /><p className="-mt-1 mb-2 text-xs font-semibold text-amber-700">{HAND_NOTE}</p>
+  return <figure className="m-0 w-full max-w-[440px]" data-testid="social-preview-nextdoor"><Meta d={d} /><p className="-mt-1 mb-2 text-xs font-semibold text-emerald-700">{d.status === "draft" ? "Draft, not scheduled." : HAND_NOTE}</p>
     <div className="overflow-hidden rounded-xl border border-border bg-white text-slate-900">
       <div className="flex items-center gap-2 px-4 py-3"><img src={logo} alt="" className="h-10 w-10 rounded-full" /><div><p className="m-0 text-sm font-semibold">Tidy Home Concierge</p><p className="m-0 text-xs text-slate-500">Local business · Pinecrest and Kendall</p></div></div>
       <p className="m-0 whitespace-pre-wrap break-words px-4 pb-3 text-sm leading-relaxed">{d.caption}</p>
@@ -89,7 +89,7 @@ function Nextdoor({ d }: { d: Draft }) {
 
 function Google({ d }: { d: Draft }) {
   const s = d.slides?.[0]; const b = cta(d);
-  return <figure className="m-0 w-full max-w-[400px]" data-testid="social-preview-google"><Meta d={d} /><p className="-mt-1 mb-2 text-xs font-semibold text-amber-700">{HAND_NOTE}</p>
+  return <figure className="m-0 w-full max-w-[400px]" data-testid="social-preview-google"><Meta d={d} /><p className="-mt-1 mb-2 text-xs font-semibold text-emerald-700">{d.status === "draft" ? "Draft, not scheduled." : HAND_NOTE}</p>
     <div className="overflow-hidden rounded-xl border border-border bg-white text-slate-900">
       {s && <img src={s.url} alt={s.alt} loading="lazy" className="block w-full object-cover" style={{ aspectRatio: "4 / 3" }} />}
       <div className="flex items-center gap-2 px-4 pt-3"><img src={logo} alt="" className="h-7 w-7 rounded-full" /><p className="m-0 text-sm font-semibold">Tidy Home Concierge</p></div>
@@ -120,7 +120,7 @@ export default function AdminSocialPreviews() {
   return <main className="mx-auto max-w-[1120px] px-4 py-8">
     <Link to="/admin/social" className="text-sm text-primary underline">Social calendar</Link>
     <h1 className="mt-2 text-2xl font-bold text-foreground">Social post previews</h1>
-    <p className="mt-1 text-sm text-muted-foreground">Posts shown as they would appear in each feed. This page only shows them. Approved Instagram/Facebook and LinkedIn posts publish by themselves at the time shown; Nextdoor and Google posts are drafts until approved; they then go out through the same daily queue as the current Nextdoor and Google posts and replace the old posts on those dates.</p>
+    <p className="mt-1 text-sm text-muted-foreground">Posts shown as they would appear in each feed. This page only shows them. Approved Instagram/Facebook and LinkedIn posts publish by themselves at the time shown; approved Nextdoor and Google posts go out through the same daily queue as the other Nextdoor and Google posts and replace the old posts on those dates.</p>
     {q.isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading the drafts…</p>}
     {q.isError && <p className="mt-6 text-sm text-destructive">The drafts could not load.</p>}
     {q.data && <p className="mt-3 inline-block rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground" data-testid="social-preview-count">{ig.length} Instagram/Facebook · {li.length} LinkedIn · {nd.length} Nextdoor · {gb.length} Google · {(q.data ?? []).filter(d => d.status !== "draft").length} not a draft</p>}

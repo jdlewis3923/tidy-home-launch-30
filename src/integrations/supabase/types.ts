@@ -15269,6 +15269,10 @@ export type Database = {
         }
         Returns: Json
       }
+      social_v4_owned_date: {
+        Args: { _channel: string; _d: string }
+        Returns: boolean
+      }
       subscription_jobber_owned: { Args: { _sub: string }; Returns: boolean }
       subscription_service_count: { Args: { _sub: string }; Returns: number }
       sync_member_entitlements: {

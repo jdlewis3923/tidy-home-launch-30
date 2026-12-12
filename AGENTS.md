@@ -63,3 +63,4 @@
 - Motion timing: `MOTION` = `--motion-*` vars — why: one feel.
 - Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
 - Test/agent/admin sessions never alert the owner (trigger skip + `sendUrgent` `context.is_test` guard); verify by rolled-back dry run — why: false customer alarms.
+- Social dates owned by the approved v4 plan live in `app_settings.social_v4_dates` (per channel from/to); `social_queue_refill` skips them and `social_queue_days_ahead` counts them as covered — why: old reserve posts never refill v4 dates and gap days raise no alert.
