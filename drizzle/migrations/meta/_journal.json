@@ -2808,6 +2808,13 @@
       "when": 1797029233108,
       "tag": "0400_visit_rating_google_click",
       "breakpoints": true
+    },
+    {
+      "idx": 401,
+      "version": "7",
+      "when": 1797038229598,
+      "tag": "0401_social_v4_only_channels",
+      "breakpoints": true
     }
   ]
 }

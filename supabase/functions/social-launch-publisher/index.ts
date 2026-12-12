@@ -24,7 +24,7 @@ Deno.serve(withCronCompletion(async req=>{
  const parsed=Body.safeParse(await req.json().catch(()=>({})));
  if(!parsed.success)return json({error:'Invalid request'},400);
  const {action,post_id}=parsed.data;
- if(cron && action!=='publish')return json({error:'Admin required'},403);
+ if(cron && action!=='publish' && action!=='verify_formats')return json({error:'Admin required'},403);
  const url=Deno.env.get('SUPABASE_URL');const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
  if(!url||!key)return json({error:'Publishing configuration missing'},500);
  const sb=createClient(url,key,{auth:{persistSession:false}});

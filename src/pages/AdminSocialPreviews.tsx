@@ -89,7 +89,7 @@ export default function AdminSocialPreviews() {
   return <main className="mx-auto max-w-[1120px] px-4 py-8">
     <Link to="/admin/social" className="text-sm text-primary underline">Social calendar</Link>
     <h1 className="mt-2 text-2xl font-bold text-foreground">Social post previews</h1>
-    <p className="mt-1 text-sm text-muted-foreground">Drafts for Instagram/Facebook and LinkedIn, shown as they would appear in each feed. Nothing on this page schedules or posts anything; every post stays a draft until it is approved.</p>
+    <p className="mt-1 text-sm text-muted-foreground">Instagram/Facebook and LinkedIn posts, shown as they would appear in each feed. This page only shows them; approved posts publish by themselves at the time shown.</p>
     {q.isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading the drafts…</p>}
     {q.isError && <p className="mt-6 text-sm text-destructive">The drafts could not load.</p>}
     {q.data && <p className="mt-3 inline-block rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground" data-testid="social-preview-count">{ig.length} Instagram/Facebook · {li.length} LinkedIn · {(q.data ?? []).filter(d => d.status !== "draft").length} not a draft</p>}
