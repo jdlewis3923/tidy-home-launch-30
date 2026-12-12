@@ -444,6 +444,7 @@ const App = () => (
                   <Route path="/admin/social" element={<AdminSocial />} />
                   <Route path="/admin/social-previews" element={<AdminSocialPreviews />} />
                   <Route path="/admin/ad-previews" element={<AdminCreativePreviews />} />
+                  <Route path="/admin/creative-previews" element={<AdminCreativePreviews />} />
                   <Route path="/admin/demand" element={<AdminDemand />} />
                   <Route path="/admin/social-launch" element={<Navigate to="/admin/social" replace />} />
                   <Route path="/admin/nextdoor-verify" element={<AdminNextdoorVerify />} />

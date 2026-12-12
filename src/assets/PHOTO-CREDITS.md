@@ -275,11 +275,11 @@ Real photographs from Pexels, used under the Pexels License (free for commercial
 
 | Photo page | Subject (photographer) | Used for | Added to the photo |
 |---|---|---|---|
-| https://www.pexels.com/photo/view-of-a-modern-family-house-in-the-suburbs-20708166/ | A Florida home with a green front lawn (Ron Greenberg) | Image 01 | Nothing |
-| https://www.pexels.com/photo/people-holding-a-key-7579196/ | A hand holding a key on a ring (Kindel Media) | Image 02 | Three round tags on the ring (house, leaf, car); the middle tag sits over the key maker's stamp |
+| https://www.pexels.com/photo/vintage-car-parked-in-the-garage-6200441/ | A pink home with palms, a lawn and a pickup in the carport | Image 01 (revised 12 Dec) | Nothing |
+| https://www.pexels.com/photo/woman-in-orange-long-sleeve-shirt-sitting-on-white-sofa-chair-3960023/ | A woman on a white sofa holding a mug | Image 02 (revised 12 Dec) | Nothing |
 | https://www.pexels.com/photo/sticker-with-text-have-a-nice-day-4349835/ | A sticky note on a white refrigerator (Ketut Subiyanto) | Image 03 | Pencil line on the note cleared, paper warmed to yellow, checked list written |
-| https://www.pexels.com/photo/elegant-kitchen-counter-with-coffee-and-flowers-35223192/ | A marble kitchen counter with flowers and coffee (Derya Nur) | Image 04, left strip | Nothing |
+| https://www.pexels.com/photo/view-of-a-kitchen-interior-18078647/ | A bright white kitchen with a marble floor | Image 04, left strip (revised 12 Dec) | Nothing (slight warm balance) |
 | https://www.pexels.com/photo/view-of-a-house-in-suburbs-7601185/ | A striped green lawn in front of a white home (Curtis Adams) | Image 04, middle strip | Nothing |
-| https://www.pexels.com/photo/water-droplets-on-car-surface-reflecting-sky-32081745/ | Water beading on a dark blue car hood (Allan Carvalho) | Image 04, right strip | Nothing |
-| https://www.pexels.com/photo/person-wearing-blue-denim-jeans-with-feet-on-railings-908304/ | Bare feet crossed on a railing, trees and parked cars beyond (Khairul Onggon) | Image 05 | Nothing |
+| https://www.pexels.com/photo/close-up-of-rain-kissed-luxury-car-headlight-41070949/ | A wet, glossy car front with its headlight | Image 04, right strip (revised 12 Dec) | Nothing |
+| https://www.pexels.com/photo/man-in-striped-shirt-and-sunglasses-sitting-on-armchair-8980751/ | A man relaxing in a yellow chair on a green lawn | Image 05 (revised 12 Dec) | Nothing |
 | https://www.pexels.com/photo/august-calendar-page-with-spiral-binding-29509513/ | A spiral desk calendar page (Matheus Bertelli) | Image 06 | Three checked entries written on the page |

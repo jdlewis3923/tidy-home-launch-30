@@ -8,10 +8,10 @@ import { useHasRoleState } from "@/hooks/useHasRole";
 import { META_CREATIVE, type Creative } from "@/lib/metaCreative";
 
 const pointers = import.meta.glob<{ url: string }>("@/assets/meta-creative/*.asset.json", { eager: true, import: "default" });
-const urlOf = (id: string, lang: "en" | "es") => Object.entries(pointers).find(([k]) => k.endsWith(`tidy-m${id}-${lang}.jpg.asset.json`))?.[1].url;
+const urlOf = (c: Creative, lang: "en" | "es") => Object.entries(pointers).find(([k]) => k.endsWith(`tidy-m${c.id}-${lang}${c.rev ? `-${c.rev}` : ""}.jpg.asset.json`))?.[1].url;
 
 function Card({ c, lang }: { c: Creative; lang: "en" | "es" }) {
-  const url = urlOf(c.id, lang);
+  const url = urlOf(c, lang);
   return <figure className="m-0 w-[1080px] max-w-full shrink-0" data-testid={`creative-${c.id}-${lang}`}>
     <p className="m-0 mb-2 text-sm font-semibold text-foreground">{c.id} · {lang === "en" ? c.en : c.es}</p>
     {url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={lang === "en" ? c.en : c.es} width={1080} height={1350} loading="lazy" data-brand-edit={c.composite ? "true" : undefined} className="block h-auto w-full rounded-lg border border-border" /></a>

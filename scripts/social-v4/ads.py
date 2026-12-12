@@ -2,21 +2,22 @@
 Full-bleed real photo, the real TIDY lockup top-left with no box behind it (a soft shadow keeps it readable),
 a dark gradient over the bottom 40%, headline in Montserrat ExtraBold (white / yellow), a short yellow bar, one subline.
 Photos are credited Pexels files named <pexels id>.jpg (src/assets/PHOTO-CREDITS.md); nothing is generated.
-Three images carry an owner-approved composite on the real photo: key tags, note handwriting, calendar handwriting.
-Run: python3 scripts/social-v4/ads.py <fonts dir> <photos dir> <lockup png> <out dir>
+Two images carry an owner-approved composite on the real photo: note handwriting, calendar handwriting.
+Run: python3 scripts/social-v4/ads.py <fonts dir> <photos dir> <lockup png> <out dir> [image id ...]
 Fonts dir holds Montserrat-{ExtraBold,Medium}.ttf, PermanentMarker.ttf and Caveat.ttf."""
 import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy.ndimage import median_filter
-FONTS, PHOTOS, LOCKUP, OUT = sys.argv[1:5]
+FONTS, PHOTOS, LOCKUP, OUT = sys.argv[1:5]; ONLY = sys.argv[5:]
 W, H, M = 1080, 1350, 72
 YELLOW = (245, 197, 24); WHITE = (255, 255, 255); DARK = (6, 14, 28); INK = (24, 32, 58)
-TAGS = [((11, 31, 58), 'house'), ((38, 140, 78), 'leaf'), ((104, 184, 238), 'car')]
 font = lambda w, s: ImageFont.truetype(os.path.join(FONTS, f'Montserrat-{w}.ttf'), s)
 
-def cover(pid, focus=.5, vfocus=.5, w=W, h=H, zoom=1.0):
+def cover(pid, focus=.5, vfocus=.5, w=W, h=H, zoom=1.0, warm=0.0):
+    """warm: a small white-balance shift (red up, blue down) so the three strips share one light."""
     im = Image.open(os.path.join(PHOTOS, f'{pid}.jpg')).convert('RGB'); s = max(w / im.width, h / im.height) * zoom
+    if warm: im = Image.fromarray(np.clip(np.asarray(im).astype('float32') * np.array([1 + warm, 1 + warm * .35, 1 - warm], 'float32'), 0, 255).astype('uint8'))
     im = im.resize((round(im.width * s) + 1, round(im.height * s) + 1), Image.LANCZOS)
     x = int((im.width - w) * focus); y = int((im.height - h) * vfocus); return im.crop((x, y, x + w, y + h))
 def shade(im, vig):
@@ -48,42 +49,6 @@ def words(im, c):
     if c.get('sub'): d.text((M, y), c['sub'], font=fs, fill=WHITE)
 
 # ---- composites on the real photo ----
-def icon(d, kind, cx, cy, r, col):
-    P = lambda x, y: (cx + x * r, cy + y * r)
-    if kind == 'house':
-        d.polygon([P(-.56, -.04), P(0, -.54), P(.56, -.04)], fill=WHITE)
-        d.rectangle([P(-.38, -.06), P(.38, .44)], fill=WHITE); d.rectangle([P(-.11, .12), P(.11, .44)], fill=col)
-    elif kind == 'leaf':
-        b, t = (-.40, .44), (.44, -.46); n = (t[1] - b[1], -(t[0] - b[0])); L = math.hypot(*n); n = (n[0] / L, n[1] / L)
-        side = lambda s: [P(b[0] + (t[0] - b[0]) * k / 30 + s * n[0] * .34 * math.sin(math.pi * k / 30) ** .8,
-                            b[1] + (t[1] - b[1]) * k / 30 + s * n[1] * .34 * math.sin(math.pi * k / 30) ** .8) for k in range(31)]
-        d.polygon(side(1) + side(-1)[::-1], fill=WHITE); d.line([P(-.52, .56), P(.30, -.32)], fill=col, width=max(2, int(r * .06)))
-        d.line([P(-.52, .56), P(-.38, .42)], fill=WHITE, width=max(3, int(r * .09)))
-    else:
-        d.polygon([P(-.36, -.02), P(-.22, -.34), P(.20, -.34), P(.40, -.02)], fill=WHITE)
-        d.rounded_rectangle([P(-.60, -.06), P(.60, .26)], radius=r * .12, fill=WHITE)
-        d.polygon([P(-.24, -.06), P(-.15, -.26), P(-.03, -.26), P(-.03, -.06)], fill=col); d.polygon([P(.04, -.06), P(.04, -.26), P(.16, -.26), P(.28, -.06)], fill=col)
-        for wx in (-.33, .33):
-            d.ellipse([P(wx - .19, .09), P(wx + .19, .47)], fill=col); d.ellipse([P(wx - .12, .16), P(wx + .12, .40)], fill=WHITE)
-def tags(im, spots):
-    """Three small round enamel tags hung from the key ring. spots: (attach x, y, tag centre x, y, radius)."""
-    S = 4; lay = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0)); sh = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay); ds = ImageDraw.Draw(sh)
-    for (ax, ay, cx, cy, r), (col, kind) in zip(spots, TAGS):
-        ax, ay, cx, cy, r = [v * S for v in (ax, ay, cx, cy, r)]; ang = math.atan2(cy - ay, cx - ax)
-        hx, hy = cx - math.cos(ang) * r * .74, cy - math.sin(ang) * r * .74  # the hole near the rim, toward the ring
-        ds.ellipse([cx - r + 5 * S, cy - r + 9 * S, cx + r + 5 * S, cy + r + 9 * S], fill=(0, 0, 0, 120))
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(198, 202, 208)); d.ellipse([cx - r + 2 * S, cy - r + 2 * S, cx + r - 2 * S, cy + r - 2 * S], fill=(236, 238, 242))
-        e = r - 5 * S; d.ellipse([cx - e, cy - e, cx + e, cy + e], fill=col); icon(d, kind, cx, cy + r * .08, e * .80, col)
-        d.ellipse([hx - 5 * S, hy - 5 * S, hx + 5 * S, hy + 5 * S], fill=(60, 60, 64))
-        mx, my = (ax + hx) / 2, (ay + hy) / 2; L = math.hypot(hx - ax, hy - ay) / 2 + 6 * S  # the small split ring
-        ring = Image.new('RGBA', (int(L * 2 + 8 * S), int(18 * S)), (0, 0, 0, 0)); ImageDraw.Draw(ring).ellipse([2 * S, 2 * S, ring.width - 2 * S, ring.height - 2 * S], outline=(214, 216, 220), width=int(2.6 * S))
-        ring = ring.rotate(-math.degrees(ang), expand=True, resample=Image.BICUBIC); lay.alpha_composite(ring, (int(mx - ring.width / 2), int(my - ring.height / 2)))
-    glow = Image.new('RGBA', lay.size, (0, 0, 0, 0)); dg = ImageDraw.Draw(glow)  # enamel sheen, upper left of each tag
-    for (ax, ay, cx, cy, r) in spots: dg.ellipse([(cx - r * .62) * S, (cy - r * .70) * S, (cx + r * .18) * S, (cy - r * .08) * S], fill=(255, 255, 255, 46))
-    lay.alpha_composite(glow.filter(ImageFilter.GaussianBlur(7 * S)))
-    out = im.convert('RGBA'); out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8 * S)).resize((W, H), Image.LANCZOS)); out.alpha_composite(lay.resize((W, H), Image.LANCZOS))
-    return out.convert('RGB')
 def ink(im, layer, angle, centre, alpha=.9, blur=0.0):
     layer = layer.rotate(angle, expand=True, resample=Image.BICUBIC)
     if blur: layer = layer.filter(ImageFilter.GaussianBlur(blur))
@@ -116,14 +81,14 @@ def build(a, lang):
     c = a[lang]; k = a['kind']
     if k == 'strips':
         im = Image.new('RGB', (W, H), WHITE); g = 16; sw = (W - 2 * g) // 3
-        for i, (pid, fo, vf, zoom) in enumerate(a['strips']): im.paste(cover(pid, fo, vf, sw if i < 2 else W - 2 * (sw + g), H, zoom), (i * (sw + g), 0))
+        for i, (pid, fo, vf, zoom, *warm) in enumerate(a['strips']): im.paste(cover(pid, fo, vf, sw if i < 2 else W - 2 * (sw + g), H, zoom, *warm), (i * (sw + g), 0))
     else: im = cover(a['photo'], a.get('focus', .5), a.get('vfocus', .5))
-    if k == 'keys': im = tags(im, [(538, 598, 448, 690, 60), (578, 618, 579, 716, 68), (624, 598, 712, 690, 60)])
     if k == 'note': im = note(im, c['hand'], [(273, 555), (814, 268), (976, 802), (515, 1118)], 27.9)
     if k == 'calendar': im = calendar(im, c['hand'], [(322, 520, .6), (322, 742, .7), (322, 940, .8)], -2.0)
     im = shade(im, a.get('vig', .5)); lockup(im, a.get('lock_y', M - 14)); words(im, c); return im
 
 os.makedirs(OUT, exist_ok=True); data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ads.json')))
 for a in data['ads']:
+    if ONLY and a['id'] not in ONLY: continue
     for lang in ('en', 'es'):
         name = f"tidy-m{a['id']}-{lang}.jpg"; build(a, lang).save(os.path.join(OUT, name), quality=92, optimize=True); print(name)
