@@ -114,7 +114,7 @@ export default function CustomerLogin() {
   const trust = [
     { Icon: CalendarDays, label: es ? 'Un horario' : 'One Schedule' },
     { Icon: CreditCard, label: es ? 'Un pago' : 'One Payment' },
-    { Icon: Star, label: es ? 'Pros verificados' : 'Vetted Pros' },
+    { Icon: Star, label: es ? 'El equipo de Tidy' : 'The Tidy Team' },
     { Icon: ShieldCheck, label: es ? 'Pros asegurados' : 'Insured Pros' },
   ];
   return (

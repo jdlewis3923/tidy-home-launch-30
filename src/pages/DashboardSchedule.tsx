@@ -126,7 +126,7 @@ export default function DashboardSchedule() {
                           {relativeDateLabel(v.visit_date)} · {t(STATUS_LABEL[v.status] ?? v.status)}
                         </p>
                         {v.moved_from_date && (
-                          <p className="text-[11px] font-semibold text-[hsl(var(--primary))]">{t('Same Pro, rescheduled within 48 hours.')}</p>
+                          <p className="text-[11px] font-semibold text-[hsl(var(--primary))]">{t('Same Tidy Pro, rescheduled within 48 hours.')}</p>
                         )}
                         {(v.booking_id || v.jobber_visit_id) && v.status === 'scheduled' && <MoveVisit visitId={v.id} visitDate={v.visit_date} />}
                       </div>

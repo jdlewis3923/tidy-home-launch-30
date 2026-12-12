@@ -6,8 +6,8 @@ import { EMAIL_ASSET_BASE } from './email-v2-layout.ts';
 
 export type RatingLang = 'en' | 'es';
 export const RATING_LINE: Record<RatingLang, string> = {
-  en: "Something not right? Tell us within 48 hours and we'll send your Pro back, free.",
-  es: '¿Algo no quedó bien? Avísanos dentro de 48 horas y enviamos a tu Pro de vuelta, gratis.',
+  en: "Something not right? Tell us within 48 hours and we'll send your Tidy Pro back, free.",
+  es: '¿Algo no quedó bien? Avísanos dentro de 48 horas y enviamos a tu Pro de Tidy de vuelta, gratis.',
 };
 export const rateStarUrl = (token: string, stars: number): string => `${TIDY_SITE}/rate?v=${encodeURIComponent(token)}&s=${stars}`;
 const starAlt = (n: number, es: boolean) => es ? `${n} ${n === 1 ? 'estrella' : 'estrellas'}` : `${n} ${n === 1 ? 'star' : 'stars'}`;

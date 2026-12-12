@@ -61,7 +61,7 @@ export default function CarWashDetails() {
     <section className="checkout-card checkout-transition" data-testid="car-wash-details">
       <h2 className="flex items-center gap-2 text-lg font-bold text-ink"><Car className="h-4 w-4 text-[hsl(var(--primary))]" /> {t("Your car wash")}</h2>
       <p className="mt-2 text-sm text-ink-soft">
-        {t("Your car wash is handled by our car care Pro — a different team member from your cleaner. We'll confirm the day with you.")}
+        {t("Your car wash is handled by our car care Pro — a different Tidy Pro from the one who cleans your home. We'll confirm the day with you.")}
       </p>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {field("vehicle_make", "Make")}{field("vehicle_model", "Model")}{field("vehicle_color", "Colour")}

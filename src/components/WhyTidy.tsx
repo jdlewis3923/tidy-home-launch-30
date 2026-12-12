@@ -12,12 +12,12 @@ const reasons = [
   {
     Icon: SquareCheckBig,
     title: "The 48-hour guarantee",
-    desc: "If anything about your visit isn't right, tell us within 48 hours and we'll send your pro back to fix it at no charge. No forms, no argument.",
+    desc: "If anything about your visit isn't right, tell us within 48 hours and we'll send your Pro back to fix it at no charge. No forms, no argument.",
   },
   {
     Icon: ShieldCheck,
     title: VETTED_CLAIM,
-    desc: "Every professional is screened through Checkr before their first visit. Photo verification submitted after every visit.",
+    desc: "Every Tidy Pro is background-checked, trained to Tidy's standard and in Tidy uniform. Photo report after every visit.",
   },
   {
     Icon: CalendarDays,

@@ -173,8 +173,8 @@ const BundleInner = () => {
           </a>
         </div>
         <div className="relative z-20 bundle-trust-bar">
-          <div><ShieldCheck /><strong>{t("Background-Checked Pros")}</strong></div>
-          <div><Users /><strong>{t("The same Pro for each service, every visit")}</strong></div>
+          <div><ShieldCheck /><strong>{t("Background-Checked Tidy Pros")}</strong></div>
+          <div><Users /><strong>{t("The same Tidy Pro for each service, every visit")}</strong></div>
           <div><LockKeyhole /><strong>{t("Locked monthly price")}</strong></div>
           <div><Leaf /><strong>{t("Surface-safe on stone and hardwood")}</strong></div>
         </div>
@@ -345,7 +345,7 @@ const BundleInner = () => {
               {[
                 "Two or more services — you pick 1 free premium add-on every month",
                 "Your choice from the add-on list, applied automatically at checkout",
-                "One subscription, one bill — the same Pro for each service, every visit",
+                "One subscription, one bill — the same Tidy Pro for each service, every visit",
                 "Same locked price every month",
                 "Cancel or adjust anytime",
                 "Serving 33156 · 33183 · 33186 only",

@@ -21,6 +21,8 @@ export const V4_NEEDS_LINKEDIN = ['document', 'poll'] as const;
 const TOKEN = /\{[A-Z_]+\}/;
 const INVENTED = /testimonial|behind the scenes|orientation|\b\d[\d,.]*\+? (members|homes served|customers|five-star reviews)\b|\b\d+\s?%\s+of\b/i;
 const EXACT_DAY = /\b(January|Jan\.?|enero)\s+\d{1,2}(?!\d)|\b\d{1,2}\s+de\s+enero\b/i;
+/** The owner-set start day (Dec 12 2026): the one exact January date any post may name. */
+const START_DAY = /\b(January|Jan\.?) 11(?!\d)|\b11 de enero\b/gi;
 const SIZE_CLAIM = /\b(valuation|revenue|fastest[- ]growing|market leader|industry[- ]leading)\b/i;
 const GIVEAWAY = /giveaway|sorteo/i;
 const DRAW_DAY = /\bJan(uary|\.)? 5\b|\b5 de enero\b/gi;
@@ -44,7 +46,8 @@ export function validateV4(posts: V4Post[]): string[] {
     if (SIZE_CLAIM.test(all)) errs.push(`${id}: size or ranking claim`);
     // The giveaway draw date is the one exact day allowed, and only on the hand-posted channels with the rules link.
     const give = manual(p) && GIVEAWAY.test(all) || manual(p) && DRAW_DAY.test(all); DRAW_DAY.lastIndex = 0;
-    if (EXACT_DAY.test(give ? all.replace(DRAW_DAY, '') : all)) errs.push(`${id}: exact January date`);
+    const dated = all.replace(START_DAY, '');
+    if (EXACT_DAY.test(give ? dated.replace(DRAW_DAY, '') : dated)) errs.push(`${id}: exact January date`);
     if (give && !p.caption.includes(GIVEAWAY_RULES)) errs.push(`${id}: giveaway posts must link the rules`);
     if (give && p.date > '2027-01-04') errs.push(`${id}: giveaway posts end Jan 4`);
     if (CAR_COPY.test(all) && !CAR_SOON.test(all)) errs.push(`${id}: car care must say "coming soon" or "próximamente"`);

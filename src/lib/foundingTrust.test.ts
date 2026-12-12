@@ -95,7 +95,7 @@ describe("upgrade comparison (owner rows, Dec 8)", () => {
       ["One provider", "A different company or person for each service", "Cleaning and lawn care: one company, one membership"],
       ["Service Guarantee", "No written guarantee", "48-Hour Service Guarantee: if it's not right, we return and make it right at no charge"],
       ["Customer Care", "One person's cell phone", "Tidy Customer Care: (786) 829-1141, call or text, Mon–Sat 8–6"],
-      ["Accountability", "Quality depends on who shows up", "Vetted, insured Pros held to a written standard, with every visit photo-verified"],
+      ["Accountability", "Quality depends on who shows up", "The Tidy team, trained and uniformed, with Tidy accountable for every visit"],
       ["Billing", "Separate payments to each provider", "One monthly bill, managed in one place"],
       ["Bundle value", "Nothing extra for combining services", "A premium add-on every month at no charge when you bundle"],
       ["Price protection", "Rates change without notice", "Founding rate locked for the life of your membership"],

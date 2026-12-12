@@ -10,7 +10,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
   eyebrow: "Car Care",
   h1: "Car Care in Pinecrest & Kendall",
   subhead: "Shine Complete — 3 maintenance washes a month plus 2 full details a year.",
-  intentConfirm: "The same Pro for each service, every visit. Locked monthly price. Cancel anytime.",
+  intentConfirm: "The same Tidy Pro for each service, every visit. Locked monthly price. Cancel anytime.",
   systemBridge: "Tidy isn't just detailing — it's a system for your entire home.",
   ctaPrimaryLabel: "Reserve your spot",
   ctaPlanLabel: "Reserve your spot",
@@ -71,8 +71,8 @@ export const carDetailingConfig: ServiceLandingConfig = {
 
   trustCards: [
     {
-      title: "Consistent specialist",
-      body: "The same Pro for each service, every visit.",
+      title: "Same Tidy Pro",
+      body: "The same Tidy Pro for each service, every visit.",
     },
     {
       title: "Photo-Verified",
@@ -80,7 +80,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
     },
     {
       title: "Background-Checked",
-      body: "Every pro is background-checked through Checkr before their first visit.",
+      body: "Every Tidy Pro is background-checked before a first visit.",
     },
   ],
 
@@ -103,7 +103,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
     },
     {
       q: "Who does the detailing?",
-      a: "Background-checked detailers. The same Pro for each service, every visit.",
+      a: "Background-checked Tidy Pros. The same Pro for each service, every visit.",
     },
     {
       q: "What about oversized or commercial vehicles?",
@@ -111,7 +111,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
     },
     {
       q: "What if I'm not satisfied?",
-      a: "If anything about your visit isn't right, tell us within 48 hours and we'll send your pro back to fix it at no charge. No forms, no argument.",
+      a: "If anything about your visit isn't right, tell us within 48 hours and we'll send your Pro back to fix it at no charge. No forms, no argument.",
     },
   ],
   bundleCta: {

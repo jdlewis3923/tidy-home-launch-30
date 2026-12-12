@@ -12,8 +12,8 @@ export default function TrustStrip() {
   const { language } = useLanguage();
   const es = language === 'es';
   const claims = [
-    {icon:ShieldCheck,label:es ? 'Pros verificados' : 'Background-checked Pros'},
-    {icon:Camera,label:es ? 'Visitas con fotos' : 'Photo-verified visits'},
+    {icon:ShieldCheck,label:es ? 'Pros de Tidy con verificación de antecedentes' : 'Background-checked Tidy Pros'},
+    {icon:Camera,label:es ? 'Reporte con fotos después de cada visita' : 'Photo report after every visit'},
     {icon:CalendarCheck,label:es ? 'Cancela cuando quieras' : 'Cancel anytime'},
     {icon:BadgeCheck,label:es ? 'Garantía de 48 horas' : '48-hour guarantee'},
   ];

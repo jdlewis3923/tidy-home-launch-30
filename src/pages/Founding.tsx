@@ -116,6 +116,7 @@ import FoundingFaqDrawer from "@/components/FoundingFaqDrawer";
 import LegalRow from "@/components/trust/LegalRow";
 import { TRUST_BADGES } from "@/lib/brand";
 import { FirstVisitBand, TrustMarquee } from "@/components/founding/TrustPass";
+import ProofBar from "@/components/ProofBar";
 import Stars from "@/components/founding/Stars";
 import faceClean6 from "@/assets/founding-faces/founding-face-clean-600.webp.asset.json";
 import faceClean12 from "@/assets/founding-faces/founding-face-clean-1200.webp.asset.json";
@@ -1018,6 +1019,7 @@ export default function Founding() {
                 </div>
                 {!foundingFull && <FirstVisitBand lang={lang} />}
                 <TrustBand lang={lang} />
+                <ProofBar />
                 <div className="founding-services-title"><h2>{language === 'es' ? 'Tus servicios' : 'Your Services'}</h2><Button variant="link" onClick={() => go('services')}>{language === 'es' ? 'Cambiar servicios' : 'Change services'}</Button></div>
                 <div className="founding-service-list">
                   {SVCS.map(svc => {
@@ -1155,7 +1157,7 @@ export default function Founding() {
         <FoundingCompare lang={lang} foundingOpen={!foundingFull} />
         <Reveal as="section" className={`founding-benefits-section ${foundingFull ? "is-full" : ""}`}>
           {foundingFull ? (
-            <div className="founding-standard-card"><ShieldCheck aria-hidden="true" /><p><strong>{t("Founding homes are fully reserved in")} {s.zip}</strong><span>{t("You're reserving at standard terms — same guarantee, same pros, cancel anytime.")}</span></p></div>
+            <div className="founding-standard-card"><ShieldCheck aria-hidden="true" /><p><strong>{t("Founding homes are fully reserved in")} {s.zip}</strong><span>{t("You're reserving at standard terms — same guarantee, same Tidy team, cancel anytime.")}</span></p></div>
           ) : (
             <><h2 className="founding-benefits-divider"><span>{t("Founding member benefits")}</span></h2>
             <ul className="founding-benefits-grid">

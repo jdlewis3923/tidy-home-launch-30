@@ -16,7 +16,7 @@ const config: ServiceLandingConfig = {
   subhead:
     "Professional house cleaning, handled for you. Weekly, biweekly, or monthly.",
   intentConfirm:
-    "The same Pro for each service, every visit. Locked monthly price. Cancel anytime.",
+    "The same Tidy Pro for each service, every visit. Locked monthly price. Cancel anytime.",
   systemBridge:
     "Tidy isn't just cleaning — it's a system for your entire home.",
   ctaPrimaryLabel: "Reserve your spot",
@@ -24,7 +24,7 @@ const config: ServiceLandingConfig = {
   priceAnchor: "From $139 a month",
   stickyLabel: "House Cleaning · from $139 a month",
   savingsCallout:
-    "One-off cleanings in Pinecrest average **$180–$260**. Our plans start at **$139 a month** — with the same Pro for each service, every visit.",
+    "One-off cleanings in Pinecrest average **$180–$260**. Our plans start at **$139 a month** — with the same Tidy Pro for each service, every visit.",
   heroImage: heroDesktopAsset.url,
   heroImageWebp: heroDesktopWebp.url,
   heroImageMobile: heroMobileAsset.url,
@@ -37,7 +37,7 @@ const config: ServiceLandingConfig = {
       price: "$139",
       cadence: "/mo",
       planSlug: "monthly",
-      description: "One visit per month, with the same Pro for each service, every visit.",
+      description: "One visit per month, with the same Tidy Pro for each service, every visit.",
       isFromPrice: true,
       visitNote: "1 visit a month · $139 a visit",
       sizeNote: SIZE_NOTE,
@@ -78,8 +78,8 @@ const config: ServiceLandingConfig = {
     "Size 1 up to 1,400 sq ft; Size 2 up to 2,200; Size 3 up to 3,200; Estate up to 4,800; Estate Plus up to 7,000. Above 7,000: walkthrough quote.",
   trustCards: [
     {
-      title: "Consistent specialist",
-      body: "The same Pro for each service, every visit.",
+      title: "Same Tidy Pro",
+      body: "The same Tidy Pro for each service, every visit.",
     },
     {
       title: "Photo-Verified",
@@ -87,7 +87,7 @@ const config: ServiceLandingConfig = {
     },
     {
       title: "Background-Checked",
-      body: "Every pro clears a Checkr criminal screen before their first visit.",
+      body: "Every Tidy Pro is background-checked before a first visit.",
     },
   ],
 
@@ -110,7 +110,7 @@ const config: ServiceLandingConfig = {
     },
     {
       q: "Who does the cleaning?",
-      a: "Screened professionals. The same Pro for each service, every visit.",
+      a: "Background-checked Tidy Pros. The same Pro for each service, every visit.",
     },
     {
       q: "How is scheduling handled?",
@@ -118,7 +118,7 @@ const config: ServiceLandingConfig = {
     },
     {
       q: "What if I'm not satisfied?",
-      a: "If anything about your visit isn't right, tell us within 48 hours and we'll send your pro back to fix it at no charge. No forms, no argument.",
+      a: "If anything about your visit isn't right, tell us within 48 hours and we'll send your Pro back to fix it at no charge. No forms, no argument.",
     },
   ],
   bundleCta: {

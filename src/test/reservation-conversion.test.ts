@@ -82,7 +82,7 @@ describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
   it("keeps the reserve summary to three lines and the price FAQ to three questions", () => {
     expect(nextSteps("en")).toHaveLength(3);
     expect(nextSteps("es")).toHaveLength(3);
-    expect(PRICE_FAQ.map(f => f.q.en)).toEqual(["When am I charged?", "Can I cancel?", "Who comes into my home?"]);
+    expect(PRICE_FAQ.map(f => f.q.en)).toEqual(["When am I charged?", "Can I cancel?", "Who comes to my home?"]);
   });
 
   it("makes no comparative or backup-Pro claims and speaks Spanish with tú", () => {

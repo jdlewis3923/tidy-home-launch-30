@@ -2,12 +2,12 @@ import { ShieldCheck, BadgeCheck, UserCheck, Lock, Ban, MapPin } from "lucide-re
 import Reveal from "./Reveal";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-// "Vetted" was retired — the approved claim is "Background-Checked Pros", and
+// "Vetted" was retired — the approved claim is "Background-Checked Tidy Pros", and
 // it appears exactly once in this row (no adjacent duplicate slot).
 const SIGNALS = [
-  { Icon: UserCheck, label: "Background-Checked Pros" },
-  { Icon: BadgeCheck, label: "Insured" },
-  { Icon: ShieldCheck, label: "Photo-Verified Every Visit" },
+  { Icon: UserCheck, label: "Background-Checked Tidy Pros" },
+  { Icon: BadgeCheck, label: "Licensed & Insured" },
+  { Icon: ShieldCheck, label: "Photo Report After Every Visit" },
   { Icon: Lock, label: "Locked Price" },
   { Icon: Ban, label: "Cancel Anytime" },
   { Icon: MapPin, label: "Serving 3 ZIPs" },

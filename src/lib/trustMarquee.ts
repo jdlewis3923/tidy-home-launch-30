@@ -4,11 +4,11 @@ export type TrustItem = { id: string; label_en: string; label_es: string; sort_o
 
 /** Shown until the saved list loads, and if it cannot be read. Mirrors the rows the table starts with. */
 export const DEFAULT_TRUST_ITEMS: TrustItem[] = [
-  ["Background-checked Pros", "Pros con antecedentes verificados"],
-  ["Insured", "Asegurados"],
-  ["48-hour guarantee", "Garantía de 48 horas"],
-  ["Same Pro every visit", "El mismo Pro en cada visita"],
-  ["No card to reserve", "Sin tarjeta para reservar"],
+  ["Background-checked Tidy Pros", "Pros de Tidy con verificación de antecedentes"],
+  ["Tidy is licensed and insured", "Tidy tiene licencia y seguro"],
+  ["48-hour service guarantee, in writing", "Garantía de servicio de 48 horas, por escrito"],
+  ["Same Tidy Pro every visit", "El mismo Pro de Tidy en cada visita"],
+  ["Reserve free, no card", "Reserva gratis, sin tarjeta"],
 ].map(([label_en, label_es], i) => ({ id: `default-${i}`, label_en, label_es, sort_order: (i + 1) * 10, is_active: true }));
 
 /** The band on the Price step. Founding benefit: shown only while founding spots are open in the visitor's ZIP. */
@@ -25,7 +25,7 @@ const BRANDS = /\b(google|yelp|bbb|angi|thumbtack|nextdoor|facebook|instagram|ch
 export function trustItemIssue(label: string): string {
   const text = label.trim();
   if (text.length < 2) return "Add a label.";
-  if (text.length > 40) return "Keep it under 40 characters.";
+  if (text.length > 48) return "Keep it under 48 characters.";
   if (BRANDS.test(text)) return "No other company names or logos.";
   if (BANNED.test(text)) return "No prices, percentages, superlatives or comparisons.";
   return "";

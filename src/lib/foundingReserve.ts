@@ -5,6 +5,7 @@
  */
 import { perVisitPrice, visitsPerMonth, type DisplayCadence } from "@/lib/priceDisplay";
 import { FIRST_VISITS_LINE, foundingCounter } from "@/lib/foundingTrust";
+import { WHO_COMES } from "@/lib/faq";
 
 type Lang = "en" | "es";
 type Copy = Record<Lang, string>;
@@ -56,9 +57,7 @@ export const PRICE_FAQ: { id: string; q: Copy; a: Copy }[] = [
   { id: "cancel", q: { en: "Can I cancel?", es: "¿Puedo cancelar?" },
     a: { en: "Yes. No contract. Tidy is month to month: skip a visit with 48 hours' notice, pause your plan for up to 60 days, or cancel anytime.",
       es: "Sí. Sin contrato. Tidy es mes a mes: omite una visita avisando con 48 horas, pausa tu plan hasta 60 días o cancela cuando quieras." } },
-  { id: "who", q: { en: "Who comes into my home?", es: "¿Quién entra a mi casa?" },
-    a: { en: "Every Pro is background-checked and vetted by Tidy before a first visit, and Tidy is licensed and insured. You get the same Pro for each service, every visit.",
-      es: "Cada Pro pasa una verificación de antecedentes y la revisión de Tidy antes de su primera visita, y Tidy tiene licencia y seguro. Tienes el mismo Pro para cada servicio, en cada visita." } },
+  { id: "who", q: WHO_COMES.q, a: WHO_COMES.a },
 ];
 
 /** Reserve form. */

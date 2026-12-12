@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
   const lang = (profile as { language?: string } | null)?.language === 'es' ? 'es' : 'en';
   const phone = (profile as { phone?: string } | null)?.phone ?? null;
 
-  const oldFirst = oldPro.first_name ?? 'Your Pro';
+  const oldFirst = oldPro.first_name ?? 'Your Tidy Pro';
   const newFirst = newPro?.first_name ?? 'another Tidy Pro';
   const day = dayLabel(scheduledAt, lang);
 

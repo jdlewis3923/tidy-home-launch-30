@@ -136,7 +136,7 @@ describe('MAP customer copy rules', () => {
     for (const t of all) {
       for (const phone of t.match(/\(?\d{3}\)?[ -]\d{3}-\d{4}/g) ?? []) expect(phone).toBe('(786) 829-1141');
       expect(t).not.toMatch(/\b(new|launching|best|easy|cheaper|nuevo|fácil)\b|#1/i);
-      expect(t).not.toMatch(/\b(January|enero|Dec|dic)\w* \d{1,2}\b/i);
+      expect(t.replace(/January 11\b|11 de enero\b/g, '')).not.toMatch(/\b(January|enero|Dec|dic)\w* \d{1,2}\b|\b\d{1,2} de (enero|diciembre)\b/i);
       expect(t).toMatch(/STOP/);
     }
   });

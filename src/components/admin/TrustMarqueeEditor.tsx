@@ -66,7 +66,7 @@ export default function TrustMarqueeEditor() {
           const edit = (patch: Partial<TrustItem>) => setDraft(o => ({ ...o, [row.id]: { ...o[row.id], ...patch } }));
           return (
             <li key={row.id} className="grid gap-2 py-3 sm:grid-cols-[1fr_1fr_72px_auto] sm:items-center">
-              <input aria-label="English" className={field} maxLength={40} value={d.label_en} onChange={e => edit({ label_en: e.target.value })} />
+              <input aria-label="English" className={field} maxLength={48} value={d.label_en} onChange={e => edit({ label_en: e.target.value })} />
               <input aria-label="Spanish" className={field} maxLength={48} value={d.label_es} onChange={e => edit({ label_es: e.target.value })} />
               <input aria-label="Order" type="number" className={field} value={d.sort_order} onChange={e => edit({ sort_order: Number(e.target.value) || 0 })} />
               <div className="flex items-center gap-3">
@@ -79,7 +79,7 @@ export default function TrustMarqueeEditor() {
         })}
       </ul>
       <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-        <input aria-label="New item, English" placeholder="English" className={field} maxLength={40} value={fresh.label_en} onChange={e => setFresh(f => ({ ...f, label_en: e.target.value }))} />
+        <input aria-label="New item, English" placeholder="English" className={field} maxLength={48} value={fresh.label_en} onChange={e => setFresh(f => ({ ...f, label_en: e.target.value }))} />
         <input aria-label="New item, Spanish" placeholder="Spanish" className={field} maxLength={48} value={fresh.label_es} onChange={e => setFresh(f => ({ ...f, label_es: e.target.value }))} />
         <button type="button" className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-md border border-border px-3 text-sm font-semibold" disabled={busy === "new"} onClick={add}><Plus className="h-4 w-4" />Add</button>
       </div>

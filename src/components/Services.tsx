@@ -32,7 +32,7 @@ const services = [
     anchor: "Pairs with lawn care on one membership",
     priceMain: "From $139 a month",
     priceSub: "Biweekly from $256/mo",
-    description: "Consistent interior care on a set schedule, by the same Pro every visit.",
+    description: "Consistent interior care on a set schedule, by the same Tidy Pro every visit.",
     excludes: ["Deep carpet shampooing", "Window exterior washing", "Garage or attic cleaning"],
     addOns: "Inside oven, inside fridge, laundry, dishes, interior windows",
     accent: "border-t-primary",

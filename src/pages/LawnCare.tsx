@@ -16,7 +16,7 @@ const config: ServiceLandingConfig = {
   subhead:
     "Reliable lawn care, done right every time. Mow, edge, blow.",
   intentConfirm:
-    "The same Pro for each service, every visit. Locked monthly price. Cancel anytime.",
+    "The same Tidy Pro for each service, every visit. Locked monthly price. Cancel anytime.",
   systemBridge:
     "Tidy isn't just lawn — it's a system for your entire home.",
   ctaPrimaryLabel: "Reserve your spot",
@@ -24,7 +24,7 @@ const config: ServiceLandingConfig = {
   priceAnchor: "From $45 a month",
   stickyLabel: "Lawn Care · from $45 a month",
   savingsCallout:
-    "Most Pinecrest lawn pros charge **$40–$60 per visit** and re-quote you later. Tidy is **from $45 a month** flat, with the same Pro for each service, every visit, and no surprise invoices.",
+    "Most Pinecrest lawn pros charge **$40–$60 per visit** and re-quote you later. Tidy is **from $45 a month** flat, with the same Tidy Pro for each service, every visit, and no surprise invoices.",
   heroImage: heroDesktopAsset.url,
   heroImageWebp: heroDesktopWebp.url,
   heroImageMobile: heroMobileAsset.url,
@@ -80,8 +80,8 @@ const config: ServiceLandingConfig = {
 
   trustCards: [
     {
-      title: "Consistent specialist",
-      body: "The same Pro for each service, every visit.",
+      title: "Same Tidy Pro",
+      body: "The same Tidy Pro for each service, every visit.",
     },
     {
       title: "Photo-Verified",
@@ -89,7 +89,7 @@ const config: ServiceLandingConfig = {
     },
     {
       title: "Background-Checked",
-      body: "Every pro is background-checked through Checkr before their first visit.",
+      body: "Every Tidy Pro is background-checked before a first visit.",
     },
   ],
 
@@ -112,7 +112,7 @@ const config: ServiceLandingConfig = {
     },
     {
       q: "Who does the work?",
-      a: "Background-checked Pros. The same Pro for each service, every visit.",
+      a: "Background-checked Tidy Pros. The same Pro for each service, every visit.",
     },
     {
       q: "What if it rains?",
@@ -120,7 +120,7 @@ const config: ServiceLandingConfig = {
     },
     {
       q: "What if I'm not satisfied?",
-      a: "If anything about your visit isn't right, tell us within 48 hours and we'll send your pro back to fix it at no charge. No forms, no argument.",
+      a: "If anything about your visit isn't right, tell us within 48 hours and we'll send your Pro back to fix it at no charge. No forms, no argument.",
     },
   ],
   bundleCta: {
@@ -131,7 +131,7 @@ const config: ServiceLandingConfig = {
   seo: {
     title: "Lawn Care in Pinecrest + Kendall | Tidy Home Concierge",
     description:
-      "Lawn care in Pinecrest and Kendall (33156, 33183, 33186). Mow, edge, blow. Plans from $45 a month. The same Pro for each service, every visit. No contracts. Book in about 2 minutes.",
+      "Lawn care in Pinecrest and Kendall (33156, 33183, 33186). Mow, edge, blow. Plans from $45 a month. The same Tidy Pro for each service, every visit. No contracts. Book in about 2 minutes.",
     canonical: "https://jointidy.co/lawn-care",
     priceRange: "$45–$324",
     service: {

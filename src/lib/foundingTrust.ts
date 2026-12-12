@@ -5,6 +5,7 @@
 import { BILLED_MONTHLY, SIZE_PRICES, CLEANING_PER_VISIT, PER_VISIT_PRICES, CLEANING_BANDS } from "@/lib/pricing-canon";
 import { perVisitPrice, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
 import { shortName, type GoogleReview } from "@/lib/googleReviews";
+import { FIRST_VISITS_LINE as LAUNCH_FIRST_VISITS } from "@/lib/launch";
 
 type Lang = "en" | "es";
 type Copy = Record<Lang, string>;
@@ -17,11 +18,8 @@ export const HANGER_SUBLINE: Copy = {
   en: "You found our card on your door. Here's your founding price, in 60 seconds.",
   es: "Encontraste nuestra tarjeta en tu puerta. Aquí está tu precio fundador, en 60 segundos.",
 };
-/** Owner-set month (Dec 8 2026). Exact dates stay private until start dates are public. */
-export const FIRST_VISITS_LINE: Copy = {
-  en: "First visits begin January 2027.",
-  es: "Las primeras visitas comienzan en enero de 2027.",
-};
+/** Owner-set start day (Dec 12 2026), from the launch canon. */
+export const FIRST_VISITS_LINE: Copy = LAUNCH_FIRST_VISITS;
 /** Door-hanger visitors get the hanger's own promise; everyone else the default line. */
 export const heroSubline = (src: string, lang: Lang) => (/^hanger/i.test(src) ? HANGER_SUBLINE : HERO_SUBLINE)[lang];
 
@@ -45,7 +43,7 @@ export const UPGRADE = {
     { key: "provider", label: { en: "One provider", es: "Un solo proveedor" }, typical: { en: "A different company or person for each service", es: "Una empresa o persona distinta para cada servicio" }, tidy: { en: "Cleaning and lawn care: one company, one membership", es: "Limpieza y grama: una empresa, una membresía" } },
     { key: "guarantee", label: { en: "Service Guarantee", es: "Garantía de Servicio" }, typical: { en: "No written guarantee", es: "Sin garantía por escrito" }, tidy: { en: "48-Hour Service Guarantee: if it's not right, we return and make it right at no charge", es: "Garantía de Servicio de 48 horas: si algo no queda bien, regresamos y lo corregimos sin costo" } },
     { key: "care", label: { en: "Customer Care", es: "Atención al Cliente" }, typical: { en: "One person's cell phone", es: "El celular de una sola persona" }, tidy: { en: "Tidy Customer Care: (786) 829-1141, call or text, Mon–Sat 8–6", es: "Atención al Cliente Tidy: (786) 829-1141, llama o escribe, lun–sáb 8–6" } },
-    { key: "accountability", label: { en: "Accountability", es: "Responsabilidad" }, typical: { en: "Quality depends on who shows up", es: "La calidad depende de quién llegue" }, tidy: { en: "Vetted, insured Pros held to a written standard, with every visit photo-verified", es: "Pros verificados y asegurados, con un estándar escrito y cada visita verificada con fotos" } },
+    { key: "accountability", label: { en: "Accountability", es: "Responsabilidad" }, typical: { en: "Quality depends on who shows up", es: "La calidad depende de quién llegue" }, tidy: { en: "The Tidy team, trained and uniformed, with Tidy accountable for every visit", es: "El equipo de Tidy, entrenado y uniformado, con Tidy responsable de cada visita" } },
     { key: "billing", label: { en: "Billing", es: "Facturación" }, typical: { en: "Separate payments to each provider", es: "Pagos separados a cada proveedor" }, tidy: { en: "One monthly bill, managed in one place", es: "Una sola factura mensual, todo en un solo lugar" } },
     { key: "bundle", label: { en: "Bundle value", es: "Valor del paquete" }, typical: { en: "Nothing extra for combining services", es: "Nada extra por combinar servicios" }, tidy: { en: "A premium add-on every month at no charge when you bundle", es: "Un adicional premium cada mes sin costo al combinar servicios" } },
     { key: "price", label: { en: "Price protection", es: "Protección de precio" }, typical: { en: "Rates change without notice", es: "Las tarifas cambian sin aviso" }, tidy: { en: "Founding rate locked for the life of your membership", es: "Tarifa fundadora congelada mientras seas miembro" } },
@@ -71,7 +69,7 @@ export const AFTER_RESERVE = {
     { h: { en: "Reserve your spot", es: "Reserva tu lugar" }, d: { en: "Free. No card.", es: "Gratis. Sin tarjeta." } },
     { h: { en: "We confirm your home size", es: "Confirmamos el tamaño de tu hogar" }, d: { en: "By text or email, within 24 hours.", es: "Por mensaje de texto o correo, en 24 horas." } },
     { h: { en: "You approve your final price", es: "Tú apruebas tu precio final" }, d: { en: "Nothing is charged before you confirm.", es: "No se cobra nada antes de que confirmes." } },
-    { h: { en: "First visit in January", es: "Primera visita en enero" }, d: { en: "Perfect, or it's free.", es: "Perfecta, o es gratis." } },
+    { h: { en: "First visits begin Monday, January 11", es: "Las primeras visitas empiezan el lunes 11 de enero" }, d: { en: "Perfect, or it's free.", es: "Perfecta, o es gratis." } },
   ] as { h: Copy; d: Copy }[],
 };
 
@@ -134,7 +132,7 @@ export const SERVICE_CARD = {
   bullets: {
     cleaning: [
       { en: "Kitchen, baths, floors, dusting, baseboards and blinds", es: "Cocina, baños, pisos, polvo, zócalos y persianas" },
-      { en: "Same Pro, same written checklist", es: "El mismo Pro, la misma lista escrita" },
+      { en: "Same Tidy Pro, same written checklist", es: "El mismo Pro de Tidy, la misma lista escrita" },
       { en: "Photo report after every visit", es: "Reporte con fotos después de cada visita" },
     ],
     lawn: [

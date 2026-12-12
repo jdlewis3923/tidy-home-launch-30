@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
         status: expired ? 'expired' : reqRow.status,
         expires_at: reqRow.expires_at,
         photo_url: photoUrl,
-        pro_first_name: pro?.first_name ?? 'Your Pro',
+        pro_first_name: pro?.first_name ?? 'Your Tidy Pro',
       },
     });
   }

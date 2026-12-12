@@ -93,8 +93,8 @@ function reservationConfirmSmsBase(first: string, cfg: LaunchConfig, services: s
       : `Tidy: ${first}, you're reserved. Nothing to pay now. ${START_PENDING_LINE.en}. Questions: (786) 829-1141`;
   }
   return lang === 'es'
-    ? `Tidy: ${first}, tu lugar está reservado. Confirmaremos tu profesional, día y horario ${timing}. Nada que pagar ahora. ${startsLine(cfg, 'es', services, 'long', true)}. Preguntas: (786) 829-1141`
-    : `Tidy: ${first}, you're reserved. We'll confirm your pro, day and time ${timing}. Nothing to pay now. ${startsLine(cfg, 'en', services, 'long', true)}. Questions: (786) 829-1141`;
+    ? `Tidy: ${first}, tu lugar está reservado. Confirmaremos tu Pro de Tidy, día y horario ${timing}. Nada que pagar ahora. ${startsLine(cfg, 'es', services, 'long', true)}. Preguntas: (786) 829-1141`
+    : `Tidy: ${first}, you're reserved. We'll confirm your Tidy Pro, day and time ${timing}. Nothing to pay now. ${startsLine(cfg, 'en', services, 'long', true)}. Questions: (786) 829-1141`;
 }
 
 /**

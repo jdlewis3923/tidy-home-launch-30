@@ -4,6 +4,7 @@
  * existing FAQ, Terms and member-change rules; nothing here adds a new promise.
  */
 import { PHONE_DISPLAY } from "@/lib/landing";
+import { WHO_COMES } from "@/lib/faq";
 
 type Copy = { en: string; es: string };
 export type BrandLang = "en" | "es";
@@ -22,8 +23,8 @@ export const POSITIONING: Copy = { en: "The home care membership for South Flori
 /** The same badges, in the same order, on home, /founding and service pages. */
 export const TRUST_BADGES: { key: "insured" | "vetted" | "photo" | "guarantee" | "cancel"; label: Copy }[] = [
   { key: "insured", label: { en: "Licensed & Insured", es: "Con licencia y seguro" } },
-  { key: "vetted", label: { en: "Background-Checked Pros", es: "Pros con antecedentes verificados" } },
-  { key: "photo", label: { en: "Photo-Verified Visit Reports", es: "Reportes de Visita con fotos" } },
+  { key: "vetted", label: { en: "Background-Checked Tidy Pros", es: "Pros de Tidy con verificación de antecedentes" } },
+  { key: "photo", label: { en: "Photo Report After Every Visit", es: "Reporte con fotos después de cada visita" } },
   { key: "guarantee", label: { en: "48-Hour Service Guarantee", es: "Garantía de Servicio de 48 horas" } },
   { key: "cancel", label: { en: "Cancel Anytime", es: "Cancela cuando quieras" } },
 ];
@@ -65,7 +66,7 @@ export const POLICY_PAGE = {
       id: "pros",
       h: { en: "Background Checks, Insurance and Your Pro", es: "Antecedentes, Seguro y tu Pro" },
       p: [
-        { en: "Every Pro is background-checked and vetted by Tidy before a first visit, and Tidy is licensed and insured.", es: "Cada Pro pasa una verificación de antecedentes y la revisión de Tidy antes de su primera visita, y Tidy tiene licencia y seguro." },
+        WHO_COMES.a,
         { en: "Your Pro arrives in a Tidy uniform vest with a Tidy ID badge, follows the Tidy checklist for your service, and files a photo-verified Visit Report with before and after photos.", es: "Tu Pro llega con el chaleco de uniforme Tidy y su credencial Tidy, sigue la lista de verificación Tidy de tu servicio y entrega un Reporte de Visita con fotos del antes y el después." },
         { en: "You get the same Pro for each service, every visit. If your Pro is ever out, we tell you who is covering before the visit.", es: "Tienes el mismo Pro para cada servicio, en cada visita. Si tu Pro no puede ir, te avisamos quién lo cubre antes de la visita." },
       ],

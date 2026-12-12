@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
     .select('id, first_name')
     .eq('contractor_id', proUserId)
     .maybeSingle();
-  const proFirst = proRow?.first_name ?? 'Your Pro';
+  const proFirst = proRow?.first_name ?? 'Your Tidy Pro';
 
   // ---- one pending request at a time per job -----------------------------
   const { data: existing } = await admin

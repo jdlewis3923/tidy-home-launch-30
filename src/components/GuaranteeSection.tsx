@@ -10,7 +10,7 @@ const GuaranteeSection = () => {
         <div>
           <p className="art-eyebrow">{language === "es" ? "Garantía de Servicio" : "Service Guarantee"}</p>
           <h2><span className="art-swash">{t("The 48-hour guarantee")}</span></h2>
-          <p className="art-lead">{t("If anything about your visit isn't right, tell us within 48 hours and we'll send your pro back to fix it at no charge. No forms, no argument.")}</p>
+          <p className="art-lead">{t("If anything about your visit isn't right, tell us within 48 hours and we'll send your Pro back to fix it at no charge. No forms, no argument.")}</p>
         </div>
       </div>
     </section>

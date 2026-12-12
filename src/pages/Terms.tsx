@@ -54,7 +54,7 @@ const Terms = () => {
             <h2 className="text-lg font-bold text-foreground">{t("3. Access Requirements")}</h2>
             <p>
               {t(
-                "Customer must provide safe and unobstructed access. Service may be skipped or rescheduled if contractors cannot safely access the property.",
+                "Customer must provide safe and unobstructed access. Service may be skipped or rescheduled if your Tidy Pro cannot safely access the property.",
               )}
             </p>
           </section>

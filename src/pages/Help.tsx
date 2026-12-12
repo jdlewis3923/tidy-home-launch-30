@@ -44,8 +44,8 @@ const FAQ = [
     a: "Yes — every Pro arrives fully equipped. If you prefer specific products, leave a note and we'll honor it.",
   },
   {
-    q: "How are your pros background-checked?",
-    a: "Every professional is background-checked through Checkr before their first visit, and submits photo verification after every service.",
+    q: "How are Tidy Pros background-checked?",
+    a: "Every Tidy Pro is background-checked through Checkr before their first visit, and submits photo verification after every service.",
   },
 ];
 

@@ -37,10 +37,15 @@ export function fmtLaunchDate(iso: string | null | undefined, lang: 'en' | 'es' 
   return d.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: style === 'short' ? 'short' : 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
+/** Owner-set start day (Dec 12 2026): Monday, January 11, 2027. The one exact date customers see; also stored as app_settings.first_visit_date. */
+export const FIRST_VISITS_LINE = {
+  en: 'First visits begin Monday, January 11.',
+  es: 'Las primeras visitas empiezan el lunes 11 de enero.',
+} as const;
 /** Customer wording while exact start dates are not public. No final period: callers add it. */
 export const START_PENDING_LINE = {
-  en: "We'll confirm your Pro, day and first visit before anything is charged",
-  es: 'Confirmaremos tu Pro, el día y tu primera visita antes de cualquier cobro',
+  en: "We'll confirm your Tidy Pro, day and first visit before anything is charged",
+  es: 'Confirmaremos tu Pro de Tidy, el día y tu primera visita antes de cualquier cobro',
 } as const;
 /** True only when the owner has set launch_config.global.start_date_public. */
 export function startDatePublic(cfg: LaunchConfig | undefined): boolean {

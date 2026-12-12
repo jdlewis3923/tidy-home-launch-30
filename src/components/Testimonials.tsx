@@ -22,12 +22,12 @@ const foundingCards = [
   {
     Icon: Camera,
     title: "Built on Accountability",
-    desc: "The same Pro for each service, every visit — with photo verification submitted after the service.",
+    desc: "The same Tidy Pro for each service, every visit — with photo verification submitted after the service.",
   },
   {
     Icon: ShieldCheck,
     title: "The 48-hour guarantee",
-    desc: "If anything about your visit isn't right, tell us within 48 hours and we'll send your pro back to fix it at no charge. No forms, no argument.",
+    desc: "If anything about your visit isn't right, tell us within 48 hours and we'll send your Pro back to fix it at no charge. No forms, no argument.",
   },
 ];
 

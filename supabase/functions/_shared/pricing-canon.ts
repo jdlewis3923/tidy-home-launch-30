@@ -366,17 +366,17 @@ export const INSURED_CLAIM = 'Insured';
 
 export const VETTED_CLAIM = INSURANCE_VERIFIED
   ? 'Background-Checked & Insured'
-  : 'Background-Checked Pros';
+  : 'Background-Checked Tidy Pros';
 
 export const VETTED_PROS_SENTENCE = INSURANCE_VERIFIED
   ? 'insured, background-checked'
   : 'background-checked';
 
 export const TRUST_CLAIMS = [
-  'Background-Checked Pros',
-  'Photo-Verified Every Visit',
+  'Background-Checked Tidy Pros',
+  'Photo Report After Every Visit',
   'Cancel Anytime',
-  'The same Pro for each service, every visit',
+  'Same Tidy Pro Every Visit',
   'Serving Pinecrest, Kendall & Kendall West',
 ] as const;
 

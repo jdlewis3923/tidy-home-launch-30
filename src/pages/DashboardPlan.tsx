@@ -64,7 +64,7 @@ const STEP_COPY_ES = [
   ['Primero, ¿dónde vives?', 'Confirmamos que estamos en tu zona.'],
   ['Elige tus servicios', 'Selecciona uno o más servicios. Puedes personalizarlos después.'],
   ['¿Con qué frecuencia?', 'Cambia cuando quieras. Sin permanencia.'],
-  ['Cuéntanos sobre tu hogar', 'Para asignar el profesional y el precio correctos.'],
+  ['Cuéntanos sobre tu hogar', 'Para asignar el Pro y el precio correctos.'],
   ['Nos encargamos del resto', 'Nombre, dirección y acceso.'],
   ['¿Algo extra en tu primera visita?', 'Una sola vez. Agrega solo lo que quieras.'],
   ['Tu hogar, atendido.', 'Revisa tu plan antes de empezar.'],

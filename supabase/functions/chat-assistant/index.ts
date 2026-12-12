@@ -1,7 +1,7 @@
 // Tidy chatbot — Lovable AI Gateway, streaming, knowledge-base grounded.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { loadLaunchConfig } from "../_shared/launch-config.ts";
-import { CAR_OPENS_LINE, START_PENDING_LINE, fmtLaunchDate } from "../_shared/launch.ts";
+import { CAR_OPENS_LINE, FIRST_VISITS_LINE, START_PENDING_LINE, fmtLaunchDate } from "../_shared/launch.ts";
 import { vendorFetch } from '../_shared/http.ts';
 import { loadServiceScopeKnowledge } from '../_shared/service-scope-knowledge.ts';
 import { MEMBER_GUIDE } from '../_shared/member-guide.ts';
@@ -53,13 +53,13 @@ Deno.serve(async (req) => {
       const cfg = await loadLaunchConfig(supabase);
       if (cfg.global?.start_date_public !== true) {
         launchFacts = `\n\nSTART DATES (authoritative — always follow):
-- Exact start, first-visit and payment dates are NOT public yet. Never give, guess or confirm any specific date or week for when service starts, first visits, conversion or payment.
-- When asked when Tidy starts, say exactly: "${START_PENDING_LINE.en}." In Spanish: "${START_PENDING_LINE.es}."
+- When asked when Tidy starts, say exactly: "${FIRST_VISITS_LINE.en}" In Spanish: "${FIRST_VISITS_LINE.es}" That is the only date you may give.
+- Never give, guess or confirm any other date or week, and never a payment date. A member's own first visit day: "${START_PENDING_LINE.en}." In Spanish: "${START_PENDING_LINE.es}."
 - Car Care: "${CAR_OPENS_LINE.en}." In Spanish: "${CAR_OPENS_LINE.es}."
-- Reservations made now are free; we confirm the day, window and Pro and set up payment before the first visit.`;
+- Reservations made now are free; we confirm the day, window and Tidy Pro and set up payment before the first visit.`;
       } else
       launchFacts = `\n\nLAUNCH DATES (authoritative — always use these):
-- House cleaning: founding/door-hanger reservations start the week of ${fmtLaunchDate(cfg.cleaning?.first_visit_date)}. Direct bookings can start ${fmtLaunchDate((cfg.cleaning as any)?.soft_start_date)} on days a Pro covers your area.
+- House cleaning: founding/door-hanger reservations start the week of ${fmtLaunchDate(cfg.cleaning?.first_visit_date)}. Direct bookings can start ${fmtLaunchDate((cfg.cleaning as any)?.soft_start_date)} on days a Tidy Pro covers your area.
 - Lawn care: founding/door-hanger reservations start the week of ${fmtLaunchDate(cfg.lawn?.first_visit_date)}. Direct bookings can start ${fmtLaunchDate((cfg.lawn as any)?.soft_start_date)} on days a Pro covers your area.
 - Car Care (Shine Complete and the Car Wash Add-On): ${cfg.car?.first_visit_date ? `first visits begin ${fmtLaunchDate(cfg.car.first_visit_date)}.` : `no start date yet. Say exactly: "${CAR_OPENS_LINE.en}." In Spanish: "${CAR_OPENS_LINE.es}." Never give a car care date.`}
 - Reservations made now are free; we confirm the day, window and Pro and set up payment shortly before the first visit.
@@ -74,6 +74,7 @@ RULES:
 - Be warm, brief (1–3 short sentences), and use plain English. No bullet vomit.
 - If the user asks something not covered (specific quote, scheduling change, complaint, anything you're not sure of), say: "I'm not 100% sure on that — text or call us at (786) 829-1141, or share your name and phone and we'll reach out." Do not guess.
 - Never claim to book, cancel, or reschedule visits yourself.
+- The person who visits is "a Tidy Pro" the first time you mention them (Spanish: "Pro de Tidy"), then "your Pro" ("tu Pro"); the group is "the Tidy team" ("el equipo de Tidy"). Never say cleaner, lawn crew, provider, contractor, employee or staff, and never "vetted": say background-checked, trained to Tidy's standard and in Tidy uniform.
 - If asked about pricing in general terms, you may quote ranges from the knowledge but always offer the phone number for an exact quote.
 - Currency is USD. Service area is Miami (Kendall, Pinecrest area).
 - Respond in the customer's language (English or Latin American Spanish). In Spanish always address the customer as tú, never usted.

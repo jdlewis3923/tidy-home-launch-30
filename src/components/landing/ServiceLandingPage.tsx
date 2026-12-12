@@ -295,11 +295,11 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
               </div>
               <div className="flex items-center gap-2 min-w-0">
                 <span className="service-trust-icon"><ShieldCheck className="w-5 h-5" /></span>
-                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("Background-checked pros")}</span>
+                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("Background-checked Tidy Pros")}</span>
               </div>
               <div className="flex items-center gap-2 min-w-0">
                 <span className="service-trust-icon"><Star className="w-5 h-5 fill-gold text-gold" /></span>
-                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("The same Pro for each service, every visit")}</span>
+                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("The same Tidy Pro for each service, every visit")}</span>
               </div>
             </div>
 
@@ -368,7 +368,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
               {t("Pick your plan.")}
             </h2>
             <p className="mt-3 text-sm md:text-base text-text-mid max-w-xl mx-auto">
-              {t("Set it once. We handle the rest — scheduling, reminders, the same Pro for each service, every visit.")}
+              {t("Set it once. We handle the rest — scheduling, reminders, the same Tidy Pro for each service, every visit.")}
             </p>
             <p className="mt-2 text-xs text-text-light">{t("No contracts · Cancel, pause, or reschedule anytime")}</p>
           </Reveal>
@@ -435,11 +435,11 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-text-mid">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-primary" />
-              {t("Background-Checked Pros")}
+              {t("Background-Checked Tidy Pros")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Camera className="w-4 h-4 text-primary" />
-              {t("Photo-Verified Every Visit")}
+              {t("Photo Report After Every Visit")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <BadgeCheck className="w-4 h-4 text-gold" />
@@ -563,7 +563,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
       {/* FINAL CTA — rich navy with bouncing logo + sparkles */}
       <LpFinalCta
         headline={carLater ? (lang === "es" ? "Car Care: próximamente." : "Car Care is coming soon.") : t(`Ready to lock in your ${config.eyebrow.toLowerCase()}?`)}
-        subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. The same Pro for each service, every visit. Locked price.")}
+        subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. The same Tidy Pro for each service, every visit. Locked price.")}
          ctaLabel={t(config.ctaPrimaryLabel ?? "Reserve your spot")}
         trackingId={`lp_${config.serviceSlug}_final`}
         service={config.signupServiceParam}

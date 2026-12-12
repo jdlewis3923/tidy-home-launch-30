@@ -50,8 +50,8 @@ export const NEXTDOOR = {
 } as const;
 /** The ready-made neighborhood post: 'reserved' right after reserving, 'member' after a visit. */
 export const nextdoorPost = (lang: ShareLang, link: string, kind: 'reserved' | 'member' = 'reserved') => lang === 'es'
-  ? `${kind === 'member' ? 'Usamos Tidy' : 'Acabamos de reservar un lugar fundador con Tidy'} para limpieza del hogar y cuidado de la grama: el mismo Pro en cada visita y un reporte con fotos después de cada una. Los vecinos de Pinecrest, Kendall y Kendall West pueden ver su precio aquí: ${link}`
-  : `${kind === 'member' ? 'We use Tidy' : 'We just reserved a founding spot with Tidy'} for house cleaning and lawn care: same Pro every visit, photo report after each one. Neighbors in Pinecrest, Kendall and Kendall West can see their price here: ${link}`;
+  ? `${kind === 'member' ? 'Usamos Tidy' : 'Acabamos de reservar un lugar fundador con Tidy'} para limpieza del hogar y cuidado de la grama: el mismo Pro de Tidy en cada visita y un reporte con fotos después de cada una. Los vecinos de Pinecrest, Kendall y Kendall West pueden ver su precio aquí: ${link}`
+  : `${kind === 'member' ? 'We use Tidy' : 'We just reserved a founding spot with Tidy'} for house cleaning and lawn care: the same Tidy Pro every visit, photo report after each one. Neighbors in Pinecrest, Kendall and Kendall West can see their price here: ${link}`;
 /** Nextdoor's share page with the post pre-filled (their documented share link). */
 export const nextdoorShareHref = (text: string) => `https://nextdoor.com/sharekit/?source=tidy&body=${encodeURIComponent(text)}`;
 

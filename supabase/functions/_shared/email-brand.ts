@@ -336,7 +336,7 @@ export function brandHostedTemplate(html:string,heading:string):{html:string;cha
  const content=extractEmailContent(html);
  const minimal=/password|magic link|reset|sign.in link|contraseña|enlace de acceso/i.test(heading);
  const facts:TidyEmailFact[]=[];
- const fields:Array<[string,TidyEmailIcon,string,string]>=[['service_date','calendar-days','Day','Día'],['time_window','clock','Window','Horario'],['pro_name','house','Your Pro','Tu profesional'],['service_type','sparkles','Service','Servicio'],['amount_charged','credit-card','Amount paid','Importe pagado'],['next_billing_date','calendar-days','Next billing date','Próximo cobro']];
+ const fields:Array<[string,TidyEmailIcon,string,string]>=[['service_date','calendar-days','Day','Día'],['time_window','clock','Window','Horario'],['pro_name','house','Your Pro','Tu Pro'],['service_type','sparkles','Service','Servicio'],['amount_charged','credit-card','Amount paid','Importe pagado'],['next_billing_date','calendar-days','Next billing date','Próximo cobro']];
  const tokens=templateMergeTokens(html);
  for(const [token,icon,en,es] of fields){const match=tokens.find(t=>t.replace(/\s/g,'').startsWith('{{params.'+token+'}')||t.replace(/\s/g,'').startsWith('{{params.'+token+'|'));if(match)facts.push({icon,label:content.lang==='es'?' '+es:en,value:match});}
  const topic=facts.some(f=>f.label==='Day'||f.label==='Window')?'visit reminder':heading;

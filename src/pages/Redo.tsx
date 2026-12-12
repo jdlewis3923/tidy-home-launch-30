@@ -23,7 +23,7 @@ export default function Redo() {
       <div className="w-full max-w-[440px] text-center">
         <div className="inline-block mb-6"><TidyLogo size="lg" withBackground /></div>
         <h1 className="text-2xl font-bold text-foreground mb-2">{t("Something wasn't right?")}</h1>
-        <p className="text-sm text-text-mid mb-6">{t("Tell us within 48 hours and we'll send your pro back to fix it at no charge.")}</p>
+        <p className="text-sm text-text-mid mb-6">{t("Tell us within 48 hours and we'll send your Pro back to fix it at no charge.")}</p>
         {!info && <p className="text-sm text-text-light">{t("Loading...")}</p>}
         {info && !info.ok && <p className="text-sm text-text-mid">{t("This link isn't valid. Email hello@jointidy.co and we'll help.")}</p>}
         {info?.ok && (info.existing
