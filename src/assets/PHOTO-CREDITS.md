@@ -267,3 +267,19 @@ Real photographs from Pexels, used under the Pexels License (free for commercial
 | https://www.pexels.com/photo/5624272/ | Two children playing on a green lawn (Allan Mas) | Instagram/Facebook drafts, Dec 14–27 |
 | https://www.pexels.com/photo/4153165/ | A person smoothing a white sheet across a bed (cottonbro studio) | Instagram/Facebook drafts, Dec 14–27 |
 | https://www.pexels.com/photo/8841186/ | A woman reading on a covered patio beside a green lawn (Julia M Cameron) | Instagram/Facebook drafts, Dec 14–27 |
+
+
+## Meta image set, 12 Dec 2026 (owner layout)
+
+Real photographs from Pexels, used under the Pexels License (free for commercial use). Checked at full size for third-party brands. Rendered by `scripts/social-v4/ads.py` from `ads.json`; pointers in `src/assets/meta-creative/`; shown at /admin/ad-previews. Owner-approved additions on three photos are listed; no scene, person or object is generated.
+
+| Photo page | Subject (photographer) | Used for | Added to the photo |
+|---|---|---|---|
+| https://www.pexels.com/photo/view-of-a-modern-family-house-in-the-suburbs-20708166/ | A Florida home with a green front lawn (Ron Greenberg) | Image 01 | Nothing |
+| https://www.pexels.com/photo/people-holding-a-key-7579196/ | A hand holding a key on a ring (Kindel Media) | Image 02 | Three round tags on the ring (house, leaf, car); the middle tag sits over the key maker's stamp |
+| https://www.pexels.com/photo/sticker-with-text-have-a-nice-day-4349835/ | A sticky note on a white refrigerator (Ketut Subiyanto) | Image 03 | Pencil line on the note cleared, paper warmed to yellow, checked list written |
+| https://www.pexels.com/photo/elegant-kitchen-counter-with-coffee-and-flowers-35223192/ | A marble kitchen counter with flowers and coffee (Derya Nur) | Image 04, left strip | Nothing |
+| https://www.pexels.com/photo/view-of-a-house-in-suburbs-7601185/ | A striped green lawn in front of a white home (Curtis Adams) | Image 04, middle strip | Nothing |
+| https://www.pexels.com/photo/water-droplets-on-car-surface-reflecting-sky-32081745/ | Water beading on a dark blue car hood (Allan Carvalho) | Image 04, right strip | Nothing |
+| https://www.pexels.com/photo/person-wearing-blue-denim-jeans-with-feet-on-railings-908304/ | Bare feet crossed on a railing, trees and parked cars beyond (Khairul Onggon) | Image 05 | Nothing |
+| https://www.pexels.com/photo/august-calendar-page-with-spiral-binding-29509513/ | A spiral desk calendar page (Matheus Bertelli) | Image 06 | Three checked entries written on the page |

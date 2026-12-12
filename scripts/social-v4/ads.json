@@ -1,0 +1,23 @@
+{
+ "note": "Meta image set, 12 Dec 2026 (owner layout). Real Pexels photos only (see src/assets/PHOTO-CREDITS.md). Rendered by ads.py; shown at /admin/ad-previews. Nothing here creates or schedules an ad.",
+ "ads": [
+  {"id": "01", "kind": "photo", "photo": "20708166", "focus": 0.4, "vig": 0.5,
+   "en": {"lines": [[["Home. Lawn. Car.", "w"]], [["Handled.", "y"]]], "sub": "One membership. From $45/mo."},
+   "es": {"lines": [[["Casa. Grama. Carro.", "w"]], [["Resuelto.", "y"]]], "sub": "Una sola membresía. Desde $45/mes."}},
+  {"id": "02", "kind": "keys", "photo": "7579196", "focus": 0.5, "vfocus": 0.3, "vig": 0.6,
+   "en": {"lines": [[["Three chores.", "w"]], [["One key.", "y"]]], "sub": "Home, lawn and car on one membership."},
+   "es": {"lines": [[["Tres tareas.", "w"]], [["Una llave.", "y"]]], "sub": "Casa, grama y carro en una sola membresía."}},
+  {"id": "03", "kind": "note", "photo": "4349835", "focus": 0.27, "vig": 0.6,
+   "en": {"lines": [[["Saturday Reset.", "w"]], [["Done before you woke up.", "y"]]], "hand": ["Clean house", "Mow lawn", "Wash car"]},
+   "es": {"lines": [[["Sábado listo.", "w"]], [["Hecho antes de que despiertes.", "y"]]], "hand": ["Limpiar la casa", "Cortar la grama", "Lavar el carro"]}},
+  {"id": "04", "kind": "strips", "strips": [["35223192", 0.45, 0.5, 1.0], ["7601185", 0.56, 1.0, 1.4], ["32081745", 0.5, 0.5, 1.0]], "vig": 0.7,
+   "en": {"lines": [[["Handled. ", "w"], ["Handled. ", "y"], ["Handled.", "w"]]], "sub": "Home, lawn and car — one membership."},
+   "es": {"lines": [[["Resuelto. ", "w"], ["Resuelto. ", "y"], ["Resuelto.", "w"]]], "sub": "Casa, grama y carro — una sola membresía."}},
+  {"id": "05", "kind": "photo", "photo": "908304", "focus": 0.35, "vig": 0.55,
+   "en": {"lines": [[["This is what", "w"]], [["“handled”", "y"], [" looks like.", "w"]]], "sub": "Home. Lawn. Car. One membership."},
+   "es": {"lines": [[["Así se ve", "w"]], [["«resuelto»", "y"], [".", "w"]]], "sub": "Casa. Grama. Carro. Una sola membresía."}},
+  {"id": "06", "kind": "calendar", "photo": "29509513", "focus": 0.9, "vig": 0.7, "lock_y": 18,
+   "es": {"lines": [[["Tu casa. Tu grama. Tu carro.", "w"]], [["Resuelto.", "y"]]], "sub": "Una sola membresía.", "hand": ["Limpieza", "Grama", "Carro"]},
+   "en": {"lines": [[["Your home. Your lawn. Your car.", "w"]], [["Handled.", "y"]]], "sub": "One membership.", "hand": ["Cleaning", "Lawn", "Car"]}}
+ ]
+}
