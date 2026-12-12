@@ -31,7 +31,7 @@ const rows = posts.map(({ p, m, slides, credits }, i) => {
   const notes = [`v4 draft for owner approval. ${p.summary}`, slides[0] ? `alt: ${slides[0].alt}` : null,
     ...credits.map(c => `photo: https://www.pexels.com/photo/${c}/ · ${content.photos[c]}`),
     p.cta ? `cta: ${p.cta.type}${p.cta.url ? ` ${p.cta.url}` : ''}` : null,
-    ['nextdoor', 'google_business'].includes(p.channel) ? 'Posted by hand: this channel has no posting connection.' : null].filter(Boolean).join('\n');
+    ['nextdoor', 'google_business'].includes(p.channel) ? 'Once approved: same daily queue as the current Nextdoor/Google posts; replaces the old post on its date.' : null].filter(Boolean).join('\n');
   return `(${[q(p.channel), `(SELECT coalesce(max(post_number),0) FROM social_launch_posts) + ${i + 1}`, `${q(`${p.date} ${p.time}`)}::timestamp AT TIME ZONE 'America/New_York'`,
     q(`[v4] ${p.summary}`), q(p.caption), q(p.caption), q(slides[0]?.url), q(m.files[0] ? `tidy-v4-${m.files[0]}` : null), q(hash), q(`v4: ${p.format}`), q(notes),
     q(slides.length ? 'image' : 'text'), q('v4'), 'true', q('draft'), q(`v4:${p.id}`), q(p.format), q(p.pillar), slides.length ? `${q(JSON.stringify(slides))}::jsonb` : 'NULL',

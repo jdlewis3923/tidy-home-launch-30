@@ -70,7 +70,7 @@ function LinkedIn({ d }: { d: Draft }) {
   </figure>;
 }
 
-const HAND_NOTE = "Posted by hand once approved; nothing here is scheduled.";
+const HAND_NOTE = "Draft, not scheduled. Once approved it goes out through the same daily queue as the current posts and replaces the old post on its date.";
 const BUTTONS: Record<string, string> = { LEARN_MORE: "Learn more", CALL: "Call now" };
 /** The Google post's button, read from the "cta:" line saved with the draft. */
 const cta = (d: Draft) => { const m = /^cta: (\S+)(?: (\S+))?$/m.exec(d.notes ?? ""); return m ? { label: BUTTONS[m[1]] ?? m[1], url: m[2] ?? null } : null; };
@@ -120,7 +120,7 @@ export default function AdminSocialPreviews() {
   return <main className="mx-auto max-w-[1120px] px-4 py-8">
     <Link to="/admin/social" className="text-sm text-primary underline">Social calendar</Link>
     <h1 className="mt-2 text-2xl font-bold text-foreground">Social post previews</h1>
-    <p className="mt-1 text-sm text-muted-foreground">Posts shown as they would appear in each feed. This page only shows them. Approved Instagram/Facebook and LinkedIn posts publish by themselves at the time shown; Nextdoor and Google posts are drafts until approved, then posted by hand.</p>
+    <p className="mt-1 text-sm text-muted-foreground">Posts shown as they would appear in each feed. This page only shows them. Approved Instagram/Facebook and LinkedIn posts publish by themselves at the time shown; Nextdoor and Google posts are drafts until approved; they then go out through the same daily queue as the current Nextdoor and Google posts and replace the old posts on those dates.</p>
     {q.isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading the drafts…</p>}
     {q.isError && <p className="mt-6 text-sm text-destructive">The drafts could not load.</p>}
     {q.data && <p className="mt-3 inline-block rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground" data-testid="social-preview-count">{ig.length} Instagram/Facebook · {li.length} LinkedIn · {nd.length} Nextdoor · {gb.length} Google · {(q.data ?? []).filter(d => d.status !== "draft").length} not a draft</p>}

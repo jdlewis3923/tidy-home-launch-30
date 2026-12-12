@@ -6,6 +6,7 @@
 - [x] Approved Dec 11: 22 posts scheduled Dec 14–27; carousels publish to Instagram and Facebook (no-publish check passed on the Dec 14 carousel); these channels accept only v4 posts.
 - [x] Dec 15 and Dec 22 LinkedIn documents converted to text posts (owner decision); both scheduled through the Zap.
 - [ ] Waiting on Justin: LinkedIn company-page access (Community Management API) for a real poll; until then the Dec 17 poll goes out as text. LinkedIn Zap is not sending confirmations back.
+- [ ] Waiting on owner approval: 7 Nextdoor + 4 Google v4 drafts (Dec 14–27). On approval: schedule them in the same daily queue, hold every old Nextdoor/Google post dated Dec 14–27, and keep the top-up from refilling those dates.
 - [ ] Next week: v4 posts for Dec 28 onward.
 - [ ] Open: three older stored emails (#5, #7, #16) still use an older card-and-receipt image from before the real-photo rule; owner digest photo shows device marks.
 
