@@ -61,8 +61,26 @@
       #tidy-static-hero{position:absolute;top:0;left:0;right:0;z-index:60;pointer-events:none}
       .founding-hero-static-shade{position:absolute;inset:0;background:linear-gradient(90deg,hsl(var(--navy)/.94),hsl(var(--navy)/.72) 34%,hsl(var(--navy)/.12) 70%)}
       body{background:hsl(var(--checkout-loader-deep))}.tidy-route-loader{position:fixed;inset:0;z-index:1000;display:grid;min-height:100vh;min-height:100dvh;place-items:center;overflow:hidden;color:hsl(var(--checkout-paper));background:var(--checkout-loader-glow)}.tidy-loader-center{position:relative;width:100%;text-align:center}.tidy-loader-mark{position:relative;width:45%;max-width:280px;margin:auto;aspect-ratio:360/304;isolation:isolate}.tidy-loader-mark img{display:block;width:100%;height:auto;aspect-ratio:360/304}.tidy-loader-sparkles{position:absolute;top:14%;right:1%;color:hsl(var(--checkout-yellow));font-size:23px;line-height:1}.tidy-loader-tagline{margin:24px 0 0;font-family:"Montserrat","Poppins",system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.5em;padding-left:.5em}.tidy-loader-spinner{display:block;width:32px;height:32px;margin:38px auto 24px;border:3px solid hsl(var(--checkout-blue-light)/.22);border-top-color:hsl(var(--checkout-yellow));border-right-color:hsl(var(--checkout-yellow));border-radius:50%;animation:tidy-critical-spin 1s linear infinite}@keyframes tidy-critical-spin{to{transform:rotate(360deg)}}
-      @media(max-width:767px){.founding-landing-hero{min-height:340px}.founding-hero-copy{width:100%;padding:6px 0 50px}}
+      #tidy-static-hero .founding-static-top{height:78px}#tidy-static-hero h1{margin:0;color:#fff;font-family:'Poppins',system-ui,sans-serif;font-size:56px;font-weight:800;line-height:1.02}#tidy-static-hero .founding-hero-title-accent{color:hsl(var(--gold))}
+      @media(max-width:767px){#tidy-static-hero .founding-static-top{height:54px}#tidy-static-hero h1{font-size:34px}.founding-landing-hero{min-height:340px}.founding-hero-copy{width:100%;padding:6px 0 50px}}
     </style>
+    <!--tidy-ad-first-->
+    <script>
+      // /founding paints its first screen from this file: no logo splash. Ad visitors (paid src or the Facebook/Instagram
+      // in-app browser) get the ZIP screen itself, tappable before the app script loads; a visit resumed mid-way keeps the loader.
+      (function(){try{
+        if(location.pathname!=='/founding')return;
+        var D=window.__tidyAd,q=new URLSearchParams(location.search),saved=null;
+        try{saved=JSON.parse(sessionStorage.getItem(D.key)||'null')}catch(e){}
+        var later=(saved&&saved.step&&saved.step!=='zip'&&/^\d{5}$/.test(saved.zip||''))||['cad','cs','ls','ds','lead'].some(function(k){return q.has(k)})||q.get('size')==='custom';
+        if(later)return;
+        var src=(q.get('src')||(saved&&saved.src)||'').trim();
+        var lang=q.get('lang');if(lang!=='es'&&lang!=='en'){try{lang=localStorage.getItem('tidy.lang')}catch(e){}}
+        if(lang!=='es'&&lang!=='en')lang=/^es/i.test(navigator.language||'')?'es':'en';
+        window.__tidyFounding={first:true,lang:lang,ad:new RegExp(D.src,'i').test(src)||new RegExp(D.ua,'i').test(navigator.userAgent)};
+        document.documentElement.classList.add(D.cls);document.documentElement.lang=lang;
+      }catch(e){}})();
+    </script>
     <script>
       // Founding hero: preload exactly the file each screen uses (phones a native-resolution portrait crop).
       if(location.pathname==='/'||location.pathname==='/founding'){
@@ -90,8 +108,23 @@
     <!-- End Google Tag Manager (noscript) -->
     <div id="root"><div class="tidy-route-loader" role="status" aria-label="Loading"><div class="tidy-loader-center"><div class="tidy-loader-mark"><img src="/src/assets/tidy-official-logo-360.webp" alt="Tidy" width="360" height="304" /><span aria-hidden="true" class="tidy-loader-sparkles">✦</span></div><p class="tidy-loader-tagline">HOME CONCIERGE</p><span class="tidy-loader-spinner" aria-hidden="true"></span></div></div></div>
     <script>
+      // Ad visitors: the whole first screen, from static HTML. A ZIP tap is kept and applied the moment the page mounts.
+      (function(){try{
+        var F=window.__tidyFounding,D=window.__tidyAd;if(!F||!F.ad||!D)return;
+        var logo=document.querySelector('.tidy-route-loader img'),d=document.createElement('section');
+        d.id=D.id;d.className='adv2';d.setAttribute('data-ad-first','');d.setAttribute('aria-labelledby','adv2-title');
+        function paint(l){d.innerHTML=D.html[l].replace('{{logo}}',logo?logo.getAttribute('src'):'')}
+        paint(F.lang);
+        d.addEventListener('click',function(e){
+          var t=e.target&&e.target.closest?e.target.closest('[data-ad-zip],[data-ad-other],[data-ad-lang]'):null;if(!t)return;
+          if(t.hasAttribute('data-ad-zip')){if(window.__tidyAdZip)return;window.__tidyAdZip=t.getAttribute('data-ad-zip');window.__tidyAdZipAt=performance.now();t.classList.add('is-picked');t.parentNode.classList.add('is-busy')}
+          else if(t.hasAttribute('data-ad-other')){window.__tidyAdOther=true;t.style.opacity='.6'}
+          else{var l=t.getAttribute('data-ad-lang');F.lang=l;try{localStorage.setItem('tidy.lang',l);var u=new URL(location.href);u.searchParams.set('lang',l);history.replaceState(history.state,'',u)}catch(x){}document.documentElement.lang=l;paint(l)}
+        });
+        document.body.appendChild(d);requestAnimationFrame(function(){window.__tidyAdShown=Math.round(performance.now())});
+      }catch(e){}})();
       // Paint the founding hero photo from static HTML before the app script runs; it sits over the page (out of flow) until the founding page mounts its own.
-      if((location.pathname==='/'||location.pathname==='/founding')&&!/[?&]src=(giveaway-ad|meta)/i.test(location.search)){try{var A='/__l5e/assets-v1/';var d=document.createElement('div');d.id='tidy-static-hero';d.setAttribute('aria-hidden','true');d.innerHTML='<header class="founding-landing-hero"><picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcset="/__l5e/assets-v1/3ce21cab-0c59-4249-b84e-30d3d43d88b1/founding-exterior-mobile-828.avif 828w, /__l5e/assets-v1/6189615b-5601-4ce2-b5c8-898256c19130/founding-exterior-mobile-1080.avif 1080w, /__l5e/assets-v1/724951df-caf7-43a8-8ff8-e0033ae1c20a/founding-exterior-mobile-1170.avif 1170w, /__l5e/assets-v1/a76936a0-47a3-4663-b62b-0503818e01a1/founding-exterior-mobile-1290.avif 1290w, /__l5e/assets-v1/b46d13b3-af46-4e7a-b9df-b0df724908fc/founding-exterior-mobile-1536.avif 1536w"><source type="image/avif" sizes="100vw" srcset="'+A+'9211b8d7-38a1-42f0-aa8f-53827c6999c1/founding-exterior-600.avif 600w, '+A+'9bc5bf03-ae36-449c-9f4d-fa24c9f128ac/founding-exterior-1000.avif 1000w, '+A+'f4616b85-6df9-4058-ad35-a86444bb27fe/founding-exterior-1536.avif 1536w"><img class="founding-hero-photo" alt="" width="1536" height="1024" fetchpriority="high" src="'+A+'f4616b85-6df9-4058-ad35-a86444bb27fe/founding-exterior-1536.avif"></picture><div class="founding-hero-static-shade"></div></header>';document.body.appendChild(d);setTimeout(function(){d.remove()},10000)}catch(e){}}
+      if((location.pathname==='/'||location.pathname==='/founding')&&!(window.__tidyFounding&&window.__tidyFounding.ad)&&!/[?&]src=(giveaway-ad|meta)/i.test(location.search)){try{var A='/__l5e/assets-v1/';var d=document.createElement('div');d.id='tidy-static-hero';d.setAttribute('aria-hidden','true');d.innerHTML='<header class="founding-landing-hero"><picture><source media="(max-width:767px)" type="image/avif" sizes="(max-width: 390px) 585px, 150vw" srcset="/__l5e/assets-v1/3ce21cab-0c59-4249-b84e-30d3d43d88b1/founding-exterior-mobile-828.avif 828w, /__l5e/assets-v1/6189615b-5601-4ce2-b5c8-898256c19130/founding-exterior-mobile-1080.avif 1080w, /__l5e/assets-v1/724951df-caf7-43a8-8ff8-e0033ae1c20a/founding-exterior-mobile-1170.avif 1170w, /__l5e/assets-v1/a76936a0-47a3-4663-b62b-0503818e01a1/founding-exterior-mobile-1290.avif 1290w, /__l5e/assets-v1/b46d13b3-af46-4e7a-b9df-b0df724908fc/founding-exterior-mobile-1536.avif 1536w"><source type="image/avif" sizes="100vw" srcset="'+A+'9211b8d7-38a1-42f0-aa8f-53827c6999c1/founding-exterior-600.avif 600w, '+A+'9bc5bf03-ae36-449c-9f4d-fa24c9f128ac/founding-exterior-1000.avif 1000w, '+A+'f4616b85-6df9-4058-ad35-a86444bb27fe/founding-exterior-1536.avif 1536w"><img class="founding-hero-photo" alt="" width="1536" height="1024" fetchpriority="high" src="'+A+'f4616b85-6df9-4058-ad35-a86444bb27fe/founding-exterior-1536.avif"></picture><div class="founding-hero-static-shade"></div>'+(window.__tidyFounding&&window.__tidyFounding.first?'<div class="founding-hero-shell"><div class="founding-static-top"></div><div class="founding-hero-copy"><h1><span class="founding-hero-title-line">'+(window.__tidyFounding.lang==='es'?'Más vida.':'More life.')+'</span><span class="founding-hero-title-line founding-hero-title-accent">'+(window.__tidyFounding.lang==='es'?'Menos tareas.':'Less chores.')+'</span></h1></div></div>':'')+'</header>';document.body.appendChild(d);setTimeout(function(){d.remove()},10000)}catch(e){}}
     </script>
     <script type="module" src="/src/main.tsx"></script>
     <script>

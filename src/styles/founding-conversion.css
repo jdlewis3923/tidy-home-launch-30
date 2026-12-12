@@ -12,25 +12,6 @@
 .fc-giveaway a { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 
 /* Ad visitors' first screen: the ZIP ask on navy, above the hero. The field wears its focus ring from the start. */
-.fc-adzip { background: hsl(var(--navy)); color: hsl(var(--primary-foreground)); }
-.fc-adzip-inner { width: min(100% - 40px, 560px); margin: 0 auto; padding: 0 0 26px; }
-.fc-adzip .founding-topbar { padding-top: 12px; }
-.fc-adzip h2::after { content: none; }
-.fc-adzip h2 { margin: 22px 0 16px; color: inherit; font-size: clamp(1.45rem, 6.4vw, 2rem); font-weight: 700; line-height: 1.18; text-wrap: balance; }
-.founding-landing .fc-adzip-input { display: block; width: 100%; height: 60px; border: 2px solid hsl(var(--gold)); border-radius: var(--radius-md); background: hsl(var(--card)); box-shadow: 0 0 0 4px hsl(var(--gold) / .28); padding: 0 16px; color: hsl(var(--navy)); font-size: 1.25rem; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
-.founding-landing .fc-adzip-input::placeholder { color: hsl(var(--navy) / .5); font-weight: 600; letter-spacing: 0; }
-.fc-adzip-input:focus { outline: none; box-shadow: 0 0 0 5px hsl(var(--gold) / .45); }
-.fc-adzip-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.fc-adzip-chips button { display: flex; min-height: 54px; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1.5px solid hsl(var(--primary-foreground) / .35); border-radius: var(--radius-sm); background: hsl(var(--primary-foreground) / .1); color: inherit; transition: transform var(--motion-fast, 150ms), background var(--motion-fast, 150ms); }
-.fc-adzip-chips button strong { font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.fc-adzip-chips button span { font-size: .7rem; opacity: .85; white-space: nowrap; }
-.fc-adzip-chips button:active { transform: scale(.98); }
-.fc-adzip-chips button:focus-visible { outline: 3px solid hsl(var(--gold)); outline-offset: 2px; }
-.fc-adzip-trust { margin: 14px 0 0; color: hsl(var(--primary-foreground) / .9); font-size: .82rem; font-weight: 600; text-align: center; }
-.fc-adzip-wait { display: grid; gap: 8px; margin: 12px 0 0; border-radius: var(--radius-sm); background: hsl(var(--primary-foreground) / .1); padding: 12px; font-size: .84rem; font-weight: 600; }
-.fc-adzip-wait input { height: 46px; border: 0; border-radius: var(--radius-sm); background: hsl(var(--card)); padding: 0 12px; color: hsl(var(--navy)); font-size: 1rem; }
-.fc-adzip-wait button { min-height: 46px; border-radius: var(--radius-sm); background: hsl(var(--gold)); color: hsl(var(--navy)); font-weight: 800; }
-@media (prefers-reduced-motion: reduce) { .fc-adzip-chips button { transition: none; } }
 
 .fc-faq .tidy-expander { border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); background: hsl(var(--card)); padding: 0 12px; }
 .fc-included-item .tidy-expander-trigger, .fc-faq .tidy-expander-trigger { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: space-between; gap: 10px; color: hsl(var(--navy)); font-size: .86rem; font-weight: 700; text-align: left; }

@@ -2,14 +2,16 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
-import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, adZipFirst, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
+import { isAdVisitor, isInAppBrowser } from "@/lib/adFirstScreen";
+import { clearFoundingShell, staticAdOtherTapped, staticAdShownMs, takeStaticAdPick } from "@/lib/adFirstShell";
+import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
 import { splitFullName } from "@/lib/fullName";
 import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ScopeFull } from "@/components/scope/ServiceScope";
 import { openTidyChat } from "@/lib/chatLauncher";
-import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ReserveHeader, GiveawayBanner, AdZipFirst, PriceScarcity, TrustBand, useCareOpen } from "@/components/founding/ReserveConversion";
+import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ReserveHeader, GiveawayBanner, AdFirstScreen, PriceScarcity, TrustBand, useCareOpen } from "@/components/founding/ReserveConversion";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
@@ -17,7 +19,7 @@ import { validHeardFrom } from '@/lib/heard-from';
  * /founding — the door-hanger landing page. Price first, reserve second.
  * Mobile-first, bilingual through the shared t() layer, every load logged.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScopeSummary, ScopeAcceptChecks, SpigotQuestion, OutletQuestion, allScopeChecked, checkboxText } from "@/components/scope/ServiceScope";
 import { ConsentCheckbox, ConsentContinue } from "@/components/scope/ConsentCheckbox";
 import { validateBookingConsents } from "@/lib/booking-consent";
@@ -305,6 +307,8 @@ export default function Founding() {
       document.removeEventListener('visibilitychange', pause);
     };
   }, []);
+  // The instant first screen from index.html hands over in the same frame this page mounts.
+  useLayoutEffect(() => { clearFoundingShell(); }, []);
   // The static hero painted by index.html stays on top until this page's own photo is ready.
   useEffect(() => {
     const shell = document.getElementById('tidy-static-hero');
@@ -316,7 +320,7 @@ export default function Founding() {
     const timer = window.setTimeout(remove, 1500);
     return () => { photo.removeEventListener('load', remove); window.clearTimeout(timer); };
   }, []);
-  const { t, language } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
   const isPageOpen = usePageOpen();
   const [params] = useSearchParams();
   const urlSrc = params.get("src") ?? "";
@@ -521,13 +525,19 @@ export default function Founding() {
   useEffect(() => { setTrackerContext({ session: sessionId(), src: s.src, zip: s.zip, lang: language, step: s.step }); }, [s.src, s.zip, language, s.step]);
   // Giveaway visitors: the source is kept in the saved wizard state, so the banner survives step changes and reloads.
   const giveaway = entersGiveaway(s.src);
-  // Ad visitors open on the ZIP ask; the hero follows it. Every other source keeps the page as it is.
-  const adFirst = adZipFirst(s.src) && s.step === "zip";
+  // Ad visitors (paid src or the Facebook/Instagram in-app browser) open on the price-and-ZIP screen; the hero follows it. Every other source keeps the page as it is.
+  const adFirst = isAdVisitor(s.src, typeof navigator === "undefined" ? "" : navigator.userAgent) && s.step === "zip";
+  const [adOther, setAdOther] = useState(false);
   useEffect(() => {
-    if (!adFirst) return;
-    try { if (sessionStorage.getItem("tidy_ad_zip_first_seen")) return; sessionStorage.setItem("tidy_ad_zip_first_seen", "1"); } catch { /* still count it once per load */ }
-    track("ad_zip_first_view", { source: s.src });
-  }, [adFirst]); // eslint-disable-line react-hooks/exhaustive-deps
+    // A ZIP tapped on the instant screen before this page mounted is applied now.
+    const pick = takeStaticAdPick();
+    if (!adFirst && !pick) return;
+    let seen = false;
+    try { seen = !!sessionStorage.getItem("tidy_ad_first_v2_seen"); sessionStorage.setItem("tidy_ad_first_v2_seen", "1"); } catch { /* still count it once per load */ }
+    if (!seen) track("ad_first_screen_v2", { source: s.src, in_app: isInAppBrowser(navigator.userAgent), static_ms: staticAdShownMs(), mounted_ms: Math.round(performance.now()) });
+    if (pick && isZip(pick.zip)) { track("hero_zip_tap", { zip: pick.zip, via: "ad_v2_static", waited_ms: pick.waitedMs }); go("services", { zip: pick.zip }); }
+    else if (staticAdOtherTapped()) setAdOther(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!giveaway) return;
     try { if (sessionStorage.getItem("tidy_giveaway_banner_seen")) return; sessionStorage.setItem("tidy_giveaway_banner_seen", "1"); } catch { /* still count it once per load */ }
@@ -814,19 +824,24 @@ export default function Founding() {
         <meta name="twitter:image" content="https://jointidy.co/og-founding.jpg" />
       </Helmet>
 
-      {giveaway && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
-      {adFirst && <AdZipFirst lang={lang} value={otherZip}
-        onChange={z => { setOtherZip(z); if (isZip(z)) { track("hero_zip_tap", { zip: z, via: "ad_input" }); go("services", { zip: z }); } }}
-        onPick={z => { track("hero_zip_tap", { zip: z, via: "ad_chip" }); go("services", { zip: z }); }}
-        top={<div className="founding-topbar"><TidyLogo size="md" priority /><div className="founding-language"><LanguageToggle /></div></div>}>
-        {outside && (waitDone
-          ? <p className="fc-adzip-wait">{t("Thanks — we'll email you when we reach")} {otherZip}.</p>
-          : <form onSubmit={joinWaitlist} className="fc-adzip-wait">
-            <p>{t("We're not in your ZIP yet — we'll tell you when we are.")}</p>
-            <input type="email" autoComplete="email" required aria-label={t("Email")} placeholder={t("Email")} value={waitEmail} onChange={(e) => setWaitEmail(e.target.value)} />
-            <button type="submit">{t("Tell me when you're here")}</button>
-          </form>)}
-      </AdZipFirst>}
+      {giveaway && !adFirst && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
+      {adFirst && <AdFirstScreen lang={lang}
+        onPick={z => { track("hero_zip_tap", { zip: z, via: "ad_v2" }); go("services", { zip: z }); }}
+        onOther={() => setAdOther(true)} onLang={setLanguage}
+        onCall={() => { logEvent("tap_to_call", s, language); track("call_tap", { source: "ad_first" }); }}>
+        {adOther && <div className="adv2-otherzip">
+          <input data-testid="founding-ad-zip-input" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder={t("Your ZIP code")} aria-label={t("Your ZIP code")} value={otherZip}
+            onChange={e => { const z = e.target.value.replace(/\D/g, ""); setOtherZip(z); if (isZip(z)) { track("hero_zip_tap", { zip: z, via: "ad_v2_input" }); go("services", { zip: z }); } }} />
+          {outside && (waitDone
+            ? <p>{t("Thanks — we'll email you when we reach")} {otherZip}.</p>
+            : <form onSubmit={joinWaitlist}>
+              <span>{t("We're not in your ZIP yet — we'll tell you when we are.")}</span>
+              <input type="email" autoComplete="email" required aria-label={t("Email")} placeholder={t("Email")} value={waitEmail} onChange={(e) => setWaitEmail(e.target.value)} />
+              <button type="submit">{t("Tell me when you're here")}</button>
+            </form>)}
+        </div>}
+      </AdFirstScreen>}
+      {giveaway && adFirst && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
       <header className="founding-landing-hero text-primary-foreground">
         <div className="founding-hero-stage">
           {/* The bright lit photo is the base, always. Motion adds layers over it; reduced motion gets the still. */}

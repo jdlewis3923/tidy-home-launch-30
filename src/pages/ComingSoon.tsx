@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useEffect, useState, type FormEvent } from "react";
+import { clearFoundingShell } from "@/lib/adFirstShell";
 import { m as motion, useReducedMotion } from "framer-motion";
 import withMotion from "@/components/motion/withMotion";
 import { Home, Sprout, Car, ChevronRight, CalendarDays, Mail, ArrowRight, Globe, Sparkles } from "lucide-react";
@@ -19,7 +20,7 @@ const services = [
 ];
 
 const ComingSoon = () => {
-  useEffect(() => { document.getElementById("tidy-static-hero")?.remove(); }, []);
+  useEffect(() => { document.getElementById("tidy-static-hero")?.remove(); clearFoundingShell(); }, []);
   const { t, language, setLanguage } = useLanguage();
   const reduce = useReducedMotion();
   const { pathname } = useLocation();

@@ -164,16 +164,11 @@ export function priceScarcityLine(a: { on: boolean; claimed: number | null; cap:
 export const RATE_LOCK: Copy = { en: "Your founding rate never goes up. No card to reserve.", es: "Tu tarifa de fundador nunca sube. No necesitas tarjeta para reservar." };
 
 /**
- * Paid giveaway-ad visitors (src starts "giveaway-ad" or "meta"): the first screen is the ZIP ask with the giveaway
- * headline, and the hero follows it. The headline promises an entry, so it stops when the draw closes (Jan 5, Eastern).
+ * Paid giveaway-ad visitors (src starts "giveaway-ad" or "meta") enter the giveaway until the draw closes (Jan 5, Eastern).
+ * Their first screen itself lives in lib/adFirstScreen.
  */
 export const isAdZipFirstSrc = (src?: string | null) => /^(giveaway-ad|meta)/i.test((src ?? "").trim());
 export const GIVEAWAY_CLOSES = Date.parse("2027-01-05T05:00:00Z");
 export const adZipFirst = (src?: string | null, now = Date.now()) => isAdZipFirstSrc(src) && now < GIVEAWAY_CLOSES;
 /** Who sees the giveaway banner and the entry line: giveaway links, and ad visitors shown the entry headline. */
 export const entersGiveaway = (src?: string | null, now = Date.now()) => isGiveawaySrc(src) || adZipFirst(src, now);
-export const AD_ZIP = {
-  headline: { en: "Enter your ZIP to claim your free entry — up to $189 off your first month.", es: "Ingresa tu código postal para participar gratis — hasta $189 de descuento en tu primer mes." } as Copy,
-  placeholder: { en: "ZIP code", es: "Código postal" } as Copy,
-  trust: { en: "No card to reserve · Pinecrest, Kendall, Kendall West.", es: "Sin tarjeta para reservar · Pinecrest, Kendall, Kendall West." } as Copy,
-};

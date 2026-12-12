@@ -121,8 +121,5 @@ describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
     for (const src of ["giveaway-ad", "giveaway-ad-2", "meta", "meta-dec"]) { expect(copy.adZipFirst(src, during)).toBe(true); expect(copy.entersGiveaway(src, during)).toBe(true); expect(copy.adZipFirst(src, after)).toBe(false); }
     for (const src of ["", null, "giveaway-ig", "hanger-33156", "nd-daily", "ig-meta"]) expect(copy.adZipFirst(src, during)).toBe(false);
     expect(copy.entersGiveaway("giveaway-ig", after)).toBe(true);
-    expect(copy.AD_ZIP.headline.en).toBe("Enter your ZIP to claim your free entry — up to $189 off your first month.");
-    expect(copy.AD_ZIP.headline.es).toBe("Ingresa tu código postal para participar gratis — hasta $189 de descuento en tu primer mes.");
-    expect(copy.AD_ZIP.trust.en).toBe("No card to reserve · Pinecrest, Kendall, Kendall West.");
   });
 });
