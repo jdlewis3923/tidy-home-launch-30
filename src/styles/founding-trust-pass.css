@@ -10,7 +10,12 @@
 #root .brand.fl .ft-marquee-track { display: flex; width: max-content; height: 100%; animation: ft-drift 44s linear infinite; }
 #root .brand.fl .ft-marquee ul { display: flex; flex: none; align-items: center; margin: 0; padding: 0; list-style: none; }
 #root .brand.fl .ft-marquee li { display: inline-flex; align-items: center; gap: 6px; padding-inline: 18px; font-family: var(--font-wordmark, "Montserrat", sans-serif); font-size: 11px; font-weight: 600; letter-spacing: .09em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
-#root .brand.fl .ft-marquee li svg { width: 13px; height: 13px; flex: none; opacity: .7; }
+#root .brand.fl .ft-marquee .ft-indicator { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; flex: none; }
+/* Reuse the home hero's 8px success dot and pulse-dot keyframes; preserve the old icon slot.
+   Only this indicator opts back into the home pulse on phones. */
+@media (prefers-reduced-motion: no-preference) {
+  #root .brand.fl .ft-marquee .animate-pulse-dot { animation: pulse-dot 2s ease-in-out infinite !important; }
+}
 #root .brand.fl .ft-marquee:is(:hover, :focus-within) .ft-marquee-track { animation-play-state: paused; }
 @keyframes ft-drift { to { transform: translateX(-50%); } }
 /* First screen: the strip closes the photo, so the ZIP card starts below it instead of tucking under it. */
@@ -50,6 +55,7 @@
 /* Photos with people settle in softly when they load into view. */
 #root .brand.fl .fs-card > img { object-position: center 22%; }
 @media (prefers-reduced-motion: reduce) {
+  #root .brand.fl .ft-marquee .animate-pulse-dot { animation: none !important; opacity: 1; }
   #root .brand.fl .ft-marquee { overflow-x: auto; scrollbar-width: none; }
   #root .brand.fl .ft-marquee-track { animation: none; margin-inline: auto; }
   #root .brand.fl .ft-marquee ul[aria-hidden] { display: none; }
