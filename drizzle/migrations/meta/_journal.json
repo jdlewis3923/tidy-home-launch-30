@@ -2829,6 +2829,20 @@
       "when": 1797045290226,
       "tag": "0403_social_v4_owned_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 404,
+      "version": "7",
+      "when": 1797171013512,
+      "tag": "0404_social_two_slots_gbp_auto_approval_health",
+      "breakpoints": true
+    },
+    {
+      "idx": 405,
+      "version": "7",
+      "when": 1797171856660,
+      "tag": "0405_linkedin_confirm_public_page",
+      "breakpoints": true
     }
   ]
 }

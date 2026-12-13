@@ -13339,7 +13339,9 @@ export type Database = {
         Args: { _new_size: number; _note?: string; _review: string }
         Returns: Json
       }
+      admin_social_approve: { Args: { _ids: string[] }; Returns: Json }
       admin_social_queue: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_social_reject: { Args: { _ids: string[] }; Returns: Json }
       admin_source_zip_counts: { Args: { _since: string }; Returns: Json }
       admin_storm_day: { Args: { _date: string; _zip: string }; Returns: Json }
       admin_unassigned_visits: {
@@ -14201,6 +14203,10 @@ export type Database = {
           _tokens?: Json
         }
         Returns: Json
+      }
+      linkedin_confirm_public: {
+        Args: { _post: string; _url: string; _urn: string }
+        Returns: boolean
       }
       linkedin_confirm_receipt: {
         Args: { _post: string; _token: string; _url: string; _urn: string }
@@ -15250,6 +15256,17 @@ export type Database = {
       social_confirm_publish: {
         Args: { _ledger: string; _platform_id: string }
         Returns: undefined
+      }
+      social_overdue_slots: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          channel: string
+          id: string
+          reason: string
+          scheduled_for: string
+          status: string
+          title: string
+        }[]
       }
       social_queue_days_ahead: {
         Args: { _channel: string; _today: string }

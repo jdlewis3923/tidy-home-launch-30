@@ -122,6 +122,7 @@ const AdminSizeReview = lazy(() => import("./pages/AdminSizeReview.tsx"));
 const AdminEvidencePack = lazy(() => import("./pages/AdminEvidencePack.tsx"));
 const AdminSocial = lazy(() => import("./pages/AdminSocial.tsx"));
 const AdminSocialPreviews = lazy(() => import("./pages/AdminSocialPreviews.tsx"));
+const AdminSocialApproval = lazy(() => import("./pages/AdminSocialApproval.tsx"));
 const AdminCreativePreviews = lazy(() => import("./pages/AdminCreativePreviews.tsx"));
 const AdminDemand = lazy(() => import("./pages/AdminDemand.tsx"));
 const AdminDocuments = lazy(() => import("./pages/AdminDocuments.tsx"));
@@ -443,6 +444,7 @@ const App = () => (
                   <Route path="/admin/orientations/preview" element={<ProOrientationPreview />} />
                   <Route path="/admin/social" element={<AdminSocial />} />
                   <Route path="/admin/social-previews" element={<AdminSocialPreviews />} />
+                  <Route path="/admin/social-approval" element={<AdminSocialApproval />} />
                   <Route path="/admin/ad-previews" element={<AdminCreativePreviews />} />
                   <Route path="/admin/creative-previews" element={<AdminCreativePreviews />} />
                   <Route path="/admin/demand" element={<AdminDemand />} />

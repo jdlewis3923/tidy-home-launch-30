@@ -11,12 +11,15 @@ import { loadLaunchConfig } from '../_shared/launch-config.ts';
 import { logIntegrationEvent } from '../_shared/integration-log.ts';
 import { sha256 } from '../_shared/social-publish-policy.ts';
 import { linkedinPayload } from '../_shared/linkedin-contract.ts';
+import { googleLocalPost, slotLabel } from '../_shared/social-slots.ts';
+import { LINKEDIN_PAGE, matchLinkedinPublic } from '../_shared/linkedin-public.ts';
 import { carouselSlideUrls, combinedHash, fbMultiPhotoPost, fbUnpublishedPhoto, igCarouselChild, igCarouselParent, linkedinDocumentPost, linkedinDocumentTitle, linkedinGatewayPath, linkedinPollPost, pollAsText, LINKEDIN_VERSION, STORED_PDF, type Poll } from '../_shared/social-formats.ts';
 const LINKEDIN_GATEWAY='https://connector-gateway.lovable.dev/linkedin';
+const GBP_GATEWAY='https://connector-gateway.lovable.dev/google_business_profile/my_business/v4';
 const graph = 'https://graph.facebook.com/v19.0';
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 const Body=z.object({action:z.enum(['publish','audit','dry_run','history','status','linkedin_test','linkedin_live_photo','linkedin_live_text','linkedin_enable','verify_formats']).default('publish'),post_id:z.string().uuid().optional()});
-type Post={id:string;channel:string;caption:string;template_copy:string|null;image_url:string|null;image_hash:string|null;scheduled_for:string|null;post_number:number|null;media_kind?:string;format?:string|null;slides?:unknown;poll?:Poll|null;document_url?:string|null;is_test:boolean;external_post_id:string|null;posted_at:string|null};
+type Post={id:string;channel:string;caption:string;template_copy:string|null;image_url:string|null;image_hash:string|null;scheduled_for:string|null;post_number:number|null;media_kind?:string;format?:string|null;slides?:unknown;poll?:Poll|null;document_url?:string|null;is_test:boolean;external_post_id:string|null;posted_at:string|null;notes?:string|null};
 Deno.serve(withCronCompletion(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
  const cron=await isCronAuthorized(req); const auth=cron?null:await requireServiceOrAdmin(req);
@@ -213,8 +216,11 @@ Deno.serve(withCronCompletion(async req=>{
    return json(out);
   }
   const liveKind=action==='linkedin_live_photo'?'photo':action==='linkedin_live_text'?'text':null;
-  const {data:posts,error}=liveKind?await sb.rpc('linkedin_prepare_live_test',{_kind:liveKind}):await sb.rpc('claim_due_social_posts',{_limit:1,_only:post_id??null});if(error)throw error;
   const results=[];
+  // Up to three due posts per run, one at a time, so two channels due in the same few minutes both go out.
+  for(let round=0;round<3;round++){
+  const {data:posts,error}=liveKind?await sb.rpc('linkedin_prepare_live_test',{_kind:liveKind}):await sb.rpc('claim_due_social_posts',{_limit:1,_only:post_id??null});if(error)throw error;
+  if(!posts?.length)break;
    for(const p of (posts??[]) as Post[]){
     try{
      if(p.channel==='nextdoor')continue; // manual-only; never auto-posted
@@ -267,6 +273,16 @@ Deno.serve(withCronCompletion(async req=>{
          const ids:string[]=[];for(const u of carousel){const ph=await api(`${fb}/photos`,token,fbUnpublishedPhoto(u));if(!ph.id)throw new Error('Facebook slide upload failed');ids.push(ph.id);}
          const response=await api(`${fb}/feed`,token,fbMultiPhotoPost(ids,reservation.caption));id=response.id;
         }else{const response=await api(`${fb}/photos`,token,{url:reservation.image_url,caption:reservation.caption});id=response.post_id??response.id;}
+       }else if(platform==='google_business'){
+        // Google Business Profile: one photo update with the post's button, through the owner's connection.
+        const lov=Deno.env.get('LOVABLE_API_KEY'),conn=Deno.env.get('GOOGLE_BUSINESS_PROFILE_API_KEY');
+        const {data:loc}=await sb.from('app_settings').select('value').eq('key','google_business_location').maybeSingle();
+        const location=typeof loc?.value==='string'?loc.value:'';
+        if(!lov||!conn||!/^accounts\/\d+\/locations\/\d+$/.test(location))throw new Error('Google Business Profile is not connected; this post was held, not sent');
+        const r=await fetch(`${GBP_GATEWAY}/${location}/localPosts`,{method:'POST',headers:{Authorization:`Bearer ${lov}`,'X-Connection-Api-Key':conn,'Content-Type':'application/json'},body:JSON.stringify(googleLocalPost(reservation.caption,reservation.image_url,p.notes))});
+        const text=await r.text();if(!r.ok)throw new Error(`Google Business Profile [${r.status}]: ${text.slice(0,600)}`);
+        const made=JSON.parse(text) as {name?:string};id=made.name?.split('/').pop();
+        await logIntegrationEvent({source:'internal',event:'google_business_publish',status:'success'});
        }else if(platform==='linkedin'){
         if(li){
          let content:unknown;
@@ -314,6 +330,33 @@ Deno.serve(withCronCompletion(async req=>{
     if(p.channel!=='linkedin')await sb.from('social_launch_posts').update({status:'posted',publish_error:null}).eq('id',p.id);results.push({id:p.id,ok:true,...(p.channel==='linkedin'?{awaiting_linkedin_confirmation:true}:{})});
    }catch(e){const message=String(e);await sb.from('social_launch_posts').update({status:'blocked',publish_error:message}).eq('id',p.id);
     await writeAlert(sb as never,{level:'action',category:'operations',tier:'digest',title:'Social post blocked',body:message,action_url:'/admin/social',action_label:'Open social calendar',dedupe_key:`social_blocked:${p.id}`,context:{post_id:p.id}});results.push({id:p.id,ok:false,error:message});
+   }
+  }
+  if(liveKind||post_id)break;
+  }
+  // LinkedIn accepted a post but sent no confirmation: look for it on the public Tidy page and confirm only an exact find.
+  if(!liveKind&&!post_id){
+   try{
+    const {data:open}=await sb.from('social_publish_ledger').select('post_id,caption,webhook_accepted_at').eq('platform','linkedin').eq('is_test',false).is('platform_post_id',null).not('webhook_accepted_at','is',null).gte('webhook_accepted_at',new Date(Date.now()-14*86400000).toISOString()).lte('webhook_accepted_at',new Date(Date.now()-3*60000).toISOString());
+    const sent=((open??[]) as Array<{post_id:string;caption:string;webhook_accepted_at:string}>).map(o=>({post_id:o.post_id,caption:o.caption,sent_at:o.webhook_accepted_at}));
+    if(sent.length){
+     const r=await fetch(LINKEDIN_PAGE,{headers:{'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9'}});
+     if(r.ok){
+      for(const f of matchLinkedinPublic(await r.text(),sent)){
+       const {data:done,error:confirmError}=await sb.rpc('linkedin_confirm_public',{_post:f.post_id,_urn:f.urn,_url:f.url});
+       if(confirmError)console.error('linkedin_confirm_public',confirmError.message);
+       else if(done){await logIntegrationEvent({source:'internal',event:'linkedin_public_verified',status:'success'});results.push({id:f.post_id,ok:true,linkedin_confirmed_from_page:f.url});}
+      }
+     }else await logIntegrationEvent({source:'internal',event:'linkedin_public_check',status:'error',error_message:`LinkedIn page [${r.status}]`});
+    }
+   }catch(e){console.error('linkedin public check',String(e));}
+  }
+  // Missed-slot check: anything 30 minutes past its slot and not out goes to Admin Health and the 9 AM / 9 PM digest.
+  if(!liveKind&&!post_id){
+   const {data:late,error:lateError}=await sb.rpc('social_overdue_slots');
+   if(lateError)console.error('social_overdue_slots',lateError.message);
+   for(const s of (late??[]) as Array<{id:string;channel:string;scheduled_for:string;reason:string;title:string|null}>){
+    await writeAlert(sb as never,{level:'action',category:'operations',tier:'digest',title:`Social slot missed: ${slotLabel(s.channel,s.scheduled_for)}`,body:s.reason,action_url:'/admin/health',action_label:'Open health',dedupe_key:`social_slot_missed:${s.id}`,context:{post_id:s.id,channel:s.channel}});
    }
   }
   return json({results});

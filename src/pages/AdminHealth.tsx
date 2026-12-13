@@ -15,6 +15,7 @@ import OpenAlertsPanel from "@/components/admin/OpenAlertsPanel";
 import CheckrReadinessCard from "@/components/admin/CheckrReadiness";
 import ReliabilityChecks from "@/components/admin/ReliabilityChecks";
 import IntegrationConnections from '@/components/admin/IntegrationConnections';
+import SocialSlotHealth from '@/components/admin/SocialSlotHealth';
 
 
 type Source =
@@ -341,6 +342,7 @@ export default function AdminHealth() {
         )}
 
         <IntegrationConnections />
+        <SocialSlotHealth />
         <div className="mt-6">
           <details className="rounded-xl border border-border bg-card p-4">
             <summary className="cursor-pointer font-semibold text-foreground">Archive — old hiring &amp; texts (now in Connecteam)</summary>
