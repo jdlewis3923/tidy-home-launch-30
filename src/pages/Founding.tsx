@@ -1019,7 +1019,7 @@ export default function Founding() {
                 </div>
                 {!foundingFull && <FirstVisitBand lang={lang} />}
                 <TrustBand lang={lang} />
-                <ProofBar />
+                <div className="founding-stats"><ProofBar /></div>
                 <div className="founding-services-title"><h2>{language === 'es' ? 'Tus servicios' : 'Your Services'}</h2><Button variant="link" onClick={() => go('services')}>{language === 'es' ? 'Cambiar servicios' : 'Change services'}</Button></div>
                 <div className="founding-service-list">
                   {SVCS.map(svc => {

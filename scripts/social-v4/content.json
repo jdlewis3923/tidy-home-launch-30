@@ -28,7 +28,7 @@
    "format": "carousel",
    "lang": "en",
    "summary": "Carousel: your first visit, step by step",
-   "caption": "Here is exactly what happens after you reserve.\n\nWe confirm your home size by text or email within 24 hours.\nWe confirm your Pro and your day before any charge.\nOn visit day: a GPS check-in, a set checklist and a photo report.\n\nFirst visit perfect or it's free.\n\nSee your price: link on our page.\n\n#Pinecrest #Kendall #KendallWest #HouseCleaning #LawnCare",
+   "caption": "Here is exactly what happens after you reserve.\n\nWe confirm your home size by text or email within 24 hours.\nWe confirm your Tidy Pro and your day before any charge.\nOn visit day: a GPS check-in, a set checklist and a photo report.\n\nFirst visit perfect or it's free.\n\nSee your price: link on our page.\n\n#Pinecrest #Kendall #KendallWest #HouseCleaning #LawnCare",
    "slides": [
     {
      "t": "cover",
@@ -58,7 +58,7 @@
     },
     {
      "t": "value",
-     "title": "We confirm your Pro and your day",
+     "title": "We confirm your Tidy Pro and your day",
      "lines": [
       "Your Pro, your day and your first visit are confirmed before any charge.",
       "The same Pro for each service, every visit.",
@@ -80,7 +80,7 @@
      "sub": "If something was missed, reply within 48 hours and we return to fix it.",
      "cta": "SEE YOUR PRICE",
      "cta_note": "Link on our page",
-     "foot": "Visits begin January 2027"
+     "foot": "First visits begin Monday, January 11"
     }
    ]
   },
@@ -92,7 +92,7 @@
    "format": "photo",
    "lang": "en",
    "summary": "Photo: \"Come home to done.\" (words in the caption only)",
-   "caption": "The house was cleaned while you were out.\n\nSame Pro every visit.\nA set checklist.\nA photo report sent when it's finished.\n\nSee your price: link on our page.\n\n#HouseCleaning #Pinecrest #Kendall #MiamiHomes",
+   "caption": "The house was cleaned while you were out.\n\nSame Tidy Pro every visit.\nA set checklist.\nA photo report sent when it's finished.\n\nSee your price: link on our page.\n\n#HouseCleaning #Pinecrest #Kendall #MiamiHomes",
    "slides": [
     {
      "t": "bleed",
@@ -182,7 +182,7 @@
      "sub": "Add-ons are for the extras.",
      "cta": "SEE YOUR PRICE",
      "cta_note": "Link on our page",
-     "foot": "Visits begin January 2027"
+     "foot": "First visits begin Monday, January 11"
     }
    ]
   },
@@ -193,12 +193,12 @@
    "time": "08:20",
    "format": "type",
    "lang": "en",
-   "summary": "Type: \"Same Pro. Every visit.\"",
+   "summary": "Type: \"Same Tidy Pro. Every visit.\"",
    "caption": "You shouldn't have to explain your home twice.\n\nYour Pro learns it once: the entry, the rooms, how you like things left.\nThen it's the same person, on the same day, every visit.\n\nSee your price: link on our page.\n\n#HouseCleaning #LawnCare #Pinecrest #Kendall",
    "slides": [
     {
      "t": "type",
-     "line": "Same Pro.\nEvery visit.",
+     "line": "Same Tidy Pro.\nEvery visit.",
      "accent": 1
     }
    ]
@@ -211,7 +211,7 @@
    "format": "carousel",
    "lang": "es",
    "summary": "Carousel (Spanish): \"Sábado libre\"",
-   "caption": "¿Qué harías con un sábado sin tareas?\n\nTu casa limpia entre semana.\nLa grama cortada y perfilada.\nEl mismo Pro en cada visita, con un reporte de fotos al terminar.\n\nMira tu precio: enlace en nuestra página.\n\n#Kendall #Pinecrest #LimpiezaDeCasas #SabadoLibre",
+   "caption": "¿Qué harías con un sábado sin tareas?\n\nTu casa limpia entre semana.\nLa grama cortada y perfilada.\nEl mismo Pro de Tidy en cada visita, con un reporte de fotos al terminar.\n\nMira tu precio: enlace en nuestra página.\n\n#Kendall #Pinecrest #LimpiezaDeCasas #SabadoLibre",
    "slides": [
     {
      "t": "cover",
@@ -258,7 +258,7 @@
      "sub": "Limpieza de casa y cuidado de la grama en una sola membresía.",
      "cta": "MIRA TU PRECIO",
      "cta_note": "Enlace en nuestra página",
-     "foot": "Visitas desde enero de 2027"
+     "foot": "Primeras visitas: lunes 11 de enero"
     }
    ],
    "grass": true
@@ -293,7 +293,7 @@
    "format": "carousel",
    "lang": "en",
    "summary": "Carousel: the holiday-hosting reset checklist",
-   "caption": "Guests this week? Here is a quick reset, room by room.\n\nSave it for the next time people are coming over.\n\nIn January, most of this list becomes ours.\n\nSee your price: link on our page.\n\n#HolidayHosting #Pinecrest #Kendall #MiamiHomes",
+   "caption": "Guests this week? Here is a quick reset, room by room.\n\nSave it for the next time people are coming over.\n\nFirst visits begin Monday, January 11. After that, most of this list becomes ours.\n\nSee your price: link on our page.\n\n#HolidayHosting #Pinecrest #Kendall #MiamiHomes",
    "slides": [
     {
      "t": "split",
@@ -346,7 +346,7 @@
      "sub": "Your home, kept on a schedule.",
      "cta": "SEE YOUR PRICE",
      "cta_note": "Link on our page",
-     "foot": "Visits begin January 2027"
+     "foot": "First visits begin Monday, January 11"
     }
    ]
   },
@@ -424,7 +424,7 @@
      "sub": "Mowed, edged, trimmed and blown clean, every visit.",
      "cta": "SEE YOUR PRICE",
      "cta_note": "Link on our page",
-     "foot": "Visits begin January 2027"
+     "foot": "First visits begin Monday, January 11"
     }
    ]
   },
@@ -515,7 +515,7 @@
      "sub": "We return to fix it.",
      "cta": "SEE YOUR PRICE",
      "cta_note": "Link on our page",
-     "foot": "Visits begin January 2027"
+     "foot": "First visits begin Monday, January 11"
     }
    ]
   },
@@ -528,7 +528,7 @@
    "pillar": "Operator notes",
    "lang": "en",
    "summary": "Text: why we cap founding membership at 25 homes per ZIP",
-   "caption": "We cap founding membership at 25 homes per ZIP code.\n\nPeople ask why we would turn down demand. The answer is routes.\n\nA Pro who serves the same streets every week learns them. The gate codes. The dogs. The driveway that floods. Quality in home services is mostly familiarity, and familiarity needs density.\n\nTwenty-five homes in one ZIP is a route we can staff with dedicated Pros and inspect properly. Two hundred homes scattered across the county is a dispatch problem.\n\nSo we fill a ZIP, staff it, and hold the standard there before we open the next one.\n\nGrowth that outruns the standard is not growth we want."
+   "caption": "We cap founding membership at 25 homes per ZIP code.\n\nPeople ask why we would turn down demand. The answer is routes.\n\nA Tidy Pro who serves the same streets every week learns them. The gate codes. The dogs. The driveway that floods. Quality in home services is mostly familiarity, and familiarity needs density.\n\nTwenty-five homes in one ZIP is a route we can cover with dedicated Pros and inspect properly. Two hundred homes scattered across the county is a dispatch problem.\n\nSo we fill a ZIP, build its team, and hold the standard there before we open the next one.\n\nGrowth that outruns the standard is not growth we want."
   },
   {
    "id": "li02",
@@ -539,7 +539,7 @@
    "pillar": "Leadership & management",
    "lang": "en",
    "summary": "Text: how we review a visit",
-   "caption": "\"Was the visit good?\" is not a question we leave to opinion.\n\nEvery Tidy visit produces the same four pieces of evidence: a GPS check-in, a completed checklist, before and after photos, and a short Visit Report from the Pro.\n\nHere is what we look at, and why.\n\n1. Arrival\nA GPS check-in at the member's address. The visit is on record from the first minute, not on someone's word.\n\n2. The work\nA written checklist for every service. Out-of-scope work is photographed and reported, never improvised.\n\n3. The proof\nBefore and after photos, every visit. A ten-question Visit Report before the Pro leaves, including notes for next time.\n\n4. The 48 hours after\nMembers have 48 hours to tell us what was missed. We return and fix it.\n\nThe point is not surveillance. A clear record protects the Pro as much as the member. When the work was done right, the Pro can show it.\n\nA standard you cannot check is a hope.\n\n#Operations #HomeServices"
+   "caption": "\"Was the visit good?\" is not a question we leave to opinion.\n\nEvery Tidy visit produces the same four pieces of evidence: a GPS check-in, a completed checklist, before and after photos, and a short Visit Report from the Tidy Pro.\n\nHere is what we look at, and why.\n\n1. Arrival\nA GPS check-in at the member's address. The visit is on record from the first minute, not on someone's word.\n\n2. The work\nA written checklist for every service. Out-of-scope work is photographed and reported, never improvised.\n\n3. The proof\nBefore and after photos, every visit. A ten-question Visit Report before the Pro leaves, including notes for next time.\n\n4. The 48 hours after\nMembers have 48 hours to tell us what was missed. We return and fix it.\n\nThe point is not surveillance. A clear record protects the Pro as much as the member. When the work was done right, the Pro can show it.\n\nA standard you cannot check is a hope.\n\n#Operations #HomeServices"
   },
   {
    "id": "li03",
@@ -612,7 +612,7 @@
    "pillar": "Operator notes",
    "lang": "en",
    "summary": "Text: how we measure a lawn (turf, not lot size)",
-   "caption": "We had to decide what a \"lawn size\" is.\n\nLot size was the simple answer, and the wrong one. A lot includes the house, the driveway, the patio and the pool deck. None of that gets mowed.\n\nA 9,000 square foot lot with a large house, a circular drive and a pool deck can have less grass than a 6,000 square foot lot with a bungalow on it.\n\nSo we measure turf area only: the lot, minus the building footprint, minus hardscape and beds.\n\nThree bands:\nSmall: up to 3,000 sq ft of turf\nStandard: up to 7,000 sq ft of turf\nLarge: up to 12,000 sq ft of turf\nAbove that, we quote.\n\nTwo rules we hold:\nA member's size never goes up without their agreement.\nA Pro never absorbs an oversized yard.\n\nIt is more work up front. But the price matches the job, and the Pro's pay matches the yard they actually mow.\n\nWe price the grass, not the lot. Fair to the member. Fair to the Pro."
+   "caption": "We had to decide what a \"lawn size\" is.\n\nLot size was the simple answer, and the wrong one. A lot includes the house, the driveway, the patio and the pool deck. None of that gets mowed.\n\nA 9,000 square foot lot with a large house, a circular drive and a pool deck can have less grass than a 6,000 square foot lot with a bungalow on it.\n\nSo we measure turf area only: the lot, minus the building footprint, minus hardscape and beds.\n\nThree bands:\nSmall: up to 3,000 sq ft of turf\nStandard: up to 7,000 sq ft of turf\nLarge: up to 12,000 sq ft of turf\nAbove that, we quote.\n\nTwo rules we hold:\nA member's size never goes up without their agreement.\nA Tidy Pro never absorbs an oversized yard.\n\nIt is more work up front. But the price matches the job, and the Pro's pay matches the yard they actually mow.\n\nWe price the grass, not the lot. Fair to the member. Fair to the Pro."
   },
   {
    "id": "li08",
@@ -635,7 +635,7 @@
    "lang": "en",
    "holiday": true,
    "summary": "Photo + short holiday thank-you",
-   "caption": "Before the holiday, a thank you.\n\nTo everyone who trusted us with their home or their time this year: we take that seriously.\n\nEnjoy the days with your family. We will be ready in January.",
+   "caption": "Before the holiday, a thank you.\n\nTo everyone who trusted us with their home or their time this year: we take that seriously.\n\nEnjoy the days with your family. First visits begin Monday, January 11.",
    "slides": [
     {
      "t": "plain",
@@ -665,7 +665,7 @@
    "lang": "en",
    "place": "Pinecrest",
    "summary": "Holiday hosting tips for Pinecrest neighbors",
-   "caption": "Hosting this month, Pinecrest neighbors? A few things that save time before guests arrive:\n\n• Start with the rooms guests actually use: entry, kitchen, guest bath, living room.\n• Wipe fingerprints off the sliding door glass and the fridge handle. People notice those first.\n• Dust the ceiling fan blades before you vacuum, not after.\n• Put out a fresh hand towel and an extra roll in the guest bath.\n• Blow off the walkway and the front step the morning of.\n\nTidy Home Concierge serves homes in Pinecrest and Kendall. Visits begin January 2027, so this month the tips are on us.\n\nWhat's the one thing you always do before company comes over?\n\njointidy.co/founding?src=nd-daily",
+   "caption": "Hosting this month, Pinecrest neighbors? A few things that save time before guests arrive:\n\n• Start with the rooms guests actually use: entry, kitchen, guest bath, living room.\n• Wipe fingerprints off the sliding door glass and the fridge handle. People notice those first.\n• Dust the ceiling fan blades before you vacuum, not after.\n• Put out a fresh hand towel and an extra roll in the guest bath.\n• Blow off the walkway and the front step the morning of.\n\nTidy Home Concierge serves homes in Pinecrest and Kendall. First visits begin Monday, January 11, so this month the tips are on us.\n\nWhat's the one thing you always do before company comes over?\n\njointidy.co/founding?src=nd-daily",
    "slides": [
     {
      "t": "plain",
@@ -684,7 +684,7 @@
    "lang": "en",
    "place": "Kendall",
    "summary": "What a lawn visit includes",
-   "caption": "Kendall neighbors, a fair question before you hire anyone for the yard: what does a lawn visit actually include?\n\nWith Tidy, every visit is the same four things: the lawn is mowed, edged, trimmed and blown clean. Light leaves on the lawn are mulched in with the cut. The same Pro comes on your set day.\n\nTwo things people don't expect:\n• We size a lawn by its turf area, not the lot. The driveway, the pool deck and the house don't count.\n• Your size never goes up without your OK.\n\nVisits begin January 2027.\n\nHow often do you cut in the cooler months here: every week, or every other?\n\njointidy.co/founding?src=nd-daily",
+   "caption": "Kendall neighbors, a fair question before you hire anyone for the yard: what does a lawn visit actually include?\n\nWith Tidy, every visit is the same four things: the lawn is mowed, edged, trimmed and blown clean. Light leaves on the lawn are mulched in with the cut. The same Tidy Pro comes on your set day.\n\nTwo things people don't expect:\n• We size a lawn by its turf area, not the lot. The driveway, the pool deck and the house don't count.\n• Your size never goes up without your OK.\n\nFirst visits begin Monday, January 11.\n\nHow often do you cut in the cooler months here: every week, or every other?\n\njointidy.co/founding?src=nd-daily",
    "slides": [
     {
      "t": "plain",
@@ -704,7 +704,7 @@
    "lang": "es",
    "place": "Kendall West",
    "summary": "El mismo Pro en cada visita (español)",
-   "caption": "Vecinos de Kendall West: ¿a ti también te cansa explicarle tu casa a una persona distinta cada vez?\n\nEn Tidy Home Concierge, el mismo Pro va a tu casa en cada visita. Conoce tu hogar, sigue una lista fija y te envía un reporte con fotos al terminar. Nuestros Pros tienen verificación de antecedentes y seguro.\n\nGarantía de Servicio de 48 horas: si algo no queda bien, regresamos y lo corregimos sin costo.\n\nServimos hogares en Kendall West, Kendall y Pinecrest. Las visitas comienzan en enero de 2027.\n\n¿Qué es lo más importante para ti cuando alguien trabaja en tu casa?\n\njointidy.co/founding?src=nd-daily",
+   "caption": "Vecinos de Kendall West: ¿a ti también te cansa explicarle tu casa a una persona distinta cada vez?\n\nEn Tidy Home Concierge, el mismo Pro de Tidy va a tu casa en cada visita. Conoce tu hogar, sigue una lista fija y te envía un reporte con fotos al terminar. Nuestros Pros tienen verificación de antecedentes y seguro.\n\nGarantía de Servicio de 48 horas: si algo no queda bien, regresamos y lo corregimos sin costo.\n\nServimos hogares en Kendall West, Kendall y Pinecrest. Las primeras visitas empiezan el lunes 11 de enero.\n\n¿Qué es lo más importante para ti cuando alguien trabaja en tu casa?\n\njointidy.co/founding?src=nd-daily",
    "slides": [
     {
      "t": "plain",
@@ -723,7 +723,7 @@
    "lang": "en",
    "place": "Pinecrest",
    "summary": "How founding membership works: 25 homes per ZIP (giveaway)",
-   "caption": "A quick note for Pinecrest neighbors on how founding membership with Tidy works.\n\nWe take 25 founding homes per ZIP code (33156, 33183 and 33186). A founding home keeps its rate: it never goes up. Reserving takes no card, and we confirm your home size by text or email within 24 hours.\n\nAlso this month: one home in 33156, 33183 or 33186 wins up to $189 off the first month. Reserving your founding spot is free and is your entry. Winner drawn Jan 5. Rules: jointidy.co/giveaway/index.html\n\nVisits begin January 2027.\n\nWould you rather have house cleaning and lawn care on one membership, or keep them separate?\n\njointidy.co/founding?src=nd-daily",
+   "caption": "A quick note for Pinecrest neighbors on how founding membership with Tidy works.\n\nWe take 25 founding homes per ZIP code (33156, 33183 and 33186). A founding home keeps its rate: it never goes up. Reserving takes no card, and we confirm your home size by text or email within 24 hours.\n\nAlso this month: one home in 33156, 33183 or 33186 wins up to $189 off the first month. Reserving your founding spot is free and is your entry. Winner drawn Jan 5. Rules: jointidy.co/giveaway/index.html\n\nFirst visits begin Monday, January 11.\n\nWould you rather have house cleaning and lawn care on one membership, or keep them separate?\n\njointidy.co/founding?src=nd-daily",
    "slides": [
     {
      "t": "plain",
@@ -743,7 +743,7 @@
    "lang": "es",
    "place": "Kendall",
    "summary": "La grama en los meses frescos (español)",
-   "caption": "Vecinos de Kendall, un dato útil sobre la grama en esta época: en los meses frescos crece más lento, pero bordear y soplar sigue marcando la diferencia en cómo se ve la entrada de tu casa.\n\nEn cada visita de Tidy la grama queda cortada, bordeada, recortada y soplada. Las hojas ligeras se trituran con el corte. Va el mismo Pro, en tu día fijo.\n\nMedimos solo el área de grama, no el lote completo, y tu tamaño nunca sube sin tu aprobación.\n\nLas visitas comienzan en enero de 2027.\n\n¿Cada cuánto cortas la grama en esta época: cada semana o cada dos?\n\njointidy.co/founding?src=nd-daily",
+   "caption": "Vecinos de Kendall, un dato útil sobre la grama en esta época: en los meses frescos crece más lento, pero bordear y soplar sigue marcando la diferencia en cómo se ve la entrada de tu casa.\n\nEn cada visita de Tidy la grama queda cortada, bordeada, recortada y soplada. Las hojas ligeras se trituran con el corte. Va el mismo Pro de Tidy, en tu día fijo.\n\nMedimos solo el área de grama, no el lote completo, y tu tamaño nunca sube sin tu aprobación.\n\nLas primeras visitas empiezan el lunes 11 de enero.\n\n¿Cada cuánto cortas la grama en esta época: cada semana o cada dos?\n\njointidy.co/founding?src=nd-daily",
    "slides": [
     {
      "t": "plain",
@@ -783,7 +783,7 @@
    "lang": "en",
    "place": "Pinecrest",
    "summary": "Give $50, get $50 (giveaway)",
-   "caption": "Pinecrest neighbors: if you've reserved a founding spot with Tidy, there's something sitting in your confirmation email.\n\nIt's your personal link. When a neighbor joins with it, you each get $50. That's the whole program: no points, no tiers.\n\nIf you haven't looked yet, Tidy is home care on one membership, with the same Pro every visit. Car care is coming soon. Visits begin January 2027.\n\nOne home in 33156, 33183 or 33186 also wins up to $189 off the first month. Reserving free is the entry. Winner drawn Jan 5. Rules: jointidy.co/giveaway/index.html\n\nIs there a neighbor you already trade recommendations with?\n\njointidy.co/founding?src=nd-daily",
+   "caption": "Pinecrest neighbors: if you've reserved a founding spot with Tidy, there's something sitting in your confirmation email.\n\nIt's your personal link. When a neighbor joins with it, you each get $50. That's the whole program: no points, no tiers.\n\nIf you haven't looked yet, Tidy is home care on one membership, with the same Tidy Pro every visit. Car care is coming soon. First visits begin Monday, January 11.\n\nOne home in 33156, 33183 or 33186 also wins up to $189 off the first month. Reserving free is the entry. Winner drawn Jan 5. Rules: jointidy.co/giveaway/index.html\n\nIs there a neighbor you already trade recommendations with?\n\njointidy.co/founding?src=nd-daily",
    "slides": [
     {
      "t": "plain",
@@ -801,7 +801,7 @@
    "format": "update",
    "lang": "en",
    "summary": "House cleaning on a set schedule (Learn more)",
-   "caption": "House cleaning in Pinecrest and Kendall on a set schedule. The same background-checked, insured Pro every visit, a set checklist for every room and a photo report when it's done. Visits begin January 2027. No card to reserve.",
+   "caption": "House cleaning in Pinecrest and Kendall on a set schedule. The same background-checked, insured Tidy Pro every visit, a set checklist for every room and a photo report when it's done. First visits begin Monday, January 11. No card to reserve.",
    "cta": {
     "type": "LEARN_MORE",
     "url": "https://jointidy.co/founding?src=gbp-daily"
@@ -823,7 +823,7 @@
    "format": "update",
    "lang": "es",
    "summary": "Cuidado de la grama (español, Learn more)",
-   "caption": "Cuidado de la grama en Kendall, Kendall West y Pinecrest. En cada visita: cortada, bordeada, recortada y soplada, con el mismo Pro en tu día fijo. Medimos solo el área de grama y tu tamaño nunca sube sin tu aprobación. Las visitas comienzan en enero de 2027. Reserva sin tarjeta.",
+   "caption": "Cuidado de la grama en Kendall, Kendall West y Pinecrest. En cada visita: cortada, bordeada, recortada y soplada, con el mismo Pro de Tidy en tu día fijo. Medimos solo el área de grama y tu tamaño nunca sube sin tu aprobación. Las primeras visitas empiezan el lunes 11 de enero. Reserva sin tarjeta.",
    "cta": {
     "type": "LEARN_MORE",
     "url": "https://jointidy.co/founding?src=gbp-daily"

@@ -271,15 +271,15 @@ Real photographs from Pexels, used under the Pexels License (free for commercial
 
 ## Meta image set, 12 Dec 2026 (owner layout)
 
-Real photographs from Pexels, used under the Pexels License (free for commercial use). Checked at full size for third-party brands. Rendered by `scripts/social-v4/ads.py` from `ads.json`; pointers in `src/assets/meta-creative/`; shown at /admin/ad-previews. Owner-approved additions on three photos are listed; no scene, person or object is generated.
+Real photographs from Pexels, used under the Pexels License (free for commercial use). Checked at full size for third-party brands. Rendered by `scripts/social-v4/ads.py` from `ads.json`; pointers in `src/assets/meta-creative/`; shown at /admin/ad-previews. Owner-approved additions on two photos are listed; no scene, person or object is generated.
 
 | Photo page | Subject (photographer) | Used for | Added to the photo |
 |---|---|---|---|
-| https://www.pexels.com/photo/vintage-car-parked-in-the-garage-6200441/ | A pink home with palms, a lawn and a pickup in the carport | Image 01 (revised 12 Dec) | Nothing |
-| https://www.pexels.com/photo/woman-in-orange-long-sleeve-shirt-sitting-on-white-sofa-chair-3960023/ | A woman on a white sofa holding a mug | Image 02 (revised 12 Dec) | Nothing |
+| https://www.pexels.com/photo/view-of-a-modern-family-house-in-the-suburbs-20708166/ | A Florida home with a green front lawn (Ron Greenberg) | Image 01 | Nothing |
+| https://www.pexels.com/photo/woman-in-orange-long-sleeve-shirt-sitting-on-white-sofa-chair-3960023/ | A woman on a white sofa holding a mug (Andrea Piacquadio) | Image 02 (revised 12 Dec) | Nothing |
 | https://www.pexels.com/photo/sticker-with-text-have-a-nice-day-4349835/ | A sticky note on a white refrigerator (Ketut Subiyanto) | Image 03 | Pencil line on the note cleared, paper warmed to yellow, checked list written |
-| https://www.pexels.com/photo/view-of-a-kitchen-interior-18078647/ | A bright white kitchen with a marble floor | Image 04, left strip (revised 12 Dec) | Nothing (slight warm balance) |
+| https://www.pexels.com/photo/view-of-a-kitchen-interior-18078647/ | A bright white kitchen with a marble floor (Güneş) | Image 04, left strip (revised 12 Dec) | Nothing |
 | https://www.pexels.com/photo/view-of-a-house-in-suburbs-7601185/ | A striped green lawn in front of a white home (Curtis Adams) | Image 04, middle strip | Nothing |
-| https://www.pexels.com/photo/close-up-of-rain-kissed-luxury-car-headlight-41070949/ | A wet, glossy car front with its headlight | Image 04, right strip (revised 12 Dec) | Nothing |
-| https://www.pexels.com/photo/man-in-striped-shirt-and-sunglasses-sitting-on-armchair-8980751/ | A man relaxing in a yellow chair on a green lawn | Image 05 (revised 12 Dec) | Nothing |
+| https://www.pexels.com/photo/water-droplets-on-car-surface-reflecting-sky-32081745/ | Water beading on a dark blue car hood (Allan Carvalho) | Image 04, right strip | Nothing |
+| https://www.pexels.com/photo/relaxing-in-tropical-garden-pathway-30222811/ | A man sitting on a deck step in a backyard with a lawn and a palm (Oswald Yaw El-Saboath) | Image 05 (revised 12 Dec, second pass) | Nothing |
 | https://www.pexels.com/photo/august-calendar-page-with-spiral-binding-29509513/ | A spiral desk calendar page (Matheus Bertelli) | Image 06 | Three checked entries written on the page |

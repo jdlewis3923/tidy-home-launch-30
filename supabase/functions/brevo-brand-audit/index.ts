@@ -5,6 +5,7 @@ import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { EMAIL } from '../_shared/emailTemplates.ts';
 import { brandHostedTemplate } from '../_shared/email-brand.ts';
 import { vendorFetch } from '../_shared/http.ts';
+import { memberNaming } from '../_shared/member-naming.ts';
 import { CONTRACTOR_SHINE_PAY, TIER_2_UPLIFT } from '../_shared/pricing-canon.ts';
 
 const GATEWAY = 'https://connector-gateway.lovable.dev/brevo/smtp/templates';
@@ -49,6 +50,21 @@ Deno.serve(async (req) => {
       }
       const template = await read.json() as LiveTemplate;
       const current = template.htmlContent ?? '';
+      if (new URL(req.url).searchParams.get('scan') === 'naming') {
+        // Member emails only: "Tidy Pro" on first mention, retired words out. Pro and retired templates are never touched.
+        if (/CONTRACTOR|RETIRED|\bPRO\b/i.test(template.name ?? '')) { results.push({ id, name: template.name ?? null, skipped: 'not a member email' }); continue; }
+        const renamed = memberNaming(current);
+        const changed = renamed !== current;
+        let ok = true;
+        if (apply && changed) {
+          const write = await vendorFetch(`${GATEWAY}/${id}`, { method: 'PUT', headers: h, body: JSON.stringify({ htmlContent: renamed }) });
+          ok = write.ok;
+        }
+        const strip = (x: string) => x.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        const before = strip(current), after = strip(renamed); let at = 0; while (at < after.length && before[at] === after[at]) at++;
+        results.push({ id, name: template.name ?? null, ok, changed, applied: apply && changed && ok, now: changed ? after.slice(Math.max(0, at - 30), at + 60) : undefined });
+        continue;
+      }
       if (new URL(req.url).searchParams.get('scan') === 'car-pay') {
         // Only Car Care pay rows; leave cleaning/lawn tables and unrelated figures alone.
         const tier2 = id === EMAIL.CONTRACTOR_T2_OFFER || id === EMAIL.CONTRACTOR_T2_CONFIRMED;

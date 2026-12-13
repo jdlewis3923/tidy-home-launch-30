@@ -55,3 +55,7 @@
   #root .brand.fl .ft-marquee ul[aria-hidden] { display: none; }
   #root .brand.fl .ft-first, #root .brand.fl .ft-first-copy > *, #root .brand.fl .ft-first .fc-photo img { opacity: 1; transform: none; transition: none; }
 }
+
+/* Home stat strip reused under the price result (Dec 12 2026): same component, set into the step column. */
+.founding-stats { margin-top: 16px; }
+.founding-stats .art-stats { border-radius: 16px; }
