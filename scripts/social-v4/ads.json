@@ -1,5 +1,5 @@
 {
- "note": "Meta image set, 12 Dec 2026 (owner layout). Real Pexels photos only (see src/assets/PHOTO-CREDITS.md). Rendered by ads.py; shown at /admin/ad-previews. Nothing here creates or schedules an ad.",
+ "note": "Meta image set, 12 Dec 2026 (owner layout). Real Pexels photos (see src/assets/PHOTO-CREDITS.md); image 05 uses the owner-supplied photo (13 Dec 2026), same 4:5 shape so nothing is cropped. Rendered by ads.py; shown at /admin/ad-previews. Nothing here creates or schedules an ad.",
  "ads": [
   {"id": "01", "kind": "photo", "photo": "20708166", "focus": 0.4, "vig": 0.5,
    "en": {"lines": [[["Home. Lawn. Car.", "w"]], [["Handled.", "y"]]], "sub": "One membership. From $45/mo."},
@@ -13,7 +13,7 @@
   {"id": "04", "kind": "strips", "strips": [["18078647", 0.42, 0.5, 1.0], ["7601185", 0.56, 1.0, 1.4], ["32081745", 0.5, 0.5, 1.0]], "vig": 0.7,
    "en": {"lines": [[["Handled. ", "w"], ["Handled. ", "y"], ["Handled.", "w"]]], "sub": "Home, lawn and car — one membership."},
    "es": {"lines": [[["Resuelto. ", "w"], ["Resuelto. ", "y"], ["Resuelto.", "w"]]], "sub": "Casa, grama y carro — una sola membresía."}},
-  {"id": "05", "kind": "photo", "photo": "30222811", "focus": 0.5, "vfocus": 1.0, "vig": 0.6,
+  {"id": "05", "kind": "photo", "file": "src/assets/meta-creative/source/m05-owner-backyard.png", "focus": 0.5, "vfocus": 0.5, "vig": 0.6,
    "en": {"lines": [[["This is what", "w"]], [["“handled”", "y"], [" looks like.", "w"]]], "sub": "Home. Lawn. Car. One membership."},
    "es": {"lines": [[["Así se ve", "w"]], [["«resuelto»", "y"], [".", "w"]]], "sub": "Casa. Grama. Carro. Una sola membresía."}},
   {"id": "06", "kind": "calendar", "photo": "29509513", "focus": 0.9, "vig": 0.7, "lock_y": 18,

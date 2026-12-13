@@ -281,5 +281,5 @@ Real photographs from Pexels, used under the Pexels License (free for commercial
 | https://www.pexels.com/photo/view-of-a-kitchen-interior-18078647/ | A bright white kitchen with a marble floor (Güneş) | Image 04, left strip (revised 12 Dec) | Nothing |
 | https://www.pexels.com/photo/view-of-a-house-in-suburbs-7601185/ | A striped green lawn in front of a white home (Curtis Adams) | Image 04, middle strip | Nothing |
 | https://www.pexels.com/photo/water-droplets-on-car-surface-reflecting-sky-32081745/ | Water beading on a dark blue car hood (Allan Carvalho) | Image 04, right strip | Nothing |
-| https://www.pexels.com/photo/relaxing-in-tropical-garden-pathway-30222811/ | A man sitting on a deck step in a backyard with a lawn and a palm (Oswald Yaw El-Saboath) | Image 05 (revised 12 Dec, second pass) | Nothing |
+| Owner-supplied file: `src/assets/meta-creative/source/m05-owner-backyard.png` (13 Dec 2026) | A family in their backyard: mom and dad on loungers, their son with a soccer ball, the house and palms behind (supplied by the owner) | Image 05 (revision d) | Nothing; full frame, not cropped, retouched or recolored |
 | https://www.pexels.com/photo/august-calendar-page-with-spiral-binding-29509513/ | A spiral desk calendar page (Matheus Bertelli) | Image 06 | Three checked entries written on the page |

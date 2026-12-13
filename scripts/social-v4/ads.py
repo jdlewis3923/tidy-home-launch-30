@@ -1,7 +1,7 @@
 """Renders the Meta image set from ads.json: one owner-set layout (1080x1350) for every image.
 Full-bleed real photo, the real TIDY lockup top-left with no box behind it (a soft shadow keeps it readable),
 a dark gradient over the bottom 40%, headline in Montserrat ExtraBold (white / yellow), a short yellow bar, one subline.
-Photos are credited Pexels files named <pexels id>.jpg (src/assets/PHOTO-CREDITS.md); nothing is generated.
+Photos are credited Pexels files named <pexels id>.jpg (src/assets/PHOTO-CREDITS.md), or an owner-supplied file given as a repo path in "file" (run from the repo root); nothing is generated here.
 Two images carry an owner-approved composite on the real photo: note handwriting, calendar handwriting.
 Run: python3 scripts/social-v4/ads.py <fonts dir> <photos dir> <lockup png> <out dir> [image id ...]
 Fonts dir holds Montserrat-{ExtraBold,Medium}.ttf, PermanentMarker.ttf and Caveat.ttf."""
@@ -16,7 +16,7 @@ font = lambda w, s: ImageFont.truetype(os.path.join(FONTS, f'Montserrat-{w}.ttf'
 
 def cover(pid, focus=.5, vfocus=.5, w=W, h=H, zoom=1.0, warm=0.0):
     """warm: a small white-balance shift (red up, blue down) so the three strips share one light."""
-    im = Image.open(os.path.join(PHOTOS, f'{pid}.jpg')).convert('RGB'); s = max(w / im.width, h / im.height) * zoom
+    im = Image.open(pid if os.sep in pid else os.path.join(PHOTOS, f'{pid}.jpg')).convert('RGB'); s = max(w / im.width, h / im.height) * zoom  # a repo path in pid = an owner-supplied photo
     if warm: im = Image.fromarray(np.clip(np.asarray(im).astype('float32') * np.array([1 + warm, 1 + warm * .35, 1 - warm], 'float32'), 0, 255).astype('uint8'))
     im = im.resize((round(im.width * s) + 1, round(im.height * s) + 1), Image.LANCZOS)
     x = int((im.width - w) * focus); y = int((im.height - h) * vfocus); return im.crop((x, y, x + w, y + h))
@@ -82,7 +82,7 @@ def build(a, lang):
     if k == 'strips':
         im = Image.new('RGB', (W, H), WHITE); g = 16; sw = (W - 2 * g) // 3
         for i, (pid, fo, vf, zoom, *warm) in enumerate(a['strips']): im.paste(cover(pid, fo, vf, sw if i < 2 else W - 2 * (sw + g), H, zoom, *warm), (i * (sw + g), 0))
-    else: im = cover(a['photo'], a.get('focus', .5), a.get('vfocus', .5))
+    else: im = cover(a.get('file') or a['photo'], a.get('focus', .5), a.get('vfocus', .5))
     if k == 'note': im = note(im, c['hand'], [(273, 555), (814, 268), (976, 802), (515, 1118)], 27.9)
     if k == 'calendar': im = calendar(im, c['hand'], [(322, 520, .6), (322, 742, .7), (322, 940, .8)], -2.0)
     im = shade(im, a.get('vig', .5)); lockup(im, a.get('lock_y', M - 14)); words(im, c); return im
