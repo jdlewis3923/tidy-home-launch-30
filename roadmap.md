@@ -884,3 +884,10 @@ Replaces v3/v4 hiring prompts and the 13 Oct stage order. Keeps: proof page, spe
 - [x] Step 3 home scale of real photos, bath pill stepper, 8-week visit calendar with savings chips, aerial lawn with growing green overlay.
 - [x] Step 4 card back as statement, founding seal, guarantee, perk chips. Step 5 form beside finished card, number reveal.
 - [x] Verify 375/390/desktop EN/ES, phone screenshots of each step, tests, publish.
+
+# Curated twice-daily social (replaces the cancelled Dec 13 request) — Dec 13
+- [x] Removed the 195 cancelled drafts, their images and preview files.
+- [x] Dec 14–15: 14 new curated drafts (Nextdoor, Instagram, Facebook, LinkedIn, Google) beside the 6 approved v4 posts; every photo hand-picked (Black people; Hispanic people on Spanish posts; photo matches the message).
+- [x] Contact sheet + image list, /admin/social-approval, publisher handles Facebook-only and Instagram-only posts, publish.
+- [ ] Waiting on Justin: approve the 14 drafts at /admin/social-approval; LinkedIn Zap still sends no confirmation back; Nextdoor has no posting connection.
+- [ ] After approval: same pipeline for Dec 16 → Jan 11. Reels need real footage and video publishing (not built).

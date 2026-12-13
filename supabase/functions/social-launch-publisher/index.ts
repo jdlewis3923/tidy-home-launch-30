@@ -143,7 +143,7 @@ Deno.serve(withCronCompletion(async req=>{
       for(const platform of platforms(p.channel)){
        const aliases=platform==='facebook'?'(?:fb|facebook)': '(?:ig|instagram)';const match=p.external_post_id.match(new RegExp(`${aliases}:([^ ]+)`));
        if(!match)continue;
-    const caption=platform==='instagram'?instagramVersion(render(p)):render(p);
+    const caption=platform==='instagram'&&p.channel==='meta_combined'?instagramVersion(render(p)):render(p);
        const {data:h}=await sb.rpc('social_caption_hash',{_c:caption});
        const {error:backfillError}=await sb.from('social_publish_ledger').upsert({post_id:p.id,platform,scheduled_for:p.scheduled_for,caption,content_hash:h,image_url:p.image_url,image_hash:im.hash,state:'posted',platform_post_id:match[1],confirmed_at:p.posted_at,created_at:p.posted_at,is_test:false},{onConflict:'post_id,platform',ignoreDuplicates:true});if(backfillError)throw backfillError;
       }
@@ -152,7 +152,7 @@ Deno.serve(withCronCompletion(async req=>{
      if(prior?.some(h=>platforms(p.channel).includes(h.platform)))flag='Image already posted on this platform within 90 days';
      const {data:external}=await sb.from('social_external_history').select('platform,content_hash,image_hash').in('platform',platforms(p.channel)).gte('posted_at',new Date(Date.now()-90*86400000).toISOString());
      for(const platform of platforms(p.channel)){
-      const {data:h}=await sb.rpc('social_caption_hash',{_c:platform==='instagram'?instagramVersion(render(p)):render(p)});
+      const {data:h}=await sb.rpc('social_caption_hash',{_c:platform==='instagram'&&p.channel==='meta_combined'?instagramVersion(render(p)):render(p)});
       if(external?.some(e=>e.platform===platform&&(e.content_hash===h||e.image_hash===im.hash)))flag='Caption or image already posted on this platform within 90 days';
      }
      if(!p.posted_at)await sb.from('social_launch_posts').update({image_flag:flag}).eq('id',p.id);
@@ -225,7 +225,7 @@ Deno.serve(withCronCompletion(async req=>{
     try{
      if(p.channel==='nextdoor')continue; // manual-only; never auto-posted
      const textOnly=p.channel==='linkedin' && p.media_kind==='text';
-     const carousel=p.channel==='meta_combined'&&p.format==='carousel'?carouselSlideUrls(p.slides):null;
+     const carousel=['meta_combined','facebook','instagram'].includes(p.channel)&&p.format==='carousel'?carouselSlideUrls(p.slides):null;
      const li=p.channel==='linkedin'&&(p.format==='document'||p.format==='poll')?await linkedinApi():null;
      if(p.channel==='linkedin'&&p.format==='document'&&!li)throw new Error('LinkedIn is not connected for document posts; this post was held, not sent');
      let im:{hash:string;type:string|null;bytes:ArrayBuffer};
@@ -258,7 +258,7 @@ Deno.serve(withCronCompletion(async req=>{
       linkedinImage={url:sb.storage.from('social-images').getPublicUrl(path).data.publicUrl,hash};
      }
      for(const platform of targets){
-      const copy=platform==='instagram'?instagramVersion(caption):caption;
+      const copy=platform==='instagram'&&p.channel==='meta_combined'?instagramVersion(caption):caption; // an Instagram-only post keeps its own caption
       const platformImage=platform==='instagram'?igImage:platform==='linkedin'?linkedinImage:{url:firstImage,hash:im.hash};
       if(!platformImage)throw new Error('Platform image missing');
       const {data:r,error:reserveError}=await sb.rpc('social_reserve_publish',{_id:p.id,_platform:platform,_caption:copy,_image_hash:platformImage.hash,_image_url:platformImage.url});if(reserveError)throw reserveError;

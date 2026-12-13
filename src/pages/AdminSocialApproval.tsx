@@ -1,6 +1,6 @@
 import "@/styles/area-utilities.css";
 /**
- * /admin/social-approval — the twice-daily conversion posts waiting for the owner.
+ * /admin/social-approval — the curated twice-daily posts waiting for the owner.
  * Nothing here publishes by itself: Approve schedules a draft for its slot, Reject archives it.
  */
 import { useMemo, useState } from "react";
@@ -65,7 +65,7 @@ export default function AdminSocialApproval() {
   return <main className="mx-auto max-w-[1120px] px-4 py-8" data-testid="social-approval">
     <Link to="/admin/social" className="text-sm text-primary underline">Social calendar</Link>
     <h1 className="mt-2 text-2xl font-bold text-foreground">Approve social posts</h1>
-    <p className="mt-1 text-sm text-muted-foreground">Two posts a day on every channel. Nothing below goes out until you approve it. Approved Facebook, Instagram, LinkedIn and Google posts publish by themselves at the time shown; Nextdoor posts are posted by hand.</p>
+    <p className="mt-1 text-sm text-muted-foreground">Two posts a day on every channel, each channel written its own way. Nothing below goes out until you approve it. Approved Facebook, Instagram, LinkedIn and Google posts publish by themselves at the time shown; Nextdoor posts are posted by hand.</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
       <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground" data-testid="social-approval-count">{waiting.length} waiting for approval</span>
       <button type="button" className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-foreground" onClick={() => setShow(show === "waiting" ? "all" : "waiting")}>{show === "waiting" ? "Show approved and rejected too" : "Show only waiting"}</button>
@@ -90,10 +90,12 @@ export default function AdminSocialApproval() {
                 <p className="m-0 text-sm font-semibold">{CHANNEL_NAMES[r.channel] ?? r.channel} · {timeLabel(r.scheduled_for)}</p>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${st.tone}`}>{r.status === "draft" && !can ? "Time passed, not sent" : st.label}</span>
               </div>
-              {s && <img src={s.url} alt={s.alt} loading="lazy" className="block max-h-[520px] w-full bg-slate-100 object-contain" />}
+              {(r.slides ?? []).length > 1 && <p className="m-0 px-4 pb-2 text-xs font-semibold text-slate-500">Carousel · {(r.slides ?? []).length} images, in this order</p>}
+              {(r.slides ?? []).map(x => <img key={x.url} src={x.url} alt={x.alt} loading="lazy" className="block max-h-[520px] w-full border-b border-white bg-slate-100 object-contain" />)}
+              {!s && <p className="m-0 px-4 text-xs font-semibold text-slate-500">Text-only post, no image</p>}
               <p className="m-0 whitespace-pre-wrap break-words px-4 pt-3 text-sm leading-relaxed">{r.caption}</p>
               {b && <p className="m-0 px-4 pt-2 text-xs font-semibold text-blue-700">{b}</p>}
-              {r.channel === "meta_combined" && <p className="m-0 px-4 pt-2 text-xs text-slate-500">On Instagram the link line reads “Link in bio.”</p>}
+              {r.channel === "nextdoor" && <p className="m-0 px-4 pt-2 text-xs text-slate-500">Posted by hand on Nextdoor after approval.</p>}
               <div className="flex gap-3 px-4 py-4">
                 <button type="button" disabled={!can || act.isPending} onClick={() => act.mutate({ ids: [r.id], approve: true })} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">Approve</button>
                 <button type="button" disabled={r.status !== "draft" || act.isPending} onClick={() => act.mutate({ ids: [r.id], approve: false })} className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-slate-900 disabled:opacity-40">Reject</button>
