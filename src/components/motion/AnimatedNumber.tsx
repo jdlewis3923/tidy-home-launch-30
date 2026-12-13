@@ -20,5 +20,5 @@ export default function AnimatedNumber({
 }: Props) {
   const { ref, visible } = useReveal();
   const display = useMotionNumber(visible ? value : 0, duration);
-  return <span ref={ref} className={className} aria-label={format(value)}><span aria-hidden="true">{format(display)}</span></span>;
+  return <span ref={ref} className={className} aria-label={format(value)}><span key={visible ? value : "idle"} className={visible ? "tidy-num-pop" : undefined} aria-hidden="true">{format(display)}</span></span>;
 }

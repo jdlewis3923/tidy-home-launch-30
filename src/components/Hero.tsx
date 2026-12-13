@@ -15,6 +15,7 @@ import wideAvifSmall from '@/assets/home-desktop-1000.avif.asset.json';
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pushEvent } from "@/lib/tracking";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
+import ArrowText from "@/components/motion/ArrowText";
 
 interface HeroProps {
   onOpenPopup: () => void;
@@ -119,7 +120,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
       <div className="relative z-10 flex h-full w-full max-w-4xl flex-col items-center justify-between gap-3 px-4 py-6 text-center md:block md:h-auto md:gap-0 md:py-0">
         <div className="inline-flex items-center bg-primary/20 border border-primary/30 rounded-full px-3 py-1 md:px-4 md:py-1.5 md:mb-6">
           <span className="w-2 h-2 rounded-full bg-success mr-2 animate-pulse-dot" />
-          <span className="text-[11px] md:text-xs font-medium text-primary-foreground">
+          <span className="tidy-shimmer-text text-[11px] md:text-xs font-medium text-primary-foreground">
             {t("Serving Pinecrest, Kendall & Kendall West · Limited founding spots")}
           </span>
         </div>
@@ -161,7 +162,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
             }}
             className="bg-gold hover:bg-gold/90 text-gold-foreground font-bold text-base md:text-lg px-6 md:px-8 py-3 md:py-4 rounded-xl transition-all hover:scale-105 shadow-[0_0_24px_rgba(245,197,24,0.4)] hover:shadow-[0_0_36px_rgba(245,197,24,0.6)] animate-pulse-gold"
           >
-            {t(CUSTOMER_DASHBOARD_ENABLED ? "See your price — 60 seconds →" : "Request Early Access →")}
+            <ArrowText text={t(CUSTOMER_DASHBOARD_ENABLED ? "See your price — 60 seconds →" : "Request Early Access →")} />
           </button>
         </div>
 

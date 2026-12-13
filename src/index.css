@@ -1321,8 +1321,10 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .tidy-capacity-track { height:4px; width:100%; margin:14px 0 20px; background:hsl(var(--border)); overflow:hidden; border-radius:4px; }
 .tidy-capacity-track > span { display:block; width:100%; height:100%; background:var(--motion-progress-gradient); transform-origin:left; transition:transform var(--motion-reveal) var(--motion-enter); }
 .tidy-star-burst { position:relative; height:0; pointer-events:none; }
-.tidy-star-burst span { position:absolute; left:50%; top:0; color:hsl(var(--motion-yellow)); font-size:14px; animation:tidy-star-burst 800ms var(--motion-enter) both; }
-@keyframes tidy-star-burst { from { opacity:0; transform:scale(.4); } 20% { opacity:1; } to { opacity:0; transform:translate(var(--star-x),var(--star-y)) scale(.8); } }
+.tidy-star-burst { --confetti-navy:hsl(var(--navy)); --confetti-blue:hsl(var(--primary)); --confetti-yellow:hsl(var(--motion-yellow)); }
+.tidy-star-burst span { position:absolute; left:50%; top:0; width:7px; height:11px; margin-left:-3.5px; border-radius:2px; background:var(--star-color); opacity:0; animation:tidy-star-burst 1100ms var(--motion-enter) var(--star-delay,0ms) both; }
+.tidy-star-burst span.is-round { width:8px; height:8px; border-radius:50%; }
+@keyframes tidy-star-burst { 0% { opacity:0; transform:translate(0,0) rotate(0) scale(.4); } 12% { opacity:1; } 60% { opacity:1; transform:translate(var(--star-x),var(--star-y)) rotate(var(--star-r)) scale(1); } 100% { opacity:0; transform:translate(var(--star-x),calc(var(--star-y) + 46px)) rotate(calc(var(--star-r) + 120deg)) scale(.9); } }
 .tidy-chat-bubble { animation:tidy-chat-enter var(--motion-ui) var(--motion-enter) 1.5s both; }
 .tidy-chat-bubble:hover { transform:translateY(-4px); }
 .tidy-chat-panel { transform-origin:bottom right; animation:tidy-chat-open var(--motion-ui) var(--motion-enter) both; }
@@ -1431,3 +1433,103 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 .tidy-legal-row.is-light { color:hsl(var(--text-mid)); }
 .tidy-legal-row.is-light nav a { color:hsl(var(--navy)); }
 .tidy-legal-serving { font-size:11px; opacity:.85; }
+
+/* ── Craft micro-interactions (components/motion/craft.ts + markup hooks) ──
+   Motion only: no copy, layout or colour changes. The global reduced-motion rule above
+   stops every animation inside .tidy-motion; the block at the end adds static fallbacks. */
+
+/* 1. 3D tilt + glare on cards (fine pointers; class set by craft.ts) */
+@media (hover:hover) and (pointer:fine) {
+  .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.tidy-tilt).is-tilting {
+    transform:perspective(900px) rotateX(var(--tilt-rx,0deg)) rotateY(var(--tilt-ry,0deg)) translateY(-2px);
+    transition:transform 90ms linear;
+  }
+  .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.tidy-tilt)::before {
+    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:2;
+    background:radial-gradient(circle at var(--glare-x,50%) var(--glare-y,50%), hsl(0 0% 100% / .22), transparent 55%);
+    mix-blend-mode:soft-light; opacity:0; transition:opacity var(--motion-hover) var(--motion-state);
+  }
+  .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.tidy-tilt).is-tilting::before { opacity:1; }
+}
+
+/* 2. Number pop-in (AnimatedNumber / founding counter re-key on change) */
+.tidy-num-pop { display:inline-block; animation:tidy-num-pop 360ms var(--motion-enter) both; }
+@keyframes tidy-num-pop { 0% { transform:scale(.86); opacity:.4; } 60% { transform:scale(1.06); opacity:1; } 100% { transform:scale(1); } }
+
+/* 3. Text state swap on primary buttons (class added by craft.ts when the label changes) */
+.tidy-text-swap { animation:tidy-text-swap 280ms var(--motion-enter) both; }
+@keyframes tidy-text-swap { from { color:transparent; text-shadow:0 6px 0 currentColor; } to { text-shadow:0 0 0 transparent; } }
+.tidy-text-swap > svg { animation:tidy-check-pop 280ms var(--motion-enter) both; }
+
+/* 5. Gooey plus → check on the founding service picks */
+#root .brand .fs-state i svg { transition:transform var(--motion-ui) cubic-bezier(.34,1.56,.64,1); }
+#root .brand .fs-card:not(.is-selected):hover .fs-state i svg { transform:rotate(90deg); }
+#root .brand .fs-card.is-selected .fs-state i { animation:tidy-gooey 420ms cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes tidy-gooey { 0% { transform:scale(.6); border-radius:50%; } 45% { transform:scale(1.18,0.86); border-radius:42% 58% 50% 50%; } 70% { transform:scale(.94,1.06); } 100% { transform:scale(1); border-radius:50%; } }
+
+/* 6. EN/ES toggle globe turns on change */
+.tidy-lang-toggle svg { transition:transform var(--motion-ui) var(--motion-enter); }
+.tidy-lang-toggle.tidy-text-swap svg { transform:rotate(180deg); animation:none; }
+
+/* 7. Success check draws itself */
+.draw-check path { stroke-dasharray:24; stroke-dashoffset:24; animation:tidy-draw 420ms var(--motion-enter) 120ms forwards; }
+@keyframes tidy-draw { to { stroke-dashoffset:0; } }
+
+/* 9. Card stack hover on review cards (desktop) */
+@media (hover:hover) and (pointer:fine) and (min-width:768px) {
+  .tidy-review-stack .tidy-review-card { transition:transform var(--motion-ui) var(--motion-enter), opacity var(--motion-ui) var(--motion-state), background-color var(--motion-hover); }
+  .tidy-review-stack:hover .tidy-review-card { opacity:.72; }
+  .tidy-review-stack:hover .tidy-review-card:nth-child(odd) { transform:translateX(-6px) rotate(-.6deg); }
+  .tidy-review-stack:hover .tidy-review-card:nth-child(even) { transform:translateX(6px) rotate(.6deg); }
+  .tidy-review-stack .tidy-review-card:hover { opacity:1 !important; transform:translateY(-6px) scale(1.015) rotate(0) !important; }
+}
+
+/* 11. Input clear with dissolve (button injected by craft.ts) */
+.motion-field .tidy-clear { position:absolute; z-index:2; top:50%; right:10px; width:28px; height:28px; margin-top:-14px; display:grid; place-items:center; border-radius:50%; color:hsl(var(--text-mid, 215 16% 47%)); background:transparent; opacity:0; pointer-events:none; transform:scale(.7); transition:opacity var(--motion-hover) var(--motion-state), transform var(--motion-hover) var(--motion-state), background-color var(--motion-hover); }
+.motion-field .tidy-clear svg { width:12px; height:12px; stroke:currentColor; stroke-width:2; stroke-linecap:round; fill:none; }
+.motion-field .tidy-clear:hover { background:hsl(var(--muted)); }
+.motion-field.has-clear:focus-within:has(.motion-field-input:not(:placeholder-shown)) .tidy-clear { opacity:1; pointer-events:auto; transform:scale(1); }
+.motion-field.has-clear:focus-within:has(.motion-field-input:not(:placeholder-shown)) .motion-field-input { padding-right:40px; }
+.motion-field.has-clear:focus-within:has(input:valid:not(:placeholder-shown))::after { opacity:0; }
+.motion-field.is-dissolving .motion-field-input { color:transparent; text-shadow:0 0 6px hsl(var(--foreground) / .5); transition:color 200ms ease-out, text-shadow 200ms ease-out, letter-spacing 200ms ease-out; letter-spacing:.2em; }
+
+/* 12. Skeleton → content reveal */
+.tidy-skeleton-reveal { animation:tidy-skeleton-reveal 420ms var(--motion-enter) both; }
+@keyframes tidy-skeleton-reveal { from { opacity:0; filter:blur(4px); } to { opacity:1; filter:none; } }
+
+/* 13. Section headline reveal (never the hero: first-paint sections are not .motion-reveal) */
+.motion-reveal :is(h2,.founding-showcase-title) { clip-path:inset(0 0 100% 0); transform:translateY(.35em); transition:clip-path 700ms var(--motion-enter) 80ms, transform 700ms var(--motion-enter) 80ms; }
+.motion-reveal.motion-visible :is(h2,.founding-showcase-title) { clip-path:inset(0 0 -.2em 0); transform:none; }
+
+/* 14. Shimmer text (founding-spots pill) */
+.tidy-shimmer-text { background:linear-gradient(100deg, currentColor 40%, hsl(var(--motion-yellow)) 50%, currentColor 60%) 0 0 / 250% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:tidy-shimmer-text 5.5s ease-in-out 1.2s infinite; }
+@keyframes tidy-shimmer-text { 0%, 55% { background-position:100% 0; } 100% { background-position:-50% 0; } }
+
+/* 15. Organic sheen on primary yellow CTAs: the existing hover sweep also plays slowly on its own (founding-anim buttons keep their shine) */
+.tidy-motion :is(.tidy-primary,.booking-submit,.founding-continue,.checkout-primary):not(:disabled):not(:hover):not(.founding-anim, .founding-anim *)::after { animation:tidy-sheen 7.5s cubic-bezier(.45,.05,.3,1) 2.5s infinite; }
+@keyframes tidy-sheen { 0%, 78% { background-position:160% 0; } 100% { background-position:-60% 0; } }
+
+/* 16. FAQ accordion morph: content fades/rises in, open item gets a soft surface */
+.tidy-faq-item { border-radius:10px; transition:background-color var(--motion-ui) var(--motion-state), padding var(--motion-ui) var(--motion-state); }
+.tidy-faq-item[data-state=open] { background:hsl(var(--muted) / .45); padding-inline:12px; }
+.tidy-faq-item [data-state=open] > div { animation:tidy-faq-in 320ms var(--motion-enter) both; }
+@keyframes tidy-faq-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+
+/* 19. Learn-more arrows slide on hover/focus */
+.arrow, .tidy-arrow { display:inline-block; transition:transform var(--motion-hover) var(--motion-enter); }
+:is(a,button):is(:hover,:focus-visible) :is(.arrow,.tidy-arrow,.lucide-arrow-right,.lucide-chevron-right) { transform:translateX(4px); }
+:is(a,button) :is(.lucide-arrow-right,.lucide-chevron-right) { transition:transform var(--motion-hover) var(--motion-enter); }
+
+/* 20. Checkbox check draws itself */
+.tidy-check-draw path { stroke-dasharray:24; stroke-dashoffset:24; animation:tidy-draw 300ms var(--motion-enter) forwards; }
+.booking-consent-box svg :is(path,polyline) { stroke-dasharray:22; stroke-dashoffset:22; animation:tidy-draw 300ms var(--motion-enter) forwards; }
+
+@media (prefers-reduced-motion:reduce) {
+  .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.tidy-tilt).is-tilting { transform:none!important; }
+  .motion-reveal :is(h2,.founding-showcase-title) { clip-path:none!important; transform:none!important; }
+  .tidy-shimmer-text { animation:none; background:none; -webkit-text-fill-color:currentColor; }
+  .draw-check path, .tidy-check-draw path, .booking-consent-box svg :is(path,polyline) { animation:none!important; stroke-dashoffset:0; }
+  .tidy-review-stack .tidy-review-card { transform:none!important; opacity:1!important; }
+  .motion-field.is-dissolving .motion-field-input { letter-spacing:normal; }
+  .arrow, .tidy-arrow, :is(a,button) :is(.lucide-arrow-right,.lucide-chevron-right) { transform:none!important; }
+}

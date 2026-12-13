@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import WaitlistCapture from "@/components/dashboard/WaitlistCapture";
 import { loadState, saveState } from "@/lib/dashboard-pricing";
+import ArrowText from "@/components/motion/ArrowText";
 
 const zipData: Record<string, string> = {
   "33183": "Kendall",
@@ -48,7 +49,7 @@ const ZipChecker = ({ onStart }: ZipCheckerProps) => {
             onKeyDown={(e) => e.key === "Enter" && handleCheck()}
           />
           <button onClick={handleCheck} className="bg-gold hover:bg-gold/90 text-gold-foreground font-semibold px-6 py-3 rounded-lg text-sm transition-all duration-300 hover:scale-105">
-            {t("Check →")}
+            <ArrowText text={t("Check →")} />
           </button>
         </div>
 
@@ -65,7 +66,7 @@ const ZipChecker = ({ onStart }: ZipCheckerProps) => {
               }}
               className="mt-4 bg-gold hover:bg-gold/90 text-gold-foreground font-bold text-base px-8 py-3.5 rounded-xl transition-all hover:scale-105 shadow-[0_0_24px_rgba(245,197,24,0.4)] hover:shadow-[0_0_36px_rgba(245,197,24,0.6)]"
             >
-              {t("See your price — 60 seconds →")}
+              <ArrowText text={t("See your price — 60 seconds →")} />
             </button>
           </div>
         )}

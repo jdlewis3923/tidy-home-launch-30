@@ -1,6 +1,7 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatRating, leadExcerpt, rankReviews, relativeTime, shortName, useGoogleListing, type GoogleReview } from "@/lib/googleReviews";
 import { Avatar, GoogleMark, Stars } from "./ReviewBits";
+import ArrowText from "@/components/motion/ArrowText";
 
 /**
  * Home page review section on deep navy. Hero pull-quote + staggered
@@ -73,12 +74,12 @@ export default function NeighborReviews() {
           rel="noopener noreferrer"
           className="mt-8 inline-block text-sm font-semibold text-review-yellow underline-offset-4 hover:underline"
         >
-          {t("Every review below is on our Google listing. Read them there →")}
+          <ArrowText text={t("Every review below is on our Google listing. Read them there →")} />
         </a>
 
         {/* Supporting reviews: swipe on phones, staggered on desktop */}
         {support.length > 0 && (
-          <div className="-mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:mt-16 md:block md:space-y-8 md:overflow-visible md:px-0">
+          <div className="tidy-review-stack -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:mt-16 md:block md:space-y-8 md:overflow-visible md:px-0">
             {support.map((r, i) => (
               <a
                 key={r.id ?? i}
@@ -86,7 +87,7 @@ export default function NeighborReviews() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={[
-                  "block w-[82%] shrink-0 snap-start rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.06] p-6 transition-colors hover:bg-primary-foreground/10",
+                  "tidy-review-card block w-[82%] shrink-0 snap-start rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.06] p-6 transition-colors hover:bg-primary-foreground/10",
                   "md:w-auto",
                   i === 0 ? "md:mr-auto md:max-w-[58%]" : i === 1 ? "md:ml-auto md:max-w-[52%] md:-mt-4" : "md:ml-[12%] md:max-w-[62%]",
                 ].join(" ")}

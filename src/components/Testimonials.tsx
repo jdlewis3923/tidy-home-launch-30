@@ -8,6 +8,7 @@ import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
 import { Camera, KeyRound, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import FoundingCounter from "./FoundingCounter";
+import ArrowText from "@/components/motion/ArrowText";
 
 interface TestimonialsProps {
   onOpenPopup: () => void;
@@ -96,7 +97,7 @@ const Testimonials = ({ onOpenPopup }: TestimonialsProps) => {
           }}
           className="founding-showcase-cta"
         >
-          {t(ctaText)}
+          <ArrowText text={t(ctaText)} />
         </Button>
         <div className="mt-4"><FoundingCounter tone="dark" /></div>
       </div>

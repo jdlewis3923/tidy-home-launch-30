@@ -1,6 +1,7 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatRating, useGoogleListing } from "@/lib/googleReviews";
 import { Stars } from "./ReviewBits";
+import ArrowText from "@/components/motion/ArrowText";
 
 /** Reservation screen: one reassurance line, no quote. */
 export default function RatingLine() {
@@ -16,7 +17,7 @@ export default function RatingLine() {
       </span>
       <span className="text-ink-faint">·</span>
       <a href={listing.maps_uri} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline-offset-4 hover:underline">
-        {t("Read them →")}
+        <ArrowText text={t("Read them →")} />
       </a>
     </p>
   );

@@ -11,7 +11,7 @@ const LanguageToggle = () => {
   return (
     <button
       onClick={toggle}
-      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-foreground/70 hover:text-primary hover:bg-accent transition-colors border border-border/50"
+      className="tidy-lang-toggle flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-foreground/70 hover:text-primary hover:bg-accent transition-colors border border-border/50"
       aria-label={language === "en" ? "Traducir al español" : "Translate to English"}
       title={language === "en" ? "Traducir al español" : "Translate to English"}
     >

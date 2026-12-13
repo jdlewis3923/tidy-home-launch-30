@@ -22,7 +22,7 @@ export default function FoundingCounter({ tone = 'light', zip }: { tone?: 'light
     <p data-testid="founding-counter" data-count={n} data-zip={known ? zip : 'all'} className={`text-center text-xs ${muted}`}>
       {known && n >= FOUNDING_CAP
         ? <>{t('The founding group in')} <span className={`font-semibold ${strong}`}>{zip}</span> {t('is full · waitlist open')}</>
-        : <><span className={`font-semibold ${strong}`}>{n} {t('of')} {cap}</span> {t('founding homes reserved')} {known ? <>{t('in')} {zip}</> : <>{t('across')} {FOUNDING_ZIPS.join(', ')}</>}</>}
+        : <><span key={n} className={`tidy-num-pop font-semibold ${strong}`}>{n} {t('of')} {cap}</span> {t('founding homes reserved')} {known ? <>{t('in')} {zip}</> : <>{t('across')} {FOUNDING_ZIPS.join(', ')}</>}</>}
     </p>
   );
 }

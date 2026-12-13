@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MOTION, useReducedMotion } from '@/lib/motion';
+import { attachCraft } from './craft';
 
 /** Enhances existing route markup without remounting forms or changing application state. */
 export default function SiteMotion({ children }: { children: ReactNode }) {
@@ -116,7 +117,7 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
         prepareFrame = requestAnimationFrame(() => { prepareFrame = 0; prepare(); });
       }
     });
-    prepare(); resizeObserver.observe(node); mutation.observe(node, { childList: true, subtree: true });
+    prepare(); const craft = attachCraft(node, reduced); resizeObserver.observe(node); mutation.observe(node, { childList: true, subtree: true });
     window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', measure, { passive: true });
     const invalid = (event: Event) => {
       const target = event.target;
@@ -127,7 +128,7 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     // Opacity only; never key/remount the router (checkout state must survive).
     const animation = node.animate?.([{ opacity: 0.65 }, { opacity: 1 }], { duration: MOTION.route });
     return () => {
-      observer.disconnect(); classify.disconnect(); photoObserver.disconnect(); resizeObserver.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame); cancelAnimationFrame(prepareFrame);
+      craft(); observer.disconnect(); classify.disconnect(); photoObserver.disconnect(); resizeObserver.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame); cancelAnimationFrame(prepareFrame);
       window.removeEventListener('scroll', scroll); window.removeEventListener('resize', measure); node.removeEventListener('invalid', invalid, true);
     };
   }, [pathname, reduced, enabled, interacted]);
