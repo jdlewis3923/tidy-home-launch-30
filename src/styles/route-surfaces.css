@@ -2172,3 +2172,7 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
   .founding-hero-copy .founding-review-strip--hero { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .founding-hero-zip { transition: none; } }
+/* Owner, Dec 13 2026: prices + offer under the /founding hero headline (ad visitors land here now). */
+.founding-hero-prices { margin: 10px 0 4px; font-size: .98rem; line-height: 1.4; color: hsl(var(--primary-foreground) / .92); }
+.founding-hero-prices b { font-weight: 800; color: hsl(var(--primary-foreground)); }
+.founding-hero-offer { margin: 0 0 14px; font-size: .98rem; color: hsl(var(--primary-foreground)); }

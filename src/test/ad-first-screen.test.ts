@@ -39,7 +39,7 @@ describe("ad visitors' first screen", () => {
   it("is wired into the page shell and the saved-visit key matches the page", () => {
     const shell = readFileSync("index.html", "utf8");
     expect(shell).toContain("<!--tidy-ad-first-->");
-    expect(readFileSync("vite.config.ts", "utf8")).toContain("replace('<!--tidy-ad-first-->', adFirstHeadTags())");
+    expect(readFileSync("vite.config.ts", "utf8")).toContain("replace('<!--tidy-ad-first-->', AD_FIRST_ENABLED ? adFirstHeadTags() : '')");
     expect(readFileSync("src/pages/Founding.tsx", "utf8")).toContain(`const KEY = "${FOUNDING_STATE_KEY}";`);
     const tags = adFirstHeadTags();
     expect(tags).toContain("window.__tidyAd=");

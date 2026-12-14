@@ -5,7 +5,7 @@ import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from 'rollup-plugin-visualizer';
 import { gzipSync } from 'node:zlib';
-import { adFirstHeadTags } from "./src/lib/adFirstScreen";
+import { adFirstHeadTags, AD_FIRST_ENABLED } from "./src/lib/adFirstScreen";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => ({
       },
     } satisfies Plugin,
     // Ad visitors' first /founding screen is written into index.html (dev and build) from the one module the page renders from.
-    { name: 'tidy-ad-first-screen', transformIndexHtml: { order: 'pre', handler: (html: string) => html.replace('<!--tidy-ad-first-->', adFirstHeadTags()) } } satisfies Plugin,
+    { name: 'tidy-ad-first-screen', transformIndexHtml: { order: 'pre', handler: (html: string) => html.replace('<!--tidy-ad-first-->', AD_FIRST_ENABLED ? adFirstHeadTags() : '') } } satisfies Plugin,
     mode === "development" && componentTagger(),
     // Main stylesheet must not block first paint: index.html carries the critical
     // hero CSS inline, and src/main.tsx waits for this sheet before React renders.

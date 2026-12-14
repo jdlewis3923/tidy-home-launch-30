@@ -16,6 +16,10 @@ export const isAdVisitor = (src?: string | null, ua?: string | null) => AD_SRC.t
 
 /** Smallest-size monthly bill per service; tested against the pricing canon. */
 export const AD_FROM = { cleaning: 139, lawn: 45 } as const;
+/** Car Care (Shine Complete, sedan) monthly "from" price, shown with the other two in the /founding hero (owner, Dec 13 2026). */
+export const CAR_FROM = 149;
+/** Owner, Dec 13 2026: ad visitors now land on the same /founding hero as everyone else (the separate ad screen contradicted the ad). Flip to true to bring the instant ad screen back. */
+export const AD_FIRST_ENABLED = false;
 export const AD_CAP = 25;
 export const AD_PHONE = { display: "(786) 829-1141", tel: "+17868291141" } as const;
 export const AD_ZIPS = [["33156", "Pinecrest"], ["33183", "Kendall"], ["33186", "Kendall West"]] as const;

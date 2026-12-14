@@ -2,7 +2,7 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
-import { isAdVisitor, isInAppBrowser } from "@/lib/adFirstScreen";
+import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
 import { clearFoundingShell, staticAdOtherTapped, staticAdShownMs, takeStaticAdPick } from "@/lib/adFirstShell";
 import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
@@ -527,7 +527,7 @@ export default function Founding() {
   // Giveaway visitors: the source is kept in the saved wizard state, so the banner survives step changes and reloads.
   const giveaway = entersGiveaway(s.src);
   // Ad visitors (paid src or the Facebook/Instagram in-app browser) open on the price-and-ZIP screen; the hero follows it. Every other source keeps the page as it is.
-  const adFirst = isAdVisitor(s.src, typeof navigator === "undefined" ? "" : navigator.userAgent) && s.step === "zip";
+  const adFirst = AD_FIRST_ENABLED && isAdVisitor(s.src, typeof navigator === "undefined" ? "" : navigator.userAgent) && s.step === "zip";
   const [adOther, setAdOther] = useState(false);
   useEffect(() => {
     // A ZIP tapped on the instant screen before this page mounted is applied now.
@@ -867,6 +867,10 @@ export default function Founding() {
                 {line.split(" ").map((w, wi, ws) => <span key={wi}><span className="founding-word" style={{ ["--w" as string]: li * 2 + wi }}>{w}</span>{wi < ws.length - 1 ? " " : ""}</span>)}
               </span>
             ))}</h1>
+            {s.step === "zip" && <p className="founding-hero-prices" data-testid="founding-hero-prices">{esL
+              ? <>Limpieza desde <b>${AD_FROM.cleaning}/mes</b> · Grama desde <b>${AD_FROM.lawn}/mes</b> · Carro desde <b>${CAR_FROM}/mes</b></>
+              : <>Cleaning from <b>${AD_FROM.cleaning}/mo</b> · Lawn from <b>${AD_FROM.lawn}/mo</b> · Car Care from <b>${CAR_FROM}/mo</b></>}</p>}
+            {s.step === "zip" && <p className="founding-hero-offer" data-testid="founding-hero-offer"><strong>{esL ? "Reserva gratis, sin tarjeta." : "Reserve free, no card."}</strong></p>}
             {s.step === "zip" && <div className="founding-hero-zips" data-testid="founding-hero-zips">
               <p className="founding-hero-zips-label">{esL ? "Mira tu precio · elige tu zona" : "See your price · choose your area"}</p>
               <div className="founding-hero-zips-row" role="group" aria-label={t("Your ZIP code")}>
