@@ -197,7 +197,7 @@ describe("Dec 8: condensed scope pages", () => {
     const addons = pages("cleaning")[2].body;
     expect(addons).toContain("Inside Oven $45 → Pro $18");
     expect(addons).toContain("Interior Windows (glass, sills, tracks) from $55 → Pro $22 / $30 / $40 / $56 / $84");
-    expect(addons).toContain("Laundry: wash, dry & fold, one load $30 → Pro $12");
+    expect(addons).not.toMatch(/laundry/i);
     expect(addons).toContain("→ Pro $59.60 / $71.60 / $87.60 / $115.60 / $155.60 per team; +90–180 min");
     expect(pages("lawn")[1].body).toContain("Leaf & Debris Cleanup — beds and heavy buildup $55 → Pro $22");
   });

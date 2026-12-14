@@ -625,7 +625,7 @@ export const checklistSeed = [
     "title_es": "Lavandería: lavar, secar y doblar",
     "howto_es": "Una carga en las máquinas del miembro: lave, seque, doble y deje donde el miembro indique. Siga las etiquetas de cuidado.",
     "photo_required": false,
-    "active": true
+    "active": false
   },
   {
     "service": "addon:dishes_sink_load",

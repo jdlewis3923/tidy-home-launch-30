@@ -50,7 +50,6 @@ export const ADDON_CATALOG: Addon[] = [
   { key: 'fans_fixtures',        name: 'Light Fixtures, Inside & Out', price: 45, sizePrices: [45, 55, 70, 95],   service: 'cleaning', lookupKey: 'addon_fans_fixtures',    icon: 'Lightbulb',  giftEligible: false },
   // Cleaning — flat
   { key: 'linen_bed_making',    name: 'Linen Wash & Dry',             price: 25, service: 'cleaning', lookupKey: 'addon_linen_bed_making', icon: 'BedDouble',      giftEligible: true, detail: 'wash, dry, remake one bed' },
-  { key: 'laundry_wdf',         name: 'Laundry: Wash, Dry & Fold',    price: 30, service: 'cleaning', lookupKey: 'addon_laundry_wdf',      icon: 'WashingMachine', giftEligible: true, detail: 'one load' },
   { key: 'dishes_sink_load',    name: 'Dishes: Wash, Dry & Put Away', price: 25, service: 'cleaning', lookupKey: 'addon_dishes_sink_load', icon: 'Utensils',       giftEligible: true, detail: 'one sink load' },
   { key: 'tile_grout_scrub',    name: 'Tile & Grout Scrub',           price: 45, service: 'cleaning', lookupKey: 'addon_tile_grout',       icon: 'Grid3x3',        giftEligible: true, detail: 'one bathroom' },
   { key: 'patio_lanai_furniture', name: 'Patio, Lanai & Furniture',   price: 55, service: 'cleaning', lookupKey: 'addon_patio_lanai',      icon: 'Armchair',       giftEligible: false },

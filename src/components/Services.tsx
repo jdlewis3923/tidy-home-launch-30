@@ -34,7 +34,7 @@ const services = [
     priceSub: "Biweekly from $256/mo",
     description: "Consistent interior care on a set schedule, by the same Tidy Pro every visit.",
     excludes: ["Deep carpet shampooing", "Window exterior washing", "Garage or attic cleaning"],
-    addOns: "Inside oven, inside fridge, laundry, dishes, interior windows",
+    addOns: "Inside oven, inside fridge, dishes, interior windows",
     accent: "border-t-primary",
   },
   {

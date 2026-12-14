@@ -6,7 +6,7 @@ const cleaning = ADDON_CATALOG.filter(a => a.service === 'cleaning');
 const by = (key: string) => { const a = ADDON_CATALOG.find(x => x.key === key); if (!a) throw new Error(key); return a; };
 
 describe('Dec 8 cleaning add-on menu', () => {
-  it.each([['inside_oven_clean', 45], ['inside_fridge_clean', 35], ['inside_kitchen_cabinets', 50], ['patio_lanai_furniture', 55], ['garage_sweep_tidy', 65], ['pantry_closet', 75], ['linen_bed_making', 25], ['laundry_wdf', 30], ['dishes_sink_load', 25], ['tile_grout_scrub', 45]])('%s is a flat $%i', (key, price) => {
+  it.each([['inside_oven_clean', 45], ['inside_fridge_clean', 35], ['inside_kitchen_cabinets', 50], ['patio_lanai_furniture', 55], ['garage_sweep_tidy', 65], ['pantry_closet', 75], ['linen_bed_making', 25], ['dishes_sink_load', 25], ['tile_grout_scrub', 45]])('%s is a flat $%i', (key, price) => {
     expect(by(key).price).toBe(price);
     expect(by(key).sizePrices).toBeUndefined();
     expect(addonPriceForSize(by(key), 4)).toBe(price);
@@ -23,15 +23,15 @@ describe('Dec 8 cleaning add-on menu', () => {
   });
   it('Pro pay is 40% of the member price at every size', () => {
     expect([1, 2, 3, 4, 5].map(size => addonProPay(by('interior_windows'), size))).toEqual([22, 30, 40, 56, 84]);
-    expect(addonProPay(by('laundry_wdf'))).toBe(12);
     expect(addonProPay(by('tile_grout_scrub'))).toBe(18);
   });
-  it('the free monthly add-on list is the owner\'s eight', () => {
+  it('the free monthly add-on list is the owner\'s seven (laundry removed Dec 14)', () => {
     expect(GIFT_ELIGIBLE_ADDONS.filter(a => a.service === 'cleaning').map(a => a.key).sort()).toEqual(
-      ['deep_baseboard_scrub', 'dishes_sink_load', 'inside_fridge_clean', 'inside_kitchen_cabinets', 'inside_oven_clean', 'laundry_wdf', 'linen_bed_making', 'tile_grout_scrub']);
+      ['deep_baseboard_scrub', 'dishes_sink_load', 'inside_fridge_clean', 'inside_kitchen_cabinets', 'inside_oven_clean', 'linen_bed_making', 'tile_grout_scrub']);
   });
-  it('has fifteen cleaning add-ons and no retired names', () => {
-    expect(cleaning).toHaveLength(15);
+  it('has fourteen cleaning add-ons and no retired names (laundry removed Dec 14)', () => {
+    expect(cleaning).toHaveLength(14);
+    expect(cleaning.some(a => /laundry/i.test(a.name))).toBe(false);
     expect(cleaning.some(a => /Linen & Bed Making|Fans & Fixtures|Wall & Door Spots/.test(a.name))).toBe(false);
   });
 });

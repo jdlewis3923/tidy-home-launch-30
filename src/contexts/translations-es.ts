@@ -182,7 +182,7 @@ const translations: Record<string, string> = {
   "Laundry: Wash, Dry & Fold": "Lavandería: lavar, secar y doblar",
   "Dishes: Wash, Dry & Put Away": "Platos: lavar, secar y guardar",
   "Tile & Grout Scrub": "Tallado de azulejos y juntas",
-  "Inside oven, inside fridge, laundry, dishes, interior windows": "Interior del horno, interior del refrigerador, lavandería, platos, ventanas por dentro",
+  "Inside oven, inside fridge, dishes, interior windows": "Interior del horno, interior del refrigerador, platos, ventanas por dentro",
   "Weed removal, leaf & debris cleanup for beds and heavy buildup, bed edge reset": "Deshierbe, limpieza de hojas y desechos en jardineras y acumulación abundante, perfilado de bordes de jardineras",
   "Pet Hair Removal": "Quitar pelo de mascotas",
   "Interior Protect & Condition": "Protección y acondicionamiento interior",

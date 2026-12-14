@@ -661,7 +661,6 @@ export const CLEANING_PAID_ADDONS = [
   "Walls & Doors full wipe from $45",
   "Light Fixtures, inside & out from $45",
   "Linen Wash & Dry (wash, dry, remake one bed) $25",
-  "Laundry: wash, dry & fold, one load $30",
   "Dishes: wash, dry & put away, one sink load $25",
   "Tile & Grout Scrub, one bathroom $45",
   "Patio/Lanai $55",
