@@ -90,7 +90,8 @@ export function afterReserveSteps(lead: "cleaning" | "lawn" = "cleaning") {
 }
 
 export const CAR_CHIP: Copy = { en: "Priority list", es: "Lista prioritaria" };
-export const CAR_LATER: Copy = { en: "Coming soon", es: "Próximamente" };
+/** Owner, Dec 13 2026: the car card shows its price, not "coming soon" (matches the blue pricing ad); the Priority list chip stays until car booking opens. */
+export const CAR_LATER: Copy = { en: "From $149 a month", es: "Desde $149 al mes" };
 
 /** What the "from" price buys: the smallest size at the once-a-month cadence it is quoted at. */
 export function fromPriceDetail(service: "cleaning" | "lawn", lang: Lang): string {
