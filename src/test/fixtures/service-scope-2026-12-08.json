@@ -1260,20 +1260,6 @@
     "active": true
   },
   {
-    "id": "dc8e946b-2c8d-4274-a437-d9d6948f0c69",
-    "service": "cleaning",
-    "section": "add_on",
-    "text_en": "Laundry: wash, dry & fold, one load $30",
-    "text_es": "Lavandería: lavar, secar y doblar, una carga $30",
-    "group_en": null,
-    "group_es": null,
-    "notice_key": null,
-    "addon_key": "laundry_wdf",
-    "sort_order": 149,
-    "scope_version": 4,
-    "active": true
-  },
-  {
     "id": "f6bb9b56-bb92-42cc-a316-c88a5b678836",
     "service": "cleaning",
     "section": "add_on",

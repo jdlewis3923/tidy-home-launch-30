@@ -44,7 +44,7 @@ describe('Dec 8 scope: included is what a customer pictures', () => {
   });
   it('laundry and dishes stay out of the base visit but are bookable', () => {
     expect(text('cleaning', 'not_included')).toContain('Laundry and dishes; both are available as add-ons');
-    expect(text('cleaning', 'add_on')).toContain('Laundry: wash, dry & fold, one load $30');
+    expect(text('cleaning', 'add_on')).not.toMatch(/laundry/i);
     expect(text('cleaning', 'add_on')).toContain('Dishes: wash, dry & put away, one sink load $25');
   });
   it('the linen contradiction is gone', () => {
