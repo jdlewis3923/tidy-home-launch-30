@@ -3,6 +3,7 @@ import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
 import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
+import { FOUNDING_OFFER_V2, FOUNDING_OFFER_V2_COPY } from "@/lib/foundingOffer";
 import { clearFoundingShell, staticAdOtherTapped, staticAdShownMs, takeStaticAdPick } from "@/lib/adFirstShell";
 import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
@@ -870,6 +871,7 @@ export default function Founding() {
             {s.step === "zip" && <p className="founding-hero-prices" data-testid="founding-hero-prices">{esL
               ? <>Limpieza desde <b>${AD_FROM.cleaning}/mes</b> · Grama desde <b>${AD_FROM.lawn}/mes</b> · Carro desde <b>${CAR_FROM}/mes</b></>
               : <>Cleaning from <b>${AD_FROM.cleaning}/mo</b> · Lawn from <b>${AD_FROM.lawn}/mo</b> · Car Care from <b>${CAR_FROM}/mo</b></>}</p>}
+            {s.step === "zip" && FOUNDING_OFFER_V2 && <p className="founding-hero-offer-v2" data-testid="founding-hero-offer-v2"><b>{FOUNDING_OFFER_V2_COPY[esL ? "es" : "en"].lead}</b> {FOUNDING_OFFER_V2_COPY[esL ? "es" : "en"].items.join(" · ")}</p>}
             {s.step === "zip" && <p className="founding-hero-offer" data-testid="founding-hero-offer"><strong>{esL ? "Reserva gratis, sin tarjeta." : "Reserve free, no card."}</strong></p>}
             {s.step === "zip" && <div className="founding-hero-zips" data-testid="founding-hero-zips">
               <p className="founding-hero-zips-label">{esL ? "Mira tu precio · elige tu zona" : "See your price · choose your area"}</p>
