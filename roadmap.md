@@ -891,3 +891,9 @@ Replaces v3/v4 hiring prompts and the 13 Oct stage order. Keeps: proof page, spe
 - [x] Contact sheet + image list, /admin/social-approval, publisher handles Facebook-only and Instagram-only posts, publish.
 - [ ] Waiting on Justin: approve the 14 drafts at /admin/social-approval; LinkedIn Zap still sends no confirmation back; Nextdoor has no posting connection.
 - [ ] After approval: same pipeline for Dec 16 → Jan 11. Reels need real footage and video publishing (not built).
+
+# Weekly social queue + brand check — Dec 16
+- [x] Removed "car care is coming soon" from Google Dec 22 and Nextdoor Dec 26 (data + scripts/social-v4/content.json).
+- [x] Filled Dec 17–30 from the reserve: Google Business Profile 8 days, Nextdoor 6 days (10:23 AM ET, rule checks clean).
+- [ ] Waiting on Justin: LinkedIn (7 empty days) and Facebook + Instagram (5 empty days) — the only reserve is the set he put on hold Dec 11; release it or approve new v4 posts.
+- [ ] Waiting on Justin: the post checks still require "coming soon" whenever car care is named; changing them is a code change.
