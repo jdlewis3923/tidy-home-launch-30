@@ -7,7 +7,7 @@ import { reportCandidateFailure, type CandidateFailure } from './candidate-failu
 const BENIGN_STATUS = new Set([401, 405]);
 
 export function reportCandidateSurface(surface: CandidateFailure['surface']) {
-  const original = Deno.serve.bind(Deno);
+  const original = Deno.serve.bind(Deno) as (...args: any[]) => unknown;
   // deno-lint-ignore no-explicit-any
   (Deno as any).serve = (...args: any[]) => {
     const i = args.findIndex((a) => typeof a === 'function');

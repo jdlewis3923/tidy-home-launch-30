@@ -1089,14 +1089,14 @@ async function handleSubscriptionUpdated(stripe: Stripe, supabase: any, event: S
     ? JSON.parse(sub.metadata.services_json) as Array<{ service: string; size?: number; frequency?: string }>
     : [];
   const planLines = await loadPlanLines(supabase, sub.metadata as Record<string, string>);
-  const isYearly = sub.items.data.some((item) => item.price.recurring?.interval === 'year');
+  const isYearly = sub.items.data.some((item: Stripe.SubscriptionItem) => item.price.recurring?.interval === 'year');
   // Annual plans charge 12 × monthly × 0.90 up front; the stored monthly
   // total stays the plan-line monthly equivalent so per-visit math, credits
   // and displays never see the lump sum.
   const monthlyTotalCents = isYearly && planLines.length > 0
     ? planLines.reduce((sum, line) => sum + Number(line.monthly_cents ?? 0), 0)
     : sub.items.data.reduce(
-        (sum, item) => sum + (item.price.unit_amount ?? 0) * (item.quantity ?? 1),
+        (sum: number, item: Stripe.SubscriptionItem) => sum + (item.price.unit_amount ?? 0) * (item.quantity ?? 1),
         0,
       );
   const currentPeriodStart = resolveStripeCurrentPeriodStart(sub);

@@ -31,7 +31,7 @@ async function linkFor(db:MapDB,m:MapMessage,kind:string):Promise<string>{
   if(!m.reservation_id)throw new Error('No unique existing reservation matched; Justin must review');
   const {data,error}=await db.from('reservations').select('invite_token,status').eq('id',m.reservation_id).eq('is_test_row',m.is_test).maybeSingle();
   if(error||!data?.invite_token||!['reserved','invited'].includes(data.status))throw new Error('Existing confirmation link unavailable; Justin must review');
-  return `${site}/reserve/confirm/${encodeURIComponent(data.invite_token)}`;
+  return `${site}/reserve/confirm/${encodeURIComponent(String(data.invite_token))}`;
  }
  if(!m.member_id)throw new Error('No unique member matched; Justin must review');
  return `${site}${kind==='billing'?'/billing':kind==='cancel'?'/account':'/dashboard/schedule'}`;
@@ -54,7 +54,7 @@ async function consent(db:MapDB,m:MapMessage,channel:string):Promise<{blocked:bo
  }
  const {data,error}=await db.from('contacts').select('sms_stopped,email_suppressed,sms_marketing,email_marketing').eq('id',m.contact_id).maybeSingle();
  if(error||!data)throw new Error('Caller consent check unavailable');
- return {blocked:channel==='sms'?data.sms_stopped:data.email_suppressed,allowed:channel==='sms'?data.sms_marketing:data.email_marketing};
+ return {blocked:channel==='sms'?data.sms_stopped===true:data.email_suppressed===true,allowed:channel==='sms'?data.sms_marketing===true:data.email_marketing===true};
 }
 /**
  * Saves the caller's founding spot as a phone sign-up through assisted-reservation (the owner's own door),
@@ -141,7 +141,8 @@ export async function maintainMap(db:MapDB):Promise<{checked:number;pending:numb
  // Never retry a worker that might have sent before stopping.
  await must(await db.from('map_actions').update({state:'uncertain',error_message:'Worker ended without a receipt'}).eq('state','claimed').lt('claimed_at',cutoff));
  const {data:due,error}=await db.from('map_actions').select('message_id').in('state',['pending','failed']).lte('due_at',now.toISOString()).limit(100);if(error)throw new Error('MAP retry read failed');
- for(const id of [...new Set((due??[]).map(a=>a.message_id))])await processMapMessage(db,id);
+ const messageIds=(due??[]).map(a=>a.message_id).filter((value):value is string=>typeof value==='string');
+ for(const id of [...new Set(messageIds)])await processMapMessage(db,id);
  const {data:stale,error:staleError}=await db.from('map_messages').select('*').eq('is_test',false).in('status',['new','failed']).lt('created_at',cutoff).limit(100);if(staleError)throw new Error('MAP stale check failed');
  for(const m of stale??[])await mapOwnerAlert(db,m as MapMessage,'urgent');
  const {data:inventory,error:inventoryError}=await db.from('map_source_inventory').select('*').eq('is_test',false).is('checked_at',null).lt('source_day',now.toISOString().slice(0,10));if(inventoryError)throw new Error('MAP source inventory unavailable');
@@ -149,7 +150,7 @@ export async function maintainMap(db:MapDB):Promise<{checked:number;pending:numb
   const ids=Array.isArray(source.message_ids)?source.message_ids.filter((x:unknown):x is string=>typeof x==='string'):[];
   const {data:found,error:foundError}=await db.from('map_messages').select('message_key').eq('channel','email').eq('is_test',false).in('message_key',ids.map(id=>`email:${id}`));if(foundError)throw new Error('MAP source reconciliation unavailable');
   const have=new Set((found??[]).map(m=>m.message_key));const missing=ids.filter(id=>!have.has(`email:${id}`));
-  await must(await db.from('map_source_inventory').update({checked_at:now.toISOString(),missing_ids:missing}).eq('source',source.source).eq('source_day',source.source_day).eq('is_test',false));
+  await must(await db.from('map_source_inventory').update({checked_at:now.toISOString(),missing_ids:missing}).eq('source',String(source.source)).eq('source_day',String(source.source_day)).eq('is_test',false));
   if(missing.length)await must(await db.from('admin_alerts').upsert({alert_type:'map_reconciliation',level:'critical',category:'operations',tier:'urgent',title:`MAP intake mismatch: ${missing.length} missing`,body:`Source ${source.source}, ${source.source_day}: ${source.expected_count} received emails, ${ids.length-missing.length} rows matched.`,action_url:'/admin/map-inbox',dedupe_key:`map:reconcile:${source.source}:${source.source_day}`},{onConflict:'dedupe_key',ignoreDuplicates:true}));
  }
  return {checked:(due??[]).length,pending:(stale??[]).length};

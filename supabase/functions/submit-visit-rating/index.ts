@@ -67,7 +67,8 @@ function bearer(req: Request): string {
 /** Signed-in user id, or null. The anon publishable key is also sent as a
  *  bearer token by supabase-js; getUser rejects it, which is what we want. */
 async function callerUserId(
-  admin: ReturnType<typeof createClient>,
+  // deno-lint-ignore no-explicit-any
+  admin: any,
   req: Request,
 ): Promise<string | null> {
   const token = bearer(req);

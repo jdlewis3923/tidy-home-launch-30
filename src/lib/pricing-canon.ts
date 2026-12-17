@@ -463,11 +463,12 @@ export function contractorVisitPay(args: {
   const tier = args.tier ?? 1;
   if (args.service === 'cleaning' && args.size >= 4) return withTier(CLEANING_BASE_PAY[args.size], tier);
   if (args.size > 3) throw new Error('invalid_service_size');
+  const size = args.size as CanonSize;
   if (args.service === 'detailing') {
-    const pay = CONTRACTOR_SHINE_PAY[args.size];
+    const pay = CONTRACTOR_SHINE_PAY[size];
     return withTier(args.shineVisit === 'full_detail' ? pay.fullDetail : pay.maintenanceWash, tier);
   }
-  const base = CONTRACTOR_VISIT_PAY[args.service][args.size][cadenceFor(args.service, args.cadence)];
+  const base = CONTRACTOR_VISIT_PAY[args.service][size][cadenceFor(args.service, args.cadence)];
   const surcharge = args.surcharge ? CONTRACTOR_SURCHARGE_PAY[args.service] : 0;
   return withTier(base + surcharge, tier);
 }

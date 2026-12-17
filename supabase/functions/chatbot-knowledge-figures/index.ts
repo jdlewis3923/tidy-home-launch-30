@@ -18,12 +18,12 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
 
+  try {
     const { data, error } = await supabase
       .from("chatbot_knowledge")
       .select("id, updated_at, content")
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
       ["eco-safe", /eco-?safe|eco-friendly|ecológic/i], ["disinfect", /disinfect|desinfect/i], ["bagged clippings", /(bag(ged|ging)?|embols)[^.]{0,40}(clipping|grama)|clippings?[^.]{0,40}\bbag/i],
       ["bundle discount", /bundle discount/i], ["redo credit", /credit instead of|crédito en lugar/i]];
     const negated = (x: string) => /\b(never|no|not|nunca|sin|ni)\b/i.test(x);
-    const onboarding_hits = (mods ?? []).flatMap((m) => `${m.title}. ${m.body_md}`.split(/(?<=[.!?])\s+|\n+/)
+    const onboarding_hits = (mods ?? []).flatMap((m: { slug: string; body_md: string; title: string }) => `${m.title}. ${m.body_md}`.split(/(?<=[.!?])\s+|\n+/)
       .flatMap((x) => drift.filter(([, re]) => re.test(x) && !negated(x)).map(([term]) => ({ slug: m.slug, term }))));
 
     return new Response(
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
       ["eco-safe", /eco-?safe|eco-friendly|ecológic/i], ["disinfect", /disinfect|desinfect/i], ["bagged clippings", /(bag(ged|ging)?|embols)[^.]{0,40}(clipping|grama)|clippings?[^.]{0,40}\bbag/i],
       ["bundle discount", /bundle discount/i], ["redo credit", /credit instead of|crédito en lugar/i]];
     const negated = (x: string) => /\b(never|no|not|nunca|sin|ni)\b/i.test(x);
-    const onboarding_hits = (mods ?? []).flatMap((m) => `${m.title}. ${m.body_md}`.split(/(?<=[.!?])\s+|\n+/)
+    const onboarding_hits = (mods ?? []).flatMap((m: { slug: string; body_md: string; title: string }) => `${m.title}. ${m.body_md}`.split(/(?<=[.!?])\s+|\n+/)
       .flatMap((x) => drift.filter(([, re]) => re.test(x) && !negated(x)).map(([term]) => ({ slug: m.slug, term }))));
 
     return new Response(

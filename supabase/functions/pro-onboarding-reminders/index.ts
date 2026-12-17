@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
   if (!(await isCronAuthorized(req))) {
     const auth = await requireServiceOrAdmin(req);
-    if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
+    if (auth.ok === false) return jsonResponse({ error: auth.error }, auth.status);
   }
 
   const now = Date.now();
@@ -51,12 +51,13 @@ Deno.serve(async (req) => {
     .is('all_set_sent_at', null);
 
   if (error) {
-    console.error('[pro-onboarding-reminders] query failed', error.message);
-    return jsonResponse({ ok: false, error: 'query_failed', message: error.message }, 500);
+    const message = error!.message;
+    console.error('[pro-onboarding-reminders] query failed', message);
+    return jsonResponse({ ok: false, error: 'query_failed', message }, 500);
   }
 
   for (const row of applicants ?? []) {
-    const rec = await loadFive(admin, row.id, { mintTokens: true }).catch(() => null);
+    const rec = (await loadFive(admin, row.id, { mintTokens: true }).catch(() => null))!;
     if (!rec) continue;
     const name = `${row.first_name ?? ''} ${row.last_name ?? ''}`.trim() || 'This Pro';
     const doneCount = FIVE_KEYS.length - rec.missing.length;

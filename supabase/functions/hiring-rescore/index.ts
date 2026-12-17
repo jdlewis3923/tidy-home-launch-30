@@ -9,7 +9,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
-import { scoreApplicant } from '../_shared/hiring/score.ts';
+import { scoreApplicant, type ScoreInput } from '../_shared/hiring/score.ts';
 
 const HUMAN_STATES = new Set([
   'texted', 'follow_up_due', 'followed_up', 'replied', 'call_booked',
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
 
   let updated = 0;
   const failures: string[] = [];
-  for (const row of data ?? []) {
+  for (const row of (data ?? []) as Array<ScoreInput & { id: string; score_overridden?: boolean }>) {
     const r = scoreApplicant({
       service: row.service,
       city_or_zip: row.city_or_zip ?? row.zip,

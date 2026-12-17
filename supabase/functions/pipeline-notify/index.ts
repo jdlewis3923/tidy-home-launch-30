@@ -22,6 +22,7 @@ import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { loadFive, ensureContractToken } from '../_shared/pro-five.ts';
 import { loadLaunchConfig } from '../_shared/launch-config.ts';
 import type { BrevoAttachment } from '../_shared/brevo-send.ts';
+import type { LaunchScope } from '../_shared/launch.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -81,13 +82,15 @@ Deno.serve(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   return jsonResponse({ ok: true, skipped: 'legacy_hiring_retired' });
   const auth = await requireServiceOrAdmin(req);
-  if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
+  if (auth.ok === false) return jsonResponse({ error: auth.error }, auth.status);
   const { applicant_id, event, slot, step } = await req.json().catch(() => ({}));
   if (typeof applicant_id !== 'string' || typeof event !== 'string') return jsonResponse({ error: 'applicant_id and event required' }, 400);
 
-  const { data: p } = await admin.from('contractor_pipeline').select('*').eq('applicant_id', applicant_id).maybeSingle();
-  const { data: a } = await admin.from('applicants').select('id, first_name, email, phone, contract_token, is_test_row').eq('id', applicant_id).maybeSingle();
-  if (!p || !a) return jsonResponse({ error: 'not_found' }, 404);
+  const { data: pipelineRow } = await admin.from('contractor_pipeline').select('*').eq('applicant_id', applicant_id).maybeSingle();
+  const { data: applicantRow } = await admin.from('applicants').select('id, first_name, email, phone, contract_token, is_test_row').eq('id', applicant_id).maybeSingle();
+  if (!pipelineRow || !applicantRow) return jsonResponse({ error: 'not_found' }, 404);
+  const p = pipelineRow!;
+  const a = applicantRow!;
   const { data: hireReadyJob } = await admin.from('hire_ready_invite_jobs').select('language').eq('applicant_id', applicant_id).eq('kind', 'invite').maybeSingle();
   const hireReadyPhone = !!hireReadyJob && !!p.apply_submitted_at;
   if (p.is_test || a.is_test_row) return jsonResponse({ ok: true, skipped: 'test_candidate' });
@@ -140,7 +143,8 @@ Deno.serve(async (req) => {
         await dashboardWarning(`Spanish one-pager missing for ${role.en}`, `one_pager_es_missing:${p.service}`, applicant_id);
       }
       if (!doc) await dashboardWarning(`One-pager missing for ${role.en} — ${a.first_name ?? 'a candidate'} got the proof link without it`, `one_pager_missing:${p.service}:${applicant_id}`, applicant_id);
-      if (doc) { attachment.push({ url: doc.url, name: doc.name }); extraSms = lang === 'es' ? `\nDetalles del puesto: ${doc.url}` : `\nRole details: ${doc.url}`; }
+      const attachmentDoc = doc;
+      if (attachmentDoc) { attachment.push({ url: attachmentDoc.url, name: attachmentDoc.name }); extraSms = lang === 'es' ? `\nDetalles del puesto: ${attachmentDoc.url}` : `\nRole details: ${attachmentDoc.url}`; }
       sms = lang === 'es'
         ? `Hola ${first}, soy Justin de Tidy. Gracias por la llamada. Siguiente paso: muéstranos tu equipo. Toma unos 10 minutos desde tu teléfono: ${proofUrl}. Adjunto los detalles del puesto. Todavía no hay nada que firmar.`
         : `Hi ${first}, it's Justin from Tidy. Great talking with you. Next step: show us your equipment. It takes about 10 minutes on your phone: ${proofUrl}. The role details are attached. Nothing to sign yet.`;
@@ -160,8 +164,10 @@ Deno.serve(async (req) => {
   } else if (event === 'proof_rejected') {
     if (!proofUrl) return jsonResponse({ error: 'no_proof_token' }, 409);
     const { data: it } = await admin.from('pipeline_proof_items').select('reject_reason, reject_note').eq('applicant_id', applicant_id).eq('slot', slot ?? '').maybeSingle();
-    const reason = it?.reject_reason ? (lang === 'es' ? REASON_ES[it.reject_reason] ?? it.reject_reason : it.reject_reason) : '';
-    const note = it?.reject_note ? ` (${it.reject_note})` : '';
+    const rejectReason = it?.reject_reason;
+    const rejectNote = it?.reject_note;
+    const reason = rejectReason ? (lang === 'es' ? REASON_ES[rejectReason] ?? rejectReason : rejectReason) : '';
+    const note = rejectNote ? ` (${rejectNote})` : '';
     // Re-arm the link for 14 days; the page shows ONLY rejected items.
     await admin.from('contractor_pipeline').update({ proof_token_expires_at: new Date(Date.now() + 14 * 86400_000).toISOString() }).eq('applicant_id', applicant_id);
     sms = lang === 'es'
@@ -223,13 +229,14 @@ Deno.serve(async (req) => {
     if (hireReadyPhone) {
       const en = `Hi ${first}, it's Justin from Tidy. Thanks for submitting your application! Pick a time for your 30-minute phone screen, Monday-Friday: ${bookUrl}. We'll call you. No in-person interviews this week.`;
       const es = `Hola ${first}, soy Justin de Tidy. ¡Gracias por enviar tu solicitud! Elige un horario para tu llamada de 30 minutos, de lunes a viernes: ${bookUrl}. Te llamaremos nosotros. Esta semana no habrá entrevistas en persona.`;
-      sms = hireReadyJob.language === 'bilingual' ? `${en}\n\n${es}` : lang === 'es' ? es : en;
+      sms = hireReadyJob?.language === 'bilingual' ? `${en}\n\n${es}` : lang === 'es' ? es : en;
       subject = lang === 'es' ? 'Elige el horario de tu llamada de 30 minutos' : 'Pick a time for your 30-minute phone screen';
     }
     html = `<p>${esc(sms)}</p>`;
   } else if (event === 'slot_reminder') {
     const { data: s } = await admin.from('hiring_slots').select('kind, starts_at').eq('id', slot ?? '').maybeSingle();
-    const when = s?.starts_at ? new Date(s.starts_at).toLocaleString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '';
+    const startsAt = s?.starts_at;
+    const when = startsAt ? new Date(startsAt).toLocaleString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '';
     if (s?.kind === 'in_person') {
       sms = lang === 'es'
         ? `Hola ${first}, soy Justin de Tidy. Te veo ${when}. La dirección te llega por separado. Responde CONFIRM para confirmar.`
@@ -266,8 +273,8 @@ Deno.serve(async (req) => {
     const five = await loadFive(admin, applicant_id, { mintTokens: true }).catch(() => null);
     const badge = five?.urls.photo ?? `${SITE}/pro/login`;
     const cfg = await loadLaunchConfig(admin).catch(() => null);
-    const scope = p.service === 'car_care' ? 'car_care' : p.service;
-    const start = (cfg?.[scope as string] as { first_visit_date?: string } | undefined)?.first_visit_date ?? null;
+    const scope: LaunchScope = p.service === 'car_care' ? 'car' : p.service === 'lawn' ? 'lawn' : 'cleaning';
+    const start = cfg?.[scope]?.first_visit_date ?? null;
     const days = (p.service_days ?? []).map((d: string) => DAY[d.slice(0, 3).toLowerCase()]?.[lang] ?? d).join(', ');
     const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     const daysTxt = days || (lang === 'es' ? 'te los confirmamos esta semana' : "we'll confirm them this week");

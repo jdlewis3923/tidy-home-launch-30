@@ -364,7 +364,7 @@ Deno.serve(async (req) => {
           await res.text().catch(() => '');
           // This ID records Zap acceptance ONLY, not email delivery. A provider
           // receipt remains necessary to establish actual delivery downstream.
-          return { sent: res.ok, status: res.status, messageId: res.ok ? `zap-accepted:${token}` : null, reason: res.ok ? undefined : 'http_error' };
+          return { sent: res.ok, status: res.status, messageId: res.ok ? `zap-accepted:${token}` : null, reason: res.ok ? undefined : 'http_error', alreadySent: false };
         };
         const sent = key && email
           ? await deliverEmailOnce(restEmailDeliveryStore(SUPABASE_URL, SERVICE_KEY, vendorFetch), `${key}:${email.trim().toLowerCase()}`, email, dispatch)

@@ -107,10 +107,11 @@ Deno.serve(async (req) => {
     const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: { headers: { Authorization: auth } },
     });
-    const { data: claims, error: claimsErr } = await userClient.auth.getClaims(token);
-    if (claimsErr || !claims?.claims?.sub) return jsonResponse({ ok: false, error: 'invalid_jwt' }, 401);
+    const { data: authData, error: claimsErr } = await userClient.auth.getUser(token);
+    const userId = authData?.user?.id;
+    if (claimsErr || !userId) return jsonResponse({ ok: false, error: 'invalid_jwt' }, 401);
     const { data: roleRow } = await admin
-      .from('user_roles').select('role').eq('user_id', claims.claims.sub as string).eq('role', 'admin').maybeSingle();
+      .from('user_roles').select('role').eq('user_id', userId).eq('role', 'admin').maybeSingle();
     authorized = Boolean(roleRow);
   }
 
