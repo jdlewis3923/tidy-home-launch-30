@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
   <head>
     <script>
       // Returning members: start the remembered phone dashboard photo before the app script runs.
       try{var h=localStorage.getItem('tidy:hero-src');if(h&&/^https:\/\//.test(h)&&location.pathname==='/dashboard'&&innerWidth<768){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.href=h;l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}catch(e){}
     </script>
     <meta charset="UTF-8" />
+    <!-- The site has its own English/Español switch. Browser auto-translate (Chrome/Edge) rewrites text nodes React owns and crashes the page (removeChild NotFoundError), so it is turned off. -->
+    <meta name="google" content="notranslate" />
     <link rel="preconnect" href="https://vcdhpsfuilrrrqfhfsjt.supabase.co" crossorigin />
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />

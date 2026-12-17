@@ -24,6 +24,23 @@ window.addEventListener("unhandledrejection", (e) => {
   }
 });
 
+
+// Safety net: if a browser translator or extension still rewrites the page, React can
+// try to remove/insert a node that was moved, throwing NotFoundError and blanking the
+// screen. Ignore those impossible moves instead of crashing (well-known React workaround).
+if (typeof Node === "function" && Node.prototype) {
+  const origRemove = Node.prototype.removeChild;
+  Node.prototype.removeChild = function <T extends Node>(this: Node, child: T): T {
+    if (child.parentNode !== this) return child;
+    return origRemove.call(this, child) as T;
+  };
+  const origInsert = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function <T extends Node>(this: Node, newNode: T, ref: Node | null): T {
+    if (ref && ref.parentNode !== this) return newNode;
+    return origInsert.call(this, newNode, ref) as T;
+  };
+}
+
 const root = document.getElementById('root');
 // The main sheet loads without blocking first paint (see vite.config.ts); render once it applies.
 const mainCss = document.querySelector<HTMLLinkElement>("link[data-tidy-main-css]");
