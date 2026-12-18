@@ -6,6 +6,9 @@
  */
 export const FOUNDING_OFFER_V2 = false;
 
+/** v3 first screen (owner, Dec 18 2026). Off until Justin approves the preview at /founding?hero=v3. */
+export const FOUNDING_HERO_V3 = false;
+
 export const FOUNDING_OFFER_V2_COPY = {
   en: { lead: "Founding Home:", items: ["$50 off your first month", "Love your first visit or it's free", "Your rate never goes up", "Founding rates end January 10"] },
   es: { lead: "Hogar Fundador:", items: ["$50 de descuento en tu primer mes", "Si no te encanta tu primera visita, es gratis", "Tu precio nunca sube", "Los precios de fundador terminan el 10 de enero"] },

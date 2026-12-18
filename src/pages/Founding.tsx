@@ -3,7 +3,8 @@ import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { PRICE_STEP_LINE } from "@/lib/referralShare";
 import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
-import { FOUNDING_OFFER_V2, FOUNDING_OFFER_V2_COPY } from "@/lib/foundingOffer";
+import { FOUNDING_OFFER_V2, FOUNDING_OFFER_V2_COPY, FOUNDING_HERO_V3 } from "@/lib/foundingOffer";
+import FoundingHeroV3 from "@/components/founding/FoundingHeroV3";
 import { clearFoundingShell, staticAdOtherTapped, staticAdShownMs, takeStaticAdPick } from "@/lib/adFirstShell";
 import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
@@ -325,6 +326,8 @@ export default function Founding() {
   const { t, language, setLanguage } = useLanguage();
   const isPageOpen = usePageOpen();
   const [params] = useSearchParams();
+  const heroV3 = FOUNDING_HERO_V3 || params.get("hero") === "v3";
+  const heroV3Offer = FOUNDING_OFFER_V2 || params.get("hero") === "v3";
   const urlSrc = params.get("src") ?? "";
   const [s, setS] = useState<State>(() => {
     try {
@@ -844,6 +847,24 @@ export default function Founding() {
         </div>}
       </AdFirstScreen>}
       {giveaway && adFirst && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
+      {heroV3 && s.step === "zip" ? <FoundingHeroV3
+        lang={lang}
+        prices={{ cleaning: AD_FROM.cleaning, lawn: AD_FROM.lawn, car: CAR_FROM }}
+        photos={{ cleaning: livingRoom, lawn: tropicalLawn, car: suvThumb, hero: <picture>{heroSources(HERO_LIT)}<img src={exteriorSmall} srcSet={HERO_LIT.webp} sizes="(max-width: 640px) 100vw, 62vw" alt="" width={1536} height={1024} loading="eager" fetchPriority="high" /></picture> }}
+        phoneDisplay={PHONE_DISPLAY}
+        phoneTel={PHONE_TEL}
+        showOffer={heroV3Offer}
+        cap={FOUNDING_CAP}
+        firstVisits={FIRST_VISITS_LINE[lang]}
+        ratingLine={listing ? <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><Stars lang={lang} /> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a> : null}
+        reviews={<FoundingReviewStrip reviews={heroReviews} lang={lang} />}
+        served={FOUNDING_ZIPS}
+        onZip={(z, source) => { track("hero_zip_tap", { zip: z, source: `v3-${source}` }); go("services", { zip: z }); }}
+        onOtherZip={(z) => { setOtherZip(z); track("hero_zip_other", { zip: z }); quoteCardRef.current?.querySelector('details.founding-other-zip')?.setAttribute('open', ''); quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+        onFaq={() => openFaq('hero-v3')}
+        onReviews={() => document.getElementById('fh3-reviews')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        onHowItWorks={() => quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+      /> :
       <header className="founding-landing-hero text-primary-foreground">
         <div className="founding-hero-stage">
           {/* The bright lit photo is the base, always. Motion adds layers over it; reduced motion gets the still. */}
@@ -894,7 +915,7 @@ export default function Founding() {
             <p className="founding-first-visits" data-testid="founding-first-visits">{FIRST_VISITS_LINE[lang]}</p>
           </div>
         </div>
-      </header>
+      </header>}
 
       {s.step !== "zip" && <TrustMarquee lang={lang} />}
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
