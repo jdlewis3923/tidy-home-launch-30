@@ -31,9 +31,10 @@ export function welcomeLine(first: string, number: number | null, cap: number, l
 }
 
 /** Step titles as [before, key word, after]; the key word carries the yellow swash. */
-export function stepTitle(step: Exclude<CardStep, "done">, lang: Lang, lawnOnly = false): [string, string, string] {
+export function stepTitle(step: Exclude<CardStep, "done">, lang: Lang, lawnOnly = false, carOnly = false): [string, string, string] {
   const es = lang === "es";
   if (step === "services") return es ? ["Lo que ", "atendemos", ""] : ["What we'll ", "handle", ""];
+  if (step === "sizes" && carOnly) return es ? ["Tu ", "auto", ""] : ["Your ", "car", ""];
   if (step === "sizes") return lawnOnly ? (es ? ["Tu grama, ", "a escala", ""] : ["Your lawn, ", "to scale", ""]) : (es ? ["Tu hogar, ", "a escala", ""] : ["Your home, ", "to scale", ""]);
   if (step === "price") return es ? ["Tu ", "membresía", ""] : ["Your ", "membership", ""];
   return es ? ["", "Asegura", " tu lugar"] : ["", "Claim", " your spot"];

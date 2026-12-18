@@ -47,7 +47,7 @@ export default function FoundingSizeEditor(p: Props) {
   };
   const lang = es ? 'es' : 'en';
   return <div className="founding-size-editor fz">
-    <StepTitle index={3} label={local('Size', 'Tamaño')} parts={stepTitle('sizes', lang, !selected.includes('cleaning'))} lang={lang} sub={es ? `Cuéntanos sobre tu ${subjectLine}. Nosotros nos encargamos del resto.` : `Tell us about your ${subjectLine}. We'll handle the rest.`}>
+    <StepTitle index={3} label={local('Size', 'Tamaño')} parts={stepTitle('sizes', lang, !selected.includes('cleaning'), selected.length > 0 && selected.every(x => x === 'detailing'))} lang={lang} sub={es ? `Cuéntanos sobre tu ${subjectLine}. Nosotros nos encargamos del resto.` : `Tell us about your ${subjectLine}. We'll handle the rest.`}>
       {p.header}
     </StepTitle>
     {p.header && <p className="fz-or"><span>{FLOW.orPick[lang]}</span></p>}

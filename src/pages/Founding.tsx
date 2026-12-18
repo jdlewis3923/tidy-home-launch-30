@@ -984,7 +984,7 @@ export default function Founding() {
             {s.step === "sizes" && services.length > 0 && (
               <FoundingSizeEditor language={language} services={services} bathrooms={s.baths}
                 frequencyFor={frequencyFor} sizeFor={sizeForEditor}
-                header={<AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} />}
+                header={services.every(x => x === "detailing") ? undefined : <AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} />}
                 effectiveCleaning={cleanSize}
                 onSize={(service, size) => { if (size !== sizeForEditor(service) && sizeReselect.current(service)) track("size_reselect", { service, count: 2 }); set({ edited: true, ...(service === 'cleaning' ? { cleaningRange: size, bathsSet: false, ...(typeof size === 'number' ? { baths: typicalBaths(size) } : {}) } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] }); }}
                 onCadence={(service, cadence) => { if (service !== 'detailing') set({ edited: true, cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
