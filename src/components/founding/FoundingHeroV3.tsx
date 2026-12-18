@@ -78,9 +78,7 @@ export default function FoundingHeroV3(p: Props) {
   }, []);
 
   return (
-    <header className="fh3 text-primary-foreground" data-testid="founding-hero-v3">
-      <div className="fh3-photo" aria-hidden="true">{p.photos.hero}</div>
-      <div className="fh3-shade" aria-hidden="true" />
+    <header className="fh3" data-testid="founding-hero-v3">
       <div className="fh3-inner">
         <div className="fh3-top">
           <div className="fh3-brand"><TidyLogo size="md" priority /><Wordmark tagOnly className="fh3-wordmark" /></div>
@@ -96,10 +94,13 @@ export default function FoundingHeroV3(p: Props) {
           </div>
         </div>
 
-        <div className="fh3-head">
-          <h1 className="fh3-title"><span>{es ? "Más vida." : "More life."}</span><span className="fh3-accent">{es ? "Menos tareas." : "Less chores."}</span></h1>
-          <p className="fh3-eyebrow">{es ? "CASA. GRAMA. AUTO. UNA MEMBRESÍA." : "HOME. LAWN. CAR. ONE MEMBERSHIP."}</p>
-          <p className="fh3-sub">{es ? "Limpieza del hogar, cuidado de la grama y del auto profesionales en un solo plan sencillo." : "Professional home cleaning, lawn care and car care on one simple plan."}</p>
+        <div className="fh3-hero">
+          <div className="fh3-head">
+            <h1 className="fh3-title"><span>{es ? "Más vida." : "More life."}</span><span className="fh3-accent">{es ? "Menos tareas." : "Less chores."}</span></h1>
+            <p className="fh3-eyebrow">{es ? "CASA. GRAMA. AUTO. UNA MEMBRESÍA." : "HOME. LAWN. CAR. ONE MEMBERSHIP."}</p>
+            <p className="fh3-sub">{es ? "Limpieza del hogar, cuidado de la grama y del auto profesionales en un solo plan sencillo." : "Professional home cleaning, lawn care and car care on one simple plan."}</p>
+          </div>
+          <div className="fh3-photo" aria-hidden="true">{p.photos.hero}<span className="fh3-photo-chip"><Check aria-hidden="true" />{es ? "Casa, grama y auto: listos." : "Home, lawn and car: handled."}</span></div>
         </div>
 
         <div className={`fh3-action${p.showOffer ? "" : " no-offer"}`}>
