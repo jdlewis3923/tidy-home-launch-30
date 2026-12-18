@@ -130,6 +130,20 @@ export default function FoundingHeroV3(p: Props) {
             <h1 className="fh3-title"><span>{es ? "Más vida." : "More life."}</span><span className="fh3-accent">{es ? "Menos tareas." : "Less chores."}</span></h1>
             <p className="fh3-eyebrow">{es ? "CASA. GRAMA. AUTO. UNA MEMBRESÍA." : "HOME. LAWN. CAR. ONE MEMBERSHIP."}</p>
             <p className="fh3-sub">{es ? "Limpieza del hogar, cuidado de la grama y del auto profesionales en un solo plan sencillo." : "Professional home cleaning, lawn care and car care on one simple plan."}</p>
+            <form className="fh3-step" ref={stepRef} onSubmit={submit} aria-labelledby="fh3-step-title">
+              <div className="fh3-step-head"><span className="fh3-step-badge">{es ? "PASO 1" : "STEP 1"}</span><h2 id="fh3-step-title">{es ? "EMPIEZA AQUÍ" : "GET STARTED"}</h2></div>
+              <p className="fh3-step-copy">{es ? "Escribe tu código postal para ver tu oferta de fundador y disponibilidad." : "Enter your ZIP code to see your founding offer and availability."}</p>
+              <div className={`fh3-zip${bad ? " is-bad" : ""}`}>
+                <MapPin aria-hidden="true" />
+                <input ref={inputRef} id="fh3-zip" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder={es ? "Tu código postal" : "Enter your ZIP code"} aria-label={es ? "Tu código postal" : "Your ZIP code"} value={zip} onChange={e => { setZip(e.target.value.replace(/\D/g, "")); setBad(false); }} data-testid="fh3-zip-input" />
+                <button type="submit" data-testid="fh3-continue">{es ? "Continuar" : "Continue"}<ArrowRight aria-hidden="true" /></button>
+              </div>
+              <div className="fh3-chips" role="group" aria-label={es ? "O toca tu zona" : "Or tap your area"}>
+                <span>{es ? "O toca tu zona:" : "Or tap your area:"}</span>
+                {AREAS.map(([z, area]) => <button key={z} type="button" onClick={() => p.onZip(z, "chip")} aria-label={`${z} ${area}`}><b>{area}</b> {z}</button>)}
+              </div>
+              <p className="fh3-step-fine">{es ? "Reserva gratis, sin tarjeta." : "Reserve free, no card."} · {p.firstVisits}</p>
+            </form>
           </div>
           <div className="fh3-photo">
             {p.video ? <video className="fh3-video" src={p.video.loop} poster={p.video.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /> : p.photos.hero}
@@ -138,23 +152,9 @@ export default function FoundingHeroV3(p: Props) {
           </div>
         </div>
 
-        <div className={`fh3-action${p.showOffer ? "" : " no-offer"}`}>
-          <form className="fh3-step" ref={stepRef} onSubmit={submit} aria-labelledby="fh3-step-title">
-            <div className="fh3-step-head"><span className="fh3-step-badge">{es ? "PASO 1" : "STEP 1"}</span><h2 id="fh3-step-title">{es ? "EMPIEZA AQUÍ" : "GET STARTED"}</h2></div>
-            <p className="fh3-step-copy">{es ? "Escribe tu código postal para ver tu oferta de fundador y disponibilidad." : "Enter your ZIP code to see your founding offer and availability."}</p>
-            <div className={`fh3-zip${bad ? " is-bad" : ""}`}>
-              <MapPin aria-hidden="true" />
-              <input ref={inputRef} id="fh3-zip" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder={es ? "Tu código postal" : "Enter your ZIP code"} aria-label={es ? "Tu código postal" : "Your ZIP code"} value={zip} onChange={e => { setZip(e.target.value.replace(/\D/g, "")); setBad(false); }} data-testid="fh3-zip-input" />
-              <button type="submit" data-testid="fh3-continue">{es ? "Continuar" : "Continue"}<ArrowRight aria-hidden="true" /></button>
-            </div>
-            <div className="fh3-chips" role="group" aria-label={es ? "O toca tu zona" : "Or tap your area"}>
-              <span>{es ? "O toca tu zona:" : "Or tap your area:"}</span>
-              {AREAS.map(([z, area]) => <button key={z} type="button" onClick={() => p.onZip(z, "chip")} aria-label={`${z} ${area}`}><b>{area}</b> {z}</button>)}
-            </div>
-            <p className="fh3-step-fine">{es ? "Reserva gratis, sin tarjeta." : "Reserve free, no card."} · {p.firstVisits}</p>
-          </form>
+        <div className="fh3-action">
 
-          {p.showOffer && <aside className="fh3-offer" aria-labelledby="fh3-offer-title" data-testid="fh3-offer">
+          {p.showOffer && <aside className="fh3-offer is-band" data-reveal aria-labelledby="fh3-offer-title" data-testid="fh3-offer">
             <h2 id="fh3-offer-title" className="fh3-offer-tab">{es ? "OFERTA DE FUNDADOR" : "FOUNDING OFFER"}</h2>
             <ul>
               {offer.map((item, i) => { const Icon = offerIcons[i] ?? Check; return <li key={i} className={i === offer.length - 1 ? "is-deadline" : ""}><Icon aria-hidden="true" /><span>{item}</span></li>; })}
