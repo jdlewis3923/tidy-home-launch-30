@@ -51,7 +51,7 @@ export default function FoundingHeroV3(p: Props) {
   const services = [
     { key: "cleaning", icon: Home, label: es ? "Limpieza" : "House Cleaning", line: es ? "Cada cuarto, de arriba abajo." : "Every room, top to bottom.", price: p.prices.cleaning, photo: p.photos.cleaning, alt: es ? "Sala luminosa y ordenada" : "Bright, spotless living room" },
     { key: "lawn", icon: Leaf, label: es ? "Grama" : "Lawn Care", line: es ? "Corte, bordes, poda y soplado." : "Mow, edge, trim and blow.", price: p.prices.lawn, photo: p.photos.lawn, alt: es ? "Casa blanca con grama recién cortada" : "White home with a freshly cut lawn" },
-    { key: "car", icon: CarFront, label: es ? "Cuidado del Auto" : "Car Care", line: es ? "Lavados en tu entrada. Detallado completo." : "Washed in your driveway. Fully detailed.", price: p.prices.car, photo: p.photos.car, alt: es ? "Auto blanco en una entrada con palmas" : "White car in a palm-lined driveway" },
+    { key: "car", icon: CarFront, label: es ? "Cuidado del Auto" : "Car Care", line: es ? "Lavado y detallado en casa." : "Washed and detailed at home.", price: p.prices.car, photo: p.photos.car, alt: es ? "Auto blanco en una entrada con palmas" : "White car in a palm-lined driveway" },
   ];
   const trust = [
     { icon: ShieldCheck, text: es ? "Pros Tidy con verificación de antecedentes" : "Background-checked Tidy Pros" },
