@@ -328,6 +328,7 @@ export default function Founding() {
   const [params] = useSearchParams();
   const heroV3 = FOUNDING_HERO_V3 || params.get("hero") === "v3";
   const heroV3Offer = FOUNDING_OFFER_V2 || params.get("hero") === "v3";
+  const [v3Other, setV3Other] = useState(false);
   const urlSrc = params.get("src") ?? "";
   const [s, setS] = useState<State>(() => {
     try {
@@ -860,10 +861,10 @@ export default function Founding() {
         reviews={<FoundingReviewStrip reviews={heroReviews} lang={lang} />}
         served={FOUNDING_ZIPS}
         onZip={(z, source) => { track("hero_zip_tap", { zip: z, source: `v3-${source}` }); go("services", { zip: z }); }}
-        onOtherZip={(z) => { setOtherZip(z); track("hero_zip_other", { zip: z }); quoteCardRef.current?.querySelector('details.founding-other-zip')?.setAttribute('open', ''); quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+        onOtherZip={(z) => { setOtherZip(z); setV3Other(true); track("hero_zip_other", { zip: z }); quoteCardRef.current?.querySelector('details.founding-other-zip')?.setAttribute('open', ''); quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
         onFaq={() => openFaq('hero-v3')}
         onReviews={() => document.getElementById('fh3-reviews')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-        onHowItWorks={() => quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        onHowItWorks={() => document.getElementById('fh3-why-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
       /> :
       <header className="founding-landing-hero text-primary-foreground">
         <div className="founding-hero-stage">
@@ -921,7 +922,7 @@ export default function Founding() {
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
       {s.step === "zip" && <TrustMarquee lang={lang} />}
       <main className="founding-landing-main">
-        <div className={`founding-quote-wrap ${summaryStep ? "has-member-card" : ""}`} data-step={s.step}>
+        <div className={`founding-quote-wrap ${summaryStep ? "has-member-card" : ""}`} data-step={s.step} hidden={heroV3 && s.step === "zip" && !v3Other}>
           {/* The card appears only once it has real figures: the statement on Price, the pinned bar on Reserve. */}
           {s.step === "reserve" && <MembershipCardBar d={cardData} />}
           <section ref={quoteCardRef} data-step={s.step} data-testid="founding-quote-card" data-step-dir={stepSeen.current.dir} aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>

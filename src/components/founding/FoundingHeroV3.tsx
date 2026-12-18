@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { ArrowRight, CalendarX2, CarFront, Check, Gift, Home, Leaf, LockKeyhole, MapPin, Phone, ShieldCheck, Camera, Tag, Users, Zap } from "lucide-react";
 import TidyLogo from "@/components/TidyLogo";
+import Wordmark from "@/components/brand/Wordmark";
 import LanguageToggle from "@/components/LanguageToggle";
 import { FOUNDING_OFFER_V2_COPY } from "@/lib/foundingOffer";
 import "@/styles/founding-hero-v3.css";
@@ -74,7 +75,7 @@ export default function FoundingHeroV3(p: Props) {
       <div className="fh3-shade" aria-hidden="true" />
       <div className="fh3-inner">
         <div className="fh3-top">
-          <TidyLogo size="md" priority />
+          <div className="fh3-brand"><TidyLogo size="md" priority /><Wordmark tagOnly className="fh3-wordmark" /></div>
           <nav className="fh3-nav" aria-label={es ? "Secciones" : "Sections"}>
             <button type="button" onClick={() => document.getElementById("fh3-services")?.scrollIntoView({ behavior: "smooth" })}>{es ? "Servicios" : "Services"}</button>
             <button type="button" onClick={p.onHowItWorks}>{es ? "Cómo funciona" : "How it works"}</button>
@@ -83,7 +84,7 @@ export default function FoundingHeroV3(p: Props) {
           </nav>
           <div className="fh3-top-actions">
             <a className="fh3-phone" href={p.phoneTel}><Phone aria-hidden="true" /><span>{p.phoneDisplay}</span></a>
-            <div className="fh3-lang"><LanguageToggle /></div>
+            <div className="fh3-lang founding-language"><LanguageToggle /></div>
           </div>
         </div>
 
