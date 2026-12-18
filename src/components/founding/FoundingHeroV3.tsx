@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from "react";
-import { ArrowRight, CalendarX2, CarFront, Check, Gift, Home, Leaf, LockKeyhole, MapPin, Phone, ShieldCheck, Camera, Tag, Users, Zap } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, CalendarX2, CarFront, Check, Gift, Home, Leaf, LockKeyhole, MapPin, Phone, Plus, ShieldCheck, Camera, Tag, Users, Zap } from "lucide-react";
 import TidyLogo from "@/components/TidyLogo";
 import Wordmark from "@/components/brand/Wordmark";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -49,9 +49,9 @@ export default function FoundingHeroV3(p: Props) {
     if (p.served.includes(zip)) p.onZip(zip, "typed"); else p.onOtherZip(zip);
   };
   const services = [
-    { key: "cleaning", icon: Home, label: es ? "Limpieza" : "Cleaning", price: p.prices.cleaning, photo: p.photos.cleaning, alt: es ? "Cocina limpia y luminosa" : "Bright, clean kitchen" },
-    { key: "lawn", icon: Leaf, label: es ? "Grama" : "Lawn", price: p.prices.lawn, photo: p.photos.lawn, alt: es ? "Grama cortada en Florida" : "Freshly cut Florida lawn" },
-    { key: "car", icon: CarFront, label: es ? "Cuidado del Auto" : "Car Care", price: p.prices.car, photo: p.photos.car, alt: es ? "Auto recién lavado" : "Freshly washed car" },
+    { key: "cleaning", icon: Home, label: es ? "Limpieza" : "House Cleaning", line: es ? "Cada cuarto, de arriba abajo." : "Every room, top to bottom.", price: p.prices.cleaning, photo: p.photos.cleaning, alt: es ? "Sala luminosa y ordenada" : "Bright, spotless living room" },
+    { key: "lawn", icon: Leaf, label: es ? "Grama" : "Lawn Care", line: es ? "Corte, bordes, poda y soplado." : "Mow, edge, trim and blow.", price: p.prices.lawn, photo: p.photos.lawn, alt: es ? "Casa blanca con grama recién cortada" : "White home with a freshly cut lawn" },
+    { key: "car", icon: CarFront, label: es ? "Cuidado del Auto" : "Car Care", line: es ? "Lavados en tu entrada. Detallado completo." : "Washed in your driveway. Fully detailed.", price: p.prices.car, photo: p.photos.car, alt: es ? "Auto blanco en una entrada con palmas" : "White car in a palm-lined driveway" },
   ];
   const trust = [
     { icon: ShieldCheck, text: es ? "Pros Tidy con verificación de antecedentes" : "Background-checked Tidy Pros" },
@@ -68,6 +68,14 @@ export default function FoundingHeroV3(p: Props) {
       : { icon: Zap, title: es ? "Cero riesgo" : "Zero risk", body: es ? "Reserva gratis, sin tarjeta. Nada se cobra hasta que confirmes." : "Reserve free, no card. Nothing is charged until you confirm." },
   ];
   const offerIcons = [Tag, Gift, LockKeyhole, CalendarX2];
+  const tilesRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = tilesRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") { el?.classList.add("is-in"); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add("is-in"); io.disconnect(); } }, { threshold: 0.18 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <header className="fh3 text-primary-foreground" data-testid="founding-hero-v3">
@@ -118,11 +126,15 @@ export default function FoundingHeroV3(p: Props) {
           </aside>}
         </div>
 
-        <div id="fh3-services" className="fh3-services">
-          {services.map(s => <button key={s.key} type="button" className="fh3-svc" onClick={focusZip} aria-label={`${s.label}, ${es ? "desde" : "from"} $${s.price}`}>
-            <img src={s.photo} alt={s.alt} loading="lazy" decoding="async" />
-            <span className="fh3-svc-shade" aria-hidden="true" />
-            <span className="fh3-svc-body"><s.icon aria-hidden="true" /><strong>{s.label}</strong><em>{es ? "desde" : "from"} <b>${s.price}</b>/{es ? "mes" : "mo"}</em></span>
+        <div id="fh3-services" className="fh3-services" ref={tilesRef}>
+          {services.map((s, i) => <button key={s.key} type="button" className={`fh3-tile is-${s.key}`} style={{ ["--i" as string]: i }} onClick={focusZip} aria-label={`${s.label}, ${es ? "desde" : "from"} $${s.price} ${es ? "al mes" : "a month"}`}>
+            <span className="fh3-tile-media"><img src={s.photo} alt={s.alt} loading="lazy" decoding="async" /></span>
+            <span className="fh3-tile-glass">
+              <span className="fh3-tile-kicker"><s.icon aria-hidden="true" />{es ? "Membresía Tidy" : "Tidy membership"}</span>
+              <strong>{s.label}</strong>
+              <span className="fh3-tile-line">{s.line}</span>
+              <span className="fh3-tile-foot"><span className="fh3-tile-price">{es ? "Desde" : "From"} <b>${s.price}</b><small>/{es ? "mes" : "mo"}</small></span><span className="fh3-tile-plus" aria-hidden="true"><Plus /></span></span>
+            </span>
           </button>)}
         </div>
 
