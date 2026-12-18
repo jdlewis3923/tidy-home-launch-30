@@ -193,3 +193,15 @@
   .fh3-tile-line { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .fh3-tile, .fh3-tile-media img, .fh3-tile-plus { transition: none !important; opacity: 1 !important; transform: none !important; } }
+
+/* Tiles v2.1: photo on top (subject always visible), caption panel below. */
+.fh3-tile { aspect-ratio: auto; display: flex; flex-direction: column; background: linear-gradient(180deg, #13305C 0%, #0F2A52 100%); }
+.fh3-tile::after { display: none; }
+.fh3-tile-media { position: relative; inset: auto; z-index: 0; aspect-ratio: 4 / 3; overflow: hidden; }
+.fh3-tile-media::after { content: ""; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(180deg, rgba(15,42,82,0), #13305C); }
+.fh3-tile.is-cleaning .fh3-tile-media img { object-position: 50% 62%; }
+.fh3-tile.is-lawn .fh3-tile-media img { object-position: 40% 88%; }
+.fh3-tile.is-car .fh3-tile-media img { object-position: 18% 78%; }
+.fh3-tile-glass { position: relative; left: auto; right: auto; bottom: auto; margin: -34px 14px 14px; z-index: 1; }
+@media (max-width: 980px) { .fh3-tile { aspect-ratio: auto; } }
+@media (max-width: 640px) { .fh3-tile { aspect-ratio: auto; } .fh3-tile-media { aspect-ratio: 16 / 9; } }
