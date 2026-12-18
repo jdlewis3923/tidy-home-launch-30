@@ -281,3 +281,6 @@
   .fh3-photo { aspect-ratio: 4 / 4.4; order: 2; }
   .fh3-offer.is-band ul { grid-template-columns: minmax(0, 1fr); }
 }
+.fh3-nav button, .fh3-top-cta, .fh3-phone { white-space: nowrap; }
+.fh3-top.is-scrolled .fh3-wordmark { display: none; }
+.fh3-top.is-scrolled .fh3-nav { gap: 22px; }
