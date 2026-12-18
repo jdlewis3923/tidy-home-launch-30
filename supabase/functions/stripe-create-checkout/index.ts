@@ -29,6 +29,7 @@ import { recordReferralAttribution } from "../_shared/referral-attribution.ts";
 import {
   logReferralDiscountDecision,
   resolveReferralDiscount,
+  resolveFoundingDiscount,
 } from "../_shared/referral-discount.ts";
 import {
   CAR_WASH_LOOKUP_KEYS,
@@ -604,6 +605,14 @@ Deno.serve(async (req) => {
         });
         if (referralDiscount.apply && referralDiscount.coupon) {
           sessionParams.discounts = [{ coupon: referralDiscount.coupon }];
+        }
+        if (!referralDiscount.apply) {
+          const founding = await resolveFoundingDiscount({ supabase, userId: user.id, email: user.email });
+          if (founding.apply && founding.coupon) {
+            sessionParams.discounts = [{ coupon: founding.coupon }];
+            sessionParams.metadata = { ...(sessionParams.metadata ?? {}), founding_credit: "50_first_month" };
+          }
+          console.log(`[founding-discount] user=${user.id} → ${founding.reason}`);
         }
         await logReferralDiscountDecision({
           supabase,

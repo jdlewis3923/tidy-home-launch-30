@@ -139,8 +139,11 @@ describe('5. no referral code at all', () => {
     for (const p of [CHECKOUT, EMBEDDED]) {
       const src = read(p);
       const lines = src.split('\n').filter((l) => l.includes('.discounts ='));
-      expect(lines).toHaveLength(1);
+      // One referral line plus one founding line (Dec 18 2026), each behind its own apply flag; never both.
+      expect(lines).toHaveLength(2);
       expect(src).toContain('if (referralDiscount.apply && referralDiscount.coupon) {');
+      expect(src).toContain('if (!referralDiscount.apply) {');
+      expect(src).toContain('if (founding.apply && founding.coupon) {');
     }
   });
 });

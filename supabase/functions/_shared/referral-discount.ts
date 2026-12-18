@@ -131,3 +131,43 @@ export async function logReferralDiscountDecision(opts: {
     // Logging must never break a checkout.
   }
 }
+
+// ---------- Founding Home $50 off first month (owner, Dec 18 2026) ----------
+// The founding offer promises "$50 off your first month" to every Founding Home.
+// It reuses the same plain $50-once coupon. One $50 per member: when a referral
+// discount already applies, this one is not added on top.
+
+/** Owner switch for the founding first-month credit (on with Founding Offer v2). */
+export const FOUNDING_FIRST_MONTH_CREDIT = true;
+
+export interface FoundingDiscountDecision {
+  apply: boolean;
+  coupon?: string;
+  reason: "off" | "not_founding" | "not_first_order" | "lookup_failed" | "applied";
+}
+
+/** True when the customer holds an active founding grant (by user id or email) and has no paid invoice yet. Never throws. */
+export async function resolveFoundingDiscount(opts: {
+  // deno-lint-ignore no-explicit-any
+  supabase: any;
+  userId: string;
+  email: string | null | undefined;
+}): Promise<FoundingDiscountDecision> {
+  if (!FOUNDING_FIRST_MONTH_CREDIT) return { apply: false, reason: "off" };
+  const { supabase, userId } = opts;
+  const email = (opts.email ?? "").trim().toLowerCase();
+  try {
+    let q = supabase.from("founding_grants").select("id").eq("status", "active").limit(1);
+    q = email ? q.or(`user_id.eq.${userId},email.ilike.${email}`) : q.eq("user_id", userId);
+    const { data: grants, error } = await q;
+    if (error) throw new Error(error.message);
+    if (!grants || grants.length === 0) return { apply: false, reason: "not_founding" };
+    const { data: paid, error: invErr } = await supabase.from("invoices").select("id").eq("user_id", userId).eq("status", "paid").limit(1);
+    if (invErr) throw new Error(invErr.message);
+    if (paid && paid.length > 0) return { apply: false, reason: "not_first_order" };
+    return { apply: true, coupon: REFERRAL_COUPON_ID, reason: "applied" };
+  } catch (err) {
+    console.error(`[founding-discount] lookup failed for ${userId}: ${err instanceof Error ? err.message : "unknown"}`);
+    return { apply: false, reason: "lookup_failed" };
+  }
+}

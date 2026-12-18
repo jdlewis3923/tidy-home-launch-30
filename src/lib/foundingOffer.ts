@@ -4,10 +4,10 @@
  * When on, the /founding hero shows the full founding offer under the price line.
  * The $50 credit applies to every founding home's first month at conversion.
  */
-export const FOUNDING_OFFER_V2 = false;
+export const FOUNDING_OFFER_V2 = true;
 
 /** v3 first screen (owner, Dec 18 2026). Off until Justin approves the preview at /founding?hero=v3. */
-export const FOUNDING_HERO_V3 = false;
+export const FOUNDING_HERO_V3 = true;
 
 export const FOUNDING_OFFER_V2_COPY = {
   en: { lead: "Founding Home:", items: ["$50 off your first month", "Love your first visit or it's free", "Your rate never goes up", "Founding rates end January 10"] },
