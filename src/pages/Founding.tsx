@@ -865,7 +865,8 @@ export default function Founding() {
         ratingLine={listing ? <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><Stars lang={lang} /> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a> : null}
         reviews={<FoundingReviewStrip reviews={heroReviews} lang={lang} />}
         served={FOUNDING_ZIPS}
-        onZip={(z, source) => { track("hero_zip_tap", { zip: z, source: `v3-${source}` }); go("services", { zip: z }); }}
+        onZip={(z, source, list) => { track("hero_zip_tap", { zip: z, source: `v3-${source}` }); go("services", list && list.length ? { zip: z, services: list, ...defaultChoices(s, list), ...(list.includes("detailing") ? { car: s.car ?? 1 } : {}) } : { zip: z }); }}
+        video={{ loop: "/social/commercial/tidy-hero-loop-4x5.mp4", poster: "/social/commercial/tidy-hero-poster-4x5.jpg", full: "/social/commercial/tidy-commercial-01-4x5-web.mp4" }}
         onOtherZip={(z) => { setOtherZip(z); setV3Other(true); track("hero_zip_other", { zip: z }); quoteCardRef.current?.querySelector('details.founding-other-zip')?.setAttribute('open', ''); quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
         onFaq={() => openFaq('hero-v3')}
         onReviews={() => document.getElementById('fh3-reviews')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, CalendarX2, CarFront, Check, Gift, Home, Leaf, LockKeyhole, MapPin, Phone, Plus, ShieldCheck, Camera, Tag, Users, Zap } from "lucide-react";
+import { ArrowRight, CalendarX2, CarFront, Check, Gift, Home, Leaf, LockKeyhole, MapPin, Phone, Play, Plus, ShieldCheck, Camera, Sparkles, Tag, Users, Volume2, X, Zap } from "lucide-react";
 import TidyLogo from "@/components/TidyLogo";
 import Wordmark from "@/components/brand/Wordmark";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -18,6 +18,7 @@ type Props = {
   lang: Lang;
   prices: { cleaning: number; lawn: number; car: number };
   photos: { cleaning: string; lawn: string; car: string; hero: ReactNode };
+  video?: { loop: string; poster: string; full: string };
   phoneDisplay: string;
   phoneTel: string;
   showOffer: boolean;
@@ -26,13 +27,14 @@ type Props = {
   reviews: ReactNode;
   ratingLine: ReactNode;
   served: readonly string[];
-  onZip: (zip: string, source: "typed" | "chip") => void;
+  onZip: (zip: string, source: "typed" | "chip" | "builder", services?: BuilderSvc[]) => void;
   onOtherZip: (zip: string) => void;
   onFaq: () => void;
   onReviews: () => void;
   onHowItWorks: () => void;
 };
 
+export type BuilderSvc = "cleaning" | "lawn" | "detailing";
 const AREAS = [["33156", "Pinecrest"], ["33183", "Kendall"], ["33186", "Kendall West"]] as const;
 
 export default function FoundingHeroV3(p: Props) {
@@ -77,10 +79,38 @@ export default function FoundingHeroV3(p: Props) {
     return () => io.disconnect();
   }, []);
 
+  // Live plan builder: "from" prices add up as services are toggled (exact price comes after ZIP and size).
+  const [picked, setPicked] = useState<BuilderSvc[]>(["cleaning", "lawn"]);
+  const toggle = (k: BuilderSvc) => setPicked(list => list.includes(k) ? list.filter(x => x !== k) : [...list, k]);
+  const fromTotal = (picked.includes("cleaning") ? p.prices.cleaning : 0) + (picked.includes("lawn") ? p.prices.lawn : 0) + (picked.includes("detailing") ? p.prices.car : 0);
+  const shown = useTween(fromTotal);
+  // Sticky frosted bar + phone CTA once the Step 1 box leaves the screen.
+  const stepRef = useRef<HTMLFormElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [pastStep, setPastStep] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
+    const el = stepRef.current; let io: IntersectionObserver | undefined;
+    if (el && typeof IntersectionObserver !== "undefined") { io = new IntersectionObserver(([e]) => setPastStep(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 }); io.observe(el); }
+    return () => { window.removeEventListener("scroll", onScroll); io?.disconnect(); };
+  }, []);
+  // Scroll storytelling: each [data-reveal] block rises in once.
+  const rootRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = rootRef.current; if (!root) return;
+    const els = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
+    if (typeof IntersectionObserver === "undefined") { els.forEach(e => e.classList.add("is-in")); return; }
+    const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+    els.forEach(e => io.observe(e)); return () => io.disconnect();
+  }, []);
+  const [watch, setWatch] = useState(false);
+  const goBuilder = () => { if (/^\d{5}$/.test(zip) && p.served.includes(zip)) p.onZip(zip, "builder", picked); else focusZip(); };
+
   return (
-    <header className="fh3" data-testid="founding-hero-v3">
+    <header className="fh3" data-testid="founding-hero-v3" ref={rootRef}>
       <div className="fh3-inner">
-        <div className="fh3-top">
+        <div className={`fh3-top${scrolled ? " is-scrolled" : ""}`}>
           <div className="fh3-brand"><TidyLogo size="md" priority /><Wordmark tagOnly className="fh3-wordmark" /></div>
           <nav className="fh3-nav" aria-label={es ? "Secciones" : "Sections"}>
             <button type="button" onClick={() => document.getElementById("fh3-services")?.scrollIntoView({ behavior: "smooth" })}>{es ? "Servicios" : "Services"}</button>
@@ -89,6 +119,7 @@ export default function FoundingHeroV3(p: Props) {
             <button type="button" onClick={p.onFaq}>FAQ</button>
           </nav>
           <div className="fh3-top-actions">
+            <button type="button" className="fh3-top-cta" onClick={focusZip}>{es ? "Ver mi precio" : "See my price"}</button>
             <a className="fh3-phone" href={p.phoneTel}><Phone aria-hidden="true" /><span>{p.phoneDisplay}</span></a>
             <div className="fh3-lang founding-language"><LanguageToggle /></div>
           </div>
@@ -100,11 +131,15 @@ export default function FoundingHeroV3(p: Props) {
             <p className="fh3-eyebrow">{es ? "CASA. GRAMA. AUTO. UNA MEMBRESÍA." : "HOME. LAWN. CAR. ONE MEMBERSHIP."}</p>
             <p className="fh3-sub">{es ? "Limpieza del hogar, cuidado de la grama y del auto profesionales en un solo plan sencillo." : "Professional home cleaning, lawn care and car care on one simple plan."}</p>
           </div>
-          <div className="fh3-photo" aria-hidden="true">{p.photos.hero}<span className="fh3-photo-chip"><Check aria-hidden="true" />{es ? "Casa, grama y auto: listos." : "Home, lawn and car: handled."}</span></div>
+          <div className="fh3-photo">
+            {p.video ? <video className="fh3-video" src={p.video.loop} poster={p.video.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /> : p.photos.hero}
+            <span className="fh3-photo-chip"><Check aria-hidden="true" />{es ? "Casa, grama y auto: listos." : "Home, lawn and car: handled."}</span>
+            {p.video && <button type="button" className="fh3-watch" onClick={() => setWatch(true)}><span><Play aria-hidden="true" /></span>{es ? "Ver el comercial" : "Watch the film"}<Volume2 aria-hidden="true" /></button>}
+          </div>
         </div>
 
         <div className={`fh3-action${p.showOffer ? "" : " no-offer"}`}>
-          <form className="fh3-step" onSubmit={submit} aria-labelledby="fh3-step-title">
+          <form className="fh3-step" ref={stepRef} onSubmit={submit} aria-labelledby="fh3-step-title">
             <div className="fh3-step-head"><span className="fh3-step-badge">{es ? "PASO 1" : "STEP 1"}</span><h2 id="fh3-step-title">{es ? "EMPIEZA AQUÍ" : "GET STARTED"}</h2></div>
             <p className="fh3-step-copy">{es ? "Escribe tu código postal para ver tu oferta de fundador y disponibilidad." : "Enter your ZIP code to see your founding offer and availability."}</p>
             <div className={`fh3-zip${bad ? " is-bad" : ""}`}>
@@ -139,17 +174,42 @@ export default function FoundingHeroV3(p: Props) {
           </button>)}
         </div>
 
+        <section className="fh3-builder" data-reveal aria-labelledby="fh3-builder-title">
+          <div className="fh3-builder-copy">
+            <p className="fh3-kicker"><Sparkles aria-hidden="true" />{es ? "Arma tu membresía" : "Build your membership"}</p>
+            <h2 id="fh3-builder-title">{es ? "Elige uno. O los tres." : "Pick one. Or all three."}</h2>
+            <p>{es ? "Toca para agregar o quitar. Tu precio exacto aparece en 60 segundos." : "Tap to add or remove. Your exact price takes 60 seconds."}</p>
+            <div className="fh3-toggles" role="group" aria-label={es ? "Servicios" : "Services"}>
+              {([["cleaning", Home, es ? "Limpieza" : "Cleaning", p.prices.cleaning], ["lawn", Leaf, es ? "Grama" : "Lawn", p.prices.lawn], ["detailing", CarFront, es ? "Auto" : "Car", p.prices.car]] as const).map(([k, Icon, label, price]) => {
+                const on = picked.includes(k);
+                return <button key={k} type="button" className={`fh3-toggle${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => toggle(k)}><Icon aria-hidden="true" /><span>{label}<small>{es ? "desde" : "from"} ${price}</small></span><i aria-hidden="true">{on ? <Check /> : <Plus />}</i></button>;
+              })}
+            </div>
+          </div>
+          <div className="fh3-receipt" aria-live="polite">
+            <p className="fh3-receipt-label">{es ? "Tu membresía Tidy" : "Your Tidy membership"}</p>
+            <p className="fh3-receipt-total"><small>{es ? "desde" : "from"}</small> ${shown}<small>/{es ? "mes" : "mo"}</small></p>
+            <ul>
+              <li className={picked.length >= 2 ? "is-on" : ""}><Gift aria-hidden="true" />{es ? "2+ servicios: un extra premium gratis cada mes" : "2+ services: a free premium add-on every month"}</li>
+              {p.showOffer && <li className="is-on"><Tag aria-hidden="true" />{es ? "$50 de descuento en tu primer mes" : "$50 off your first month"}</li>}
+              <li className="is-on"><LockKeyhole aria-hidden="true" />{es ? "Precio de fundador fijo de por vida" : "Founding rate locked for life"}</li>
+              <li className="is-on"><Check aria-hidden="true" />{es ? "Una sola factura. Cancela cuando quieras." : "One bill. Cancel anytime."}</li>
+            </ul>
+            <button type="button" className="fh3-receipt-cta" disabled={picked.length === 0} onClick={goBuilder}>{es ? "Ver mi precio exacto" : "See my exact price"}<ArrowRight aria-hidden="true" /></button>
+          </div>
+        </section>
+
         <ul className="fh3-trust">
           {trust.map((t, i) => <li key={i}>{t.badge ? <span className="fh3-trust-badge" aria-hidden="true">{t.badge}</span> : <t.icon aria-hidden="true" />}<span>{t.text}</span></li>)}
         </ul>
 
-        <section id="fh3-reviews" className="fh3-reviews" aria-label={es ? "Reseñas" : "Reviews"}>
+        <section id="fh3-reviews" className="fh3-reviews" data-reveal aria-label={es ? "Reseñas" : "Reviews"}>
           {p.ratingLine}
           {p.reviews}
         </section>
       </div>
 
-      <section className="fh3-why" aria-labelledby="fh3-why-title">
+      <section className="fh3-why" data-reveal aria-labelledby="fh3-why-title">
         <h2 id="fh3-why-title">{es ? "¿Por qué reservar hoy?" : "Why act today?"}</h2>
         <ul>
           {why.map((w, i) => <li key={i}><w.icon aria-hidden="true" /><strong>{w.title}</strong><span>{w.body}</span></li>)}
@@ -159,6 +219,33 @@ export default function FoundingHeroV3(p: Props) {
       <div className="fh3-close">
         <button type="button" onClick={focusZip}><Check aria-hidden="true" /><span><b>{es ? "Reserva gratis," : "Reserve free,"}</b> {es ? "sin tarjeta." : "no card required."}</span></button>
       </div>
+
+      <div className={`fh3-dock${pastStep ? " is-on" : ""}`} aria-hidden={!pastStep}>
+        <span><b>{es ? "Reserva gratis" : "Reserve free"}</b>{es ? "Sin tarjeta" : "No card"}</span>
+        <button type="button" tabIndex={pastStep ? 0 : -1} onClick={focusZip}>{es ? "Ver mi precio" : "See my price"}<ArrowRight aria-hidden="true" /></button>
+      </div>
+
+      {watch && p.video && <div className="fh3-film" role="dialog" aria-modal="true" aria-label={es ? "Comercial de Tidy" : "Tidy film"} onClick={() => setWatch(false)}>
+        <div className="fh3-film-frame" onClick={e => e.stopPropagation()}>
+          <video src={p.video.full} poster={p.video.poster} controls autoPlay playsInline />
+          <button type="button" className="fh3-film-close" aria-label={es ? "Cerrar" : "Close"} onClick={() => setWatch(false)}><X /></button>
+        </div>
+      </div>}
     </header>
   );
+}
+
+/** Eases a number to its new value (plan total), ~450 ms. */
+function useTween(target: number) {
+  const [v, setV] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    const start = performance.now(), a = from.current, d = 450;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setV(target); from.current = target; return; }
+    let raf = 0;
+    const step = (t: number) => { const k = Math.min(1, (t - start) / d); const e = 1 - Math.pow(1 - k, 3); const n = Math.round(a + (target - a) * e); setV(n); if (k < 1) raf = requestAnimationFrame(step); else from.current = target; };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); from.current = target; };
+  }, [target]);
+  return v;
 }
