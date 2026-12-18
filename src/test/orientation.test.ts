@@ -32,16 +32,16 @@ describe("orientation preview preserves content and stage gates", () => {
   });
   it("uses the exact bilingual source blocks without changing content", () => {
     const slides = orientationSlides(ORIENTATION_SECTIONS);
-    expect(slides).toHaveLength(47);
+    expect(slides).toHaveLength(53);
     for (const slide of slides) {
       expect(slide.block).toBe(ORIENTATION_COPY[slide.section.id][slide.index]);
       expect(slide.block.title && slide.block.esTitle).toBeTruthy();
-      if (!["Cleaning scope", "Lawn scope"].includes(slide.block.title)) expect(slide.block.body && slide.block.es).toBeTruthy();
+      if (!["Cleaning scope", "Lawn scope", "Car care scope"].includes(slide.block.title)) expect(slide.block.body && slide.block.es).toBeTruthy();
     }
-    expect(slides.filter(s => s.block.pair).map(s => s.block.pair)).toEqual(["K1", "K2", "B1", "B2", "F1", "F2", "L1", "L2", "L3", "L4"]);
+    expect(slides.filter(s => s.block.pair).map(s => s.block.pair)).toEqual(["K1", "K2", "B1", "B2", "F1", "F2", "L1", "L2", "L3", "L4", "C1", "C2", "C3", "C4"]);
     const titles = slides.map(s => s.block.title);
     expect(new Set(titles).size).toBe(titles.length);
-    for (const gone of ["Our standard", "Getting your insurance", "Insurance wording", "Your vest and magnets", "Your badge", "Scheduling", "Your route", "Weather and routes", "At the door", "Your photo record", "Escalation", "Communication", "When to call Tidy", "Your shift notes", "The Visit Report", "Schedule and route", "Lawn and car care pay", "Car care scope", "Car care pay"]) expect(titles).not.toContain(gone);
+    for (const gone of ["Our standard", "Getting your insurance", "Insurance wording", "Your vest and magnets", "Your badge", "Scheduling", "Your route", "Weather and routes", "At the door", "Your photo record", "Escalation", "Communication", "When to call Tidy", "Your shift notes", "The Visit Report", "Schedule and route", "Lawn and car care pay"]) expect(titles).not.toContain(gone);
     for (const kept of ["Welcome to TIDY", "Insurance", "Your kit", "Your schedule", "Rain days and commitments", "The visit", "The Visit Report closes the visit", "When to call vs. message", "Member changes", "Lawn care pay"]) expect(titles).toContain(kept);
   });
   it("uses graphic layouts where pictures showed shirts: no cover, kit, badge or Pro photos", () => {
@@ -70,7 +70,7 @@ describe("orientation preview preserves content and stage gates", () => {
   });
   it("includes bilingual acceptance and rework instructions for every comparison shown", () => {
     const pairs = orientationSlides(ORIENTATION_SECTIONS).filter(s => s.block.pair);
-    expect(pairs).toHaveLength(10);
+    expect(pairs).toHaveLength(14);
     expect(Object.keys(ORIENTATION_STANDARDS)).toHaveLength(14);
     for (const { block } of pairs) {
       if (!block.pair) throw new Error("Comparison requires a pair");
@@ -85,15 +85,11 @@ describe("orientation policy copy", () => {
     for (const v of ["$56", "$76", "$112", "$170", "$238", "$119", "$255 / $357", "(305) 240-4465", "2121 Biscayne Blvd #1562"]) expect(all).toContain(v);
     expect(all).not.toMatch(/bedroom|dormitorio/i);
   });
-  it("car care is out of the deck while paused; its Dec 3 2026 rates wait behind the flag", () => {
-    expect(carCareLive).toBe(false);
-    const titles = Object.values(ORIENTATION_COPY).flat().map(b => `${b.title} ${b.esTitle}`).join(" ");
-    expect(titles).not.toMatch(/car care|cuidado del auto|wheels|ruedas/i);
-    expect(Object.values(ORIENTATION_COPY).flat().some(b => b.service === "car" || /^C\d$/.test(b.pair ?? ""))).toBe(false);
-    expect(all).not.toMatch(/car wash|full detail|lavado de auto|Cleaning and car care|Limpieza y auto/i);
+  it("car care is live (Dec 18 2026): its slides and Dec 3 2026 rates are in the deck", () => {
+    expect(carCareLive).toBe(true);
+    expect(Object.values(ORIENTATION_COPY).flat().some(b => b.service === "car")).toBe(true);
     expect(CAR_CARE_BLOCKS.pay[0].body).toBe("Car wash: $22 / $26 / $34 for a sedan / SUV / truck, 3-row or van. Full detail: $100 / $115 / $160.");
     expect(CAR_CARE_BLOCKS.job.map(b => b.pair ?? b.title)).toEqual(["Car care scope", "C1", "C2", "C3", "C4"]);
-    expect(JSON.stringify(CAR_CARE_BLOCKS)).not.toMatch(/\$16 \/ \$20 \/ \$26|\$78 \/ \$88 \/ \$115/);
   });
   it("carries the Dec 7 uniform, pay, policy and work-flow rules in both languages", () => {
     for (const v of ["$18 small, $26 standard, $40 large", "40% of the visit price", "still pay you the full 40%", "every Friday", "+10% on everything at 50+ visits, a 4.8+ rating and 60+ days", "$25: one per member, ever", "$50 a month for your first 3 months", "50% of the visit rate", "one paid redo per member every 60 days",
@@ -108,7 +104,7 @@ describe("Dec 8 trim: merged slides keep every fact, in both languages", () => {
   const block = (title: string) => { const b = Object.values(ORIENTATION_COPY).flat().find(x => x.title === title); if (!b) throw new Error(title); return b; };
   const has = (title: string, en: string[], es: string[]) => { for (const v of en) expect(block(title).body).toContain(v); for (const v of es) expect(block(title).es).toContain(v); };
   it("first assignment and 48-hour wording", () => {
-    has("Your first assignment", ["First member visits begin Monday, January 11. Tidy confirms your exact first date in your Connecteam schedule. Car care is paused for now; Tidy will tell you before it starts.", "Confirm the service, date, arrival window"], ["Las primeras visitas de los miembros empiezan el lunes 11 de enero. Tidy confirma tu fecha exacta en tu horario de Connecteam. El cuidado del auto está en pausa por ahora; Tidy te avisará antes de que comience."]);
+    has("Your first assignment", ["First member visits begin Monday, January 11. Tidy confirms your exact first date in your Connecteam schedule.", "Confirm the service, date, arrival window"], ["Las primeras visitas de los miembros empiezan el lunes 11 de enero. Tidy confirma tu fecha exacta en tu horario de Connecteam."]);
     has("The 48-hour standard", ["required and unpaid, and Tidy is notified"], ["sin pago, y Tidy recibe un aviso"]);
     expect(Object.values(ORIENTATION_COPY).flat().map(b => `${b.body} ${b.es}`).join(" ")).not.toMatch(/owner-alerted|alerta al dueño|soft start|main launch|arranque inicial|lanzamiento principal/);
   });
@@ -116,8 +112,8 @@ describe("Dec 8 trim: merged slides keep every fact, in both languages", () => {
     has("Welcome to TIDY", ["Your reputation starts at the doorstep", "Reliable:", "Respectful:", "Thorough:"], ["Confiable:", "Respetuoso:", "Minucioso:"]);
     has("Insurance", ["$1,000,000 per occurrence and $2,000,000 aggregate", "Tidy Home Concierge LLC, 2121 Biscayne Blvd #1562, Miami, FL 33137", "NEXT Insurance, Thimble or Hiscox: about $25–60 a month", "“house cleaning” or “lawn care / landscaping”", "Ask your insurer: “", "30 and 7 days before it expires; if it expires, new visits pause", "$50 a month back for your first 3 months", "Do not begin a paid visit before coverage is approved"],
       ["NEXT Insurance, Thimble o Hiscox", "Pídele a tu aseguradora: “", "30 y 7 días antes del vencimiento", "$50 al mes durante tus primeros 3 meses", "No comiences una visita pagada"]);
-    has("Your kit", ["Cleaning: 2 navy Tidy vests", "Lawn: 2 hi-vis Tidy vests", "over your own clothes", "No names on vests", "first name, last initial and TIDY Pro number", "clipped to the vest and visible at the door", "Car door magnets are required", "within 7 days of leaving Tidy, or $50 per vest"],
-      ["Limpieza: 2 chalecos azul marino", "Grama: 2 chalecos de alta visibilidad", "no llevan nombres", "inicial de tu apellido", "a la vista en la puerta", "son obligatorios durante el trabajo", "$50 por chaleco"]);
+    has("Your kit", ["Cleaning and car care: 2 navy Tidy vests", "Lawn: 2 hi-vis Tidy vests", "over your own clothes", "No names on vests", "first name, last initial and TIDY Pro number", "clipped to the vest and visible at the door", "Car door magnets are required", "within 7 days of leaving Tidy, or $50 per vest"],
+      ["Limpieza y auto: 2 chalecos azul marino", "Grama: 2 chalecos de alta visibilidad", "no llevan nombres", "inicial de tu apellido", "a la vista en la puerta", "son obligatorios durante el trabajo", "$50 por chaleco"]);
   });
   it("schedule, rain, visit, report, calling Tidy and member changes", () => {
     has("Your schedule", ["8–10 AM, 11 AM–1 PM and 2–4 PM, one home per window", "Estate homes take two windows; rain doesn't change cleaning visits", "Lawn days are assigned by street", "5:45 PM the evening before; Monday's route on Saturday", "Google Maps", "booked add-ons and shift notes", "from Tidy's 100-item list", "pets, parking, surfaces and preferences", "released once the visit is assigned to you", "what was written for next time", "Changes show up automatically"], ["5:45 PM", "el sábado", "Google Maps", "lista de 100 tareas", "mascotas, estacionamiento, superficies y preferencias", "se muestran cuando la visita se te asigna", "lo que se anotó para la próxima", "Los días de grama se asignan por calle", "una casa por horario"]);
@@ -154,9 +150,10 @@ describe("a Pro sees only the slides for their service", () => {
     for (const x of cleaningOnly) expect(t).not.toContain(x);
   });
   it("no service on the Pro record shows everything; everyone sees the shared slides", () => {
-    expect(titles(null)).toHaveLength(47);
-    expect(titles("")).toHaveLength(47);
-    const shared = titles(null).filter(x => ![...cleaningOnly, ...lawnOnly].includes(x));
+    expect(titles(null)).toHaveLength(53);
+    expect(titles("")).toHaveLength(53);
+    const carOnly = [...CAR_CARE_BLOCKS.pay, ...CAR_CARE_BLOCKS.job].map(b => b.pair ?? b.title);
+    const shared = titles(null).filter(x => ![...cleaningOnly, ...lawnOnly, ...carOnly].includes(x));
     expect(shared).toHaveLength(27);
     for (const s of ["cleaning", "lawn", "car_care"]) for (const x of shared) expect(titles(s)).toContain(x);
   });

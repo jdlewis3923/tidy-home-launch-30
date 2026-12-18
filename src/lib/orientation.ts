@@ -89,8 +89,8 @@ export const CONNECTEAM_BLOCKS: OrientationBlock[] = [
     ["Unsafe access, damage or unclear scope: stop that part of the work and document it before you call.", "Acceso inseguro, daños o servicios contratados poco claros: detén esa parte del trabajo y documéntalo antes de llamar."],
   ]),
 ];
-/** Car Care is paused: its slides, pay and kit wording stay here and return when this is true. */
-export const carCareLive: boolean = false;
+/** Car Care is live (owner, Dec 18 2026): its slides, pay and kit wording show. */
+export const carCareLive: boolean = true;
 export const CAR_CARE_BLOCKS: { pay: OrientationBlock[]; job: OrientationBlock[] } = {
   pay: [
     { title:"Car care pay", esTitle:"Pago de cuidado del auto", body:"Car wash: $22 / $26 / $34 for a sedan / SUV / truck, 3-row or van. Full detail: $100 / $115 / $160.", es:"Lavado de auto: $22 / $26 / $34 para sedán / SUV / camioneta, de 3 filas o van. Limpieza completa del auto: $100 / $115 / $160.", service:"car" },
