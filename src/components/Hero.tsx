@@ -13,6 +13,7 @@ import wideSmall from '@/assets/home-desktop-1000.webp.asset.json';
 import wideAvif from '@/assets/home-desktop-1920.avif.asset.json';
 import wideAvifSmall from '@/assets/home-desktop-1000.avif.asset.json';
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useCarBooking } from "@/hooks/useCarBooking";
 import { pushEvent } from "@/lib/tracking";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
 import ArrowText from "@/components/motion/ArrowText";
@@ -23,6 +24,7 @@ interface HeroProps {
 
 const Hero = ({ onOpenPopup }: HeroProps) => {
   const { t, language } = useLanguage();
+  const carLive = useCarBooking();
   const lang = language === "es" ? "es" : "en";
   // Reduced-motion visitors keep the still photo; everyone else gets the loop.
   const [motionOk, setMotionOk] = useState(false);
@@ -140,7 +142,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
         <div>
           <div className="flex flex-nowrap justify-center gap-1.5 md:gap-3 mb-5 md:mb-8">
             {/* The hero promises cleaning and lawn; Car Care appears below as a priority-list card. */}
-            {["House Cleaning", "Lawn Care"].map((pill) => (
+            {(carLive ? ["House Cleaning", "Lawn Care", "Car Care"] : ["House Cleaning", "Lawn Care"]).map((pill) => (
               <span
                 key={pill}
                 className="whitespace-nowrap bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[11px] md:text-sm text-primary-foreground font-medium"

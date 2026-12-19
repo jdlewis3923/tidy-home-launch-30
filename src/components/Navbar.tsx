@@ -5,6 +5,7 @@ import TidyLogo from "./TidyLogo";
 import LanguageToggle from "./LanguageToggle";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageOpen } from "@/hooks/usePageOpen";
+import { useCarBooking } from "@/hooks/useCarBooking";
 import { pushEvent } from "@/lib/tracking";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import { ArrowRight } from "lucide-react";
@@ -42,6 +43,7 @@ const Navbar = ({ onOpenPopup, ctaLabel }: NavbarProps) => {
   const lang = language === "es" ? "es" : "en";
   const location = useLocation();
   const isOpen = usePageOpen();
+  const carLive = useCarBooking();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -66,7 +68,7 @@ const Navbar = ({ onOpenPopup, ctaLabel }: NavbarProps) => {
   const cta = (id: string) => () => { setOpen(false); pushEvent("cta_click", { cta_id: id, cta_text: ctaText }); onOpenPopup(); };
   const active = (to: string) => to.startsWith("/#") ? location.pathname === "/" && location.hash === to.slice(1) : false;
   const link = (item: (typeof NAV_ITEMS)[number], cls: string, i: number) => {
-    const body = <>{item.label[lang]}{item.soon && <span className="site-nav-soon">{COPY.soon[lang]}</span>}</>;
+    const body = <>{item.label[lang]}{item.soon && !carLive && <span className="site-nav-soon">{COPY.soon[lang]}</span>}</>;
     return item.to.startsWith("/#")
       ? <Link key={item.to} to={item.to} className={`${cls} ${active(item.to) ? "is-active" : ""}`} style={{ ["--i" as string]: i }}>{body}</Link>
       : <NavLink key={item.to} to={item.to} className={({ isActive }) => `${cls} ${isActive ? "is-active" : ""}`} style={{ ["--i" as string]: i }}>{body}</NavLink>;
