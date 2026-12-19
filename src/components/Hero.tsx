@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { RESERVATIONS_MODE, FOUNDING_CAP } from "@/lib/launch";
-import { HERO_SUBLINE, fromPrice } from "@/lib/foundingTrust";
+import { fromPrice } from "@/lib/foundingTrust";
 import heroVideo from "@/assets/homepage-mobile-hero-20261004b.mp4.asset.json";
 import heroPoster from '@/assets/home-mobile-1080.webp.asset.json';
 import mobileSmall from '@/assets/home-mobile-600.webp.asset.json';
@@ -120,7 +120,10 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
       <div className="home2-hero-copy relative z-10" data-testid="home2-hero">
         <h1 className="home2-q">{lang === "es" ? <>¿Ya tienes<br /><span>Tidy?</span></> : <>Do you have<br /><span>Tidy?</span></>}</h1>
         <p className="home2-tag">{lang === "es" ? <>Más vida. <span>Menos tareas.</span></> : <>More life. <span>Less chores.</span></>}</p>
-        <p className="home2-sub">{HERO_SUBLINE[lang]}</p>
+        <p className="home2-sub home2-defn">
+          <span className="home2-pron">Tidy<sup>®</sup> {lang === "es" ? "/TÁI-di/ · sustantivo" : "/TY-dee/ · noun"}</span>
+          {lang === "es" ? "El equipo propio de tu hogar: las personas que cuidan tu casa, tu grama y tu carro, para que tú no tengas que hacerlo." : "Your home's own team: the people who take care of your house, your lawn and your car, so you don't have to."}
+        </p>
         <button
           id="cta-hero"
           data-track="cta_hero"
