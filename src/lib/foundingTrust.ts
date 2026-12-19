@@ -11,8 +11,8 @@ type Lang = "en" | "es";
 type Copy = Record<Lang, string>;
 
 export const HERO_SUBLINE: Copy = {
-  en: "Tidy takes care of your home, so you don't have to. House cleaning, lawn care and car care, one membership, one bill.",
-  es: "Tidy cuida tu casa, para que tú no tengas que hacerlo. Limpieza, grama y carro, una membresía, una sola factura.",
+  en: "Tidy takes care of your house, your lawn and your car, so you don't have to. One membership, one bill.",
+  es: "Tidy cuida tu casa, tu grama y tu carro, para que tú no tengas que hacerlo. Una membresía, una sola factura.",
 };
 export const HANGER_SUBLINE: Copy = {
   en: "You found our card on your door. Here's your founding price, in 60 seconds.",

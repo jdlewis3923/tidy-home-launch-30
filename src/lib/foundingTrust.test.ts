@@ -23,7 +23,7 @@ describe("/founding trust copy", () => {
     expect(heroSubline("map", "es")).toBe(HERO_SUBLINE.es);
   });
   it("names all three live services in the hero (car care bookable since Dec 18 2026)", () => {
-    expect(HERO_SUBLINE.en).toMatch(/car care/i);
+    expect(HERO_SUBLINE.en).toMatch(/your car/i);
     expect(HERO_SUBLINE.es).toMatch(/carro/i);
   });
   it("says what the from price buys, from the pricing data", () => {

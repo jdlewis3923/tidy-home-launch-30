@@ -127,9 +127,9 @@ export default function FoundingHeroV3(p: Props) {
 
         <div className="fh3-hero">
           <div className="fh3-head">
+            <p className="fh3-eyebrow">{es ? "¿YA TIENES TIDY?" : "DO YOU HAVE TIDY?"}</p>
             <h1 className="fh3-title"><span>{es ? "Más vida." : "More life."}</span><span className="fh3-accent">{es ? "Menos tareas." : "Less chores."}</span></h1>
-            <p className="fh3-eyebrow">{es ? "CASA. GRAMA. AUTO. UNA MEMBRESÍA." : "HOME. LAWN. CAR. ONE MEMBERSHIP."}</p>
-            <p className="fh3-sub">{es ? "Tidy cuida tu casa, para que tú no tengas que hacerlo. Tu casa es un segundo trabajo que nunca pediste: Tidy se encarga de la limpieza, la grama y el carro." : "Tidy takes care of your home, so you don't have to. Your home is a second job you never applied for: Tidy takes over the cleaning, the lawn and the car."}</p>
+            <p className="fh3-sub">{es ? "Tidy cuida tu casa, tu grama y tu carro, para que tú no tengas que hacerlo. Una membresía, un equipo, en tu horario." : "Tidy takes care of your house, your lawn and your car, so you don't have to. One membership, one team, on your schedule."}</p>
             <form className="fh3-step" ref={stepRef} onSubmit={submit} aria-labelledby="fh3-step-title">
               <div className="fh3-step-head"><span className="fh3-step-badge">{es ? "PASO 1" : "STEP 1"}</span><h2 id="fh3-step-title">{es ? "EMPIEZA AQUÍ" : "GET STARTED"}</h2></div>
               <p className="fh3-step-copy">{es ? "Escribe tu código postal para ver si quedan lugares de Hogar Fundador en tu zona. Solo 25 por ZIP." : "Enter your ZIP to see if Founding Home spots are still open in your area. Only 25 per ZIP."}</p>
