@@ -60,7 +60,7 @@
 .fh4-rows { margin-top: 24px; }
 .fh4-row { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; border: 0; border-top: 1px solid rgba(29,52,102,.12); background: none; text-align: left; color: var(--navy); cursor: pointer; transition: opacity .3s; font-family: inherit; }
 .fh4-row:last-child { border-bottom: 1px solid var(--line); }
-.fh4-row.is-off { opacity: .35; }
+.fh4-rows.has-pick .fh4-row.is-off { opacity: .35; }
 .fh4-row b { display: block; font-size: 16px; font-weight: 700; }
 .fh4-row small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: var(--ink-2); }
 .fh4-price { font-size: 28px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }

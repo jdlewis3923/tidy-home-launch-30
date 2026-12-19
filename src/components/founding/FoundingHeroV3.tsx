@@ -154,7 +154,7 @@ export default function FoundingHeroV3(p: Props) {
       <div className="fh4-band"><section id="fh3-services" className="fh4-sec fh4-col" data-reveal>
         <p className="fh4-kick">{es ? "UNA MEMBRESÍA" : "ONE MEMBERSHIP"}</p>
         <h2 className="fh4-h">{es ? "Casa. Grama. Carro." : "House. Lawn. Car."}</h2>
-        <div className="fh4-rows">
+        <div className={`fh4-rows${picked.length ? " has-pick" : ""}`}>
           {rows.map(r => {
             const on = picked.includes(r.k);
             return <button key={r.k} type="button" className={`fh4-row${on ? "" : " is-off"}`} aria-pressed={on} onClick={() => toggle(r.k)}>
