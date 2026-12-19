@@ -170,4 +170,6 @@ export const isAdZipFirstSrc = (src?: string | null) => /^(giveaway-ad|meta)/i.t
 export const GIVEAWAY_CLOSES = Date.parse("2027-01-05T05:00:00Z");
 export const adZipFirst = (src?: string | null, now = Date.now()) => isAdZipFirstSrc(src) && now < GIVEAWAY_CLOSES;
 /** Who sees the giveaway banner and the entry line: giveaway links, and ad visitors shown the entry headline. */
-export const entersGiveaway = (src?: string | null, now = Date.now()) => isGiveawaySrc(src) || adZipFirst(src, now);
+/** Owner decision Dec 19 2026: stop promoting the giveaway (one offer only: the founding $50 credit). Existing entrants are still honored and drawn Jan 5. */
+export const GIVEAWAY_PROMO = false;
+export const entersGiveaway = (src?: string | null, now = Date.now()) => GIVEAWAY_PROMO && (isGiveawaySrc(src) || adZipFirst(src, now));

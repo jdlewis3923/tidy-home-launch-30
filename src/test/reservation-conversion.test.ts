@@ -118,8 +118,8 @@ describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
   it("ad visitors get the ZIP-first screen and the giveaway entry until the draw closes", async () => {
     const copy = await import("@/lib/foundingReserve");
     const during = Date.parse("2026-12-11T15:00:00Z"), after = Date.parse("2027-01-05T05:00:00Z");
-    for (const src of ["giveaway-ad", "giveaway-ad-2", "meta", "meta-dec"]) { expect(copy.adZipFirst(src, during)).toBe(true); expect(copy.entersGiveaway(src, during)).toBe(true); expect(copy.adZipFirst(src, after)).toBe(false); }
+    for (const src of ["giveaway-ad", "giveaway-ad-2", "meta", "meta-dec"]) { expect(copy.adZipFirst(src, during)).toBe(true); expect(copy.entersGiveaway(src, during)).toBe(copy.GIVEAWAY_PROMO); expect(copy.adZipFirst(src, after)).toBe(false); }
     for (const src of ["", null, "giveaway-ig", "hanger-33156", "nd-daily", "ig-meta"]) expect(copy.adZipFirst(src, during)).toBe(false);
-    expect(copy.entersGiveaway("giveaway-ig", after)).toBe(true);
+    expect(copy.entersGiveaway("giveaway-ig", after)).toBe(copy.GIVEAWAY_PROMO);
   });
 });
