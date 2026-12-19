@@ -50,7 +50,7 @@ export function validateV4(posts: V4Post[]): string[] {
     if (EXACT_DAY.test(give ? dated.replace(DRAW_DAY, '') : dated)) errs.push(`${id}: exact January date`);
     if (give && !p.caption.includes(GIVEAWAY_RULES)) errs.push(`${id}: giveaway posts must link the rules`);
     if (give && p.date > '2027-01-04') errs.push(`${id}: giveaway posts end Jan 4`);
-    if (CAR_COPY.test(all) && !CAR_SOON.test(all)) errs.push(`${id}: car care must say "coming soon" or "próximamente"`);
+    if (CAR_COPY.test(all) && CAR_SOON.test(all)) errs.push(`${id}: car care is live: never "coming soon" or "próximamente"`);
     if ((all.match(PHONE) ?? []).some(n => n.replace(/\s+/g, ' ') !== '(786) 829-1141')) errs.push(`${id}: only (786) 829-1141 may appear`);
     const t = tags(p.caption); if (new Set(t).size !== t.length) errs.push(`${id}: duplicated hashtag`);
     const lines = body(p.caption);

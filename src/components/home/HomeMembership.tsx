@@ -20,7 +20,7 @@ const ORDER: Svc[] = ["cleaning", "lawn", "car"];
 const HomeMembership = ({ onStart }: { onStart: () => void }) => {
   const { language } = useLanguage();
   const es = language === "es";
-  const [picked, setPicked] = useState<Svc[]>(ORDER);
+  const [picked, setPicked] = useState<Svc[]>([]);  // nothing preselected (owner, Dec 19)
   const toggle = (k: Svc) => setPicked(l => l.includes(k) ? l.filter(x => x !== k) : ORDER.filter(x => x === k || l.includes(x)));
   const price = (k: Svc) => k === "cleaning" ? fromPrice("cleaning") : k === "lawn" ? fromPrice("lawn") : CAR_FROM;
   const names: Record<Svc, string> = es ? { cleaning: "Casa", lawn: "Grama", car: "Carro" } : { cleaning: "House", lawn: "Lawn", car: "Car" };
@@ -45,8 +45,8 @@ const HomeMembership = ({ onStart }: { onStart: () => void }) => {
         <div className="home2-bar" aria-live="polite">
           <span className="home2-bar-k">{es ? "TU TIDY" : "YOUR TIDY"}</span>
           <span className="home2-bar-row">
-            <b>{picked.length ? picked.map(k => names[k]).join(" · ") : (es ? "Toca para elegir" : "Tap to choose")}</b>
-            <span>{es ? "desde" : "from"} <b>${total}</b>/{es ? "mes" : "mo"}</span>
+            <b>{picked.length ? picked.map(k => names[k]).join(" · ") : (es ? "Elige uno, dos o los tres" : "Pick one, two or all three")}</b>
+            {picked.length > 0 && <span>{es ? "desde" : "from"} <b>${total}</b>/{es ? "mes" : "mo"}</span>}
           </span>
         </div>
         <button type="button" className="home2-cta is-block" onClick={() => { pushEvent("cta_click", { cta_id: "home_membership", cta_text: "See my price" }); onStart(); }}>{es ? "Ver mi precio exacto" : "See my exact price"}<ArrowRight aria-hidden="true" /></button>

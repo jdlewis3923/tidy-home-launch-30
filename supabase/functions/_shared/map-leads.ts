@@ -34,7 +34,7 @@ export function mapPriceRange(p: MapParsed, es: boolean): string {
     const from = (row ?? (table as Record<number, Record<CanonCadence, number>>)[1]).monthly;
     return `${SERVICE[svc][i]}: ${es ? 'desde' : 'from'} ${money(from)}${mo}`;
   });
-  const car = (p.services ?? []).includes('detailing') ? (es ? ' Cuidado del auto: próximamente.' : ' Car Care: coming soon.') : '';
+  const car = (p.services ?? []).includes('detailing') ? (es ? ' Cuidado del carro: desde $149/mes.' : ' Car Care: from $149/mo.') : '';
   return `${parts.join('. ')}.${car}`;
 }
 

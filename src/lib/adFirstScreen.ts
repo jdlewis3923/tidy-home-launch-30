@@ -28,11 +28,11 @@ export const AD_NO_SPLASH = "tidy-no-splash";
 export const FOUNDING_STATE_KEY = "tidy.founding.v1";
 
 export const AD_FIRST = {
-  headline: { en: "Your home and lawn, handled.", es: "Tu casa y tu grama, atendidas." } as Copy,
+  headline: { en: "Do you have Tidy?", es: "¿Ya tienes Tidy?" } as Copy,
   cleaning: { en: "Cleaning from", es: "Limpieza desde" } as Copy,
   lawn: { en: "Lawn from", es: "Grama desde" } as Copy,
   per: { en: "/mo", es: "/mes" } as Copy,
-  car: { en: "Car care coming soon", es: "Cuidado de autos próximamente" } as Copy,
+  car: { en: `Car care from $${CAR_FROM}/mo`, es: `Cuidado del carro desde $${CAR_FROM}/mes` } as Copy,
   promise: { en: `No card to reserve. Founding spots are limited to ${AD_CAP} per neighborhood.`, es: `Sin tarjeta para reservar. Los lugares de fundador se limitan a ${AD_CAP} por vecindario.` } as Copy,
   pick: { en: "Choose your ZIP to see your price", es: "Elige tu código postal para ver tu precio" } as Copy,
   other: { en: "Other ZIP", es: "Otro código postal" } as Copy,

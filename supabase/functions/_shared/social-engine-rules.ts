@@ -13,11 +13,11 @@ const GIVEAWAY_LAST = '2027-01-05T05:00:00Z';
 export const TEMPLATES = ['quote','stat','checklist','split','tip','faq','pro','map','pricing','testimonial','myth','steps','seasonal','hiring','bts','lifestyle'] as const;
 // Owner copy rules: established-company tone. "New Year" is a greeting, not a claim.
 export const BANNED = /\bnew\b(?!\s+year)|\b(launching|now open|grand opening|just opened|best|cheaper|easy|backup)\b|#1\b/i;
-// Car care is not bookable: any caption that names it must say "coming soon" (ES "próximamente").
+// Car care is live and bookable (owner, Dec 2026): a caption that names it must never say "coming soon" (ES "próximamente").
 export const CAR_COPY = /\b(car care|car wash\w*|(auto |car |mobile )?detailing|cuidado del (auto|carro)|lavado de (autos?|carros?))\b/i;
 export const CAR_SOON = /coming soon|pr[oó]ximamente/i;
 export const PHONE = /\(\d{3}\)\s*\d{3}-\d{4}/g;
-export const EXPIRED = /\bTIDY50\b|\$50 off|Tidy Laundry/i;
+export const EXPIRED = /\bTIDY50\b|Tidy Laundry/i;
 // Facebook caps link posts at 2 a month: Facebook + Instagram captions carry no Tidy link, only this line.
 export const META_CTA = { en: 'See your price: link on our page.', es: 'Mira tu precio: enlace en nuestra página.' };
 const META_CTA_RE = /link on our page|enlace en nuestra página/i;
@@ -40,7 +40,7 @@ export function validateBatch(posts: EnginePost[], usedHashes: Set<string>): str
     if (!(TEMPLATES as readonly string[]).includes(p.template)) errs.push(`${id}: unknown template`);
     if (BANNED.test(p.caption)) errs.push(`${id}: banned word`);
     if (EXPIRED.test(p.caption)) errs.push(`${id}: expired promo`);
-    if (CAR_COPY.test(p.caption) && !CAR_SOON.test(p.caption)) errs.push(`${id}: car care must say "coming soon" or "próximamente"`);
+    if (CAR_COPY.test(p.caption) && CAR_SOON.test(p.caption)) errs.push(`${id}: car care is live: never "coming soon" or "próximamente"`);
     if ((p.caption.match(PHONE) ?? []).some(n => n.replace(/\s+/g, ' ') !== '(786) 829-1141')) errs.push(`${id}: only (786) 829-1141 may appear`);
     if (p.channel === 'meta_combined') {
       if (/jointidy\.co/i.test(p.caption)) errs.push(`${id}: Facebook + Instagram captions cannot contain a jointidy.co link`);

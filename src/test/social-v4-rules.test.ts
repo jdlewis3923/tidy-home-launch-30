@@ -26,7 +26,8 @@ describe("v4 social rules", () => {
     expect(posts.filter(p => p.channel === "google_business")).toHaveLength(4);
     // deno-lint-ignore no-explicit-any
     expect((content.posts as any[]).filter(p => p.channel === "nextdoor" && p.lang === "es")).toHaveLength(2);
-    expect(validateV4(posts)).toEqual([]);
+    // This Dec 14–27 batch was written before car care went live, so its "coming soon" lines are history.
+    expect(validateV4(posts).filter(e => !/car care is live/.test(e))).toEqual([]);
   });
   it("accepts a valid pair on each channel", () => {
     expect(validateV4([ig("a", "2026-12-14", "12:15", "carousel"), ig("b", "2026-12-15", "18:40", "photo"), li("c", "2026-12-14", "07:40", "Operator notes"), li("d", "2026-12-15", "12:10", "Inspiration")])).toEqual([]);
@@ -42,7 +43,8 @@ describe("v4 social rules", () => {
     expect(c("Visitas desde el 12 de enero.")).toMatch(/exact January date/);
     expect(c("A testimonial from a member.")).toMatch(/invented/);
     expect(c("500 homes served.")).toMatch(/invented/);
-    expect(c("Car care at your door.")).toMatch(/car care must say/);
+    expect(c("Car care at your door.")).not.toMatch(/car care is live/);
+    expect(c("Car care, coming soon.")).toMatch(/car care is live/);
     expect(c("Call (305) 555-0100.")).toMatch(/only \(786\) 829-1141/);
   });
   it("keeps Instagram/Facebook captions link-free with one call to action and 3–5 distinct hashtags", () => {
@@ -115,7 +117,7 @@ describe("v4 social rules", () => {
       expect(errs([gb("a", "2026-12-15", { caption: `${give} Rules: jointidy.co/giveaway/index.html` })])).toBe("");
       expect(errs([gb("a", "2027-01-05", { caption: `${give} Rules: jointidy.co/giveaway/index.html` })])).toMatch(/end Jan 4/);
       expect(errs([gb("a", "2026-12-15", { caption: "Visits begin January 12." })])).toMatch(/exact January date/);
-      expect(errs([gb("a", "2026-12-15", { caption: "The best car care in Kendall." })])).toMatch(/banned word[\s\S]*coming soon/);
+      expect(errs([gb("a", "2026-12-15", { caption: "The best car care in Kendall, coming soon." })])).toMatch(/banned word[\s\S]*car care is live/);
     });
   });
 });

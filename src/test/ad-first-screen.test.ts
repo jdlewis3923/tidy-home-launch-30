@@ -16,9 +16,9 @@ describe("ad visitors' first screen", () => {
     for (const src of ["", null, "hanger-33156", "giveaway-ig", "nd-daily", "ig-meta", "website"]) expect(isAdVisitor(src, SAFARI)).toBe(false);
   });
   it("carries the owner's wording in English and Spanish", () => {
-    expect(AD_FIRST.headline).toEqual({ en: "Your home and lawn, handled.", es: "Tu casa y tu grama, atendidas." });
-    expect(adPricesLine("en")).toBe("Cleaning from $139/mo · Lawn from $45/mo · Car care coming soon");
-    expect(adPricesLine("es")).toBe("Limpieza desde $139/mes · Grama desde $45/mes · Cuidado de autos próximamente");
+    expect(AD_FIRST.headline).toEqual({ en: "Do you have Tidy?", es: "¿Ya tienes Tidy?" });
+    expect(adPricesLine("en")).toBe("Cleaning from $139/mo · Lawn from $45/mo · Car care from $149/mo");
+    expect(adPricesLine("es")).toBe("Limpieza desde $139/mes · Grama desde $45/mes · Cuidado del carro desde $149/mes");
     expect(AD_FIRST.promise.en).toBe("No card to reserve. Founding spots are limited to 25 per neighborhood.");
     expect(AD_FIRST.promise.es).toBe("Sin tarjeta para reservar. Los lugares de fundador se limitan a 25 por vecindario.");
     for (const lang of ["en", "es"] as const) {

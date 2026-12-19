@@ -51,7 +51,7 @@ export default function FoundingHeroV3(p: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const focusZip = () => { inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); window.setTimeout(() => inputRef.current?.focus(), 350); };
 
-  const [picked, setPicked] = useState<BuilderSvc[]>(ORDER);
+  const [picked, setPicked] = useState<BuilderSvc[]>([]);  // nothing preselected (owner, Dec 19): the total only grows as they tap
   const toggle = (k: BuilderSvc) => setPicked(list => list.includes(k) ? list.filter(x => x !== k) : ORDER.filter(x => x === k || list.includes(x)));
   const priceOf = (k: BuilderSvc) => k === "cleaning" ? p.prices.cleaning : k === "lawn" ? p.prices.lawn : p.prices.car;
   const shown = useTween(picked.reduce((sum, k) => sum + priceOf(k), 0));
@@ -132,8 +132,8 @@ export default function FoundingHeroV3(p: Props) {
           <div className="fh4-bar" aria-live="polite">
             <span className="fh4-bar-k">{es ? "TU TIDY" : "YOUR TIDY"}</span>
             <span className="fh4-bar-row">
-              <b className="fh4-bar-items">{picked.length ? picked.map(k => names[k]).join(" · ") : (es ? "Toca para elegir" : "Tap to choose")}</b>
-              <span className="fh4-bar-from">{es ? "desde" : "from"} <b>${shown}</b>/{es ? "mes" : "mo"}</span>
+              <b className="fh4-bar-items">{picked.length ? picked.map(k => names[k]).join(" · ") : (es ? "Elige uno, dos o los tres" : "Pick one, two or all three")}</b>
+              {picked.length > 0 && <span className="fh4-bar-from">{es ? "desde" : "from"} <b>${shown}</b>/{es ? "mes" : "mo"}</span>}
             </span>
           </div>
 
