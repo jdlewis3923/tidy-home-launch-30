@@ -7,6 +7,7 @@ import { FOUNDING_OFFER_V2_COPY } from "@/lib/foundingOffer";
 import houseImg from "@/assets/founding-objects/house.webp";
 import lawnImg from "@/assets/founding-objects/lawn.webp";
 import carImg from "@/assets/founding-objects/car.webp";
+import skyImg from "@/assets/founding-objects/sky.webp";
 import "@/styles/founding-hero-v3.css";
 import "@/styles/founding-hero-v4.css";
 
@@ -99,7 +100,7 @@ export default function FoundingHeroV3(p: Props) {
 
   return (
     <header className="fh3 fh4" data-testid="founding-hero-v3" ref={rootRef}>
-      <section className="fh4-hero">
+      <section className="fh4-hero" style={{ ["--fh4-sky" as string]: `url(${skyImg})` }}>
         <div className="fh4-col">
           <div className="fh4-top">
             <div className="fh4-brand"><TidyLogo size="sm" priority /><Wordmark tagOnly className="fh4-wordmark" /></div>
