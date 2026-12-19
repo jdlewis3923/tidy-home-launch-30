@@ -101,3 +101,10 @@
 .fh4 h1.fh4-word { font-weight: 800; letter-spacing: -.055em; line-height: .85; }
 /* Phones use the page's sticky bar; the dock is for larger screens only. */
 @media (max-width: 767px) { .fh4 .fh3-dock { display: none !important; } }
+
+/* Membership section in the wordmark's type (owner, Dec 19): Montserrat, heavy. */
+.fh4 small, .fh4 i, .fh4 li, .fh4 a { font-family: "Montserrat", system-ui, sans-serif; }
+.fh4 h2.fh4-h { font-weight: 800; letter-spacing: -.035em; }
+.fh4 .fh4-row b { font-weight: 800; font-size: 17px; }
+.fh4 .fh4-row small { font-weight: 600; }
+.fh4 .fh4-price small { font-weight: 700; }
