@@ -25,7 +25,7 @@
 .fh4-obj { position: relative; border: 0; padding: 0 0 22px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; color: var(--navy);
   transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .45s, opacity .45s; animation: fh4-pop .8s calc(.28s + var(--i) * .12s) cubic-bezier(.2,.8,.2,1) both; }
 .fh4-obj img { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 16px rgba(29,52,102,.16)); animation: fh4-float 5s calc(var(--i) * -1.6s) ease-in-out infinite; }
-.fh4-obj.is-off { opacity: .32; filter: grayscale(1); transform: scale(.92); }
+.fh4-obj.is-off { opacity: 1; filter: none; transform: scale(.96); } /* full color until tapped (owner, Dec 19) */
 .fh4-obj:active { transform: scale(.96); }
 .fh4-obj:focus-visible { outline: 3px solid rgba(27,99,214,.4); outline-offset: 2px; border-radius: 16px; }
 .fh4-check { position: absolute; top: 0; right: 10%; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 10px rgba(27,99,214,.35); transition: transform .3s, opacity .3s; }
