@@ -122,16 +122,16 @@
   .fh4-hero { background-size: cover; background-position: center top; padding-bottom: 56px; }
   .fh4-hero > .fh4-col {
     max-width: 1240px; padding-left: 48px; padding-right: 48px;
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 72px; align-items: start;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 64px; align-items: start; min-height: calc(100vh - 40px); align-content: center;
     grid-template-areas: "top top" "word stage" "entry stage" "def stage" "form hint" "form bar" "form .";
-    grid-template-rows: auto auto auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto auto auto auto;
   }
-  .fh4-hero .fh4-top { grid-area: top; padding: 22px 0 10px; }
+  .fh4-hero .fh4-top { grid-area: top; align-self: start; padding: 22px 0 10px; }
   .fh4-hero .fh4-word { grid-area: word; justify-self: start; font-size: clamp(150px, 15vw, 220px); margin-top: 28px; }
-  .fh4-hero .fh4-entry { grid-area: entry; max-width: 520px; }
+  .fh4-hero .fh4-entry { grid-area: entry; max-width: 520px; margin-top: 34px; }
   .fh4-hero .fh4-tag { font-size: 28px; }
   .fh4-hero .fh4-def { grid-area: def; max-width: 520px; font-size: 18px; }
-  .fh4-hero .fh4-stage { grid-area: stage; align-self: end; margin: 0; gap: 18px; }
+  .fh4-hero .fh4-stage { grid-area: stage; align-self: end; margin: 0 0 0 -10px; gap: 22px; }
   .fh4-hero .fh4-obj-label { font-size: 12px; }
   .fh4-hero .fh4-hint { grid-area: hint; text-align: center; }
   .fh4-hero .fh4-bar { grid-area: bar; margin-top: 10px; }
