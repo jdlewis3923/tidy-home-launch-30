@@ -3,9 +3,10 @@ import { useState, useEffect, useCallback, lazy, Suspense, useRef, Children, typ
 import { RESERVATIONS_MODE } from "@/lib/launch";
 import { initScrollTracking } from "@/lib/tracking";
 import Navbar from "@/components/Navbar";
-import AnnouncementTicker from "@/components/AnnouncementTicker";
 import Hero from "@/components/Hero";
 import ProofBar from "@/components/ProofBar";
+import HomeMembership from "@/components/home/HomeMembership";
+import HomeDock from "@/components/home/HomeDock";
 import { useNavigate, useLocation } from "react-router-dom";
 import { foundingCtaHref } from "@/lib/landing";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
@@ -131,9 +132,9 @@ const Index = () => {
         canonical="https://jointidy.co/"
         priceRange="$45–$916"
       />
-      <Navbar onOpenPopup={handleCTA} />
-      <AnnouncementTicker />
+      <Navbar onOpenPopup={handleCTA} glass />
       <Hero onOpenPopup={handleCTA} />
+      <HomeMembership onStart={handleCTA} />
       <ProofBar />
       <BelowFold bands={BANDS} eager={!!anchor}>
         <TrustBar />
@@ -153,6 +154,7 @@ const Index = () => {
         <FinalCTA onOpenPopup={handleCTA} />
         <Footer />
       </BelowFold>
+      <HomeDock onStart={handleCTA} />
       <Suspense fallback={null}>
         {popupOpen && (
           <LeadPopup

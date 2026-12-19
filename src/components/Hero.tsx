@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { RESERVATIONS_MODE, FOUNDING_CAP } from "@/lib/launch";
-import { HERO_SUBLINE, FIRST_VISITS_LINE, fromPrice } from "@/lib/foundingTrust";
-import FoundingCounter from "@/components/FoundingCounter";
+import { HERO_SUBLINE, fromPrice } from "@/lib/foundingTrust";
 import heroVideo from "@/assets/homepage-mobile-hero-20261004b.mp4.asset.json";
 import heroPoster from '@/assets/home-mobile-1080.webp.asset.json';
 import mobileSmall from '@/assets/home-mobile-600.webp.asset.json';
@@ -13,10 +12,10 @@ import wideSmall from '@/assets/home-desktop-1000.webp.asset.json';
 import wideAvif from '@/assets/home-desktop-1920.avif.asset.json';
 import wideAvifSmall from '@/assets/home-desktop-1000.avif.asset.json';
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useCarBooking } from "@/hooks/useCarBooking";
 import { pushEvent } from "@/lib/tracking";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
 import ArrowText from "@/components/motion/ArrowText";
+import "@/styles/home-v2.css";
 
 interface HeroProps {
   onOpenPopup: () => void;
@@ -24,7 +23,6 @@ interface HeroProps {
 
 const Hero = ({ onOpenPopup }: HeroProps) => {
   const { t, language } = useLanguage();
-  const carLive = useCarBooking();
   const lang = language === "es" ? "es" : "en";
   // Reduced-motion visitors keep the still photo; everyone else gets the loop.
   const [motionOk, setMotionOk] = useState(false);
@@ -38,7 +36,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
   }, []);
 
   return (
-    <section className="relative h-[88vh] md:h-auto md:min-h-[90vh] flex items-start md:items-center justify-center overflow-hidden">
+    <section className="home2-hero relative h-[88vh] md:h-auto md:min-h-[90vh] flex items-end overflow-hidden">
       <picture>
         <source media="(max-width: 767px)" type="image/avif" srcSet={`${mobileAvifSmall.url} 600w, ${mobileAvif.url} 1080w`} sizes="100vw" />
         <source media="(max-width: 767px)" type="image/webp" srcSet={`${mobileSmall.url} 600w, ${heroPoster.url} 1080w`} sizes="100vw" />
@@ -47,7 +45,7 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
       </picture>
       {motionOk && <video src={phone ? heroVideo.url : heroWideVideo.url} poster={phone ? heroPoster.url : heroWidePoster.url} autoPlay loop muted playsInline preload="metadata" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-center md:object-[center_55%]" />}
 
-      <div className="absolute inset-0 bg-navy/45" />
+      <div className="home2-scrim absolute inset-0" />
       {/* Mobile scrims: keep the pill/headline and the launch lines readable over the video. */}
       <div
         aria-hidden="true"
@@ -119,64 +117,25 @@ const Hero = ({ onOpenPopup }: HeroProps) => {
         </div>
       </div>
 
-      <div className="relative z-10 flex h-full w-full max-w-4xl flex-col items-center justify-between gap-3 px-4 py-6 text-center md:block md:h-auto md:gap-0 md:py-0">
-        <div className="inline-flex items-center bg-primary/20 border border-primary/30 rounded-full px-3 py-1 md:px-4 md:py-1.5 md:mb-6">
-          <span className="w-2 h-2 rounded-full bg-success mr-2 animate-pulse-dot" />
-          <span className="tidy-shimmer-text text-[11px] md:text-xs font-medium text-primary-foreground">
-            {t("Serving Pinecrest, Kendall & Kendall West · Limited founding spots")}
-          </span>
-        </div>
-
-        <div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-primary-foreground leading-tight mb-3 md:mb-6">
-            {t("Your Home.")}
-            <br />
-            {t("On Autopilot.")}
-          </h1>
-
-          <p className="text-base md:text-xl font-medium tracking-tight text-primary-foreground drop-shadow-md max-w-2xl mx-auto mb-4 md:mb-8 leading-snug antialiased">
-            {HERO_SUBLINE[lang]} {lang === "es" ? `Desde $${fromPrice("lawn")} al mes.` : `From $${fromPrice("lawn")} a month.`}
-          </p>
-        </div>
-
-        <div>
-          <div className="flex flex-nowrap justify-center gap-1.5 md:gap-3 mb-5 md:mb-8">
-            {/* The hero promises cleaning and lawn; Car Care appears below as a priority-list card. */}
-            {(carLive ? ["House Cleaning", "Lawn Care", "Car Care"] : ["House Cleaning", "Lawn Care"]).map((pill) => (
-              <span
-                key={pill}
-                className="whitespace-nowrap bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[11px] md:text-sm text-primary-foreground font-medium"
-              >
-                {t(pill)}
-              </span>
-            ))}
-          </div>
-
-          <button
-            id="cta-hero"
-            data-track="cta_hero"
-            onClick={() => {
-              pushEvent("cta_click", {
-                cta_id: "hero",
-                cta_text: CUSTOMER_DASHBOARD_ENABLED ? "See your price — 60 seconds" : "Request Early Access",
-              });
-              onOpenPopup();
-            }}
-            className="bg-gold hover:bg-gold/90 text-gold-foreground font-bold text-base md:text-lg px-6 md:px-8 py-3 md:py-4 rounded-xl transition-all hover:scale-105 shadow-[0_0_24px_rgba(245,197,24,0.4)] hover:shadow-[0_0_36px_rgba(245,197,24,0.6)] animate-pulse-gold"
-          >
-            <ArrowText text={t(CUSTOMER_DASHBOARD_ENABLED ? "See your price — 60 seconds →" : "Request Early Access →")} />
-          </button>
-        </div>
-
-        <div className="w-full">
-          <p className="mt-0 md:mt-4 text-xs text-primary-foreground/60" data-testid="hero-trust-line">
-            {RESERVATIONS_MODE
-              ? <>{FIRST_VISITS_LINE[lang].replace(/\.$/, "")} · {FOUNDING_CAP} {t("founding homes")} · {t("No contracts")} ·{" "}</>
-              : <>{t(CUSTOMER_DASHBOARD_ENABLED ? "No contracts · Cancel anytime ·" : "Founding memberships · No commitment ·")}{" "}</>}
-            <strong className="font-bold text-primary-foreground">{t("48-hour guarantee")}</strong>
-          </p>
-          {RESERVATIONS_MODE && <div className="mt-2 md:mt-3"><FoundingCounter tone="dark" /></div>}
-        </div>
+      <div className="home2-hero-copy relative z-10" data-testid="home2-hero">
+        <h1 className="home2-q">{lang === "es" ? <>¿Ya tienes<br /><span>Tidy?</span></> : <>Do you have<br /><span>Tidy?</span></>}</h1>
+        <p className="home2-tag">{lang === "es" ? <>Más vida. <span>Menos tareas.</span></> : <>More life. <span>Less chores.</span></>}</p>
+        <p className="home2-sub">{HERO_SUBLINE[lang]}</p>
+        <button
+          id="cta-hero"
+          data-track="cta_hero"
+          onClick={() => {
+            pushEvent("cta_click", { cta_id: "hero", cta_text: CUSTOMER_DASHBOARD_ENABLED ? "See my price" : "Request Early Access" });
+            onOpenPopup();
+          }}
+          className="home2-cta"
+        >
+          <ArrowText text={CUSTOMER_DASHBOARD_ENABLED ? (lang === "es" ? "Ver mi precio →" : "See my price →") : t("Request Early Access →")} />
+        </button>
+        <p className="home2-fine" data-testid="hero-trust-line">
+          {lang === "es" ? `Desde $${fromPrice("lawn")}/mes` : `From $${fromPrice("lawn")}/mo`} · Pinecrest · Kendall · Kendall West
+          {RESERVATIONS_MODE && <> · {FOUNDING_CAP} {t("founding homes")}</>}
+        </p>
       </div>
     </section>
   );

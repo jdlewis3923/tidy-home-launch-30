@@ -14,6 +14,8 @@ interface NavbarProps {
   onOpenPopup: () => void;
   /** Overrides the button label (Car Care priority list). */
   ctaLabel?: string;
+  /** Floating light glass header (home page, Dec 19 2026). */
+  glass?: boolean;
 }
 
 type Copy = { en: string; es: string };
@@ -36,7 +38,7 @@ const COPY = {
   tail: { en: "call or text", es: "llama o escribe" },
 };
 
-const Navbar = ({ onOpenPopup, ctaLabel }: NavbarProps) => {
+const Navbar = ({ onOpenPopup, ctaLabel, glass }: NavbarProps) => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { language, t } = useLanguage();
@@ -76,7 +78,7 @@ const Navbar = ({ onOpenPopup, ctaLabel }: NavbarProps) => {
 
   return (
     <>
-      <nav className={`tidy-site-nav site-nav fixed top-0 left-0 right-0 z-50 ${scrolled ? "is-scrolled" : ""} ${open ? "is-menu-open" : ""}`} data-testid="site-nav">
+      <nav className={`tidy-site-nav site-nav fixed top-0 left-0 right-0 z-50 ${glass ? "is-glass" : ""} ${scrolled ? "is-scrolled" : ""} ${open ? "is-menu-open" : ""}`} data-testid="site-nav">
         <div className="site-nav-inner">
           <Link to="/" aria-label="Tidy home" className="site-nav-logo"><TidyLogo size="nav" /></Link>
           <div className="site-nav-links">{items.map((item, i) => link(item, "site-nav-link", i))}</div>
