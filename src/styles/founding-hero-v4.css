@@ -96,3 +96,8 @@
   .fh4-word, .fh4-entry, .fh4-def, .fh4-obj, .fh4-obj img { animation: none !important; }
   .fh4-obj, .fh4-check, .fh4-row { transition: none !important; }
 }
+
+/* Wordmark must beat the global .tidy-motion h1 reset (weight 700, tracking 0). */
+.fh4 h1.fh4-word { font-weight: 800; letter-spacing: -.055em; line-height: .85; }
+/* Phones use the page's sticky bar; the dock is for larger screens only. */
+@media (max-width: 767px) { .fh4 .fh3-dock { display: none !important; } }
