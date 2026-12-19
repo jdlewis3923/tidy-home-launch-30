@@ -11,7 +11,7 @@ type Lang = "en" | "es";
 type Copy = Record<Lang, string>;
 
 /** The one primary button on the price step, the plan bar and the reserve form. */
-export const RESERVE_CTA: Copy = { en: "Reserve free — $0 today", es: "Reserva gratis — $0 hoy" };
+export const RESERVE_CTA: Copy = { en: "Claim my first visit — $0 today", es: "Aparta mi primera visita — $0 hoy" };
 export const ZERO_TODAY: Copy = {
   en: "$0 today. Nothing is charged until you confirm, about a week before your first visit.",
   es: "$0 hoy. No se cobra nada hasta que confirmes, cerca de una semana antes de tu primera visita.",

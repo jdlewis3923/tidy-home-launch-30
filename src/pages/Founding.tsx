@@ -935,8 +935,8 @@ export default function Founding() {
             {s.step !== "done" && s.step !== "sizes" && (() => {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
               const es = language === "es";
-              const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reserva"] : ["ZIP", "Services", "Size", "Price", "Reserve"];
-              const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", hood ? `Tu precio fundador en ${hood}` : "Tu precio fundador", hood ? `Reserva tu lugar fundador en ${hood}` : "Reserva tu lugar"] : ["Where is your home?", "Choose your services", "Size and frequency", hood ? `Your ${hood} founding price` : "Your founding price", hood ? `Reserve your ${hood} founding spot` : "Reserve your spot"];
+              const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "1ra visita"] : ["ZIP", "Services", "Size", "Price", "First visit"];
+              const titles = es ? ["¿Dónde está tu casa?", "Elige tus servicios", "Tamaño y frecuencia", hood ? `Tu precio fundador en ${hood}` : "Tu precio fundador", hood ? `Aparta tu primera visita en ${hood}` : "Aparta tu primera visita"] : ["Where is your home?", "Choose your services", "Size and frequency", hood ? `Your ${hood} founding price` : "Your founding price", hood ? `Claim your first visit in ${hood}` : "Claim your first visit"];
               const cur = Math.max(0, order.indexOf(s.step));
               if (s.step === "services" || s.step === "price" || s.step === "reserve") return <StepTitle index={cur + 1} label={labels[cur]} parts={stepTitle(s.step, lang)} lang={lang} sub={s.step === "services" ? STORY.atHome(hood, lang) : titles[cur]} />;
               return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} onSelect={i => jumpTo(i)} furthest={furthest} />}<CheckoutBand level={2} title={titles[cur]} /></>;
@@ -1105,7 +1105,7 @@ export default function Founding() {
 
             {s.step === "reserve" && (
               <form onSubmit={reserve} noValidate className="space-y-3 rs">
-                <ReserveHeader line={t("Reserve — no card, no account, no password.")} />
+                <ReserveHeader line={t("Claim your first visit — no card, no account, no password.")} />
                 <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
                 <h3 className="rs-head">{STORY.details[lang]}</h3>
                 <Field id="f-name" filled={!!fullName} valid={fullName.trim().length > 1} label={RESERVE_FORM.fullName[lang]} error={touched["f-name"] && !fullName.trim() ? RESERVE_FORM.nameError[lang] : ""}><input id="f-name" autoComplete="name" className={input} value={fullName} onChange={(e) => { const n = splitFullName(e.target.value); set({ name: e.target.value, first: n.first, last: n.last }); }} onBlur={() => setTouched(o => ({ ...o, "f-name": true }))} required /></Field>

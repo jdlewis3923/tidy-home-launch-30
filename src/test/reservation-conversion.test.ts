@@ -9,7 +9,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
   it("uses the approved primary button and $0 line in both languages", () => {
-    expect(RESERVE_CTA).toEqual({ en: "Reserve free — $0 today", es: "Reserva gratis — $0 hoy" });
+    expect(RESERVE_CTA).toEqual({ en: "Claim my first visit — $0 today", es: "Aparta mi primera visita — $0 hoy" });
     expect(ZERO_TODAY.en).toBe("$0 today. Nothing is charged until you confirm, about a week before your first visit.");
     expect(ZERO_TODAY.es).toBe("$0 hoy. No se cobra nada hasta que confirmes, cerca de una semana antes de tu primera visita.");
     expect(BAR_TRUST.en).toBe("No card · Cancel anytime · 48-hr redo guarantee");

@@ -66,7 +66,7 @@ export default function FoundingHeroV3(p: Props) {
       ? { icon: CalendarX2, title: es ? "Los precios de fundador terminan el 10 de enero" : "Founding rates end January 10", body: es ? "Reserva ahora y tu precio nunca sube." : "Reserve now and your rate never goes up." }
       : { icon: LockKeyhole, title: es ? "Tu precio fundador, para siempre" : "Your founding rate, for life", body: es ? "Reserva ahora y tu precio nunca sube." : "Reserve now and your rate never goes up." },
     p.showOffer
-      ? { icon: Zap, title: es ? "Cero riesgo" : "Zero risk", body: es ? "Reserva gratis, sin tarjeta. Si tu primera visita no es perfecta, es gratis." : "Reserve free, no card. If your first visit isn't right, it's free." }
+      ? { icon: Zap, title: es ? "Cero riesgo" : "Zero risk", body: es ? "Aparta tu primera visita sin tarjeta. Si no te encanta, es gratis, y cancelas cuando quieras." : "Claim your first visit with no card. Love it or it's free, and cancel anytime." }
       : { icon: Zap, title: es ? "Cero riesgo" : "Zero risk", body: es ? "Reserva gratis, sin tarjeta. Nada se cobra hasta que confirmes." : "Reserve free, no card. Nothing is charged until you confirm." },
   ];
   const offerIcons = [Tag, Gift, LockKeyhole, CalendarX2];
@@ -142,7 +142,7 @@ export default function FoundingHeroV3(p: Props) {
                 <span>{es ? "O toca tu zona:" : "Or tap your area:"}</span>
                 {AREAS.map(([z, area]) => <button key={z} type="button" onClick={() => p.onZip(z, "chip")} aria-label={`${z} ${area}`}><b>{area}</b> {z}</button>)}
               </div>
-              <p className="fh3-step-fine">{es ? "Reserva gratis, sin tarjeta." : "Reserve free, no card."} · {p.firstVisits}</p>
+              <p className="fh3-step-fine">{es ? "Aparta tu primera visita gratis, sin tarjeta." : "Claim your first visit free, no card."} · {p.firstVisits}</p>
             </form>
           </div>
           <div className="fh3-photo">
@@ -217,11 +217,11 @@ export default function FoundingHeroV3(p: Props) {
       </section>
 
       <div className="fh3-close">
-        <button type="button" onClick={focusZip}><Check aria-hidden="true" /><span><b>{es ? "Reserva gratis," : "Reserve free,"}</b> {es ? "sin tarjeta." : "no card required."}</span></button>
+        <button type="button" onClick={focusZip}><Check aria-hidden="true" /><span><b>{es ? "Aparta tu primera visita," : "Claim your first visit,"}</b> {es ? "gratis, sin tarjeta." : "free, no card required."}</span></button>
       </div>
 
       <div className={`fh3-dock${pastStep ? " is-on" : ""}`} aria-hidden={!pastStep}>
-        <span><b>{es ? "Reserva gratis" : "Reserve free"}</b>{es ? "Sin tarjeta" : "No card"}</span>
+        <span><b>{es ? "Tu primera visita" : "Your first visit"}</b>{es ? "Gratis si no te encanta" : "Love it or it's free"}</span>
         <button type="button" tabIndex={pastStep ? 0 : -1} onClick={focusZip}>{es ? "Ver mi precio" : "See my price"}<ArrowRight aria-hidden="true" /></button>
       </div>
 
