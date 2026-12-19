@@ -75,9 +75,9 @@ import exteriorAvifLarge from '@/assets/founding-exterior-1536.avif.asset.json';
 import livingRoomAsset from "@/assets/brand/cleaning-kitchen-desktop-1000.webp.asset.json";
 import tropicalLawnAsset from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
 import suvThumbAsset from "@/assets/brand/car-detail-card-800.webp.asset.json";
-import tileCleaningAsset from "@/assets/brand/cleaning-interior.webp.asset.json";
-import tileLawnAsset from "@/assets/brand/lawn-florida-desktop-1000.webp.asset.json";
-import tileCarAsset from "@/assets/brand/car-driveway-desktop-1000.webp.asset.json";
+import tileCleaningImg from "@/assets/hanger/hanger-house.webp";
+import tileLawnImg from "@/assets/hanger/hanger-lawn.webp";
+import tileCarImg from "@/assets/hanger/hanger-car.webp";
 import heroDayDesktop from "@/assets/brand/bundle-home-car-desktop.webp.asset.json";
 import heroDayMobile from "@/assets/brand/bundle-home-car-mobile.webp.asset.json";
 import skyMask from "@/assets/brand/founding-sky-mask.webp.asset.json";
@@ -856,7 +856,7 @@ export default function Founding() {
       {heroV3 && s.step === "zip" ? <FoundingHeroV3
         lang={lang}
         prices={{ cleaning: AD_FROM.cleaning, lawn: AD_FROM.lawn, car: CAR_FROM }}
-        photos={{ cleaning: tileCleaningAsset.url, lawn: tileLawnAsset.url, car: tileCarAsset.url, hero: <picture><source media="(max-width: 767px)" srcSet={heroDayMobile.url} /><img src={heroDayDesktop.url} alt="" width={1600} height={1000} loading="eager" fetchPriority="high" /></picture> }}
+        photos={{ cleaning: tileCleaningImg, lawn: tileLawnImg, car: tileCarImg, hero: <picture><source media="(max-width: 767px)" srcSet={heroDayMobile.url} /><img src={heroDayDesktop.url} alt="" width={1600} height={1000} loading="eager" fetchPriority="high" /></picture> }}
         phoneDisplay={PHONE_DISPLAY}
         phoneTel={PHONE_TEL}
         showOffer={heroV3Offer}
