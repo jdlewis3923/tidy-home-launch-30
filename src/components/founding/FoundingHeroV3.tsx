@@ -61,7 +61,7 @@ export default function FoundingHeroV3(p: Props) {
     { icon: Check, text: es ? "Garantía de servicio de 48 horas" : "48-hour service guarantee", badge: "48" },
   ];
   const why = [
-    { icon: Users, title: es ? "Cupo limitado" : "Limited availability", body: es ? `Solo ${p.cap} hogares por código postal, para que el servicio sea personal y constante.` : `Only ${p.cap} homes per ZIP keeps service personal and consistent.` },
+    { icon: Users, title: es ? "Cupo limitado" : "Limited availability", body: es ? `Solo ${p.cap} Hogares Fundadores por código postal. Algunas casas de tu cuadra tendrán Tidy. La mayoría no.` : `Only ${p.cap} Founding Homes per ZIP. Some homes on your street will have Tidy. Most won't.` },
     p.showOffer
       ? { icon: CalendarX2, title: es ? "Los precios de fundador terminan el 10 de enero" : "Founding rates end January 10", body: es ? "Reserva ahora y tu precio nunca sube." : "Reserve now and your rate never goes up." }
       : { icon: LockKeyhole, title: es ? "Tu precio fundador, para siempre" : "Your founding rate, for life", body: es ? "Reserva ahora y tu precio nunca sube." : "Reserve now and your rate never goes up." },
@@ -129,10 +129,10 @@ export default function FoundingHeroV3(p: Props) {
           <div className="fh3-head">
             <h1 className="fh3-title"><span>{es ? "Más vida." : "More life."}</span><span className="fh3-accent">{es ? "Menos tareas." : "Less chores."}</span></h1>
             <p className="fh3-eyebrow">{es ? "CASA. GRAMA. AUTO. UNA MEMBRESÍA." : "HOME. LAWN. CAR. ONE MEMBERSHIP."}</p>
-            <p className="fh3-sub">{es ? "Limpieza del hogar, cuidado de la grama y del auto profesionales en un solo plan sencillo." : "Professional home cleaning, lawn care and car care on one simple plan."}</p>
+            <p className="fh3-sub">{es ? "Tu casa es un segundo trabajo que nunca pediste. Tidy se encarga: la limpieza, la grama y el carro, con un solo equipo y en tu horario." : "Your home is a second job you never applied for. Tidy takes it over: the cleaning, the lawn and the car, handled by one team on your schedule."}</p>
             <form className="fh3-step" ref={stepRef} onSubmit={submit} aria-labelledby="fh3-step-title">
               <div className="fh3-step-head"><span className="fh3-step-badge">{es ? "PASO 1" : "STEP 1"}</span><h2 id="fh3-step-title">{es ? "EMPIEZA AQUÍ" : "GET STARTED"}</h2></div>
-              <p className="fh3-step-copy">{es ? "Escribe tu código postal para ver tu oferta de fundador y disponibilidad." : "Enter your ZIP code to see your founding offer and availability."}</p>
+              <p className="fh3-step-copy">{es ? "Escribe tu código postal para ver si quedan lugares de Hogar Fundador en tu zona. Solo 25 por ZIP." : "Enter your ZIP to see if Founding Home spots are still open in your area. Only 25 per ZIP."}</p>
               <div className={`fh3-zip${bad ? " is-bad" : ""}`}>
                 <MapPin aria-hidden="true" />
                 <input ref={inputRef} id="fh3-zip" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder={es ? "Tu código postal" : "Enter your ZIP code"} aria-label={es ? "Tu código postal" : "Your ZIP code"} value={zip} onChange={e => { setZip(e.target.value.replace(/\D/g, "")); setBad(false); }} data-testid="fh3-zip-input" />
@@ -147,7 +147,7 @@ export default function FoundingHeroV3(p: Props) {
           </div>
           <div className="fh3-photo">
             {p.video ? <video className="fh3-video" src={p.video.loop} poster={p.video.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /> : p.photos.hero}
-            <span className="fh3-photo-chip"><Check aria-hidden="true" />{es ? "Casa, grama y auto: listos." : "Home, lawn and car: handled."}</span>
+            <span className="fh3-photo-chip"><Check aria-hidden="true" />{es ? "Ya tienes quién se encargue." : "You have people for that now."}</span>
             {p.video && <button type="button" className="fh3-watch" onClick={() => setWatch(true)}><span><Play aria-hidden="true" /></span>{es ? "Ver el comercial" : "Watch the film"}<Volume2 aria-hidden="true" /></button>}
           </div>
         </div>
