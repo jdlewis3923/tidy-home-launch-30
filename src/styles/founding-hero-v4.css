@@ -108,3 +108,11 @@
 .fh4 .fh4-row b { font-weight: 800; font-size: 17px; }
 .fh4 .fh4-row small { font-weight: 600; }
 .fh4 .fh4-price small { font-weight: 700; }
+
+/* Drifting clouds (owner, Dec 19 2026): slow, left to right, behind everything. Reduced motion: still. */
+.fh4-hero { position: relative; overflow: hidden; }
+.fh4-hero > .fh4-col { position: relative; z-index: 1; }
+.fh4-clouds { position: absolute; inset: 0 0 auto 0; height: 420px; pointer-events: none; z-index: 0; }
+.fh4-clouds img { position: absolute; left: 0; height: auto; max-width: none; animation-name: fh4-drift; animation-timing-function: linear; animation-iteration-count: infinite; will-change: translate; }
+@keyframes fh4-drift { from { translate: -110% 0; } to { translate: 100vw 0; } }
+@media (prefers-reduced-motion: reduce) { .fh4-clouds img { animation: none; translate: var(--x) 0; } }

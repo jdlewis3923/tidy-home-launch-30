@@ -8,6 +8,8 @@ import houseImg from "@/assets/founding-objects/house.webp";
 import lawnImg from "@/assets/founding-objects/lawn.webp";
 import carImg from "@/assets/founding-objects/car.webp";
 import skyImg from "@/assets/founding-objects/sky.webp";
+import cloudA from "@/assets/founding-objects/cloud-a.webp";
+import cloudB from "@/assets/founding-objects/cloud-b.webp";
 import "@/styles/founding-hero-v3.css";
 import "@/styles/founding-hero-v4.css";
 
@@ -42,6 +44,13 @@ type Props = {
 
 export type BuilderSvc = "cleaning" | "lawn" | "detailing";
 const AREAS = [["33156", "Pinecrest"], ["33183", "Kendall"], ["33186", "Kendall West"]] as const;
+const CLOUDS = [
+  { b: true, top: "-12px", w: "min(62vw, 360px)", o: .95, d: 150, delay: -40, x: "45vw" },
+  { b: false, top: "70px", w: "min(34vw, 190px)", o: .9, d: 190, delay: -125, x: "2vw" },
+  { b: true, top: "150px", w: "min(48vw, 280px)", o: .7, d: 230, delay: -170, flip: true, x: "30vw" },
+  { b: false, top: "6px", w: "min(28vw, 160px)", o: .85, d: 210, delay: -20, flip: true, x: "78vw" },
+  { b: true, top: "250px", w: "min(40vw, 230px)", o: .55, d: 260, delay: -90, x: "62vw" },
+];
 const ORDER: BuilderSvc[] = ["cleaning", "lawn", "detailing"];
 
 export default function FoundingHeroV3(p: Props) {
@@ -101,6 +110,10 @@ export default function FoundingHeroV3(p: Props) {
   return (
     <header className="fh3 fh4" data-testid="founding-hero-v3" ref={rootRef}>
       <section className="fh4-hero" style={{ ["--fh4-sky" as string]: `url(${skyImg})` }}>
+        {/* Clouds cut from the same sky photo, drifting slowly left to right (owner, Dec 19). */}
+        <div className="fh4-clouds" aria-hidden="true">
+          {CLOUDS.map((c, i) => <img key={i} src={c.b ? cloudB : cloudA} alt="" decoding="async" style={{ ["--x" as string]: c.x, top: c.top, width: c.w, opacity: c.o, animationDuration: `${c.d}s`, animationDelay: `${c.delay}s`, transform: c.flip ? "scaleX(-1)" : undefined }} />)}
+        </div>
         <div className="fh4-col">
           <div className="fh4-top">
             <div className="fh4-brand"><TidyLogo size="sm" priority /><Wordmark tagOnly className="fh4-wordmark" /></div>
