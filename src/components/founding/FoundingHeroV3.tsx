@@ -150,7 +150,7 @@ export default function FoundingHeroV3(p: Props) {
         </div>
       </section>
 
-      <section id="fh3-services" className="fh4-sec fh4-col" data-reveal>
+      <div className="fh4-band"><section id="fh3-services" className="fh4-sec fh4-col" data-reveal>
         <p className="fh4-kick">{es ? "UNA MEMBRESÍA" : "ONE MEMBERSHIP"}</p>
         <h2 className="fh4-h">{es ? "Casa. Grama. Carro." : "House. Lawn. Car."}</h2>
         <div className="fh4-rows">
@@ -162,7 +162,7 @@ export default function FoundingHeroV3(p: Props) {
             </button>;
           })}
         </div>
-      </section>
+      </section></div>
 
       <section id="fh3-reviews" className="fh3-reviews fh4-col" data-reveal aria-label={es ? "Reseñas" : "Reviews"}>
         {p.ratingLine}
