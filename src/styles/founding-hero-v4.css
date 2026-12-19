@@ -122,12 +122,12 @@
   .fh4-hero { background-size: cover; background-position: center top; padding-bottom: 56px; }
   .fh4-hero > .fh4-col {
     max-width: 1240px; padding-left: 48px; padding-right: 48px;
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 64px; align-items: start; min-height: calc(100vh - 40px); align-content: center;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 64px; align-items: start; min-height: calc(100vh - 40px); align-content: start;
     grid-template-areas: "top top" "word stage" "entry stage" "def stage" "form hint" "form bar" "form .";
     grid-template-rows: auto auto auto auto auto auto auto;
   }
   .fh4-hero .fh4-top { grid-area: top; align-self: start; padding: 22px 0 10px; }
-  .fh4-hero .fh4-word { grid-area: word; justify-self: start; font-size: clamp(150px, 15vw, 220px); margin-top: 28px; }
+  .fh4-hero .fh4-word { grid-area: word; justify-self: start; font-size: clamp(150px, 15vw, 220px); margin-top: 7vh; }
   .fh4-hero .fh4-entry { grid-area: entry; max-width: 520px; margin-top: 34px; }
   .fh4-hero .fh4-tag { font-size: 28px; }
   .fh4-hero .fh4-def { grid-area: def; max-width: 520px; font-size: 18px; }
