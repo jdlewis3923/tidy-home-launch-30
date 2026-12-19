@@ -2187,7 +2187,9 @@ html { scroll-behavior:smooth; scroll-padding-top:100px; }
 #root .founding-sticky-bar .founding-sticky-call { min-height: 52px; min-width: 0; padding: 0 22px; border: 0; border-radius: 999px; background: #1d3466; color: #fff; font-family: "Montserrat", system-ui, sans-serif; font-size: 15px; font-weight: 800; }
 
 /* /founding "Already have help?" (owner, Dec 19 2026): light sky section, one navy panel, heading in the wordmark's type. */
-.art.founding-landing .founding-landing-main.founding-landing-main.founding-landing-main > .founding-compare-section { background: linear-gradient(180deg, #fff 0%, #e6effa 35%, #d6e5f7 70%, #fff 100%); box-shadow: 0 0 0 100vmax transparent; }
+.art.founding-landing .founding-landing-main.founding-landing-main.founding-landing-main > .founding-compare-section { background: #e9f1fb; box-shadow: 0 0 0 100vmax #e9f1fb; }
 .art.founding-landing .founding-compare-section.founding-compare-section h2 { color: #1d3466; font-family: "Montserrat", system-ui, sans-serif; font-style: normal; font-weight: 800; letter-spacing: -.03em; }
 .art.founding-landing .founding-compare-section h2 * { font-style: normal; }
 .art.founding-landing .founding-compare-section .founding-compare-care, .art.founding-landing .founding-compare-section .founding-compare-care a { color: #5b6b8c; }
+.art.founding-landing .founding-compare-section .founding-versus-panel:not(.is-tidy), .art.founding-landing .founding-compare-section .founding-versus-panel:not(.is-tidy) * { color: #5b6b8c !important; opacity: 1; }
+.art.founding-landing .founding-compare-section .founding-versus-panel:not(.is-tidy) :is(h3, dt, b, strong) { color: #1d3466 !important; }
