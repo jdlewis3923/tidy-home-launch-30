@@ -128,7 +128,7 @@ export default function FoundingHeroV3(p: Props) {
           <h1 className="fh4-word">Tidy<sup>®</sup></h1>
           <div className="fh4-entry">
             <p className="fh4-pron">{es ? "/TÁI-di/ · SUSTANTIVO" : "/TY-dee/ · NOUN"}</p>
-            <p className="fh4-tag">{es ? <>El equipo propio<br />de tu hogar.</> : <>Your home's<br />own team.</>}</p>
+            <p className="fh4-tag">{es ? <>El equipo propio{" "}<br />de tu hogar.</> : <>Your home's{" "}<br />own team.</>}</p>
           </div>
           <p className="fh4-def">{es ? "Las personas que cuidan tu casa, tu grama y tu carro, para que tú no tengas que hacerlo." : "The people who take care of your house, your lawn and your car, so you don't have to."}</p>
 
