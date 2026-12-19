@@ -52,3 +52,6 @@
 
 @keyframes home2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .home2-obj img { animation: none; } .home2-obj, .home2-check { transition: none; } }
+
+.home2-sky { position: relative; overflow: hidden; }
+.home2-sky > .home2-col { position: relative; z-index: 1; }

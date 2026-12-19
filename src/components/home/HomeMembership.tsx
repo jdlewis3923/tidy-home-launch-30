@@ -7,6 +7,7 @@ import { pushEvent } from "@/lib/tracking";
 import houseImg from "@/assets/founding-objects/house.webp";
 import lawnImg from "@/assets/founding-objects/lawn.webp";
 import carImg from "@/assets/founding-objects/car.webp";
+import SkyBirds from "@/components/brand/SkyBirds";
 import skyImg from "@/assets/founding-objects/sky.webp";
 
 type Svc = "cleaning" | "lawn" | "car";
@@ -28,6 +29,7 @@ const HomeMembership = ({ onStart }: { onStart: () => void }) => {
   const total = picked.reduce((s, k) => s + price(k), 0);
   return (
     <section className="home2-sky" style={{ ["--home2-sky" as string]: `url(${skyImg})` }} aria-label={es ? "Tu membresía Tidy" : "Your Tidy membership"}>
+      <SkyBirds />
       <div className="home2-col">
         <p className="home2-dict"><b>Tidy®</b><i>{es ? "/TÁI-di/ · SUSTANTIVO" : "/TY-dee/ · NOUN"}</i></p>
         <p className="home2-def">{es ? "El equipo propio de tu hogar." : "Your home's own team."}</p>

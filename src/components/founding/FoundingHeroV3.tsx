@@ -10,6 +10,7 @@ import carImg from "@/assets/founding-objects/car.webp";
 import skyImg from "@/assets/founding-objects/sky.webp";
 import cloudA from "@/assets/founding-objects/cloud-a.webp";
 import cloudB from "@/assets/founding-objects/cloud-b.webp";
+import SkyBirds from "@/components/brand/SkyBirds";
 import "@/styles/founding-hero-v3.css";
 import "@/styles/founding-hero-v4.css";
 
@@ -114,6 +115,7 @@ export default function FoundingHeroV3(p: Props) {
         <div className="fh4-clouds" aria-hidden="true">
           {CLOUDS.map((c, i) => <img key={i} src={c.b ? cloudB : cloudA} alt="" decoding="async" style={{ ["--x" as string]: c.x, top: c.top, width: c.w, opacity: c.o, animationDuration: `${c.d}s`, animationDelay: `${c.delay}s`, transform: c.flip ? "scaleX(-1)" : undefined }} />)}
         </div>
+        <SkyBirds />
         <div className="fh4-col">
           <div className="fh4-top">
             <div className="fh4-brand"><TidyLogo size="sm" priority /><Wordmark tagOnly className="fh4-wordmark" /></div>
