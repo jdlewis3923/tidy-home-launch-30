@@ -284,3 +284,7 @@
 .fh3-nav button, .fh3-top-cta, .fh3-phone { white-space: nowrap; }
 .fh3-top.is-scrolled .fh3-wordmark { display: none; }
 .fh3-top.is-scrolled .fh3-nav { gap: 22px; }
+
+/* Platform lockup (Dec 19): the hook sits above the headline, the definition below it. */
+.fh3-head > .fh3-eyebrow { margin: 0 0 12px; }
+.fh3-head > .fh3-title { margin-bottom: 14px; }
