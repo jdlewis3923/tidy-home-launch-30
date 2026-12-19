@@ -57,5 +57,5 @@
 .home2-sky > .home2-col { position: relative; z-index: 1; }
 
 /* Full dictionary definition in the home hero (owner, Dec 19) */
-.home2-defn .home2-pron { display: block; margin-bottom: 6px; font-size: .78em; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .95; }
+.home2-defn .home2-pron { display: block; margin-bottom: 6px; font-size: .78em; font-weight: 700; letter-spacing: .12em; opacity: .95; }
 .home2-defn .home2-pron sup { font-size: .6em; letter-spacing: 0; }
