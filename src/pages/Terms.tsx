@@ -150,6 +150,14 @@ const Terms = () => {
               )}
             </p>
           </section>
+          <section>
+            <h2 className="text-lg font-bold text-foreground">{t("15. Founding Home Offer")}</h2>
+            <p>
+              {t(
+                "Reserving a Founding Home is free and takes no card. Nothing is charged until you confirm your plan, about a week before your first visit. Founding Homes receive $50 off their first month; this discount does not combine with the referral discount in section 14, and only one $50 first-month discount applies per home. Founding rates are available until January 10, 2027, or until 25 homes in your ZIP code have reserved, whichever comes first. First visits begin Monday, January 11, 2027. If you don't love your first visit, tell us within 48 hours and we will refund the full cost of that visit to your original payment method.",
+              )}
+            </p>
+          </section>
         </div>
 
         <div className="mt-12">
