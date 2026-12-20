@@ -61,13 +61,12 @@ export const UPGRADE_CLOSE = {
 /** The locked founding price is only promised while founding homes remain in the visitor's ZIP. */
 export const upgradeRows = (foundingOpen: boolean) => (foundingOpen ? UPGRADE.rows : UPGRADE.rows.filter(r => r.key !== "price"));
 
-/** The real flow: no card to reserve, size confirmed, price approved, first visit perfect or free. */
+/** The real flow: no card to reserve, price approved, first visit perfect or free. */
 export const AFTER_RESERVE = {
-  eyebrow: { en: "Four steps", es: "Cuatro pasos" } as Copy,
+  eyebrow: { en: "Three steps", es: "Tres pasos" } as Copy,
   heading: { en: "What happens after you reserve", es: "Qué pasa después de reservar" } as Copy,
   steps: [
     { h: { en: "Reserve your spot", es: "Reserva tu lugar" }, d: { en: "Free. No card.", es: "Gratis. Sin tarjeta." } },
-    { h: { en: "We confirm your home size", es: "Confirmamos el tamaño de tu hogar" }, d: { en: "By text or email, within 24 hours.", es: "Por mensaje de texto o correo, en 24 horas." } },
     { h: { en: "You approve your final price", es: "Tú apruebas tu precio final" }, d: { en: "Nothing is charged before you confirm.", es: "No se cobra nada antes de que confirmes." } },
     { h: { en: "First visits begin Monday, January 11", es: "Las primeras visitas empiezan el lunes 11 de enero" }, d: { en: "Perfect, or it's free.", es: "Perfecta, o es gratis." } },
   ] as { h: Copy; d: Copy }[],
@@ -83,10 +82,9 @@ export const CONCIERGE = {
   tail: { en: "call or text", es: "llama o escribe" } as Copy,
 };
 
-/** Step 2 names what is measured: the lawn on lawn pages, the home everywhere else. */
-export function afterReserveSteps(lead: "cleaning" | "lawn" = "cleaning") {
-  if (lead !== "lawn") return AFTER_RESERVE.steps;
-  return AFTER_RESERVE.steps.map((step, i) => i === 1 ? { ...step, h: { en: "We confirm your lawn size", es: "Confirmamos el tamaño de tu grama" } } : step);
+/** Owner, Dec 19 2026: the steps reassure; no home or lawn size check is shown. Same steps on every page. */
+export function afterReserveSteps(_lead: "cleaning" | "lawn" = "cleaning") {
+  return AFTER_RESERVE.steps;
 }
 
 export const CAR_CHIP: Copy = { en: "Priority list", es: "Lista prioritaria" };

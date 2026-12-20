@@ -40,7 +40,7 @@ export function BrandTrustBar() {
   );
 }
 
-/** "What happens after you reserve": four numbered steps, placed near a page's main button. */
+/** "What happens after you reserve": three numbered steps, placed near a page's main button. */
 export function AfterReserve({ lead = "cleaning", tone = "plain", children }: { lead?: Lead; tone?: keyof typeof TONE; children?: ReactNode }) {
   const lang = useLang();
   return (

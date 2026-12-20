@@ -36,7 +36,7 @@ describe("/founding trust copy", () => {
   it("never claims payment waits until after the first visit", () => {
     const all = AFTER_RESERVE.steps.map(s => `${s.d.en} ${s.d.es}`).join(" ");
     expect(all).not.toMatch(/pay nothing until|no paga nada hasta/i);
-    expect(AFTER_RESERVE.steps).toHaveLength(4);
+    expect(AFTER_RESERVE.steps).toHaveLength(3);
   });
   it("shows only whole, real five-star reviews with first name and last initial", () => {
     const long = "x".repeat(200);
@@ -76,10 +76,10 @@ describe("corporate concierge line (Dec 8 correction)", () => {
 });
 
 describe("page-specific steps", () => {
-  it("lawn pages confirm the lawn size, with the same four steps otherwise", () => {
-    expect(stepsFor("lawn")[1].h.en).toBe("We confirm your lawn size");
-    expect(stepsFor("cleaning")[1].h.en).toBe("We confirm your home size");
-    expect(stepsFor("lawn")).toHaveLength(4);
+  it("every page shows the same three reassuring steps, with no size check", () => {
+    expect(stepsFor("lawn")).toEqual(stepsFor("cleaning"));
+    expect(stepsFor("lawn")).toHaveLength(3);
+    expect(JSON.stringify(stepsFor("lawn"))).not.toMatch(/size/i);
   });
 });
 
