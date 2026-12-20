@@ -134,8 +134,8 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
 Deno.serve(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   if (req.method !== 'POST') return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405);
-  const limited = await enforceRateLimit(req, { bucket: 'reservation-submit', limit: 6, windowSeconds: 3600 });
-  if (limited) return limited;
+  // Speed: the rate-limit check starts now and is awaited together with the other pre-write reads (one round trip, not four).
+  const limiting = enforceRateLimit(req, { bucket: 'reservation-submit', limit: 6, windowSeconds: 3600 });
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return jsonResponse({ ok: false, error: 'invalid_body', details: parsed.error.flatten().fieldErrors }, 400);
   const b = parsed.data;
@@ -152,10 +152,6 @@ Deno.serve(async (req) => {
 
   const services = Array.from(new Set(b.services));
   // Car Care is bookable only while the owner's switch is on (app_settings.car_booking_enabled).
-  if (services.includes('detailing')) {
-    const { data: car } = await admin.from('app_settings').select('value').eq('key', 'car_booking_enabled').maybeSingle();
-    if (car?.value !== true) return jsonResponse({ ok: false, error: 'car_care_not_open' }, 400);
-  }
   const lines = b.lines.filter((l) => services.includes(l.service));
   const clean = lines.find(l => l.service === 'cleaning');
   if (clean && b.cleaning_selected_size) {
@@ -171,13 +167,19 @@ Deno.serve(async (req) => {
   const email = b.email.toLowerCase();
 
   // No reservation without a stored "what's included" acceptance per service.
-  const scope = await verifyScopeAcceptance(admin, { ref: b.scope_acceptance_ref, email, groups: groupsFor(services) });
+  // Duplicate detection: same email OR same street+ZIP updates the existing reservation.
+  const [limited, car, scope, { data: dupes }] = await Promise.all([
+    limiting,
+    services.includes('detailing') ? admin.from('app_settings').select('value').eq('key', 'car_booking_enabled').maybeSingle() : null,
+    verifyScopeAcceptance(admin, { ref: b.scope_acceptance_ref, email, groups: groupsFor(services) }),
+    admin.from('reservations').select('id, founding, update_count, street, zip, email, lawn_selected_size')
+      .eq('is_test_row', !!b.is_test).neq('status', 'canceled').or(`email.eq.${email},and(zip.eq.${b.zip},street.ilike.${b.street.replace(/[,()%*]/g, ' ').trim()})`).order('created_at').limit(1),
+  ]);
+  if (limited) return limited;
+  if (car && car.data?.value !== true) return jsonResponse({ ok: false, error: 'car_care_not_open' }, 400);
   if (!scope.ok) return jsonResponse({ ok: false, error: 'scope_acceptance_required', missing: scope.missing }, 409);
   if (services.includes('detailing') && typeof b.spigot_at_parking !== 'boolean') return jsonResponse({ ok: false, error: 'spigot_answer_required' }, 400);
 
-  // Duplicate detection: same email OR same street+ZIP updates the existing reservation.
-  const { data: dupes } = await admin.from('reservations').select('id, founding, update_count, street, zip, email, lawn_selected_size')
-    .eq('is_test_row', !!b.is_test).neq('status', 'canceled').or(`email.eq.${email},and(zip.eq.${b.zip},street.ilike.${b.street.replace(/[,()%*]/g, ' ').trim()})`).order('created_at').limit(1);
   const existing = dupes?.[0];
 
   // Partner credit and attribution are derived from the link, never trusted from the browser.
@@ -217,19 +219,20 @@ Deno.serve(async (req) => {
     if (bookingError || !booked) return jsonResponse({ ok: false, error: 'walkthrough_time_unavailable', reservation_saved: true, id: row.id }, 409);
   }
 
-  if (b.session_id && !b.is_test) {
-    await admin.from('founding_events').insert({ session_id: b.session_id, event: 'reserved', src: b.src ?? null, zip: b.zip, lang: b.lang, reservation_id: row.id }).then(() => {}, () => {});
-  }
-  // Give $50 / Get $50: a new reservation that arrived on a member's link is one referral sign-up, with its src.
-  if (!existing && !b.is_test && (row.referred_by_reservation_id || row.referred_by_user_id)) {
-    await admin.from('founding_events').insert({ session_id: b.session_id ?? `res-${row.id}`, event: 'referral_signup', src: b.src ?? null, zip: b.zip, lang: b.lang, reservation_id: row.id, detail: { source: row.referred_by_reservation_id ? 'reservation' : 'member' } }).then(() => {}, () => {});
-  }
-
-  // Notifications run after the response; they can never fail the reservation.
-  const job = notify(row, !!existing, b.page, liveTest).catch((e) => console.error('[reservation-submit] notify crashed', e));
   // deno-lint-ignore no-explicit-any
   const rt = (globalThis as any).EdgeRuntime;
-  if (rt?.waitUntil) rt.waitUntil(job);
+  // Everything below the write runs after the response (kept alive by waitUntil): funnel events, emails, owner alert, text queueing.
+  const after = (job: Promise<unknown>) => { if (rt?.waitUntil) rt.waitUntil(job); };
+  const events: Record<string, unknown>[] = [];
+  if (b.session_id && !b.is_test) events.push({ session_id: b.session_id, event: 'reserved', src: b.src ?? null, zip: b.zip, lang: b.lang, reservation_id: row.id });
+  // Give $50 / Get $50: a new reservation that arrived on a member's link is one referral sign-up, with its src.
+  if (!existing && !b.is_test && (row.referred_by_reservation_id || row.referred_by_user_id)) {
+    events.push({ session_id: b.session_id ?? `res-${row.id}`, event: 'referral_signup', src: b.src ?? null, zip: b.zip, lang: b.lang, reservation_id: row.id, detail: { source: row.referred_by_reservation_id ? 'reservation' : 'member' } });
+  }
+  for (const ev of events) after(Promise.resolve(admin.from('founding_events').insert(ev)).then(() => {}, () => {}));
+
+  // Notifications run after the response; they can never fail the reservation.
+  after(notify(row, !!existing, b.page, liveTest).catch((e) => console.error('[reservation-submit] notify crashed', e)));
 
   // Server copy of the browser's Lead event (same event id, so Meta counts it once). New, non-test reservations only.
   if (!existing && !b.is_test) {

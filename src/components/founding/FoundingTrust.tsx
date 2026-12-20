@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, X } from "lucide-react";
 import Expander from "@/components/motion/Expander";
 import { useReveal } from "@/lib/motion";
-import { GROUP_SCOPES, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
+import { GROUP_SCOPES, SCOPE_TITLE, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
 import { AFTER_RESERVE, CONCIERGE, UPGRADE, UPGRADE_CLOSE, upgradeRows, type ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import Stars from "@/components/founding/Stars";
@@ -108,13 +108,20 @@ export function ConciergeNote({ lang, onCall }: { lang: Lang; onCall?: () => voi
 /** "What's included" on a plan card: the real included and not-included lists, collapsed by default. */
 export function PlanIncluded({ group, lang, label, testId }: { group: ScopeGroup; lang: Lang; label?: string; testId?: string }) {
   const { data: rows = [] } = useServiceScope();
+  // Car Care is one plan of washes plus two full details: wash list, what the detail adds, then the plan-wide exclusions.
+  const car = group === "car_care";
   const base = GROUP_SCOPES[group][0];
   const yes = rows.filter(r => r.service === base && r.section === "included");
-  const no = rows.filter(r => r.service === base && r.section === "not_included");
+  const detail = car ? rows.filter(r => r.service === "car_detail" && r.section === "included") : [];
+  const no = rows.filter(r => r.service === (car ? "car_detail" : base) && r.section === "not_included");
   if (!yes.length) return null;
   return (
     <Expander label={label ?? (lang === "es" ? "Qué incluye" : "What's included")} className="founding-plan-included" testId={testId ?? `founding-plan-included-${group}`}>
       <ul>{yes.map(r => <li key={r.id}><Check aria-hidden="true" />{txt(r, lang)}</li>)}</ul>
+      {detail.length > 0 && <>
+        <p>{SCOPE_TITLE.car_detail[lang === "es" ? 1 : 0]}</p>
+        <ul>{detail.map(r => <li key={r.id}><Check aria-hidden="true" />{txt(r, lang)}</li>)}</ul>
+      </>}
       {no.length > 0 && <>
         <p>{lang === "es" ? "No incluye" : "Not included"}</p>
         <ul className="is-not">{no.map(r => <li key={r.id}><X aria-hidden="true" />{txt(r, lang)}</li>)}</ul>

@@ -42,10 +42,11 @@ export async function verifyScopeAcceptance(
   if (!needed.size) return { ok: true };
   if (!opts.ref) return { ok: false, missing: [...needed.keys()] };
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
-  const { data: rows } = await admin.from('scope_acceptances')
-    .select('service, scope_version, email, customer_id, water_consent')
-    .eq('acceptance_ref', opts.ref).gte('accepted_at', since);
-  const { data: versions } = await admin.from('scope_versions').select('service, scope_version');
+  const [{ data: rows }, { data: versions }] = await Promise.all([
+    admin.from('scope_acceptances').select('service, scope_version, email, customer_id, water_consent')
+      .eq('acceptance_ref', opts.ref).gte('accepted_at', since),
+    admin.from('scope_versions').select('service, scope_version'),
+  ]);
   const current = new Map<string, number>();
   for (const v of versions ?? []) current.set(v.service, Math.max(current.get(v.service) ?? 0, v.scope_version));
   const email = (opts.email ?? '').toLowerCase();

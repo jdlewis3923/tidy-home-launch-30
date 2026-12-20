@@ -8,8 +8,8 @@ export const referralUrl = (code: string) => `https://${referralPath(code)}`;
 
 /** The pre-filled message a member sends to a neighbor. */
 export const shareMessage = (lang: ShareLang, link: string) => lang === 'es'
-  ? `Acabo de reservar mi lugar fundador con Tidy (limpieza y grama en una membresía). Usa mi enlace y cada uno recibe $50: ${link}`
-  : `I just reserved my founding spot with Tidy (house cleaning + lawn care on one membership). Use my link and we each get $50: ${link}`;
+  ? `Acabo de reservar mi lugar fundador con Tidy (casa, grama y carro en una sola membresía). Usa mi enlace y cada uno recibe $50: ${link}`
+  : `I just reserved my founding spot with Tidy (house, lawn and car care on one membership). Use my link and we each get $50: ${link}`;
 
 export const SHARE_TITLE = { en: 'Give $50, get $50', es: 'Da $50, recibe $50' } as const;
 export const SHARE_SEND = { en: 'Send this to a neighbor:', es: 'Envía esto a un vecino:' } as const;

@@ -138,6 +138,13 @@ export async function recordScopeAcceptance(opts: {
   return { ok: true, ref };
 }
 
+/** Wakes the two functions the Reserve button calls, so the tap itself does not wait for them to start. Sends nothing and saves nothing. */
+export function warmReserve() {
+  const base = import.meta.env.VITE_SUPABASE_URL;
+  if (!base || typeof fetch !== "function") return;
+  for (const fn of ["scope-accept", "reservation-submit"]) void fetch(`${base}/functions/v1/${fn}`, { method: "GET", mode: "no-cors", cache: "no-store" }).catch(() => {});
+}
+
 export function checkboxText(group: ScopeGroup, lang: string) {
   const L = (language: string, en: string, es: string) => language === "es" ? es : en;
   const name = GROUP_NAME[group][lang === "es" ? 1 : 0];

@@ -19,23 +19,35 @@ const Body = z.object({
   checkbox_text: z.record(z.string().max(400)),
 });
 
+function tokenHasUser(token: string): boolean {
+  const part = token.split('.')[1];
+  if (!part) return false;
+  try { return typeof JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))).sub === 'string'; } catch { return true; }
+}
+
 Deno.serve(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   if (req.method !== 'POST') return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405);
-  const limited = await enforceRateLimit(req, { bucket: 'scope-accept', limit: 40, windowSeconds: 3600 });
-  if (limited) return limited;
+  // Speed: the rate-limit check, the sign-in lookup and the version read run together.
+  const limiting = enforceRateLimit(req, { bucket: 'scope-accept', limit: 40, windowSeconds: 3600 });
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return jsonResponse({ ok: false, error: 'invalid_body' }, 400);
   const b = parsed.data;
 
   let uid: string | null = null; let userEmail: string | null = null;
   const bt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (bt) { const { data } = await admin.auth.getUser(bt); uid = data?.user?.id ?? null; userEmail = data?.user?.email ?? null; }
+  // Only a signed-in member's token names a user; the site's public key does not, so it is not looked up.
+  const [limited, who, { data: versions }] = await Promise.all([
+    limiting,
+    tokenHasUser(bt) ? admin.auth.getUser(bt) : null,
+    admin.from('scope_versions').select('service, scope_version'),
+  ]);
+  if (limited) return limited;
+  if (who) { uid = who.data?.user?.id ?? null; userEmail = who.data?.user?.email ?? null; }
   const email = (b.email ?? userEmail ?? '').toLowerCase() || null;
   if (!email && !uid) return jsonResponse({ ok: false, error: 'email_required' }, 400);
   if (b.groups.some(isCarGroup) && b.water_consent !== true) return jsonResponse({ ok: false, error: 'water_consent_required' }, 400);
 
-  const { data: versions } = await admin.from('scope_versions').select('service, scope_version');
   const current = new Map<string, number>();
   for (const v of versions ?? []) current.set(v.service, Math.max(current.get(v.service) ?? 0, v.scope_version));
   const fwd = req.headers.get('x-forwarded-for');

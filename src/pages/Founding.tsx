@@ -25,7 +25,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ScopeSummary, ScopeAcceptChecks, SpigotQuestion, OutletQuestion, allScopeChecked, checkboxText } from "@/components/scope/ServiceScope";
 import { ConsentCheckbox, ConsentContinue } from "@/components/scope/ConsentCheckbox";
 import { validateBookingConsents } from "@/lib/booking-consent";
-import { groupsFor, recordScopeAcceptance, type ScopeGroup } from "@/lib/serviceScope";
+import { groupsFor, recordScopeAcceptance, warmReserve, type ScopeGroup } from "@/lib/serviceScope";
 import { Link, useSearchParams } from "react-router-dom";
 import { leadEventId, metaBrowserIds, metaFunnelStep, metaTags, metaTrack } from "@/lib/metaPixel";
 import { Helmet } from "react-helmet-async";
@@ -588,6 +588,9 @@ export default function Founding() {
   const [outlet, setOutlet] = useState<boolean | null>(null);
   const [spigot, setSpigot] = useState<boolean | null>(null);
   const scopeOk = allScopeChecked(scopeGroups, scopeChecked) && (!services.includes("detailing") || (spigot !== null && outlet !== null));
+
+  // Speed: start the reserve functions while the visitor reads the price and fills the form.
+  useEffect(() => { if (s.step === "price" || s.step === "reserve") warmReserve(); }, [s.step]);
 
   async function reserve(e: React.FormEvent) {
     e.preventDefault();
@@ -1211,8 +1214,8 @@ export default function Founding() {
               ].map(({ svc, label, price, image, Icon, tone }, index) => (
                 <li key={label} className={`founding-plan-card${svc === 'detailing' && !carEnabled ? ' is-later' : ''}`} style={{ animationDelay: `${index * 120}ms` }}>
                   <picture data-fx-progress><img data-brand-edit="true" src={image} alt="" width={1365} height={768} loading="lazy" /></picture>
-                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}{svc === 'detailing' && !carEnabled && <em className="founding-later-chip">{CAR_CHIP[lang]}</em>}</strong><small>{svc === 'detailing' && !carEnabled ? CAR_LATER[lang] : <>{t("from")} ${price} {t("a month")}</>}</small>{svc !== 'detailing' && <small className="founding-from-detail">{fromPriceDetail(svc, lang)}</small>}</span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
-                  {svc !== 'detailing' && <PlanIncluded group={svc === 'cleaning' ? 'cleaning' : 'lawn'} lang={lang} />}
+                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}{svc === 'detailing' && !carEnabled && <em className="founding-later-chip">{CAR_CHIP[lang]}</em>}</strong><small>{svc === 'detailing' && !carEnabled ? CAR_LATER[lang] : <>{t("from")} ${price} {t("a month")}</>}</small><small className="founding-from-detail">{svc === 'detailing' ? t("3 washes a month + 2 full details a year") : fromPriceDetail(svc, lang)}</small></span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
+                  <PlanIncluded group={svc === 'cleaning' ? 'cleaning' : svc === 'lawn' ? 'lawn' : 'car_care'} lang={lang} />
                 </li>
               ))}
             </ul>
