@@ -178,7 +178,7 @@ describe('recommend_ask: after a 4–5 star visit', () => {
     render(<RecommendAsk code="TIDY-AB12C" lang="en" />);
     expect(screen.getByText('Glad it went well!')).toBeTruthy();
     expect(screen.getByText('Would you recommend Tidy on Nextdoor? Neighbors who join with your link get $50, and so do you.')).toBeTruthy();
-    expect(decodeURIComponent(screen.getByTestId('nextdoor-share-button').getAttribute('href')!)).toContain('We use Tidy for house cleaning and lawn care');
+    expect(decodeURIComponent(screen.getByTestId('nextdoor-share-button').getAttribute('href')!)).toContain('We use Tidy for house cleaning, lawn care and car care');
   });
 });
 

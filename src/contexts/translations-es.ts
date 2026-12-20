@@ -54,7 +54,7 @@ const translations: Record<string, string> = {
   "Your car care Pro will see this on the job.": "Tu Pro de cuidado del auto lo verá en el trabajo.",
   "Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.": "Confirma y añade tu tarjeta. Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes.",
   // /founding door-hanger page
-  "Founding Homes · House Cleaning & Lawn Care in Pinecrest & Kendall | Tidy": "Hogares fundadores · Limpieza y grama en Pinecrest y Kendall | Tidy",
+  "Founding Homes · House Cleaning, Lawn & Car Care in Pinecrest & Kendall | Tidy": "Hogares fundadores · Limpieza, grama y carro en Pinecrest y Kendall | Tidy",
   "See your Tidy price in 60 seconds — house cleaning and lawn care, with car care coming soon, for Pinecrest, Kendall and Kendall West (33156, 33183, 33186). No card. No account.": "Mira tu precio de Tidy en 60 segundos — limpieza de casa y grama, y Cuidado del Auto próximamente, en Pinecrest, Kendall y Kendall West (33156, 33183, 33186). Sin tarjeta. Sin cuenta.",
   "More life. Less chores. — Tidy founding homes": "Más vida. Menos tareas. — Hogares fundadores de Tidy",
   "Three services. One subscription. See your price in 60 seconds. Pinecrest · Kendall · Kendall West.": "Tres servicios. Una suscripción. Mira tu precio en 60 segundos. Pinecrest · Kendall · Kendall West.",
