@@ -78,7 +78,10 @@ function Back({ d, footer }: { d: MembershipCardData; footer?: ReactNode }) {
     {d.perVisit && <p className="tm-per-visit" data-testid="member-card-per-visit">{d.perVisit}</p>}
     {d.note && <p className="tm-note" data-testid="member-card-note">{d.note}</p>}
     <div className="tm-assure">
-      {d.founding && <p className="tm-seal"><LockKeyhole aria-hidden="true" />{CARD.seal[d.lang]}</p>}
+      {d.founding && <>
+        <p className="tm-seal"><LockKeyhole aria-hidden="true" />{CARD.seal[d.lang]}</p>
+        {d.step === "price" && <p data-testid="founding-rate-deadline">{CARD.deadline[d.lang]}</p>}
+      </>}
       <p><ShieldCheck aria-hidden="true" />{CARD.guarantee[d.lang]}</p>
     </div>
     {footer}

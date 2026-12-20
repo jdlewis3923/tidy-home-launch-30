@@ -127,6 +127,8 @@ describe("step 2 service cards (Dec 8 conversion pass)", () => {
   it("shows the remaining count only once 10 homes are reserved in the ZIP", () => {
     expect(foundingCounter(25, 25, "en")).toBe("Founding pricing is open · 25 homes per ZIP");
     expect(foundingCounter(16, 25, "en")).toBe("Founding pricing is open · 25 homes per ZIP");
+    expect(foundingCounter(25, 25, "en", true)).toBe("Founding pricing ends Jan 10 · 25 homes per ZIP");
+    expect(foundingCounter(25, 25, "es", true)).toBe("Las tarifas fundadoras terminan el 10 de enero · 25 hogares por código postal");
     expect(foundingCounter(15, 25, "en")).toBe("15 of 25 founding homes left");
     expect(showsRemaining(16, 25)).toBe(false);
     expect(showsRemaining(15, 25)).toBe(true);

@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { visitWeeks, cardNumberLine, welcomeLine, stepTitle, savingChip, memberNumber } from "./membershipCard";
+import { CARD, visitWeeks, cardNumberLine, welcomeLine, stepTitle, savingChip, memberNumber } from "./membershipCard";
 
 describe("membership card rules", () => {
+  it("shows the founding deadline in English and Spanish", () => {
+    expect(CARD.deadline).toEqual({
+      en: "Founding pricing ends Jan 10.",
+      es: "Las tarifas fundadoras terminan el 10 de enero.",
+    });
+  });
   it("shows 2, 4 and 8 visit dots over the next 8 weeks", () => {
     expect(visitWeeks("monthly")).toHaveLength(2);
     expect(visitWeeks("biweekly")).toHaveLength(4);

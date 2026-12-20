@@ -956,7 +956,7 @@ export default function Founding() {
                 <span aria-hidden="true" />
                 <div className="founding-live-count-message">
                   {left > 0
-                    ? (showsRemaining(left, FOUNDING_CAP) ? <><strong>{left} {t("of")} {FOUNDING_CAP}</strong> {t("founding homes left in")} {s.zip}</> : <>{foundingCounter(left, FOUNDING_CAP, lang)}</>)
+                    ? (showsRemaining(left, FOUNDING_CAP) ? <><strong>{left} {t("of")} {FOUNDING_CAP}</strong> {t("founding homes left in")} {s.zip}</> : <>{foundingCounter(left, FOUNDING_CAP, lang, s.step === "services" || s.step === "reserve")}</>)
                     : <>{t("Founding homes are fully reserved in")} {s.zip}</>}
                 </div>
               </div>

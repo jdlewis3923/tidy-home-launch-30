@@ -146,9 +146,10 @@ export const SERVICE_CARD = {
 /** A remaining count is only shown once this many homes are reserved in the ZIP; before that it reads as "nobody joined". */
 export const COUNTER_SHOW_AT = 10;
 export const showsRemaining = (left: number, cap: number) => left > 0 && cap - left >= COUNTER_SHOW_AT;
-export function foundingCounter(left: number, cap: number, lang: Lang): string {
+export function foundingCounter(left: number, cap: number, lang: Lang, showDeadline = false): string {
   if (left <= 0) return lang === "es" ? "Los hogares fundadores están completos" : "Founding homes are fully reserved";
   if (showsRemaining(left, cap)) return lang === "es" ? `Quedan ${left} de ${cap} hogares fundadores` : `${left} of ${cap} founding homes left`;
+  if (showDeadline) return lang === "es" ? `Las tarifas fundadoras terminan el 10 de enero · ${cap} hogares por código postal` : `Founding pricing ends Jan 10 · ${cap} homes per ZIP`;
   return lang === "es" ? `El precio fundador está abierto · ${cap} hogares por código postal` : `Founding pricing is open · ${cap} homes per ZIP`;
 }
 const SERVICE_NAME: Record<"cleaning" | "lawn", Copy> = { cleaning: { en: "House Cleaning", es: "Limpieza del Hogar" }, lawn: { en: "Lawn Care", es: "Cuidado de la Grama" } };

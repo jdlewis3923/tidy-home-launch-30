@@ -52,6 +52,7 @@ export const CARD = {
   addonPick: { en: "Choose below", es: "Elige abajo" } as Copy,
   included: { en: "Included", es: "Incluido" } as Copy,
   seal: { en: "Founding rate locked for life", es: "Tarifa fundadora fija de por vida" } as Copy,
+  deadline: { en: "Founding pricing ends Jan 10.", es: "Las tarifas fundadoras terminan el 10 de enero." } as Copy,
   guarantee: { en: "48-Hour Service Guarantee", es: "Garantía de Servicio de 48 horas" } as Copy,
   open: { en: "Show my membership card", es: "Ver mi tarjeta de membresía" } as Copy,
   close: { en: "Hide my membership card", es: "Ocultar mi tarjeta de membresía" } as Copy,
