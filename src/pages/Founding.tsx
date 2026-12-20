@@ -1342,7 +1342,6 @@ function AddressEstimateField({ zip, street, es, estimate, onStreet, onEstimate 
         : state === "missed"
           ? <p className="founding-address-note" role="status">{es ? "No encontramos esa dirección en los registros del condado. Elige tus tamaños abajo." : "We couldn't find that address in county records. Pick your sizes below."}</p>
           : null}
-      <p className="founding-address-note fa-confirm" data-testid="founding-size-confirm-line"><ShieldCheck aria-hidden="true" />{FLOW.confirm[lang]}</p>
     </div>
   );
 }

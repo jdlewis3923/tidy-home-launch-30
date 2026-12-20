@@ -74,8 +74,8 @@ export const RESERVE_FORM = {
 };
 /** At most three short lines above the Reserve button. */
 export const nextSteps = (lang: Lang): string[] => lang === "es"
-  ? ["Confirmamos tu tamaño por texto o correo en 24 horas.", "Tú apruebas tu precio final. No se cobra nada antes de que confirmes.", FIRST_VISITS_LINE.es]
-  : ["We confirm your size by text or email within 24 hours.", "You approve your final price. Nothing is charged before you confirm.", FIRST_VISITS_LINE.en];
+  ? ["Tu lugar queda reservado. Gratis, sin tarjeta.", "Tú apruebas tu precio final. No se cobra nada antes de que confirmes.", FIRST_VISITS_LINE.es]
+  : ["Your spot is held. Free, no card.", "You approve your final price. Nothing is charged before you confirm.", FIRST_VISITS_LINE.en];
 
 /** Customer Care picks up Monday to Saturday, 8 AM to 6 PM Eastern (the hours shown across the site); outside those hours the Call button becomes a text button. */
 export const CARE_OPEN_HOUR = 8, CARE_CLOSE_HOUR = 18;
