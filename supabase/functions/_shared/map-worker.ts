@@ -30,7 +30,7 @@ async function linkFor(db:MapDB,m:MapMessage,kind:string):Promise<string>{
  if(kind==='convert'){
   if(!m.reservation_id)throw new Error('No unique existing reservation matched; Justin must review');
   const {data,error}=await db.from('reservations').select('invite_token,status').eq('id',m.reservation_id).eq('is_test_row',m.is_test).maybeSingle();
-  if(error||!data?.invite_token||!['reserved','invited'].includes(data.status))throw new Error('Existing confirmation link unavailable; Justin must review');
+  if(error||!data?.invite_token||!['reserved','invited'].includes(String(data.status)))throw new Error('Existing confirmation link unavailable; Justin must review');
   return `${site}/reserve/confirm/${encodeURIComponent(String(data.invite_token))}`;
  }
  if(!m.member_id)throw new Error('No unique member matched; Justin must review');

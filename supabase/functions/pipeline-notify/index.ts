@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   return jsonResponse({ ok: true, skipped: 'legacy_hiring_retired' });
   const auth = await requireServiceOrAdmin(req);
-  if (auth.ok === false) return jsonResponse({ error: auth.error }, auth.status);
+  if ('error' in auth) return jsonResponse({ error: auth.error }, auth.status);
   const { applicant_id, event, slot, step } = await req.json().catch(() => ({}));
   if (typeof applicant_id !== 'string' || typeof event !== 'string') return jsonResponse({ error: 'applicant_id and event required' }, 400);
 
@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
       }
       if (!doc) await dashboardWarning(`One-pager missing for ${role.en} — ${a.first_name ?? 'a candidate'} got the proof link without it`, `one_pager_missing:${p.service}:${applicant_id}`, applicant_id);
       const attachmentDoc = doc;
-      if (attachmentDoc) { attachment.push({ url: attachmentDoc.url, name: attachmentDoc.name }); extraSms = lang === 'es' ? `\nDetalles del puesto: ${attachmentDoc.url}` : `\nRole details: ${attachmentDoc.url}`; }
+      if (attachmentDoc) { attachment.push({ url: attachmentDoc!.url, name: attachmentDoc!.name }); extraSms = lang === 'es' ? `\nDetalles del puesto: ${attachmentDoc!.url}` : `\nRole details: ${attachmentDoc!.url}`; }
       sms = lang === 'es'
         ? `Hola ${first}, soy Justin de Tidy. Gracias por la llamada. Siguiente paso: muéstranos tu equipo. Toma unos 10 minutos desde tu teléfono: ${proofUrl}. Adjunto los detalles del puesto. Todavía no hay nada que firmar.`
         : `Hi ${first}, it's Justin from Tidy. Great talking with you. Next step: show us your equipment. It takes about 10 minutes on your phone: ${proofUrl}. The role details are attached. Nothing to sign yet.`;
@@ -278,7 +278,7 @@ Deno.serve(async (req) => {
     const days = (p.service_days ?? []).map((d: string) => DAY[d.slice(0, 3).toLowerCase()]?.[lang] ?? d).join(', ');
     const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     const daysTxt = days || (lang === 'es' ? 'te los confirmamos esta semana' : "we'll confirm them this week");
-    const startTxt = start ? fmt(start) : (lang === 'es' ? 'te la confirmamos esta semana' : "we'll confirm it this week");
+    const startTxt = start ? fmt(start!) : (lang === 'es' ? 'te la confirmamos esta semana' : "we'll confirm it this week");
     sms = lang === 'es'
       ? `Hola ${first}, ¡bienvenido a Tidy! Tu ruta: ${role.es}. Días: ${daysTxt}. Primer día: ${startTxt}. Sigue esta guía para la foto de tu credencial: ${badge}. Tu kit se envía después de esto.`
       : `Hi ${first}, welcome to Tidy! Your route: ${role.en}. Days: ${daysTxt}. Start date: ${startTxt}. Follow this guide for your badge photo: ${badge}. Your kit ships after this.`;

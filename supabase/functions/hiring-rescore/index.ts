@@ -53,7 +53,12 @@ Deno.serve(async (req) => {
 
   let updated = 0;
   const failures: string[] = [];
-  for (const row of (data ?? []) as Array<ScoreInput & { id: string; score_overridden?: boolean }>) {
+  for (const row of (data ?? []) as unknown as Array<ScoreInput & {
+    id: string;
+    zip: string | null;
+    bilingual_gate: ScoreInput['bilingual'];
+    score_overridden?: boolean;
+  }>) {
     const r = scoreApplicant({
       service: row.service,
       city_or_zip: row.city_or_zip ?? row.zip,

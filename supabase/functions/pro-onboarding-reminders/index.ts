@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
   if (!(await isCronAuthorized(req))) {
     const auth = await requireServiceOrAdmin(req);
-    if (auth.ok === false) return jsonResponse({ error: auth.error }, auth.status);
+    if ('error' in auth) return jsonResponse({ error: auth.error }, auth.status);
   }
 
   const now = Date.now();
