@@ -61,7 +61,7 @@ export const CARD = {
 export const STORY = {
   step: { en: "Step", es: "Paso" } as Copy,
   of: { en: "of", es: "de" } as Copy,
-  atHome: (hood: string | null | undefined, lang: Lang) => hood ? (lang === "es" ? `En tu hogar de ${hood}. Elige uno o ambos.` : `At your ${hood} home. Choose one or both.`) : (lang === "es" ? "Elige uno o ambos." : "Choose one or both."),
+  atHome: (hood: string | null | undefined, lang: Lang) => hood ? (lang === "es" ? `En tu hogar de ${hood}. Elige uno, dos o los tres.` : `At your ${hood} home. Pick one, two or all three.`) : (lang === "es" ? "Elige uno, dos o los tres." : "Pick one, two or all three."),
   better: { en: "Better together", es: "Mejor juntos" } as Copy,
   tapSize: { en: "Tap or drag to your home size", es: "Toca o desliza hasta el tamaño de tu hogar" } as Copy,
   homeKinds: [

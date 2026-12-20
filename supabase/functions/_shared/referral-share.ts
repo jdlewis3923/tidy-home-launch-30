@@ -19,6 +19,8 @@ export const NUDGE_LINE = {
   es: '¿Conoces a un vecino que quiera esto? Comparte tu enlace, cada uno recibe $50.',
 } as const;
 /** Small line under the price on /founding. */
+/** Owner, Dec 20 2026: the price step shows the founding credit the ads promise, not the referral line. */
+export const FOUNDING_CREDIT = { en: 'Founding Home: $50 off your first month.', es: 'Hogar Fundador: $50 menos el primer mes.' } as const;
 export const PRICE_STEP_LINE = { en: 'Reserving with a neighbor? You each get $50.', es: '¿Reservas con un vecino? Cada uno recibe $50.' } as const;
 
 export const SHARE_CHANNELS = ['text', 'whatsapp', 'copy', 'nextdoor'] as const;

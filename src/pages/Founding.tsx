@@ -1,7 +1,7 @@
 import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
-import { PRICE_STEP_LINE } from "@/lib/referralShare";
+import { FOUNDING_CREDIT } from "@/lib/referralShare";
 import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
 import { FOUNDING_OFFER_V2, FOUNDING_OFFER_V2_COPY, FOUNDING_HERO_V3 } from "@/lib/foundingOffer";
 import FoundingHeroV3 from "@/components/founding/FoundingHeroV3";
@@ -865,7 +865,13 @@ export default function Founding() {
         ratingLine={listing ? <a className="founding-rating-line" href={listing.maps_uri} target="_blank" rel="noreferrer"><Stars lang={lang} /> {formatRating(listing.rating)} · {listing.total_count} {t("Google reviews")}</a> : null}
         reviews={<FoundingReviewStrip reviews={heroReviews} lang={lang} />}
         served={FOUNDING_ZIPS}
-        onZip={(z, source, list) => { track("hero_zip_tap", { zip: z, source: `v3-${source}` }); go("services", list && list.length ? { zip: z, services: list, ...defaultChoices(s, list), ...(list.includes("detailing") ? { car: s.car ?? 1 } : {}) } : { zip: z }); }}
+        onZip={(z, source, list) => {
+          track("hero_zip_tap", { zip: z, source: `v3-${source}` });
+          if (!list || !list.length) { go("services", { zip: z }); return; }
+          // Owner, Dec 20 2026: services picked in the hero are not asked again.
+          const base = { zip: z, services: list, ...defaultChoices(s, list), ...(list.includes("detailing") ? { car: s.car ?? 1 } : {}) };
+          if (list.length === 1) go("price", { ...base, completedSizes: [...list], defaultsLogged: true }); else go("sizes", base);
+        }}
         video={{ loop: "/social/commercial/tidy-hero-loop-4x5.mp4", poster: "/social/commercial/tidy-hero-poster-4x5.jpg", full: "/social/commercial/tidy-commercial-01-4x5-web.mp4" }}
         onOtherZip={(z) => { setOtherZip(z); setV3Other(true); track("hero_zip_other", { zip: z }); quoteCardRef.current?.querySelector('details.founding-other-zip')?.setAttribute('open', ''); quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
         onFaq={() => openFaq('hero-v3')}
@@ -984,20 +990,15 @@ export default function Founding() {
 
             {s.step === "services" && (
               <div className="fs">
-                <div key={pickHint} className={`sp-list fs-list${pickHint && !services.length ? " is-nudged" : ""}`}>
-                  {(["cleaning", "lawn"] as const).map(svc => {
+                <div key={pickHint} className={`sp-list fs-list${carEnabled ? " has-car" : ""}${pickHint && !services.length ? " is-nudged" : ""}`}>
+                  {(carEnabled ? (["cleaning", "lawn", "detailing"] as const) : (["cleaning", "lawn"] as const)).map(svc => {
                     const on = services.includes(svc);
                     return <button key={svc} type="button" className={`fs-card ${on ? "is-selected" : ""}`} aria-pressed={on} data-testid={`founding-service-${svc}`} data-service={svc} data-track={SVC_LABEL[svc]} onClick={() => toggleService(svc, !on, "card")}>
-                      {(([small, large]) => <img src={small.url} srcSet={`${small.url} 600w, ${large.url} 1200w`} sizes="(min-width: 768px) 640px, 92vw" alt="" width={1200} height={800} decoding="async" />)(svc === "cleaning" ? [faceClean6, faceClean12] : [faceLawn6, faceLawn12])}
+                      {svc === "detailing" ? <img src={suvThumb} alt="" width={1200} height={800} decoding="async" /> : (([small, large]) => <img src={small.url} srcSet={`${small.url} 600w, ${large.url} 1200w`} sizes="(min-width: 768px) 640px, 92vw" alt="" width={1200} height={800} decoding="async" />)(svc === "cleaning" ? [faceClean6, faceClean12] : [faceLawn6, faceLawn12])}
                       <span className="fs-state" data-testid={`founding-service-state-${svc}`}><i aria-hidden="true">{on ? <Check /> : <Plus />}</i>{on ? FLOW.added[lang] : FLOW.add[lang]}</span>
                       <span className="fs-copy"><strong>{t(SVC_LABEL[svc])}</strong><b className="fs-from">{FLOW.cardLine[svc][lang]}</b></span>
                     </button>;
                   })}
-                  {carEnabled && <div className="founding-service-row fs-car-row">
-                    <img data-brand-edit="true" src={suvThumb} alt="" width={160} height={100} loading="lazy" decoding="async" />
-                    <Switch aria-label={t(SVC_LABEL.detailing)} checked={services.includes("detailing")} onCheckedChange={picked => toggleService("detailing", picked, "switch")} />
-                    <span className="founding-service-copy"><strong>{t(SVC_LABEL.detailing)}</strong></span>
-                  </div>}
                   <FoundingBundleCallout selected={services} lang={lang} onAdd={service => { track("bundle_nudge_click", { service, source: "bundle_bar" }); toggleService(service, true, "bundle_bar"); }} />
                 </div>
                 {!carEnabled && <CarLine lang={lang} name={t(SVC_LABEL.detailing)} onOpen={() => setCarListOpen(true)} />}
@@ -1039,14 +1040,8 @@ export default function Founding() {
                   </div>
                 )}
                 {!foundingFull && <PriceScarcity line={priceScarcityLine({ on: scarcityOn, claimed: homes, cap: FOUNDING_CAP, zip: s.zip, lang })} lock={RATE_LOCK[lang]} />}
-                <p className="founding-refer-line" data-testid="founding-refer-line"><Link to={`/refer${language === "es" ? "?lang=es" : ""}#how-it-works`}><Gift aria-hidden="true" />{PRICE_STEP_LINE[lang]}</Link></p>
+                {!foundingFull && <p className="founding-refer-line" data-testid="founding-credit-line"><Gift aria-hidden="true" />{FOUNDING_CREDIT[lang]}</p>}
 
-                {priced.some(l => l.service === 'cleaning') && <div className="mt-3 space-y-2">
-                  <div className="founding-billing-toggle" role="group" aria-label={language === 'es' ? 'Periodo de pago' : 'Payment period'}>
-                    {[false, true].map(yearly => <Button key={String(yearly)} variant={!!s.yearly === yearly ? 'default' : 'outline'} aria-pressed={!!s.yearly === yearly} onClick={() => set({ yearly })}>{yearly ? (language === 'es' ? 'Anual · ahorra 10%' : 'Yearly · save 10%') : t('Monthly')}</Button>)}
-                  </div>
-                  {s.yearly && priced.filter(l => l.service === 'cleaning').map(l => <p key={l.service} className="font-bold text-foreground">{language === 'es' ? 'Limpieza · pago anual' : 'Cleaning · yearly payment'}: ${(cleaningAnnualCents(l.size as CleaningSize, l.cadence) / 100).toLocaleString(language === 'es' ? 'es-US' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>)}
-                </div>}
                 {priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
                 {partner && <p className="founding-partner-credit" data-testid="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
                 <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? We come back within 48 hours, free.")}</p>

@@ -7,13 +7,13 @@ import { funnelCell } from "@/components/admin/FunnelBySourceCard";
 const read = (p: string) => readFileSync(p, "utf8");
 
 describe("/founding Services → Size → Price (owner brief, Dec 9 2026)", () => {
-  it("pre-fills Cleaning Size 2 and Standard lawn, once a month", () => {
-    expect(DEFAULT_SIZE).toEqual({ cleaning: 2, lawn: 2 });
+  it("pre-fills the smallest sizes so the first price matches the ads, once a month", () => {
+    expect(DEFAULT_SIZE).toEqual({ cleaning: 1, lawn: 1 });
     expect(DEFAULT_CADENCE).toBe("monthly");
     expect(read("src/pages/Founding.tsx")).toContain("cadence: { cleaning: DEFAULT_CADENCE, lawn: DEFAULT_CADENCE }");
     // The price a first-time visitor sees for one service comes from the catalog, unchanged.
-    expect(CLEANING_MONTHLY[DEFAULT_SIZE.cleaning][DEFAULT_CADENCE]).toBe(189);
-    expect(BILLED_MONTHLY.lawn[DEFAULT_SIZE.lawn][DEFAULT_CADENCE]).toBe(65);
+    expect(CLEANING_MONTHLY[DEFAULT_SIZE.cleaning][DEFAULT_CADENCE]).toBe(139);
+    expect(BILLED_MONTHLY.lawn[DEFAULT_SIZE.lawn][DEFAULT_CADENCE]).toBe(45);
   });
 
   it("skips the size step only for one service with complete choices", () => {

@@ -41,6 +41,7 @@
   #root .brand .fs-list { grid-template-columns: 1fr 1fr; }
   #root .brand .fs-list > .founding-bundle-callout, #root .brand .fs-car-row { grid-column: 1 / -1; }
   #root .brand .fs-card { min-height: 220px; }
+  #root .brand .fs-list.has-car { grid-template-columns: 1fr 1fr 1fr; }
 }
 @media (hover: hover) { #root .brand .fs-card:hover:not(.is-selected) { box-shadow: var(--elev-2); } #root .brand .fs-card:hover > img { filter: none; } }
 

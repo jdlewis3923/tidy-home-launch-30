@@ -93,7 +93,7 @@ describe("upgrade comparison (owner rows, Dec 8)", () => {
     expect(UPGRADE.headingParts.en.join("")).toBe(UPGRADE.heading.en);
     expect(UPGRADE.headingParts.es.join("")).toBe(UPGRADE.heading.es);
     expect(UPGRADE.rows.map(r => [r.label.en, r.typical.en, r.tidy.en])).toEqual([
-      ["One provider", "A different company or person for each service", "Cleaning and lawn care: one company, one membership"],
+      ["One provider", "A different company or person for each service", "House, lawn and car: one company, one membership"],
       ["Service Guarantee", "No written guarantee", "48-Hour Service Guarantee: if it's not right, we return and make it right at no charge"],
       ["Customer Care", "One person's cell phone", "Tidy Customer Care: (786) 829-1141, call or text, Mon–Sat 8–6"],
       ["Accountability", "Quality depends on who shows up", "The Tidy team, trained and uniformed, with Tidy accountable for every visit"],
