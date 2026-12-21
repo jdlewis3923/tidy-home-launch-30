@@ -159,7 +159,7 @@ const ART: Array<{ match: RegExp; art: TidyEmailArt; lawn?: TidyEmailArt }> = [
   { match: /(all set|you're set|ready to start|welcome|onboard|getting started|next step|bienvenid)/i, art: E.entry },
   { match: /(visit|appointment|schedule|booking|reschedul)/i, art: visitEmailArt() },
   { match: /(lawn|yard|mow)/i, art: E.lawn },
-  { match: /(car care|shine complete|detail)/i, art: photo('car', 'Car Care', 'A freshly polished car') },
+  { match: /(car care|shine|detail)/i, art: photo('car', 'Car Care', 'A freshly polished car') },
   { match: /(clean)/i, art: E.kitchen },
   { match: /(payment|invoice|receipt|billing|payout|deposit|card)/i, art: BILLING_ART },
   { match: /(\bstar\b|friend|credit)/i, art: E.street },

@@ -132,7 +132,7 @@ import lawnCard6 from "@/assets/founding-step-lawn-600.webp";
 import lawnCard12 from "@/assets/founding-step-lawn-1200.webp";
 const faceLawn6 = { url: lawnCard6 }, faceLawn12 = { url: lawnCard12 };
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
-import { heroSubline, visitsHeadline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_LATER, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
+import { heroSubline, visitsHeadline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_CARD, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -453,7 +453,7 @@ export default function Founding() {
     if (size === "quote") return { service: svc, size, cadence, monthly: 0, visits: 0, quote: true };
     const key = lookupKeyFor(svc, size, cadence);
     const monthly = monthlyOf(svc, size, cadence);
-    return { service: svc, size, cadence, monthly, visits: svc === "detailing" ? 3 : VISITS_PER_MONTH[cadence], quote: false, key };
+    return { service: svc, size, cadence, monthly, visits: svc === "detailing" ? visitsPerMonth(null) : VISITS_PER_MONTH[cadence], quote: false, key };
   }), [s, prices, cleanSize]); // eslint-disable-line react-hooks/exhaustive-deps
   const ready = services.length > 0 && lines.every(Boolean);
   const priced = lines.filter((l) => l && !l.quote) as NonNullable<(typeof lines)[number]>[];
@@ -1067,7 +1067,7 @@ export default function Founding() {
                       <Switch aria-label={t(SVC_LABEL[svc])} checked={selected} onCheckedChange={picked => picked ? addServiceAtPrice(svc) : set({ services: services.filter(x => x !== svc) })} />
                       <Button variant="ghost" className="founding-service-detail" onClick={() => selected ? go('sizes', { editingService: svc }) : addServiceAtPrice(svc)}>
                         <span className="founding-service-copy"><strong>{t(SVC_LABEL[svc])}</strong>
-                          <small data-testid={selected ? `founding-service-detail-${svc}` : undefined}>{selected && detail ? detail : svc === 'detailing' ? t('3 washes a month') : t(CAD_LABEL['monthly'])}</small></span>
+                          <small data-testid={selected ? `founding-service-detail-${svc}` : undefined}>{selected && detail ? detail : svc === 'detailing' ? t('2 washes a month') : t(CAD_LABEL['monthly'])}</small></span>
                         {!selected && <b>{`${t('from')} ${money(SIZE_PRICES[svc][1])}${per}`}</b>}<ChevronRight aria-hidden="true" />
                       </Button>
                     </div>;
@@ -1212,11 +1212,11 @@ export default function Founding() {
               {[
                 { svc: "cleaning" as Svc, label: "House Cleaning", price: 139, image: tileCleaningImg, Icon: Sparkles, tone: "gold" },
                 { svc: "lawn" as Svc, label: "Lawn Care", price: 45, image: tileLawnImg, Icon: Leaf, tone: "green" },
-                { svc: "detailing" as Svc, label: "Car Care", price: 149, image: tileCarImg, Icon: CarFront, tone: "blue" },
+                { svc: "detailing" as Svc, label: "Car Care", price: SIZE_PRICES.detailing[1], image: tileCarImg, Icon: CarFront, tone: "blue" },
               ].map(({ svc, label, price, image, Icon, tone }, index) => (
                 <li key={label} className={`founding-plan-card${svc === 'detailing' && !carEnabled ? ' is-later' : ''}`} style={{ animationDelay: `${index * 120}ms` }}>
                   <picture data-fx-progress><img data-brand-edit="true" src={image} alt="" width={1365} height={768} loading="lazy" /></picture>
-                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}{svc === 'detailing' && !carEnabled && <em className="founding-later-chip">{CAR_CHIP[lang]}</em>}</strong><small>{svc === 'detailing' && !carEnabled ? CAR_LATER[lang] : <>{t("from")} ${price} {t("a month")}</>}</small><small className="founding-from-detail">{svc === 'detailing' ? t("3 washes a month + 2 full details a year") : fromPriceDetail(svc, lang)}</small></span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
+                  <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}{svc === 'detailing' && !carEnabled && <em className="founding-later-chip">{CAR_CHIP[lang]}</em>}</strong><small data-testid={svc === 'detailing' ? 'founding-car-plan-line' : undefined}>{svc === 'detailing' ? CAR_CARD.plan[lang] : <>{t("from")} ${price} {t("a month")}</>}</small><small className="founding-from-detail" data-testid={svc === 'detailing' ? 'founding-car-detail-line' : undefined}>{svc === 'detailing' ? CAR_CARD.detail[lang] : fromPriceDetail(svc, lang)}</small></span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
                   <PlanIncluded group={svc === 'cleaning' ? 'cleaning' : svc === 'lawn' ? 'lawn' : 'car_care'} lang={lang} />
                 </li>
               ))}

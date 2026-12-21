@@ -52,7 +52,7 @@ export default function StepFrequency({ state, onChange }: Props) {
 
           {serviceUnits[svc] === 'per_month' ? (
             <p className="text-[11px] text-ink-faint">
-              {es ? 'Car Care tiene un precio mensual fijo: 3 lavados de mantenimiento al mes y 2 detalles completos al año.' : 'Car Care is a flat monthly price — 3 maintenance washes a month plus 2 full details a year.'}
+              {es ? 'Lavado Shine tiene un precio mensual fijo: 2 lavados de mantenimiento al mes, por dentro y por fuera.' : 'Shine Wash is a flat monthly price — 2 maintenance washes a month, inside and out.'}
             </p>
           ) : (
           <div className="grid grid-cols-3 gap-2">

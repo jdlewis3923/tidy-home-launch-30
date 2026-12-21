@@ -3,7 +3,7 @@ import '../_shared/http.ts'; // bounds every outbound call in this invocation (t
 //
 // Checks, in order:
 //  1. Every recurring lookup key the canon publishes — five cleaning bands
-//     (monthly + annual), three lawn bands, three Shine Complete plans —
+//     (monthly + annual), three lawn bands, three Shine Wash plans —
 //     resolves to an ACTIVE Stripe price at the exact canon amount.
 //  2. Quantity carries nothing: cadence lives in the lookup key, so every
 //     plan line is quantity 1.

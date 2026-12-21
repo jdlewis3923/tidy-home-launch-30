@@ -65,7 +65,7 @@ export async function computeCapacityFromDb(supabase: Client): Promise<CapacityR
         const cadence=line?.cadence ?? line?.frequency ?? sub.frequency;
         const visits=cadence==='weekly'?4:cadence==='biweekly'?2:1;
         const budget=(kind:string)=>Number((hours??[]).find((h:any)=>h.service===dbKey&&h.size_tier===size&&h.visit_kind===kind)?.hours ?? 0);
-        demand[svc] += svc==='shine' ? budget('maintenance_wash')*3+budget('full_detail')/6 : budget('standard')*visits;
+        demand[svc] += svc==='shine' ? budget('maintenance_wash')*2 : budget('standard')*visits;
       }
       if (sub.created_at && sub.created_at >= since) added[svc] += 1;
       if (sub.canceled_at && sub.canceled_at >= since) lost[svc] += 1;

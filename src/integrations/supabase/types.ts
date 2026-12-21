@@ -1888,6 +1888,70 @@ export type Database = {
         }
         Relationships: []
       }
+      car_detail_orders: {
+        Row: {
+          created_at: string
+          id: string
+          is_test: boolean
+          paid_at: string | null
+          preferred_date: string | null
+          price_cents: number
+          size: number
+          status: string
+          stripe_invoice_id: string | null
+          subscription_id: string
+          updated_at: string
+          user_id: string
+          visit_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_test?: boolean
+          paid_at?: string | null
+          preferred_date?: string | null
+          price_cents: number
+          size: number
+          status?: string
+          stripe_invoice_id?: string | null
+          subscription_id: string
+          updated_at?: string
+          user_id: string
+          visit_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_test?: boolean
+          paid_at?: string | null
+          preferred_date?: string | null
+          price_cents?: number
+          size?: number
+          status?: string
+          stripe_invoice_id?: string | null
+          subscription_id?: string
+          updated_at?: string
+          user_id?: string
+          visit_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "car_detail_orders_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "car_detail_orders_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       car_waitlist: {
         Row: {
           created_at: string
@@ -15216,6 +15280,10 @@ export type Database = {
         Returns: string[]
       }
       sched_zips: { Args: Record<PropertyKey, never>; Returns: string[] }
+      schedule_car_detail_jobs: {
+        Args: { _cap_per_pro_day?: number }
+        Returns: number
+      }
       schedule_car_wash_jobs: {
         Args: { _cap_per_pro_day?: number }
         Returns: number

@@ -16,7 +16,7 @@ import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
-import { BILLED_MONTHLY, CAR_WASH_LOOKUP_KEYS, CONTRACTOR_SHINE_PAY, CAR_WASH_PRICES, SIZES, lookupKeyFor, type CanonCadence, type CanonService } from '../_shared/pricing-canon.ts';
+import { BILLED_MONTHLY, CAR_BUDGET_HOURS, CAR_WASH_LOOKUP_KEYS, CONTRACTOR_SHINE_PAY, SHINE_WASHES_PER_MONTH, CAR_WASH_PRICES, SIZES, lookupKeyFor, type CanonCadence, type CanonService } from '../_shared/pricing-canon.ts';
 
 type AddonSpec = {
   lookup_key: string;
@@ -54,7 +54,8 @@ const PLAN_PAY: Record<string, { pay: number; hours: string }> = {
 };
 const VISITS: Record<string, number> = { monthly: 1, biweekly: 2, weekly: 4 };
 const SHINE_MD: Record<string, Record<string, string>> = {
-  ...Object.fromEntries(([1, 2, 3] as const).map((s) => [`shine_${s}`, { wash_pay: String(CONTRACTOR_SHINE_PAY[s].maintenanceWash), washes_per_month: '3', detail_pay: String(CONTRACTOR_SHINE_PAY[s].fullDetail), details_per_year: '2' }])),
+  // Shine Wash: two washes a month. contractor_pay and budget_hours are the monthly totals.
+  ...Object.fromEntries(([1, 2, 3] as const).map((s) => [lookupKeyFor('detailing', s, 'monthly'), { wash_pay: String(CONTRACTOR_SHINE_PAY[s].maintenanceWash), washes_per_month: String(SHINE_WASHES_PER_MONTH), contractor_pay: String(CONTRACTOR_SHINE_PAY[s].maintenanceWash * SHINE_WASHES_PER_MONTH), budget_hours: String(CAR_BUDGET_HOURS.wash[s] * SHINE_WASHES_PER_MONTH), budget_hours_per_wash: String(CAR_BUDGET_HOURS.wash[s]) }])),
 };
 // Car Wash Add-On pays the per-wash rate; x2 = two washes a month.
 const WASH_PAY: Record<string, number> = Object.fromEntries(([1, 2, 3] as const).flatMap((s) => [[`wash_${s}_x1`, CONTRACTOR_SHINE_PAY[s].maintenanceWash], [`wash_${s}_x2`, CONTRACTOR_SHINE_PAY[s].maintenanceWash * 2]]));

@@ -77,7 +77,7 @@ export default function FoundingSizeEditor(p: Props) {
           </>}
           {service === 'detailing' && <>
             <div className="la-options" role="radiogroup" aria-label={sizeLabel}>{options.map(o => <Button key={String(o.value)} type="button" variant="ghost" role="radio" aria-checked={size === o.value} className="la-option" data-track={o.title} data-size={o.value} onClick={() => p.onSize(service, o.value)}><b>{o.title}</b></Button>)}</div>
-            <div className="fz-car"><LockKeyhole aria-hidden="true" /><span>{local('3 washes a month + 2 full details a year', '3 lavados al mes + 2 detalles completos al año')}</span><Check aria-hidden="true" /></div>
+            <div className="fz-car"><LockKeyhole aria-hidden="true" /><span>{local('2 washes a month, inside and out', '2 lavados al mes, por dentro y por fuera')}</span><Check aria-hidden="true" /></div>
           </>}
           {service !== 'detailing' && <div className="fz-frequency">
             <h4 className="fz-subhead">{local('How often?', '¿Con qué frecuencia?')}</h4>

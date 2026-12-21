@@ -59,7 +59,7 @@ describe('MAP speed-to-lead follow-up', () => {
   it('gives one "from" price per service, the entry price or the known size\'s once-a-month price, never a range', () => {
     expect(mapPriceRange(signup('SIGNUP'), false)).toBe(`House Cleaning: from $${CLEANING_MONTHLY[1].monthly}/mo.`);
     expect(mapPriceRange(signup('SIGNUP', ['Home size: 1800 sq ft', 'Bathrooms: 2']), false)).toBe(`House Cleaning: from $${CLEANING_MONTHLY[2].monthly}/mo.`);
-    expect(mapPriceRange({ ...signup('SIGNUP'), services: ['detailing'] }, false)).toContain('Car Care: from $149/mo.');
+    expect(mapPriceRange({ ...signup('SIGNUP'), services: ['detailing'] }, false)).toContain('Car care: from $89/mo.');
   });
   it('a YES reply counts once, and only after a text went out for that call', () => {
     for (const y of ['YES', 'yes.', 'Sí', 'SI', ' Yes! ']) expect(isYesReply(y)).toBe(true);

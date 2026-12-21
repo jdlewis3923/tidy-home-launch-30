@@ -673,6 +673,8 @@ async function handleSubscriptionCreated(stripe: Stripe, supabase: any, event: S
 // deno-lint-ignore no-explicit-any
 async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Event) {
   const invoice = event.data.object as Stripe.Invoice;
+  // One-time Full Detail invoices are settled synchronously by car-detail-order; they carry no subscription.
+  if ((invoice.metadata as Record<string, string> | null)?.kind === 'car_detail_once') return;
   const stripeSubId = resolveStripeSubscriptionId(invoice);
 
   let userId: string | null = null;
@@ -953,6 +955,8 @@ async function maybeCreditReferrer(stripe: Stripe, supabase: any, opts: {
 // deno-lint-ignore no-explicit-any
 async function handleInvoicePaymentFailed(stripe: Stripe, supabase: any, event: Stripe.Event) {
   const invoice = event.data.object as Stripe.Invoice;
+  // One-time Full Detail invoices are settled synchronously by car-detail-order; they carry no subscription.
+  if ((invoice.metadata as Record<string, string> | null)?.kind === 'car_detail_once') return;
   const stripeSubId = resolveStripeSubscriptionId(invoice);
 
   let userId: string | null = null;
@@ -1042,6 +1046,8 @@ async function handleInvoicePaymentFailed(stripe: Stripe, supabase: any, event: 
 // deno-lint-ignore no-explicit-any
 async function handleInvoicePaymentActionRequired(supabase: any, event: Stripe.Event) {
   const invoice = event.data.object as Stripe.Invoice;
+  // One-time Full Detail invoices are settled synchronously by car-detail-order; they carry no subscription.
+  if ((invoice.metadata as Record<string, string> | null)?.kind === 'car_detail_once') return;
   const stripeSubId = resolveStripeSubscriptionId(invoice);
 
   let userId: string | null = null;

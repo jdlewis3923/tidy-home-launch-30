@@ -2857,6 +2857,20 @@
       "when": 1797816116182,
       "tag": "0407_founding_events_drop_internal",
       "breakpoints": true
+    },
+    {
+      "idx": 408,
+      "version": "7",
+      "when": 1797819599648,
+      "tag": "0408_car_care_shine_wash_lineup",
+      "breakpoints": true
+    },
+    {
+      "idx": 409,
+      "version": "7",
+      "when": 1797820299311,
+      "tag": "0409_car_detail_orders_indexes",
+      "breakpoints": true
     }
   ]
 }

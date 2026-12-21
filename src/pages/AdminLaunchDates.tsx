@@ -19,7 +19,7 @@ const FIELDS: { key: keyof LaunchRow; label: string }[] = [
   { key: "pro_callback_date", label: "Pro callback / hire date" },
   { key: "pro_ready_by", label: "Pro must be active by" },
 ];
-const SCOPES = [["cleaning", "Cleaning"], ["lawn", "Lawn"], ["car", "Car care (Shine Complete + Car Wash Add-On)"]] as const;
+const SCOPES = [["cleaning", "Cleaning"], ["lawn", "Lawn"], ["car", "Car care (Shine Wash + Car Wash Add-On)"]] as const;
 
 export default function AdminLaunchDates() {
   const { hasRole, isLoading } = useHasRoleState("admin");

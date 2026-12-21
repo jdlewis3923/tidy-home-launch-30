@@ -1,7 +1,7 @@
 // MAP phone-lead texts and the decisions around them. Pure: no database, no sending.
 // Every text is signed "Tidy Home Concierge Customer Service", names no person, and carries only (786) 829-1141.
 import { toGsm } from './gsm.ts';
-import { BILLED_MONTHLY, CLEANING_MONTHLY, cleaningSizeFromRange, type CanonCadence } from './pricing-canon.ts';
+import { BILLED_MONTHLY, CLEANING_MONTHLY, SHINE_MONTHLY, cleaningSizeFromRange, type CanonCadence } from './pricing-canon.ts';
 import { CADENCE_WORDS, totalLine } from './price-display.ts';
 import { MAP_AREA_ZIPS, buildMapPlan, mapCleaningRange, type MapParsed, type MapPlanLine } from './map-policy.ts';
 
@@ -34,7 +34,7 @@ export function mapPriceRange(p: MapParsed, es: boolean): string {
     const from = (row ?? (table as Record<number, Record<CanonCadence, number>>)[1]).monthly;
     return `${SERVICE[svc][i]}: ${es ? 'desde' : 'from'} ${money(from)}${mo}`;
   });
-  const car = (p.services ?? []).includes('detailing') ? (es ? ' Cuidado del carro: desde $149/mes.' : ' Car Care: from $149/mo.') : '';
+  const car = (p.services ?? []).includes('detailing') ? (es ? ` Cuidado del carro: desde $${SHINE_MONTHLY[1]}/mes.` : ` Car care: from $${SHINE_MONTHLY[1]}/mo.`) : '';
   return `${parts.join('. ')}.${car}`;
 }
 

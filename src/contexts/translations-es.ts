@@ -106,7 +106,7 @@ const translations: Record<string, string> = {
   "Sedan": "Sedán",
   "SUV": "SUV",
   "Truck, 3-row or van": "Camioneta, 3 filas o van",
-  "Shine Complete: 3 maintenance washes a month plus 2 full details a year. One flat monthly price.": "Shine Complete: 3 lavados de mantenimiento al mes más 2 detallados completos al año. Un solo precio mensual.",
+  "Shine Wash: 2 maintenance washes a month, inside and out. One flat monthly price.": "Lavado Shine: 2 lavados de mantenimiento al mes, por dentro y por fuera. Un solo precio mensual.",
   "Back": "Atrás",
   "See my price": "Ver mi precio",
   "Monthly total": "Total mensual",
@@ -116,7 +116,7 @@ const translations: Record<string, string> = {
   "and your first premium add-on is free every month.": "y tu primer servicio adicional premium es gratis cada mes.",
   "and get two free premium add-ons every month.": "y recibe dos servicios adicionales premium gratis cada mes.",
   "Not right? We come back within 48 hours, free.": "¿Algo no quedó bien? Regresamos en 48 horas, gratis.",
-  "3 washes a month": "3 lavados al mes",
+  "2 washes a month": "2 lavados al mes",
   "Custom quote": "Cotización personalizada",
   "You've unlocked one free premium add-on every month": "Desbloqueaste un servicio adicional premium gratis cada mes",
   "You've unlocked two free premium add-ons every month": "Desbloqueaste dos servicios adicionales premium gratis cada mes",
@@ -262,8 +262,8 @@ const translations: Record<string, string> = {
   "Car Care · Size 1": "Cuidado del Auto · Tamaño 1",
   "Car Care · Size 2": "Cuidado del Auto · Tamaño 2",
   "Car Care · Size 3": "Cuidado del Auto · Tamaño 3",
-  "Car Care · from $149/mo": "Cuidado del Auto · desde $149/mes",
-  "3 maintenance washes a month plus 2 full details a year.": "3 lavados de mantenimiento al mes más 2 detallados completos al año.",
+  "Car Care · from $89/mo": "Cuidado del Carro · desde $89/mes",
+  "2 maintenance washes a month, inside and out.": "2 lavados de mantenimiento al mes, por dentro y por fuera.",
   "Bundle & Save": "Combo y Ahorra",
   Refer: "Refiere",
   Login: "Acceder",
@@ -290,7 +290,7 @@ const translations: Record<string, string> = {
   "Serving Pinecrest, Kendall & Kendall West": "Sirviendo Pinecrest, Kendall y Kendall West",
   "Pricing is announced at opening. Join the priority list and you hear first.": "Los precios se anuncian en la apertura. Únete a la lista prioritaria y te avisamos primero.",
   "3-row SUVs, full-size trucks and vans are size 3: a size, never a surcharge. Commercial vans and lifted trucks are quoted individually.": "Las SUV de 3 filas, camionetas grandes y vans son tamaño 3: un tamaño, nunca un recargo. Las vans comerciales y camionetas elevadas se cotizan de forma individual.",
-  "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). 3 washes a month plus 2 full details a year. Priority list open. Pricing announced at opening.": "Cuidado del auto en tu casa en Pinecrest y Kendall (33156, 33183, 33186). 3 lavados al mes más 2 detalles completos al año. Lista prioritaria abierta. Precios anunciados en la apertura.",
+  "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). 2 washes a month, inside and out. Priority list open. Pricing announced at opening.": "Cuidado del carro en tu casa en Pinecrest y Kendall (33156, 33183, 33186). 2 lavados al mes, por dentro y por fuera. Lista prioritaria abierta. Precios anunciados en la apertura.",
   "One Monthly Plan": "Un Plan Mensual",
   "No Rebooking": "Sin Reagendar",
   "One Simple Monthly Plan": "Un Solo Plan Mensual",
@@ -737,15 +737,30 @@ const translations: Record<string, string> = {
     "¿Ya tienes Cuidado de la Grama? Agrega limpieza desde $139 al mes.",
 
   // Car Care LP
+  "From $89/mo": "Desde $89/mes",
+  "Need a full detail? Add one anytime from $199.": "¿Necesitas un detallado completo? Agrégalo cuando quieras desde $199.",
+  "Shine Wash · Sedan / coupe": "Lavado Shine · Sedán / cupé",
+  "Shine Wash · SUV / crossover": "Lavado Shine · SUV / crossover",
+  "Shine Wash · Truck / 3-row / van": "Lavado Shine · Camioneta / 3 filas / van",
+  "2 maintenance washes a month · inside and out": "2 lavados de mantenimiento al mes · por dentro y por fuera",
+  "SUVs and crossovers. Same two washes, one flat monthly price.": "SUV y crossovers. Los mismos dos lavados, un precio fijo mensual.",
+  "SUVs and crossovers": "SUV y crossovers",
+  "Can I get a full detail?": "¿Puedo pedir un detallado completo?",
+  "Yes. Members can add a Full Detail anytime as a one-time service: $199 for a sedan or coupe, $229 for an SUV or crossover, $319 for a truck, 3-row SUV or van. It covers everything in the wash plus carpets and mats shampooed and extracted, seats cleaned, vents and trim, wheel wells and spray wax.": "Sí. Los miembros pueden agregar un Detallado Completo cuando quieran, como servicio de pago único: $199 por un sedán o cupé, $229 por una SUV o crossover, $319 por una camioneta, SUV de 3 filas o van. Incluye todo lo del lavado más champú y extracción de alfombras y tapetes, limpieza de asientos, rejillas y molduras, guardafangos y cera en spray.",
+  "3-row SUVs, full-size trucks and vans are $135/mo — a size, never a surcharge. Commercial vans and lifted trucks we price by hand.": "Las SUV de 3 filas, camionetas grandes y vans cuestan $135/mes — un tamaño, nunca un recargo. Las vans comerciales y camionetas levantadas se cotizan a mano.",
+  "Who washes my car?": "¿Quién lava mi carro?",
+  "Already on Shine Wash? Add cleaning from $139 a month.": "¿Ya tienes Lavado Shine? Agrega limpieza desde $139 al mes.",
+  "Car care in your driveway — washed by hand, inside and out.": "Cuidado del carro en tu entrada — lavado a mano, por dentro y por fuera.",
+  "Driveway-ready car care at your door. We come to you — hand wash, interior vacuum, surfaces wiped down.": "Cuidado del carro en tu puerta. Vamos a ti — lavado a mano, aspirado interior y superficies limpias.",
   "Mobile Car Detailing in Pinecrest & Kendall": "Detallado Móvil de Autos en Pinecrest y Kendall",
-  "Shine Complete — 3 maintenance washes a month plus 2 full details a year.": "Shine Complete — 3 lavados de mantenimiento al mes y 2 detallados completos al año.",
+  "Shine Wash — 2 maintenance hand washes a month, inside and out.": "Lavado Shine — 2 lavados de mantenimiento a mano al mes, por dentro y por fuera.",
   "We come to your driveway. Ceramic-safe. Monthly interior + exterior.":
     "Vamos a tu garaje. Seguro para cerámica. Interior + exterior mensual.",
-  "A good mobile detail runs **$120–$180 per appointment**. Car Care is **$149/mo** for 3 maintenance washes a month plus 2 full details a year — in your driveway.":
-    "Un buen detallado móvil cuesta **$120–$180 por cita**. Cuidado del Auto es **$149/mes** por 3 lavados de mantenimiento al mes más 2 detallados completos al año — en tu entrada.",
+  "A drive-through wash means leaving home and waiting in line. Shine Wash is **$89/mo** for 2 hand washes a month, inside and out — in your driveway.":
+    "Un lavado automático significa salir de casa y hacer fila. Lavado Shine es **$89/mes** por 2 lavados a mano al mes, por dentro y por fuera — en tu entrada.",
   // Car Care plans
-  "Sedans and coupes. 3 washes a month plus 2 full details a year.":
-    "Sedanes y coupés. 3 lavados al mes más 2 detallados completos al año.",
+  "Sedans and coupes. 2 washes a month, inside and out.":
+    "Sedanes y coupés. 2 lavados al mes, por dentro y por fuera.",
 "Crossovers and 2-row SUVs. Same flat monthly price.":
     "Crossovers y SUV de 2 filas. El mismo precio fijo mensual.",
   "Trucks, 3-row SUVs and vans.": "Camionetas, SUV de 3 filas y vans.",
@@ -766,8 +781,8 @@ const translations: Record<string, string> = {
   "Ceramic-safe process protects the coating. Interior is spotless every time.":
     "El proceso seguro para cerámica protege el recubrimiento. El interior queda impecable cada vez.",
   // Car Care FAQs
-  "Car Care is one flat monthly price set by what you drive: $149, $179 or $239. Every plan is 3 maintenance washes a month plus 2 full details a year.":
-    "Cuidado del Auto es un precio fijo mensual según lo que conduces: $149, $179 o $239. Todos los planes incluyen 3 lavados de mantenimiento al mes más 2 detallados completos al año.",
+  "Shine Wash is one flat monthly price set by what you drive: $89, $105 or $135. Every plan is 2 maintenance hand washes a month, inside and out.":
+    "Lavado Shine es un precio fijo mensual según lo que manejas: $89, $105 o $135. Todos los planes incluyen 2 lavados de mantenimiento a mano al mes, por dentro y por fuera.",
   "What's actually included?": "¿Qué se incluye exactamente?",
   "Exterior hand wash with ceramic-safe products, wheel and tire dress, interior vacuum, dashboard and console wipe-down, and interior + exterior glass. Pet hair removal, interior protect & condition, and clay bar & ceramic coat are available as add-ons.":
     "Lavado exterior a mano con productos seguros para cerámica, limpieza de ruedas y abrillantado, aspirado interior, limpieza de tablero y consola, y cristales interiores y exteriores. Remoción de pelo de mascotas, protección y acondicionamiento del interior, y barra de arcilla y capa cerámica están disponibles como servicios adicionales.",
@@ -928,7 +943,6 @@ const translations: Record<string, string> = {
   // Service cards (homepage)
   "Pairs with lawn care on one membership":
     "Se combina con el cuidado de la grama en una sola membresía",
-  "From $149/mo": "Desde $149/mes",
   "Biweekly from $256/mo": "Quincenal desde $256/mes",
   "Consistent interior care for a home that always feels reset. Handled on your schedule without lifting a finger.":
     "Cuidado interior constante para un hogar que siempre se siente renovado. Lo manejamos según tu horario sin que muevas un dedo.",
@@ -956,7 +970,7 @@ const translations: Record<string, string> = {
   "Landscape design or planting": "Diseño de paisajismo o siembra",
   "Bed edge reset, weed removal, leaf cleanup": "Reajuste del borde de jardineras, remoción de maleza, limpieza de hojas",
   "Comes to your driveway · No drop-off needed": "Vamos a tu entrada · Sin llevar el carro a ningún lado",
-  "3 washes a month + 2 full details a year": "3 lavados al mes + 2 detallados completos al año",
+  "2 washes a month, inside and out": "2 lavados al mes, por dentro y por fuera",
   "Driveway-ready detailing at your door. We come to you — exterior wash, interior vacuum, surface cleaning.":
     "Detallado en la entrada de tu casa. Vamos a ti — lavado exterior, aspirado interior y limpieza de superficies.",
   "Interior vacuum & floor mats": "Aspirado interior y tapetes",
@@ -1195,8 +1209,8 @@ const translations: Record<string, string> = {
   "Tidy isn't just detailing — it's a system for your entire home.":
     "Tidy no es solo detallado — es un sistema para todo tu hogar.",
   "Book detailing": "Reservar detallado",
-  "Car Care mobile car care in Pinecrest and Kendall (33156, 33183, 33186). 3 washes a month plus 2 full details a year, from $149/mo. Book in about 2 minutes.":
-    "Cuidado del Auto a domicilio en Pinecrest y Kendall (33156, 33183, 33186). 3 lavados al mes más 2 detallados completos al año, desde $149/mes. Reserva en unos 2 minutos.",
+  "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). Shine Wash: 2 hand washes a month, inside and out, from $89/mo. Reserve in about 2 minutes.":
+    "Cuidado del carro en tu casa en Pinecrest y Kendall (33156, 33183, 33186). Lavado Shine: 2 lavados a mano al mes, por dentro y por fuera, desde $89/mes. Reserva en unos 2 minutos.",
   "One flat price set by the size of your home, lawn or vehicle. Hold two or more services and you pick one free premium add-on every month — Pinecrest, Kendall and Kendall West (33156, 33183, 33186).":
     "Un precio fijo según el tamaño de tu casa, grama o vehículo. Si tienes dos o más servicios, eliges un servicio adicional premium gratis cada mes — Pinecrest, Kendall y Kendall West (33156, 33183, 33186).",
   "About 2 minutes · No contracts": "Unos 2 minutos · Sin contratos",
@@ -1351,7 +1365,6 @@ const translations: Record<string, string> = {
   "$45/mo": "$45/mes",
   "$82/mo": "$82/mes",
   "$148/mo": "$148/mes",
-  "$149/mo": "$149/mes",
   "$179/mo": "$179/mes",
   "$239/mo": "$239/mes",
 
@@ -1574,8 +1587,8 @@ const translations: Record<string, string> = {
   "2 visits a month": "2 visitas al mes",
   "4 visits a month": "4 visitas al mes",
   "How often does someone come?": "¿Con qué frecuencia viene alguien?",
-  "You choose — weekly, every two weeks, or once a month, for cleaning and lawn care alike. The more often we come, the less each visit costs. Car Care is a set package: 3 washes every month plus 2 full details a year. Change how often any time from your account. Nothing locks you in.":
-    "Tú eliges: semanal, cada dos semanas o una vez al mes, tanto para limpieza como para grama. Cuanto más seguido vamos, menos cuesta cada visita. Cuidado del Auto es un paquete fijo: 3 lavados al mes más 2 detallados completos al año. Cambia la frecuencia cuando quieras desde tu cuenta. Sin compromisos.",
+  "You choose — weekly, every two weeks, or once a month, for cleaning and lawn care alike. The more often we come, the less each visit costs. Car care is one plan, Shine Wash: 2 washes every month, inside and out. Change how often any time from your account. Nothing locks you in.":
+    "Tú eliges: semanal, cada dos semanas o una vez al mes, tanto para limpieza como para grama. Cuanto más seguido vamos, menos cuesta cada visita. El cuidado del carro es un solo plan, Lavado Shine: 2 lavados al mes, por dentro y por fuera. Cambia la frecuencia cuando quieras desde tu cuenta. Sin compromisos.",
   "three sizes, one price each": "tres tamaños, un precio cada uno",
   "Size sets the price per visit for cleaning and lawn care. Coming more often lowers the price per visit — biweekly is 8% less per visit than monthly, weekly is 18% less. You are always billed monthly. Car Care is one flat monthly price.":
     "El tamaño define el precio por visita de limpieza y grama. Venir más seguido baja el precio por visita — quincenal es 8% menos por visita que mensual, y semanal 18% menos. Siempre se factura mensualmente. Cuidado del Auto es un precio fijo mensual.",

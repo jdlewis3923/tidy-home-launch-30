@@ -8,7 +8,7 @@ import '../_shared/http.ts'; // bounds every outbound call in this invocation (t
 // Model: size sets the per-visit price, cadence applies the volume curve, and
 // the customer is ALWAYS billed monthly. Every plan price is interval=month at
 // the billed amount, so quantity is always 1 and the lookup key carries the
-// cadence (clean_2_biweekly, lawn_1_weekly, shine_3 ...).
+// cadence (clean_2_biweekly, lawn_1_weekly, car_wash_plan_truck ...).
 //
 // Square-footage surcharges ride along as their own monthly line, priced per
 // visit x visits per month.
@@ -222,7 +222,7 @@ Deno.serve(async (req) => {
   const hasCarDetailLine = input.services.some((s) => s.service === "detailing");
   if (hasCarWashLine && hasCarDetailLine) {
     return jsonResponse(
-      { ok: false, error: "A detail already includes a full exterior wash — you can't have both a Car Wash and a Car Detail in the same cart." },
+      { ok: false, error: "Shine Wash already includes your car washes — you can't have both Shine Wash and the Car Wash Add-On in the same cart." },
       400,
     );
   }
@@ -260,7 +260,7 @@ Deno.serve(async (req) => {
   // Verification also applies to legacy clients; omitting a range cannot bypass it.
   const cleaningError = await cleaningCheckoutGate(supabase, user.email, input.zip, input.services.find(s => s.service === 'cleaning')?.size ?? null, input.reservation_id);
   if (cleaningError) return fail(cleaningError, 409);
-  // Launch gate (launch_config): car care — Shine Complete or the Car Wash Add-On —
+  // Launch gate (launch_config): car care — Shine Wash or the Car Wash Add-On —
   // cannot convert to paid before its conversion date.
   if (input.car_wash || input.services.some((s) => s.service === "detailing")) {
     const { data: open } = await supabase.rpc("launch_conversion_open", { _scope: "car" });

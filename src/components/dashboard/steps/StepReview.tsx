@@ -20,7 +20,7 @@ export default function StepReview({ state, onEdit, onEditDetails }: Props) {
   return <div className="space-y-4">
     {pricing.servicePrices.map(sp => { const Icon = ICONS[sp.service]; return <div className="checkout-card checkout-service-row" key={sp.service}>
       <span className={`checkout-icon checkout-icon-${sp.service}`}><Icon aria-hidden size={25} /></span>
-      <div className="min-w-0 flex-1"><h2>{names[sp.service]}</h2><p>{sp.service === 'detailing' ? es ? 'Shine Complete · mensual' : 'Shine Complete · monthly' : cadences[state.frequencies[sp.service] ?? 'monthly']}</p></div>
+      <div className="min-w-0 flex-1"><h2>{names[sp.service]}</h2><p>{sp.service === 'detailing' ? es ? 'Lavado Shine · mensual' : 'Shine Wash · monthly' : cadences[state.frequencies[sp.service] ?? 'monthly']}</p></div>
       <Button variant="ghost" className="checkout-edit h-auto px-0 hover:bg-transparent" onClick={onEdit} aria-label={es ? `Editar ${names[sp.service]}` : `Edit ${names[sp.service]}`}>
         <span className="checkout-price-pill">{custom ? es ? 'Cotización' : 'Quote' : `$${sp.price.toFixed(2)}/${es ? 'mes' : 'mo'}`}</span><ChevronRight size={17} />
       </Button>

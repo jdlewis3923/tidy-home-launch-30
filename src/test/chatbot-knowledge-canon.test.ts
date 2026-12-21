@@ -22,6 +22,7 @@ import {
   PER_VISIT_PRICES,
   REFERRAL_BONUS_CENTS,
   SHINE_MONTHLY,
+  CAR_DETAIL_ONCE_PRICES,
   SIZES,
 } from '@/lib/pricing-canon';
 import { ADDON_CATALOG } from '@/lib/addon-catalog';
@@ -37,6 +38,7 @@ function canonFigures(): Set<number> {
       allowed.add(BILLED_MONTHLY.lawn[size][cadence]);
     }
     allowed.add(SHINE_MONTHLY[size]);
+    allowed.add(CAR_DETAIL_ONCE_PRICES[size]); // Full Detail, anytime (one-time)
   }
   for (const size of CLEANING_SIZES) {
     for (const cadence of CADENCES) {

@@ -1,6 +1,7 @@
 import "@/styles/member-utilities.css";
 import "@/styles/route-surfaces.css";
 import FreeAddonPicker from '@/components/dashboard/FreeAddonPicker';
+import FullDetailOrder from '@/components/dashboard/FullDetailOrder';
 import { addonQuote, type CatalogAddon } from '@/lib/deep-clean';
 import CleaningSizePicker from '@/components/CleaningSizePicker';
 import { CLEANING_BANDS, CLEANING_MONTHLY, cleaningSizeFromRange, type CleaningSize, type SizeSelection } from '@/lib/pricing-canon';
@@ -464,6 +465,7 @@ export default function DashboardServices() {
         ) : (
           <div className="space-y-6">
             <FreeAddonPicker />
+            <FullDetailOrder />
 
             {/* ---------------- Paid add-ons ---------------- */}
             <Card>

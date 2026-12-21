@@ -86,7 +86,7 @@ function stripeTest() {
   return new Stripe(key, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
 }
 async function moneyStart(stripe: Stripe) {
-  const keys = ['clean_1_monthly','lawn_1_monthly','shine_1'];
+  const keys = ['clean_1_monthly','lawn_1_monthly','car_wash_plan_sedan'];
   const { data: prices, error } = await db.from('stripe_catalog').select('canon_key,price_cents,stripe_price_id_test').in('canon_key',keys).eq('active',true); check(error);
   if (prices?.length !== 3 || prices.some(p => !p.stripe_price_id_test)) throw new Error('test_catalog_incomplete');
   const clock = await stripe.testHelpers.testClocks.create({ frozen_time: Math.floor(Date.now()/1000), name: 'Tidy isolated month audit' });

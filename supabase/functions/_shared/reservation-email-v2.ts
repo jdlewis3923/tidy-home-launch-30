@@ -23,7 +23,7 @@ export function emailPlanLines(r:ReservationEmailPlan){const es=r.lang==='es';re
  const car=!['lawn','cleaning'].includes(l.service);const ph=servicePhotos[l.service];
  return `<tr><td style="padding:16px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
  <td width="64" valign="middle" style="width:64px">${ph?`<img data-tidy-photo="1" data-brand-edit="true" src="${PHOTO_BASE}${ph.plan}" width="64" height="64" alt="${ph.planAlt[es?1:0]}" style="display:block;width:64px;height:64px;border:0;border-radius:12px">`:icon('car',56)}</td>
- <td style="padding-left:16px;font-family:Montserrat,Arial,sans-serif"><div style="font:800 19px Montserrat,Arial,sans-serif;color:#0B1F3A">${escapeEmail(emailServiceName(l.service,es))}</div><div style="margin-top:2px;font:500 15px Montserrat,Arial,sans-serif;color:#334155">${escapeEmail(car?(es?'3 lavados al mes':'3 washes a month'):(cadence[l.cadence??'monthly']?.[es?1:0]??l.cadence??''))}</div></td></tr></table></td></tr>`;
+ <td style="padding-left:16px;font-family:Montserrat,Arial,sans-serif"><div style="font:800 19px Montserrat,Arial,sans-serif;color:#0B1F3A">${escapeEmail(emailServiceName(l.service,es))}</div><div style="margin-top:2px;font:500 15px Montserrat,Arial,sans-serif;color:#334155">${escapeEmail(car?(es?'2 lavados al mes':'2 washes a month'):(cadence[l.cadence??'monthly']?.[es?1:0]??l.cadence??''))}</div></td></tr></table></td></tr>`;
  }).join('');}
 // Short summaries remain tied to the live scope rows, never an independent inclusion list.
 const shortRules:Array<[RegExp,string,string]> = [

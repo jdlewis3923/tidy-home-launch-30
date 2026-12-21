@@ -24,6 +24,7 @@ import { PrimaryCtaProvider, usePrimaryCta } from "@/hooks/usePrimaryCta";
 import { useLanguage } from "@/contexts/LanguageContext";
 import CleaningPriceMenu from '@/components/CleaningPriceMenu';
 import DeepCleanCard from '@/components/DeepCleanCard';
+import FullDetailCard from '@/components/FullDetailCard';
 import { HelpCompare, AfterReserve, ConciergeLine, ReviewExcerptRow, BrandTrustBar } from "@/components/trust/SiteTrust";
 import { useState } from "react";
 import CarWaitlist, { CarWaitlistForm } from "@/components/CarWaitlist";
@@ -432,6 +433,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           {/* Trust signal row directly under pricing — one claim per slot. */}
           {config.serviceSlug === 'house-cleaning' && <CleaningPriceMenu />}
           {config.serviceSlug === 'house-cleaning' && <DeepCleanCard />}
+          {config.serviceSlug === 'car-detailing' && <FullDetailCard />}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-text-mid">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-primary" />

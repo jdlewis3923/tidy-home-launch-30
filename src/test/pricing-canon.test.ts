@@ -90,16 +90,16 @@ describe('three sizes, per-visit price by cadence', () => {
       2: { monthly: 65, biweekly: 120, weekly: 212 },
       3: { monthly: 99, biweekly: 182, weekly: 324 },
     });
-    expect(SHINE_MONTHLY).toEqual({ 1: 149, 2: 179, 3: 239 });
+    expect(SHINE_MONTHLY).toEqual({ 1: 89, 2: 105, 3: 135 });
   });
 
   it('headline prices are the monthly bill', () => {
     expect(SIZE_PRICES.cleaning).toEqual({ 1: 139, 2: 189, 3: 279 });
     expect(SIZE_PRICES.lawn).toEqual({ 1: 45, 2: 65, 3: 99 });
-    expect(SIZE_PRICES.detailing).toEqual({ 1: 149, 2: 179, 3: 239 });
+    expect(SIZE_PRICES.detailing).toEqual({ 1: 89, 2: 105, 3: 135 });
     expect(HEADLINE_PRICE_COPY).toContain('House cleaning from $139 a month');
     expect(HEADLINE_PRICE_COPY).toContain('Lawn care from $45 a month');
-    expect(HEADLINE_PRICE_COPY).toContain('Car Care from $149 a month');
+    expect(HEADLINE_PRICE_COPY).toContain('Car care from $89 a month');
   });
 
   it('prices cleaning and lawn per visit, Car Care per month', () => {
@@ -140,7 +140,7 @@ describe('cadence is a volume curve, never a quantity', () => {
     expect(monthlyPrice('cleaning', 2, 'biweekly')).toBe(348);
     expect(perVisitPrice('cleaning', 2, 'biweekly') * 2).toBe(348);
     expect(monthlyPrice('lawn', 1, 'weekly')).toBe(148);
-    expect(monthlyPrice('detailing', 2, 'weekly')).toBe(179);
+    expect(monthlyPrice('detailing', 2, 'weekly')).toBe(105);
   });
 
   it('surcharges scale with the cadence', () => {
@@ -249,7 +249,7 @@ describe('lookup keys are the only way to reach a recurring Stripe price', () =>
       weekly: 'clean_2_weekly',
     });
     expect(SERVICE_LOOKUP_KEYS.lawn[1].weekly).toBe('lawn_1_weekly');
-    expect(lookupKeyFor('detailing', 3, 'weekly')).toBe('shine_3');
+    expect(lookupKeyFor('detailing', 3, 'weekly')).toBe('car_wash_plan_truck');
   });
 
   it('checkout never hardcodes a recurring price id', () => {

@@ -202,7 +202,7 @@ describe('checkout ↔ Stripe parity', () => {
     const monthly = buildState(['detailing'], { size: 2, cadence: 'monthly' });
     const weekly = buildState(['detailing'], { size: 2, cadence: 'weekly' });
     expect(stripeSubscriptionCents(weekly)).toBe(stripeSubscriptionCents(monthly));
-    expect(Math.round(stripeSubscriptionCents(monthly))).toBe(179 * 100);
+    expect(Math.round(stripeSubscriptionCents(monthly))).toBe(105 * 100);
   });
 
   it('bundling adds a free monthly add-on, never a discount on the charge', () => {

@@ -24,7 +24,7 @@ export const FOUNDING_DEPENDENCIES = ["/terms", "/privacy", "/refer"] as const;
 /** Map a browser path to its toggle key (null = not individually toggleable). */
 export function pageKeyFor(pathname: string): string | null {
   if (pathname === "/" || pathname === "") return "/";
-  if (pathname.startsWith("/car-detailing") || pathname.startsWith("/car-care")) return "/car-care";
+  if (pathname.startsWith("/car-detailing") || pathname.startsWith("/car-care") || pathname.startsWith("/shine-complete")) return "/car-care";
   const hit = TOGGLEABLE_PAGES.find((p) => p.path !== "/" && (pathname === p.path || pathname.startsWith(`${p.path}/`)));
   return hit ? hit.path : null;
 }

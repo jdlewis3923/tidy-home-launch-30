@@ -17,7 +17,7 @@ import * as R from '../_shared/pro-pay-rules.ts';
 import { messageIdentity } from '../_shared/message-identity.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 
-const BASE_NAMES = /^(House Cleaning|Lawn Care|Shine Complete|Maintenance Wash|Full Detail|Car Wash Add-On)/;
+const BASE_NAMES = /^(House Cleaning|Lawn Care|Shine Wash|Shine Complete|Maintenance Wash|Full Detail|Car Wash Add-On)/;
 const money = (c: number) => `$${(c / 100).toFixed(2)}`;
 const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 

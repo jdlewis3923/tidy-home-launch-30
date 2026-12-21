@@ -7,8 +7,8 @@ export type DisplayCadence = 'monthly' | 'biweekly' | 'weekly';
 
 /** Visits in a year at each cadence; the per-visit figure spreads the monthly charge over these. */
 export const VISITS_PER_YEAR: Record<DisplayCadence, number> = { weekly: 52, biweekly: 26, monthly: 12 };
-/** Car Care is three washes a month. */
-export const CAR_WASHES_PER_YEAR = 36;
+/** Car care (Shine Wash) is two washes a month. */
+export const CAR_WASHES_PER_YEAR = 24;
 
 export const CADENCE_WORDS: Record<DisplayCadence, [string, string]> = {
   monthly: ['Once a month', 'Una vez al mes'],
@@ -29,7 +29,7 @@ const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 export function priceLine(monthly: number, cadence: DisplayCadence | null, es = false): string {
   const mo = `${dollars(monthly)}${es ? '/mes' : '/mo'}`;
   const each = dollars(perVisitPrice(monthly, cadence));
-  if (cadence === null) return es ? `${mo} · 3 lavados al mes · aprox. ${each} por lavado` : `${mo} · 3 washes a month · about ${each} per wash`;
+  if (cadence === null) return es ? `${mo} · 2 lavados al mes · aprox. ${each} por lavado` : `${mo} · 2 washes a month · about ${each} per wash`;
   const exact = cadence === 'monthly';
   return es
     ? `${mo} · ${CADENCE_WORDS[cadence][1]} · ${exact ? '' : 'aprox. '}${each} por visita`

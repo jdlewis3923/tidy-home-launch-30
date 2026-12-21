@@ -209,7 +209,7 @@ function windowsSection(l: Lang, svc: Svc): DocSection {
   ]));
   if (svc === "car") return sec(t("Visit flow", "Flujo de la visita"), list([
     t("Confirm water and parking notes on the job card before you start.", "Confirma las notas de agua y estacionamiento antes de empezar."),
-    t("Maintenance wash is an exterior wash plus interior clean, not a detail. Full details happen twice a year.", "El lavado de mantenimiento es exterior más limpieza interior, no un detallado. Los detallados completos son dos veces al año."),
+    t("Maintenance wash is an exterior wash plus interior clean, not a detail. A full detail is a separate one-time job the member orders.", "El lavado de mantenimiento es exterior más limpieza interior, no un detallado. El detallado completo es un trabajo aparte, de pago único, que el miembro pide."),
   ]));
   return sec(t("Visit flow", "Flujo de la visita"), list([
     t("Arrival windows: 8–10 AM, 11 AM–1 PM or 2–4 PM. Estate homes take the morning and midday windows.", "Ventanas: 8–10 AM, 11 AM–1 PM o 2–4 PM. Las casas Estate usan las ventanas de la mañana y del mediodía."),

@@ -13,10 +13,10 @@ describe('Founding size editor rules', () => {
     expect(sizeEditorReady('lawn', 2, null, '')).toBe(false);
     expect(sizeEditorReady('lawn', 2, 'biweekly', '')).toBe(true);
   });
-  it('never requires a cadence for Shine Complete', () => {
+  it('never requires a cadence for Shine Wash', () => {
     expect(sizeEditorReady('detailing', null, null, '')).toBe(false);
     expect(sizeEditorReady('detailing', 3, null, '')).toBe(true);
-    expect(SHINE_MONTHLY).toEqual({ 1: 149, 2: 179, 3: 239 });
+    expect(SHINE_MONTHLY).toEqual({ 1: 89, 2: 105, 3: 135 });
   });
   it('requires every selected service before the stacked editor opens price', () => {
     const sizes = { cleaning: 2 as const, lawn: null, detailing: 3 as const };

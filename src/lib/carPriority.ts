@@ -20,11 +20,11 @@ export function carPriorityConfig<T extends PricedConfig>(config: T): T {
     ...config,
     priceAnchor: "", savingsCallout: "", plans: [],
     stickyLabel: "Car Care · Priority list · coming soon",
-    faqs: config.faqs.map(f => !f.a.includes("$") ? f : { q: f.q, a: /price/i.test(f.q) ? PRICE_ANSWER : OVERSIZED_ANSWER }),
+    faqs: config.faqs.map(f => !f.a.includes("$") ? f : { q: f.q, a: /price|full detail/i.test(f.q) ? PRICE_ANSWER : OVERSIZED_ANSWER }),
     bundleCta: { ...config.bundleCta, title: "Car Care is coming soon." },
     seo: {
       ...config.seo, priceRange: "", service: undefined,
-      description: "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). 3 washes a month plus 2 full details a year. Priority list open. Pricing announced at opening.",
+      description: "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). 2 washes a month, inside and out. Priority list open. Pricing announced at opening.",
     },
   };
 }

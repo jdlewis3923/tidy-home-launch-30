@@ -89,11 +89,11 @@ export function buildSpecs(sub: any, start: Date): JobSpec[] {
       specs.push({ key: 'lawn', title: n, service: 'lawn', size, items: [{ name: n, qty: 1, price: visitPrice('lawn', size, l.cadence) }], rrule: freq(l.cadence) });
     } else if (l.service === 'detailing') {
       const s = sizeWord('detailing', size);
-      specs.push({ key: 'detailing_wash', title: `Shine Complete — ${s}`, service: 'detailing', size,
-        items: [{ name: `Shine Complete — ${s}`, qty: 1 }, { name: `Maintenance Wash — ${s}`, qty: 1 }],
-        rrule: `FREQ=MONTHLY;BYDAY=1${wd},2${wd},3${wd}` });
-      specs.push({ key: 'detailing_full', title: `Full Detail — ${s}`, service: 'detailing', size,
-        items: [{ name: `Full Detail — ${s}`, qty: 1 }], rrule: 'FREQ=MONTHLY;INTERVAL=6' });
+      // Shine Wash (the only car plan, Dec 21 2026): two maintenance washes a month. A Full Detail is a
+      // one-time order placed as its own car job (car_detail_orders), never a recurring visit.
+      specs.push({ key: 'detailing_wash', title: `Shine Wash — ${s}`, service: 'detailing', size,
+        items: [{ name: `Shine Wash — ${s}`, qty: 1 }, { name: `Maintenance Wash — ${s}`, qty: 1 }],
+        rrule: `FREQ=MONTHLY;BYDAY=1${wd},3${wd}` });
     }
   }
   if (sub.car_wash_key) {
@@ -1201,7 +1201,7 @@ async function auditMatrix(db: SupabaseClient, testUser: string) {
     ...[1, 2, 3, 4, 5].map((n, i) => ({ label: `cleaning_size${n}`, sub: { plan_lines: [{ service: 'cleaning', size_tier: n, cadence: ['weekly', 'biweekly', 'monthly'][i % 3] }], has_water_spigot: true, has_electrical_outlet: true } })),
     { label: 'cleaning_size2_monthly', sub: { plan_lines: [{ service: 'cleaning', size_tier: 2, cadence: 'monthly' }] } },
     ...[1, 2, 3].map((n, i) => ({ label: `lawn_size${n}`, sub: { plan_lines: [{ service: 'lawn', size_tier: n, cadence: ['biweekly', 'weekly', 'monthly'][i] }], lawn_measured_sqft: 3000 * n, has_water_spigot: false } })),
-    { label: 'shine_complete_size2', sub: { plan_lines: [{ service: 'detailing', size_tier: 2, cadence: 'monthly' }] } },
+    { label: 'shine_wash_size2', sub: { plan_lines: [{ service: 'detailing', size_tier: 2, cadence: 'monthly' }] } },
     { label: 'car_wash_addon', sub: { plan_lines: [], car_wash_key: 'wash_2_x2' } },
   ];
   return await withTestClient(db, 'Audit Matrix', async (propertyId) => {

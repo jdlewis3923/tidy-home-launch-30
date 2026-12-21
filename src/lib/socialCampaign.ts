@@ -246,10 +246,10 @@ export const META_POSTS: CampaignPost[] = [
   },
   {
     post_number: 4,
-    title: "Car care from $149",
+    title: "Car care from $89",
     zip: "33156",
-    en: `Car Care from $149 a month.\n\nHand wash, wheels, glass, interior wipe-down — in your driveway.`,
-    es: `Car Care desde $149 al mes.\n\nLavado a mano, ruedas, vidrios e interior — en tu entrada.`,
+    en: `Car care from $89 a month.\n\nHand wash, wheels, glass, interior wipe-down — in your driveway.`,
+    es: `Cuidado del carro desde $89 al mes.\n\nLavado a mano, ruedas, vidrios e interior — en tu entrada.`,
   },
   {
     post_number: 5,
@@ -452,8 +452,8 @@ export const META_POSTS: CampaignPost[] = [
     post_number: 33,
     title: "Car care in your driveway",
     zip: "33186",
-    en: `Car care in your own driveway, from $149 a month.\n\nHand wash, wheels, glass and an interior wipe-down. You never move the car.\n\n${N["33186"]} founding spots are open.`,
-    es: `Cuidado del Auto en tu propia entrada, desde $149 al mes.\n\nLavado a mano, ruedas, vidrios y limpieza interior. No tienes que mover el carro.\n\nHay lugares fundadores abiertos en ${N["33186"]}.`,
+    en: `Car care in your own driveway, from $89 a month.\n\nHand wash, wheels, glass and an interior wipe-down. You never move the car.\n\n${N["33186"]} founding spots are open.`,
+    es: `Cuidado del carro en tu propia entrada, desde $89 al mes.\n\nLavado a mano, ruedas, vidrios y limpieza interior. No tienes que mover el carro.\n\nHay lugares fundadores abiertos en ${N["33186"]}.`,
   },
   {
     post_number: 34,

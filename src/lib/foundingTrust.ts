@@ -2,7 +2,7 @@
  * Trust and clarity copy for /founding, the home page and the service pages (EN + Miami Spanish, always "tú") and the small rules behind it.
  * Prices and visit counts come from the pricing canon; review text is always verbatim.
  */
-import { BILLED_MONTHLY, SIZE_PRICES, CLEANING_PER_VISIT, PER_VISIT_PRICES, CLEANING_BANDS } from "@/lib/pricing-canon";
+import { BILLED_MONTHLY, SIZE_PRICES, CLEANING_PER_VISIT, PER_VISIT_PRICES, CLEANING_BANDS, SHINE_MONTHLY, CAR_DETAIL_ONCE_PRICES } from "@/lib/pricing-canon";
 import { perVisitPrice, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
 import { shortName, type GoogleReview } from "@/lib/googleReviews";
 import { FIRST_VISITS_LINE as LAUNCH_FIRST_VISITS } from "@/lib/launch";
@@ -89,7 +89,14 @@ export function afterReserveSteps(_lead: "cleaning" | "lawn" = "cleaning") {
 
 export const CAR_CHIP: Copy = { en: "Priority list", es: "Lista prioritaria" };
 /** Owner, Dec 13 2026: the car card shows its price, not "coming soon" (matches the blue pricing ad); the Priority list chip stays until car booking opens. */
-export const CAR_LATER: Copy = { en: "From $149 a month", es: "Desde $149 al mes" };
+export const CAR_LATER: Copy = { en: `From $${SHINE_MONTHLY[1]} a month`, es: `Desde $${SHINE_MONTHLY[1]} al mes` };
+/** The car card on every plan grid (owner, Dec 21 2026): one plan, Shine Wash, plus the one-time Full Detail. */
+export const CAR_CARD = {
+  plan: { en: `Shine Wash — 2 washes a month, inside and out — from $${SHINE_MONTHLY[1]}/mo`, es: `Lavado Shine — 2 lavados al mes, por dentro y por fuera — desde $${SHINE_MONTHLY[1]}/mes` } as Copy,
+  short: { en: "Shine Wash — 2 washes a month, inside and out", es: "Lavado Shine — 2 lavados al mes, por dentro y por fuera" } as Copy,
+  detail: { en: `Need a full detail? Add one anytime from $${CAR_DETAIL_ONCE_PRICES[1]}.`, es: `¿Necesitas un detallado completo? Agrégalo cuando quieras desde $${CAR_DETAIL_ONCE_PRICES[1]}.` } as Copy,
+  detailTitle: { en: "Full detail — anytime, one-time", es: "Detallado completo — cuando quieras, pago único" } as Copy,
+};
 
 /** What the "from" price buys: the smallest size at the once-a-month cadence it is quoted at. */
 export function fromPriceDetail(service: "cleaning" | "lawn", lang: Lang): string {

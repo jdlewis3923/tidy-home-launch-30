@@ -31,7 +31,7 @@ const EXPECTED_KEYS = [
   'lawn_1_monthly', 'lawn_1_biweekly', 'lawn_1_weekly',
   'lawn_2_monthly', 'lawn_2_biweekly', 'lawn_2_weekly',
   'lawn_3_monthly', 'lawn_3_biweekly', 'lawn_3_weekly',
-  'shine_1', 'shine_2', 'shine_3',
+  'car_wash_plan_sedan', 'car_wash_plan_suv', 'car_wash_plan_truck',
   'clean_1_monthly_annual', 'clean_1_biweekly_annual', 'clean_1_weekly_annual',
   'clean_2_monthly_annual', 'clean_2_biweekly_annual', 'clean_2_weekly_annual',
   'clean_3_monthly_annual', 'clean_3_biweekly_annual', 'clean_3_weekly_annual',
@@ -52,7 +52,7 @@ describe('1. versioned lookup keys', () => {
         expect(SERVICE_LOOKUP_KEYS.cleaning[size][cadence]).toBe(`clean_${size}_${cadence}`);
         expect(SERVICE_LOOKUP_KEYS.lawn[size][cadence]).toBe(`lawn_${size}_${cadence}`);
         // Car Care has one plan, so every cadence resolves to one key.
-        expect(lookupKeyFor('detailing', size, cadence)).toBe(`shine_${size}`);
+        expect(lookupKeyFor('detailing', size, cadence)).toBe(`car_wash_plan_${['sedan', 'suv', 'truck'][size - 1]}`);
       }
     }
   });

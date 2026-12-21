@@ -18,8 +18,8 @@ type Callbacks = {
 };
 type Run = { id:string; flow:'size'|'schedule'; service:'cleaning'|'lawn'|'detailing'; status:string; steps:any[]; state:any; evidence:any[]; current_step:number; next_run_at:string; last_error:string|null; lease_token?:string|null; lease_expires_at?:string|null };
 
-const lookupFor = (service:string) => service==='cleaning'?'clean_1_monthly':service==='lawn'?'lawn_1_monthly':'shine_1';
-const sizeLookupFor = (service:string) => service==='cleaning'?'clean_2_monthly':service==='lawn'?'lawn_2_monthly':'shine_2';
+const lookupFor = (service:string) => service==='cleaning'?'clean_1_monthly':service==='lawn'?'lawn_1_monthly':'car_wash_plan_sedan';
+const sizeLookupFor = (service:string) => service==='cleaning'?'clean_2_monthly':service==='lawn'?'lawn_2_monthly':'car_wash_plan_suv';
 const safeError = (error:unknown) => String(error instanceof Error?error.message:error).slice(0,1200);
 const isDailyConnecteam = (error:unknown) => String(error).includes('connecteam_daily_limit_exceeded');
 

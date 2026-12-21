@@ -4,7 +4,7 @@ import { ArrowRight, Check, X } from "lucide-react";
 import Expander from "@/components/motion/Expander";
 import { useReveal } from "@/lib/motion";
 import { GROUP_SCOPES, SCOPE_TITLE, txt, useServiceScope, type ScopeGroup } from "@/lib/serviceScope";
-import { AFTER_RESERVE, CONCIERGE, UPGRADE, UPGRADE_CLOSE, upgradeRows, type ReviewExcerpt } from "@/lib/foundingTrust";
+import { AFTER_RESERVE, CAR_CARD, CONCIERGE, UPGRADE, UPGRADE_CLOSE, upgradeRows, type ReviewExcerpt } from "@/lib/foundingTrust";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import Stars from "@/components/founding/Stars";
 
@@ -108,7 +108,7 @@ export function ConciergeNote({ lang, onCall }: { lang: Lang; onCall?: () => voi
 /** "What's included" on a plan card: the real included and not-included lists, collapsed by default. */
 export function PlanIncluded({ group, lang, label, testId }: { group: ScopeGroup; lang: Lang; label?: string; testId?: string }) {
   const { data: rows = [] } = useServiceScope();
-  // Car Care is one plan of washes plus two full details: wash list, what the detail adds, then the plan-wide exclusions.
+  // Car care is Shine Wash: the wash list, then what the one-time Full Detail adds, then the exclusions.
   const car = group === "car_care";
   const base = GROUP_SCOPES[group][0];
   const yes = rows.filter(r => r.service === base && r.section === "included");
@@ -119,7 +119,7 @@ export function PlanIncluded({ group, lang, label, testId }: { group: ScopeGroup
     <Expander label={label ?? (lang === "es" ? "Qué incluye" : "What's included")} className="founding-plan-included" testId={testId ?? `founding-plan-included-${group}`}>
       <ul>{yes.map(r => <li key={r.id}><Check aria-hidden="true" />{txt(r, lang)}</li>)}</ul>
       {detail.length > 0 && <>
-        <p>{SCOPE_TITLE.car_detail[lang === "es" ? 1 : 0]}</p>
+        <p data-testid="founding-car-detail-title">{CAR_CARD.detailTitle[lang]}</p>
         <ul>{detail.map(r => <li key={r.id}><Check aria-hidden="true" />{txt(r, lang)}</li>)}</ul>
       </>}
       {no.length > 0 && <>

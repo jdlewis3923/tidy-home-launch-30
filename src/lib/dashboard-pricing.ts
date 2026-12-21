@@ -255,7 +255,7 @@ export { lookupKeyFor, perVisitPrice, monthlyPrice, ENTRY_MONTHLY, SHINE_MONTHLY
 
 /**
  * The service's headline figure: its lowest MONTHLY BILL.
- * Cleaning $139, lawn $45, Car Care $149 at size 1.
+ * Cleaning $139, lawn $45, car care (Shine Wash) $89 at size 1.
  */
 export function getSizePrice(service: ServiceType, size: Size): number {
   if (service === 'cleaning') return CLEANING_MONTHLY[size].monthly;
@@ -413,7 +413,7 @@ export function formatSizePrice(service: ServiceType, size: Size): string {
 export function formatPlanCardDetail(state: ConfigState, service: ServiceType): string {
   const freq = state.frequencies[service] ?? 'monthly';
   if (SERVICE_QUANTITY_RULE[service] === 'always_1') {
-    return '3 maintenance washes a month · 2 full details a year';
+    return '2 maintenance washes a month · inside and out';
   }
   const visits = visitsPerMonth(freq);
   const each = getPerVisitPrice(state, service) + surchargePerVisitFor(state, service);

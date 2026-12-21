@@ -1,6 +1,6 @@
 import '../_shared/http.ts';
 // Admin-only. Visit hours live on each Stripe price's metadata (budget_hours,
-// plus budget_hours_full_detail on Car Care). This writes the canonical values
+// monthly total plus budget_hours_per_wash on Shine Wash). This writes the canonical values
 // onto the EXISTING prices (found by lookup_key; amounts never touched), then
 // reads the metadata back and copies it into sched_budget_hours, which is what
 // the scheduler reads. POST { apply: false } (default) = dry run, no writes.
@@ -9,7 +9,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { stripeSecretKey } from '../_shared/stripe-mode.ts';
-import { CAR_WASH_LOOKUP_KEYS, SERVICE_LOOKUP_KEYS, cleaningLookupKey, ESTATE_BUDGET_HOURS, type CanonSize } from '../_shared/pricing-canon.ts';
+import { CAR_DETAIL_ONCE_LOOKUP_KEYS, CAR_WASH_LOOKUP_KEYS, SERVICE_LOOKUP_KEYS, SHINE_WASHES_PER_MONTH, cleaningLookupKey, ESTATE_BUDGET_HOURS, type CanonSize } from '../_shared/pricing-canon.ts';
 
 const SIZES: CanonSize[] = [1, 2, 3];
 const HOURS = {
@@ -41,12 +41,15 @@ function wanted(): Record<string, Want> {
     }
   }
   for (const size of SIZES) {
+    // Shine Wash: budget_hours is the monthly total (2 washes); the scheduler reads the per-wash figure.
     w[SERVICE_LOOKUP_KEYS.detailing[size].monthly] = {
-      meta: { budget_hours: HOURS.wash[size], budget_hours_full_detail: HOURS.detail[size] },
-      rows: [
-        { service: 'detailing', visit_kind: 'maintenance_wash', size_tier: size, field: 'budget_hours' },
-        { service: 'detailing', visit_kind: 'full_detail', size_tier: size, field: 'budget_hours_full_detail' },
-      ],
+      meta: { budget_hours: String(Number(HOURS.wash[size]) * SHINE_WASHES_PER_MONTH), budget_hours_per_wash: HOURS.wash[size] },
+      rows: [{ service: 'detailing', visit_kind: 'maintenance_wash', size_tier: size, field: 'budget_hours_per_wash' }],
+    };
+    // Full Detail, anytime: one job.
+    w[CAR_DETAIL_ONCE_LOOKUP_KEYS[size]] = {
+      meta: { budget_hours: HOURS.detail[size] },
+      rows: [{ service: 'detailing', visit_kind: 'full_detail', size_tier: size, field: 'budget_hours' }],
     };
     for (const n of [1, 2] as const) {
       w[CAR_WASH_LOOKUP_KEYS[size][n]] = {

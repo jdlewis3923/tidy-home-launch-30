@@ -110,26 +110,51 @@ export const BILLED_MONTHLY: Record<CanonService, Record<CanonSize, Record<Canon
     2: { monthly: 65, biweekly: 120, weekly: 212 },
     3: { monthly: 99, biweekly: 182, weekly: 324 },
   },
-  // Car Care has no frequency choice — one monthly plan per size.
+  // Car care is one plan, Shine Wash: no frequency choice, one monthly price per vehicle size.
   detailing: {
-    1: { monthly: 149, biweekly: 149, weekly: 149 },
-    2: { monthly: 179, biweekly: 179, weekly: 179 },
-    3: { monthly: 239, biweekly: 239, weekly: 239 },
+    1: { monthly: 89, biweekly: 89, weekly: 89 },
+    2: { monthly: 105, biweekly: 105, weekly: 105 },
+    3: { monthly: 135, biweekly: 135, weekly: 135 },
   },
 };
 
-/** Car Care monthly price by size. */
-export const SHINE_MONTHLY: Record<CanonSize, number> = { 1: 149, 2: 179, 3: 239 };
+/**
+ * Shine Wash — the only car care plan (owner, 21 Dec 2026): 2 at-home maintenance hand
+ * washes a month, inside and out. Monthly price by vehicle size. Shine Complete is retired.
+ */
+export const SHINE_MONTHLY: Record<CanonSize, number> = { 1: 89, 2: 105, 3: 135 };
+export const CAR_PLAN_CODE = 'shine_wash' as const;
+export const CAR_PLAN_NAME = 'Shine Wash';
+export const CAR_PLAN_NAME_ES = 'Lavado Shine';
+export const SHINE_WASHES_PER_MONTH = 2;
+
+/** Full Detail, anytime — one-time, members only, never a free gift. Its own car job. */
+export const CAR_DETAIL_ONCE_PRICES: Record<CanonSize, number> = { 1: 199, 2: 229, 3: 319 };
+export const CAR_DETAIL_ONCE_LOOKUP_KEYS: Record<CanonSize, string> = {
+  1: 'car_detail_once_sedan',
+  2: 'car_detail_once_suv',
+  3: 'car_detail_once_truck',
+};
+export const CAR_DETAIL_ONCE_GIFT_ELIGIBLE = false;
+
+/** Retired Shine Complete prices: archived in Stripe, never sold. */
+export const RETIRED_CAR_LOOKUP_KEYS = ['shine_1', 'shine_2', 'shine_3'] as const;
+
+/** Car Pro hours on the job, by vehicle size. The plan's monthly hours are 2 washes. */
+export const CAR_BUDGET_HOURS: { wash: Record<CanonSize, number>; detail: Record<CanonSize, number> } = {
+  wash: { 1: 0.6, 2: 0.75, 3: 1 },
+  detail: { 1: 3, 2: 3.5, 3: 4.5 },
+};
 
 /**
  * The headline figure for a service at its smallest size: the MONTHLY BILL.
  * "House cleaning from $139 a month. Lawn care from $45 a month.
- *  Car Care from $149 a month."
+ *  Car care from $89 a month."
  */
 export const SIZE_PRICES: Record<CanonService, Record<CanonSize, number>> = {
   cleaning: { 1: 139, 2: 189, 3: 279 },
   lawn: { 1: 45, 2: 65, 3: 99 },
-  detailing: { 1: 149, 2: 179, 3: 239 },
+  detailing: { 1: 89, 2: 105, 3: 135 },
 };
 
 /**
@@ -149,9 +174,9 @@ export const SERVICE_LOOKUP_KEYS: Record<CanonService, Record<CanonSize, Record<
     3: { monthly: 'lawn_3_monthly', biweekly: 'lawn_3_biweekly', weekly: 'lawn_3_weekly' },
   },
   detailing: {
-    1: { monthly: 'shine_1', biweekly: 'shine_1', weekly: 'shine_1' },
-    2: { monthly: 'shine_2', biweekly: 'shine_2', weekly: 'shine_2' },
-    3: { monthly: 'shine_3', biweekly: 'shine_3', weekly: 'shine_3' },
+    1: { monthly: 'car_wash_plan_sedan', biweekly: 'car_wash_plan_sedan', weekly: 'car_wash_plan_sedan' },
+    2: { monthly: 'car_wash_plan_suv', biweekly: 'car_wash_plan_suv', weekly: 'car_wash_plan_suv' },
+    3: { monthly: 'car_wash_plan_truck', biweekly: 'car_wash_plan_truck', weekly: 'car_wash_plan_truck' },
   },
 };
 
@@ -336,7 +361,7 @@ export const ENTRY_PRICE_COPY = `from $${ENTRY_PRICE_MONTHLY} a month`;
 export const HEADLINE_PRICE_COPY =
   `House cleaning from $${ENTRY_MONTHLY.cleaning} a month. ` +
   `Lawn care from $${ENTRY_MONTHLY.lawn} a month. ` +
-  `Car Care from $${ENTRY_MONTHLY.detailing} a month.`;
+  `Car care from $${ENTRY_MONTHLY.detailing} a month.`;
 
 /** Referral program — give $50, get $50. Unchanged. */
 export const REFERRAL_BONUS_CENTS = 5000;
@@ -531,7 +556,7 @@ export function quantityFor(_service: CanonService, _cadence: CanonCadence): num
 
 /** Visits a month for a service at a cadence. Shine is its own schedule. */
 export function visitsPerMonthFor(service: CanonService, cadence: CanonCadence): number {
-  return SERVICE_QUANTITY_RULE[service] === 'always_1' ? 1 : VISITS_PER_MONTH[cadence];
+  return SERVICE_QUANTITY_RULE[service] === 'always_1' ? SHINE_WASHES_PER_MONTH : VISITS_PER_MONTH[cadence];
 }
 
 /** Monthly billed amount for one service line, including any surcharge. */
@@ -702,7 +727,7 @@ export const SHINE_FULL_DETAIL = [
   "Cargo area vacuumed if it's empty"
 ];
 
-export const SHINE_SUMMARY = '3 maintenance washes every month plus 2 full details every year';
+export const SHINE_SUMMARY = '2 maintenance hand washes a month, inside and out';
 
 // ---------------------------------------------------------------------------
 // How sizing works — published verbatim on the pricing page and in the FAQ.

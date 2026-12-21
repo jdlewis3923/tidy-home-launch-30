@@ -34,7 +34,7 @@ describe("social content engine rules", () => {
     expect(cap("Car care is coming soon.")).toMatch(/car care is live/);
     expect(cap("Cuidado del Auto: próximamente.")).toMatch(/car care is live/);
     expect(cap("Cleaning and lawn care, coming soon to more homes.")).toBe("");
-    for (const c of ["Now open in Kendall.", "Launching in Pinecrest.", "Our new car care, from $149/mo."]) expect(cap(c)).toMatch(/banned word/);
+    for (const c of ["Now open in Kendall.", "Launching in Pinecrest.", "Our new car care, from $89/mo."]) expect(cap(c)).toMatch(/banned word/);
   });
   it("allows only (786) 829-1141 as a phone number", () => {
     const cap = (c: string) => validateBatch([post(0, "quote", { caption: `${c} See your price: link on our page.\n\n#a #b #c` })], new Set()).join();

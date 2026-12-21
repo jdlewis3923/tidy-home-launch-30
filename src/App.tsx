@@ -296,8 +296,8 @@ const App = () => (
                   <Route path="/house-cleaning" element={<HouseCleaning />} />
                   <Route path="/lawn-care" element={<LawnCare />} />
                   <Route path="/car-detailing" element={<CarDetailing />} />
-                  {/* Car Care is the product name; /car-detailing stays the canonical URL. */}
-                  <Route path="/shine-complete" element={<CarDetailing />} />
+                  {/* Shine Complete is retired (Dec 21 2026): its old address forwards to car care. */}
+                  <Route path="/shine-complete" element={<QueryPreservingRedirect to="/car-care" />} />
 
                   <Route path="/bundle" element={<Bundle />} />
 

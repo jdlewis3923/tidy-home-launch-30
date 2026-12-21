@@ -7,10 +7,11 @@ import { CONTRACTOR_SHINE_PAY, type CanonSize } from '../_shared/pricing-canon.t
 
 // Metadata-only audit across active AND archived prices, in live and test.
 // Never creates prices, changes amounts/activation, or sends notifications.
-/** Shine Complete monthly Pro pay = 3 washes + 1/6 of a full detail. */
+/** Shine Wash monthly Pro pay = 2 washes. (Retired Shine Complete prices are archived and keep their old metadata.) */
 function shineMonthly(p: { maintenanceWash: number; fullDetail: number }) {
-  return (Math.round((p.maintenanceWash * 3 + p.fullDetail / 6) * 100) / 100).toFixed(2);
+  return String(p.maintenanceWash * 2);
 }
+const SIZE_WORD: Record<string, string> = { sedan: '1', suv: '2', truck: '3' };
 
 Deno.serve(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
@@ -44,10 +45,13 @@ Deno.serve(async (req) => {
       const md = price.metadata ?? {};
       const combined = { ...(product.metadata ?? {}), ...md };
       const lookup = price.lookup_key ?? '';
-      const keyMatch = /^(shine|wash)_([123])(?:_x([12]))?$/.exec(lookup);
+      const named = /^car_(wash_plan|detail_once)_(sedan|suv|truck)$/.exec(lookup);
+      const keyMatch = named ? [lookup, named[1] === 'wash_plan' ? 'plan' : 'detail', SIZE_WORD[named[2]], undefined] : /^(wash)_([123])(?:_x([12]))?$/.exec(lookup);
+      // Retired Shine Complete prices (shine_1..3) are archived: leave their metadata alone.
+      if (/^shine_[123]$/.test(lookup)) continue;
       const service = combined.service_type ?? combined.service ?? '';
       const name = product.name ?? '';
-      const car = !!keyMatch || /^(detailing|car_care|car_wash)$/.test(service) || /shine complete|car wash|full detail|car care/i.test(name);
+      const car = !!keyMatch || /^(detailing|car_care|car_wash)$/.test(service) || /shine wash|car wash|full detail|car care/i.test(name);
       if (!car || lookup.startsWith('addon_') || combined.addon_key) continue;
       const tier = keyMatch?.[2] ?? combined.size_tier ?? combined.size;
       const size = Number(tier);
@@ -67,17 +71,17 @@ Deno.serve(async (req) => {
         continue;
       }
       const kind = combined.visit_kind ?? combined.visit_type ?? '';
-      const plan = keyMatch?.[1] === 'shine' || /shine complete/i.test(name);
-      const detail = kind === 'full_detail' || /full detail/i.test(name);
+      const plan = keyMatch?.[1] === 'plan' || /shine wash/i.test(name);
+      const detail = keyMatch?.[1] === 'detail' || kind === 'full_detail' || /full detail/i.test(name);
       const count = Number(keyMatch?.[3] ?? combined.washes_per_month ?? 1);
       const wanted: Record<string, string> = plan
-        ? { wash_pay: String(pay.maintenanceWash), detail_pay: String(pay.fullDetail), contractor_pay: shineMonthly(pay), contractor_pay_month: shineMonthly(pay) }
+        ? { wash_pay: String(pay.maintenanceWash), contractor_pay: shineMonthly(pay) }
         : { contractor_pay: String(detail ? pay.fullDetail : pay.maintenanceWash * (count === 2 ? 2 : 1)) };
       // Existing per-job fields must agree; x2 contractor_pay remains monthly total.
       const perJob = detail && !plan ? pay.fullDetail : pay.maintenanceWash;
       for (const field of Object.keys(md)) {
         if (/^contractor_pay/.test(field)) {
-          if (plan && (field === 'contractor_pay' || field === 'contractor_pay_month')) continue; // monthly: 3 washes + 1/6 detail
+          if (plan && (field === 'contractor_pay' || field === 'contractor_pay_month')) continue; // monthly: 2 washes
           wanted[field] = String((!plan && (field === 'contractor_pay' || field === 'contractor_pay_month') ? Number(wanted.contractor_pay) : perJob) * (field.endsWith('_cents') ? 100 : 1));
         }
         if (/^(wash_pay|detail_pay)(?:_cents)?$/.test(field)) wanted[field] = String((field.startsWith('detail') ? pay.fullDetail : pay.maintenanceWash) * (field.endsWith('_cents') ? 100 : 1));

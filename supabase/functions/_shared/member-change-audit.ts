@@ -27,7 +27,7 @@ export async function auditMemberChanges(db: any, sync: (id:string,skipConnectea
     };
     const customer=await stripe.customers.create({email,metadata:{tidy_audit:'member_changes'}});customerId=customer.id;
     const lines:PlanLine[]=[];
-    for(const [service,lookup] of [['cleaning','clean_1_monthly'],['lawn','lawn_1_monthly'],['detailing','shine_1']].filter(([s])=>s===opts.service)){
+    for(const [service,lookup] of [['cleaning','clean_1_monthly'],['lawn','lawn_1_monthly'],['detailing','car_wash_plan_sedan']].filter(([s])=>s===opts.service)){
       const prices=await stripe.prices.list({lookup_keys:[lookup],active:true,limit:1});const price=prices.data[0];if(!price)throw new Error(`missing:${lookup}`);
       lines.push({service,size_tier:1,cadence:'monthly',surcharge_applied:false,surcharge_cents:0,visits_per_month:1,per_visit_cents:price.unit_amount??0,monthly_cents:price.unit_amount??0,lookup_key:lookup,stripe_price_id:price.id});
     }

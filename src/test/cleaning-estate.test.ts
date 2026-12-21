@@ -33,7 +33,7 @@ describe('cleaning expansion', () => {
   });
   it('keeps other services unchanged and refuses Estate vehicle sizes', () => {
     expect(monthlyPrice('lawn',2,'biweekly')).toBe(120);
-    expect(monthlyPrice('detailing',3,'monthly')).toBe(239);
+    expect(monthlyPrice('detailing',3,'monthly')).toBe(135);
     expect(() => lookupKeyFor('lawn',4,'monthly')).toThrow('invalid_service_size');
   });
   it('locks Estate base pay and team budget metadata', () => {

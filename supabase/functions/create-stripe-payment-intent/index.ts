@@ -224,7 +224,7 @@ Deno.serve(async (req) => {
   if (guideError || !guideAccepted) return fail('member_guide_acceptance_required', 409);
   const cleaningError = await cleaningCheckoutGate(supabase, user.email, input.zip, input.services.find(s => s.service === 'cleaning')?.size ?? null, input.reservation_id);
   if (cleaningError) return fail(cleaningError, 409);
-  // Launch gate (launch_config): car care — Shine Complete or the Car Wash Add-On —
+  // Launch gate (launch_config): car care — Shine Wash or the Car Wash Add-On —
   // cannot convert to paid before its conversion date.
   if (input.car_wash || input.services.some((s) => s.service === "detailing")) {
     const { data: open } = await supabase.rpc("launch_conversion_open", { _scope: "car" });
