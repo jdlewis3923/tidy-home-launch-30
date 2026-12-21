@@ -4,7 +4,7 @@
 - [x] Retire duplicate lifecycle senders; add shared email buttons, personal /r/ pages, EN/ES copy and final send guards.
 - [x] Meta lead intake deployed; 3 handler tests and rollback-only atomic dedupe/no-message check passed.
 - [x] 214 bilingual no-send previews, 49-event rollback regression, 1,474 tests and browser checks passed; review code-format finding fixed.
-- [ ] Publish verified changes and deliver the touchpoint / Zapier report.
+- [x] Publication requested for jointidy.co; Files collection holds the complete touchpoint / exact Zapier list and 214 bilingual previews.
 - [ ] Waiting on Justin: confirm matching Zaps OFF before held events go live.
 
 # Social v4 rebuild + email fixes — Dec 11
