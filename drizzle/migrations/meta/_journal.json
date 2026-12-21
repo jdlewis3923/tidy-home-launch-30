@@ -2913,6 +2913,13 @@
       "when": 1797864250718,
       "tag": "0415_housekeeping_retention_dec21",
       "breakpoints": true
+    },
+    {
+      "idx": 416,
+      "version": "7",
+      "when": 1797874272411,
+      "tag": "0416_lifecycle_go_live_single_sender",
+      "breakpoints": true
     }
   ]
 }

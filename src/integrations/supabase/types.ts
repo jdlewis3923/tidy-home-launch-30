@@ -14315,6 +14315,7 @@ export type Database = {
         Args: { _body: string; _phone: string; _sid: string }
         Returns: Json
       }
+      lifecycle_money: { Args: { _cents: number }; Returns: string }
       lifecycle_next_send_time: { Args: { _at: string }; Returns: string }
       lifecycle_orphans: {
         Args: Record<PropertyKey, never>
@@ -14349,6 +14350,11 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      lifecycle_plan_label: {
+        Args: { _lang: string; _services: string[] }
+        Returns: string
+      }
+      lifecycle_referral_checks: { Args: { _user: string }; Returns: undefined }
       lifecycle_set_stage: {
         Args: { _contact_id: string; _stage: string; _tokens?: Json }
         Returns: undefined
