@@ -12,7 +12,7 @@ export function useApplicationChannels(ids: (string | null | undefined)[]) {
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     const refresh = () => setRevision(r => r + 1);
-    const timer = window.setInterval(refresh, 15000);
+    const timer = window.setInterval(refresh, 60000);
     window.addEventListener('focus', refresh);
     return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, []);

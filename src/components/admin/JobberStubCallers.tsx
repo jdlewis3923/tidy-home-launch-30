@@ -74,7 +74,7 @@ export default function JobberStubCallers() {
 
   useEffect(() => {
     void load();
-    const t = setInterval(() => void load(), 60_000);
+    const t = setInterval(() => void load(), 300_000);
     return () => clearInterval(t);
   }, [load]);
 

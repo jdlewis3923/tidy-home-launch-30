@@ -41,7 +41,7 @@ export default function AdminChrome() {
     let alive = true;
     const load = () => { void supabase.rpc("admin_hanger_scans_today").then(({ data }) => { if (alive && typeof data === "number") setScansToday(data); }); };
     load();
-    const id = window.setInterval(load, 60_000);
+    const id = window.setInterval(load, 300_000);
     return () => { alive = false; window.clearInterval(id); };
   }, [isAdminRoute]);
   const [lastSync, setLastSync] = useState<string | null>(null);
@@ -82,7 +82,7 @@ export default function AdminChrome() {
       setSiteMode(site.error ? "dark" : site.data?.value === true ? "live" : "waitlist");
     };
     void refresh();
-    const id = setInterval(refresh, 60_000);
+    const id = setInterval(refresh, 300_000);
     return () => { cancelled = true; clearInterval(id); };
   }, [isAdminRoute]);
 

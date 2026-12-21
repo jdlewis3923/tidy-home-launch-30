@@ -14,7 +14,7 @@ const REASON: Record<string, string> = {
 export default function SmsQueueLine() {
   const { data } = useQuery({
     queryKey: ['sms-queue-line'],
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
     queryFn: async () => {
       const [{ data: rows }, { count: failed }] = await Promise.all([
         supabase.from('sms_outbox').select('queued_reason, last_error').eq('status', 'queued').limit(1000),

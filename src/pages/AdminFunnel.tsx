@@ -19,7 +19,7 @@ export default function AdminFunnel() {
   const includeBots = params.get("bots") === "1";
   const report = useQuery({
     queryKey: ["founding-dropoff", range, includeBots],
-    enabled: hasRole, refetchInterval: 60_000,
+    enabled: hasRole, refetchInterval: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("admin_founding_dropoff", { _since: rangeStart(range), _until: new Date().toISOString(), _include_bots: includeBots });
       if (error) throw error;
@@ -28,7 +28,7 @@ export default function AdminFunnel() {
   });
   const partials = useQuery({
     queryKey: ["founding-partials"],
-    enabled: hasRole, refetchInterval: 60_000,
+    enabled: hasRole, refetchInterval: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("founding_partial_leads").select("id, first_name, last_name, email, phone, zip, services, last_step, src, sms_consent, created_at, updated_at, followed_up_at").eq("is_test", false).is("converted_reservation_id", null).order("updated_at", { ascending: false }).limit(50);
       if (error) throw error;

@@ -70,7 +70,7 @@ export default function AdminCapacity() {
 
   useEffect(() => {
     load();
-    const id = setInterval(load, 120_000);
+    const id = setInterval(load, 300_000);
     return () => clearInterval(id);
   }, [load]);
 

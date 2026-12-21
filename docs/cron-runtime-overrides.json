@@ -30,5 +30,13 @@
   "admin-alert-dispatch": {
     "schedule": "0 2,14 * * *",
     "reason": "Scheduled at runtime through the HTTP scheduler (credentials stay out of migrations)."
+  },
+  "expire-addon-requests": {
+    "schedule": "*/15 * * * *",
+    "reason": "Slowed to every 15 minutes at runtime on Dec 20 to reduce database disk IO."
+  },
+  "social-launch-publisher": {
+    "schedule": "*/15 * * * *",
+    "reason": "Slowed to every 15 minutes at runtime on Dec 20 to reduce database disk IO."
   }
 }

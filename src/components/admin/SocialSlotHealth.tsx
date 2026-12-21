@@ -8,7 +8,7 @@ type Late = { id: string; channel: string; scheduled_for: string; status: string
 
 export default function SocialSlotHealth() {
   const q = useQuery({
-    queryKey: ["social-overdue-slots"], refetchInterval: 60_000,
+    queryKey: ["social-overdue-slots"], refetchInterval: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("social_overdue_slots" as never);
       if (error) throw error;

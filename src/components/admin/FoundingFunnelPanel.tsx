@@ -14,7 +14,7 @@ export default function FoundingFunnelPanel() {
   const [includeBots, setIncludeBots] = useState(false);
   const q = useQuery({
     queryKey: ["founding-funnel"],
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
     queryFn: async () => {
       const { data: reset, error: resetError } = await supabase.from("app_settings").select("value").eq("key", "reporting_reset_at").maybeSingle();
       if (resetError) throw resetError;

@@ -8,7 +8,7 @@ import { rangeStart, stepRates, type FunnelReport } from "@/lib/foundingFunnel";
 export default function FunnelSummaryCard() {
   const q = useQuery({
     queryKey: ["founding-dropoff", "today-card"],
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("admin_founding_dropoff", { _since: rangeStart("today") });
       if (error) throw error;

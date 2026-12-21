@@ -67,7 +67,7 @@ function PeriodTable({ title, period }: { title: string; period: Period }) {
 export default function HangerFunnelPanel({ includeBots = false }: { includeBots?: boolean }) {
   const q = useQuery({
     queryKey: ["admin-hanger-funnel", includeBots],
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("admin_hanger_funnel", { _campaign_start: null, _now: new Date().toISOString(), _include_bots: includeBots });
       if (error) throw error;

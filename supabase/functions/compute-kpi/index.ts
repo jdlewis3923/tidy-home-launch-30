@@ -451,8 +451,7 @@ Deno.serve(withCronCompletion(async (req) => {
       const { error: snapErr } = await supabase.from('kpi_snapshots').insert(snapRows);
       if (snapErr) throw new Error(`snapshot insert failed: ${snapErr.message}`);
     }
-    // Keep 90 days of KPI history; deletes in small batches so it never spikes the disk.
-    await supabase.rpc('kpi_snapshots_prune').then(() => {}, () => {});
+    // KPI history is pruned once a day by the db-housekeeping-nightly job, never per run.
 
     // Fire alerts via smart filter (suppression + predictive lead-time)
     let firedCount = 0;

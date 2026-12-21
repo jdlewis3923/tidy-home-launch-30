@@ -46,7 +46,7 @@ function Table({ title, rows, all, columns }: { title: string; rows: Row[]; all?
 export default function FunnelBySourceCard() {
   const q = useQuery({
     queryKey: ["admin-founding-funnel-by-source"],
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("admin_founding_funnel" as never);
       if (error) throw error;

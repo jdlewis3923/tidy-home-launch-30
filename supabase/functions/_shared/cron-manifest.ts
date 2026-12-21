@@ -41,7 +41,7 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
   { name: 'referral-bonus-check-daily', schedule: '0 9 * * *', kind: 'http', fn: 'referral-bonus-check', purpose: 'Credits referral bonuses once the referred plan qualifies.' },
   { name: 'sms-outbox-release', schedule: '*/15 * * * *', kind: 'http', fn: 'sms-outbox-release', purpose: 'Releases parked texts once the send window opens.' },
   { name: 'assisted-reservation-tick', schedule: '12 * * * *', kind: 'http', fn: 'assisted-reservation', purpose: 'Phone sign-ups: one reminder 24 hours after the confirm link, expiry after 7 days.' },
-  { name: 'expire-addon-requests', schedule: '* * * * *', kind: 'http', fn: 'expire-addon-requests', purpose: 'Expires unanswered add-on requests so nobody is charged late.' },
+  { name: 'expire-addon-requests', schedule: '*/15 * * * *', kind: 'http', fn: 'expire-addon-requests', purpose: 'Expires unanswered add-on requests so nobody is charged late.' },
   { name: 'pro-demand-report', schedule: '15 13 * * 1', kind: 'http', fn: 'pro-demand-report', purpose: 'Weekly demand/capacity report for the Pro fleet.' },
 
   // --- applicants / compliance ---
@@ -53,7 +53,8 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
   { name: 'google-reviews-poller-1h', schedule: '0 * * * *', kind: 'http', fn: 'google-reviews-poller', purpose: 'Pulls new Google reviews.' },
 
   // --- KPI family ---
-  { name: 'kpi-compute-realtime', schedule: '*/5 * * * *', kind: 'http', fn: 'compute-kpi', purpose: 'Computes realtime KPIs.' },
+  { name: 'kpi-compute-realtime', schedule: '*/5 * * * *', kind: 'http', fn: 'compute-kpi', purpose: 'Computes realtime KPIs (off since Dec 20 to save disk IO; the hourly run covers it).', paused: true },
+  { name: 'db-housekeeping-nightly', schedule: '20 8 * * *', kind: 'sql', purpose: 'Nightly batched pruning of KPI history, scheduled-job history and old integration logs.' },
   { name: 'kpi-compute-hourly', schedule: '0 * * * *', kind: 'http', fn: 'compute-kpi', purpose: 'Computes hourly KPIs.' },
   { name: 'kpi-external-hourly', schedule: '15 * * * *', kind: 'http', fn: 'kpi-external-fetch', purpose: 'Fetches external KPI inputs.' },
   { name: 'kpi-rollup-am', schedule: '0 11 * * *', kind: 'http', fn: 'kpi-rollup', purpose: 'Morning KPI rollup.' },
@@ -74,7 +75,7 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
   { name: 'hiring-calendar-daily', schedule: '50 11 * * *', kind: 'http', fn: 'hiring-calendar', purpose: 'Year-one calendar tasks and heads-ups (6:50 AM ET).', paused: true },
   { name: 'cron-heartbeat', schedule: '7 * * * *', kind: 'http', fn: 'cron-heartbeat', purpose: 'The watchdog itself.' },
   { name: 'sheets-master-sync-1h', schedule: '15 * * * *', kind: 'http', fn: 'sheets-master-sync', purpose: 'Mirrors operational data to the master sheet.' },
-  { name: 'social-launch-publisher', schedule: '*/5 * * * *', kind: 'http', fn: 'social-launch-publisher', purpose: 'Publishes queued launch posts.' },
+  { name: 'social-launch-publisher', schedule: '*/15 * * * *', kind: 'http', fn: 'social-launch-publisher', purpose: 'Publishes queued launch posts.' },
   { name: 'social-plan-nightly', schedule: '15 7 * * *', kind: 'http', fn: 'social-plan', purpose: 'Re-plans the social calendar from launch dates (also runs when launch dates change).' },
   // --- added Nov 2026 (scheduled at runtime; see docs/cron-runtime-overrides.json) ---
   { name: 'pro-photos-retry-hourly', schedule: '17 * * * *', kind: 'http', fn: 'pro-application', purpose: 'Retries Pro photo ID/badge photo pushes to Connecteam.' },

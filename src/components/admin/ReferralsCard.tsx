@@ -9,7 +9,7 @@ type Counts = { signups: number; share_clicks: number; by_channel: Record<string
 export default function ReferralsCard() {
   const q = useQuery({
     queryKey: ["admin-referral-counts"],
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("admin_referral_counts" as never);
       if (error) throw error;
