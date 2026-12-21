@@ -5974,7 +5974,7 @@ export type Database = {
         Row: {
           created_at: string
           details: Json | null
-          email: string
+          email: string | null
           external_lead_id: string | null
           first_name: string
           id: string
@@ -5985,13 +5985,13 @@ export type Database = {
           sms_consent: boolean
           source: string
           user_agent: string | null
-          zip: string
+          zip: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
-          email: string
+          email?: string | null
           external_lead_id?: string | null
           first_name: string
           id?: string
@@ -6002,12 +6002,12 @@ export type Database = {
           sms_consent?: boolean
           source?: string
           user_agent?: string | null
-          zip: string
+          zip?: string | null
         }
         Update: {
           created_at?: string
           details?: Json | null
-          email?: string
+          email?: string | null
           external_lead_id?: string | null
           first_name?: string
           id?: string
@@ -6018,7 +6018,7 @@ export type Database = {
           sms_consent?: boolean
           source?: string
           user_agent?: string | null
-          zip?: string
+          zip?: string | null
         }
         Relationships: []
       }
