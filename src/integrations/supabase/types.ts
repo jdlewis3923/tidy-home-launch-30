@@ -13674,6 +13674,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      db_housekeeping_nightly: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       deep_clean_capacity_check: {
         Args: { _minutes: number; _visit: string }
         Returns: undefined
