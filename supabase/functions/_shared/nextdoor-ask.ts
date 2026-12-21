@@ -36,7 +36,7 @@ export function recommendAskEmail(lang: ShareLang, first: string, code: string) 
   const q = rest.indexOf('?') + 1;
   return {
     subject: es ? '¿Recomendarías Tidy en Nextdoor?' : 'Would you recommend Tidy on Nextdoor?',
-    html: tidyEmailShell({ member: true,
+    html: tidyEmailShell({ member: true, lang,
       heading: glad, eyebrow: es ? 'Tu visita' : 'Your visit',
       previewText: rest,
       bodyHtml: `<p>${es ? 'Hola' : 'Hi'} ${esc(first)},</p>${nextdoorEmailBlock(code, lang, 'member', rest.slice(0, q), rest.slice(q).trim())}`,

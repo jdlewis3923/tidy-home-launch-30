@@ -1,0 +1,2 @@
+DO $$ DECLARE d text; BEGIN SELECT pg_get_functiondef(oid) INTO d FROM pg_proc WHERE proname='customer_journey_regression' AND pronamespace='public'::regnamespace;
+d:=replace(d,'phone text:=','sample_phone text:='); d:=replace(d,'contacts.phone=phone','contacts.phone=sample_phone'); d:=replace(d,'THEN phone:=','THEN sample_phone:='); d:=replace(d,',phone,NULL,',',sample_phone,NULL,'); EXECUTE d; END $$;

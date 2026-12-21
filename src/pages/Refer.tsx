@@ -1,7 +1,8 @@
+import { REFERRAL_CODE_PATTERN, referralUrl, shareMessage, smsShareHref, whatsappShareHref, nextdoorShareHref } from "@/lib/referralShare";
 import { REFERRAL_COPY, headlineParts } from "@/lib/referralRewards";
 import "@/styles/brand-system.css";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Copy, Check, Gift, UserPlus, Sparkles, ShieldCheck, LockKeyhole, ArrowRight, House, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,6 +36,7 @@ const Refer = () => (
 );
 
 const ReferInner = () => {
+  const { code: personalCode } = useParams<{code:string}>();
   const [code, setCode] = useState<string | null>(null);
   const [creditCents, setCreditCents] = useState<number>(0);
   const [copied, setCopied] = useState(false);
@@ -47,8 +49,8 @@ const ReferInner = () => {
   const listing = useGoogleListing();
   // A neighbor's ?ref= link: keep the code for this visit so the reservation records who referred them.
   const [inviteRef] = useState(() => {
-    const ref = (new URLSearchParams(window.location.search).get("ref") ?? "").trim().toUpperCase();
-    if (!/^TIDY-[A-Z0-9]{3,12}$/.test(ref)) return "";
+    const ref = (personalCode ?? new URLSearchParams(window.location.search).get("ref") ?? "").trim().toUpperCase();
+    if (!REFERRAL_CODE_PATTERN.test(ref)) return "";
     try { sessionStorage.setItem("tidy.ref", ref); } catch { /* ok */ }
     return ref;
   });
@@ -124,9 +126,9 @@ const ReferInner = () => {
   }, [retryTick]);
 
   const handleCopy = async () => {
-    if (!code) return;
+    if (!code && !inviteRef) return;
     try {
-      await navigator.clipboard.writeText(`https://jointidy.co/refer?promo=${code}`);
+      await navigator.clipboard.writeText(referralUrl(inviteRef || code || ""));
       setCopied(true);
       pushEvent("cta_click", { cta_id: "refer_copy", cta_text: "Copy referral link" });
       setTimeout(() => setCopied(false), 2000);
@@ -242,6 +244,7 @@ const ReferInner = () => {
         </div>
       </section>
 
+      {inviteRef && new URLSearchParams(window.location.search).get("share") === "1" && <section className="mx-auto my-8 max-w-2xl rounded-2xl bg-navy px-5 py-8 text-center text-white" data-testid="founding-referral-share"><h2 className="text-2xl font-bold">{rl==="es" ? "Regala $50. Recibe $50, más $10 cada mes que se queden (hasta 12 meses)." : "Give $50. Get $50, plus $10 every month they stay (up to 12 months)."}</h2><p className="my-4 text-sm">{REFERRAL_COPY.fine[rl]}</p><div className="flex flex-wrap justify-center gap-3"><a className="rounded bg-gold px-4 py-3 font-semibold text-navy" data-testid="referral-share-text" href={smsShareHref(shareMessage(rl,referralUrl(inviteRef)))}>{rl==="es" ? "Mensaje" : "Text"}</a><a className="rounded bg-gold px-4 py-3 font-semibold text-navy" data-testid="referral-share-whatsapp" href={whatsappShareHref(shareMessage(rl,referralUrl(inviteRef)))} target="_blank" rel="noopener noreferrer">WhatsApp</a><a className="rounded bg-gold px-4 py-3 font-semibold text-navy" href={nextdoorShareHref(shareMessage(rl,referralUrl(inviteRef)))} target="_blank" rel="noopener noreferrer">Nextdoor</a><button className="rounded bg-gold px-4 py-3 font-semibold text-navy" onClick={handleCopy}>{copied ? rl==="es" ? "Copiado" : "Copied" : rl==="es" ? "Copiar enlace" : "Copy link"}</button></div><p className="mt-5 break-all text-sm">{referralUrl(inviteRef)}</p></section>}
       {/* REFERRAL CODE BLOCK */}
       <section id="referral-link" className="relative bg-section-alt py-16 px-4 overflow-hidden scroll-mt-24">
         <SectionDecor tone="gold" />
@@ -266,7 +269,7 @@ const ReferInner = () => {
                   </p>
                   <div className="mt-5 flex items-center gap-2 bg-muted rounded-lg p-2">
                     <code className="flex-1 text-left text-sm font-mono text-foreground truncate px-2">
-                      jointidy.co/refer?promo={code}
+                      jointidy.co/r/{code}
                     </code>
                     <button
                       onClick={handleCopy}

@@ -1,3 +1,4 @@
+import { referralEmailShare } from '../_shared/referral-email-share.ts';
 import '../_shared/http.ts';
 import { GOOGLE_REVIEW_URL } from '../_shared/review-request.ts';
 import { memberPhotoSeconds } from '../_shared/visit-photo-access.ts';
@@ -127,6 +128,8 @@ Deno.serve(withCronCompletion(async (req) => {
         const es = String(prof?.language ?? 'en').trim() === 'es';
         const SCHED = ['day_confirmed', 'pro_changed', 'visit_moved', 'waitlist_offer', 'day_change_needed', 'moved_to_waitlist', 'visit_reminder', 'choose_day'];
         const toSchedule = SCHED.includes(n.kind);
+        const {data:shareProfile} = await admin.from('profiles').select('referral_code,language').eq('user_id',n.user_id).maybeSingle();
+        const share = n.kind==='photo_report' ? referralEmailShare(shareProfile?.referral_code ?? '', shareProfile?.language==='es'?'es':'en') : '';
         const isReview = n.kind === 'review_request';
         let collage = '';
         if (isReview) {
@@ -146,7 +149,7 @@ Deno.serve(withCronCompletion(async (req) => {
               heading: esc(n.title),
               eyebrow: 'Tidy Home Concierge',
               artTopic: n.kind.startsWith('car_wash') ? 'car care' : 'visit',
-              bodyHtml: `${collage}<p style="font:16px/1.55 Arial,sans-serif;color:#334155">${esc(n.body)}</p>`,
+              bodyHtml: `${collage}<p style="font:16px/1.55 Arial,sans-serif;color:#334155">${esc(n.body)}</p>${share}`,
               ctaUrl: isReview ? GOOGLE_REVIEW_URL : toSchedule ? 'https://jointidy.co/dashboard/schedule' : 'https://jointidy.co/account',
               ctaLabel: isReview ? (es ? 'Escribir una reseña' : 'Write a review') : toSchedule ? (es ? 'Abrir mi horario' : 'Open your schedule') : (es ? 'Abrir mi cuenta' : 'Open your account'),
             }),

@@ -1,3 +1,4 @@
+import { testAddress, unfilledTokens } from '../_shared/customer-message-guard.ts';
 // Tidy — Direct Twilio SMS sender (Phase 6, post-pivot; Phase 4 hardening)
 //
 // Edge functions call this with { to_phone_e164, body, idempotency_key } and we
@@ -279,6 +280,11 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+
+    if(body && unfilledTokens(body).length) return jsonResponse({ok:false,sent:false,error:'unfilled_placeholder'},400);
+    const {data:testContacts,error:testError}=await admin.from('contacts').select('is_test,email').eq('phone',to_phone_e164);
+    if(testError) return jsonResponse({ok:false,sent:false,error:'contact_guard_unavailable'},503);
+    if(testContacts?.some(c=>c.is_test || testAddress(c.email))) return jsonResponse({ok:true,sent:false,skipped:'test_contact'});
 
     // A queued MAP reply rechecks STOP and reservation cancellation here too;
     // retries cannot bypass the intake worker's send-time checks.

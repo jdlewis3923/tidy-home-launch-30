@@ -3,7 +3,7 @@ import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { isInternalDevice } from "@/lib/internalDevice";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
-import { FOUNDING_CREDIT } from "@/lib/referralShare";
+import { REFERRAL_CODE_PATTERN, FOUNDING_CREDIT } from "@/lib/referralShare";
 import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
 import { FOUNDING_OFFER_V2, FOUNDING_OFFER_V2_COPY, FOUNDING_HERO_V3 } from "@/lib/foundingOffer";
 import FoundingHeroV3 from "@/components/founding/FoundingHeroV3";
@@ -358,7 +358,7 @@ export default function Founding() {
   // Give $50 / Get $50: a ?ref= code from a member's link is kept for this visit and stored on the reservation.
   useEffect(() => {
     const ref = (params.get("ref") ?? "").trim().toUpperCase();
-    if (/^TIDY-[A-Z0-9]{3,12}$/.test(ref)) { try { sessionStorage.setItem(REF_KEY, ref); } catch { /* ok */ } }
+    if (REFERRAL_CODE_PATTERN.test(ref)) { try { sessionStorage.setItem(REF_KEY, ref); } catch { /* ok */ } }
   }, [params]);
   useEffect(() => {
     const token=params.get('lead');

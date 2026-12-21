@@ -20,7 +20,7 @@ import { BILLED_MONTHLY, SHINE_MONTHLY } from './pricing-canon.ts';
 const DAY = 86_400_000;
 export const NEXTDOOR_URL = 'https://nextdoor.com/page/tidy-home-services/';
 const RECENT_DAYS = 3; // only react to completions from the last 3 days (no backfill blasts)
-const SVC_NAME: Record<string, [string, string]> = { cleaning: ['house cleaning', 'limpieza de casa'], lawn: ['lawn care', 'cuidado de la grama'], detailing: ['car care', 'cuidado del auto'] };
+const SVC_NAME: Record<string, [string, string]> = { cleaning: ['house cleaning', 'limpieza de casa'], lawn: ['lawn care', 'cuidado de la grama'], detailing: ['car care', 'cuidado del carro'] };
 const norm = (s: string) => (['car', 'car_care', 'shine', 'detailing'].includes(s) ? 'detailing' : s);
 const ymd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 
@@ -83,6 +83,7 @@ type Decision = { user_id: string; kind: string; seq: number; sms?: string; emai
 
 async function send(admin: any, ctx: any, d: { user_id: string; kind: GrowthAsk | 'addon'; seq: number; visit_id: string | null; release: Date; extra?: Record<string, string>; link: (askId: string) => string; emailToo?: boolean; subject?: [string, string] }, now: Date, dryRun: boolean): Promise<Decision> {
   const out: Decision = { user_id: d.user_id, kind: d.kind, seq: d.seq };
+  if (d.kind === 'referral') return { ...out, skipped: 'retired: third-visit lifecycle referral owns the ask' };
   if (ctx.asks.some((a: any) => a.kind === d.kind && a.seq === d.seq)) return { ...out, skipped: 'already_asked' };
   const es = String(ctx.profile?.language ?? '').trim() === 'es';
   const first = (ctx.profile?.first_name ?? '').trim();

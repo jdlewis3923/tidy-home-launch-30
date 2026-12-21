@@ -91,6 +91,8 @@ Deno.serve(withCronCompletion(async (req) => {
   const authorized = (await isCronAuthorized(req)) || (await isAdminRequest(req));
   if (!authorized) return jsonResponse({ ok: false, error: "unauthorized" }, 401);
 
+  return jsonResponse({ ok: true, disabled: true, reason: 'Contractor referral bonuses are not part of Pro compensation. No rows paid.' });
+
   const reqBody = await req.clone().json().catch(() => ({}));
   const dryRun = reqBody?.dry_run === true;
 

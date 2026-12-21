@@ -223,6 +223,7 @@ export function emailFactsCard(facts: TidyEmailFact[]): string {
 export interface TidyEmailShellOptions {
   /** Member/customer email: adds a credited service photo where the copy names a service, and draws lists as a checklist. */
   member?: boolean;
+  lang?: 'en' | 'es';
   /** Icon tiles shown above the body copy. */
   facts?: TidyEmailFact[];
   heading?: string;
@@ -317,7 +318,7 @@ export function tidyEmailV2(opts:TidyEmailV2Options):string {
 }
 /** Compatibility entry point: all existing callers now render V2, without changing delivery logic. */
 export function tidyEmailShell(opts:TidyEmailShellOptions):string {
- const es=/[áéíóúñ¿¡]|\b(?:tu visita|tu plan|bienvenid[oa]s?|confirma|reserva)\b/i.test(`${opts.heading??''} ${opts.eyebrow??''}`);
+ const es=opts.lang ? opts.lang==='es' : /[áéíóúñ¿¡]|\b(?:tu visita|tu plan|bienvenid[oa]s?|confirma|reserva)\b/i.test(`${opts.heading??''} ${opts.eyebrow??''}`);
  return tidyEmailV2({...opts,lang:es?'es':'en',bodyHtml:opts.bodyHtml,minimal:/password|magic link|reset|sign.in link|contraseña|enlace de acceso/i.test(opts.heading??'')});
 }
 export function ensureTidyEmailBranding(html:string,subject?:string):string {

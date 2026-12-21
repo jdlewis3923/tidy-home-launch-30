@@ -1,3 +1,4 @@
+import { testAddress, unfilledTokens } from './customer-message-guard.ts';
 // Tidy — single Brevo send helper with CAN-SPAM opt-out enforcement.
 //
 // Brevo's transactional endpoint (/v3/smtp/email) does NOT honor the marketing
@@ -62,7 +63,7 @@ export interface SendBrevoEmailResult {
   sent: boolean;
   heldForDigest?: boolean;
   alreadySent?: boolean;
-  reason?: 'blacklisted' | 'no_api_key' | 'no_recipient' | 'no_card_expiry' | 'branding_error' | 'http_error' | 'network_error' | 'delivery_tracking_error' | 'delivery_pending' | 'provider_duplicate';
+  reason?: 'blacklisted' | 'no_api_key' | 'no_recipient' | 'no_card_expiry' | 'branding_error' | 'http_error' | 'network_error' | 'delivery_tracking_error' | 'delivery_pending' | 'provider_duplicate' | 'test_contact' | 'unfilled_placeholder';
   status?: number;
   messageId?: string | null;
   blockedRecipients?: string[];
@@ -180,7 +181,23 @@ async function sendBrevoEmailUnclaimed(
   const label = opts.label ?? 'brevo';
 
   let recipients = normalizeRecipients(opts.to);
+  if (!opts.adminChannel && recipients.some(r => testAddress(r.email))) return {sent:false,reason:'test_contact'};
+  if (unfilledTokens((opts.htmlContent ?? '')+(opts.subject ?? '')).length && !opts.templateId) return {sent:false,reason:'unfilled_placeholder'};
   if (recipients.length === 0) return { sent: false, reason: 'no_recipient' };
+
+  // Recheck persisted test status at the final transport, not only in producers.
+  const contactUrl=env('SUPABASE_URL'), contactKey=env('SUPABASE_SERVICE_ROLE_KEY');
+  if(!opts.adminChannel && contactUrl && contactKey) {
+    for(const r of recipients) {
+      try {
+        const response=await doFetch(`${contactUrl}/rest/v1/contacts?select=is_test&email=ilike.${encodeURIComponent(r.email)}`,{headers:{apikey:contactKey,Authorization:`Bearer ${contactKey}`}});
+        if(!response.ok) return {sent:false,reason:'delivery_tracking_error'};
+        const contacts=await response.json();
+        if(!Array.isArray(contacts)) return {sent:false,reason:'delivery_tracking_error'};
+        if(contacts.some(c=>c.is_test)) return {sent:false,reason:'test_contact'};
+      } catch {return {sent:false,reason:'delivery_tracking_error'};}
+    }
+  }
 
   if (opts.templateId === 16 || opts.templateId === 59) {
     const backendUrl = env('SUPABASE_URL');

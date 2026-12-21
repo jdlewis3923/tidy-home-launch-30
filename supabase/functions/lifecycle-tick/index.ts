@@ -1,3 +1,4 @@
+import { lifecycleHold, unfilledTokens, customerSmsWindow } from '../_shared/customer-message-guard.ts';
 // Tidy — lifecycle messaging engine tick.
 //
 // Drains public.message_queue: sends due SMS through send-twilio-sms and due
@@ -71,34 +72,10 @@ Deno.serve(withCronCompletion(async (req) => {
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
-  // Test mode: send every active email template to the owner inbox with sample tokens.
+  // Preview-only. Test contacts never reach a provider.
   const reqBody = await req.clone().json().catch(() => ({}));
-  if (reqBody?.test === 'all_emails') {
-    const { data: launch, error: launchError } = await admin.from('launch_config').select('first_visit_date,conversion_date,pro_ready_by').eq('scope', 'cleaning').single();
-    if (launchError) return new Response(JSON.stringify({ error: 'Launch dates could not be loaded' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-    const sample: Record<string, string> = {
-      first: 'Justin', plan: 'Cleaning + Lawn', pay_link: 'https://jointidy.co', link: 'https://jointidy.co',
-      deadline: fmtLaunchDate(launch?.pro_ready_by, 'en', 'short'), founding_number: '7', zip_name: 'Pinecrest', zip: '33156', wait_position: '3',
-      spots_left: '5', review_link: 'https://jointidy.co', price_month: 'Sample price', convert_date: fmtLaunchDate(launch?.conversion_date, 'en', 'short'),
-      launch: fmtLaunchDate(launch?.first_visit_date, 'en', 'short'), service: 'cleaning', size: 'Standard', sqft: '4,200',
-    };
-    const { data: tpls } = await admin.from('lifecycle_templates').select('*').eq('channel', 'email').eq('active', true).order('key');
-    const out: Array<{ key: string; sent: boolean; reason?: string }> = [];
-    for (const t of tpls ?? []) {
-      const r = await sendBrevoEmail({
-        to: { email: 'hello@jointidy.co', name: 'Justin (test)' },
-        marketing: false,
-        subject: `[TEST] ${fillTokens(t.subject_en ?? 'Tidy', sample)}`,
-        htmlContent: renderLifecycleEmail({ rawBody: t.body_en, rawSubject: t.subject_en ?? 'Tidy', tokens: sample, templateKey: t.key }).html,
-        label: `lifecycle-test:${t.key}`, adminChannel: 'test',
-      }).catch((e) => ({ sent: false, reason: (e as Error).message } as any));
-      out.push({ key: t.key, sent: !!r.sent, reason: r.sent ? undefined : String(r.reason ?? '') });
-      await new Promise((res) => setTimeout(res, 300));
-    }
-    return new Response(JSON.stringify({ ok: true, total: out.length, sent: out.filter((o) => o.sent).length, out }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+  if (reqBody?.test) return new Response(JSON.stringify({ok:true,skipped:'Use referral-previews for no-send previews'}),{headers:{...corsHeaders,'Content-Type':'application/json'}});
+  const globalSince = await getSetting(admin,'lifecycle_go_live_at');
   const shadow = (await getSetting(admin, 'lifecycle_shadow')) !== 'off';
   const liveStages = new Set(
     (await getSetting(admin, 'lifecycle_live_stages')).split(',').map((s) => s.trim()).filter(Boolean),
@@ -150,12 +127,26 @@ Deno.serve(withCronCompletion(async (req) => {
     }
 
     let eventLive = false;
+    let occurred: string | undefined;
+    let liveSince: string | undefined;
+    let zapBlocked = false;
     if (row.event_id) {
-      const { data: event } = await admin.from('lifecycle_events').select('event').eq('id', row.event_id).maybeSingle();
+      const { data: event } = await admin.from('lifecycle_events').select('event,occurred_at').eq('id', row.event_id).maybeSingle();
       if (event) {
-        const { data: rule } = await admin.from('lifecycle_event_rules').select('live').eq('event', event.event).maybeSingle();
+        const { data: rule } = await admin.from('lifecycle_event_rules').select('live,live_since,hold_reason').eq('event', event.event).maybeSingle();
         eventLive = rule?.live === true;
+        occurred = event.occurred_at; liveSince = rule?.live_since;
+        zapBlocked = /waiting on Zapier off/.test(rule?.hold_reason ?? '');
       }
+    }
+    const hold = lifecycleHold({created:row.created_at, occurred, globalSince, liveSince: liveSince ?? globalSince, test:contact.is_test || row.force_shadow || !!row.simulation_id, email:contact.email, zapBlocked});
+    if (hold) {
+      await admin.from('message_queue').update({status:'cancelled',error:hold}).eq('id',row.id);
+      continue;
+    }
+    if(row.channel==='sms' && !customerSmsWindow(new Date())) {
+      const {data:next} = await admin.rpc('lifecycle_next_send_time',{_at:new Date().toISOString()});
+      await admin.from('message_queue').update({status:'queued',send_at:next}).eq('id',row.id); continue;
     }
     const allowedLive = lifecycleCanSend({ shadow, test: contact.is_test, forceShadow: row.force_shadow, eventBacked: !!row.event_id, eventLive, stageLive: liveStages.has(row.stage) });
     if (!allowedLive && row.channel !== 'task') {
@@ -235,9 +226,13 @@ Deno.serve(withCronCompletion(async (req) => {
       continue;
     }
     const useEs = contact.lang === 'es' && tpl.es_reviewed && tpl.body_es;
+    row.tokens = {first: contact.first_name || (contact.lang==='es' ? 'hola' : 'there'), ...(row.tokens ?? {})};
     const bodyText = fillTokens(useEs ? tpl.body_es : tpl.body_en, row.tokens);
     const subject = fillTokens(useEs ? (tpl.subject_es ?? tpl.subject_en ?? '') : (tpl.subject_en ?? ''), row.tokens);
 
+    if (unfilledTokens(bodyText + subject).length || (row.channel==='email' && !contact.email)) {
+      await admin.from('message_queue').update({status:'failed',error:'unfilled placeholder or no email: not sent'}).eq('id',row.id); results.failed++; continue;
+    }
     const isLive = allowedLive;
     if (!isLive) {
       await admin.from('message_queue').update({ status: 'dry_run', sent_at: new Date().toISOString() }).eq('id', row.id);

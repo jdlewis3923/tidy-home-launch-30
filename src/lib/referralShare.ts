@@ -1,9 +1,11 @@
 // Mirrored byte-for-byte at supabase/functions/_shared/referral-share.ts (parity-tested).
 // Referral program: the one share message, link and follow-up wording for the screen, email and texts.
 export type ShareLang = 'en' | 'es';
+/** Member profiles use eight-character codes; reservation codes retain TIDY-. */
+export const REFERRAL_CODE_PATTERN = /^(?:TIDY-[A-Z0-9]{3,12}|[A-Z0-9]{8})$/i;
 
 /** A reservation's personal link, without the scheme (texts) and with it (buttons, email). */
-export const referralPath = (code: string) => `jointidy.co/refer?ref=${code}`;
+export const referralPath = (code: string) => `jointidy.co/r/${encodeURIComponent(code)}`;
 export const referralUrl = (code: string) => `https://${referralPath(code)}`;
 
 /** The pre-filled message a member sends to a neighbor. */

@@ -13825,6 +13825,10 @@ export type Database = {
         }
         Returns: Json
       }
+      customer_journey_regression: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       customer_move_visit: {
         Args: { _date: string; _visit: string }
         Returns: Json
@@ -14551,6 +14555,18 @@ export type Database = {
           visit_date: string
           visit_kind: string
         }[]
+      }
+      meta_lead_save: {
+        Args: {
+          _details: Json
+          _first: string
+          _lang: string
+          _last: string
+          _lead_id: string
+          _phone: string
+          _zip: string
+        }
+        Returns: Json
       }
       missed_call_textback: {
         Args: { _call_sid: string; _from: string; _reason: string }

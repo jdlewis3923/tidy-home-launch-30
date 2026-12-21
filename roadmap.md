@@ -1,3 +1,12 @@
+# Customer messaging go-live — Dec 21
+- [x] Pause contractor bonus job; cancel all old lifecycle messages.
+- [x] Add per-event go-live timestamps and Zapier holds; prepare eligible rules.
+- [x] Retire duplicate lifecycle senders; add shared email buttons, personal /r/ pages, EN/ES copy and final send guards.
+- [x] Meta lead intake deployed; 3 handler tests and rollback-only atomic dedupe/no-message check passed.
+- [x] 214 bilingual no-send previews, 49-event rollback regression, 1,474 tests and browser checks passed; review code-format finding fixed.
+- [ ] Publish verified changes and deliver the touchpoint / Zapier report.
+- [ ] Waiting on Justin: confirm matching Zaps OFF before held events go live.
+
 # Social v4 rebuild + email fixes — Dec 11
 - [x] Instagram/Facebook and LinkedIn held; 22 drafts (Dec 14–27) stored as drafts; /admin/social-previews; rule tests; 1,343 tests pass.
 - [x] Payment email photo replaced with the brand-free home photo (code, stored templates #15/#43/#59, storage files); "within 24 hours" → "within 48 hours" in #40 and #42.

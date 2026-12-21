@@ -39,7 +39,7 @@ function mockFetch(handler: (url: string, init?: RequestInit) => { status: numbe
 }
 
 const base = {
-  to: 'person@example.com',
+  to: 'person@member-mail.com',
   templateId: 42,
   params: { first_name: 'Jane' },
   apiKey: 'test-key',
@@ -89,7 +89,7 @@ describe('sendBrevoEmail opt-out enforcement', () => {
   it('does not send to a blacklisted contact', async () => {
     const { impl, calls } = mockFetch((url) =>
       url.startsWith(CONTACT_PREFIX)
-        ? { status: 200, body: { email: 'person@example.com', emailBlacklisted: true } }
+        ? { status: 200, body: { email: 'person@member-mail.com', emailBlacklisted: true } }
         : { status: 201, body: { messageId: 'should-not-happen' } },
     );
     const res = await sendBrevoEmail({ ...base, marketing: true, fetchImpl: impl });
@@ -168,7 +168,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
       return { status: 201, body: { messageId: 'customer' } };
     });
     const report = ownerEmail({ date: '2026-10-20', edition: 'Tonight', sections: [] });
-    await sendBrevoEmail({ to: 'person@example.com', adminChannel: 'digest', htmlContent: report, marketing: false, apiKey: 'test-key', lovableApiKey: 'test-lovable-key', fetchImpl: impl });
+    await sendBrevoEmail({ to: 'person@member-mail.com', adminChannel: 'digest', htmlContent: report, marketing: false, apiKey: 'test-key', lovableApiKey: 'test-lovable-key', fetchImpl: impl });
     expect(payload.htmlContent).toBe(report);
   });
   it('wraps every code-generated HTML email in the shared Tidy design', async () => {
@@ -178,7 +178,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
       return { status: 201, body: { messageId: 'branded-1' } };
     });
     await sendBrevoEmail({
-      to: 'person@example.com',
+      to: 'person@member-mail.com',
       subject: 'A Tidy update',
       htmlContent: '<p>Plain content</p>',
       marketing: false,
@@ -204,7 +204,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
       return { status: 201, body: { messageId: 'branded-3' } };
     });
     await sendBrevoEmail({
-      to: 'person@example.com',
+      to: 'person@member-mail.com',
       subject: 'Your visit is confirmed',
       htmlContent: '<div style="background:#0f172a"><p style="color:#ffffff">Dark block</p></div>',
       marketing: false,
@@ -227,7 +227,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     });
     const branded = '<!doctype html><html data-tidy-email="branded"><body>Ready</body></html>';
     await sendBrevoEmail({
-      to: 'person@example.com', htmlContent: branded, marketing: false,
+      to: 'person@member-mail.com', htmlContent: branded, marketing: false,
       apiKey: 'test-key', lovableApiKey: 'test-lovable-key', fetchImpl: impl,
     });
     expect(payload.htmlContent).not.toBe(branded);

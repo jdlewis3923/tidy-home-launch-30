@@ -7,6 +7,8 @@
  */
 import { tidyEmailV2, type TidyEmailFact, type TidyEmailIcon } from './email-brand.ts';
 
+import { referralEmailShare } from './referral-email-share.ts';
+
 type Tokens = Record<string, unknown>;
 
 const FACTS: Array<{ token: string; icon: TidyEmailIcon; en: string; es: string; fmt?: (v: string) => string }> = [
@@ -53,6 +55,7 @@ export function renderLifecycleEmail(opts: {
     facts.push({ icon: f.icon, label: lang === 'es' ? f.es : f.en, value: f.fmt ? f.fmt(String(v)) : String(v) });
   }
 
+  if (/^referral_(?:email|credit_email|friend_email)$/.test(opts.templateKey)) body += referralEmailShare(String(opts.tokens.referral_code ?? ''), lang);
   const html = tidyEmailV2({ member: true,
     lang,
     heading: heading ?? subject.replace(/^\[TEST\]\s*/, ''),

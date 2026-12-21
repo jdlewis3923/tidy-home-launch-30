@@ -1,3 +1,4 @@
+import { REFERRAL_CODE_PATTERN } from '../_shared/referral-share.ts';
 // Public: create (or update) a founding reservation. No card, no account, no Stripe.
 // WRITE FIRST, NOTIFY SECOND: the row is saved and success returned before any
 // email/SMS is attempted; a notification failure is logged for admin only.
@@ -58,7 +59,7 @@ const Body = z.object({
   cleaning_walkthrough_slot_id: z.string().uuid().optional(),
   // Meta browser/click ids so the server copy of the Lead event matches the browser's.
   meta: z.object({ fbp: z.string().max(200).optional(), fbc: z.string().max(500).optional(), url: z.string().max(500).optional() }).optional(),
-  referred_by_code: z.string().trim().regex(/^TIDY-[A-Za-z0-9]{3,12}$/).optional(),
+  referred_by_code: z.string().trim().regex(REFERRAL_CODE_PATTERN).optional(),
 });
 
 async function serviceCount(svc: string) {

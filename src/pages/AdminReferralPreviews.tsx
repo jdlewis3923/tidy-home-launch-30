@@ -4,7 +4,7 @@ import "@/styles/area-utilities.css";
  * rendered with sample data in English and Spanish. Read-only: nothing here sends, saves or records.
  */
 import { Link, Navigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useHasRoleState } from "@/hooks/useHasRole";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
@@ -17,7 +17,8 @@ import { FOUNDING_CAP } from "@/lib/launch";
 const CODE = "TIDY-SAMPLE", ZIP = "33156", CLAIMED = 3;
 const LANGS: { lang: ShareLang; label: string }[] = [{ lang: "en", label: "English" }, { lang: "es", label: "Español" }];
 type Mail = { subject: string; html: string };
-type Server = { en: { confirm: Mail; ask_email: Mail }; es: { confirm: Mail; ask_email: Mail } };
+type Inventory = {key:string;channel:string;lang:string;active:boolean;live:boolean;hold:string;subject:string;body:string;html:string|null;unfilled:string[]};
+type Server = { inventory:Inventory[]; photo:{en:Mail;es:Mail}; journey:{event:string;live:boolean;hold:string;templates:string[]}[]; zaps:{zap_id:string;name:string;events:string[]}[]; en: { confirm: Mail; ask_email: Mail }; es: { confirm: Mail; ask_email: Mail } };
 
 function Phone({ label, children }: { label: string; children: React.ReactNode }) {
   return <figure className="m-0 w-full max-w-[390px]" data-testid="referral-preview-phone">
@@ -42,6 +43,8 @@ const MailFrame = ({ mail, title }: { mail?: Mail; title: string }) => mail
 
 export default function AdminReferralPreviews() {
   const { hasRole, isLoading } = useHasRoleState("admin");
+  const client = useQueryClient();
+  const confirmZap = useMutation({mutationFn:async(id:string)=>{const {error}=await supabase.rpc("admin_zap_confirm_off",{_zap_id:id});if(error)throw error;},onSuccess:()=>client.invalidateQueries({queryKey:["referral-previews"]})});
   const q = useQuery({
     queryKey: ["referral-previews"], enabled: !!hasRole, staleTime: 60_000,
     queryFn: async () => {
@@ -55,7 +58,9 @@ export default function AdminReferralPreviews() {
   return <main className="mx-auto max-w-[880px] px-4 py-8">
     <Link to="/admin/roadmap" className="text-sm text-primary underline">Roadmap switches</Link>
     <h1 className="mt-2 text-2xl font-bold text-foreground">Referral previews</h1>
-    <p className="mt-1 text-sm text-muted-foreground">Sample data only (ZIP {ZIP}, {CLAIMED} founding homes claimed, link {CODE}). Nothing on this page sends, saves or records anything. All three switches stay off until you turn them on.</p>
+    <p className="mt-1 text-sm text-muted-foreground">Sample data only (ZIP {ZIP}, {CLAIMED} founding homes claimed, link {CODE}). Nothing on this page sends, saves or records anything. The journey below shows live messages and those waiting on Zapier off.</p>
+    <p className="mt-4 rounded border p-4">Contractor referral bonuses are disabled. Pending contractor referrals stay unpaid.</p>
+    {confirmZap.isError && <p role="alert">The Zap confirmation could not be saved. Messages remain held; try again.</p>}
     {q.isError && <p className="mt-3 text-sm text-destructive">The email previews could not load. The screen previews below are unaffected.</p>}
 
     <Section title="1. Price screen line" switchKey={SCARCITY_SWITCH} note={`Under the monthly price on /founding while fewer than 10 founding homes are claimed in the ZIP. From 10 on, the real count shows instead.`}>
@@ -82,5 +87,9 @@ export default function AdminReferralPreviews() {
       </Phone>)}
       {LANGS.map(({ lang, label }) => <Phone key={lang} label={`${label} · email`}><MailFrame mail={q.data?.[lang].ask_email} title={`Recommend email ${label}`} /></Phone>)}
     </Section>
+    <section className="mt-10"><h2 className="text-xl font-bold">Photo report sharing</h2><div className="grid gap-6 md:grid-cols-2">{LANGS.map(({lang,label})=><Phone key={lang} label={label}><MailFrame mail={q.data?.photo?.[lang]} title={`Photo report ${label}`}/></Phone>)}</div></section>
+    <section className="mt-10"><h2 className="text-xl font-bold">Journey · no-send inventory</h2><p>Every preview uses sample data. No customer is contacted. Emails cannot run scripts.</p>{q.data?.journey?.map(j=><p key={j.event}><b>{j.event}</b> · {j.live ? "Live" : j.hold || "Retired / direct sender"} · {j.templates.join(", ")}</p>)}</section>
+    <section className="mt-10"><h2 className="text-xl font-bold">Waiting on Zapier off</h2>{q.data?.zaps?.map(z=><p key={z.zap_id}><b>{z.zap_id} · {z.name}</b> · {z.events.join(", ")} <button type="button" disabled={confirmZap.isPending} onClick={()=>{if(window.confirm(`Have you switched “${z.name}” OFF in Zapier? This enables eligible future messages only.`))confirmZap.mutate(z.zap_id);}} className="ml-2 rounded border px-3 py-1">Confirm switched off</button></p>)}</section>
+    <section className="mt-10"><h2 className="text-xl font-bold">All message previews · EN / ES</h2>{q.data?.inventory?.map(t=><details key={`${t.key}-${t.lang}`} className="my-2 rounded border p-3"><summary>{t.key} · {t.channel} · {t.lang} · {t.active ? t.live ? "Live" : t.hold || "Held" : "Retired"}{t.unfilled.length ? " · Missing placeholders" : ""}</summary>{t.html ? <iframe title={`${t.key} ${t.lang}`} srcDoc={t.html} sandbox="" className="h-[900px] w-full border-0"/>:<p className="whitespace-pre-line">{t.body}</p>}</details>)}</section>
   </main>;
 }

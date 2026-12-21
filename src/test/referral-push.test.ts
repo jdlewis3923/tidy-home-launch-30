@@ -18,7 +18,7 @@ describe('Referral push', () => {
   });
   it('uses the approved pre-filled message in both languages', () => {
     const url = referralUrl('TIDY-AB12C');
-    expect(url).toBe('https://jointidy.co/refer?ref=TIDY-AB12C');
+    expect(url).toBe('https://jointidy.co/r/TIDY-AB12C');
     expect(shareMessage('en', url)).toBe(EN + url);
     expect(shareMessage('es', url)).toBe(ES + url);
   });
@@ -29,18 +29,18 @@ describe('Referral push', () => {
   });
   it('puts the share link in the first lines of the confirmation text', () => {
     const en = reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, 'TIDY-AB12C');
-    expect(en.startsWith(`Tidy: Maria, you're reserved. Give $50. Get $50, plus $10 every month they stay. Send this to a neighbor: ${EN}jointidy.co/refer?ref=TIDY-AB12C\n\n`)).toBe(true);
+    expect(en.startsWith(`Tidy: Maria, you're reserved. Give $50. Get $50, plus $10 every month they stay. Send this to a neighbor: ${EN}jointidy.co/r/TIDY-AB12C\n\n`)).toBe(true);
     expect(en.indexOf('TIDY-AB12C')).toBeLessThan(en.indexOf('Nothing to pay now'));
     expect(en).toContain('Questions: (786) 829-1141');
     expect(isGsm(en)).toBe(true);
     const es = reservationConfirmSms('Maria', cfg, ['lawn'], 'es', null, 'TIDY-AB12C');
-    expect(es.startsWith(`Tidy: Maria, tu lugar está reservado. Regala $50. Recibe $50, más $10 cada mes que se queden. Envía esto a un vecino: ${ES}jointidy.co/refer?ref=TIDY-AB12C\n\n`)).toBe(true);
+    expect(es.startsWith(`Tidy: Maria, tu lugar está reservado. Regala $50. Recibe $50, más $10 cada mes que se queden. Envía esto a un vecino: ${ES}jointidy.co/r/TIDY-AB12C\n\n`)).toBe(true);
     expect(reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, null)).not.toContain('$50');
   });
   it('puts the share link first in the confirmation email', () => {
     for (const lang of ['en', 'es'] as const) {
       const { html } = foundingConfirmEmail({ ...row, lang }, cfg, [], null, 'TIDY-AB12C');
-      const share = html.indexOf('https://jointidy.co/refer?ref=TIDY-AB12C');
+      const share = html.indexOf('https://jointidy.co/r/TIDY-AB12C');
       expect(share).toBeGreaterThan(-1);
       // First paragraph under the approved heading and pill, ahead of the payment paragraph.
       expect(share).toBeLessThan(html.lastIndexOf(lang === 'es' ? 'Sin cargo hoy.' : 'No charge today.'));
@@ -59,12 +59,12 @@ describe('Referral push', () => {
   it('words the follow-up as approved, with the personal link', () => {
     expect(NUDGE_LINE.en).toBe("Know a neighbor who'd want this? Share your link, you each get $50.");
     const sms = nudgeSms('en', 'TIDY-AB12C');
-    expect(sms).toBe("Tidy: Know a neighbor who'd want this? Share your link, you each get $50. jointidy.co/refer?ref=TIDY-AB12C Reply STOP to opt out.");
+    expect(sms).toBe("Tidy: Know a neighbor who'd want this? Share your link, you each get $50. jointidy.co/r/TIDY-AB12C Reply STOP to opt out.");
     expect(isGsm(sms)).toBe(true);
     expect(nudgeSms('es', 'TIDY-AB12C')).toContain('Responde STOP para cancelar.');
     const mail = referralNudgeEmail('en', 'Maria', 'TIDY-AB12C');
     expect(mail.subject).toBe("Know a neighbor who'd want this?");
-    expect(mail.html).toContain('https://jointidy.co/refer?ref=TIDY-AB12C');
+    expect(mail.html).toContain('https://jointidy.co/r/TIDY-AB12C');
     expect(referralNudgeEmail('es', 'Maria', 'TIDY-AB12C').subject).toBe('¿Conoces a un vecino que quiera esto?');
   });
   it('keeps the price-step line and never says usted', () => {

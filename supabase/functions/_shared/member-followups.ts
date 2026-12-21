@@ -1,3 +1,5 @@
+import { referralUrl } from './referral-share.ts';
+import { JOURNEY_REFERRAL } from './referral-email-share.ts';
 // Post-visit follow-ups for members, plus Pro Partner auto-promotion.
 //
 // One place decides what a member hears after a visit:
@@ -70,11 +72,11 @@ function doneText(visit: Visit, profile: any, rateUrl: string): string {
   const svc = String((visit as { service_type?: string }).service_type ?? '');
   const photo = `${TIDY_SITE}/dashboard/visit/${visit.id}`;
   if (es) {
-    const name = svc === 'lawn' ? 'servicio de grama' : svc === 'detailing' ? 'cuidado del auto' : svc === 'cleaning' ? 'limpieza' : 'visita';
-    return `Tidy: tu ${name} está lista. Mira la foto del después: ${photo}\n¿Cómo te fue? Califícala: ${rateUrl}\n${GUARANTEE_REPLY_LINE}`;
+    const name = svc === 'lawn' ? 'servicio de grama' : svc === 'detailing' ? 'cuidado del carro' : svc === 'cleaning' ? 'limpieza' : 'visita';
+    return `Tidy: tu ${name} está lista. Mira la foto del después: ${photo}\n¿Cómo te fue? Califícala: ${rateUrl}\n${GUARANTEE_REPLY_LINE_ES}${profile?.referral_code ? `\n${JOURNEY_REFERRAL.es} ${referralUrl(profile.referral_code)}` : ''}`;
   }
   const name = svc === 'lawn' ? 'lawn care' : svc === 'detailing' ? 'car care' : svc === 'cleaning' ? 'cleaning' : 'visit';
-  return `Tidy: your ${name} is done. See the after photo: ${photo}\nHow was it? Rate it in one tap: ${rateUrl}\n${GUARANTEE_REPLY_LINE}`;
+  return `Tidy: your ${name} is done. See the after photo: ${photo}\nHow was it? Rate it in one tap: ${rateUrl}\n${GUARANTEE_REPLY_LINE}${profile?.referral_code ? `\n${JOURNEY_REFERRAL.en} ${referralUrl(profile.referral_code)}` : ''}`;
 }
 
 /** Called once, right after a visit is marked complete. Never throws. */
@@ -104,7 +106,7 @@ export async function afterVisitComplete(admin: any, visit: Visit, now = new Dat
 
     // 2. "How was your visit" email: five tappable stars, one tap records the rating.
     if (email) {
-      const mail = ratingEmail({ first: (profile?.first_name ?? '').trim(), token: visit.rate_token ?? '', lang: String(profile?.language ?? '').trim() === 'es' ? 'es' : 'en', service: visit.service_type });
+      const mail = ratingEmail({ first: (profile?.first_name ?? '').trim(), token: visit.rate_token ?? '', lang: String(profile?.language ?? '').trim() === 'es' ? 'es' : 'en', service: visit.service_type, referralCode: profile?.referral_code });
       const r = await sendBrevoEmail({ to: email, marketing: false, subject: mail.subject, htmlContent: mail.html, tags: ['post-visit'], label: 'post-visit', idempotencyKey: `post-visit-email:${visit.id}` });
       out.post_visit_email = r.sent ? 'sent' : r.reason;
     }

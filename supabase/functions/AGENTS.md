@@ -70,3 +70,6 @@
 - History pruning runs only in nightly SQL `db_housekeeping_nightly` (08:20 UTC, batched); frequent jobs never prune — why: disk IO budget.
 - Internal devices: `src/lib/internalDevice.ts` owns the `tidy_internal` flag (link param, localStorage + 400-day cookie, set on admin sign-in; index.html reads it before Google loads). Every browser tracker checks `isInternalDevice()`; servers drop `internal: true` (log-touch, track-conversion, lifecycle-capture, founding_events trigger) and reservation-submit saves it as a test row — why: the owner's phone and laptop must never count as visitors, leads or ad events.
 - Car capacity is `app_settings.car_capacity`; the `reservation_car_capacity` trigger moves overflow to `waitlist_services` + `car_waiting` (priority list), and Jobber car jobs are Saturday-only from the car start date via `carRrule`/`carStartDate` — why: one Saturday Pro, no second booking path.
+
+- Lifecycle go-live uses per-event timestamps and zap_cutover.events via admin_zap_confirm_off; held events never queue backlog, previews never send — why: safe cutover and one sender.
+- Meta lead intake verifies META_LEAD_SECRET before atomic meta_lead_save; no consent or lead sends — why: retries cannot duplicate records or owner alerts.

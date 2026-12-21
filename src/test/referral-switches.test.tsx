@@ -69,7 +69,7 @@ describe('nextdoor_referral: share block after reserving', () => {
     expect(screen.getByText(NEXTDOOR.headline.es)).toBeTruthy();
     expect(screen.getByText('Comparte Tidy en Nextdoor. Cuando un vecino se une con tu enlace, cada uno recibe $50.')).toBeTruthy();
     const href = screen.getByTestId('nextdoor-share-button').getAttribute('href')!;
-    expect(decodeURIComponent(href)).toContain(nextdoorPost('es', 'https://jointidy.co/refer?ref=TIDY-AB12C'));
+    expect(decodeURIComponent(href)).toContain(nextdoorPost('es', 'https://jointidy.co/r/TIDY-AB12C'));
     expect(screen.getByTestId('nextdoor-copy-link')).toBeTruthy();
   });
 
@@ -85,7 +85,7 @@ describe('nextdoor_referral: share block after reserving', () => {
     expect(en).toContain(NEXTDOOR.share.en);
     expect(en).toContain('When a neighbor joins with your link, you each get $50.');
     expect(en).toContain('bgcolor="#0B1F3A"');
-    expect(en).toContain('jointidy.co/refer?ref=TIDY-AB12C');
+    expect(en).toContain('jointidy.co/r/TIDY-AB12C');
     const es = foundingConfirmEmail(row('es'), cfg, [], null, 'TIDY-AB12C', true).html;
     expect(es).toContain(NEXTDOOR.share.es);
     expect(es).toContain('Cuando un vecino se une con tu enlace, cada uno recibe $50.');

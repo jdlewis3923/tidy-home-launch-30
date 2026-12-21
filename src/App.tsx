@@ -37,6 +37,7 @@ const Privacy = lazy(() => import("./pages/Privacy.tsx"));
 const Policies = lazy(() => import("./pages/Policies.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const SignupRedirect = lazy(() => import("./pages/SignupRedirect.tsx"));
+const PersonalReferral = lazy(() => import("./pages/PersonalReferral"));
 const ReferralRedirect = lazy(() => import("./pages/ReferralRedirect.tsx"));
 const ThankYou = lazy(() => import("./pages/ThankYou.tsx"));
 const Redo = lazy(() => import("./pages/Redo.tsx"));
@@ -187,7 +188,7 @@ import { getLandingSource } from "@/lib/landing-source";
 import { usePageVisibility, pageAllowed, offPageTarget, MEMBER_OPEN_PREFIXES, memberPathOpen, publicProcessPathOpen } from "@/lib/pageVisibility";
 import { useMemberSession } from "@/hooks/useMemberSession";
 
-const ALWAYS_OPEN_PREFIXES = ["/auth/confirm", "/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/", "/lawn-size/", "/cleaning-size/", "/service-guarantee", "/accessibility"];
+const ALWAYS_OPEN_PREFIXES = ["/auth/confirm", "/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/r/", "/rate", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/", "/lawn-size/", "/cleaning-size/", "/service-guarantee", "/accessibility"];
 
 // A reservation holder who opened their personal Convert link carries a claim in
 // this tab; the checkout hops open for them like they do for door-hanger visitors.
@@ -309,6 +310,7 @@ const App = () => (
                   <Route path="/signup" element={<SignupRedirect />} />
                   <Route path="/referral" element={<ReferralRedirect />} />
                   <Route path="/refer" element={<Refer />} />
+                  <Route path="/r/:code" element={<PersonalReferral />} />
                   <Route path="/founding" element={<Founding />} />
                   <Route path="/car-care" element={<QueryPreservingRedirect to="/car-detailing" />} />
                   <Route path="/neighbor" element={<Neighbor />} />

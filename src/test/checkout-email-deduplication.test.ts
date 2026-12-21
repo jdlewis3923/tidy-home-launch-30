@@ -108,7 +108,7 @@ describe('checkout back/re-entry does not resend the same email', () => {
       payloads.push(JSON.parse(String(init?.body)));
       return payloads.length === 1 ? new Response('{}', { status: 503 }) : new Response(JSON.stringify({ messageId: 'one-provider-id' }), { status: 201 });
     });
-    const result = await sendBrevoEmail({ to: 'a@example.com', marketing: false, subject: 'Confirmation', htmlContent: '<p>Reserved</p>', apiKey: 'test-only', lovableApiKey: 'test-only', fetchImpl: fetcher });
+    const result = await sendBrevoEmail({ to: 'a@member-mail.com', marketing: false, subject: 'Confirmation', htmlContent: '<p>Reserved</p>', apiKey: 'test-only', lovableApiKey: 'test-only', fetchImpl: fetcher });
     expect(result.messageId).toBe('one-provider-id');
     expect(payloads).toHaveLength(2);
     expect(payloads[0]?.headers.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);

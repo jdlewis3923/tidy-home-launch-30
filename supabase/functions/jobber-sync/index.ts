@@ -1,3 +1,4 @@
+import { referralEmailShare } from '../_shared/referral-email-share.ts';
 import '../_shared/http.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
@@ -756,19 +757,19 @@ async function processReport(db: SupabaseClient, s: any, sid: string, v: any, op
 async function emailCustomer(db: SupabaseClient, v: any, after: string[], forceTo?: string) {
   let email: string | undefined = forceTo;
   if (!email) { const { data: u } = await db.auth.admin.getUserById(v.user_id); email = u?.user?.email; if (!email || EXCLUDED_EMAIL.test(email)) return { sent: false, reason: 'excluded' }; }
-  const { data: prof } = v.user_id ? await db.from('profiles').select('language, first_name').eq('user_id', v.user_id).maybeSingle() : { data: null as any };
+  const { data: prof } = v.user_id ? await db.from('profiles').select('language, first_name, referral_code').eq('user_id', v.user_id).maybeSingle() : { data: null as any };
   const es = String(prof?.language ?? 'en').trim() === 'es';
-  const svc = { cleaning: es ? 'limpieza' : 'cleaning', lawn: es ? 'grama' : 'lawn care', detailing: es ? 'cuidado del auto' : 'car care' }[v.service_line as string] ?? (es ? 'visita' : 'visit');
+  const svc = { cleaning: es ? 'limpieza' : 'cleaning', lawn: es ? 'grama' : 'lawn care', detailing: es ? 'cuidado del carro' : 'car care' }[v.service_line as string] ?? (es ? 'visita' : 'visit');
   const imgs = after.slice(0, 6).map((u) => `<img src="${esc(u)}" alt="" width="260" style="width:260px;max-width:48%;border-radius:10px;margin:4px;display:inline-block">`).join('');
   const res = await sendBrevoEmail({
     to: [{ email }], marketing: false,
     subject: es ? `Tu ${svc} está completa` : `Your ${svc} visit is complete`,
     htmlContent: tidyEmailShell({ member: true,
-      heading: es ? 'Visita completa' : 'Visit complete', eyebrow: 'Tidy Home Concierge', artTopic: `visit complete ${v.service_line === 'lawn' ? 'lawn' : ''}`,
-      bodyHtml: `<p>${es ? `Hola ${esc(prof?.first_name ?? '')}, tu Pro terminó. Aquí están las fotos de después:` : `Hi ${esc(prof?.first_name ?? '')}, your Pro just finished. Here are the after photos:`}</p><div>${imgs}</div>`,
+      lang: es ? 'es' : 'en', heading: es ? 'Visita completa' : 'Visit complete', eyebrow: 'Tidy Home Concierge', artTopic: `visit complete ${v.service_line === 'lawn' ? 'lawn' : ''}`,
+      bodyHtml: `<p>${es ? `Hola ${esc(prof?.first_name ?? '')}, tu Pro terminó. Aquí están las fotos de después:` : `Hi ${esc(prof?.first_name ?? '')}, your Pro just finished. Here are the after photos:`}</p><div>${imgs}</div>${referralEmailShare(prof?.referral_code ?? '', es ? 'es' : 'en')}`,
       ctaUrl: 'https://jointidy.co/account', ctaLabel: es ? 'Abrir mi cuenta' : 'Open your account',
     }),
-    tags: ['visit-complete'], label: 'visit-complete',
+    tags: ['visit-complete'], label: 'visit-complete', idempotencyKey: `visit-photo-email:${v.id}`,
   });
   if (res.sent) await db.from('jobber_visits').update({ customer_emailed_at: new Date().toISOString() }).eq('id', v.id);
   else if (!forceTo) await alert(db, `visit_email_fail:${v.jobber_visit_id}`, 'Visit-complete email failed', `${v.title}: ${res.reason ?? 'unknown'}`, 'digest');
