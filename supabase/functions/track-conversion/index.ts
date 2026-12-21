@@ -69,6 +69,8 @@ const EventSchema = z.enum(['signup', 'lead', 'subscription', 'purchase']);
 
 const BodySchema = z.object({
   event: EventSchema,
+  // Backstop: an event from the owner's own device is dropped.
+  internal: z.boolean().optional(),
   // Shared with the browser pixel event so Meta deduplicates the pair.
   event_id: z.string().min(1).max(100).optional(),
   // Stable per-user identifier for GA4 (auth user_id is fine).
@@ -275,6 +277,7 @@ Deno.serve(async (req) => {
   }
 
   const body = parsed.data;
+  if (body.internal) return jsonResponse({ ok: true, ignored: 'internal' });
 
   const result = await withLogging({
     source: 'meta_capi', // closest existing log source; covers GA4/Ads too

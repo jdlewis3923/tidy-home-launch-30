@@ -3,6 +3,8 @@
 // An event with an id fires once per browser session and carries that id so
 // the server-side copy (track-conversion) is deduplicated by Meta.
 
+import { isInternalDevice } from './internalDevice';
+
 type FbqArgs = unknown[];
 
 const pending: FbqArgs[] = [];
@@ -25,6 +27,7 @@ function once(key: string): boolean {
 }
 
 function send(args: FbqArgs): void {
+  if (isInternalDevice()) return; // owner devices never reach Meta
   const f = ready ? fbq() : undefined;
   if (f) { f(...args); return; }
   // A redirect before the pixel is ready must not count as two page views.
@@ -33,7 +36,7 @@ function send(args: FbqArgs): void {
 }
 
 export function metaTrack(event: string, params?: Record<string, unknown>, eventId?: string): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isInternalDevice()) return;
   if (eventId && !once(eventId)) return;
   send(eventId ? ['track', event, params ?? {}, { eventID: eventId }] : params ? ['track', event, params] : ['track', event]);
 }
@@ -64,7 +67,7 @@ export function metaFunnelStep(step: string, stepNumber: number, o: { services?:
 export function metaReady(): void {
   ready = true;
   const f = fbq();
-  if (!f) return;
+  if (!f || isInternalDevice()) { pending.length = 0; return; }
   for (const a of pending.splice(0)) f(...a);
 }
 

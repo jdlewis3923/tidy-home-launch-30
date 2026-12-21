@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { applyInternalParam, isInternalDevice, showInternalNotice } from "@/lib/internalDevice";
 
 declare global {
   interface Window {
@@ -17,6 +18,10 @@ export function usePageViewTracking() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    // ?tidy_internal=1 marks this device as the owner's; =0 clears it.
+    const marked = applyInternalParam(location.search);
+    if (marked) showInternalNotice(marked === "on" ? undefined : "This device is no longer marked internal");
+    if (isInternalDevice()) return;
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({
       event: "page_view",

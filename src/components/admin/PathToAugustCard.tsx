@@ -22,7 +22,7 @@ export default function PathToAugustCard() {
     queryKey: ["path-to-august-neighbor"],
     queryFn: async () => {
       const [ev, res] = await Promise.all([
-        supabase.from("founding_events").select("session_id, created_at, is_bot").eq("src", "neighbor"),
+        supabase.from("founding_events").select("session_id, created_at, is_bot").eq("src", "neighbor").eq("is_test", false),
         supabase.from("reservations").select("created_at").eq("src", "neighbor").eq("is_test_row", false),
       ]);
       const m = new Map<string, { scans: Set<string>; res: number }>();

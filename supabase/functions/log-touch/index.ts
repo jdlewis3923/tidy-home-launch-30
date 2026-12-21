@@ -11,13 +11,13 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 const s = (n: number) => z.string().trim().max(n).nullish();
 
 const Qr = z.object({
-  kind: z.literal("qr_scan"),
+  kind: z.literal("qr_scan"), internal: z.boolean().optional(),
   raw_code: z.string().trim().min(1).max(120),
   parsed: z.boolean(),
   lang: s(5), zip: s(10), placement: s(16), route: s(24), user_agent: s(500), referrer: s(500),
 });
 const Touch = z.object({
-  kind: z.literal("landing_touch"),
+  kind: z.literal("landing_touch"), internal: z.boolean().optional(),
   landing_source: z.string().trim().min(1).max(64),
   placement: s(16), zip: s(10), lang: s(5), route: s(24), path: s(200),
   utm_source: s(200), utm_medium: s(200), utm_campaign: s(200), utm_content: s(200),
@@ -32,7 +32,9 @@ Deno.serve(async (req) => {
   if (limited) return limited;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return jsonResponse({ ok: false, error: "validation_failed" }, 400);
-  const { kind, ...row } = parsed.data;
+  const { kind, internal, ...row } = parsed.data;
+  // Backstop: the owner's own devices are never counted.
+  if (internal) return jsonResponse({ ok: true, ignored: "internal" });
   const { error } = await admin.from(kind === "qr_scan" ? "qr_scans" : "landing_touches").insert(row);
   if (error) {
     console.error("[log-touch] insert failed", error.message);

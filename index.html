@@ -26,9 +26,18 @@
     <meta name="darkreader-lock" />
     <!-- Queue attribution immediately; load Google after first paint, or immediately on interaction. -->
     <script>
+      // Internal devices (owner's phone/laptop): ?tidy_internal=1 marks, =0 clears. Marked devices never load Google.
+      (function(){var k='tidy_internal',on=false,d=/(^|\.)jointidy\.co$/.test(location.hostname)?'; Domain=.jointidy.co':'';
+        try{var m=location.search.match(/[?&]tidy_internal=([01])(?:&|$)/);
+          if(m){try{if(m[1]==='1')localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch(e){}
+            document.cookie=k+'='+(m[1]==='1'?'1':'')+'; Max-Age='+(m[1]==='1'?34560000:0)+'; Path=/; SameSite=Lax'+d}
+          try{on=localStorage.getItem(k)==='1'}catch(e){}
+          on=on||/(?:^|; )tidy_internal=1(?:;|$)/.test(document.cookie)}catch(e){}
+        window.__tidyInternal=on})();
       window.dataLayer=window.dataLayer||[];
       window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
       (function(){
+        if(window.__tidyInternal)return;
         var loaded=false,timer,interactionTimer;
         function load(){if(loaded)return;loaded=true;clearTimeout(timer);
           ['pointerdown','keydown'].forEach(function(event){window.removeEventListener(event,onInteraction)});

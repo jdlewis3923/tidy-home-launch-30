@@ -2850,6 +2850,13 @@
       "when": 1797815627742,
       "tag": "0406_db_io_housekeeping",
       "breakpoints": true
+    },
+    {
+      "idx": 407,
+      "version": "7",
+      "when": 1797816116182,
+      "tag": "0407_founding_events_drop_internal",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,7 @@
 
 export type LandingSource = "doorhanger_en" | "doorhanger_es" | "doorhanger";
 
+import { isInternalDevice } from "./internalDevice";
 const LANDING_SOURCE_VALUES: readonly string[] = ["doorhanger_en", "doorhanger_es", "doorhanger"];
 
 export type QrPlacementValue = "hero" | "card" | "unknown";
@@ -51,7 +52,7 @@ export function captureLandingSource(source: LandingSource): void {
  * live server-side to survive to the customer record.
  */
 export async function persistLandingTouch(source: LandingSource): Promise<void> {
-  if (!isBrowser()) return;
+  if (!isBrowser() || isInternalDevice()) return;
   try {
     if (window.sessionStorage?.getItem(TOUCH_SENT_KEY)) return;
     window.sessionStorage?.setItem(TOUCH_SENT_KEY, "1");

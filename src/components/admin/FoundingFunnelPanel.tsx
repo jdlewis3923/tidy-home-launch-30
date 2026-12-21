@@ -21,7 +21,7 @@ export default function FoundingFunnelPanel() {
       const baseline = typeof reset?.value === "string" ? reset.value : "1970-01-01";
       const [res, ev, wl] = await Promise.all([
         supabase.from("reservations").select("zip, services, src, founding, custom_quote, created_at").neq("status", "canceled").eq("is_test_row", false).order("created_at", { ascending: true }),
-        supabase.from("founding_events").select("session_id, event, step, src, zip, is_bot").gte("created_at", baseline).order("created_at", { ascending: false }).limit(20000),
+        supabase.from("founding_events").select("session_id, event, step, src, zip, is_bot").eq("is_test", false).gte("created_at", baseline).order("created_at", { ascending: false }).limit(20000),
         supabase.from("waitlist").select("email, zip, source, requested_at").like("source", "founding%").order("requested_at", { ascending: false }).limit(200),
       ]);
       return { res: res.data ?? [], ev: (ev.data ?? []) as Ev[], wl: wl.data ?? [] };

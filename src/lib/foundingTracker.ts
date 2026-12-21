@@ -6,6 +6,7 @@ type Ctx = { session: string; src: string | null; zip: string | null; lang: stri
 type Row = { session_id: string; event: string; step: string | null; src: string | null; zip: string | null; lang: string; detail: Record<string, unknown>; ms: number | null; user_agent: string };
 
 import { repeatedTapDetector } from "./foundingFlow";
+import { isInternalDevice } from "./internalDevice";
 
 const URL_BASE = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -24,6 +25,7 @@ export function setTrackerToken(token: string | null) { bearer = token; }
 
 function flush(keepalive = false) {
   if (timer) { clearTimeout(timer); timer = undefined; }
+  if (isInternalDevice()) { queue = []; return; }
   if (!queue.length || !URL_BASE) return;
   const rows = queue.splice(0, 50);
   void fetch(`${URL_BASE}/rest/v1/founding_events`, {
@@ -35,7 +37,7 @@ function flush(keepalive = false) {
 }
 
 export function track(event: string, detail: Record<string, unknown> = {}, ms: number | null = null, stepOverride?: string) {
-  if (!ctx) return;
+  if (!ctx || isInternalDevice()) return; // owner devices write no funnel rows
   queue.push({ session_id: ctx.session, event, step: (stepOverride ?? ctx.step)?.slice(0, 40) || null, src: ctx.src, zip: ctx.zip, lang: ctx.lang, detail, ms: ms == null ? null : Math.round(ms), user_agent: navigator.userAgent.slice(0, 300) });
   // A share tap opens Messages or WhatsApp and a call tap opens the dialer; both can leave the page, so they are sent at once.
   if (event === "js_error" || event === "submit_failed" || event === "price_fallback" || event === "page_leave" || event === "referral_share_click" || event === "call_tap" || event === "text_tap" || event === "hold_price_saved" || event === "reserve_submit_error") flush(event === "page_leave" || event === "referral_share_click" || event === "call_tap");

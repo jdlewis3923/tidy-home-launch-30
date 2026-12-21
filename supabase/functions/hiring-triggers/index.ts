@@ -43,7 +43,7 @@ async function build() {
     db.from('reservations').select('id, services, status, preferred_day, assigned_day, created_at, zip, src, is_test_row, subscription_id').eq('is_test_row', false),
     db.from('sched_waitlist').select('service, weekday, status').in('status', ['waiting', 'offered']),
     db.from('hanger_drop').select('id, dropped_on, zip, quantity, distributor, notes').order('dropped_on', { ascending: false }),
-    db.from('founding_events').select('session_id, src, zip, created_at').in('src', [...HANGER_SRC, 'neighbor']),
+    db.from('founding_events').select('session_id, src, zip, created_at').eq('is_test', false).in('src', [...HANGER_SRC, 'neighbor']),
   ]);
   for (const r of [pros, subs, bookings, res, wl, drops, events]) if (r.error) throw r.error;
 

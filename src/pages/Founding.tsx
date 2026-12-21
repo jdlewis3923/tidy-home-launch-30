@@ -1,5 +1,6 @@
 import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
+import { isInternalDevice } from "@/lib/internalDevice";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { FOUNDING_CREDIT } from "@/lib/referralShare";
 import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
@@ -231,6 +232,7 @@ function sessionId() {
   } catch { return "nostorage-" + Math.random().toString(36).slice(2, 12); }
 }
 function logEvent(event: string, s: Partial<State>, lang: string, step?: string) {
+  if (isInternalDevice()) return; // owner devices write no funnel rows
   void supabase.from("founding_events" as never).insert({
     session_id: sessionId(), event, step: step ?? null, src: s.src?.slice(0, 60) || null,
     zip: s.zip && /^\d{5}$/.test(s.zip) ? s.zip : null, lang,
@@ -522,7 +524,7 @@ export default function Founding() {
   const phoneOk = /^\+?1?\D*\d{3}\D*\d{3}\D*\d{4}\D*$/.test(s.phone);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email);
   useEffect(() => {
-    if (!emailOk || s.step !== 'reserve') return;
+    if (!emailOk || s.step !== 'reserve' || isInternalDevice()) return;
     const timer = setTimeout(() => { void supabase.functions.invoke('lifecycle-capture', { body: { event: 'RES_STARTED', email: s.email, phone: phoneOk ? s.phone : undefined, first_name: s.first, zip: s.zip, lang, sms_service: s.sms } }); }, 1200);
     return () => clearTimeout(timer);
   }, [emailOk, phoneOk, s.step, s.email, s.phone, s.first, s.zip, s.sms, lang]);
@@ -563,7 +565,7 @@ export default function Founding() {
   // Unfinished reservation: saved the moment a valid mobile or email exists (on leaving the field, and again shortly after edits), so it can be recovered.
   const savePartial = useRef(() => {});
   savePartial.current = () => {
-    if (s.step !== "reserve" || !(emailOk || phoneOk)) return;
+    if (s.step !== "reserve" || !(emailOk || phoneOk) || isInternalDevice()) return;
     void supabase.rpc("founding_autosave", {
       _session: sessionId(), _name: fullName, _email: emailOk ? s.email : null, _phone: phoneOk ? s.phone : null,
       _zip: s.zip, _services: services, _step: s.step, _src: s.src || null, _lang: lang, _email_consent: !!s.emailOpt, _sms_consent: s.sms, _price_cents: Math.round(total * 100),
@@ -624,7 +626,7 @@ export default function Founding() {
       cleaning_selected_range: typeof s.cleaningRange === 'number' ? cleaningBand(s.cleaningRange)?.range : s.cleaningRange === 'quote' ? 'Over 7,000 sq ft' : undefined,
       cleaning_bathrooms: s.baths ? Number(s.baths) : undefined,
       cleaning_walkthrough_slot_id: cleanSize === 'quote' ? s.walkthroughSlot || undefined : undefined,
-      meta: metaBrowserIds(),
+      meta: metaBrowserIds(), internal: isInternalDevice() || undefined,
       referred_by_code: (() => { try { return sessionStorage.getItem(REF_KEY) || undefined; } catch { return undefined; } })(),
       size_estimate: s.estimate ?? undefined,
       scope_acceptance_ref: acc.ref, spigot_at_parking: services.includes("detailing") ? spigot ?? undefined : undefined,

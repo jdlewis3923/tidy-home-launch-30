@@ -3,6 +3,7 @@ import { Navigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { parseQrCode, qrRedirectTarget } from "@/lib/qr-codes";
 import { pushEvent } from "@/lib/tracking";
+import { isInternalDevice } from "@/lib/internalDevice";
 import RouteFallback from "@/components/RouteFallback";
 
 /**
@@ -18,6 +19,7 @@ const QrRedirect = () => {
   const target = useMemo(() => qrRedirectTarget(code), [code]);
 
   useEffect(() => {
+    if (isInternalDevice()) return; // owner devices are not scans
     const raw = (code ?? "").slice(0, 120);
     pushEvent("qr_scan", {
       qr_code: raw,

@@ -1,3 +1,4 @@
+import { isInternalDevice } from "@/lib/internalDevice";
 import "@/styles/route-surfaces.css";
 import { leadEventId, metaBrowserIds, metaTags, metaTrack } from '@/lib/metaPixel';
 import HeardFromField from '@/components/HeardFromField';
@@ -39,7 +40,7 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
   const [err, setErr] = useState<string | null>(null);
   const set = (k: keyof ConfigState, v: unknown) => onChange({ ...state, [k]: v });
   useEffect(() => {
-    if (!/\S+@\S+\.\S+/.test(state.email)) return;
+    if (!/\S+@\S+\.\S+/.test(state.email) || isInternalDevice()) return;
     const timer = setTimeout(() => { void supabase.functions.invoke('lifecycle-capture', { body: { event: 'RES_STARTED', email: state.email, phone: state.phone.replace(/\D/g, '').length >= 10 ? state.phone : undefined, first_name: state.firstName, zip: /^\d{5}$/.test(state.zip) ? state.zip : undefined, lang: language, sms_service: state.smsConsent } }); }, 1200);
     return () => clearTimeout(timer);
   }, [state.email, state.phone, state.firstName, state.zip, state.smsConsent, language]);
@@ -71,7 +72,7 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
     const { data, error } = await supabase.functions.invoke('reservation-submit', {
       body: {
         first_name: state.firstName.trim(), last_name: state.lastName.trim(), email: state.email.trim(), phone: state.phone.trim(),
-        sms_consent: state.smsConsent, services, lines, quote,
+        sms_consent: state.smsConsent, services, lines, quote, internal: isInternalDevice() || undefined,
         street: state.address.trim(), city: state.city.trim(), zip: state.zip, preferred_day: state.preferredDay,
         preferred_time: state.preferredTime, heard_from: heard, heard_other: heardOther || undefined, lang: language === 'es' ? 'es' : 'en',
         scope_acceptance_ref: acc.ref, spigot_at_parking: hasCar ? state.hasWaterSpigot : undefined,

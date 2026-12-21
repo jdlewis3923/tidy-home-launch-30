@@ -1,5 +1,6 @@
 // GTM dataLayer helper — pushes events without blocking UI
 import { useEffect, useRef } from "react";
+import { isInternalDevice } from "./internalDevice";
 
 declare global {
   interface Window {
@@ -8,6 +9,7 @@ declare global {
 }
 
 export const pushEvent = (event: string, data?: Record<string, unknown>) => {
+  if (isInternalDevice()) return; // owner devices are never counted
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event, ...data });
 };

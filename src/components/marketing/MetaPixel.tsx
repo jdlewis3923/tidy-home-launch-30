@@ -14,6 +14,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { metaReady, metaTrack } from '@/lib/metaPixel';
+import { applyInternalParam, isInternalDevice } from '@/lib/internalDevice';
 
 const PIXEL_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/meta-pixel-id`;
 
@@ -84,8 +85,11 @@ export function MetaPixel(): null {
 
   useEffect(() => {
     let cancelled = false;
+    // Owner devices never load the pixel (the link param is read here too, in case this effect runs first).
+    applyInternalParam(window.location.search);
+    if (isInternalDevice()) return;
     loadPixelId().then((id) => {
-      if (cancelled || !id) return;
+      if (cancelled || !id || isInternalDevice()) return;
       whenIdle(() => injectFbqSnippet(id));
     });
     return () => {

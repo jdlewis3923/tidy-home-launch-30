@@ -16,6 +16,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import referDesktop from "@/assets/brand/refer-homes-desktop.webp.asset.json";
 import referMobile from "@/assets/brand/refer-homes-mobile.webp.asset.json";
 import { Button } from "@/components/ui/button";
+import { isInternalDevice } from "@/lib/internalDevice";
 import { useGoogleListing, formatRating } from "@/lib/googleReviews";
 import { Stars, GoogleMark } from "@/components/reviews/ReviewBits";
 
@@ -59,6 +60,7 @@ const ReferInner = () => {
   // the bundle when this page is browsed pre-launch.
   // Scan tracking: one page_view per visit, src from the printed QR (e.g. hanger-ref).
   useEffect(() => {
+    if (isInternalDevice()) return; // owner devices are not scans
     const src = new URLSearchParams(window.location.search).get("src")?.slice(0, 60) || null;
     let sid = "";
     try { sid = sessionStorage.getItem("tidy.founding.sid") || crypto.randomUUID(); sessionStorage.setItem("tidy.founding.sid", sid); } catch { sid = "nostorage-" + Math.random().toString(36).slice(2, 12); }

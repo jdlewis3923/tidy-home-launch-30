@@ -1,3 +1,4 @@
+import { setInternalDevice } from "@/lib/internalDevice";
 /**
  * useHasRole — client-side check for an app role via the user_roles table.
  *
@@ -38,6 +39,8 @@ async function readRole(role: AppRole) {
       .eq("role", role)
       .maybeSingle();
     const result = { userId, value: !error && data?.role === role };
+    // Any device that signs in to admin is the owner's: mark it so it is never counted as a visitor.
+    if (role === "admin" && result.value) setInternalDevice(true);
     roleCache.set(role, result);
     return result;
   })().finally(() => roleRequests.delete(role));
