@@ -39,7 +39,7 @@ const Footer = () => {
           <div className="lg:col-span-5">
             <TidyLogo size="md" withBackground />
             <p className="mt-5 text-primary-foreground/65 text-sm leading-relaxed max-w-md">
-              {language === "es" ? "Limpieza del Hogar y Cuidado de la Grama en una sola membresía. Servimos Pinecrest, Kendall y Kendall West." : "House Cleaning and Lawn Care on one Membership. Serving Pinecrest, Kendall and Kendall West."}
+              {language === "es" ? "Casa. Grama. Carro. Una sola membresía. Servimos Pinecrest, Kendall y Kendall West." : "Home. Lawn. Car. One membership. Serving Pinecrest, Kendall and Kendall West."}
             </p>
 
             {/* Service-area chips */}
@@ -126,7 +126,7 @@ const Footer = () => {
             <ul className="space-y-3 text-sm text-primary-foreground/60">
               <li><a href="#how-it-works" className="hover:text-primary-foreground transition-colors">{t("How It Works")}</a></li>
               <li><a href="#faq" className="hover:text-primary-foreground transition-colors">{t("FAQ")}</a></li>
-              <li className="text-primary-foreground/45">{t("Service Areas")}: {t("Kendall & Pinecrest")}</li>
+              <li className="text-primary-foreground/45">{t("Service Areas")}: {t("Pinecrest, Kendall & Kendall West")}</li>
               <li><Link to="/terms" className="hover:text-primary-foreground transition-colors">{t("Terms of Service")}</Link></li>
               <li><Link to="/privacy" className="hover:text-primary-foreground transition-colors">{t("Privacy Policy")}</Link></li>
               <li><Link to="/service-guarantee" className="hover:text-primary-foreground transition-colors">{language === "es" ? "Garantía de Servicio" : "Service Guarantee"}</Link></li>

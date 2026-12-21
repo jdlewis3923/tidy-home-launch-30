@@ -111,7 +111,7 @@ const BundleInner = () => {
   return (
     <div className="offer-page art min-h-screen bg-background flex flex-col">
       <SeoHead
-        title={t("Bundle Your Services in Pinecrest + Kendall | Tidy Home Concierge")}
+        title={t("Bundle Your Services in Pinecrest, Kendall & Kendall West | Tidy Home Concierge")}
         description={t(
           "One flat price set by the size of your home, lawn or vehicle. Hold two or more services and you pick one free premium add-on every month — Pinecrest, Kendall and Kendall West (33156, 33183, 33186).",
         )}

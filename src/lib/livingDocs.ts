@@ -34,7 +34,7 @@ const GIFT_MAX = 55;
 
 type Svc = "cleaning" | "lawn" | "car";
 const SVC_NAME: Record<Svc, [string, string]> = {
-  cleaning: ["House Cleaning", "Limpieza del hogar"], lawn: ["Lawn Care", "Cuidado de la grama"], car: ["Car Care", "Cuidado del Auto"],
+  cleaning: ["House Cleaning", "Limpieza del hogar"], lawn: ["Lawn Care", "Cuidado de la grama"], car: ["Car Care", "Cuidado del carro"],
 };
 const ADDON_SVC: Record<Svc, AddonService> = { cleaning: "cleaning", lawn: "lawn", car: "detailing" };
 const SCOPE_SVC: Record<Svc, ScopeService[]> = { cleaning: ["cleaning"], lawn: ["lawn"], car: ["car_wash", "car_detail"] };
@@ -283,7 +283,7 @@ function addonPricing(svc: Svc): DocDef {
           t(`Bundling is a gift, never a discount: 2 services = 1 free premium add-on a month (${$(GIFT_MAX)} or under), 3 services = 2.`, `Los paquetes son un regalo, nunca un descuento: 2 servicios = 1 adicional premium gratis al mes (${$(GIFT_MAX)} o menos), 3 servicios = 2.`),
           t("Gifted add-ons still pay the Pro 40%.", "Los adicionales regalados igual pagan 40% al Pro."),
           t(`Referral: give ${$(REFERRAL_BONUS_CENTS / 100)} / get ${$(REFERRAL_BONUS_CENTS / 100)}, plus ${$(REFERRAL_MONTHLY_CENTS / 100)} every month they stay, up to ${REFERRAL_MONTHLY_MAX} months. Credits apply to the membership, never cash.`, `Referidos: regala ${$(REFERRAL_BONUS_CENTS / 100)} / recibe ${$(REFERRAL_BONUS_CENTS / 100)}, más ${$(REFERRAL_MONTHLY_CENTS / 100)} cada mes que se queden, hasta ${REFERRAL_MONTHLY_MAX} meses. Los créditos se aplican a la membresía, nunca en efectivo.`),
-          ...(svc === "car" ? [t(`Car Wash Add-On: ${([1, 2, 3] as const).map((s) => `${$(CAR_WASH_PRICES[s][1])}/${$(CAR_WASH_PRICES[s][2])}`).join(" · ")} a month for 1/2 washes.`, `Lavado de auto adicional: ${([1, 2, 3] as const).map((s) => `${$(CAR_WASH_PRICES[s][1])}/${$(CAR_WASH_PRICES[s][2])}`).join(" · ")} al mes por 1/2 lavados.`)] : []),
+          ...(svc === "car" ? [t(`Car Wash Add-On: ${([1, 2, 3] as const).map((s) => `${$(CAR_WASH_PRICES[s][1])}/${$(CAR_WASH_PRICES[s][2])}`).join(" · ")} a month for 1/2 washes.`, `Lavado del carro adicional: ${([1, 2, 3] as const).map((s) => `${$(CAR_WASH_PRICES[s][1])}/${$(CAR_WASH_PRICES[s][2])}`).join(" · ")} al mes por 1/2 lavados.`)] : []),
         ]))];
     },
   };
@@ -368,7 +368,7 @@ export const LIVING_DOCS: DocDef[] = [
   {
     slug: "hiring-playbook", category: "HR", title: ["Interview guide and hiring playbook", "Guía de entrevista y proceso de contratación"],
     build: (_s, l) => { const t = T(l); return [sec(t("The 8-stage hiring order", "Las 8 etapas de contratación"), list(["applied", "screened", "proof", "agreement", "ins_quote", "background", "insured", "active"].map((s, i) => `${i + 1}. ${({ applied: t("Applied", "Aplicó"), screened: t("Phone screen", "Llamada"), proof: t("Equipment proof", "Prueba de equipo"), agreement: t("Agreement signed digitally", "Acuerdo firmado digitalmente"), ins_quote: t("Insurance quote", "Cotización de seguro"), background: t("Background check", "Verificación de antecedentes"), insured: t("Insurance on file", "Seguro registrado"), active: t("Active", "Activo") } as Record<string, string>)[s]}`))),
-      sec(t("In-person conversation", "Conversación en persona"), list([t("Gauge interest, check equipment, sign if suitable, and show the Pro app.", "Ver interés, revisar equipo, firmar si encaja y mostrar la app del Pro."), t("The W-9 is signed once, in Connecteam on signing day, with the agreement.", "El W-9 se firma una sola vez, en Connecteam el día de la firma, junto con el acuerdo."), t("Kit: vests, photo ID badge and car door magnets, all required on the job.", "Kit: chalecos, credencial con foto e imanes para el auto, todos obligatorios en el trabajo.")]))]; },
+      sec(t("In-person conversation", "Conversación en persona"), list([t("Gauge interest, check equipment, sign if suitable, and show the Pro app.", "Ver interés, revisar equipo, firmar si encaja y mostrar la app del Pro."), t("The W-9 is signed once, in Connecteam on signing day, with the agreement.", "El W-9 se firma una sola vez, en Connecteam el día de la firma, junto con el acuerdo."), t("Kit: vests, photo ID badge and car door magnets, all required on the job.", "Kit: chalecos, credencial con foto e imanes para el carro, todos obligatorios en el trabajo.")]))]; },
   },
   {
     slug: "pro-intake", category: "Onboarding", title: ["Pro intake and kit order", "Ficha del Pro y pedido del kit"],

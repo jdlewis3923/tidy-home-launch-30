@@ -12,7 +12,7 @@ const config: ServiceLandingConfig = {
   serviceSlug: "lawn-care",
   signupServiceParam: "lawn",
   eyebrow: "Lawn Care",
-  h1: "Lawn Care in Pinecrest & Kendall",
+  h1: "Lawn Care in Pinecrest, Kendall & Kendall West",
   subhead:
     "Reliable lawn care, done right every time. Mow, edge, blow.",
   intentConfirm:
@@ -104,7 +104,7 @@ const config: ServiceLandingConfig = {
     },
     {
       q: "What's your service area?",
-      a: "We serve Pinecrest and Kendall only. We are not currently serving other areas.",
+      a: "We serve Pinecrest (33156), Kendall (33183) and Kendall West (33186).",
     },
     {
       q: "What's actually included in a visit?",
@@ -129,7 +129,7 @@ const config: ServiceLandingConfig = {
     targetServices: "lawn,cleaning",
   },
   seo: {
-    title: "Lawn Care in Pinecrest + Kendall | Tidy Home Concierge",
+    title: "Lawn Care in Pinecrest, Kendall & Kendall West | Tidy Home Concierge",
     description:
       "Lawn care in Pinecrest and Kendall (33156, 33183, 33186). Mow, edge, blow. Plans from $45 a month. The same Tidy Pro for each service, every visit. No contracts. Book in about 2 minutes.",
     canonical: "https://jointidy.co/lawn-care",

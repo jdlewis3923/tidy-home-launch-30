@@ -21,7 +21,7 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 
 type Line = { service: "cleaning" | "lawn" | "detailing"; size: number | string; cadence: "monthly" | "biweekly" | "weekly" | null; monthly: number };
 type View = { ok: boolean; status: string; first_name: string; email: string; lang: string; zip: string; street: string; services: Line["service"][]; lines: Line[]; monthly_cents: number; needs_email?: boolean };
-const NAME: Record<Line["service"], [string, string]> = { cleaning: ["House Cleaning", "Limpieza del hogar"], lawn: ["Lawn Care", "Cuidado de la grama"], detailing: ["Car Care", "Cuidado del auto"] };
+const NAME: Record<Line["service"], [string, string]> = { cleaning: ["House Cleaning", "Limpieza del hogar"], lawn: ["Lawn Care", "Cuidado de la grama"], detailing: ["Car Care", "Cuidado del carro"] };
 
 export default function ReservePhoneConfirm() {
   const { token = "" } = useParams();

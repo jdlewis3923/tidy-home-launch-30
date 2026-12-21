@@ -17,15 +17,15 @@ export const UTILITY_USE = {
   },
   es: {
     carAcceptance: "Leí lo que incluye y no incluye, y entiendo que al reservar, mi Pro usará la llave de agua exterior y el tomacorriente exterior de mi casa.",
-    waterQuestion: "¿Tu casa tiene una llave de agua exterior cerca de donde se estaciona el auto?",
-    outletQuestion: "¿Tu casa tiene un tomacorriente exterior cerca de donde se estaciona el auto?",
+    waterQuestion: "¿Tu casa tiene una llave de agua exterior cerca de donde se estaciona el carro?",
+    outletQuestion: "¿Tu casa tiene un tomacorriente exterior cerca de donde se estaciona el carro?",
     waterHelp: "Tu Pro la usará durante cada visita. Elige No solo si tu casa no tiene una.",
     help: "Tu Pro lo usará durante cada visita. Elige No solo si tu casa no tiene uno.",
     noWater: "Entendido — tu Pro traerá agua para las casas sin llave de agua exterior.",
     noOutlet: "Entendido — esta casa no tiene tomacorriente exterior.",
     heading: "Agua y electricidad",
     conditions: [
-      "El uso del agua y la electricidad es una condición de la reserva. Para el cuidado del auto y el lavado de auto adicional, tu Pro usará la llave de agua exterior y el tomacorriente exterior de tu casa si los tiene. Para la limpieza del hogar, tu Pro usará el agua y la electricidad de tu casa durante cada visita.",
+      "El uso del agua y la electricidad es una condición de la reserva. Para el cuidado del carro y el lavado del carro adicional, tu Pro usará la llave de agua exterior y el tomacorriente exterior de tu casa si los tiene. Para la limpieza del hogar, tu Pro usará el agua y la electricidad de tu casa durante cada visita.",
       "Elige No solo si tu casa realmente no tiene una llave de agua exterior o un tomacorriente exterior. Para las casas sin llave de agua exterior, tu Pro trae agua.",
       "Si tu casa tiene una llave de agua exterior o un tomacorriente exterior pero indicas No o bloqueas el acceso, tu Pro lo registra en el Reporte de Visita y Tidy te contacta. La visita sigue contando como usada.",
     ],

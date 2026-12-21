@@ -8,7 +8,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
   serviceSlug: "car-detailing",
   signupServiceParam: "detailing",
   eyebrow: "Car Care",
-  h1: "Car Care in Pinecrest & Kendall",
+  h1: "Car Care in Pinecrest, Kendall & Kendall West",
   subhead: "Shine Wash — 2 maintenance hand washes a month, inside and out.",
   intentConfirm: "The same Tidy Pro for each service, every visit. Locked monthly price. Cancel anytime.",
   systemBridge: "Tidy isn't just car care — it's a system for your entire home.",
@@ -95,7 +95,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
     },
     {
       q: "What's your service area?",
-      a: "We serve Pinecrest and Kendall only. We are not currently serving other areas.",
+      a: "We serve Pinecrest (33156), Kendall (33183) and Kendall West (33186).",
     },
     {
       q: "What's actually included?",
@@ -124,7 +124,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
     targetServices: "detailing,cleaning",
   },
   seo: {
-    title: "Car Care in Pinecrest + Kendall | Tidy Home Concierge",
+    title: "Car Care in Pinecrest, Kendall & Kendall West | Tidy Home Concierge",
     description:
       "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). Shine Wash: 2 hand washes a month, inside and out, from $89/mo. Reserve in about 2 minutes.",
     canonical: "https://jointidy.co/car-detailing",

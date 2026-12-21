@@ -12,7 +12,7 @@ const config: ServiceLandingConfig = {
   serviceSlug: "house-cleaning",
   signupServiceParam: "cleaning",
   eyebrow: "House Cleaning",
-  h1: "House Cleaning in Pinecrest & Kendall",
+  h1: "House Cleaning in Pinecrest, Kendall & Kendall West",
   subhead:
     "Professional house cleaning, handled for you. Weekly, biweekly, or monthly.",
   intentConfirm:
@@ -102,7 +102,7 @@ const config: ServiceLandingConfig = {
     },
     {
       q: "What's your service area?",
-      a: "Pinecrest and Kendall only. We're not currently serving other areas.",
+      a: "We serve Pinecrest (33156), Kendall (33183) and Kendall West (33186).",
     },
     {
       q: "What's actually included in a visit?",
@@ -127,7 +127,7 @@ const config: ServiceLandingConfig = {
     targetServices: "cleaning,lawn",
   },
   seo: {
-    title: "House Cleaning + Deep Clean Add-On | Pinecrest & Kendall | Tidy",
+    title: "House Cleaning + Deep Clean Add-On | Pinecrest, Kendall & Kendall West | Tidy",
     description:
       "Recurring house cleaning in Pinecrest and Kendall with a size-priced deep clean add-on for members. Weekly plans include a quarterly deep clean. No one-time cleans without a plan.",
     canonical: "https://jointidy.co/house-cleaning",

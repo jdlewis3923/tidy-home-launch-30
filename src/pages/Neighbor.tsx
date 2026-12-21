@@ -233,7 +233,7 @@ const Neighbor = () => {
                 {heroHeadline}
               </h1>
               <p className="mt-4 text-[17px] font-semibold leading-snug text-white md:text-xl">
-                {t("Home cleaning and lawn care on one plan. One flat monthly price.")}
+                {t("Your house, your lawn and your car on one membership. One flat monthly price.")}
               </p>
               {isFull ? (
                 <button
@@ -299,7 +299,7 @@ const Neighbor = () => {
                 {t(ENTRY_PRICE_COPY)} · {t("No contract. Cancel anytime.")}
               </p>
               <p className="mt-1 text-[15px] font-medium text-white/85" data-testid="neighbor-first-visits">{FIRST_VISITS_LINE[lang]}</p>
-              <FiveStarBand neighborhoods={neighborhood ?? t("Pinecrest and Kendall")} />
+              <FiveStarBand neighborhoods={neighborhood ?? t("Pinecrest, Kendall and Kendall West")} />
             </div>
           </div>
         </section>

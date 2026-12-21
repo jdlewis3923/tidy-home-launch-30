@@ -74,7 +74,7 @@ export default function Account() {
   return (
     <CheckoutShell current={0} labels={null} backTo="/dashboard"
       title={language === "es" ? "Tu cuenta y extras" : "Your account & extras"}
-      subtitle={language === "es" ? "Tus datos, extras gratis y el lavado de auto, en un solo lugar." : "Your details, free add-ons and Car Wash Add-On, in one place."}>
+      subtitle={language === "es" ? "Tus datos, extras gratis y el lavado del carro, en un solo lugar." : "Your details, free add-ons and Car Wash Add-On, in one place."}>
       <section>
 
         <nav className="mt-6 flex flex-wrap gap-4 border-y border-border py-4" aria-label={t('Account')}>

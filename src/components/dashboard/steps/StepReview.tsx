@@ -17,7 +17,7 @@ export default function StepReview({ state, onEdit, onEditDetails }: Props) {
   const catalog = useAddonCatalog();
   const launchCfg = useLaunchConfig();
   const founding = state.foundingMember === true;
-  const names = es ? { cleaning: 'Limpieza del Hogar', lawn: 'Cuidado de la Grama', detailing: 'Cuidado del Auto' } : { cleaning: 'House Cleaning', lawn: 'Lawn Care', detailing: 'Car Care' };
+  const names = es ? { cleaning: 'Limpieza del Hogar', lawn: 'Cuidado de la Grama', detailing: 'Cuidado del carro' } : { cleaning: 'House Cleaning', lawn: 'Lawn Care', detailing: 'Car Care' };
   const cadences = es ? { monthly: 'Una vez al mes', biweekly: 'Cada 2 semanas', weekly: 'Cada semana' } : { monthly: 'Once a month', biweekly: 'Every 2 weeks', weekly: 'Every week' };
   const day = es ? ({Monday:'Lunes',Tuesday:'Martes',Wednesday:'Miércoles',Thursday:'Jueves',Friday:'Viernes',Saturday:'Sábado'} as Record<string,string>)[state.preferredDay] ?? state.preferredDay : state.preferredDay;
   return <div className="space-y-4">
@@ -37,7 +37,7 @@ export default function StepReview({ state, onEdit, onEditDetails }: Props) {
     </section>
     {founding && <section className="checkout-card checkout-membership"><Star aria-hidden /><div><h2 className="text-sm font-bold">{es ? 'Membresía' : 'Membership'}</h2><h3 className="mt-1 text-xs font-semibold">{es ? 'Beneficios de miembro fundador' : 'Founding Member Benefits'}</h3><p>{es ? 'Precio fijo de por vida · Adicional gratis en la visita 1 · Primera visita perfecta o gratis' : "Price locked for life · Free add-on on visit 1 · First visit perfect or it's free"}</p></div></section>}
     {(state.addOns.length > 0 || pricing.carWashSubtotal > 0 || pricing.freeAddons > 0) && <section className="checkout-card space-y-3 text-sm">
-      {pricing.carWashSubtotal > 0 && <div className="flex justify-between gap-3"><span>{es ? 'Lavado de auto adicional' : 'Car Wash Add-On'}</span><strong>${pricing.carWashSubtotal.toFixed(2)}/{es ? 'mes' : 'mo'}</strong></div>}
+      {pricing.carWashSubtotal > 0 && <div className="flex justify-between gap-3"><span>{es ? 'Lavado del carro adicional' : 'Car Wash Add-On'}</span><strong>${pricing.carWashSubtotal.toFixed(2)}/{es ? 'mes' : 'mo'}</strong></div>}
       {state.addOns.map(key => { const a = catalog.data?.find(a => a.addon_key === key); return <div className="flex justify-between gap-3" key={key}><span>{es ? a?.display_name_es ?? a?.display_name : a?.display_name}<small className="block text-muted-foreground">{es ? 'Solo la primera visita' : 'First visit only'}</small></span><strong>${(state.addonPrices?.[key] ?? (a?.price_cents ?? 0) / 100).toFixed(2)}</strong></div>; })}
       {pricing.freeAddons > 0 && <p className="text-xs text-muted-foreground">{es ? `${pricing.freeAddons} adicional premium gratis cada mes` : `${pricing.freeAddons} free premium add-on${pricing.freeAddons > 1 ? 's' : ''} every month`}</p>}
     </section>}

@@ -28,7 +28,7 @@ export const SHOT_LIST: Record<string, { label: string; shots: Shot[] }> = {
     ],
   },
   car: {
-    label: "Car care / Cuidado del auto",
+    label: "Car care / Cuidado del carro",
     shots: [
       ["Driver side, full car", "Lado del conductor, auto completo"],
       ["Passenger side, full car", "Lado del pasajero, auto completo"],

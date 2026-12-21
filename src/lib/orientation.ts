@@ -93,10 +93,10 @@ export const CONNECTEAM_BLOCKS: OrientationBlock[] = [
 export const carCareLive: boolean = true;
 export const CAR_CARE_BLOCKS: { pay: OrientationBlock[]; job: OrientationBlock[] } = {
   pay: [
-    { title:"Car care pay", esTitle:"Pago de cuidado del auto", body:"Car wash: $22 / $26 / $34 for a sedan / SUV / truck, 3-row or van. Full detail: $100 / $115 / $160.", es:"Lavado de auto: $22 / $26 / $34 para sedán / SUV / camioneta, de 3 filas o van. Limpieza completa del auto: $100 / $115 / $160.", service:"car" },
+    { title:"Car care pay", esTitle:"Pago de cuidado del carro", body:"Car wash: $22 / $26 / $34 for a sedan / SUV / truck, 3-row or van. Full detail: $100 / $115 / $160.", es:"Lavado del carro: $22 / $26 / $34 para sedán / SUV / camioneta, de 3 filas o van. Limpieza completa del auto: $100 / $115 / $160.", service:"car" },
   ],
   job: [
-    { title:"Car care scope", esTitle:"Servicios de cuidado del auto incluidos", body:"", es:"", service:"car" },
+    { title:"Car care scope", esTitle:"Servicios de cuidado del carro incluidos", body:"", es:"", service:"car" },
     { title:"Wheels and tires", esTitle:"Ruedas y neumáticos", body:"Wash: clean wheel faces and tires, and dress tires. Full detail: also clean wheel wells.", es:"Lavado: limpia las caras de los rines y las llantas, y abrillanta las llantas. Detallado completo: limpia también los guardafangos interiores.", pair:"C1", service:"car" },
     { title:"Paint and glass", esTitle:"Pintura y vidrios", body:"Water spots are unfinished work.", es:"Si quedan manchas de agua, el trabajo no está terminado.", pair:"C2", service:"car" },
     { title:"Carpets and seats", esTitle:"Alfombras y asientos", body:"Remove, shake out and vacuum floor mats. Do not move or bag belongings or remove child seats. Vacuum the cargo area only when empty.", es:"Saca, sacude y aspira los tapetes. No muevas ni embolses pertenencias ni retires sillas infantiles. Aspira el área de carga solo si está vacía.", pair:"C3", service:"car" },
@@ -105,7 +105,7 @@ export const CAR_CARE_BLOCKS: { pay: OrientationBlock[]; job: OrientationBlock[]
 };
 const CAR_PAY = carCareLive ? CAR_CARE_BLOCKS.pay : [];
 const CAR_JOB = carCareLive ? CAR_CARE_BLOCKS.job : [];
-const CAR_PAUSED = carCareLive ? ["", ""] : ["Car care is paused for now; Tidy will tell you before it starts. ", "El cuidado del auto está en pausa por ahora; Tidy te avisará antes de que comience. "];
+const CAR_PAUSED = carCareLive ? ["", ""] : ["Car care is paused for now; Tidy will tell you before it starts. ", "El cuidado del carro está en pausa por ahora; Tidy te avisará antes de que comience. "];
 /** A Pro record's service text → the deck service; anything else (or none) shows every slide. */
 export const orientationService = (raw?: string | null): OrientationService | null => raw === "cleaning" || raw === "lawn" ? raw : raw === "car_care" || raw === "car" ? "car" : null;
 /** Slides tagged for another service are left out; untagged slides are for everyone. */

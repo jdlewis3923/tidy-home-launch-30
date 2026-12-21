@@ -15,7 +15,7 @@ const NeighborhoodTrust = () => {
       <div className="max-w-4xl mx-auto">
         <Reveal className="text-center mb-8">
           <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-            {t("Built for Pinecrest + Kendall.")}
+            {t("Built for Pinecrest, Kendall & Kendall West.")}
           </h2>
           <p className="text-sm md:text-base text-text-mid mt-3 max-w-2xl mx-auto leading-relaxed">
             {t("We serve these three neighborhoods only — so your Pro is local, on-time, and never stuck in traffic.")}

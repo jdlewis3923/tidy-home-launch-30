@@ -23,7 +23,7 @@ type Copy = { en: string; es: string };
 export const NAV_ITEMS: { label: Copy; to: string; soon?: boolean }[] = [
   { label: { en: "House Cleaning", es: "Limpieza del Hogar" }, to: "/house-cleaning" },
   { label: { en: "Lawn Care", es: "Cuidado de la Grama" }, to: "/lawn-care" },
-  { label: { en: "Car Care", es: "Cuidado del Auto" }, to: "/car-detailing", soon: true },
+  { label: { en: "Car Care", es: "Cuidado del carro" }, to: "/car-detailing", soon: true },
   { label: { en: "How it works", es: "Cómo funciona" }, to: "/#how-it-works" },
   { label: { en: "Tidy difference", es: "La diferencia Tidy" }, to: "/#tidy-difference" },
 ];

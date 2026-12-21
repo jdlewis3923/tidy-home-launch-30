@@ -160,9 +160,9 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   const lead = config.serviceSlug === "lawn-care" ? "lawn" : config.serviceSlug === "house-cleaning" ? "cleaning" : null;
   const carLater = !useCarBooking() && !lead;
   const services = GROUP_SCOPES[groupsFor([config.signupServiceParam])[0]];
-  const includedRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "included" && row.service !== "cleaning_deep_clean");
+  const includedRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "included" && row.service !== "cleaning_deep_clean" && row.service !== "car_detail").filter((row, i, all) => all.findIndex(r => txt(r, "en") === txt(row, "en")) === i);
   // One line per add-on: the quarterly list repeats the same add-ons, and Deep Clean items have their own card.
-  const addonRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "add_on" && row.service !== "cleaning_deep_clean" && !row.group_en);
+  const addonRows = (scope.data ?? []).filter(row => services.includes(row.service) && row.section === "add_on" && row.service !== "cleaning_deep_clean" && !row.group_en).filter((row, i, all) => all.findIndex(r => txt(r, "en") === txt(row, "en")) === i);
   const includedText = includedRows.map(row => txt(row, language)).join(" ");
   const faqs = config.faqs.map(item => ({q: t(item.q), a: item.q.startsWith("What's actually included") ? includedText : t(item.a)}));
   // Fires view_pricing once per pageview when the plan cards scroll into view.
@@ -503,7 +503,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mt-3">
               {/* "Trusted" is unsupportable — we have zero customers. The ZIP
                   list is capped at 3 places per page, so use the area name. */}
-              {t("Built for Kendall & Pinecrest")}
+              {t("Built for Pinecrest, Kendall & Kendall West")}
             </h2>
 
           </Reveal>

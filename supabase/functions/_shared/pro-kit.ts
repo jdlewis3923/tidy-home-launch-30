@@ -39,7 +39,7 @@ export type KitItem = {
 export const KIT_SERVICE_LABEL: Record<KitServiceKey, { en: string; es: string }> = {
   cleaning: { en: "House cleaning", es: "Limpieza del hogar" },
   lawn: { en: "Lawn care", es: "Cuidado de la grama" },
-  car: { en: "Car care", es: "Cuidado del Auto" },
+  car: { en: "Car care", es: "Cuidado del carro" },
 };
 
 const BADGE: KitItem = { en: "Photo ID badge", es: "Credencial con foto", qty: 1 };

@@ -109,7 +109,7 @@ export default function CustomerLogin() {
   const tiles = [
     { img: cleaningImg, Icon: Home, label: es ? 'Limpieza del Hogar' : 'House Cleaning', to: '/house-cleaning' },
     { img: lawnImg, Icon: Leaf, label: es ? 'Cuidado de la Grama' : 'Lawn Care', to: '/lawn-care' },
-    { img: carImg, Icon: Car, label: es ? 'Cuidado del Auto' : 'Car Care', to: '/car-detailing' },
+    { img: carImg, Icon: Car, label: es ? 'Cuidado del carro' : 'Car Care', to: '/car-detailing' },
   ];
   const trust = [
     { Icon: CalendarDays, label: es ? 'Un horario' : 'One Schedule' },
