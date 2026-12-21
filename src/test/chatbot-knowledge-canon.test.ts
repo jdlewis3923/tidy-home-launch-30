@@ -21,6 +21,7 @@ import {
   LAWN_SURCHARGE,
   PER_VISIT_PRICES,
   REFERRAL_BONUS_CENTS,
+  REFERRAL_MONTHLY_CENTS,
   SHINE_MONTHLY,
   CAR_DETAIL_ONCE_PRICES,
   SIZES,
@@ -52,6 +53,8 @@ function canonFigures(): Set<number> {
   for (const addon of ADDON_CATALOG) allowed.add(addon.price);
   for (const s of [1, 2, 3] as const) for (const n of [1, 2] as const) allowed.add(CAR_WASH_PRICES[s][n]); // Car Wash Add-On
   allowed.add(REFERRAL_BONUS_CENTS / 100); // referral: give $50 / get $50
+  allowed.add(REFERRAL_MONTHLY_CENTS / 100); // referral: $10 for each month the friend stays
+  allowed.add(REFERRAL_MONTHLY_CENTS / 100); // referral: $10 for each month the friend stays
 
   // Non-price figures that legitimately appear in the knowledge base.
   allowed.add(25); // review bonus per qualifying 5-star review
