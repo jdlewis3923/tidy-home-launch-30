@@ -84,7 +84,7 @@ const SeoHead = ({
           addressRegion: "FL",
           addressCountry: "US",
         },
-        sameAs: ["https://jointidy.co"],
+        sameAs: ["https://www.facebook.com/profile.php?id=61563166302138", "https://www.instagram.com/jointidy/", "https://www.linkedin.com/company/jointidy/", "https://nextdoor.com/page/tidy-home-services/"],
       },
     ];
 
