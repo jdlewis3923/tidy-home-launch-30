@@ -11,10 +11,10 @@ type Lang = "en" | "es";
 type Copy = Record<Lang, string>;
 
 /** The one primary button on the price step, the plan bar and the reserve form. */
-export const RESERVE_CTA: Copy = { en: "Claim my first visit — $0 today", es: "Aparta mi primera visita — $0 hoy" };
+export const RESERVE_CTA: Copy = { en: "Book my Tidy", es: "Reserva mi Tidy" };
 export const ZERO_TODAY: Copy = {
-  en: "$0 today. Nothing is charged until you confirm, about a week before your first visit.",
-  es: "$0 hoy. No se cobra nada hasta que confirmes, cerca de una semana antes de tu primera visita.",
+  en: "Now booking in Pinecrest, Kendall and Kendall West. $0 today, no card.",
+  es: "Ya estamos reservando en Pinecrest, Kendall y Kendall West. $0 hoy, sin tarjeta.",
 };
 export const BAR_TRUST: Copy = { en: "No card · Cancel anytime · 48-hr redo guarantee", es: "Sin tarjeta · Cancela cuando quieras · Garantía de 48 h" };
 /** A factual dollar-value comparison between gifts; never "best". */
@@ -52,13 +52,27 @@ export function scarcityLine(left: number | null, cap: number, zip: string, lang
 /** Three questions on the price step; the answers repeat the site FAQ and the confirmation wording, no new promises. */
 export const PRICE_FAQ: { id: string; q: Copy; a: Copy }[] = [
   { id: "charged", q: { en: "When am I charged?", es: "¿Cuándo me cobran?" },
-    a: { en: "Reserving takes no card. Nothing is charged until you confirm, about a week before your first visit. Your first month is charged when you confirm, then on the same date each month.",
-      es: "Reservar no requiere tarjeta. No se cobra nada hasta que confirmes, cerca de una semana antes de tu primera visita. Tu primer mes se cobra cuando confirmas y luego en la misma fecha cada mes." } },
+    a: { en: "Booking takes no card. Tidy Customer Care confirms your first visit day, and you confirm your plan 48 hours before it. Nothing is charged until after your first visit, then on the same date each month.",
+      es: "Reservar no requiere tarjeta. Tidy Customer Care confirma el día de tu primera visita y tú confirmas tu plan 48 horas antes. No se cobra nada hasta después de tu primera visita, y luego en la misma fecha cada mes." } },
   { id: "cancel", q: { en: "Can I cancel?", es: "¿Puedo cancelar?" },
     a: { en: "Yes. No contract. Tidy is month to month: skip a visit with 48 hours' notice, pause your plan for up to 60 days, or cancel anytime.",
       es: "Sí. Sin contrato. Tidy es mes a mes: omite una visita avisando con 48 horas, pausa tu plan hasta 60 días o cancela cuando quieras." } },
   { id: "who", q: WHO_COMES.q, a: WHO_COMES.a },
 ];
+
+/** Last booking step (owner, Dec 21 2026): preferred first-visit day and arrival window. Still no card. */
+export const BOOKING_STEP = {
+  lead: { en: "Pick your preferred day and arrival window. Tidy Customer Care confirms your first visit by text.", es: "Elige tu día y horario preferido. Tidy Customer Care te confirma tu primera visita por texto." } as Copy,
+  pending: { en: "Tidy Customer Care will confirm your day.", es: "Tidy Customer Care confirmará tu día." } as Copy,
+  window: { en: "Arrival window", es: "Horario de llegada" } as Copy,
+};
+export const BOOKING_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+/** Weekday numbers from the coverage lookup (1 = Monday … 6 = Saturday) as day names, in week order. Anything else is ignored. */
+export function coveredDayNames(weekdays: readonly number[]): string[] {
+  return BOOKING_WEEKDAYS.filter((_, i) => weekdays.includes(i + 1));
+}
+/** A saved choice survives only while that day is still offered. */
+export const keepCoveredDay = (day: string, offered: readonly string[]) => (offered.includes(day) ? day : "");
 
 /** Reserve form. */
 export const RESERVE_FORM = {
@@ -72,10 +86,10 @@ export const RESERVE_FORM = {
   nextTitle: { en: "What happens next", es: "Qué sigue" } as Copy,
   summary: { en: "No charge today · 48-hour Service Guarantee", es: "Sin cargo hoy · Garantía de Servicio de 48 horas" } as Copy,
 };
-/** At most three short lines above the Reserve button. */
+/** At most three short lines above the Book button. */
 export const nextSteps = (lang: Lang): string[] => lang === "es"
-  ? ["Tu lugar queda reservado. Gratis, sin tarjeta.", "Tú apruebas tu precio final. No se cobra nada antes de que confirmes.", FIRST_VISITS_LINE.es]
-  : ["Your spot is held. Free, no card.", "You approve your final price. Nothing is charged before you confirm.", FIRST_VISITS_LINE.en];
+  ? ["Ya estás reservado. Gratis, sin tarjeta.", "Tú apruebas tu precio final. No se cobra nada hasta después de tu primera visita.", FIRST_VISITS_LINE.es]
+  : ["You're booked. Free, no card.", "You approve your final price. Nothing is charged until after your first visit.", FIRST_VISITS_LINE.en];
 
 /** Customer Care picks up Monday to Saturday, 8 AM to 6 PM Eastern (the hours shown across the site); outside those hours the Call button becomes a text button. */
 export const CARE_OPEN_HOUR = 8, CARE_CLOSE_HOUR = 18;
@@ -102,7 +116,7 @@ export const CONTACT = {
     monday: { en: "Text us — we reply Monday by 8 AM", es: "Escríbenos — respondemos el lunes antes de las 8 AM" } as Copy,
   },
   textShort: { en: "Text us", es: "Escríbenos" } as Copy,
-  questions: { en: "Questions before you reserve?", es: "¿Preguntas antes de reservar?" } as Copy,
+  questions: { en: "Questions before you book?", es: "¿Preguntas antes de reservar?" } as Copy,
 };
 
 /** "Hold my price for 7 days": mobile number only, one tap, consent wording beside the button. */
@@ -127,13 +141,13 @@ export const SECTION = {
   included: { eyebrow: { en: "What's included", es: "Qué incluye" } as Copy, title: { en: "In every visit", es: "En cada visita" } as Copy },
   pros: { eyebrow: { en: "The Tidy standard", es: "El estándar Tidy" } as Copy, title: { en: "Who comes to your home", es: "Quién llega a tu hogar" } as Copy },
   reviews: { eyebrow: { en: "Google reviews", es: "Reseñas de Google" } as Copy, title: { en: "In their words", es: "En sus palabras" } as Copy },
-  faq: { eyebrow: { en: "Questions", es: "Preguntas" } as Copy, title: { en: "Before you reserve", es: "Antes de reservar" } as Copy },
+  faq: { eyebrow: { en: "Questions", es: "Preguntas" } as Copy, title: { en: "Before you book", es: "Antes de reservar" } as Copy },
 };
 
 /** Giveaway visitors (src starts "giveaway"): slim banner on every step until they reserve, and the entry line on the confirmation. */
 export const isGiveawaySrc = (src?: string | null) => /^giveaway/i.test((src ?? "").trim());
 export const GIVEAWAY = {
-  banner: { en: "You're one step from entering the giveaway. Reserving your founding spot is free and is your entry.", es: "Estás a un paso de participar en el sorteo. Reservar tu lugar de fundador es gratis y es tu entrada." } as Copy,
+  banner: { en: "You're one step from entering the giveaway. Booking your founding spot is free and is your entry.", es: "Estás a un paso de participar en el sorteo. Reservar tu lugar de fundador es gratis y es tu entrada." } as Copy,
   rules: { en: "Rules", es: "Reglas" } as Copy,
   rulesHref: "/giveaway/index.html",
   entered: { en: "You're entered. Winner drawn January 5.", es: "Ya estás participando. El ganador se anuncia el 5 de enero." } as Copy,
@@ -160,7 +174,7 @@ export function priceScarcityLine(a: { on: boolean; claimed: number | null; cap:
   if (left === 0) return null;
   return (a.on ? foundingOpenLine(a.claimed, a.zip, a.lang) : null) ?? spotsLeftLine(left, a.zip, a.lang);
 }
-export const RATE_LOCK: Copy = { en: "Your founding rate never goes up. No card to reserve.", es: "Tu tarifa de fundador nunca sube. No necesitas tarjeta para reservar." };
+export const RATE_LOCK: Copy = { en: "Your founding rate never goes up. No card to book.", es: "Tu tarifa de fundador nunca sube. No necesitas tarjeta para reservar." };
 
 /**
  * Paid giveaway-ad visitors (src starts "giveaway-ad" or "meta") enter the giveaway until the draw closes (Jan 5, Eastern).

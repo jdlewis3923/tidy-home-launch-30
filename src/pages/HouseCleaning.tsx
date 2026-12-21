@@ -19,8 +19,8 @@ const config: ServiceLandingConfig = {
     "The same Tidy Pro for each service, every visit. Locked monthly price. Cancel anytime.",
   systemBridge:
     "Tidy isn't just cleaning — it's a system for your entire home.",
-  ctaPrimaryLabel: "Reserve your spot",
-  ctaPlanLabel: "Reserve your spot",
+  ctaPrimaryLabel: "Book my Tidy",
+  ctaPlanLabel: "Book my Tidy",
   priceAnchor: "From $139 a month",
   stickyLabel: "House Cleaning · from $139 a month",
   savingsCallout:

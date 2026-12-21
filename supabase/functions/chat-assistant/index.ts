@@ -53,10 +53,9 @@ Deno.serve(async (req) => {
       const cfg = await loadLaunchConfig(supabase);
       if (cfg.global?.start_date_public !== true) {
         launchFacts = `\n\nSTART DATES (authoritative — always follow):
-- When asked when Tidy starts, say exactly: "${FIRST_VISITS_LINE.en}" In Spanish: "${FIRST_VISITS_LINE.es}" That is the only date you may give.
-- Never give, guess or confirm any other date or week, and never a payment date. A member's own first visit day: "${START_PENDING_LINE.en}." In Spanish: "${START_PENDING_LINE.es}."
-- Car Care: "${CAR_OPENS_LINE.en}." In Spanish: "${CAR_OPENS_LINE.es}."
-- Reservations made now are free; we confirm the day, window and Tidy Pro and set up payment before the first visit.`;
+- When asked when Tidy starts, say exactly: "${FIRST_VISITS_LINE.en}" In Spanish: "${FIRST_VISITS_LINE.es}"
+- Never give, guess or confirm any start date, visit date or week, and never a payment date, for any service including car care. A member's own first visit day: "${START_PENDING_LINE.en}." In Spanish: "${START_PENDING_LINE.es}."
+- Booking is free with no card. The member picks a preferred day and arrival window; Tidy Customer Care confirms the first visit by text. The card is added 48 hours before that visit and nothing is charged until after the first visit.`;
       } else
       launchFacts = `\n\nLAUNCH DATES (authoritative — always use these):
 - House cleaning: founding/door-hanger reservations start the week of ${fmtLaunchDate(cfg.cleaning?.first_visit_date)}. Direct bookings can start ${fmtLaunchDate((cfg.cleaning as any)?.soft_start_date)} on days a Tidy Pro covers your area.

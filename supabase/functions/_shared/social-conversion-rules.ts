@@ -21,7 +21,7 @@ export const CONV_SLOTS: Record<ConvChannel, { am: string; pm: string }> = {
 const BANNED = /\bnew\b(?!\s+year)|\b(launching|best|easy|easier|easiest|cheaper|cheapest|vetted|employees?|staff|coming soon|backup)\b|#1\b/i;
 const BANNED_ES = /\b(usted(es)?|c[eé]sped|jard[ií]n(es)?|pr[oó]ximamente|emplead[oa]s?|m[aá]s barat[oa]|f[aá]cil(es)?|verificad[oa]s?)\b/i;
 const EXACT_DAY = /\b(January|Jan\.?|enero)\s+\d{1,2}(?!\d)|\b\d{1,2}\s+de\s+enero\b/i;
-const START_DAY = /\b(January|Jan\.?) 11(?!\d)|\b11 de enero\b/gi;
+const START_DAY = /\bFounding (rates|pricing) ends? (January|Jan\.?) 10(?!\d)|\btarifas fundadoras terminan el 10 de enero\b/gi;
 const CAR_BOOKING = /\b(book|reserve|schedule)\b[^.\n]{0,24}\b(car care|car wash|detail\w*)\b|\b(reserva|agenda)\b[^.\n]{0,24}\b(auto|carro)\b/i;
 const LOGO_WORDS = /jointidy|tidy\s*®|home concierge/i;
 const TOKEN = /\{[A-Z_]+\}/;
@@ -50,7 +50,7 @@ export function validateConversion(posts: ConvPost[], usedImages: ReadonlySet<st
     if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date) || p.time !== CONV_SLOTS[p.channel][p.slot]) errs.push(`${id}: not on the channel's slot time`);
     if (TOKEN.test(all)) errs.push(`${id}: unfilled placeholder`);
     if (BANNED.test(p.caption) || (p.lang === 'es' && BANNED_ES.test(all))) errs.push(`${id}: banned word`);
-    if (EXACT_DAY.test(all.replace(START_DAY, ''))) errs.push(`${id}: only January 11 may be named`);
+    if (EXACT_DAY.test(all.replace(START_DAY, ''))) errs.push(`${id}: no date may be named`);
     if (CAR_BOOKING.test(all)) errs.push(`${id}: car care cannot be offered for booking`);
     if (!proNamedFirst(p.caption)) errs.push(`${id}: first mention must be "Tidy Pro"`);
     if ((all.match(PHONE) ?? []).some(n => n.replace(/\s+/g, ' ') !== '(786) 829-1141')) errs.push(`${id}: only (786) 829-1141 may appear`);

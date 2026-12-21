@@ -20,8 +20,9 @@ import { ConsentCheckbox, ConsentContinue } from '@/components/scope/ConsentChec
 import { Button } from '@/components/ui/button';
 import { validateBookingConsents } from '@/lib/booking-consent';
 import { cleaningBand } from '@/lib/pricing-canon';
+import { useBookingDays } from '@/hooks/useBookingDays';
+import { BOOKING_STEP } from '@/lib/foundingReserve';
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Any day'];
 
 const input = 'w-full rounded-lg border border-hairline bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-faint/60 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
 const label = 'text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint';
@@ -47,6 +48,13 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
 
   const services = state.services.filter((s): s is ReservableService => (RESERVABLE_SERVICES as readonly string[]).includes(s));
   const zipOk = VALID_ZIPS.includes(state.zip);
+  // Only days a Pro covers for every chosen service are offered; with none on file, Customer Care confirms the day.
+  const booking = useBookingDays(state.zip, services, zipOk);
+  useEffect(() => {
+    if (!booking.loaded) return;
+    if (!booking.days.length) { if (state.preferredDay !== 'Any day') set('preferredDay', 'Any day'); }
+    else if (state.preferredDay && state.preferredDay !== 'Any day' && !booking.days.includes(state.preferredDay)) set('preferredDay', '');
+  }, [booking.loaded, booking.days, state.preferredDay]); // eslint-disable-line react-hooks/exhaustive-deps
   const ready = !!(state.firstName.trim() && /\S+@\S+\.\S+/.test(state.email) && state.phone.replace(/\D/g, '').length >= 10
     && state.address.trim().length >= 3 && zipOk && state.preferredDay && state.preferredTime && validHeardFrom(heard) && services.length);
   const scopeGroups = groupsFor(services);
@@ -95,7 +103,7 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
     <div className="space-y-6">
       <div className="rounded-2xl border border-hairline bg-white p-5 text-sm text-ink-soft space-y-2" data-testid="reserve-framing">
         <p>{t("No card today, nothing to pay now. We'll confirm your day and time before service begins.")} {startsLine(launchCfg, language === 'es' ? 'es' : 'en', services, 'long', true)}.</p>
-        <p className="font-semibold text-ink">{t('Founding members pick their day first — the earlier you reserve, the better your choice of day and time.')}</p>
+        <p className="font-semibold text-ink">{t('Founding members pick their day first — the earlier you book, the better your choice of day and time.')}</p>
         <div className="pt-1"><FoundingCounter zip={state.zip} /></div>
       </div>
 
@@ -107,14 +115,17 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
         <div className="space-y-1.5 md:col-span-2"><label className={label}>{t('street address')} *</label><input className={input} autoComplete="street-address" value={state.address} onChange={(e) => set('address', e.target.value)} /></div>
         <div className="space-y-1.5"><label className={label}>ZIP *</label><input className={input} inputMode="numeric" maxLength={5} value={state.zip} onChange={(e) => set('zip', e.target.value.replace(/\D/g, ''))} />
           {state.zip.length === 5 && !zipOk && <p className="text-[11px] text-destructive">{t('We serve 33156, 33183 and 33186 for now.')}</p>}</div>
-        <div className="space-y-1.5"><label className={label}>{t('preferred day')} *</label>
-          <select className={input} value={state.preferredDay} onChange={(e) => set('preferredDay', e.target.value)}>
-            <option value="">{t('Pick a day')}</option>{DAYS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
-          </select></div>
+        <p className="text-sm font-semibold text-ink md:col-span-2" data-testid="reserve-first-visit">{BOOKING_STEP.lead[language === 'es' ? 'es' : 'en']}</p>
+        {booking.days.length > 0
+          ? <div className="space-y-1.5"><label className={label}>{t('preferred day')} *</label>
+              <select className={input} value={state.preferredDay} onChange={(e) => set('preferredDay', e.target.value)}>
+                <option value="">{t('Pick a day')}</option>{[...booking.days, 'Any day'].map((d) => <option key={d} value={d}>{t(d)}</option>)}
+              </select></div>
+          : <p className="text-sm text-ink-faint" data-testid="reserve-day-pending">{BOOKING_STEP.pending[language === 'es' ? 'es' : 'en']}</p>}
       </div>
 
       <div className="space-y-1.5">
-        <span className={label}>{t('morning or afternoon')} *</span>
+        <span className={label}>{BOOKING_STEP.window[language === 'es' ? 'es' : 'en']} *</span>
         <div className="grid grid-cols-2 gap-2">
           {(['morning', 'afternoon'] as const).map((v) => (
             <button key={v} type="button" onClick={() => set('preferredTime', v)} aria-pressed={state.preferredTime === v} style={state.preferredTime === v ? { backgroundColor: 'hsl(var(--ink))', color: '#ffffff' } : undefined}
@@ -129,7 +140,7 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
       {heard === 'other' && <input className={input} placeholder={t('Tell us where')} value={heardOther} onChange={e => setHeardOther(e.target.value)} />}
 
       <ConsentCheckbox required={false} checked={state.smsConsent === true} onCheckedChange={v => set('smsConsent', v)}>
-        {t('Text me my reservation confirmation and schedule updates from Tidy Home Concierge. Msg & data rates may apply. Reply STOP to opt out.')}
+        {t('Text me my booking confirmation and schedule updates from Tidy Home Concierge. Msg & data rates may apply. Reply STOP to opt out.')}
       </ConsentCheckbox>
 
       {scopeGroups.map((g) => (
@@ -144,7 +155,7 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
       <RatingLine />
       <ConsentContinue disabled={!scopeOk}>
         <Button type="button" onClick={submit} disabled={!ready || !scopeOk || busy} data-testid="reserve-submit" className="booking-submit">
-          {busy ? t('Reserving…') : t('Reserve your spot')}
+          {busy ? t('Booking…') : t('Book my Tidy')}
         </Button>
       </ConsentContinue>
     </div>

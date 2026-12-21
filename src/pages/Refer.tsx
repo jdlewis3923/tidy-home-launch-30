@@ -326,7 +326,7 @@ const ReferInner = () => {
                       onClick={() => pushEvent("cta_click", { cta_id: "refer_claim_reservation", cta_text: "Claim my $50" })}
                       className="cta-arrow cta-press bg-card border hover:bg-muted text-foreground font-semibold px-5 py-3 rounded-lg text-sm transition-colors"
                     >
-                      {t("Claim my $50 — reserve, no card")} <span className="arrow">→</span>
+                      {t("Claim my $50 — book, no card")} <span className="arrow">→</span>
                     </Link>
                   </div>
                 </>

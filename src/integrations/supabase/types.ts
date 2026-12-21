@@ -9914,6 +9914,42 @@ export type Database = {
           },
         ]
       }
+      reservation_visit_sends: {
+        Row: {
+          claimed_at: string
+          detail: NonNullable<Json>
+          first_visit_on: string
+          kind: string
+          reservation_id: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          detail?: NonNullable<Json>
+          first_visit_on: string
+          kind: string
+          reservation_id: string
+          state?: string
+        }
+        Update: {
+          claimed_at?: string
+          detail?: NonNullable<Json>
+          first_visit_on?: string
+          kind?: string
+          reservation_id?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_visit_sends_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reservations: {
         Row: {
           assigned_day: string | null
@@ -9942,6 +9978,7 @@ export type Database = {
           custom_quote: boolean
           email: string
           first_name: string
+          first_visit_on: string | null
           founding: boolean
           founding_date: string | null
           founding_number: number | null
@@ -10032,6 +10069,7 @@ export type Database = {
           custom_quote?: boolean
           email: string
           first_name: string
+          first_visit_on?: string | null
           founding?: boolean
           founding_date?: string | null
           founding_number?: number | null
@@ -10119,6 +10157,7 @@ export type Database = {
           custom_quote?: boolean
           email?: string
           first_name?: string
+          first_visit_on?: string | null
           founding?: boolean
           founding_date?: string | null
           founding_number?: number | null
@@ -11897,6 +11936,7 @@ export type Database = {
           car_service_code: string | null
           car_wash_key: string | null
           card_brand: string | null
+          card_confirmed_at: string | null
           card_exp_month: number | null
           card_exp_year: number | null
           card_last4: string | null
@@ -11904,6 +11944,9 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           current_period_start: string | null
+          first_charge_at: string | null
+          first_charge_deferred: boolean
+          first_charge_hold: string | null
           founding_free_addon_first_visit: boolean
           founding_free_addon_fulfilled_at: string | null
           founding_grant_id: string | null
@@ -11961,6 +12004,7 @@ export type Database = {
           car_service_code?: string | null
           car_wash_key?: string | null
           card_brand?: string | null
+          card_confirmed_at?: string | null
           card_exp_month?: number | null
           card_exp_year?: number | null
           card_last4?: string | null
@@ -11968,6 +12012,9 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
+          first_charge_at?: string | null
+          first_charge_deferred?: boolean
+          first_charge_hold?: string | null
           founding_free_addon_first_visit?: boolean
           founding_free_addon_fulfilled_at?: string | null
           founding_grant_id?: string | null
@@ -12024,6 +12071,7 @@ export type Database = {
           car_service_code?: string | null
           car_wash_key?: string | null
           card_brand?: string | null
+          card_confirmed_at?: string | null
           card_exp_month?: number | null
           card_exp_year?: number | null
           card_last4?: string | null
@@ -12031,6 +12079,9 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
+          first_charge_at?: string | null
+          first_charge_deferred?: boolean
+          first_charge_hold?: string | null
           founding_free_addon_first_visit?: boolean
           founding_free_addon_fulfilled_at?: string | null
           founding_grant_id?: string | null
@@ -13552,6 +13603,10 @@ export type Database = {
         Returns: number
       }
       badge_photo_load: { Args: { _token: string }; Returns: Json }
+      booking_days: {
+        Args: { _services: string[]; _zip: string }
+        Returns: number[]
+      }
       call_edge_function: {
         Args: { _fn: string; _payload: Json }
         Returns: undefined

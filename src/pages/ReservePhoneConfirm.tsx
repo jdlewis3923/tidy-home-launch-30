@@ -67,19 +67,19 @@ export default function ReservePhoneConfirm() {
   const status = done ? "confirmed" : plan.data?.status;
   return (
     <div className="founding-landing min-h-screen bg-background text-ink">
-      <Helmet><html lang={language} /><title>{es ? "Confirma tu reserva | Tidy" : "Confirm your reservation | Tidy"}</title><meta name="robots" content="noindex" /></Helmet>
+      <Helmet><html lang={language} /><title>{es ? "Confirma tu reserva | Tidy" : "Confirm your booking | Tidy"}</title><meta name="robots" content="noindex" /></Helmet>
       <header className="flex items-center justify-between bg-navy px-4 py-3 text-primary-foreground"><TidyLogo size="sm" priority /><div className="founding-language"><LanguageToggle /></div></header>
       <main className="mx-auto max-w-lg px-4 py-6">
         {!valid || plan.isError ? <Notice title={es ? "Este enlace no es válido" : "This link isn't valid"} body={es ? "Llámanos y te enviamos uno nuevo." : "Call us and we'll send a new one."} es={es} />
           : plan.isLoading ? <p className="py-12 text-center text-ink-faint">{es ? "Cargando…" : "Loading…"}</p>
           : status === "confirmed" ? <div role="status" data-testid="phone-confirmed" className="rounded-2xl border border-border bg-card p-6 text-center">
-              <h1 className="text-2xl font-extrabold">{es ? "Reserva confirmada. Sin cobro hoy." : "You're reserved. No charge today."}</h1>
+              <h1 className="text-2xl font-extrabold">{es ? "Ya estás reservado. Sin cobro hoy." : "You're booked. No charge today."}</h1>
               {done?.founding && done.number ? <p className="mt-2 font-semibold">{es ? `Eres el Hogar Fundador #${done.number} en ${plan.data!.zip}. Tu tarifa fundadora está asegurada.` : `You're Founding Home #${done.number} in ${plan.data!.zip}. Your founding rate is locked.`}</p> : null}
-              <p className="mt-2 text-sm">{es ? "Confirmaremos tu Pro de Tidy, el día y tu primera visita antes de cualquier cobro." : "We'll confirm your Tidy Pro, day and first visit before anything is charged."}</p>
+              <p className="mt-2 text-sm">{es ? "Tidy Customer Care confirma el día de tu primera visita. No se cobra nada hasta después de tu primera visita." : "Tidy Customer Care confirms your first visit day. Nothing is charged until after your first visit."}</p>
             </div>
-          : status !== "pending_confirm" ? <Notice title={status === "expired" ? (es ? "Este enlace venció" : "This link has expired") : (es ? "Esta reserva ya no está activa" : "This reservation is no longer active")} body={es ? "Llámanos y la preparamos de nuevo." : "Call us and we'll set it up again."} es={es} />
+          : status !== "pending_confirm" ? <Notice title={status === "expired" ? (es ? "Este enlace venció" : "This link has expired") : (es ? "Esta reserva ya no está activa" : "This booking is no longer active")} body={es ? "Llámanos y la preparamos de nuevo." : "Call us and we'll set it up again."} es={es} />
           : <form onSubmit={confirm} noValidate className="space-y-4" data-testid="phone-confirm-form">
-              <div><h1 className="text-2xl font-extrabold">{es ? `${plan.data!.first_name}, confirma tu reserva de Tidy` : `${plan.data!.first_name}, confirm your Tidy reservation`}</h1>
+              <div><h1 className="text-2xl font-extrabold">{es ? `${plan.data!.first_name}, confirma tu reserva de Tidy` : `${plan.data!.first_name}, confirm your Tidy booking`}</h1>
                 <p className="mt-1 text-sm text-ink-faint">{es ? "Este es el plan que preparamos contigo por teléfono. Sin tarjeta." : "This is the plan we set up with you by phone. No card."}</p></div>
               <section className="rounded-2xl border border-border bg-card p-4" aria-label={es ? "Tu plan" : "Your plan"}>
                 <ul className="divide-y divide-border">
@@ -96,8 +96,8 @@ export default function ReservePhoneConfirm() {
                 {es ? "Envíame por texto mi confirmación y actualizaciones. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar." : "Text me my confirmation and updates. Msg & data rates may apply. Reply STOP to opt out."}
               </ConsentCheckbox>
               {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
-              <p className="text-sm">{es ? "Confirmaremos tu Pro de Tidy, el día y tu primera visita antes de cualquier cobro." : "We'll confirm your Tidy Pro, day and first visit before anything is charged."}</p>
-              <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!scopeOk || busy}>{busy ? (es ? "Guardando…" : "Saving…") : (es ? "Confirmar mi reserva — sin cobro" : "Confirm my reservation — no charge")}</Button></ConsentContinue>
+              <p className="text-sm">{es ? "Tidy Customer Care confirma el día de tu primera visita. No se cobra nada hasta después de tu primera visita." : "Tidy Customer Care confirms your first visit day. Nothing is charged until after your first visit."}</p>
+              <ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" loading={busy} disabled={!scopeOk || busy}>{busy ? (es ? "Guardando…" : "Saving…") : (es ? "Confirmar mi reserva — sin cobro" : "Confirm my booking — no charge")}</Button></ConsentContinue>
               <p className="text-center text-xs text-ink-faint">{es ? "¿Algo no coincide?" : "Something doesn't match?"} <a className="underline" href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a> · <Link className="underline" to="/terms">{es ? "Términos" : "Terms"}</Link></p>
             </form>}
       </main>

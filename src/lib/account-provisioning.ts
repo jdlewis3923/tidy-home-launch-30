@@ -88,7 +88,7 @@ export async function provisionAccount(state: ConfigState): Promise<ProvisionRes
     );
   if (profileError) return { ok: false, message: 'could not save your profile. please try again.' };
   const { error: claimError } = await supabase.rpc('claim_member_reservations', {});
-  if (claimError) return { ok: false, message: 'could not link your reservation. please try again.' };
+  if (claimError) return { ok: false, message: 'could not link your booking. please try again.' };
 
   // Subscription + visit rows are now provisioned by the stripe-webhook
   // handler (checkout.session.completed) using the service role.

@@ -34,7 +34,7 @@ const ComingSoon = () => {
   };
   const seo = routeSeo[pathname] ?? {
     title: "Tidy Home Concierge — Kendall & Pinecrest home care",
-    description: "Subscription house cleaning, lawn care and Car Care in Kendall and Pinecrest. Now reserving.",
+    description: "Subscription house cleaning, lawn care and Car Care in Kendall and Pinecrest. Now booking.",
   };
 
   const submit = (e: FormEvent) => {
@@ -110,7 +110,7 @@ const ComingSoon = () => {
           </div>
 
           <motion.div {...rise(0.1)} className="mt-10 border-l-2 border-[#3b82f6] pl-4 text-xs sm:text-sm uppercase tracking-[0.3em] text-white/85">
-            {t("Now reserving in")} <span className="font-bold text-white">Kendall &amp; Pinecrest</span>
+            {t("Now booking in")} <span className="font-bold text-white">Kendall &amp; Pinecrest</span>
           </motion.div>
 
           <motion.h1 {...rise(0.2)} className="mt-5 text-[3.2rem] leading-[0.95] sm:text-8xl font-bold tracking-tight">

@@ -33,6 +33,6 @@ export const FAQ_ITEMS: FaqItem[] = [
     a: ["Tell us within 48 hours of your visit and we come back to fix it, free. That is our 48-hour guarantee.",
       'Avísanos dentro de las 48 horas de tu visita y volvemos a corregirlo, gratis. Es nuestra garantía de 48 horas.'] },
   { id: 'contract', q: ['Is there a contract, and do I need a card?', '¿Hay contrato y necesito tarjeta?'],
-    a: ['No contract. Tidy is month to month. Reserving takes no card, and nothing is charged until your first visit is confirmed.',
-      'Sin contrato. Tidy es mes a mes. Reservar no requiere tarjeta, y no se cobra nada hasta que tu primera visita esté confirmada.'] },
+    a: ['No contract. Tidy is month to month. Booking takes no card, and nothing is charged until after your first visit.',
+      'Sin contrato. Tidy es mes a mes. Reservar no requiere tarjeta, y no se cobra nada hasta después de tu primera visita.'] },
 ];

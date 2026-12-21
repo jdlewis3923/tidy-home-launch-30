@@ -58,7 +58,7 @@ const STEPS = [
 const STEP_NAMES = [
   'zip_gate', 'services', 'frequency', 'property', 'details', 'add_ons', 'review', 'payment', 'reserve',
 ];
-const STEP_LABELS = ['Your ZIP', 'Services', 'Frequency', 'Your home', 'Your details', 'Add-ons', 'Review', 'Payment', 'Reservation'];
+const STEP_LABELS = ['Your ZIP', 'Services', 'Frequency', 'Your home', 'Your details', 'Add-ons', 'Review', 'Payment', 'Booking'];
 const STEP_LABELS_ES = ['Tu código postal', 'Servicios', 'Frecuencia', 'Tu hogar', 'Tus datos', 'Adicionales', 'Revisión', 'Pago', 'Reserva'];
 const STEP_COPY_ES = [
   ['Primero, ¿dónde vives?', 'Confirmamos que estamos en tu zona.'],
@@ -310,9 +310,9 @@ export default function DashboardPlan() {
   const titles = language === 'es' ? ['Elige tu plan', 'Adicionales', 'Tus datos', 'Revisa y confirma', 'Pago seguro', 'Todo listo'] : ['Choose Your Plan', 'First-Visit Add-ons', 'Your Details', 'Review & Confirm', 'Secure Payment', "You're All Set"];
   const subtitles = language === 'es' ? ['Selecciona tus servicios, frecuencia y tamaño.', 'Agrega solo lo que quieras para tu primera visita.', 'Confirma tu dirección, acceso y horario preferido.', 'Revisa tu plan, tus datos y el total.', 'Tu información de pago está protegida.', 'Tu hogar, atendido.'] : ['Select your services, frequency, and size.', 'Add only what you want for your first visit.', 'Confirm your address, access, and preferred schedule.', 'Take a moment to review your plan, details, and total.', 'Your payment information is protected.', 'Your home, handled.'];
   const stage = purchaseStage(step, paymentReady);
-  const resLabels = language === 'es' ? ['ZIP', 'Servicios', 'Frecuencia', 'Hogar', 'Precio', 'Reserva'] : ['ZIP', 'Services', 'Frequency', 'Home', 'Price', 'Reserve'];
+  const resLabels = language === 'es' ? ['ZIP', 'Servicios', 'Frecuencia', 'Hogar', 'Precio', 'Reserva'] : ['ZIP', 'Services', 'Frequency', 'Home', 'Price', 'Book'];
   const resTitle = language === 'es' ? STEP_COPY_ES[step]?.[0] ?? '' : stepInfo.heading.charAt(0).toUpperCase() + stepInfo.heading.slice(1);
-  const resSub = step === 6 ? (language === 'es' ? 'Tu precio. Resérvalo sin tarjeta hoy.' : 'Your price. Reserve it — no card today.') : language === 'es' ? STEP_COPY_ES[step]?.[1] ?? '' : stepInfo.sub ? stepInfo.sub.charAt(0).toUpperCase() + stepInfo.sub.slice(1) : '';
+  const resSub = step === 6 ? (language === 'es' ? 'Tu precio. Resérvalo sin tarjeta hoy.' : 'Your price. Book it — no card today.') : language === 'es' ? STEP_COPY_ES[step]?.[1] ?? '' : stepInfo.sub ? stepInfo.sub.charAt(0).toUpperCase() + stepInfo.sub.slice(1) : '';
   void shownTotal;
   const frame = (children: ReactNode) => reserving ? <CheckoutShell current={step===1?0:shownStep} labels={step===1?undefined:resLabels} title={resTitle} subtitle={resSub} appearance={step===1?'plan':undefined}>{children}</CheckoutShell> : <CheckoutShell current={stage} title={titles[stage]} subtitle={subtitles[stage]} appearance={stage===0?'plan':undefined}>{children}</CheckoutShell>;
   return frame(<>
@@ -393,6 +393,6 @@ export default function DashboardPlan() {
         }}
       />
 
-      {step !== 7 && (reserving || step < 6) && <StickyPriceBar state={state} currentStep={step} reservationOnly={reserving} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="checkout-primary">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Reservar' : 'Reserve your spot' : language === 'es' ? step === 5 && reserving ? 'Revisar' : 'Continuar' : !reserving ? 'Continue' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
+      {step !== 7 && (reserving || step < 6) && <StickyPriceBar state={state} currentStep={step} reservationOnly={reserving} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="checkout-primary">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Reserva mi Tidy' : 'Book my Tidy' : language === 'es' ? step === 5 && reserving ? 'Revisar' : 'Continuar' : !reserving ? 'Continue' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
     </>);
 }

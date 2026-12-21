@@ -1,3 +1,15 @@
+# Book now pivot — Dec 21 (approved plan: .lovable/plan/reserve-for-january-book-now-2026-12-21.md)
+- [x] A. Public start date removed from site copy, Terms, emails, texts, chat assistant, social sources and rules; Jan 11 stays internal. Car date marked not public.
+- [x] B. "Book my Tidy" wording and the under-price line on site and saved follow-up templates.
+- [x] C (page side). Preferred day + arrival window on both booking forms, days from the coverage lookup.
+- [x] D (copy). Approved confirmation text and email subject written into the booking sender.
+- [x] Database groundwork: confirmed first-visit date, send record, card-confirmed fields, coverage lookup, Pro-assignment guard.
+- [ ] NOT VERIFIED: no test run, no build check, no browser check since these edits; existing tests that assert the old wording will fail until updated (social rule tests, reservation email/SMS tests, launch tests, orientation, map leads).
+- [ ] C (server). reservation-submit must recheck the chosen day against coverage.
+- [ ] E. Admin "Confirm first visit" (store date, send nothing), hourly 48h link / 24h reminder / owner alert, card saved with first charge after the first completed visit (both Stripe paths + webhook), Member Guide wording + version step. None of this is built: payment still charges at confirm and "Convert" still sends at once.
+- [ ] F. Admin funnel/digest labels "Booked" and "Card confirmed".
+- [ ] Deploy changed functions, publish. Four old Brevo prelaunch emails (#1, #2, #5, #46) still name January 11 in Brevo itself.
+
 # Customer messaging go-live — Dec 21
 - [x] Pause contractor bonus job; cancel all old lifecycle messages.
 - [x] Add per-event go-live timestamps and Zapier holds; prepare eligible rules.

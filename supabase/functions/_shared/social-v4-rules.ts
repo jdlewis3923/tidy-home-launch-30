@@ -21,8 +21,8 @@ export const V4_NEEDS_LINKEDIN = ['document', 'poll'] as const;
 const TOKEN = /\{[A-Z_]+\}/;
 const INVENTED = /testimonial|behind the scenes|orientation|\b\d[\d,.]*\+? (members|homes served|customers|five-star reviews)\b|\b\d+\s?%\s+of\b/i;
 const EXACT_DAY = /\b(January|Jan\.?|enero)\s+\d{1,2}(?!\d)|\b\d{1,2}\s+de\s+enero\b/i;
-/** The owner-set start day (Dec 12 2026): the one exact January date any post may name. */
-const START_DAY = /\b(January|Jan\.?) 11(?!\d)|\b11 de enero\b/gi;
+/** Book now (Dec 21 2026): no visit date may be named. Only the founding-rates deadline sentence may carry January 10. */
+const START_DAY = /\bFounding (rates|pricing) ends? (January|Jan\.?) 10(?!\d)|\btarifas fundadoras terminan el 10 de enero\b/gi;
 const SIZE_CLAIM = /\b(valuation|revenue|fastest[- ]growing|market leader|industry[- ]leading)\b/i;
 const GIVEAWAY = /giveaway|sorteo/i;
 const DRAW_DAY = /\bJan(uary|\.)? 5\b|\b5 de enero\b/gi;

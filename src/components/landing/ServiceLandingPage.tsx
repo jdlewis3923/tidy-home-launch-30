@@ -173,7 +173,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   const ctaForPlan = (planSlug: string | undefined, where: string) => {
     const base = getCtaProps({
       trackingId: `lp_${config.serviceSlug}_${where}`,
-      ctaText: config.ctaPrimaryLabel ?? "Reserve your spot",
+      ctaText: config.ctaPrimaryLabel ?? "Book my Tidy",
       service: config.signupServiceParam,
       plan: planSlug,
       trackingMeta: {
@@ -207,7 +207,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   const handleNavCta = () => {
     pushEvent("cta_click", {
       cta_id: `lp_${config.serviceSlug}_nav`,
-      cta_text: config.ctaPrimaryLabel ?? "Reserve your spot",
+      cta_text: config.ctaPrimaryLabel ?? "Book my Tidy",
       service: config.signupServiceParam,
     });
     track("book_cta_click", {
@@ -315,7 +315,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
                 onClick={heroCta.onClick}
                 className="cta-arrow cta-press flex w-full items-center justify-center animate-pulse-gold bg-gold hover:bg-gold/90 text-gold-foreground font-bold text-lg px-7 py-4 rounded-xl transition-colors"
               >
-                {t(config.ctaPrimaryLabel ?? "Reserve your spot")} <span className="arrow ml-1">→</span>
+                {t(config.ctaPrimaryLabel ?? "Book my Tidy")} <span className="arrow ml-1">→</span>
               </Link>
               <p className={`mt-2 text-[11px] md:text-xs text-primary-foreground/85 ${lead ? "" : "whitespace-nowrap"}`}>
                 {t("No card, no account")}{lead ? ` · ${FIRST_VISITS_LINE[lang]}` : carVisitsLine(launchCfg, lang) ? ` · ${carVisitsLine(launchCfg, lang)}` : ""}
@@ -566,7 +566,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
       <LpFinalCta
         headline={carLater ? (lang === "es" ? "Car Care: próximamente." : "Car Care is coming soon.") : t(`Ready to lock in your ${config.eyebrow.toLowerCase()}?`)}
         subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. The same Tidy Pro for each service, every visit. Locked price.")}
-         ctaLabel={t(config.ctaPrimaryLabel ?? "Reserve your spot")}
+         ctaLabel={t(config.ctaPrimaryLabel ?? "Book my Tidy")}
         trackingId={`lp_${config.serviceSlug}_final`}
         service={config.signupServiceParam}
       />

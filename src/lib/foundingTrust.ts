@@ -18,7 +18,7 @@ export const HANGER_SUBLINE: Copy = {
   en: "You found our card on your door. Here's your founding price, in 60 seconds.",
   es: "Encontraste nuestra tarjeta en tu puerta. Aquí está tu precio fundador, en 60 segundos.",
 };
-/** Owner-set start day (Dec 12 2026), from the launch canon. */
+/** Book-now line (Dec 21 2026), from the launch canon. */
 export const FIRST_VISITS_LINE: Copy = LAUNCH_FIRST_VISITS;
 /** Door-hanger visitors get the hanger's own promise; everyone else the default line. */
 export const heroSubline = (src: string, lang: Lang) => (/^hanger/i.test(src) ? HANGER_SUBLINE : HERO_SUBLINE)[lang];
@@ -52,7 +52,7 @@ export const UPGRADE = {
 };
 /** /founding close under the comparison: removes the risk of switching. */
 export const UPGRADE_CLOSE = {
-  reserve: { en: "Free to reserve. No card.", es: "Reservar es gratis. Sin tarjeta." } as Copy,
+  reserve: { en: "Free to book. No card.", es: "Reservar es gratis. Sin tarjeta." } as Copy,
   heading: { en: "Nothing to cancel today.", es: "No tienes que cancelar nada hoy." } as Copy,
   body: { en: "Keep your current help until your first Tidy visit.", es: "Conserva tu ayuda actual hasta tu primera visita de Tidy." } as Copy,
   founding: { en: "If that visit is not perfect, it is free.", es: "Si esa visita no es perfecta, es gratis." } as Copy,
@@ -64,11 +64,11 @@ export const upgradeRows = (foundingOpen: boolean) => (foundingOpen ? UPGRADE.ro
 /** The real flow: no card to reserve, price approved, first visit perfect or free. */
 export const AFTER_RESERVE = {
   eyebrow: { en: "Three steps", es: "Tres pasos" } as Copy,
-  heading: { en: "What happens after you reserve", es: "Qué pasa después de reservar" } as Copy,
+  heading: { en: "What happens after you book", es: "Qué pasa después de reservar" } as Copy,
   steps: [
-    { h: { en: "Reserve your spot", es: "Reserva tu lugar" }, d: { en: "Free. No card.", es: "Gratis. Sin tarjeta." } },
-    { h: { en: "You approve your final price", es: "Tú apruebas tu precio final" }, d: { en: "Nothing is charged before you confirm.", es: "No se cobra nada antes de que confirmes." } },
-    { h: { en: "First visits begin Monday, January 11", es: "Las primeras visitas empiezan el lunes 11 de enero" }, d: { en: "Perfect, or it's free.", es: "Perfecta, o es gratis." } },
+    { h: { en: "Book my Tidy", es: "Reserva mi Tidy" }, d: { en: "Free. No card.", es: "Gratis. Sin tarjeta." } },
+    { h: { en: "You approve your final price", es: "Tú apruebas tu precio final" }, d: { en: "Nothing is charged until after your first visit.", es: "No se cobra nada hasta después de tu primera visita." } },
+    { h: { en: "Tidy Customer Care confirms your first visit day", es: "Tidy Customer Care confirma el día de tu primera visita" }, d: { en: "Perfect, or it's free.", es: "Perfecta, o es gratis." } },
   ] as { h: Copy; d: Copy }[],
 };
 

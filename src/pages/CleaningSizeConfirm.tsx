@@ -44,7 +44,7 @@ export default function CleaningSizeConfirm() {
           <Button disabled={busy} onClick={() => respond(true)}>{es ? 'Aceptar tamaño y precio' : 'Accept size and price'}</Button>
           <Button variant="outline" disabled={busy} onClick={() => respond(false)}>{es ? 'No aceptar' : 'Decline'}</Button>
         </div>
-      </> : <p role="status">{offer.confirmation === 'confirmed' ? (es ? 'Confirmado. Tu reserva refleja el tamaño verificado. No se ha realizado ningún cobro.' : 'Confirmed. Your reservation reflects the verified size. Nothing has been charged.') : (es ? 'No aceptado. La limpieza permanece en espera. Llámanos para revisar las opciones. No se ha realizado ningún cobro.' : 'Declined. Cleaning remains on hold. Call us to discuss options. Nothing has been charged.')}</p>}
+      </> : <p role="status">{offer.confirmation === 'confirmed' ? (es ? 'Confirmado. Tu reserva refleja el tamaño verificado. No se ha realizado ningún cobro.' : 'Confirmed. Your booking reflects the verified size. Nothing has been charged.') : (es ? 'No aceptado. La limpieza permanece en espera. Llámanos para revisar las opciones. No se ha realizado ningún cobro.' : 'Declined. Cleaning remains on hold. Call us to discuss options. Nothing has been charged.')}</p>}
       {error && <p role="alert" className="text-destructive">{es ? 'No pudimos guardar tu respuesta. Vuelve a intentarlo o llámanos.' : 'We could not save your response. Try again or call us.'}</p>}
     </div>
   </main>;

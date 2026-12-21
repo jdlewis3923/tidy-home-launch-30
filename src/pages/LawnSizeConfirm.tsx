@@ -61,13 +61,13 @@ export default function LawnSizeConfirm() {
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <button disabled={busy} onClick={() => respond(true)} className="min-h-[48px] rounded-xl bg-gold px-4 font-extrabold text-navy disabled:opacity-50">{t("Confirm new size")}</button>
-              <button disabled={busy} onClick={() => respond(false)} className="min-h-[48px] rounded-xl border-2 border-border px-4 font-semibold text-foreground disabled:opacity-50">{t(plan ? "Don't change my plan" : "Cancel my reservation")}</button>
+              <button disabled={busy} onClick={() => respond(false)} className="min-h-[48px] rounded-xl border-2 border-border px-4 font-semibold text-foreground disabled:opacity-50">{t(plan ? "Don't change my plan" : "Cancel my booking")}</button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">{t(!plan ? "Declining cancels the lawn reservation — we never shrink the visit to fit a smaller price." : (offer as Offer & { kind?: string }).kind === "correction" ? "Declining ends lawn service on your plan — we never shrink the visit to fit a smaller price." : "Declining means lawn isn't added — we never shrink the visit to fit a smaller price.")}</p>
+            <p className="mt-4 text-xs text-muted-foreground">{t(!plan ? "Declining cancels the lawn booking — we never shrink the visit to fit a smaller price." : (offer as Offer & { kind?: string }).kind === "correction" ? "Declining ends lawn service on your plan — we never shrink the visit to fit a smaller price." : "Declining means lawn isn't added — we never shrink the visit to fit a smaller price.")}</p>
           </>
         )}
         {state === "confirmed" && <p className="mt-6 text-lg font-semibold text-foreground">{t(plan ? "Confirmed. Your lawn plan is updated at the measured size, starting on your next bill." : "Confirmed. Your lawn plan is set at the measured size — we'll be in touch before your first visit.")}</p>}
-        {state === "declined" && <p className="mt-6 text-lg font-semibold text-foreground">{t(plan ? "No change made. Nothing was charged." : "Your reservation is cancelled. Nothing was charged.")}</p>}
+        {state === "declined" && <p className="mt-6 text-lg font-semibold text-foreground">{t(plan ? "No change made. Nothing was charged." : "Your booking is cancelled. Nothing was charged.")}</p>}
       </div>
     </main>
   );

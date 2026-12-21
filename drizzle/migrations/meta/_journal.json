@@ -2976,6 +2976,13 @@
       "when": 1797885529137,
       "tag": "0424_lifecycle_live_stage_list",
       "breakpoints": true
+    },
+    {
+      "idx": 425,
+      "version": "7",
+      "when": 1797893855655,
+      "tag": "0425_book_now_first_visit_and_card_timing",
+      "breakpoints": true
     }
   ]
 }

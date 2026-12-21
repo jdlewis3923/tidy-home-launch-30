@@ -194,7 +194,7 @@ export const NEXTDOOR_POSTS: CampaignPost[] = [
     post_number: 3,
     title: "Flat price by size",
     zip: "33183",
-    en: `Cleaning is sized by interior square feet and bathroom count. Lawn by mowable turf; car care by vehicle size.\n\nYour monthly price is shown before you reserve. Founding neighbors lock their rate for life.`,
+    en: `Cleaning is sized by interior square feet and bathroom count. Lawn by mowable turf; car care by vehicle size.\n\nYour monthly price is shown before you book. Founding neighbors lock their rate for life.`,
     es: `La limpieza se calcula según los pies cuadrados interiores y la cantidad de baños. La grama según el área a cortar; el carro según su tamaño.\n\nVes tu precio mensual antes de reservar. Los vecinos fundadores fijan su tarifa de por vida.`,
   },
   {
@@ -290,7 +290,7 @@ export const META_POSTS: CampaignPost[] = [
     post_number: 10,
     title: "Flat price by size",
     zip: "33156",
-    en: `Cleaning is sized by interior square feet and bathroom count. Lawn by mowable turf; car care by vehicle size. Your monthly price is shown before you reserve.`,
+    en: `Cleaning is sized by interior square feet and bathroom count. Lawn by mowable turf; car care by vehicle size. Your monthly price is shown before you book.`,
     es: `La limpieza se calcula según los pies cuadrados interiores y la cantidad de baños. La grama según el área a cortar; el carro según su tamaño. Ves tu precio mensual antes de reservar.`,
   },
   {

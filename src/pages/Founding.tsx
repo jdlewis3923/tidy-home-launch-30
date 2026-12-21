@@ -8,7 +8,7 @@ import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from
 import { FOUNDING_OFFER_V2, FOUNDING_OFFER_V2_COPY, FOUNDING_HERO_V3 } from "@/lib/foundingOffer";
 import FoundingHeroV3 from "@/components/founding/FoundingHeroV3";
 import { clearFoundingShell, staticAdOtherTapped, staticAdShownMs, takeStaticAdPick } from "@/lib/adFirstShell";
-import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
+import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, BOOKING_STEP, keepCoveredDay, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
 import { splitFullName } from "@/lib/fullName";
 import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
@@ -53,6 +53,7 @@ import { Button } from '@/components/ui/button';
 import { GIFT_ELIGIBLE_ADDONS } from "@/lib/addon-catalog";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import { supabase } from "@/integrations/supabase/client";
+import { useBookingDays } from "@/hooks/useBookingDays";
 import LanguageToggle from "@/components/LanguageToggle";
 import TidyLogo from "@/components/TidyLogo";
 import Reveal from "@/components/motion/Reveal";
@@ -178,7 +179,6 @@ function fromLink(params: URLSearchParams, src: string): State | null {
 /** A quote link (it names sizes or cadence) always wins over an older saved visit in this tab. */
 const isQuoteLink = (params: URLSearchParams) => ["cad", "cs", "ls", "ds"].some(k => params.has(k));
 const BUNDLE_SHIMMER_KEY = "tidy.founding.bundleShimmer";
-const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SVCS: Svc[] = ["cleaning", "lawn", "detailing"];
 const SVC_LABEL: Record<Svc, string> = { cleaning: "House Cleaning", lawn: "Lawn Care", detailing: "Car Care" };
 const CAD_LABEL: Record<CanonCadence, string> = { monthly: "Once a month", biweekly: "Every 2 weeks", weekly: "Weekly" };
@@ -596,6 +596,9 @@ export default function Founding() {
 
   // Speed: start the reserve functions while the visitor reads the price and fills the form.
   useEffect(() => { if (s.step === "price" || s.step === "reserve") warmReserve(); }, [s.step]);
+  // Only days a Pro covers for every chosen service are offered; with none on file, Customer Care confirms the day.
+  const booking = useBookingDays(s.zip, services, s.step === "price" || s.step === "reserve");
+  useEffect(() => { if (booking.loaded && s.day && keepCoveredDay(s.day, booking.days) !== s.day) set({ day: "" }); }, [booking.loaded, booking.days, s.day]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function reserve(e: React.FormEvent) {
     e.preventDefault();
@@ -916,7 +919,7 @@ export default function Founding() {
               ? <>Limpieza desde <b>${AD_FROM.cleaning}/mes</b> · Grama desde <b>${AD_FROM.lawn}/mes</b> · Carro desde <b>${CAR_FROM}/mes</b></>
               : <>Cleaning from <b>${AD_FROM.cleaning}/mo</b> · Lawn from <b>${AD_FROM.lawn}/mo</b> · Car Care from <b>${CAR_FROM}/mo</b></>}</p>}
             {s.step === "zip" && FOUNDING_OFFER_V2 && <p className="founding-hero-offer-v2" data-testid="founding-hero-offer-v2"><b>{FOUNDING_OFFER_V2_COPY[esL ? "es" : "en"].lead}</b> {FOUNDING_OFFER_V2_COPY[esL ? "es" : "en"].items.join(" · ")}</p>}
-            {s.step === "zip" && <p className="founding-hero-offer" data-testid="founding-hero-offer"><strong>{esL ? "Reserva gratis, sin tarjeta." : "Reserve free, no card."}</strong></p>}
+            {s.step === "zip" && <p className="founding-hero-offer" data-testid="founding-hero-offer"><strong>{esL ? "Reserva gratis, sin tarjeta." : "Book free, no card."}</strong></p>}
             {s.step === "zip" && <div className="founding-hero-zips" data-testid="founding-hero-zips">
               <p className="founding-hero-zips-label">{esL ? "Mira tu precio · elige tu zona" : "See your price · choose your area"}</p>
               <div className="founding-hero-zips-row" role="group" aria-label={t("Your ZIP code")}>
@@ -1120,18 +1123,23 @@ export default function Founding() {
                 {zipEdit
                   ? <Field id="f-zip" label={t("ZIP")}><select id="f-zip" className={input} value={s.zip} onChange={(e) => { set({ zip: e.target.value }); setZipEdit(false); }}>{FOUNDING_ZIPS.map((z) => <option key={z}>{z}</option>)}</select></Field>
                   : <p className="fc-zip-line" data-testid="founding-zip-line">ZIP {s.zip}{hood ? ` · ${hood}` : ""} · <button type="button" onClick={() => setZipEdit(true)}>{RESERVE_FORM.change[lang]}</button></p>}
+                <div className="space-y-3" data-testid="founding-first-visit">
+                  <p className="text-sm font-semibold">{BOOKING_STEP.lead[lang]}</p>
+                  {booking.days.length > 0
+                    ? <Field id="f-day" label={t("Preferred day")}>
+                        <select id="f-day" className={input} value={s.day} onChange={(e) => set({ day: e.target.value })}>
+                          <option value="">{esL ? "Sin preferencia" : "No preference"}</option>{booking.days.map((d) => <option key={d} value={d}>{t(d)}</option>)}
+                        </select>
+                      </Field>
+                    : <p className="text-sm text-ink-faint" data-testid="founding-day-pending">{BOOKING_STEP.pending[lang]}</p>}
+                  <p id="f-time-label" className="text-xs font-semibold">{BOOKING_STEP.window[lang]}</p>
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="f-time-label">
+                    {(["morning", "afternoon"] as const).map((v) => <Button variant="ghost" key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</Button>)}
+                  </div>
+                </div>
                 <details className="fc-prefs" data-testid="founding-prefs">
                   <summary>{RESERVE_FORM.prefs[lang]}</summary>
                   <div className="space-y-3">
-                    <Field id="f-day" label={t("Preferred day")}>
-                      <select id="f-day" className={input} value={s.day} onChange={(e) => set({ day: e.target.value })}>
-                        <option value="">{esL ? "Sin preferencia" : "No preference"}</option>{DAYS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
-                      </select>
-                    </Field>
-                    <p id="f-time-label" className="text-xs font-semibold">{STEPS_COPY.time[lang]}</p>
-                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="f-time-label">
-                      {(["morning", "afternoon"] as const).map((v) => <Button variant="ghost" key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</Button>)}
-                    </div>
                     <p className="text-xs text-ink-faint">{t("Mon–Sat, 8:00 AM – 6:00 PM ET.")}</p>
                     {!srcHeard && <HeardFromField optional value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />}
                     <ConsentCheckbox required={false} checked={!!s.emailOpt} onCheckedChange={v => set({ emailOpt: v })}>
@@ -1169,16 +1177,16 @@ export default function Founding() {
               <div className="text-center" role="status">
                 <StarBurst />
                 <svg className="founding-done-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l8 8 15-17" /></svg>
-                <h2 className="text-2xl font-extrabold">{t("You're reserved. No charge today.")}</h2>
-                {result?.updated && <p className="mt-1 text-sm font-semibold text-primary">{t("We found your earlier reservation and updated it.")}</p>}
+                <h2 className="text-2xl font-extrabold">{t("You're booked. No charge today.")}</h2>
+                {result?.updated && <p className="mt-1 text-sm font-semibold text-primary">{t("We found your earlier booking and updated it.")}</p>}
                 <p className="mt-2 font-semibold">{startsLine(launchCfg, lang, services, 'long', true)}.</p>
-                <p className="mt-2 text-sm">{t("We'll contact you about a week before your first visit to confirm your day, your window and your Pro, and to set up payment then.")}</p>
-                <p className="mt-2 text-sm">{t("Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.")}</p>
-                {!result?.founding && <p className="mt-2 text-sm">{t("Founding homes are fully reserved in")} {s.zip} — {t("you're reserving at standard terms.")}</p>}
+                <p className="mt-2 text-sm">{t("Tidy Customer Care will text you to confirm your first visit day.")}</p>
+                <p className="mt-2 text-sm">{t("You confirm your plan and add your card 48 hours before that visit. Nothing is charged until after your first visit.")}</p>
+                {!result?.founding && <p className="mt-2 text-sm">{t("Founding homes are fully reserved in")} {s.zip} — {t("you're booking at standard terms.")}</p>}
                 <ul className="mt-3 divide-y divide-border text-left text-sm">
                   {lines.map((l) => l && <li key={l.service} className="flex justify-between py-2"><span>{t(SVC_LABEL[l.service])}</span><b>{l.quote ? t("Custom quote") : `${money(l.monthly)}${per}`}</b></li>)}
                   {priced.length > 0 && <li className="flex justify-between py-2 font-bold"><span>{t("Monthly total")}</span><span>{money(total)}{per}</span></li>}
-                  <li className="py-2">{t(s.day)} · {s.time === "morning" ? t("Mornings") : t("Afternoons")} · {s.zip}</li>
+                  <li className="py-2">{s.day ? `${t(s.day)} · ` : ""}{s.time === "morning" ? t("Mornings") : t("Afternoons")} · {s.zip}</li>
                   {s.gifts.length > 0 && <li className="py-2">{t("Free add-on")}: {s.gifts.map((g) => t(GIFT_ELIGIBLE_ADDONS.find((a) => a.key === g)?.name ?? g)).join(", ")}</li>}
                 </ul>
                 <p className="mt-3 text-xs text-ink-faint">{t("A confirmation email is on its way.")}</p>
@@ -1196,7 +1204,7 @@ export default function Founding() {
         <FoundingCompare lang={lang} foundingOpen={!foundingFull} />
         <Reveal as="section" className={`founding-benefits-section ${foundingFull ? "is-full" : ""}`}>
           {foundingFull ? (
-            <div className="founding-standard-card"><ShieldCheck aria-hidden="true" /><p><strong>{t("Founding homes are fully reserved in")} {s.zip}</strong><span>{t("You're reserving at standard terms — same guarantee, same Tidy team, cancel anytime.")}</span></p></div>
+            <div className="founding-standard-card"><ShieldCheck aria-hidden="true" /><p><strong>{t("Founding homes are fully reserved in")} {s.zip}</strong><span>{t("You're booking at standard terms — same guarantee, same Tidy team, cancel anytime.")}</span></p></div>
           ) : (
             <><h2 className="founding-benefits-divider"><span>{t("Founding member benefits")}</span></h2>
             <ul className="founding-benefits-grid">
