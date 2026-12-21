@@ -32,7 +32,7 @@ import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { writeAlert } from '../_shared/alerts.ts';
 import { MEMBER_GUIDE, MEMBER_GUIDE_INTRO } from '../_shared/member-guide.ts';
 import { persistPaidInvoice, ownerRefundCandidate } from '../_shared/paid-invoice.ts';
-import { decideMonthlyCredit } from '../_shared/referral-rewards.ts';
+import { decideFirstCredit, decideMonthlyCredit } from '../_shared/referral-rewards.ts';
 import { applyMemberCredit } from '../_shared/member-credits.ts';
 import { confirmationPhone } from '../_shared/customer-confirmation.ts';
 import { webhookSigningSecrets, verifyWebhookWithSecrets, signatureFailureLog } from '../_shared/stripe-webhook-verification.ts';
@@ -784,6 +784,11 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
     await supabase.rpc('generate_recurring_visits', { _subscription_id: localSubId, _horizon_days: 45 });
   }
 
+  // Referral program: the friend's first paid month earns the referrer $50, once per friend.
+  await maybeCreditReferrer(stripe, supabase, {
+    invoice, referredUserId: userId, isMembershipInvoice: !!stripeSubId,
+    referredStripeCustomerId: typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id ?? null,
+  });
   // Referral program: a paid renewal earns the referrer $10, once per friend per month, for 12 months.
   await maybeIssueMonthlyReferralCredit(stripe, supabase, { invoice, userId, localSubId });
 
@@ -820,7 +825,7 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
   }
 
 
-  // The referrer's $50 is earned on the friend's first completed visit (pro-visit-action).
+  // The referrer's $50 is earned on the friend's first paid month: see maybeCreditReferrer above.
   // The $10-a-month credit follows each paid renewal: see maybeIssueMonthlyReferralCredit.
 }
 
@@ -833,8 +838,9 @@ async function maybeCreditReferrer(stripe: Stripe, supabase: any, opts: {
   invoice: Stripe.Invoice;
   referredUserId: string;
   referredStripeCustomerId: string | null;
+  isMembershipInvoice: boolean;
 }) {
-  const { invoice, referredUserId, referredStripeCustomerId } = opts;
+  const { invoice, referredUserId, referredStripeCustomerId, isMembershipInvoice } = opts;
   try {
     // Pending referral row for this referred customer?
     const { data: referral } = await supabase
@@ -844,16 +850,16 @@ async function maybeCreditReferrer(stripe: Stripe, supabase: any, opts: {
       .maybeSingle();
 
     if (!referral) return;
-    if (referral.status !== 'pending') return; // already credited / replay guard
-
-    // FIRST paid invoice only: no other paid invoice recorded for this user.
-    const { count: priorPaid } = await supabase
-      .from('invoices')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', referredUserId)
-      .eq('status', 'paid')
-      .neq('stripe_invoice_id', invoice.id);
-    if ((priorPaid ?? 0) > 0) return;
+    // Earned on the first membership charge that collected money; never on the $0 reservation or a visit.
+    // A pending referral plus the Stripe idempotency key keeps it to once per friend, even on a repeated notice.
+    const { data: contact } = await supabase.from('contacts').select('is_test').eq('user_id', referredUserId).maybeSingle();
+    const decision = decideFirstCredit({
+      referralStatus: referral.status,
+      amountPaidCents: invoice.amount_paid ?? 0,
+      isMembershipInvoice,
+      isTest: contact?.is_test === true,
+    });
+    if (!decision.issue) return;
 
     // Backfill the referred customer's Stripe id if we learned it late.
     if (referredStripeCustomerId) {
@@ -910,7 +916,7 @@ async function maybeCreditReferrer(stripe: Stripe, supabase: any, opts: {
       {
         amount: -Math.abs(amountCents),
         currency: 'usd',
-        description: `Tidy referral credit — referred customer ${referredUserId}`,
+        description: `Tidy referral credit — friend's first paid month (${referredUserId})`,
         metadata: {
           referral_id: referral.id,
           referrer_user_id: referral.referrer_user_id,

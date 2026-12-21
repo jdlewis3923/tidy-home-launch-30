@@ -1,5 +1,5 @@
 // Mirrored byte-for-byte at supabase/functions/_shared/referral-rewards.ts (parity-tested).
-// Referral rewards (owner, Dec 21 2026): $50 once, plus $10 for each month the friend stays a paying member, up to 12 months.
+// Referral rewards (owner, Dec 21 2026): $50 once on the friend's first paid month, plus $10 for each month the friend stays a paying member, up to 12 months.
 export type RewardLang = 'en' | 'es';
 
 export const FIRST_CREDIT_CENTS = 5000;
@@ -64,6 +64,26 @@ export function decideMonthlyCredit(i: {
   if (n === null || n < 1) return no('first_month', n);
   if (n > MONTHLY_CREDIT_MONTHS) return no('window_closed', n);
   return { issue: true, monthNo: n, reason: 'ok' };
+}
+
+export type FirstCreditReason = 'ok' | 'test' | 'no_referral' | 'already_credited' | 'not_membership' | 'unpaid';
+/**
+ * Does this payment earn the referrer the $50? It is earned on the friend's first paid month: a membership charge that
+ * actually collected money. The $0 reservation, a $0 invoice and a completed visit never earn it. Once per friend: a
+ * referral that is no longer pending is never credited again, so a repeated payment notice changes nothing.
+ */
+export function decideFirstCredit(i: {
+  referralStatus: string | null | undefined;
+  amountPaidCents: number;
+  isMembershipInvoice: boolean;
+  isTest?: boolean;
+}): { issue: boolean; reason: FirstCreditReason } {
+  if (i.isTest) return { issue: false, reason: 'test' };
+  if (!i.referralStatus) return { issue: false, reason: 'no_referral' };
+  if (i.referralStatus !== 'pending') return { issue: false, reason: 'already_credited' };
+  if (!i.isMembershipInvoice) return { issue: false, reason: 'not_membership' };
+  if (!(i.amountPaidCents > 0)) return { issue: false, reason: 'unpaid' };
+  return { issue: true, reason: 'ok' };
 }
 
 /** "Ana R." */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import {
   FIRST_CREDIT_CENTS, MAX_PER_REFERRAL_CENTS, MONTHLY_CREDIT_CENTS, MONTHLY_CREDIT_MONTHS, REFERRAL_COPY,
-  decideMonthlyCredit, friendLabel, headlineParts, ledgerLabel, monthNumber, prepaidMonthNumber, referralProgress,
+  decideFirstCredit, decideMonthlyCredit, friendLabel, headlineParts, ledgerLabel, monthNumber, prepaidMonthNumber, referralProgress,
 } from '@/lib/referralRewards';
 import { REFERRAL_BONUS_CENTS, REFERRAL_MONTHLY_CENTS, REFERRAL_MONTHLY_MAX } from '@/lib/pricing-canon';
 
@@ -110,6 +110,31 @@ describe('referral rewards (owner rules, Dec 21 2026)', () => {
     // A paused stretch still uses up the window.
     expect(referralProgress({ firstCredited: true, monthsCredited: 3, firstPaidAt: FIRST, now: '2027-08-20' })).toMatchObject({ earnedCents: 8000, monthsLeft: 5 });
     expect(referralProgress({ firstCredited: true, monthsCredited: 12, firstPaidAt: FIRST, now: '2028-06-01' })).toEqual({ earnedCents: 17000, monthsCredited: 12, monthsLeft: 0 });
+  });
+
+  it("gives the $50 on the friend's first paid month, once per friend", () => {
+    const first = (over: Partial<Parameters<typeof decideFirstCredit>[0]> = {}) =>
+      decideFirstCredit({ referralStatus: 'pending', amountPaidCents: 8900, isMembershipInvoice: true, ...over });
+    expect(first()).toEqual({ issue: true, reason: 'ok' });
+    // The $0 reservation and a $0 invoice collect nothing.
+    expect(first({ amountPaidCents: 0 })).toEqual({ issue: false, reason: 'unpaid' });
+    // A one-time charge is not a membership month.
+    expect(first({ isMembershipInvoice: false })).toEqual({ issue: false, reason: 'not_membership' });
+    // Already given: a repeated payment notice or a later month never gives it again.
+    expect(first({ referralStatus: 'credited' })).toEqual({ issue: false, reason: 'already_credited' });
+    expect(first({ referralStatus: null })).toEqual({ issue: false, reason: 'no_referral' });
+    expect(first({ isTest: true })).toEqual({ issue: false, reason: 'test' });
+  });
+
+  it('ties the $50 to the payment, never to a completed visit', () => {
+    const hook = readFileSync('supabase/functions/stripe-webhook/index.ts', 'utf8');
+    const paid = hook.slice(hook.indexOf('async function handleInvoicePaid'), hook.indexOf('async function maybeCreditReferrer'));
+    expect(paid).toContain('await maybeCreditReferrer(');
+    const credit = hook.slice(hook.indexOf('async function maybeCreditReferrer'), hook.indexOf('async function maybeIssueMonthlyReferralCredit'));
+    expect(credit).toContain('decideFirstCredit(');
+    expect(credit).toContain('idempotencyKey: `referral-credit:${referral.id}`');
+    expect(credit).toMatch(/\.eq\('status', 'pending'\)/);
+    expect(readFileSync('supabase/functions/pro-visit-action/index.ts', 'utf8')).not.toMatch(/creditFirstVisitReferral|lifecycle-referral/);
   });
 
   it('uses the owner wording exactly', () => {
