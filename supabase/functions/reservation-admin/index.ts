@@ -77,14 +77,17 @@ Deno.serve(async (req) => {
     if (home.some((s) => !isOpen(s))) return jsonResponse({ ok: false, error: 'conversion_not_open', opens: cfg[home[0] as 'cleaning']?.conversion_date }, 409);
     if (hasCar && !isOpen('car') && !home.length) return jsonResponse({ ok: false, error: 'car_care_conversion_not_open', opens: cfg.car?.conversion_date ?? null }, 409);
   }
-  const carWaiting = hasCar && !isOpen('car') && home.length > 0;
+  // Car care at capacity: the car part is on the priority list and never converts on its own.
+  const carFull = hasCar && (r.car_waiting === true || ((r.waitlist_services ?? []) as string[]).includes('detailing'));
+  if (b.action !== 'preview' && carFull && !home.length) return jsonResponse({ ok: false, error: 'car_care_full' }, 409);
+  const carWaiting: boolean | 'full' = hasCar && home.length > 0 ? (!isOpen('car') ? true : carFull ? 'full' : false) : false;
   const { data: bl } = await admin.from('sched_blackouts').select('off_date').is('zip', null);
   const blackouts = ((bl ?? []) as { off_date: string }[]).map((x) => String(x.off_date).slice(0, 10));
 
   const t = r.invite_token ?? token();
   const link = `${TIDY_SITE}/reserve/confirm/${t}`;
   const msg = convertEmail({ ...r, ...await reservationEmailGifts(admin,r), assigned_day: b.day, assigned_window: b.window, assigned_pro_first_name: b.pro_first_name, services: r.services ?? [] }, link, cfg, blackouts, carWaiting, await reservationScopeRows(admin, r.services ?? []));
-  if (b.action === 'preview') return jsonResponse({ ok: true, to: r.email, phone: r.phone, subject: msg.subject, html: msg.html, sms: msg.sms, first_visit: msg.first_visit, car_waiting: carWaiting });
+  if (b.action === 'preview') return jsonResponse({ ok: true, to: r.email, phone: r.phone, subject: msg.subject, html: msg.html, sms: msg.sms, first_visit: msg.first_visit, car_waiting: !!carWaiting });
 
   const { error: upErr } = await admin.from('reservations').update({ invite_token: t, invited_at: new Date().toISOString(), status: 'invited', assigned_day: b.day, assigned_window: b.window, assigned_pro_first_name: b.pro_first_name }).eq('id', r.id);
   if (upErr) return jsonResponse({ ok: false, error: upErr.message }, 409);

@@ -13527,6 +13527,9 @@ export type Database = {
       }
       candidate_protection_reason: { Args: { _id: string }; Returns: string }
       capture_cron_health: { Args: Record<PropertyKey, never>; Returns: number }
+      car_capacity_cap: { Args: Record<PropertyKey, never>; Returns: number }
+      car_capacity_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      car_capacity_used: { Args: { _exclude?: string }; Returns: number }
       car_launch_check: { Args: Record<PropertyKey, never>; Returns: undefined }
       car_launch_propose_date: { Args: { _from: string }; Returns: string }
       car_launch_status: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -13540,6 +13543,10 @@ export type Database = {
           size: number
           washes: number
         }[]
+      }
+      car_washes_needed: {
+        Args: { _quote: Json; _services: string[] }
+        Returns: number
       }
       change_badge_status: {
         Args: { _applicant_id: string; _new_status: string; _note?: string }

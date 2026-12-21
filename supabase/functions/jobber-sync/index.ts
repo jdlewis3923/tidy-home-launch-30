@@ -26,7 +26,7 @@ import { withConnecteamCaller, connecteamQuota } from '../_shared/connecteam.ts'
 import { gapPassed, isConnecteamQuotaError, jobberActionPriority, quotaDecision, shouldPollReports } from '../_shared/connecteam-budget.ts';
 import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
-import { parseCarWashKey, pickPro, type PoolPro } from '../_shared/jobber-rules.ts';
+import { parseCarWashKey, pickPro, carRrule, carStartDate, type PoolPro } from '../_shared/jobber-rules.ts';
 import { stripeSecretKeyForUser } from '../_shared/stripe-mode.ts';
 import { CLEANING_PER_VISIT, PER_VISIT_PRICES } from '../_shared/pricing-canon.ts';
 import { reviewRequestCopy, tappedGoogle } from '../_shared/review-request.ts';
@@ -73,7 +73,7 @@ export function visitPrice(service: 'cleaning' | 'lawn', size: number, cadence: 
 }
 const DAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
-export function buildSpecs(sub: any, start: Date): JobSpec[] {
+export function buildSpecs(sub: any, start: Date, carGroup: 0 | 1 = 0): JobSpec[] {
   const lines: any[] = Array.isArray(sub.plan_lines) && sub.plan_lines.length ? sub.plan_lines
     : (sub.services ?? []).map((s: string) => ({ service: s, size_tier: sub.sizes_json?.[s] ?? sub.size_tier ?? sub.size ?? 1, cadence: sub.cadence ?? sub.frequency ?? 'monthly' }));
   const wd = DAY[start.getUTCDay()];
@@ -93,7 +93,7 @@ export function buildSpecs(sub: any, start: Date): JobSpec[] {
       // one-time order placed as its own car job (car_detail_orders), never a recurring visit.
       specs.push({ key: 'detailing_wash', title: `Shine Wash — ${s}`, service: 'detailing', size,
         items: [{ name: `Shine Wash — ${s}`, qty: 1 }, { name: `Maintenance Wash — ${s}`, qty: 1 }],
-        rrule: `FREQ=MONTHLY;BYDAY=1${wd},3${wd}` });
+        rrule: carRrule(2, carGroup) });
     }
   }
   if (sub.car_wash_key) {
@@ -101,7 +101,7 @@ export function buildSpecs(sub: any, start: Date): JobSpec[] {
     const two = cw.washes === 2;
     const s = sizeWord('detailing', cw.size);
     const n = `Car Wash Add-On — ${two ? '2 washes' : '1 wash'} — ${s}`;
-    specs.push({ key: 'car_wash', title: n, service: 'detailing', size: Number(s.slice(-1)) || 2, items: [{ name: n, qty: 1 }], rrule: two ? `FREQ=MONTHLY;BYDAY=1${wd},3${wd}` : `FREQ=MONTHLY;BYDAY=2${wd}` });
+    specs.push({ key: 'car_wash', title: n, service: 'detailing', size: Number(s.slice(-1)) || 2, items: [{ name: n, qty: 1 }], rrule: carRrule(two ? 2 : 1, carGroup) });
   }
   return specs;
 }
@@ -311,7 +311,18 @@ async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts:
   const requestedStart = sub.schedule_resume_on ?? ctx.firstVisit?.visit_date ?? sub.next_billing_date ?? launch?.first_visit_date ?? new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
   const startDate = launch?.first_visit_date && requestedStart < launch.first_visit_date ? launch.first_visit_date : requestedStart;
   const win = windowFrom(ctx.firstVisit?.time_window ?? ctx.prof?.preferred_time);
-  const specs = buildSpecs(sub, new Date(`${startDate}T12:00:00Z`));
+  // Car jobs: Saturdays only, never before the car care start date, alternating Saturday groups by sign-up order.
+  const hasCarLine = (sub.services ?? []).includes('detailing') || !!sub.car_wash_key || (Array.isArray(sub.plan_lines) && sub.plan_lines.some((l: any) => l.service === 'detailing'));
+  let carGroup: 0 | 1 = 0; let carStart = startDate;
+  if (hasCarLine) {
+    const [{ data: carCfg }, { count: carBefore }] = await Promise.all([
+      db.from('launch_config').select('first_visit_date').eq('scope', 'car').maybeSingle(),
+      db.from('subscriptions').select('id', { count: 'exact', head: true }).eq('is_test', false).lt('created_at', sub.created_at ?? new Date().toISOString()).or('car_wash_key.not.is.null,services.cs.{detailing}'),
+    ]);
+    carGroup = ((carBefore ?? 0) % 2) as 0 | 1;
+    carStart = carStartDate(startDate, carCfg?.first_visit_date ?? null);
+  }
+  const specs = buildSpecs(sub, new Date(`${startDate}T12:00:00Z`), carGroup);
   const wanted = new Set(specs.map((s) => s.key));
   for (const [k, v] of Object.entries(jobs)) {
     const spec = specs.find((s) => s.key === k);
@@ -325,7 +336,7 @@ async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts:
       try { if (jobs[spec.key].sig !== sig(spec)) { await resizeJob(db, jobs[spec.key].job_id, spec); jobs[spec.key] = { ...jobs[spec.key], sig: sig(spec), size: spec.size }; }  await gql(db, `mutation($j:EncodedId!,$i:JobEditInput!){jobEdit(jobId:$j,input:$i){job{id} userErrors{message path}}}`, { j: jobs[spec.key].job_id, i: { instructions: notes } }); } catch (e) { errors.push(`edit ${spec.key}: ${(e as Error).message}`); }
       continue;
     }
-    try { jobs[spec.key] = { job_id: await createJob(db, propertyId, spec, startDate, win, notes), sig: sig(spec), service: spec.service, size: spec.size }; }
+    try { jobs[spec.key] = { job_id: await createJob(db, propertyId, spec, spec.service === 'detailing' ? carStart : startDate, win, notes), sig: sig(spec), service: spec.service, size: spec.size }; }
     catch (e) { errors.push(`${spec.key}: ${(e as Error).message}`); }
   }
   void wanted;

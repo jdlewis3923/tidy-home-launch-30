@@ -147,6 +147,10 @@ function CarLaunchPanel() {
     queryKey: ["car_launch_status"],
     queryFn: async () => (await supabase.rpc("car_launch_status")).data as unknown as CarStatus | null,
   });
+  const cap = useQuery({
+    queryKey: ["car_capacity_status"],
+    queryFn: async () => (await supabase.rpc("car_capacity_status")).data as unknown as { cap: number; used: number; full: boolean; waiting: number } | null,
+  });
   const s = st.data;
   const refresh = () => { for (const k of ["car_launch_status", "launch_config_admin", "launch_config", "launch_config_log"]) void qc.invalidateQueries({ queryKey: [k] }); };
   const setThreshold = async (n: number) => {
@@ -183,6 +187,11 @@ function CarLaunchPanel() {
         </div>
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">No date yet. When a car Pro reaches Active, the proposed dates appear here.</p>
+      )}
+      {cap.data && (
+        <p className="mt-3 text-sm text-foreground" data-testid="car-capacity-line">
+          Capacity (one Saturday Pro): {cap.data.used} of {cap.data.cap} washes a month held{cap.data.full ? " — full, car reservations now go to the priority list" : ""}. On the priority list: {cap.data.waiting}.
+        </p>
       )}
     </section>
   );

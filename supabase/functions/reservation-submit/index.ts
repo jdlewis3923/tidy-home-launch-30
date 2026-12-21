@@ -88,7 +88,7 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
     const cfg = await loadLaunchConfig(admin);
     const nextdoor = await nextdoorOn(admin).catch(() => false);
     const em = page === 'founding'
-      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null, row.referral_code, nextdoor)
+      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null, row.referral_code, nextdoor, (row.waitlist_services ?? []).includes('detailing'))
       : reservationConfirmEmail(row, cfg, scopeHtml, row.referral_code, nextdoor);
     const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: T + em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
     if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, T + em.subject, sent, 'reservation-submit');
@@ -102,7 +102,7 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
     if (!r.queued) throw new Error(String(r.error ?? 'queue failed'));
   });
   const lines = (row.lines ?? []) as Array<{ service: string; size: unknown; cadence: string | null; monthly: number }>;
-  const summary = `${row.services.map(svcLabel).join(', ')} · ${row.zip} · ${row.preferred_day} ${row.preferred_time}${row.partner_name ? ` · ${row.partner_name} $${row.partner_credit_cents / 100} credit` : ''}${row.referred_by_code ? ` · referred by ${row.referred_by_code}` : ''}`;
+  const summary = `${row.services.map(svcLabel).join(', ')}${(row.waitlist_services ?? []).includes('detailing') ? ' (car care FULL: car part on the priority list)' : ''} · ${row.zip} · ${row.preferred_day} ${row.preferred_time}${row.partner_name ? ` · ${row.partner_name} $${row.partner_credit_cents / 100} credit` : ''}${row.referred_by_code ? ` · referred by ${row.referred_by_code}` : ''}`;
   await step('owner email', async () => {
     const detail = lines.map((l) => `${esc(svcLabel(l.service))} · size ${esc(String(l.size))}${l.service !== 'detailing' && l.cadence ? ` · ${esc(l.cadence)}` : ''} · ${l.size === 'quote' ? 'CUSTOM QUOTE — price manually' : `$${Math.round(l.monthly)}/mo`}`).join('<br>');
     const subject = `${T}${isUpdate ? 'Updated' : 'New'} reservation — ${row.first_name} · ${summary}`;
@@ -251,5 +251,5 @@ Deno.serve(async (req) => {
   }
 
   const { data: grant } = await admin.from('founding_grants').select('founding_number').eq('reservation_id', row.id).is('cancelled_at', null).maybeSingle();
-  return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, founding_number: grant?.founding_number ?? null, referral_code: row.referral_code ?? null, waitlist: [] });
+  return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, founding_number: grant?.founding_number ?? null, referral_code: row.referral_code ?? null, waitlist: row.waitlist_services ?? [] });
 });

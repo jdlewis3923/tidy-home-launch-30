@@ -18,3 +18,18 @@ export function pickPro(pool: PoolPro[], busy: { connecteam_user_id: number; sta
   return ordered.find((p) => free(p.connecteam_user_id))?.connecteam_user_id ?? null;
 }
 
+
+/** Car care runs on Saturdays only (one Saturday-only car Pro, owner Dec 21 2026). Members alternate between the
+ *  1st/3rd and 2nd/4th Saturdays so each Saturday carries about half of the washes. */
+export function carRrule(washes: 1 | 2, group: 0 | 1 = 0): string {
+  if (washes === 2) return group === 0 ? 'FREQ=MONTHLY;BYDAY=1SA,3SA' : 'FREQ=MONTHLY;BYDAY=2SA,4SA';
+  return group === 0 ? 'FREQ=MONTHLY;BYDAY=2SA' : 'FREQ=MONTHLY;BYDAY=4SA';
+}
+
+/** First Saturday on or after the later of the requested start and the car care start date. */
+export function carStartDate(requested: string, carFirstVisit: string | null): string {
+  const from = carFirstVisit && requested < carFirstVisit ? carFirstVisit : requested;
+  const d = new Date(`${from}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + ((6 - d.getUTCDay() + 7) % 7));
+  return d.toISOString().slice(0, 10);
+}

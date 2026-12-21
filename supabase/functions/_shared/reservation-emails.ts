@@ -100,16 +100,16 @@ function reservationConfirmSmsBase(first: string, cfg: LaunchConfig, services: s
 /**
  * The convert invite. `blackouts` are no-visit dates (Thanksgiving): a member whose day
  * falls on one is told their real first visit, a week later, on the same weekday.
- * `carWaiting`: the car part waits for its own date and joins the same bill later.
+ * `carWaiting`: the car part waits for its own date and joins the same bill later; `'full'` = car care is at capacity (priority list).
  */
-export function convertEmail(r: ReservationEmailPlan & { assigned_day: string; assigned_window: string; assigned_pro_first_name: string; services?: string[] }, link: string, cfg: LaunchConfig, blackouts: string[] = [], carWaiting = false, scopeRows: EmailScopeRow[] = []) {
+export function convertEmail(r: ReservationEmailPlan & { assigned_day: string; assigned_window: string; assigned_pro_first_name: string; services?: string[] }, link: string, cfg: LaunchConfig, blackouts: string[] = [], carWaiting: boolean | 'full' = false, scopeRows: EmailScopeRow[] = []) {
   const es = r.lang === 'es';
   const services = (r.services ?? r.lines?.map(l => l.service) ?? []).filter(s => !carWaiting || launchScope(s) !== 'car');
   const startIso = firstDate(cfg, services);
   const actual = startIso ? firstVisitOn(startIso, r.assigned_day, blackouts) : null;
   const start = fmtLaunchDate(actual ?? startIso, es ? 'es' : 'en');
   const heading = startDatePublic(cfg) && start ? (es ? `Tu servicio Tidy empieza ${start}` : `Your Tidy service starts ${start}`) : (es ? 'Confirma tu servicio Tidy' : 'Confirm your Tidy service');
-  const car = carWaiting ? (es ? ` El cuidado del auto empieza después: ${CAR_OPENS_LINE.es}. Lo añadiremos a la misma factura cuando empiece.` : ` Car care starts later: ${CAR_OPENS_LINE.en}. We'll add it to this same bill when it starts.`) : '';
+  const car = carWaiting === 'full' ? (es ? ' El cuidado del carro está completo por ahora. Estás en la lista prioritaria y lo añadiremos a la misma factura cuando se abra un cupo.' : " Car care is full right now. You are on the priority list, and we'll add it to this same bill when a spot opens.") : carWaiting ? (es ? ` El cuidado del auto empieza después: ${CAR_OPENS_LINE.es}. Lo añadiremos a la misma factura cuando empiece.` : ` Car care starts later: ${CAR_OPENS_LINE.en}. We'll add it to this same bill when it starts.`) : '';
   // Checkout currently collects the first invoice when the member confirms payment.
   const payment = es ? 'Confirma y añade tu tarjeta. Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes.' : 'Confirm and add your card. Your first month is charged when you confirm, then on the same date each month.';
   const line = `${r.first_name} — ${heading}. ${r.assigned_day}, ${r.assigned_window}, ${r.assigned_pro_first_name}. ${payment}${car}`;
@@ -131,7 +131,7 @@ export async function logEmail(admin: any, template: string, to: string, subject
 }
 
 // Founding and standard reservation confirmations share Justin's exact approved design.
-export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = [], partner?: { name: string; creditCents: number } | null, referralCode?: string | null, nextdoor = false) {
+export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = [], partner?: { name: string; creditCents: number } | null, referralCode?: string | null, nextdoor = false, carFull = false) {
  const es = r.lang === 'es';
  const line = startsLine(cfg, es ? 'es' : 'en', (r.lines ?? []).map(l=>l.service), 'long', true);
  const pStyle = 'margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937';
@@ -140,7 +140,9 @@ export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig,
  const partnerP = partner ? `<p class="f" style="${pStyle}"><b>${esc(es?`Cortesía de ${partner.name}: $${partner.creditCents/100} de crédito en tu primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`)}</b></p>` : '';
  // Nextdoor share card: only while the owner's switch is live.
  const nd = referralCode && nextdoor ? nextdoorEmailBlock(referralCode, es ? 'es' : 'en') : '';
- const paragraphs = partner || refer ? refer + base + partnerP + nd : undefined;
+ // Car care at capacity: the car part is on the priority list (set by the reservations capacity trigger).
+ const fullP = carFull ? `<p class="f" style="${pStyle}">${es ? 'El cuidado del carro está completo por ahora. Estás en la lista prioritaria y te contactaremos cuando se abra un cupo.' : "Car care is full right now. You are on the priority list for it, and we'll contact you when a spot opens."}</p>` : '';
+ const paragraphs = partner || refer || carFull ? refer + base + partnerP + fullP + nd : undefined;
  return { subject: es ? `${r.first_name}, tu lugar está reservado` : `${r.first_name}, you're reserved`,
  html: reservationV2Html(r, {preview:line, starts:line, heading:es?'Tu lugar está reservado.':"You're reserved.", paragraphs, eyebrow:r.founding?(es?'RESERVA FUNDADORA':'FOUNDING RESERVATION'):(es?'RESERVA':'RESERVATION'), scopeRows}) };
 }

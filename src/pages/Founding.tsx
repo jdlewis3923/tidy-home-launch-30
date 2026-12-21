@@ -522,7 +522,7 @@ export default function Founding() {
   // ── submit ──
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [result, setResult] = useState<{ updated: boolean; founding: boolean; number?: number | null; referralCode?: string | null } | null>(null);
+  const [result, setResult] = useState<{ updated: boolean; founding: boolean; number?: number | null; referralCode?: string | null; carListed?: boolean } | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const phoneOk = /^\+?1?\D*\d{3}\D*\d{3}\D*\d{4}\D*$/.test(s.phone);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email);
@@ -637,7 +637,7 @@ export default function Founding() {
     const { data, error } = await supabase.functions.invoke("reservation-submit", { body });
     setBusy(false);
     if (error || !data?.ok) { track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
-    setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null });
+    setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null, carListed: Array.isArray(data.waitlist) && data.waitlist.includes("detailing") });
     if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(total), currency: 'USD', content_name: 'Founding reservation', content_category: [...services].sort().join(','), ...metaTags(s.src, language) }, leadEventId(String(data.id)));
     setReservationComplete(true);
     void counts.refetch();
@@ -790,7 +790,9 @@ export default function Founding() {
     const es = language === "es";
     const num = result?.founding && result.number ? (es ? `Eres el Hogar Fundador #${result.number} en ${s.zip}. ` : `You're Founding Home #${result.number} in ${s.zip}. `) : "";
     const locked = num ? (es ? "Tu tarifa fundadora está asegurada. " : "Your founding rate is locked. ") : "";
-    return `${num}${locked}${es ? "Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
+    // Car care at capacity: the server placed the car part on the priority list.
+    const carFull = result?.carListed ? (es ? "El cuidado del carro está completo por ahora: estás en la lista prioritaria y te contactaremos cuando se abra un cupo. " : "Car care is full right now: you are on the priority list for it, and we'll contact you when a spot opens. ") : "";
+    return `${num}${locked}${carFull}${es ? "Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
   };
   const priceStartLine = startsLine(launchCfg, lang, services, 'long', true);
   // Live Founding Member card: a presentation of the same wizard state and quote lines, nothing priced here.

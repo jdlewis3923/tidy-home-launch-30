@@ -2878,6 +2878,20 @@
       "when": 1797821562646,
       "tag": "0410_referral_monthly_credits",
       "breakpoints": true
+    },
+    {
+      "idx": 411,
+      "version": "7",
+      "when": 1797830936501,
+      "tag": "0411_car_care_open_capacity",
+      "breakpoints": true
+    },
+    {
+      "idx": 412,
+      "version": "7",
+      "when": 1797831210987,
+      "tag": "0412_car_capacity_status_guard",
+      "breakpoints": true
     }
   ]
 }
