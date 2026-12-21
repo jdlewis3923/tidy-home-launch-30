@@ -25,6 +25,7 @@
 // Auth: service-role bearer OR an admin user's access token.
 
 import { looksSpanish, toGsm } from '../_shared/gsm.ts';
+import { isCustomerText, signCustomerText } from '../_shared/customer-text-sign.ts';
 import { alertSmsFailure } from '../_shared/sms-failure.ts';
 import { canonicalSmsKey, deliverSmsOnce, smsDeliveryStore } from '../_shared/transactional-sms-delivery.ts';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
@@ -396,7 +397,9 @@ Deno.serve(async (req) => {
             }
           } else if (body) {
             // GSM-7 punctuation only: one — or curly quote would bill the whole text as UCS-2 (70-char segments).
-            form.set('Body', toGsm(body, looksSpanish(body) ? 'es' : 'en'));
+            // Customer texts are signed once, here, so queued and code-built texts are covered alike.
+            const signed = isCustomerText(triggered_by, tplName) ? signCustomerText(body) : body;
+            form.set('Body', toGsm(signed, looksSpanish(signed) ? 'es' : 'en'));
           }
           // Delivery receipts → twilio-status-callback → sms_delivery_events.
           form.set('StatusCallback', `${SUPABASE_URL}/functions/v1/twilio-status-callback`);

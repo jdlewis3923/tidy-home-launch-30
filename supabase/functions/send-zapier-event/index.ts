@@ -150,7 +150,7 @@ const SMS_TEMPLATES: Record<SmsEventName, (p: Record<string, unknown>) => string
   visit_canceled: (p) =>
     `Tidy: Your ${str(p.service_display, 'visit')} on ${str(p.visit_date_display, 'your scheduled date')} was canceled (${str(p.cancel_reason, 'no reason given')}). Reschedule: ${str(p.reschedule_url, 'https://jointidy.co/dashboard')}`,
   visit_rescheduled: (p) =>
-    `Tidy: Your ${str(p.service_display, 'visit')} moved from ${str(p.old_visit_date_display, 'previous date')} to ${str(p.new_visit_date_display, 'new date')} (${str(p.new_time_window, 'TBD')}). Manage: ${str(p.reschedule_url, 'https://jointidy.co/dashboard')}`,
+    `Tidy: Your ${str(p.service_display, 'visit')} moved from ${str(p.old_visit_date_display, 'previous date')} to ${str(p.new_visit_date_display, 'the updated date')} (${str(p.new_time_window, 'TBD')}). Manage: ${str(p.reschedule_url, 'https://jointidy.co/dashboard')}`,
 };
 
 function str(v: unknown, fallback: string): string {

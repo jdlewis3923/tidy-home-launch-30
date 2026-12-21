@@ -62,8 +62,8 @@ export function firstVisitFor(cfg: LaunchConfig | undefined, service: string): s
 
 /** Customer copy while car care has no date (it opens when demand fills a route). No final period: callers add it. */
 export const CAR_OPENS_LINE = {
-  en: "Car care opens as soon as enough neighbors in your area reserve it. Reserve now, no card needed, and you'll be first in line",
-  es: 'El cuidado de autos abre en cuanto suficientes vecinos de tu zona lo reserven. Reserva ahora, sin tarjeta, y serás de los primeros',
+  en: "Car care opens as soon as enough neighbors in your area reserve it. Reserve now, no card needed, and you'll be at the front of the line",
+  es: 'El cuidado de autos abre en cuanto suficientes vecinos de tu zona lo reserven. Reserva ahora, sin tarjeta, y estarás al frente de la lista',
 } as const;
 /** Car Pro copy while car care has no date. */
 export const CAR_PRO_ROUTE_LINE = {

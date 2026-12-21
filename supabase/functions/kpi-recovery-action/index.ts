@@ -407,7 +407,7 @@ const HANDLERS: Record<string, Handler> = {
           body: JSON.stringify({
             to_phone_e164: conv.customer_phone_e164,
             body:
-              "Tidy here — quick heads up: our auto-assistant is briefly down. A real human will reply within an hour. Thanks for your patience.",
+              "Tidy here — quick heads up: our auto-assistant is briefly down. A member of our team will reply within an hour. Thanks for your patience.",
             idempotency_key: `assistant-delay-${conv.id}-${new Date().toISOString().slice(0, 13)}`,
             template_name: "assistant-delay-notice",
             triggered_by: "kpi-recovery-action",

@@ -20,7 +20,7 @@ const FALLBACK_KNOWLEDGE =
   "Tidy Home Concierge LLC — Miami subscription home service (cleaning, lawn, detailing). Phone: (786) 829-1141. ZIPs: 33183, 33186, 33156.";
 
 const STATIC_ACK =
-  "Got your message — a real human gets back to you within 1 hour. — Tidy";
+  "Got your message — a member of our team gets back to you within 1 hour.";
 
 export async function runSupportAssistant(
   history: SupportMsg[],

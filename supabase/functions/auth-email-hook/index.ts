@@ -21,7 +21,7 @@ const EMAIL_SUBJECTS: Record<string, string> = {
   invite: "You've been invited",
   magiclink: 'Your login link',
   recovery: 'Reset your password',
-  email_change: 'Confirm your new email',
+  email_change: 'Confirm your email change',
   reauthentication: 'Your verification code',
 }
 

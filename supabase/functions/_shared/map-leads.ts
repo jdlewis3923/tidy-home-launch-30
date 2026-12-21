@@ -57,8 +57,8 @@ export function mapLeadText(kind: MapLeadKind, p: MapParsed, url: string, lines:
       ? `${open} gracias por tu llamada. Tu plan está listo para revisar: ${url} Elige tus opciones y reserva tu lugar de fundador, sin tarjeta. O responde con una buena hora y un miembro de nuestro equipo te llamará. ${MAP_PHONE}. ${STOP[1]}`
       : `${open} thank you for your call. Your plan is ready to review: ${url} Choose your options and reserve your founding spot, no card needed. Or reply with a good time and a member of our team will call you. ${MAP_PHONE}. ${STOP[0]}`,
     waitlist: es
-      ? `${open} gracias por tu llamada. Todavía no atendemos el código postal ${p.zip}. Ya estás en nuestra lista y serás de los primeros en saber cuando abramos allí. ${STOP[1]}`
-      : `${open} thank you for your call. We do not serve ZIP ${p.zip} yet. You are on our list and will hear first when we open there. ${STOP[0]}`,
+      ? `${open} gracias por tu llamada. Todavía no atendemos el código postal ${p.zip}. Ya estás en nuestra lista y te avisaremos en cuanto abramos allí. ${STOP[1]}`
+      : `${open} thank you for your call. We do not serve ZIP ${p.zip} yet. You are on our list and will hear from us as soon as we open there. ${STOP[0]}`,
     yes_ack: es
       ? `${open} gracias. Un miembro de nuestro equipo te llamará para completar tu reserva. No necesitas tarjeta. ${MAP_PHONE}. ${STOP[1]}`
       : `${open} thank you. A member of our team will call you to complete your reservation. No card needed. ${MAP_PHONE}. ${STOP[0]}`,
