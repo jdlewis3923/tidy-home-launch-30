@@ -9622,6 +9622,80 @@ export type Database = {
           },
         ]
       }
+      referral_credits: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          friend_label: string
+          id: string
+          issued_at: string | null
+          label: string
+          member_credit_id: string | null
+          month_no: number
+          referral_id: string | null
+          referred_user_id: string
+          referrer_reservation_id: string | null
+          referrer_user_id: string | null
+          status: string
+          stripe_invoice_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          friend_label?: string
+          id?: string
+          issued_at?: string | null
+          label?: string
+          member_credit_id?: string | null
+          month_no: number
+          referral_id?: string | null
+          referred_user_id: string
+          referrer_reservation_id?: string | null
+          referrer_user_id?: string | null
+          status?: string
+          stripe_invoice_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          friend_label?: string
+          id?: string
+          issued_at?: string | null
+          label?: string
+          member_credit_id?: string | null
+          month_no?: number
+          referral_id?: string | null
+          referred_user_id?: string
+          referrer_reservation_id?: string | null
+          referrer_user_id?: string | null
+          status?: string
+          stripe_invoice_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_credits_member_credit_id_fkey"
+            columns: ["member_credit_id"]
+            isOneToOne: false
+            referencedRelation: "member_credits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_credits_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "referrals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_credits_referrer_reservation_id_fkey"
+            columns: ["referrer_reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referral_nudge_sends: {
         Row: {
           created_at: string
@@ -14449,6 +14523,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["service_type"][]
       }
+      my_referrals: { Args: Record<PropertyKey, never>; Returns: Json }
       new_application_reminder_at: {
         Args: { _invited_at: string }
         Returns: string
@@ -14924,6 +14999,15 @@ export type Database = {
         Args: { _at: string; _member: string; _test?: boolean }
         Returns: boolean
       }
+      referral_credit_issue: {
+        Args: {
+          _month_no: number
+          _referred_user: string
+          _stripe_invoice_id?: string
+        }
+        Returns: Json
+      }
+      referral_credits_tick: { Args: Record<PropertyKey, never>; Returns: Json }
       referral_nudges_due: {
         Args: { _limit?: number }
         Returns: {

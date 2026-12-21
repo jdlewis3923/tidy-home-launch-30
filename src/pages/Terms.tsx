@@ -146,7 +146,7 @@ const Terms = () => {
             <h2 className="text-lg font-bold text-foreground">{t("14. Referral Program")}</h2>
             <p>
               {t(
-                "A customer who refers a new customer receives $50 in account credit, and the new customer receives $50 off their first month. The credit is applied after the referred customer's first invoice clears. The referred customer must be new to Tidy. Credit has no cash value.",
+                "A member who refers a neighbor receives $50 in account credit after the neighbor's first paid month, plus $10 in account credit for each month the neighbor remains a paying member, for up to 12 months after that first paid month. Months in which the neighbor is paused, cancelled or unpaid earn no credit and do not extend the 12 months. The neighbor receives $50 off their first month and must not have been a Tidy customer before. Credits apply to the referring member's membership charges and have no cash value.",
               )}
             </p>
           </section>

@@ -427,7 +427,7 @@
   "drop_if_bumped": false,
   "A": "2026-12-11",
   "B": "2026-12-14",
-  "template_copy": "Give $50. Get $50.\nRefer a neighbor to Tidy. They get $50 and so do you.\njointidy.co/refer",
+  "template_copy": "Give $50. Get $50, plus $10 every month they stay.\nRefer a neighbor to Tidy.\njointidy.co/refer",
   "is_spare": false,
   "post_number": 27
  },

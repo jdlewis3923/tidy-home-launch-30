@@ -493,6 +493,7 @@ const App = () => (
                   <Route path="/lawn-size/:token" element={<LawnSizeConfirm />} />
                   <Route path="/cleaning-size/:token" element={<CleaningSizeConfirm />} />
                   <Route path="/member-guide" element={<MemberGuide />} />
+                  <Route path="/dashboard/referrals" element={<QueryPreservingRedirect to="/refer" />} />
                   <Route path="/dashboard/how-it-works" element={<MemberGuide />} />
                   <Route path="/go/:id" element={<GoAsk />} />
 

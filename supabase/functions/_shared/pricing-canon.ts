@@ -365,6 +365,9 @@ export const HEADLINE_PRICE_COPY =
 
 /** Referral program — give $50, get $50. Unchanged. */
 export const REFERRAL_BONUS_CENTS = 5000;
+/** Owner, Dec 21 2026: the referrer also earns $10 for each month the friend stays a paying member, up to 12 months. */
+export const REFERRAL_MONTHLY_CENTS = 1000;
+export const REFERRAL_MONTHLY_MAX = 12;
 
 // ---------------------------------------------------------------------------
 // Founding offer. These are FULFILMENT PROMISES, not coupon codes — they are

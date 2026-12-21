@@ -66,8 +66,8 @@ function govern(ctx: any, ch: PromoChannel, now: Date) {
 function copy(kind: GrowthAsk | 'addon', es: boolean, first: string, link: string, extra: Record<string, string> = {}) {
   const hi = first ? `${first}, ` : '';
   if (kind === 'referral') return es
-    ? `Tidy: ${hi}¿conoces a un vecino que lo disfrutaría? Recibes $50 y él también. Tu enlace: ${link}`
-    : `Tidy: ${hi}know a neighbor who'd like this? Give $50, get $50. Your link: ${link}`;
+    ? `Tidy: ${hi}¿conoces a un vecino que lo disfrutaría? Regala $50. Recibe $50, más $10 cada mes que se queden. Tu enlace: ${link}`
+    : `Tidy: ${hi}know a neighbor who'd like this? Give $50. Get $50, plus $10 every month they stay. Your link: ${link}`;
   if (kind === 'review') return es
     ? `Tidy: ${hi}gracias por ser miembro fundador. ¿Nos dejas una reseña en Google? ${link}\nY si te gusta, recomiéndanos en Nextdoor: ${NEXTDOOR_URL}`
     : `Tidy: ${hi}thanks for being a founding member. Would you leave us a Google review? ${link}\nAnd if you like us, recommend us on Nextdoor: ${NEXTDOOR_URL}`;

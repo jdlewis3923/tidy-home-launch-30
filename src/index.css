@@ -252,6 +252,9 @@
   .offer-page .offer-title-dash { position: relative; display: inline-block; }
   .offer-page .offer-title-dash::after { content: ""; position: absolute; z-index: -1; bottom: .045em; left: 12%; width: 76%; height: .12em; background: hsl(var(--gold)); border-radius: 50%; transform: rotate(-2deg); }
   .offer-refer-title { @apply mt-3 font-extrabold; font-size: clamp(2.8rem, 5vw, 5.2rem); line-height: .98; }
+  /* Referral headline (Dec 21): the first sentence leads, the longer second sentence sits under it. */
+  .offer-refer-title .offer-title-long { display: inline-block; margin-top: .22em; font-size: .5em; line-height: 1.12; max-width: 16em; }
+  .offer-refer-action p[data-testid="refer-fine"] { max-width: 34rem; text-wrap: balance; }
   .offer-refer-intro, .offer-bundle-intro { @apply mx-auto mt-5 max-w-xl font-medium leading-snug; font-size: clamp(.95rem, 1.5vw, 1.22rem); }
   .offer-refer-content { gap: 1.8rem; }
   .offer-reward-pair { @apply flex w-full items-center justify-center; gap: clamp(2.4rem, 5vw, 5rem); }

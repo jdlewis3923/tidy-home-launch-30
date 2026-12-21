@@ -88,6 +88,11 @@ Deno.serve(withCronCompletion(async (req) => {
       catch (e) { growth = { error: (e as Error).message }; }
     }
 
+    // Referral program: credits waiting on a referrer who had only reserved, and friends who prepaid the year.
+    let referralCredits: unknown = null;
+    try { const { data, error } = await admin.rpc('referral_credits_tick'); referralCredits = error ? { error: error.message } : data; }
+    catch (e) { referralCredits = { error: (e as Error).message }; }
+
     // Retry pending member credits (e.g. Stripe was unreachable at skip time).
     let creditsApplied = 0;
     const stripeKey = stripeSecretKey();
@@ -161,7 +166,7 @@ Deno.serve(withCronCompletion(async (req) => {
     if (failed > 0) {
       await admin.from('integration_logs').insert({ source: 'internal', event: 'member_ops_tick.notification_email_failed', status: 'error', error_message: `${failed} member emails failed` }).then(() => {}, () => {});
     }
-    return jsonResponse({ ok: true, tick, payment_tick: paymentTick, sent, failed, credits_applied: creditsApplied, growth });
+    return jsonResponse({ ok: true, tick, payment_tick: paymentTick, sent, failed, credits_applied: creditsApplied, referral_credits: referralCredits, growth });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error('[member-ops-tick]', msg);

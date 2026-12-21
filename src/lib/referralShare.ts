@@ -1,5 +1,5 @@
 // Mirrored byte-for-byte at supabase/functions/_shared/referral-share.ts (parity-tested).
-// Give $50 / Get $50: the one share message, link and follow-up wording for the screen, email and texts.
+// Referral program: the one share message, link and follow-up wording for the screen, email and texts.
 export type ShareLang = 'en' | 'es';
 
 /** A reservation's personal link, without the scheme (texts) and with it (buttons, email). */
@@ -11,7 +11,8 @@ export const shareMessage = (lang: ShareLang, link: string) => lang === 'es'
   ? `Acabo de reservar mi lugar fundador con Tidy (casa, grama y carro en una sola membresía). Usa mi enlace y cada uno recibe $50: ${link}`
   : `I just reserved my founding spot with Tidy (house, lawn and car care on one membership). Use my link and we each get $50: ${link}`;
 
-export const SHARE_TITLE = { en: 'Give $50, get $50', es: 'Da $50, recibe $50' } as const;
+/** Owner headline (Dec 21 2026) without its final period: callers end the sentence. */
+export const SHARE_TITLE = { en: 'Give $50. Get $50, plus $10 every month they stay', es: 'Regala $50. Recibe $50, más $10 cada mes que se queden' } as const;
 export const SHARE_SEND = { en: 'Send this to a neighbor:', es: 'Envía esto a un vecino:' } as const;
 /** Day-3 and day-10 follow-up line. */
 export const NUDGE_LINE = {

@@ -12,7 +12,7 @@ const row = { first_name: 'Maria', lang: 'en', founding: true, monthly_cents: 45
 const EN = 'I just reserved my founding spot with Tidy (house, lawn and car care on one membership). Use my link and we each get $50: ';
 const ES = 'Acabo de reservar mi lugar fundador con Tidy (casa, grama y carro en una sola membresía). Usa mi enlace y cada uno recibe $50: ';
 
-describe('Give $50 / Get $50 push', () => {
+describe('Referral push', () => {
   it('keeps the server copy identical to the browser copy', () => {
     expect(body('supabase/functions/_shared/referral-share.ts')).toBe(body('src/lib/referralShare.ts'));
   });
@@ -29,12 +29,12 @@ describe('Give $50 / Get $50 push', () => {
   });
   it('puts the share link in the first lines of the confirmation text', () => {
     const en = reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, 'TIDY-AB12C');
-    expect(en.startsWith(`Tidy: Maria, you're reserved. Give $50, get $50. Send this to a neighbor: ${EN}jointidy.co/refer?ref=TIDY-AB12C\n\n`)).toBe(true);
+    expect(en.startsWith(`Tidy: Maria, you're reserved. Give $50. Get $50, plus $10 every month they stay. Send this to a neighbor: ${EN}jointidy.co/refer?ref=TIDY-AB12C\n\n`)).toBe(true);
     expect(en.indexOf('TIDY-AB12C')).toBeLessThan(en.indexOf('Nothing to pay now'));
     expect(en).toContain('Questions: (786) 829-1141');
     expect(isGsm(en)).toBe(true);
     const es = reservationConfirmSms('Maria', cfg, ['lawn'], 'es', null, 'TIDY-AB12C');
-    expect(es.startsWith(`Tidy: Maria, tu lugar está reservado. Da $50, recibe $50. Envía esto a un vecino: ${ES}jointidy.co/refer?ref=TIDY-AB12C\n\n`)).toBe(true);
+    expect(es.startsWith(`Tidy: Maria, tu lugar está reservado. Regala $50. Recibe $50, más $10 cada mes que se queden. Envía esto a un vecino: ${ES}jointidy.co/refer?ref=TIDY-AB12C\n\n`)).toBe(true);
     expect(reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, null)).not.toContain('$50');
   });
   it('puts the share link first in the confirmation email', () => {

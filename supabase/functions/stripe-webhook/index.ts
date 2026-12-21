@@ -32,6 +32,8 @@ import { tidyEmailShell } from '../_shared/email-brand.ts';
 import { writeAlert } from '../_shared/alerts.ts';
 import { MEMBER_GUIDE, MEMBER_GUIDE_INTRO } from '../_shared/member-guide.ts';
 import { persistPaidInvoice, ownerRefundCandidate } from '../_shared/paid-invoice.ts';
+import { decideMonthlyCredit } from '../_shared/referral-rewards.ts';
+import { applyMemberCredit } from '../_shared/member-credits.ts';
 import { confirmationPhone } from '../_shared/customer-confirmation.ts';
 import { webhookSigningSecrets, verifyWebhookWithSecrets, signatureFailureLog } from '../_shared/stripe-webhook-verification.ts';
 import { transitionPaymentSchedule } from '../_shared/payment-schedule-transition.ts';
@@ -782,6 +784,9 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
     await supabase.rpc('generate_recurring_visits', { _subscription_id: localSubId, _horizon_days: 45 });
   }
 
+  // Referral program: a paid renewal earns the referrer $10, once per friend per month, for 12 months.
+  await maybeIssueMonthlyReferralCredit(stripe, supabase, { invoice, userId, localSubId });
+
   // Capture card_brand + card_last4 for Billing UI display. Newer Stripe API
   // versions no longer expose invoice.charge, so fall back to the invoice's
   // payment intent and its latest charge.
@@ -815,8 +820,8 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
   }
 
 
-  // HALF 2 — customer referral payout: credit the REFERRER $50 once, on the
-  // Referral credit is earned after the friend's first completed visit, not payment.
+  // The referrer's $50 is earned on the friend's first completed visit (pro-visit-action).
+  // The $10-a-month credit follows each paid renewal: see maybeIssueMonthlyReferralCredit.
 }
 
 // =====================================================================
@@ -949,6 +954,73 @@ async function maybeCreditReferrer(stripe: Stripe, supabase: any, opts: {
       .update({ error_message: message.slice(0, 500) })
       .eq('referred_user_id', referredUserId)
       .eq('status', 'pending');
+  }
+}
+
+// =====================================================================
+// Monthly referral credit ($10 for each month the friend stays a paying member, up to 12).
+// Rules live in _shared/referral-rewards.ts; public.referral_credit_issue records a
+// friend's month once, ever, so a webhook retry can never issue it twice.
+// =====================================================================
+
+// deno-lint-ignore no-explicit-any
+async function maybeIssueMonthlyReferralCredit(stripe: Stripe, supabase: any, opts: {
+  invoice: Stripe.Invoice;
+  userId: string;
+  localSubId: string | null;
+}) {
+  const { invoice, userId, localSubId } = opts;
+  try {
+    if (!localSubId) return;
+    const { data: sub } = await supabase
+      .from('subscriptions')
+      .select('status, pause_collection, is_test, is_sample, billing_period')
+      .eq('id', localSubId)
+      .maybeSingle();
+    // A friend who prepaid the year has no monthly payment; the daily referral_credits_tick covers them.
+    if (!sub || sub.billing_period === 'yearly') return;
+    const { data: first } = await supabase
+      .from('invoices')
+      .select('invoice_date')
+      .eq('user_id', userId)
+      .eq('status', 'paid')
+      .not('subscription_id', 'is', null)
+      .neq('stripe_invoice_id', invoice.id)
+      .order('invoice_date', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    const decision = decideMonthlyCredit({
+      firstPaidAt: first?.invoice_date ?? null,
+      paidAt: new Date((invoice.created ?? Date.now() / 1000) * 1000),
+      totalCents: invoice.total ?? 0,
+      billingReason: invoice.billing_reason ?? null,
+      friendStatus: sub.status,
+      pauseCollection: sub.pause_collection,
+      isTest: sub.is_test === true || sub.is_sample === true,
+    });
+    if (!decision.issue || !decision.monthNo) return;
+
+    const { data: issued, error } = await supabase.rpc('referral_credit_issue', {
+      _referred_user: userId, _month_no: decision.monthNo, _stripe_invoice_id: invoice.id,
+    });
+    if (error) throw new Error(error.message);
+    if (!issued?.issued) return;
+
+    // Put it on the referrer's balance now so it comes off their next charge; a miss is retried by member-ops-tick.
+    if (issued.member_credit_id && issued.referrer_user_id) {
+      await applyMemberCredit(stripe as never, supabase, {
+        id: issued.member_credit_id, user_id: issued.referrer_user_id, amount_cents: 1000, kind: 'referral', note: issued.label ?? null,
+      });
+    }
+    await supabase.from('integration_logs').insert({
+      source: 'stripe', event: `referral_monthly_credit:${issued.ledger_id}`, status: 'success', payload_hash: `${userId}:${decision.monthNo}`,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'unknown';
+    console.error('[stripe-webhook] monthly referral credit failed', message);
+    await supabase.from('integration_logs').insert({
+      source: 'stripe', event: `referral_monthly_credit:${userId}`, status: 'error', error_message: message.slice(0, 1000),
+    });
   }
 }
 

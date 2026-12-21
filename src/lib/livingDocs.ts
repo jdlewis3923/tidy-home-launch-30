@@ -5,7 +5,7 @@
 import {
   CLEANING_BANDS, CLEANING_BASE_PAY, CLEANING_MONTHLY, CONTRACTOR_VISIT_PAY, CONTRACTOR_SHINE_PAY,
   DEEP_CLEAN_PRICE, DEEP_CLEAN_PRO_PAY_PCT, ESTATE_FIRST_VISIT_MULTIPLIER, TIER_2_UPLIFT,
-  REFERRAL_BONUS_CENTS, CAR_WASH_PRICES, type CleaningSize,
+  REFERRAL_BONUS_CENTS, REFERRAL_MONTHLY_CENTS, REFERRAL_MONTHLY_MAX, CAR_WASH_PRICES, type CleaningSize,
 } from "@/lib/pricing-canon";
 import { ADDON_CATALOG, addonPriceForSize, addonProPay, type AddonService } from "@/lib/addon-catalog";
 import { KIT_BY_SERVICE, kitContentsLine, VEST_SIZES, MAGNET_CREDIT_MONTHLY_USD, type KitServiceKey } from "@/lib/proKit";
@@ -282,7 +282,7 @@ function addonPricing(svc: Svc): DocDef {
         sec(t("Bundling", "Paquetes"), list([
           t(`Bundling is a gift, never a discount: 2 services = 1 free premium add-on a month (${$(GIFT_MAX)} or under), 3 services = 2.`, `Los paquetes son un regalo, nunca un descuento: 2 servicios = 1 adicional premium gratis al mes (${$(GIFT_MAX)} o menos), 3 servicios = 2.`),
           t("Gifted add-ons still pay the Pro 40%.", "Los adicionales regalados igual pagan 40% al Pro."),
-          t(`Referral: give ${$(REFERRAL_BONUS_CENTS / 100)} / get ${$(REFERRAL_BONUS_CENTS / 100)}.`, `Referidos: da ${$(REFERRAL_BONUS_CENTS / 100)} / recibe ${$(REFERRAL_BONUS_CENTS / 100)}.`),
+          t(`Referral: give ${$(REFERRAL_BONUS_CENTS / 100)} / get ${$(REFERRAL_BONUS_CENTS / 100)}, plus ${$(REFERRAL_MONTHLY_CENTS / 100)} every month they stay, up to ${REFERRAL_MONTHLY_MAX} months. Credits apply to the membership, never cash.`, `Referidos: regala ${$(REFERRAL_BONUS_CENTS / 100)} / recibe ${$(REFERRAL_BONUS_CENTS / 100)}, más ${$(REFERRAL_MONTHLY_CENTS / 100)} cada mes que se queden, hasta ${REFERRAL_MONTHLY_MAX} meses. Los créditos se aplican a la membresía, nunca en efectivo.`),
           ...(svc === "car" ? [t(`Car Wash Add-On: ${([1, 2, 3] as const).map((s) => `${$(CAR_WASH_PRICES[s][1])}/${$(CAR_WASH_PRICES[s][2])}`).join(" · ")} a month for 1/2 washes.`, `Lavado de auto adicional: ${([1, 2, 3] as const).map((s) => `${$(CAR_WASH_PRICES[s][1])}/${$(CAR_WASH_PRICES[s][2])}`).join(" · ")} al mes por 1/2 lavados.`)] : []),
         ]))];
     },

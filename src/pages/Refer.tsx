@@ -1,5 +1,6 @@
+import { REFERRAL_COPY, headlineParts } from "@/lib/referralRewards";
 import "@/styles/brand-system.css";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Copy, Check, Gift, UserPlus, Sparkles, ShieldCheck, LockKeyhole, ArrowRight, House, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -19,6 +20,8 @@ import { Button } from "@/components/ui/button";
 import { isInternalDevice } from "@/lib/internalDevice";
 import { useGoogleListing, formatRating } from "@/lib/googleReviews";
 import { Stars, GoogleMark } from "@/components/reviews/ReviewBits";
+
+const ReferralStatus = lazy(() => import("@/components/referral/ReferralStatus"));
 
 /**
  * /refer — public marketing surface for the existing
@@ -40,6 +43,7 @@ const ReferInner = () => {
   const [retryTick, setRetryTick] = useState(0);
   const { getCtaProps, openPopup, popupMode } = usePrimaryCta();
   const { t, language } = useLanguage();
+  const rl = language === "es" ? "es" : "en";
   const listing = useGoogleListing();
   // A neighbor's ?ref= link: keep the code for this visit so the reservation records who referred them.
   const [inviteRef] = useState(() => {
@@ -142,9 +146,9 @@ const ReferInner = () => {
   return (
     <div className="offer-page brand min-h-screen bg-background flex flex-col">
       <SeoHead
-        title={t("Refer a Neighbor — Give $50, Get $50 | Tidy Home Concierge")}
+        title={t("Refer a Neighbor — Give $50. Get $50, plus $10 every month they stay. | Tidy Home Concierge")}
         description={t(
-          "Refer a neighbor in Pinecrest or Kendall (33156 · 33183 · 33186). They get $50 off their first month, you get $50 off yours. No limit, no fine print.",
+          "Refer a neighbor in Pinecrest or Kendall (33156 · 33183 · 33186). They get $50 off their first month. You get a $50 credit, plus a $10 credit each month they stay, up to 12 months.",
         )}
         canonical="https://jointidy.co/refer"
         priceRange="$45–$916"
@@ -161,10 +165,10 @@ const ReferInner = () => {
         <div className="offer-refer-content relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 text-center text-navy">
           <div className="offer-refer-heading">
             <span className="offer-eyebrow">{t("Refer & Earn")}</span>
-            <h1 className="offer-refer-title">{t("Give $50,")}<br /><span className="offer-title-dash">{t("Get $50")}</span></h1>
-            <p className="offer-refer-intro">{t("Refer a neighbor in Pinecrest or Kendall.")}<br />{t("They get $50 off their first month.")}<br />{t("You get $50 off yours.")}</p>
+            <h1 className="offer-refer-title" data-testid="refer-headline">{headlineParts(rl)[0]}<br /><span className="offer-title-dash offer-title-long">{headlineParts(rl)[1]}</span></h1>
+            <p className="offer-refer-intro">{t("Refer a neighbor in Pinecrest or Kendall.")}<br />{t("They get $50 off their first month.")}<br /><span data-testid="refer-support">{REFERRAL_COPY.support[rl]}</span></p>
           </div>
-          <div className="offer-reward-pair" aria-label={t("Give $50, Get $50") }>
+          <div className="offer-reward-pair" aria-label={REFERRAL_COPY.headline[rl]}>
             <div className="offer-reward-card offer-reward-neighbor">
               <span className="offer-card-icon offer-card-icon-blue"><House aria-hidden="true" /></span>
               <span>{t("Your neighbor")}</span><strong>$50</strong><i className="offer-small-dash" aria-hidden="true" /><small>{t("off their first month")}</small>
@@ -172,14 +176,14 @@ const ReferInner = () => {
             <ArrowRight className="offer-reward-arrow" aria-hidden="true" />
             <div className="offer-reward-card offer-reward-you">
               <span className="offer-card-icon offer-card-icon-gold"><Gift aria-hidden="true" /></span>
-              <span>{t("You")}</span><strong>$50</strong><i className="offer-small-dash" aria-hidden="true" /><small>{t("off your next month")}</small>
+              <span>{rl === "es" ? "Tú" : "You"}</span><strong>$50</strong><i className="offer-small-dash" aria-hidden="true" /><small>{t("credit, plus $10 every month they stay")}</small>
             </div>
           </div>
           <div className="offer-refer-action">
             {inviteRef
               ? <Button asChild className="offer-refer-button cta-arrow cta-press"><a href={`/founding?src=refer&ref=${inviteRef}${language === "es" ? "&lang=es" : ""}`}>{language === "es" ? "Ver mi precio fundador" : "See my founding price"} <span className="arrow">→</span></a></Button>
               : <Button asChild className="offer-refer-button cta-arrow cta-press"><a href="#referral-link">{t("Get your referral link")} <span className="arrow">→</span></a></Button>}
-            <p>{t("No cap. No expiration. No fine print.")}</p>
+            <p data-testid="refer-fine">{REFERRAL_COPY.fine[rl]}</p>
           </div>
         </div>
         <div className="offer-refer-footer relative z-10">
@@ -218,7 +222,7 @@ const ReferInner = () => {
               {
                 Icon: Gift,
                 title: "You both save",
-                body: "Once their first invoice clears, $50 is credited to your next month. No cap, stack as many as you want.",
+                body: "After their first paid month you get a $50 credit, plus a $10 credit each month they stay, up to 12 months. No cap on neighbors.",
               },
             ].map(({ Icon, title, body }, i) => (
               <Reveal key={title} delay={i * 80}>
@@ -258,7 +262,7 @@ const ReferInner = () => {
               {authLoaded && code && (
                 <>
                   <p className="text-sm text-text-mid mt-2">
-                    {t("Share this link with a neighbor. They save $50, you save $50.")}
+                    {t("Share this link with a neighbor. They get $50 off. You get $50, plus $10 every month they stay.")}
                   </p>
                   <div className="mt-5 flex items-center gap-2 bg-muted rounded-lg p-2">
                     <code className="flex-1 text-left text-sm font-mono text-foreground truncate px-2">
@@ -273,11 +277,7 @@ const ReferInner = () => {
                       {copied ? t("Copied") : t("Copy")}
                     </button>
                   </div>
-                  <p className="mt-4 text-xs text-text-mid">
-                    {t("Credits earned:")}{" "}
-                    <span className="font-semibold text-foreground">${(creditCents / 100).toFixed(2)}</span>
-                    {creditCents === 0 && ` ${t("— your first referral starts the meter.")}`}
-                  </p>
+                  <Suspense fallback={null}><ReferralStatus lang={rl} /></Suspense>
                 </>
               )}
 

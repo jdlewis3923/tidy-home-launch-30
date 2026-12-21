@@ -142,7 +142,7 @@ async function queueAsk(admin: any, visit: Visit, kind: 'review' | 'referral', s
   const link = `${TIDY_SITE}/go/${ask.id}`;
   const body = kind === 'review'
     ? `Hi ${first}, glad your Tidy visits are going well. Would you leave us a quick Google review? One tap: ${link}`
-    : `Hi ${first}, know a neighbor who'd like this? Give $50, get $50. One tap to share your link: ${link}`;
+    : `Hi ${first}, know a neighbor who'd like this? Give $50. Get $50, plus $10 every month they stay. One tap to share your link: ${link}`;
   const r = phone
     ? await queueSms(admin, {
         to_phone_e164: phone, body, idempotency_key: `ask:${ask.id}`, template_name: `${kind}_ask`, triggered_by: 'member-followups',

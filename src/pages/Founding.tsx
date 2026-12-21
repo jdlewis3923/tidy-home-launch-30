@@ -1,3 +1,4 @@
+import { REFERRAL_COPY } from "@/lib/referralRewards";
 import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { isInternalDevice } from "@/lib/internalDevice";
@@ -1240,7 +1241,7 @@ export default function Founding() {
 
         <Reveal as="section" className="founding-footer-section">
           <Link to={`/refer${language === "es" ? "?lang=es" : ""}`} className="founding-refer-card">
-            <Gift aria-hidden="true" /><span><strong>{t("Give $50, Get $50")}</strong><small>{t("Share Tidy with a neighbor — you both get $50 off.")}</small></span><ArrowRight aria-hidden="true" />
+            <Gift aria-hidden="true" /><span><strong>{REFERRAL_COPY.headline[lang]}</strong><small>{REFERRAL_COPY.support[lang]}</small></span><ArrowRight aria-hidden="true" />
           </Link>
           <ConciergeNote lang={lang} onCall={() => { logEvent("tap_to_call", s, language); track("call_tap", { source: "footer" }); }} />
           <p className="founding-cancel">{t("Cancel anytime. No contracts.")}</p>

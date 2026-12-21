@@ -1,3 +1,4 @@
+import { REFERRAL_COPY } from "@/lib/referralRewards";
 import "@/styles/member-utilities.css";
 import "@/styles/route-surfaces.css";
 import { openTidyChat } from '@/lib/chatLauncher';
@@ -610,17 +611,13 @@ function ReferralCard() {
     <div className="relative overflow-hidden rounded-2xl border border-[hsl(var(--hairline))]/70 bg-gradient-to-br from-[hsl(var(--primary))]/8 via-white to-cream p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)]">
       <div className="relative">
         <div className="text-xs font-medium text-ink-soft">Love Tidy?</div>
-        <h3 className="mt-1 text-lg font-bold tracking-tight text-ink">Share &amp; Save</h3>
-        <p className="mt-1 max-w-[14rem] text-sm text-ink-soft">
-          Refer a friend and you both get{' '}
-          <span className="font-semibold text-[hsl(var(--primary))]">$50 off</span>{' '}
-          your next month.
-        </p>
+        <h3 className="mt-1 text-lg font-bold tracking-tight text-ink">{REFERRAL_COPY.headline.en}</h3>
+        <p className="mt-1 max-w-[16rem] text-sm text-ink-soft">{REFERRAL_COPY.support.en}</p>
         <Link
           to="/refer"
           className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[hsl(var(--primary))] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_22px_-8px_hsl(var(--primary)/0.6)] transition hover:bg-[hsl(var(--primary-deep))]"
         >
-          Invite Friends <ArrowRight className="h-3.5 w-3.5" />
+          See your referrals <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
       {/* Minimal gift glyph corner */}

@@ -163,7 +163,6 @@ const translations: Record<string, string> = {
   "The same background-checked Tidy Pro for each service, every visit.": "El mismo Pro de Tidy con verificación de antecedentes para cada servicio, en cada visita.",
   "Licensed & Insured": "Con licencia y seguro",
   "48-hour fix guarantee": "Garantía de corrección en 48 horas",
-  "Share Tidy with a neighbor — you both get $50 off.": "Comparte Tidy con un vecino — ambos reciben $50 de descuento.",
   "Cancel anytime. No contracts.": "Cancela cuando quieras. Sin contratos.",
   "Serving Pinecrest, Kendall and Kendall West": "Servimos Pinecrest, Kendall y Kendall West",
   "How often": "Con qué frecuencia",
@@ -1133,14 +1132,20 @@ const translations: Record<string, string> = {
   // Refer page
   "Copy referral link": "Copiar enlace de referido",
   "Become a customer": "Hazte cliente",
-  "Refer a Neighbor — Give $50, Get $50 | Tidy Home Concierge":
-    "Refiere a un Vecino — Da $50, Recibe $50 | Tidy Home Concierge",
   "Refer a neighbor in Pinecrest or Kendall (33156 · 33183 · 33186). They get $50 off their first month, you get $50 off yours. No limit, no fine print.":
     "Refiere a un vecino en Pinecrest o Kendall (33156 · 33183 · 33186). Ellos reciben $50 de descuento en su primer mes y tú $50 en el tuyo. Sin límite, sin letra pequeña.",
+  "Refer a Neighbor — Give $50. Get $50, plus $10 every month they stay. | Tidy Home Concierge":
+    "Refiere a un Vecino — Regala $50. Recibe $50, más $10 cada mes que se queden. | Tidy Home Concierge",
+  "Refer a neighbor in Pinecrest or Kendall (33156 · 33183 · 33186). They get $50 off their first month. You get a $50 credit, plus a $10 credit each month they stay, up to 12 months.":
+    "Refiere a un vecino en Pinecrest o Kendall (33156 · 33183 · 33186). Tu vecino recibe $50 de descuento en su primer mes. Tú recibes un crédito de $50, más $10 de crédito cada mes que se quede, hasta 12 meses.",
+  "credit, plus $10 every month they stay": "de crédito, más $10 cada mes que se queden",
+  "After their first paid month you get a $50 credit, plus a $10 credit each month they stay, up to 12 months. No cap on neighbors.":
+    "Después de su primer mes pagado recibes un crédito de $50, más $10 de crédito cada mes que se quede, hasta 12 meses. Sin tope de vecinos.",
+  "Share this link with a neighbor. They get $50 off. You get $50, plus $10 every month they stay.":
+    "Comparte este enlace con un vecino. Tu vecino recibe $50 de descuento. Tú recibes $50, más $10 cada mes que se quede.",
+  "A member who refers a neighbor receives $50 in account credit after the neighbor's first paid month, plus $10 in account credit for each month the neighbor remains a paying member, for up to 12 months after that first paid month. Months in which the neighbor is paused, cancelled or unpaid earn no credit and do not extend the 12 months. The neighbor receives $50 off their first month and must not have been a Tidy customer before. Credits apply to the referring member's membership charges and have no cash value.":
+    "Un miembro que refiere a un vecino recibe $50 en crédito de cuenta después del primer mes pagado del vecino, más $10 en crédito de cuenta por cada mes que el vecino siga siendo miembro con pagos al día, hasta 12 meses después de ese primer mes pagado. Los meses en que el vecino esté en pausa, cancelado o sin pagar no generan crédito y no extienden los 12 meses. El vecino recibe $50 de descuento en su primer mes y no debe haber sido cliente de Tidy antes. Los créditos se aplican a los cargos de la membresía del miembro que refiere y no tienen valor en efectivo.",
   "Refer & Earn": "Refiere y Gana",
-  "Give $50, Get $50": "Da $50, recibe $50",
-  "Give $50,": "Da $50,",
-  "Get $50": "Recibe $50",
   "Refer a neighbor in Pinecrest or Kendall.": "Refiere a un vecino en Pinecrest o Kendall.",
   "They get $50 off their first month.": "Recibe $50 de descuento en su primer mes.",
   "You get $50 off yours.": "Tú recibes $50 de descuento en el tuyo.",
@@ -1151,8 +1156,6 @@ const translations: Record<string, string> = {
   "No cap. No expiration. No fine print.": "Sin límite. Sin vencimiento. Sin letra pequeña.",
   "Works in Pinecrest & Kendall": "Válido en Pinecrest y Kendall",
   "Neighbors love it.": "A los vecinos les encanta.",
-  "Give $50, Get $50 — refer a neighbor in Pinecrest + Kendall":
-    "Da $50, Recibe $50 — refiere a un vecino en Pinecrest + Kendall",
   "Send a neighbor your link. They get $50 off their first month. You get $50 off yours. No cap, no expiration, no fine print.":
     "Envía tu enlace a un vecino. Tu vecino recibe $50 de descuento en su primer mes. Tú recibes $50 en el tuyo. Sin tope, sin vencimiento, sin letra pequeña.",
   "How it works": "Cómo funciona",

@@ -3,11 +3,13 @@ import { useParams } from "react-router-dom";
 import TidyLogo from "@/components/TidyLogo";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { REFERRAL_COPY } from "@/lib/referralRewards";
 
 /** /go/:id — one-tap link from the review / referral ask texts. */
 export default function GoAsk() {
   const { id } = useParams();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const rl = language === "es" ? "es" : "en";
   const [share, setShare] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -35,8 +37,8 @@ export default function GoAsk() {
         {!failed && !share && <p className="text-sm text-text-light">{t("Loading...")}</p>}
         {share && (
           <>
-            <h1 className="text-2xl font-bold text-foreground mb-2">{t("Give $50, get $50")}</h1>
-            <p className="text-sm text-text-mid mb-6">{t("Share your link. When a neighbor joins, you both get $50.")}</p>
+            <h1 className="text-2xl font-bold text-foreground mb-2">{REFERRAL_COPY.headline[rl]}</h1>
+            <p className="text-sm text-text-mid mb-6">{REFERRAL_COPY.fine[rl]}</p>
             <button type="button" onClick={doShare} className="w-full rounded-xl bg-gold px-6 py-3.5 font-semibold text-navy">
               {copied ? t("Link copied") : t("Share my link")}
             </button>
