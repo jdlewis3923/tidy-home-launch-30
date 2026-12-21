@@ -2920,6 +2920,13 @@
       "when": 1797874272411,
       "tag": "0416_lifecycle_go_live_single_sender",
       "breakpoints": true
+    },
+    {
+      "idx": 417,
+      "version": "7",
+      "when": 1797875761688,
+      "tag": "0417_lifecycle_zap_gate_and_meta_leads",
+      "breakpoints": true
     }
   ]
 }

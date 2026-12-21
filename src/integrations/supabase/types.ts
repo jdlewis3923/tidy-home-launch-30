@@ -5973,9 +5973,12 @@ export type Database = {
       leads: {
         Row: {
           created_at: string
+          details: Json | null
           email: string
+          external_lead_id: string | null
           first_name: string
           id: string
+          lang: string | null
           last_name: string | null
           page_url: string | null
           phone: string
@@ -5987,9 +5990,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          details?: Json | null
           email: string
+          external_lead_id?: string | null
           first_name: string
           id?: string
+          lang?: string | null
           last_name?: string | null
           page_url?: string | null
           phone: string
@@ -6000,9 +6006,12 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          details?: Json | null
           email?: string
+          external_lead_id?: string | null
           first_name?: string
           id?: string
+          lang?: string | null
           last_name?: string | null
           page_url?: string | null
           phone?: string
@@ -6053,9 +6062,12 @@ export type Database = {
       lifecycle_event_rules: {
         Row: {
           event: string
+          go_live: boolean
+          hold_reason: string | null
           label_en: string
           label_es: string
           live: boolean
+          live_since: string | null
           marketing: boolean
           stage: string | null
           templates: string[]
@@ -6064,9 +6076,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           event: string
+          go_live?: boolean
+          hold_reason?: string | null
           label_en: string
           label_es: string
           live?: boolean
+          live_since?: string | null
           marketing?: boolean
           stage?: string | null
           templates?: string[]
@@ -6074,9 +6089,12 @@ export type Database = {
         }
         Update: {
           event?: string
+          go_live?: boolean
+          hold_reason?: string | null
           label_en?: string
           label_es?: string
           live?: boolean
+          live_since?: string | null
           marketing?: boolean
           stage?: string | null
           templates?: string[]
@@ -13073,6 +13091,7 @@ export type Database = {
           app_stage: string | null
           created_at: string
           cutover_date: string | null
+          events: string[]
           name: string
           notes: string | null
           replacement_note: string | null
@@ -13086,6 +13105,7 @@ export type Database = {
           app_stage?: string | null
           created_at?: string
           cutover_date?: string | null
+          events?: string[]
           name: string
           notes?: string | null
           replacement_note?: string | null
@@ -13098,6 +13118,7 @@ export type Database = {
           app_stage?: string | null
           created_at?: string
           cutover_date?: string | null
+          events?: string[]
           name?: string
           notes?: string | null
           replacement_note?: string | null
@@ -13511,6 +13532,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_zap_confirm_off: { Args: { _zap_id: string }; Returns: Json }
       applicant_merge_duplicate: {
         Args: { _dup: string; _master: string }
         Returns: Json
@@ -14261,6 +14283,10 @@ export type Database = {
         Args: { _accept: boolean; _token: string }
         Returns: Json
       }
+      lifecycle_apply_go_live: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       lifecycle_capture_contact: {
         Args: {
           _email: string
@@ -14368,6 +14394,7 @@ export type Database = {
         }
         Returns: Json
       }
+      lifecycle_zap_blockers: { Args: { _event: string }; Returns: string[] }
       linkedin_confirm_public: {
         Args: { _post: string; _url: string; _urn: string }
         Returns: boolean
