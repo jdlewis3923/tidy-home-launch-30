@@ -122,9 +122,6 @@
 .founding-plan-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px hsl(var(--navy) / .12); }
 .founding-plan-card > picture { display: block; height: 174px; }
 .founding-plan-card > picture img { width: 100%; height: 100%; object-fit: cover; }
-.founding-plan-card:nth-child(1) > picture img { object-position: center 62%; }
-.founding-plan-card:nth-child(2) > picture img { object-position: center 68%; }
-.founding-plan-card:nth-child(3) > picture img { object-position: center 55%; }
 .founding-plan-card > div { display: grid; grid-template-columns: 30px 1fr 32px; align-items: center; gap: 10px; min-height: 78px; padding: 12px 14px; }
 .founding-plan-icon { width: 24px; height: 24px; }
 .founding-plan-icon.is-gold { color: hsl(var(--gold)); }.founding-plan-icon.is-green { color: hsl(var(--success)); }.founding-plan-icon.is-blue { color: hsl(var(--primary)); }
