@@ -33,6 +33,7 @@ type Props = {
   showOffer: boolean;
   cap: number;
   firstVisits: string;
+  carVisits?: string;
   reviews: ReactNode;
   ratingLine: ReactNode;
   served: readonly string[];
@@ -152,6 +153,7 @@ export default function FoundingHeroV3(p: Props) {
             </span>
           </div>
 
+          {picked.includes("detailing") && p.carVisits && <p className="fh4-fine" data-testid="founding-builder-car-start">{p.carVisits}</p>}
           <form className="fh4-form" ref={formRef} onSubmit={submit}>
             <p className="fh4-ask">{es ? `¿Ya tienes Tidy? Solo ${p.cap} Founding Homes por ZIP.` : `Do you have Tidy? Only ${p.cap} Founding Homes per ZIP.`}</p>
             <div className={`fh4-zip${bad ? " is-bad" : ""}`}>
@@ -173,7 +175,7 @@ export default function FoundingHeroV3(p: Props) {
           {rows.map(r => {
             const on = picked.includes(r.k);
             return <button key={r.k} type="button" className={`fh4-row${on ? "" : " is-off"}`} aria-pressed={on} onClick={() => toggle(r.k)}>
-              <span><b>{r.label}</b><small>{r.line}</small></span>
+              <span><b>{r.label}</b><small>{r.line}</small>{r.k === "detailing" && p.carVisits && <small>{p.carVisits}</small>}</span>
               <span className="fh4-price"><small>{es ? "desde" : "from"}</small> ${priceOf(r.k)}<i>/{es ? "mes" : "mo"}</i></span>
             </button>;
           })}

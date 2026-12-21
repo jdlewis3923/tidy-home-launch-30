@@ -2892,6 +2892,20 @@
       "when": 1797831210987,
       "tag": "0412_car_capacity_status_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 413,
+      "version": "7",
+      "when": 1797862786182,
+      "tag": "0413_car_pro_assignment_constraints",
+      "breakpoints": true
+    },
+    {
+      "idx": 414,
+      "version": "7",
+      "when": 1797863080695,
+      "tag": "0414_restore_launch_config_read_access",
+      "breakpoints": true
     }
   ]
 }

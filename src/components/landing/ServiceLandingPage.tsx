@@ -16,7 +16,7 @@ import SectionDecor from "@/components/landing/SectionDecor";
 import LandingTicker from "@/components/landing/LandingTicker";
 import LpFinalCta from "@/components/landing/LpFinalCta";
 import { SERVICE_AREA_TRUST } from "@/lib/landing";
-import { startsLine } from "@/lib/launch";
+import { startsLine, carVisitsLine } from "@/lib/launch";
 import { useLaunchConfig } from "@/hooks/useLaunchConfig";
 import { pushEvent, trackSelectPlan, useViewPricingObserver } from "@/lib/tracking";
 import { track } from "@/lib/track";
@@ -318,7 +318,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
                 {t(config.ctaPrimaryLabel ?? "Reserve your spot")} <span className="arrow ml-1">→</span>
               </Link>
               <p className={`mt-2 text-[11px] md:text-xs text-primary-foreground/85 ${lead ? "" : "whitespace-nowrap"}`}>
-                {t("No card, no account")}{lead ? ` · ${FIRST_VISITS_LINE[lang]}` : startsLine(launchCfg, lang, ["car"], "short") ? ` · ${startsLine(launchCfg, lang, ["car"], "short")}` : ""}
+                {t("No card, no account")}{lead ? ` · ${FIRST_VISITS_LINE[lang]}` : carVisitsLine(launchCfg, lang) ? ` · ${carVisitsLine(launchCfg, lang)}` : ""}
               </p>
             </div>
           </div>

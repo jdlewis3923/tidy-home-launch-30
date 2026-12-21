@@ -87,7 +87,7 @@ function reservationConfirmSmsBase(first: string, cfg: LaunchConfig, services: s
   const timing = month
     ? (lang === 'es' ? `la semana del ${month}` : `the week of ${month}`)
     : (lang === 'es' ? 'antes de tu primera visita' : 'before your first visit');
-  if (!startDatePublic(cfg)) {
+  if (!startDatePublic(cfg) && !(cfg.car?.start_date_public === true && services.some(s => launchScope(s) === 'car'))) {
     return lang === 'es'
       ? `Tidy: ${first}, tu lugar está reservado. Nada que pagar ahora. ${START_PENDING_LINE.es}. Preguntas: (786) 829-1141`
       : `Tidy: ${first}, you're reserved. Nothing to pay now. ${START_PENDING_LINE.en}. Questions: (786) 829-1141`;

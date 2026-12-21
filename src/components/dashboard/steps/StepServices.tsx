@@ -3,6 +3,8 @@ import { ConfigState, ServiceType } from '@/lib/dashboard-pricing';
 import { SERVICE_WAITLIST_NOTE, isServiceAvailable as baseAvailable } from '@/lib/service-availability';
 import { useFoundingCounts, isZipFull } from '@/hooks/useFoundingCounts';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useLaunchConfig } from '@/hooks/useLaunchConfig';
+import { carVisitsLine } from '@/lib/launch';
 import { Home, Leaf, Car, ChevronRight, Check } from 'lucide-react';
 import cleaningImg from '@/assets/svc-cleaning-hd.webp';
 import lawnImg from '@/assets/svc-lawn-hd.webp';
@@ -26,6 +28,7 @@ export default function StepServices({ state, onChange, allowAll = false }: Prop
   const { data: counts } = useFoundingCounts();
   const { language } = useLanguage();
   const es = language === 'es';
+  const launchCfg = useLaunchConfig();
   const toggle = (id: ServiceType) => {
     if (!isServiceAvailable(id)) return;
     const has = state.services.includes(id);
@@ -60,6 +63,7 @@ export default function StepServices({ state, onChange, allowAll = false }: Prop
               <span className="min-w-0 flex-1">
                 <span className="svc-title block text-lg font-bold">{es ? svc.es : svc.en}</span>
                 <span className="svc-sub block text-sm font-normal">{note}</span>
+                {svc.id === 'detailing' && <span className="svc-sub block text-sm font-normal">{carVisitsLine(launchCfg, es ? 'es' : 'en')}</span>}
               </span>
               <ChevronRight className="svc-sub h-5 w-5 shrink-0" />
             </span>

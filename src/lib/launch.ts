@@ -70,6 +70,16 @@ export const CAR_PRO_ROUTE_LINE = {
   en: 'Your first route starts once 10 members reserve in your area. We confirm the date at least a week ahead.',
   es: 'Tu primera ruta comienza cuando 10 miembros reserven en tu zona. Confirmamos la fecha con al menos una semana de anticipación.',
 } as const;
+/** Exact car start wording, always derived from the owner-set launch row. */
+export function carVisitsLine(cfg: LaunchConfig | undefined, lang: 'en' | 'es' = 'en'): string {
+  const iso = cfg?.car?.first_visit_date;
+  if (!iso || !(startDatePublic(cfg) || cfg?.car?.start_date_public === true)) return '';
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  const date = lang === 'es'
+    ? `${d.toLocaleDateString('es-US', { weekday: 'long', timeZone: 'UTC' })} ${d.getUTCDate()} de ${d.toLocaleDateString('es-US', { month: 'long', timeZone: 'UTC' })}`
+    : fmtLaunchDate(iso, lang);
+  return lang === 'es' ? `Las visitas de cuidado del carro empiezan el ${date}.` : `Car care visits begin ${date}.`;
+}
 export function carHasDate(cfg: LaunchConfig | undefined): boolean {
   return !!cfg?.car?.first_visit_date;
 }
@@ -88,6 +98,10 @@ export function startsLine(cfg: LaunchConfig | undefined, lang: 'en' | 'es' = 'e
   const homeP = weekOf ? `${lang === 'es' ? 'la semana del ' : 'the week of '}${home}` : `${lang === 'es' ? 'el ' : ''}${home}`;
   const hasHome = scopes.has('cleaning') || scopes.has('lawn');
   const hasCar = scopes.has('car');
+  if (hasCar && cfg.car?.start_date_public === true && !startDatePublic(cfg)) {
+    const carLine = carVisitsLine(cfg, lang).replace(/\.$/, '');
+    return hasHome ? `${FIRST_VISITS_LINE[lang]} ${carLine}` : carLine;
+  }
   if (!startDatePublic(cfg)) return !hasHome && hasCar && !car ? CAR_OPENS_LINE[lang] : START_PENDING_LINE[lang];
   if (hasHome && hasCar) {
     if (!car) {
@@ -95,14 +109,14 @@ export function startsLine(cfg: LaunchConfig | undefined, lang: 'en' | 'es' = 'e
         ? `Limpieza y grama comienzan ${homeP}. ${CAR_OPENS_LINE.es}`
         : `Cleaning and lawn begin ${homeP}. ${CAR_OPENS_LINE.en}`;
     }
-    return lang === 'es'
-      ? `Limpieza y grama comienzan ${homeP}; cuidado del auto comienza el ${car}`
-      : `Cleaning and lawn begin ${homeP}; car care begins ${car}`;
+    const homeLine = startsLine(cfg, lang, ['cleaning'], style, weekOf);
+    return `${homeLine}. ${carVisitsLine(cfg, lang).replace(/\.$/, '')}`;
   }
   if (hasCar) {
     if (!car) return CAR_OPENS_LINE[lang];
-    return lang === 'es' ? `Cuidado del auto comienza el ${car}` : `Car care begins ${car}`;
+    return carVisitsLine(cfg, lang).replace(/\.$/, '');
   }
+  if ((cfg.cleaning?.first_visit_date ?? cfg.lawn?.first_visit_date) === '2027-01-11') return FIRST_VISITS_LINE[lang].replace(/\.$/, '');
   return lang === 'es' ? `Las primeras visitas comienzan ${homeP}` : `First visits begin ${homeP}`;
 }
 

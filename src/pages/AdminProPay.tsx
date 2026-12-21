@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 
-type Profile = { connecteam_user_id: number; name: string; email: string | null; started_on: string; coi_verified_at: string | null; tier2_since: string | null; is_test: boolean; paperwork_status?:Record<string,string>; paperwork_complete?:boolean; pay_setup_unblocked?:boolean; coi_expires_at?:string|null };
+type Profile = { connecteam_user_id: number; name: string; email: string | null; started_on: string; coi_verified_at: string | null; tier2_since: string | null; is_test: boolean; paperwork_status?:Record<string,string>; paperwork_complete?:boolean; pay_setup_unblocked?:boolean; coi_expires_at?:string|null; assignment_blockers?:string[]; service_days?:number[]; zip_codes?:string[] };
 type Line = { id: string; connecteam_user_id: number; week_start: string; payout_friday: string; kind: string; description: string; pay_cents: number; status: string; is_test: boolean; member_user_id: string | null };
 type Review = { id: string; reviewer_name: string | null; rating: number | null; review_text: string | null; match_status: string | null; matched_ct_user_id: number | null; match_note: string | null; bonus_paid_at: string | null };
 type Visit = { connecteam_user_id: number | null; team_user_ids: number[] | null; rating: number | null; status: string };
@@ -22,13 +22,14 @@ export default function AdminProPay() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const [p, l, r, v] = await Promise.all([
+    const [p, l, r, v, pool] = await Promise.all([
       supabase.from("pro_pay_profiles").select("*").eq("is_test", showTest).order("name"),
       supabase.from("pro_pay_lines").select("*").eq("is_test", showTest).order("week_start", { ascending: false }).limit(2000),
       supabase.from("google_reviews").select("id, reviewer_name, rating, review_text, match_status, matched_ct_user_id, match_note, bonus_paid_at").not("match_status", "is", null),
       supabase.from("jobber_visits").select("connecteam_user_id, team_user_ids, rating, status").eq("status", "complete").eq("is_test", showTest),
+      supabase.from("jobber_service_pro_pool").select("connecteam_user_id, assignment_blockers, service_days, zip_codes").eq("active", true),
     ]);
-    setProfiles((p.data ?? []) as Profile[]);
+    setProfiles((p.data ?? []).map(profile => ({ ...profile, ...pool.data?.find(row => row.connecteam_user_id === profile.connecteam_user_id) })) as Profile[]);
     const ls = (l.data ?? []) as Line[];
     setLines(ls);
     setReviews((r.data ?? []) as Review[]);
@@ -87,6 +88,8 @@ export default function AdminProPay() {
           {profiles.map(p=><div key={p.connecteam_user_id} className="py-3 border-b border-border text-sm">
             <p className="font-semibold">{p.name} · {p.paperwork_complete?'Complete':'Waiting'}</p>
             <p className="text-muted-foreground">W-9: {p.paperwork_status?.w9??'Not checked'} · COI: {p.paperwork_status?.coi??'Not checked'} · Agreement: {p.paperwork_status?.agreement??'Not checked'}</p>
+            {!!p.assignment_blockers?.length && <div role="status" className="text-destructive"><strong>Not assignable</strong>{p.assignment_blockers.map(b => <p key={b}>{b}</p>)}</div>}
+            {!!p.service_days?.length && <p>Days: {p.service_days.map(d => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]).join(", ")} · ZIPs: {p.zip_codes?.join(" / ")}</p>}
             <p>{p.pay_setup_unblocked?'Pay setup unblocked':'Pay setup waiting for paperwork'}{p.coi_expires_at?` · COI expires ${p.coi_expires_at.slice(0,10)}`:''}</p>
           </div>)}
         </section>

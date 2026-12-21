@@ -14,9 +14,9 @@ describe("launch canon", () => {
     expect(FOUNDING_CAP).toBe(25);
   });
   it("never shows a car care customer the cleaning/lawn date alone", () => {
-    expect(startsLine(cfg, "en", ["detailing"])).toBe("Car care begins Monday, November 30");
+    expect(startsLine(cfg, "en", ["detailing"])).toBe("Car care visits begin Monday, November 30");
     expect(startsLine(cfg, "en", ["lawn"])).toBe("First visits begin Monday, November 16");
-    expect(startsLine(cfg, "en")).toContain("car care begins Monday, November 30");
+    expect(startsLine(cfg, "en")).toContain("Car care visits begin Monday, November 30");
   });
   it("shows the opens-on-demand line while car care has no date", () => {
     const noCar: LaunchConfig = { ...cfg, car: { first_visit_date: null } as LaunchConfig["car"] };

@@ -4884,31 +4884,40 @@ export type Database = {
       jobber_service_pro_pool: {
         Row: {
           active: boolean
+          assignment_blockers: string[]
           connecteam_user_id: number
           id: string
           priority: number
           pro_name: string | null
+          service_days: number[]
           service_line: string
           updated_at: string
+          zip_codes: string[]
         }
         ComputedFields: never
         Insert: {
           active?: boolean
+          assignment_blockers?: string[]
           connecteam_user_id: number
           id?: string
           priority?: number
           pro_name?: string | null
+          service_days?: number[]
           service_line: string
           updated_at?: string
+          zip_codes?: string[]
         }
         Update: {
           active?: boolean
+          assignment_blockers?: string[]
           connecteam_user_id?: number
           id?: string
           priority?: number
           pro_name?: string | null
+          service_days?: number[]
           service_line?: string
           updated_at?: string
+          zip_codes?: string[]
         }
         Relationships: []
       }

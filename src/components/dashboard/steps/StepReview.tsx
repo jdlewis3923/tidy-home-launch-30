@@ -6,6 +6,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import AnimatedNumber from '@/components/motion/AnimatedNumber';
 import { useAddonCatalog } from '@/hooks/useAddonCatalog';
+import { useLaunchConfig } from '@/hooks/useLaunchConfig';
+import { carVisitsLine } from '@/lib/launch';
 
 interface Props { state: ConfigState; onEdit: () => void; onEditDetails?: () => void; }
 const ICONS = { cleaning: Home, lawn: Leaf, detailing: Car };
@@ -13,6 +15,7 @@ export default function StepReview({ state, onEdit, onEditDetails }: Props) {
   const { language } = useLanguage(); const es = language === 'es';
   const pricing = calculatePricing(state); const custom = hasCustomQuote(state);
   const catalog = useAddonCatalog();
+  const launchCfg = useLaunchConfig();
   const founding = state.foundingMember === true;
   const names = es ? { cleaning: 'Limpieza del Hogar', lawn: 'Cuidado de la Grama', detailing: 'Cuidado del Auto' } : { cleaning: 'House Cleaning', lawn: 'Lawn Care', detailing: 'Car Care' };
   const cadences = es ? { monthly: 'Una vez al mes', biweekly: 'Cada 2 semanas', weekly: 'Cada semana' } : { monthly: 'Once a month', biweekly: 'Every 2 weeks', weekly: 'Every week' };
@@ -20,7 +23,7 @@ export default function StepReview({ state, onEdit, onEditDetails }: Props) {
   return <div className="space-y-4">
     {pricing.servicePrices.map(sp => { const Icon = ICONS[sp.service]; return <div className="checkout-card checkout-service-row" key={sp.service}>
       <span className={`checkout-icon checkout-icon-${sp.service}`}><Icon aria-hidden size={25} /></span>
-      <div className="min-w-0 flex-1"><h2>{names[sp.service]}</h2><p>{sp.service === 'detailing' ? es ? 'Lavado Shine · mensual' : 'Shine Wash · monthly' : cadences[state.frequencies[sp.service] ?? 'monthly']}</p></div>
+      <div className="min-w-0 flex-1"><h2>{names[sp.service]}</h2><p>{sp.service === 'detailing' ? es ? 'Lavado Shine · mensual' : 'Shine Wash · monthly' : cadences[state.frequencies[sp.service] ?? 'monthly']}</p>{sp.service === 'detailing' && <p>{carVisitsLine(launchCfg, es ? 'es' : 'en')}</p>}</div>
       <Button variant="ghost" className="checkout-edit h-auto px-0 hover:bg-transparent" onClick={onEdit} aria-label={es ? `Editar ${names[sp.service]}` : `Edit ${names[sp.service]}`}>
         <span className="checkout-price-pill">{custom ? es ? 'Cotización' : 'Quote' : `$${sp.price.toFixed(2)}/${es ? 'mes' : 'mo'}`}</span><ChevronRight size={17} />
       </Button>

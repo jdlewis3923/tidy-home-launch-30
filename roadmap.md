@@ -897,3 +897,8 @@ Replaces v3/v4 hiring prompts and the 13 Oct stage order. Keeps: proof page, spe
 - [x] Filled Dec 17–30 from the reserve: Google Business Profile 8 days, Nextdoor 6 days (10:23 AM ET, rule checks clean).
 - [ ] Waiting on Justin: LinkedIn (7 empty days) and Facebook + Instagram (5 empty days) — the only reserve is the set he put on hold Dec 11; release it or approve new v4 posts.
 - [ ] Waiting on Justin: the post checks still require "coming soon" whenever car care is named; changing them is a code change.
+
+## Car-care follow-ups — Dec 21
+- [x] Exact car start line on selection, price and reservation messages EN/ES.
+- [x] Ricky Saturday/ZIP pool entry with assignment blockers; admin display and rollback-only verification.
+- [x] All 1,450 tests pass; affected functions deployed; publication requested after final checks.

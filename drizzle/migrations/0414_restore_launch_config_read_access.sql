@@ -1,0 +1,1 @@
+GRANT SELECT ON public.launch_config TO anon, authenticated;

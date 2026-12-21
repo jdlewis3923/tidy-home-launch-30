@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 
-type PoolRow = { id?: string; service_line: string; connecteam_user_id: number | null; pro_name: string | null; priority: number };
+type PoolRow = { id?: string; service_line: string; connecteam_user_id: number | null; pro_name: string | null; priority: number; service_days?: number[]; zip_codes?: string[]; assignment_blockers?: string[] };
 const SERVICES = ["cleaning", "lawn", "detailing"] as const;
 const LABEL: Record<string, string> = { cleaning: "House Cleaning", lawn: "Lawn Care", detailing: "Car Care" };
 
@@ -18,7 +18,7 @@ export default function JobberConnecteamPanel() {
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
-    const { data } = await supabase.from("jobber_service_pro_pool").select("id, service_line, connecteam_user_id, pro_name, priority").eq("active", true).order("priority");
+    const { data } = await supabase.from("jobber_service_pro_pool").select("id, service_line, connecteam_user_id, pro_name, priority, service_days, zip_codes, assignment_blockers").eq("active", true).order("priority");
     setRows((data ?? []) as PoolRow[]);
     const { data: lines } = await supabase.from("pro_pay_lines").select("pay_cents").eq("status", "owed").eq("is_test", false);
     setOwed({ count: lines?.length ?? 0, cents: (lines ?? []).reduce((s, l) => s + (l.pay_cents ?? 0), 0) });
@@ -82,6 +82,8 @@ export default function JobberConnecteamPanel() {
                     </div>
                     <input aria-label="Connecteam user ID" inputMode="numeric" className="w-full rounded border border-input bg-background px-2 py-1 text-sm" placeholder="Connecteam user ID"
                       value={r.connecteam_user_id ?? ""} onChange={(e) => update(r, { connecteam_user_id: e.target.value ? Number(e.target.value.replace(/\D/g, "")) : null })} />
+                    {!!r.service_days?.length && <p className="text-xs text-muted-foreground">Days: {r.service_days.map(d => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]).join(", ")} · ZIPs: {r.zip_codes?.join(" / ")}</p>}
+                    {!!r.assignment_blockers?.length && <div className="text-xs text-destructive" role="status"><strong>Not assignable</strong>{r.assignment_blockers.map(b => <p key={b}>{b}</p>)}</div>}
                     <div className="flex gap-2">
                       <Button size="sm" variant="secondary" onClick={() => save(r)}>Save</Button>
                       <Button size="sm" variant="ghost" onClick={() => remove(r)}>Remove</Button>
