@@ -3011,6 +3011,13 @@
       "when": 1797910225455,
       "tag": "0429_stop_new_founding_grants_after_deadline",
       "breakpoints": true
+    },
+    {
+      "idx": 430,
+      "version": "7",
+      "when": 1797911434065,
+      "tag": "0430_booking_submit_failed_owner_alert",
+      "breakpoints": true
     }
   ]
 }
