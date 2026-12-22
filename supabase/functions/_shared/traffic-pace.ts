@@ -67,3 +67,51 @@ export function trafficPaceLines(period: string, fraction: number, a: PaceActual
   const red = visitorsStatus === 'FAR BEHIND' || paceStatus(a.weekBookings, weekExp) === 'FAR BEHIND';
   return { lines, red, expected: { spend, visitors: expVisitors, leads: expLeads, bookings: expBookings, week: weekExp } };
 }
+
+/* ── Channel split + load speed (P0/P4, owner-approved plan Dec 22) ─────────────────────────────── */
+export type FunnelRow = { session_id: string | null; src: string | null; zip: string | null; event: string; step: string | null; user_agent: string | null; detail: Record<string, unknown> | null };
+export type Channel = 'ads' | 'form' | 'hanger' | 'other';
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram/i;
+/** Ads = paid links opened in the Facebook/Instagram app (strict) ; form = instant-form thank-you page; hanger = door hangers. */
+export function channelOf(src: string | null, ua: string | null): Channel {
+  const s = (src ?? '').toLowerCase();
+  if (s.startsWith('hanger')) return 'hanger';
+  if (s.startsWith('meta-lead')) return 'form';
+  if (s.startsWith('meta') || s.startsWith('giveaway') || IN_APP.test(ua ?? '')) return 'ads';
+  return 'other';
+}
+const pct = (v: number[], p: number) => { if (!v.length) return null; const a = [...v].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
+const sec = (ms: number | null) => (ms == null ? '—' : `${(ms / 1000).toFixed(1)}s`);
+/** Report lines: real website visitors split by channel (strict = ad links opened in the app), each with ZIP / price / booking, plus load speed. */
+export function channelLines(rows: FunnelRow[], other: { mapMessages: number; formLeads: number }): string[] {
+  type S = { ch: Channel; inApp: boolean; zip: boolean; price: boolean; booked: boolean; shell: number | null; mount: number | null };
+  const by = new Map<string, S>();
+  for (const r of rows) {
+    if (!r.session_id) continue;
+    const s = by.get(r.session_id) ?? { ch: channelOf(r.src, r.user_agent), inApp: IN_APP.test(r.user_agent ?? ''), zip: false, price: false, booked: false, shell: null, mount: null };
+    if (r.zip) s.zip = true;
+    if (r.step === 'price' || r.step === 'reserve') s.price = true;
+    if (r.event === 'booking_persisted' || r.event === 'reserved') s.booked = true;
+    if (r.event === 'first_screen' && r.detail) {
+      const sh = Number(r.detail.shell_ms), mo = Number(r.detail.mount_ms);
+      if (Number.isFinite(sh) && sh > 0) s.shell = sh;
+      if (Number.isFinite(mo) && mo > 0) s.mount = mo;
+    }
+    by.set(r.session_id, s);
+  }
+  const all = [...by.values()];
+  const names: Record<Channel, string> = { ads: 'Ad clicks (in the app)', form: 'Instant-form thank-you page', hanger: 'Door hangers', other: 'Other / direct' };
+  const lines: string[] = [];
+  for (const ch of ['ads', 'form', 'hanger', 'other'] as Channel[]) {
+    const x = all.filter((s) => s.ch === ch && (ch !== 'ads' || s.inApp));
+    if (!x.length) continue;
+    lines.push(`${names[ch]}: ${x.length} visitors → ${x.filter((s) => s.zip).length} ZIP → ${x.filter((s) => s.price).length} price → ${x.filter((s) => s.booked).length} booked`);
+  }
+  const adOutside = all.filter((s) => s.ch === 'ads' && !s.inApp).length;
+  if (adOutside) lines.push(`Not counted above: ${adOutside} ad-tagged visits from regular browsers (likely not real clicks). Strict ${all.length - adOutside} · inclusive ${all.length}.`);
+  lines.push(`Instant-form leads (Meta): ${other.formLeads} · Calls/messages through MAP: ${other.mapMessages}`);
+  const app = all.filter((s) => s.inApp);
+  const shells = app.map((s) => s.shell).filter((v): v is number => v != null), mounts = app.map((s) => s.mount).filter((v): v is number => v != null);
+  if (mounts.length) lines.push(`Load speed in the Facebook/Instagram app (${mounts.length} visits): first screen ${sec(pct(shells, .5))} typical · ${sec(pct(shells, .75))} slow 1 in 4 · page ready ${sec(pct(mounts, .5))} typical · ${sec(pct(mounts, .75))} slow 1 in 4`);
+  return lines;
+}

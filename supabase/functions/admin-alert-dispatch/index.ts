@@ -28,7 +28,7 @@ import { paperworkDigest } from '../_shared/paperwork-rules.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
 import { hangerDigestLines, sourceZipDigestLines, type HangerReport, type SourceZipCounts } from '../_shared/hanger-funnel.ts';
 import { foundingDropoffLines, type FoundingDropoff } from '../_shared/founding-dropoff.ts';
-import { adDayFraction, mergePaceConfig, trafficPaceLines } from '../_shared/traffic-pace.ts';
+import { adDayFraction, channelLines, mergePaceConfig, trafficPaceLines, type FunnelRow } from '../_shared/traffic-pace.ts';
 
 const SITE = 'https://jointidy.co';
 const OWNER_EMAIL = 'hello@jointidy.co';
@@ -250,6 +250,19 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   } catch (e) {
     sections.unshift({ title: 'Traffic pace · actual vs expected', red: true, items: [{ text: `Pace report failed: ${(e as Error).message}` }] });
   }
+  // Channel split + load speed (P0/P4, Dec 22): website funnel per source, strict vs inclusive, MAP and instant-form leads.
+  try {
+    const [{ data: frows, error: fErr }, { count: mapCount, error: mErr }, { count: formCount, error: lErr }] = await Promise.all([
+      admin.from('founding_events').select('session_id,src,zip,event,step,user_agent,detail').gte('created_at', dayStart).lt('created_at', dayEnd).eq('is_test', false).eq('is_bot', false).limit(20000),
+      admin.from('map_messages').select('*', { count: 'exact', head: true }).eq('is_test', false).gte('received_at', dayStart).lt('received_at', dayEnd),
+      admin.from('leads').select('*', { count: 'exact', head: true }).gte('created_at', dayStart).lt('created_at', dayEnd),
+    ]);
+    if (fErr || mErr || lErr) throw new Error(fErr?.message ?? mErr?.message ?? lErr?.message);
+    const lines = channelLines((frows ?? []) as FunnelRow[], { mapMessages: mapCount ?? 0, formLeads: formCount ?? 0 });
+    sections.push({ title: 'Where visitors came from · real people only', items: lines.map((text) => ({ text, url: `${SITE}/admin/funnel`, label: 'Open funnel' })) });
+  } catch (e) {
+    sections.push({ title: 'Where visitors came from · real people only', red: true, items: [{ text: `Channel report failed: ${(e as Error).message}` }] });
+  }
   const {data:estateReservations,error:estateError}=await admin.from('reservations').select('id,first_name,last_name,zip,cleaning_team_id,cleaning_selected_size,cleaning_verified_size').eq('is_test_row',false).in('status',['reserved','invited']).contains('services',['cleaning']);
   if(estateError)throw new Error(estateError.message);
   const needsTeam=[];
@@ -409,6 +422,7 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   if(paperworkError)throw paperworkError;
   sections.push({title:'Paperwork',items:[{text:paperworkDigest(paperwork??[])}]});
   { const i = sections.findIndex((x) => x.title.startsWith('Traffic pace')); if (i > 0) sections.unshift(...sections.splice(i, 1)); }
+  { const j = sections.findIndex((x) => x.title.startsWith('Where visitors came from')); if (j > 1) sections.splice(1, 0, ...sections.splice(j, 1)); }
   const shown = sections.filter((s) => s.items.length);
   const nothing = edition === 'today' && !mustDo.length && !needsTeam.length;
   const heading = edition === 'today' ? 'Today' : 'Tonight';

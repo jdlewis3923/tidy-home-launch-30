@@ -292,3 +292,6 @@
 .mockup-complete .mockup-complete-actions button.tidy-button { background: transparent; color: hsl(0 0% 100%); border: 1px solid hsl(0 0% 100% / .55); }
 /* The seal wraps in Spanish on phones: balance the two lines instead of orphaning the last word. */
 .tm-assure .tm-seal { text-wrap: balance; }
+/* P3-a (Dec 22): when and how they pay, right under the price. */
+.founding-billing-line { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: hsl(var(--primary) / .07); color: hsl(var(--navy)); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: left; }
+.founding-billing-line svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; color: hsl(var(--primary)); }

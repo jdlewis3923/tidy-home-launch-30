@@ -1082,6 +1082,8 @@ export default function Founding() {
                 {priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
                 {partner && <p className="founding-partner-credit" data-testid="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
                 <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? We come back within 48 hours, free.")}</p>
+                {/* P3-a (Dec 22): how and when they pay, next to the price, in the site's existing wording. */}
+                <p className="founding-billing-line" data-testid="founding-billing-line"><CalendarDays aria-hidden="true" />{esL ? "$0 hoy. No se cobra nada hasta después de tu primera visita, y luego en la misma fecha cada mes." : "$0 today. Nothing is charged until after your first visit, then on the same date each month."} {t("Cancel anytime. No contracts.")}</p>
                 </div>
                 {!foundingFull && <FirstVisitBand lang={lang} />}
                 <TrustBand lang={lang} />
