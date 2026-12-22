@@ -125,6 +125,7 @@ const translations: Record<string, string> = {
   "Reserve my spot": "Reservar mi lugar",
   "Reserve — no card, no account, no password.": "Reserva — sin tarjeta, sin cuenta, sin contraseña.",
   "Claim your first visit — no card, no account, no password.": "Aparta tu primera visita — sin tarjeta, sin cuenta, sin contraseña.",
+  "Book your Tidy — no card, no account, no password.": "Reserva tu Tidy — sin tarjeta, sin cuenta, sin contraseña.",
   "Enter a valid email.": "Escribe un correo válido.",
   "Mobile": "Celular",
   "Enter a 10-digit US mobile number.": "Escribe un celular de EE. UU. de 10 dígitos.",
