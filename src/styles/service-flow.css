@@ -8,7 +8,7 @@
 #root .sf .sh-media video, #root .sf .sh-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #root .sf .sh-img { animation: sf-settle 16s cubic-bezier(.2,.7,.2,1) both; transform-origin: 60% 40%; }
 @keyframes sf-settle { from { transform: scale(1.06); } to { transform: scale(1); } }
-#root .sf .sh-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,36,74,.18) 0%, rgba(18,36,74,0) 22%, rgba(18,36,74,0) 58%, rgba(18,36,74,.55) 80%, #12244a 100%); }
+#root .sf .sh-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,36,74,.3) 0%, rgba(18,36,74,0) 16%, rgba(18,36,74,0) 70%, rgba(18,36,74,.55) 88%, #12244a 100%); }
 #root .sf .sh-word { position: absolute; z-index: 2; left: max(20px, env(safe-area-inset-left, 0px)); bottom: -.08em; margin: 0; color: #fff; font: 900 clamp(96px, 30vw, 128px)/.9 "Montserrat", sans-serif; letter-spacing: -.055em; text-shadow: 0 10px 40px rgba(11,31,58,.35); }
 #root .sf .sh-body { position: relative; z-index: 1; padding: 22px max(20px, env(safe-area-inset-left, 0px)) 92px; }
 #root .sf .sh-inner { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
