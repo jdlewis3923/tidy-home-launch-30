@@ -22,14 +22,14 @@ export default function ReferralsCard() {
     <Link to="/admin/reservations" className="block rounded-lg border border-border bg-card p-5 text-foreground transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring" data-testid="admin-referrals-card">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Referrals · $50, plus $10 a month</h2>
-        <span className="flex items-center gap-1 text-sm text-primary">Open reservations <ArrowUpRight className="h-4 w-4" /></span>
+        <span className="flex items-center gap-1 text-sm text-primary">Open bookings <ArrowUpRight className="h-4 w-4" /></span>
       </div>
       {q.isError && <p className="mt-3 text-sm text-destructive">Couldn't load referrals.</p>}
       {!r && !q.isError && <p className="mt-3 text-sm text-muted-foreground">Loading…</p>}
       {r && (
         <>
           <div className="mt-4 grid grid-cols-3 gap-2">
-            {[{ n: r.signups, label: "Referred reservations" }, { n: r.share_clicks, label: "Share taps" }, { n: r.nudges_sent, label: "Follow-ups sent" }].map((s) => (
+            {[{ n: r.signups, label: "Referred bookings" }, { n: r.share_clicks, label: "Share taps" }, { n: r.nudges_sent, label: "Follow-ups sent" }].map((s) => (
               <div key={s.label} className="rounded-md bg-muted/50 p-2 text-center">
                 <p className="text-2xl font-semibold tabular-nums">{s.n}</p>
                 <p className="text-[11px] leading-tight text-muted-foreground">{s.label}</p>

@@ -38,9 +38,9 @@ export function hangerDigestLines(report: HangerReport): string[] {
     ['Campaign to date', report.campaign],
   ] as const;
   return periods.flatMap(([label, period]) => [
-    `${label} · ${period.unique_scans} unique scans · ZIP picked ${period.zip_picked} (${zipList(period)}) · Reached price ${period.reached_price} · Reservation submitted ${period.reservation_submitted} · Reservations attributed ${period.attributed_reservations}`,
+    `${label} · ${period.unique_scans} unique scans · ZIP picked ${period.zip_picked} (${zipList(period)}) · Reached price ${period.reached_price} · Booking submitted ${period.reservation_submitted} · Booked (attributed) ${period.attributed_reservations}`,
     ...period.placements.map((p) =>
-      `${label} · ${p.label}: ${p.scans} scans / ${p.zip_picked} ZIP / ${p.reached_price} price / ${p.reservation_submitted} submitted / ${p.attributed_reservations} reservations`
+      `${label} · ${p.label}: ${p.scans} scans / ${p.zip_picked} ZIP / ${p.reached_price} price / ${p.reservation_submitted} submitted / ${p.attributed_reservations} booked`
     ),
   ]);
 }
@@ -53,6 +53,6 @@ export function sourceZipDigestLines(counts: SourceZipCounts): string[] {
     const zips = Object.entries(counts?.[grp] ?? {}).sort(([a], [b]) => a.localeCompare(b));
     if (!zips.length) return `Today · ${SOURCE_LABEL[grp]}: no scans`;
     const t = zips.reduce((n, [, v]) => ({ scans: n.scans + v.scans, starts: n.starts + v.starts, reservations: n.reservations + v.reservations }), { scans: 0, starts: 0, reservations: 0 });
-    return `Today · ${SOURCE_LABEL[grp]}: ${t.scans} scans / ${t.starts} starts / ${t.reservations} reservations — ${zips.map(([z, v]) => `${z}: ${v.scans}/${v.starts}/${v.reservations}`).join(', ')}`;
+    return `Today · ${SOURCE_LABEL[grp]}: ${t.scans} scans / ${t.starts} starts / ${t.reservations} booked — ${zips.map(([z, v]) => `${z}: ${v.scans}/${v.starts}/${v.reservations}`).join(', ')}`;
   });
 }

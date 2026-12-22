@@ -40,6 +40,7 @@ import { Button } from '@/components/ui/button';
 import { ConsentCheckbox, ConsentContinue } from '@/components/scope/ConsentCheckbox';
 import { bookingTermsWording, requiredBookingConsentsComplete, validateBookingConsents } from '@/lib/booking-consent';
 import { MEMBER_GUIDE_VERSION } from '@/lib/memberGuide';
+import { CARD_TIMING } from '@/lib/checkout';
 import { useAddonCatalog } from '@/hooks/useAddonCatalog';
 import { addonQuote } from '@/lib/deep-clean';
 import { checkoutErrorDetails, checkoutErrorMessage } from '@/lib/checkout-error';
@@ -137,6 +138,7 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
   const embedded = isEmbeddedCheckoutAvailable();
   const [stripePromise, setStripePromise] = useState<ReturnType<typeof getStripe>>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [intentType, setIntentType] = useState<'payment' | 'setup'>('payment');
   const [preparing, setPreparing] = useState(false);
 
   // The server contract lives in src/lib/checkout.ts — one translator for both
@@ -149,6 +151,8 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
       services, addons, car_wash,
       heard_from: state.heardFrom,
       reservation_id: state.reservationId,
+      // Card saved now, first charge after the first completed visit (owner, Dec 21 2026).
+      card_timing: CARD_TIMING,
       cleaning_range: state.cleaningRange ?? null,
       home_sq_ft: state.homeSqFt,
       billing_period: state.billingPeriod ?? 'monthly',
@@ -251,6 +255,7 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
         }
         rememberStripeMode(data.stripe_mode as string | undefined);
         setStripePromise(getStripe(data.stripe_mode as string | undefined));
+        setIntentType(data.intent_type === 'setup' ? 'setup' : 'payment');
         setClientSecret(data.client_secret as string);
         onPaymentReady?.();
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -364,6 +369,7 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
         <EmbeddedPaymentForm
           stripe={stripePromise}
           clientSecret={clientSecret}
+          intentType={intentType}
           amountToday={checkoutDueToday(state)}
           monthlyTotal={pricing.ongoing}
           returnUrl={`${window.location.origin}/welcome`}

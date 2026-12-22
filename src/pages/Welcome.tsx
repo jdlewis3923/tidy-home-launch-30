@@ -14,6 +14,21 @@ export default function Welcome() {
     clearPromo();
     const secret = params.get('payment_intent_client_secret');
     pushEvent('welcome_view', { payment_intent: params.get('payment_intent') ?? null });
+    // Card saved with no charge (first charge after the first visit): Stripe returns a setup confirmation instead.
+    const setupSecret = params.get('setup_intent_client_secret');
+    if (!secret && setupSecret) {
+      (async () => {
+        try {
+          const stripe = await getStripe();
+          if (!stripe) { if (active) setStatus('processing'); return; }
+          const { setupIntent } = await stripe.retrieveSetupIntent(setupSecret);
+          if (!active) return;
+          if (setupIntent?.status === 'succeeded') { setStatus('succeeded'); pushEvent('subscription_card_confirmed', { setup_intent: setupIntent.id }); }
+          else setStatus(setupIntent?.status === 'processing' ? 'processing' : 'failed');
+        } catch { if (active) setStatus('processing'); }
+      })();
+      return () => { active = false; };
+    }
     if (!secret) { setStatus(undefined); return; }
     (async () => {
       try {

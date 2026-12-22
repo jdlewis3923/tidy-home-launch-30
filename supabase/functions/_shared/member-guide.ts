@@ -1,6 +1,6 @@
-// Guide approved by Justin, October 27, 2026; "What's included" section added October 30, 2026.
+// Guide approved by Justin, October 27, 2026; "What's included" section added October 30, 2026; billing timing revised December 21, 2026 (card saved at confirm, first charge after the first visit).
 // The included / not-included list itself is rendered live from service_scope wherever the guide shows.
-export const MEMBER_GUIDE_VERSION = "2026-12-04";
+export const MEMBER_GUIDE_VERSION = "2026-12-21";
 export const MEMBER_GUIDE = [
   {
     "id": "water-electricity",
@@ -165,7 +165,7 @@ export const MEMBER_GUIDE = [
     "en": {
       "heading": "BILLING",
       "items": [
-        "Confirm and add your card. Your first month is charged when you confirm, then on the same date each month. Prepaid yearly plans save 10%.",
+        "Confirm and add your card. Nothing is charged until after your first visit. After that, your plan is charged on the same date each month. Prepaid yearly plans save 10%.",
         "If a payment fails, we text you right away. Visits pause after 7 days until it's updated.",
         "Your founding rate is locked for as long as you stay."
       ]
@@ -173,7 +173,7 @@ export const MEMBER_GUIDE = [
     "es": {
       "heading": "COBROS",
       "items": [
-        "Confirma y añade tu tarjeta. Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes. Los planes anuales prepagados ahorran 10%.",
+        "Confirma y añade tu tarjeta. No se cobra nada hasta después de tu primera visita. Después, tu plan se cobra en la misma fecha cada mes. Los planes anuales prepagados ahorran 10%.",
         "Si un pago falla, te avisamos por texto de inmediato. Las visitas se pausan después de 7 días hasta que se actualice.",
         "Tu tarifa de fundador queda fija mientras sigas con nosotros."
       ]

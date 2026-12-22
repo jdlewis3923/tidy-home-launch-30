@@ -111,7 +111,7 @@ export default function AdminFunnel() {
                     <td className="py-2 pr-3 whitespace-nowrap">{et(s.started_at)}</td>
                     <td className="py-2 pr-3">{s.src ? SRC_LABEL[s.src] ?? s.src : "direct"}</td>
                     <td className="py-2 pr-3">{s.zip ?? "—"}</td>
-                    <td className="py-2 pr-3">{s.cause === "reserved" ? "reserved" : s.stop_step}</td>
+                    <td className="py-2 pr-3">{s.cause === "reserved" ? "booked" : s.stop_step}</td>
                     <td className="py-2 pr-3 tabular-nums">{s.seconds}s</td>
                     <td className="py-2 pr-3 max-w-[12rem] truncate">{s.last_click ?? "—"}</td>
                     <td className={`py-2 ${s.cause.startsWith("technical") ? "font-semibold text-destructive" : ""}`}>{s.cause}</td>
@@ -124,7 +124,7 @@ export default function AdminFunnel() {
         </>)}
 
         <section className={card}>
-          <h2 className="font-semibold">Unfinished reservations</h2>
+          <h2 className="font-semibold">Unfinished bookings</h2>
           <p className="text-xs text-muted-foreground">Typed a name and email or phone but didn't submit. Nothing is sent to them automatically.</p>
           {partials.isError && <p className="mt-2 text-sm text-destructive">Couldn't load.</p>}
           {partials.data?.length === 0 && <p className="mt-2 text-sm text-muted-foreground">None right now.</p>}

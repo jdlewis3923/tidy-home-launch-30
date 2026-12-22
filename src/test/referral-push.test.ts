@@ -27,14 +27,15 @@ describe('Referral push', () => {
     expect(decodeURIComponent(smsShareHref(text).replace('sms:?&body=', ''))).toBe(text);
     expect(decodeURIComponent(whatsappShareHref(text).replace('https://wa.me/?text=', ''))).toBe(text);
   });
-  it('puts the share link in the first lines of the confirmation text', () => {
+  it('adds the share link after the approved booking text', () => {
     const en = reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, 'TIDY-AB12C');
-    expect(en.startsWith(`Tidy: Maria, you're reserved. Give $50. Get $50, plus $10 every month they stay. Send this to a neighbor: ${EN}jointidy.co/r/TIDY-AB12C\n\n`)).toBe(true);
-    expect(en.indexOf('TIDY-AB12C')).toBeLessThan(en.indexOf('Nothing to pay now'));
+    expect(en.startsWith("Hi Maria! You're booked with Tidy. Tidy Customer Care will text you to confirm your first visit day. $0 today, no card. Questions: (786) 829-1141. Tidy Home Concierge Customer Service\n\n")).toBe(true);
+    expect(en).toContain(`${EN}jointidy.co/r/TIDY-AB12C`);
     expect(en).toContain('Questions: (786) 829-1141');
     expect(isGsm(en)).toBe(true);
     const es = reservationConfirmSms('Maria', cfg, ['lawn'], 'es', null, 'TIDY-AB12C');
-    expect(es.startsWith(`Tidy: Maria, tu lugar está reservado. Regala $50. Recibe $50, más $10 cada mes que se queden. Envía esto a un vecino: ${ES}jointidy.co/r/TIDY-AB12C\n\n`)).toBe(true);
+    expect(es.startsWith('¡Hola Maria! Ya estás reservado con Tidy.')).toBe(true);
+    expect(es).toContain(`${ES}jointidy.co/r/TIDY-AB12C`);
     expect(reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, null)).not.toContain('$50');
   });
   it('puts the share link first in the confirmation email', () => {

@@ -15,6 +15,6 @@ export function billingTiming(plan: BillingPlan | null | undefined, language: st
     ? 'Tu plan se renueva cada año. Te avisamos 45 días antes de la renovación.'
     : 'Your plan renews yearly. We notify you 45 days before renewal.';
   return es
-    ? 'Tu primer mes se cobra al confirmar, y luego en la misma fecha cada mes.'
-    : 'Your first month is charged when you confirm, then on the same date each month.';
+    ? 'No se cobra nada hasta después de tu primera visita. Después, tu plan se cobra en la misma fecha cada mes.'
+    : 'Nothing is charged until after your first visit. After that, your plan is charged on the same date each month.';
 }

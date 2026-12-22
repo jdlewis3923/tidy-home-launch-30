@@ -12,10 +12,10 @@ export default function ReservationConversionCard() {
   return (
     <div className="rounded-xl border border-border bg-card p-4" data-testid="reservation-conversion-card">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-sm font-semibold text-foreground">Reservation → paid conversion</h3>
+        <h3 className="text-sm font-semibold text-foreground">Booked → card confirmed</h3>
         <span className="text-2xl font-bold tabular-nums text-foreground">{pct === null ? "—" : `${pct.toFixed(0)}%`}</span>
       </div>
-      <p className="text-xs text-muted-foreground">{paid} paid of {invited} sent a Convert link · {live.length} reservations total · expected 40–60%.</p>
+      <p className="text-xs text-muted-foreground">{paid} card confirmed of {invited} sent a card link · {live.length} booked in total · expected 40–60%.</p>
     </div>
   );
 }

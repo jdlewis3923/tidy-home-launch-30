@@ -65,6 +65,8 @@ export const BOOKING_STEP = {
   lead: { en: "Pick your preferred day and arrival window. Tidy Customer Care confirms your first visit by text.", es: "Elige tu día y horario preferido. Tidy Customer Care te confirma tu primera visita por texto." } as Copy,
   pending: { en: "Tidy Customer Care will confirm your day.", es: "Tidy Customer Care confirmará tu día." } as Copy,
   window: { en: "Arrival window", es: "Horario de llegada" } as Copy,
+  /** Shown when the server recheck finds the chosen day is no longer covered. */
+  dayGone: { en: "That day is no longer available. Pick another day, or leave it to Tidy Customer Care.", es: "Ese día ya no está disponible. Elige otro día, o déjalo en manos de Tidy Customer Care." } as Copy,
 };
 export const BOOKING_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 /** Weekday numbers from the coverage lookup (1 = Monday … 6 = Saturday) as day names, in week order. Anything else is ignored. */

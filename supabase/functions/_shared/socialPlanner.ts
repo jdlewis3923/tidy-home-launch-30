@@ -128,7 +128,7 @@ export function planCalendar(rows: PlanRow[], a: PlanAnchors): PlanResult[] {
 const longDay = (s: string) => d(s).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).replace(",", "");
 const dayMonth = (s: string) => d(s).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long" });
 export function carLine(carLaunch: string | null, today: string): string {
-  if (!carLaunch) return "Car care opens as soon as enough neighbors reserve it. Reserve now to be first in line.";
+  if (!carLaunch) return "Car care is now booking. Book now, no card needed.";
   if (carLaunch > today) return `Car care starts ${longDay(carLaunch)}.`;
   return "Car care is live.";
 }

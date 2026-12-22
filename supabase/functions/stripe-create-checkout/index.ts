@@ -56,6 +56,7 @@ import { FLORIDA_TAX, cartTriggersFloridaTax, getFloridaTaxRateId } from "../_sh
 import { resolveDeepCleanLines } from '../_shared/deep-clean-checkout.ts';
 import { checkoutFailure } from '../_shared/checkout-failure.ts';
 import { firstVisitAddonLines } from '../_shared/checkout-addons.ts';
+import { CARD_TIMING, deferredMetadata, deferredTrialEnd } from '../_shared/deferred-charge.ts';
 
 
 const STRIPE_SECRET_KEY = stripeSecretKey();
@@ -74,6 +75,8 @@ const CheckoutInputSchema = z.object({
   /** Ref from scope-accept: the customer's stored "I've read what's included" rows. */
   scope_acceptance_ref: z.string().trim().max(80).optional(),
   reservation_id: z.string().uuid().optional(),
+  /** Sent by pages that save the card without a charge: the first charge then waits for the first completed visit. */
+  card_timing: z.literal(CARD_TIMING).optional(),
   services: z
     .array(
       z.object({
@@ -620,6 +623,30 @@ Deno.serve(async (req) => {
           userId: user.id,
           where: "checkout.session",
         });
+
+        // Card timing (owner, Dec 21 2026): the card is saved now and the first charge waits for the first
+        // completed visit (`first-charge-run`). Nothing is invoiced at checkout, so first-visit extras and the
+        // first-month credit move to the first real invoice.
+        if (input.card_timing === CARD_TIMING) {
+          const { data: booked } = input.reservation_id
+            ? await supabase.from('reservations').select('first_visit_on, email').eq('id', input.reservation_id).maybeSingle()
+            : { data: null };
+          const own = booked && String(booked.email ?? '').toLowerCase() === String(user.email ?? '').toLowerCase();
+          const coupon = sessionParams.discounts?.[0]?.coupon ?? null;
+          delete sessionParams.discounts;
+          sessionParams.line_items = line_items.filter((item) => !extraLines.includes(item));
+          const deferred = deferredMetadata(coupon, extraLines);
+          sessionParams.metadata = { ...sessionParams.metadata, ...deferred };
+          sessionParams.payment_method_collection = 'always';
+          sessionParams.subscription_data = {
+            metadata: { ...subscriptionMetadata, ...(sessionParams.metadata.founding_credit ? { founding_credit: sessionParams.metadata.founding_credit } : {}), ...deferred },
+            trial_end: deferredTrialEnd(own ? booked!.first_visit_on : null, new Date()),
+            trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
+          };
+          sessionParams.custom_text = { submit: { message: input.lang === 'es'
+            ? 'No se cobra nada hasta después de tu primera visita.'
+            : 'Nothing is charged until after your first visit.' } };
+        }
 
         const session = await stripe.checkout.sessions.create(sessionParams);
 

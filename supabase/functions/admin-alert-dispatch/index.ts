@@ -211,12 +211,15 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   });
   const { data: inv } = await admin.from('invoices').select('amount_cents').eq('status', 'paid').gte('paid_at', dayStart).lt('paid_at', dayEnd);
   const revenue = (conversionOpen ? inv ?? [] : []).reduce((s, r) => s + (r.amount_cents ?? 0), 0);
-  const numbers = [`${reservations} reservations`, `${scans} QR scans`, `$${(revenue / 100).toFixed(0)} revenue`, `${visitsDone} visits done`];
-  const anyNumbers = reservations + scans + revenue + visitsDone > 0;
+  // Book now (Dec 21 2026): the owner reads "Booked" and "Card confirmed"; the stored statuses are unchanged.
+  const { count: cardCount } = await admin.from('subscriptions').select('*', { count: 'exact', head: true }).eq('is_test', false).gte('card_confirmed_at', dayStart).lt('card_confirmed_at', dayEnd);
+  const cardsConfirmed = cardCount ?? 0;
+  const numbers = [`${reservations} booked`, `${cardsConfirmed} card confirmed`, `${scans} QR scans`, `$${(revenue / 100).toFixed(0)} revenue`, `${visitsDone} visits done`];
+  const anyNumbers = reservations + cardsConfirmed + scans + revenue + visitsDone > 0;
 
   const sections: { title: string; red?: boolean; items: { text: string; url?: string; label?: string; copyReady?: boolean }[] }[] = [
     { title: 'Door hangers', items: hangerDigestLines(hangerReport).map((text) => ({ text, url: `${SITE}/admin/command`, label: 'Open live hanger report' })) },
-    ...(!sourceZips.error && sourceZips.data ? [{ title: 'Sources by ZIP (scans / starts / reservations)', items: sourceZipDigestLines(sourceZips.data as SourceZipCounts).map((text) => ({ text, url: `${SITE}/admin/command`, label: 'Open live report' })) }] : []),
+    ...(!sourceZips.error && sourceZips.data ? [{ title: 'Sources by ZIP (scans / starts / booked)', items: sourceZipDigestLines(sourceZips.data as SourceZipCounts).map((text) => ({ text, url: `${SITE}/admin/command`, label: 'Open live report' })) }] : []),
   ];
   if (!dropoff.error && dropoff.data) {
     const lines = foundingDropoffLines(dropoff.data as FoundingDropoff);
@@ -319,8 +322,8 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
     const cs = car as { count: number; threshold: number; reached_at: string | null; first_visit_date: string | null } | null;
     if (cs && !cs.first_visit_date) {
       sections.push({ title: 'Car care', red: !!cs.reached_at, items: [cs.reached_at
-        ? { text: `Car care reached ${cs.threshold} reservations. Advance your car Pro today.`, url: `${SITE}/admin/pipeline?service=detailing`, label: 'Open the pipeline' }
-        : { text: `Car care: ${cs.count} of ${cs.threshold} reservations.` }] });
+        ? { text: `Car care reached ${cs.threshold} bookings. Advance your car Pro today.`, url: `${SITE}/admin/pipeline?service=detailing`, label: 'Open the pipeline' }
+        : { text: `Car care: ${cs.count} of ${cs.threshold} booked.` }] });
     }
     sections.push({ title: 'Yesterday in numbers', items: anyNumbers ? [{ text: numbers.join(' · ') }] : [] });
     // Coming up: calendar tasks + launch dates in the next 7 days.
@@ -352,9 +355,9 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
       const rows = (dem ?? []) as { service: string; zip: string; day: string; share: number; flagged: boolean; fit_pct: number }[];
       const fit = new Map<string, number>(); for (const r of rows) fit.set(`${r.service} ${r.zip}`, r.fit_pct);
       sections.push({ title: 'Demand vs. claimed days (calendar locks soon)', red: rows.some((r) => r.flagged), items: [
-        ...[...fit].map(([k, p]) => ({ text: `${k}: ${p}% of reservations fit a claimed day` })),
+        ...[...fit].map(([k, p]) => ({ text: `${k}: ${p}% of bookings fit a claimed day` })),
         ...rows.filter((r) => r.flagged).map((r) => ({ text: `UNCOVERED: ${r.service} ${r.zip} ${r.day} — ${r.share}% of preferences, no Pro claim`, url: `${SITE}/admin/demand`, label: 'Open demand' })),
-        ...(rows.length ? [] : [{ text: 'No reservation preferences yet.', url: `${SITE}/admin/demand`, label: 'Open demand' }]),
+        ...(rows.length ? [] : [{ text: 'No booking preferences yet.', url: `${SITE}/admin/demand`, label: 'Open demand' }]),
       ] });
     }
   } else {

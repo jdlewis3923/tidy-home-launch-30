@@ -1,14 +1,15 @@
 # Book now pivot — Dec 21 (approved plan: .lovable/plan/reserve-for-january-book-now-2026-12-21.md)
-- [x] A. Public start date removed from site copy, Terms, emails, texts, chat assistant, social sources and rules; Jan 11 stays internal. Car date marked not public.
-- [x] B. "Book my Tidy" wording and the under-price line on site and saved follow-up templates.
-- [x] C (page side). Preferred day + arrival window on both booking forms, days from the coverage lookup.
-- [x] D (copy). Approved confirmation text and email subject written into the booking sender.
-- [x] Database groundwork: confirmed first-visit date, send record, card-confirmed fields, coverage lookup, Pro-assignment guard.
-- [ ] NOT VERIFIED: no test run, no build check, no browser check since these edits; existing tests that assert the old wording will fail until updated (social rule tests, reservation email/SMS tests, launch tests, orientation, map leads).
-- [ ] C (server). reservation-submit must recheck the chosen day against coverage.
-- [ ] E. Admin "Confirm first visit" (store date, send nothing), hourly 48h link / 24h reminder / owner alert, card saved with first charge after the first completed visit (both Stripe paths + webhook), Member Guide wording + version step. None of this is built: payment still charges at confirm and "Convert" still sends at once.
-- [ ] F. Admin funnel/digest labels "Booked" and "Card confirmed".
-- [ ] Deploy changed functions, publish. Four old Brevo prelaunch emails (#1, #2, #5, #46) still name January 11 in Brevo itself.
+- [x] A–D. No public start date, "Book my Tidy" wording, preferred day + window from service days, approved booking text and subject.
+- [x] Tests updated to the approved wording; full suite and both build checks pass.
+- [x] Day picker reads service_days through booking_days; server recheck in the booking saver; phone sign-ups fall back to no preference.
+- [x] E. Card saved at confirm in both payment paths; first charge 24 h after the first completed visit, held for a rating of 3 or lower or a redo within 24 h; admin release.
+- [x] E. Admin "Confirm first visit" (stores, sends nothing); hourly card link at 48 h, reminder at 24 h, owner alert at 12 h.
+- [x] F. "Booked" and "Card confirmed" in admin screens and owner digests.
+- [x] Member Guide billing wording + revision 2026-12-21 (gate accepts 2026-12-04 too until the site is republished).
+- [ ] NOT DEPLOYED, NOT PUBLISHED (owner instruction). Deploy with the publish: reservation-submit, reservation-admin, assisted-reservation, create-stripe-payment-intent, stripe-create-checkout, stripe-webhook, record-consent, admin-alert-dispatch, plus every function that imports the changed shared files.
+- [ ] NOT EXERCISED: card-saved checkout, the first charge and the 48 h / 24 h / 12 h run have unit tests only; no Stripe test-mode run and no dry run of the hourly job, because the functions are not deployed.
+- [ ] Waiting on Justin: confirm the new Member Guide billing sentence, the reminder wording and the Spanish texts; confirm 24 h charge wait and 12 h alert; four old Brevo prelaunch emails (#1, #2, #5, #46) still name January 11 in Brevo itself.
+- [ ] After publish: narrow the Member Guide gate to 2026-12-21 only.
 
 # Customer messaging go-live — Dec 21
 - [x] Pause contractor bonus job; cancel all old lifecycle messages.

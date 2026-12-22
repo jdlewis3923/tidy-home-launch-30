@@ -14,5 +14,5 @@ import { START_PENDING_LINE } from '../lib/launch';
 it('customer Spanish uses tú, never usted', () => {
   const es = [reviewRequestCopy(true, 'Ana').title, reviewRequestCopy(true, 'Ana').body, START_PENDING_LINE.es, ...VISIT_RULES.flatMap((r) => r.es)].join(' ');
   expect(es).not.toMatch(/\busted\b|\b[Ss]u (Pro|plan|cuenta|primera visita)\b|\b(Toque|Revise|Reporte|Deje|Vea|Responda)\b|\ble (ofrecemos|llamaremos|fue)\b/);
-  expect(START_PENDING_LINE.es).toBe('Confirmaremos tu Pro de Tidy, el día y tu primera visita antes de cualquier cobro');
+  expect(START_PENDING_LINE.es).toBe('Tidy Customer Care confirma el día de tu primera visita antes de cualquier cobro');
 });

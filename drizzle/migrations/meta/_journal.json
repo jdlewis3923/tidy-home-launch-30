@@ -2983,6 +2983,20 @@
       "when": 1797893855655,
       "tag": "0425_book_now_first_visit_and_card_timing",
       "breakpoints": true
+    },
+    {
+      "idx": 426,
+      "version": "7",
+      "when": 1797897465316,
+      "tag": "0426_book_now_guide_version_and_charge_release",
+      "breakpoints": true
+    },
+    {
+      "idx": 427,
+      "version": "7",
+      "when": 1797897487483,
+      "tag": "0427_member_guide_gate_accepts_both_revisions",
+      "breakpoints": true
     }
   ]
 }

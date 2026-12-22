@@ -8,7 +8,7 @@ import { FOUNDING_CAP, FOUNDING_ZIPS, RESERVABLE_SERVICES, RESERVATION_SERVICE_L
 
 type Ev = { session_id: string; event: string; step: string | null; src: string | null; zip: string | null; is_bot: boolean };
 const STEPS = ["page_view", "sizes", "price", "reserve", "reserved"] as const;
-const STEP_LABEL: Record<string, string> = { page_view: "Landed", sizes: "Picked services", price: "Saw price", reserve: "Opened form", reserved: "Reserved" };
+const STEP_LABEL: Record<string, string> = { page_view: "Landed", sizes: "Picked services", price: "Saw price", reserve: "Opened form", reserved: "Booked" };
 
 export default function FoundingFunnelPanel() {
   const [includeBots, setIncludeBots] = useState(false);
@@ -27,7 +27,7 @@ export default function FoundingFunnelPanel() {
       return { res: res.data ?? [], ev: (ev.data ?? []) as Ev[], wl: wl.data ?? [] };
     },
   });
-  if (!q.data) return <section className="admin-page-surface rounded-lg border p-4 text-sm text-muted-foreground">Loading reservations…</section>;
+  if (!q.data) return <section className="admin-page-surface rounded-lg border p-4 text-sm text-muted-foreground">Loading bookings…</section>;
   const { res, ev, wl } = q.data;
   const visibleEv = includeBots ? ev : ev.filter((e) => !e.is_bot);
 
@@ -58,7 +58,7 @@ export default function FoundingFunnelPanel() {
   return (
     <section className="admin-page-surface rounded-lg border p-4 space-y-5" aria-label="Founding reservations">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-base font-bold">Founding reservations</h2><p className="text-xs text-muted-foreground">{includeBots ? "Visits include bots." : "Real visitors by default."}</p></div>
+        <div><h2 className="text-base font-bold">Founding bookings</h2><p className="text-xs text-muted-foreground">{includeBots ? "Visits include bots." : "Real visitors by default."}</p></div>
         <label className="flex min-h-[40px] items-center gap-2 rounded-full border border-border bg-card px-3 text-xs font-medium"><Switch checked={includeBots} onCheckedChange={setIncludeBots} />Include bots</label>
       </div>
       <div className="grid gap-2 sm:grid-cols-3">
@@ -79,9 +79,9 @@ export default function FoundingFunnelPanel() {
       </div>
 
       <div className="overflow-x-auto">
-        <h3 className="text-sm font-semibold">Website visits → reservations</h3>
+        <h3 className="text-sm font-semibold">Website visits → booked</h3>
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1">ZIP</th><th>src</th><th>Visits</th><th>Reserved</th><th>Conv.</th></tr></thead>
+          <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1">ZIP</th><th>src</th><th>Visits</th><th>Booked</th><th>Conv.</th></tr></thead>
           <tbody>
             {[...bySrc.entries()].sort((a, b) => b[1].scans - a[1].scans).map(([k, v]) => { const [z, s] = k.split("|"); return (
               <tr key={k} className="border-t border-border"><td className="py-1">{z}</td><td>{s}</td><td>{v.scans}</td><td>{v.res}</td><td>{v.scans ? `${Math.round((v.res / v.scans) * 100)}%` : "—"}</td></tr>

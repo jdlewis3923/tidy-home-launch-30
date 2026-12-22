@@ -639,7 +639,12 @@ export default function Founding() {
     };
     const { data, error } = await supabase.functions.invoke("reservation-submit", { body });
     setBusy(false);
-    if (error || !data?.ok) { track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return; }
+    if (error || !data?.ok) {
+      // The server rechecks the chosen day against the days a Tidy Pro covers; a refused day is cleared and the list refreshed.
+      const refused = data ?? await (error as { context?: Response } | null)?.context?.json?.().catch(() => null);
+      if (refused?.error === "day_not_offered") { track("submit_failed", { reason: "day_not_offered" }); set({ day: "" }); void booking.refetch(); setErr(BOOKING_STEP.dayGone[lang]); return; }
+      track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return;
+    }
     setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null, carListed: Array.isArray(data.waitlist) && data.waitlist.includes("detailing") });
     if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(total), currency: 'USD', content_name: 'Founding reservation', content_category: [...services].sort().join(','), ...metaTags(s.src, language) }, leadEventId(String(data.id)));
     setReservationComplete(true);

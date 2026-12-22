@@ -15,5 +15,5 @@ export function useBookingDays(zip: string, services: readonly string[], enabled
       return coveredDayNames((data ?? []) as number[]);
     },
   });
-  return { days: q.data ?? [], loaded: q.isSuccess || q.isError };
+  return { days: q.data ?? [], loaded: q.isSuccess || q.isError, refetch: q.refetch };
 }

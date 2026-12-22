@@ -38,9 +38,10 @@ describe("curated twice-daily post rules", () => {
   it.each(["vetted", "our staff", "an employee", "the best", "easy", "cheaper", "launching", "a new service", "#1", "coming soon"])("refuses %s", word => {
     expect(validateConversion([fb({ caption: `We are ${word}.\n\n${convLink("facebook", "pm")}` })]).join()).toContain("banned word");
   });
-  it("only January 11 may be named, and car care is never offered for booking", () => {
-    expect(validateConversion([fb({ caption: `First visits begin Monday, January 11.\n\n${convLink("facebook", "pm")}` })])).toEqual([]);
-    expect(validateConversion([fb({ caption: `Starts January 12.\n\n${convLink("facebook", "pm")}` })]).join()).toContain("January 11");
+  it("no date may be named except the founding-rate deadline, and car care is never offered for booking", () => {
+    expect(validateConversion([fb({ caption: `First visits begin Monday, January 11.\n\n${convLink("facebook", "pm")}` })]).join()).toContain("no date may be named");
+    expect(validateConversion([fb({ caption: `Now booking. Founding rates end January 10.\n\n${convLink("facebook", "pm")}` })])).toEqual([]);
+    expect(validateConversion([fb({ caption: `Starts January 12.\n\n${convLink("facebook", "pm")}` })]).join()).toContain("no date may be named");
     expect(validateConversion([fb({ caption: `Book your car care today.\n\n${convLink("facebook", "pm")}` })]).join()).toContain("car care");
   });
   it("Tidy Pro on first mention, your Pro afterwards", () => {

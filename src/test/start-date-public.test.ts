@@ -7,18 +7,19 @@ const hidden = { ...dates, global: { start_date_public: false } } as LaunchConfi
 
 describe('exact start dates stay internal until the owner makes them public', () => {
   it('shows the non-committal line, never a date, while the flag is off', () => {
-    expect(startsLine(hidden, 'en', ['cleaning'], 'long', true)).toBe(START_PENDING_LINE.en);
-    expect(startsLine(hidden, 'es', ['lawn'])).toBe(START_PENDING_LINE.es);
+    expect(startsLine(hidden, 'en', ['cleaning'], 'long', true)).toBe('Now booking. Tidy Customer Care confirms your first visit day');
+    expect(startsLine(hidden, 'es', ['lawn'])).toBe('Ya estamos reservando. Tidy Customer Care confirma el día de tu primera visita');
+    expect(START_PENDING_LINE.en).not.toMatch(/\d/);
     expect(startsLine(dates, 'en')).not.toMatch(/December \d/);
     expect(publicLaunchDate(hidden, '2026-12-07')).toBe('');
   });
-  it('keeps the car care opens-on-demand line for car-only customers', () => {
-    expect(startsLine(hidden, 'en', ['detailing'])).toBe(CAR_OPENS_LINE.en);
+  it('gives car-only customers the same line', () => {
+    expect(startsLine(hidden, 'en', ['detailing'])).toBe('Now booking. Tidy Customer Care confirms your first visit day');
+    expect(CAR_OPENS_LINE.en).toBeTruthy();
   });
-  it('shows dates once the flag is on', () => {
+  it('the start line names no date even when the flag is on (Book now, Dec 21 2026)', () => {
     const shown = { ...dates, global: { start_date_public: true } } as LaunchConfig;
-    expect(startsLine(shown, 'en', ['cleaning'], 'long', true)).toContain('December 14');
-    expect(publicLaunchDate(shown, '2026-12-07')).toContain('December 7');
+    expect(startsLine(shown, 'en', ['cleaning'], 'long', true)).not.toMatch(/December|\d/);
   });
   it('social captions never render a launch date while hidden', () => {
     const a = { launch: '2026-12-14', conversion: '2026-12-07', carLaunch: null, hangerDrop1: null, datesPublic: false };

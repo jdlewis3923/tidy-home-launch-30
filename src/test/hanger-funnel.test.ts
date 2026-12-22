@@ -33,13 +33,13 @@ describe('door-hanger owner digest', () => {
   it('renders both periods, the real funnel, ZIPs, and attributed reservations', () => {
     const lines = hangerDigestLines(report);
     expect(lines).toHaveLength(8);
-    expect(lines[0]).toBe('Last 12h · 3 unique scans · ZIP picked 2 (33156: 2) · Reached price 1 · Reservation submitted 1 · Reservations attributed 1');
-    expect(lines[4]).toBe('Campaign to date · 8 unique scans · ZIP picked 5 (33156: 3, 33186: 2) · Reached price 3 · Reservation submitted 2 · Reservations attributed 2');
+    expect(lines[0]).toBe('Last 12h · 3 unique scans · ZIP picked 2 (33156: 2) · Reached price 1 · Booking submitted 1 · Booked (attributed) 1');
+    expect(lines[4]).toBe('Campaign to date · 8 unique scans · ZIP picked 5 (33156: 3, 33186: 2) · Reached price 3 · Booking submitted 2 · Booked (attributed) 2');
   });
 
   it('uses the swapped printed-code mapping exactly', () => {
     const lines = hangerDigestLines(report);
-    expect(lines[1]).toContain('TOP reserve card: 2 scans / 2 ZIP / 1 price / 1 submitted / 1 reservations');
+    expect(lines[1]).toContain('TOP reserve card: 2 scans / 2 ZIP / 1 price / 1 submitted / 1 booked');
     expect(lines[2]).toContain('BOTTOM navy bar: 1 scans');
     expect(lines[3]).toContain('Back referral QR: 0 scans');
     expect(lines[1]).not.toContain('hanger-foot');

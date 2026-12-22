@@ -73,3 +73,4 @@
 
 - Lifecycle go-live uses per-event timestamps and zap_cutover.events via admin_zap_confirm_off; held events never queue backlog, previews never send — why: safe cutover and one sender.
 - Meta lead intake verifies META_LEAD_SECRET before atomic meta_lead_save; no consent or lead sends — why: retries cannot duplicate records or owner alerts.
+- Card timing: booking pages send `card_timing`; both checkout builders then save the card in a Stripe trial (`_shared/deferred-charge`), the webhook saves a plan only once the card is on it, and only `first-charge-run` (hourly assisted-reservation tick) ends the trial after the first completed visit — why: nothing is charged before the first visit, and pages published earlier keep working.

@@ -13483,6 +13483,10 @@ export type Database = {
         Returns: number
       }
       admin_referral_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_release_first_charge: {
+        Args: { _subscription: string }
+        Returns: Json
+      }
       admin_reliability_checks: {
         Args: Record<PropertyKey, never>
         Returns: Json

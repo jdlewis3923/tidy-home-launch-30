@@ -91,7 +91,11 @@ export default function StepReserve({ state, onChange }: { state: ConfigState; o
       },
     });
     setBusy(false);
-    if (error || !data?.ok) { setErr(t("That didn't go through. Please try again, or call (786) 829-1141.")); return; }
+    if (error || !data?.ok) {
+      const refused = data ?? await (error as { context?: Response } | null)?.context?.json?.().catch(() => null);
+      if (refused?.error === 'day_not_offered') { set('preferredDay', ''); void booking.refetch(); setErr(BOOKING_STEP.dayGone[language === 'es' ? 'es' : 'en']); return; }
+      setErr(t("That didn't go through. Please try again, or call (786) 829-1141.")); return;
+    }
     if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(lines.reduce((n, l) => n + (l.monthly || 0), 0)), currency: 'USD', content_name: 'Reservation', content_category: [...services].sort().join(','), ...metaTags(null, language) }, leadEventId(String(data.id)));
     try { sessionStorage.setItem(RESERVE_RESULT_KEY, JSON.stringify({ first: state.firstName.trim(), services, waitlist: data.waitlist ?? [] })); } catch { /* ignore */ }
     qc.invalidateQueries({ queryKey: ['founding-spot-counts'] });

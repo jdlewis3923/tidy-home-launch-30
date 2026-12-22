@@ -50,7 +50,7 @@ export default function AdminDemand() {
       <header>
         <Link to="/admin" className="text-sm text-muted-foreground hover:underline">← Admin</Link>
         <h1 className="mt-2 text-3xl font-bold text-foreground">Demand before the calendar locks</h1>
-        <p className="mt-1 text-sm text-muted-foreground">What reservations prefer vs. which days Pros have claimed. Swap a service day on the calendar before the lock.</p>
+        <p className="mt-1 text-sm text-muted-foreground">What bookings prefer vs. which days Pros have claimed. Swap a service day on the calendar before the lock.</p>
         <Link to="/admin/calendar" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline">Open the service-day calendar →</Link>
       </header>
       {err && <p className="text-sm text-destructive">{err}</p>}
@@ -91,7 +91,7 @@ export default function AdminDemand() {
         </section>
       )}
       {r && r.missing_preference > 0 && <p className="text-sm text-muted-foreground">{r.missing_preference} reservation(s) have no preferred day.</p>}
-      {r && groups.length === 0 && <p className="text-sm text-muted-foreground">No reservation preferences yet.</p>}
+      {r && groups.length === 0 && <p className="text-sm text-muted-foreground">No booking preferences yet.</p>}
       {groups.map(([k, rows]) => {
         const [svc, zip] = k.split("|");
         return (

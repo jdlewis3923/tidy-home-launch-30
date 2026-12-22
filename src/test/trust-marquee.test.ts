@@ -3,7 +3,7 @@ import { DEFAULT_TRUST_ITEMS, FIRST_VISIT, trustItemIssue, trustItems } from "@/
 
 describe("founding trust strip", () => {
   it("starts with the five owner-approved items, each allowed in both languages", () => {
-    expect(DEFAULT_TRUST_ITEMS.map(i => i.label_en)).toEqual(["Background-checked Tidy Pros", "Tidy is licensed and insured", "48-hour service guarantee, in writing", "Same Tidy Pro every visit", "Reserve free, no card"]);
+    expect(DEFAULT_TRUST_ITEMS.map(i => i.label_en)).toEqual(["Background-checked Tidy Pros", "Tidy is licensed and insured", "48-hour service guarantee, in writing", "Same Tidy Pro every visit", "Book free, no card"]);
     for (const i of DEFAULT_TRUST_ITEMS) { expect(trustItemIssue(i.label_en)).toBe(""); expect(trustItemIssue(i.label_es)).toBe(""); }
   });
   it("refuses superlatives, prices and other company names", () => {

@@ -39,7 +39,7 @@ function PeriodTable({ title, period }: { title: string; period: Period }) {
               <th className="py-1 pr-3">ZIP picked</th>
               <th className="py-1 pr-3">Reached price</th>
               <th className="py-1 pr-3">Submitted</th>
-              <th className="py-1">Reservations</th>
+              <th className="py-1">Booked</th>
             </tr>
           </thead>
           <tbody>
@@ -57,7 +57,7 @@ function PeriodTable({ title, period }: { title: string; period: Period }) {
         </table>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        All placements: ZIP picked {period.zip_picked} · Reached price {period.reached_price} · Reservation submitted {period.reservation_submitted} · Reservations attributed {period.attributed_reservations}
+        All placements: ZIP picked {period.zip_picked} · Reached price {period.reached_price} · Booking submitted {period.reservation_submitted} · Booked (attributed) {period.attributed_reservations}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">ZIPs picked: {zips.length ? zips.map(([zip, n]) => `${zip} (${n})`).join(" · ") : "none"}</p>
     </div>

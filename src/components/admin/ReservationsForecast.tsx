@@ -10,7 +10,7 @@ export type ReservationRow = {
   id: string; created_at: string; status: string; first_name: string; last_name: string; email: string; phone: string;
   services: string[]; waitlist_services: string[]; lines: { service: string; size: number | string | null; cadence: string | null; monthly: number; visits_per_month: number }[];
   monthly_cents: number; street: string; zip: string; preferred_day: string; preferred_time: string; heard_from: string; heard_other: string | null;
-  invited_at: string | null; assigned_day: string | null; assigned_window: string | null; assigned_pro_first_name: string | null; converted_at: string | null; is_test_row: boolean; sms_consent: boolean; founding: boolean;
+  invited_at: string | null; assigned_day: string | null; assigned_window: string | null; assigned_pro_first_name: string | null; converted_at: string | null; first_visit_on: string | null; subscription_id: string | null; is_test_row: boolean; sms_consent: boolean; founding: boolean;
   cleaning_selected_size?: string | null; cleaning_selected_range?: string | null; cleaning_bathrooms?: number | null;
   cleaning_verified_at?: string | null; cleaning_verified_size?: string | null; cleaning_team_ready?: boolean;
   cleaning_size_confirmation?: string | null;
@@ -61,16 +61,16 @@ export default function ReservationsForecast({ compact = false }: { compact?: bo
   return (
     <section className="admin-page-surface rounded-lg border bg-card p-5" data-testid="reservations-forecast">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h2 className="text-lg font-bold text-foreground">Reservations</h2>
-        <span className="text-xs text-muted-foreground">{startsLine(launchCfg).toLowerCase()} · if every reservation converts</span>
-        {compact && <Link to="/admin/reservations" className="ml-auto text-xs font-semibold text-primary underline">Open reservations</Link>}
+        <h2 className="text-lg font-bold text-foreground">Bookings</h2>
+        <span className="text-xs text-muted-foreground">{startsLine(launchCfg).toLowerCase()} · if every booking confirms a card</span>
+        {compact && <Link to="/admin/reservations" className="ml-auto text-xs font-semibold text-primary underline">Open bookings</Link>}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
-        <Stat label="Total reservations" value={String(f.total)} testid="fc-total" />
+        <Stat label="Total booked" value={String(f.total)} testid="fc-total" />
         <Stat label="Est. monthly revenue" value={`$${f.monthly.toFixed(0)}`} testid="fc-revenue" />
       </div>
       <table className="mt-4 w-full text-sm">
-        <thead><tr className="text-xs text-muted-foreground"><th className="text-left font-medium">Service</th><th className="text-right font-medium">Reserved</th><th className="text-right font-medium">Waitlist</th><th className="text-right font-medium">Est. $/mo</th><th className="text-right font-medium">Visits / week</th></tr></thead>
+        <thead><tr className="text-xs text-muted-foreground"><th className="text-left font-medium">Service</th><th className="text-right font-medium">Booked</th><th className="text-right font-medium">Waitlist</th><th className="text-right font-medium">Est. $/mo</th><th className="text-right font-medium">Visits / week</th></tr></thead>
         <tbody>{RESERVABLE_SERVICES.map((s) => (
           <tr key={s} className="border-t border-border" data-testid={`fc-${s}`}>
             <td className="py-1.5 font-medium">{RESERVATION_SERVICE_LABEL[s]}</td>

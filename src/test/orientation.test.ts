@@ -104,7 +104,7 @@ describe("Dec 8 trim: merged slides keep every fact, in both languages", () => {
   const block = (title: string) => { const b = Object.values(ORIENTATION_COPY).flat().find(x => x.title === title); if (!b) throw new Error(title); return b; };
   const has = (title: string, en: string[], es: string[]) => { for (const v of en) expect(block(title).body).toContain(v); for (const v of es) expect(block(title).es).toContain(v); };
   it("first assignment and 48-hour wording", () => {
-    has("Your first assignment", ["First member visits begin Monday, January 11. Tidy confirms your exact first date in your Connecteam schedule.", "Confirm the service, date, arrival window"], ["Las primeras visitas de los miembros empiezan el lunes 11 de enero. Tidy confirma tu fecha exacta en tu horario de Connecteam."]);
+    has("Your first assignment", ["Member bookings are open. Tidy confirms your exact first date in your Connecteam schedule.", "Confirm the service, date, arrival window"], ["Las reservas de los miembros están abiertas."]);
     has("The 48-hour standard", ["required and unpaid, and Tidy is notified"], ["sin pago, y Tidy recibe un aviso"]);
     expect(Object.values(ORIENTATION_COPY).flat().map(b => `${b.body} ${b.es}`).join(" ")).not.toMatch(/owner-alerted|alerta al dueño|soft start|main launch|arranque inicial|lanzamiento principal/);
   });

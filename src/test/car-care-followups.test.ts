@@ -1,30 +1,28 @@
 import { describe, it, expect } from "vitest";
-import { carVisitsLine, startsLine, type LaunchConfig } from "@/lib/launch";
+import { carVisitsLine, startsLine, FIRST_VISITS_LINE, type LaunchConfig } from "@/lib/launch";
 import { foundingConfirmEmail, reservationConfirmSms } from "../../supabase/functions/_shared/reservation-emails";
-const cfg = { global: { start_date_public: true }, cleaning: { first_visit_date: "2027-01-11" }, lawn: { first_visit_date: "2027-01-11" }, car: { first_visit_date: "2027-01-16" } } as LaunchConfig;
-const lines = { en: "Car care visits begin Saturday, January 16.", es: "Las visitas de cuidado del carro empiezan el sábado 16 de enero." };
-describe("owner-approved car start lines", () => {
-  it.each(["en", "es"] as const)("shows the exact car date in %s choices and reservation messages", lang => {
-    expect(carVisitsLine(cfg, lang)).toBe(lines[lang]);
-    expect(startsLine(cfg, lang, ["detailing"], "long", true) + ".").toBe(lines[lang]);
-    expect(reservationConfirmSms("Ana", cfg, ["cleaning", "detailing"], lang)).toContain(lines[lang]);
-    const r = { first_name: "Ana", lang, founding: true, monthly_cents: 8900, custom_quote: false, preferred_day: "Saturday", preferred_time: "morning", zip: "33156", gift_addons: [], lines: [{ service: "detailing", size: 1, cadence: "monthly", monthly: 89 }] };
-    expect(foundingConfirmEmail(r, cfg).html).toContain(lines[lang]);
-  });
-  it("keeps Monday January 11 for cleaning and lawn", () => {
-    for (const service of ["cleaning", "lawn"]) {
-      expect(startsLine(cfg, "en", [service], "long", true)).toBe("First visits begin Monday, January 11");
-      expect(startsLine(cfg, "es", [service], "long", true)).toBe("Las primeras visitas empiezan el lunes 11 de enero");
+// Book now (owner, Dec 21 2026): the earliest visit dates stay in launch_config, but no customer line names them.
+const cfg = { global: { start_date_public: true }, cleaning: { first_visit_date: "2027-01-11" }, lawn: { first_visit_date: "2027-01-11" }, car: { first_visit_date: "2027-01-16", start_date_public: true } } as LaunchConfig;
+const DATE = /January|enero|Jan\.? \d|\b1[16]\b/i;
+describe("no customer line names a start date", () => {
+  it.each(["en", "es"] as const)("uses the approved now-booking line for every service mix in %s", lang => {
+    for (const services of [["cleaning"], ["lawn"], ["detailing"], ["cleaning", "detailing"], undefined]) {
+      expect(startsLine(cfg, lang, services, "long", true) + ".").toBe(FIRST_VISITS_LINE[lang]);
     }
+    expect(carVisitsLine(cfg, lang)).toBe("");
   });
-  it("publishes only the car date with its own display switch", () => {
-    const carOnly = { ...cfg, global: { start_date_public: false }, car: { first_visit_date: "2027-01-16", start_date_public: true } } as LaunchConfig;
-    expect(carVisitsLine(carOnly)).toBe(lines.en);
-    for (const lang of ["en", "es"] as const) expect(reservationConfirmSms("Ana", carOnly, ["detailing"], lang)).toContain(lines[lang]);
-    expect(startsLine(carOnly, "es", ["cleaning", "detailing"])).toBe("Las primeras visitas empiezan el lunes 11 de enero. " + lines.es.slice(0, -1));
+  it("words the line exactly as approved", () => {
+    expect(FIRST_VISITS_LINE.en).toBe("Now booking. Tidy Customer Care confirms your first visit day.");
+    expect(FIRST_VISITS_LINE.es).toBe("Ya estamos reservando. Tidy Customer Care confirma el día de tu primera visita.");
   });
-  it("uses the launch row rather than freezing the car date", () => {
-    expect(carVisitsLine({ ...cfg, car: { first_visit_date: "2027-01-23" } } as LaunchConfig)).toBe("Car care visits begin Saturday, January 23.");
-    expect(carVisitsLine({ ...cfg, global: { start_date_public: false } } as LaunchConfig)).toBe("");
+  it.each(["en", "es"] as const)("keeps dates out of the %s booking text and email", lang => {
+    expect(reservationConfirmSms("Ana", cfg, ["cleaning", "detailing"], lang)).not.toMatch(DATE);
+    const r = { first_name: "Ana", lang, founding: true, monthly_cents: 8900, custom_quote: false, preferred_day: "Saturday", preferred_time: "morning", zip: "33156", gift_addons: [], lines: [{ service: "detailing", size: 1, cadence: "monthly", monthly: 89 }] };
+    const mail = foundingConfirmEmail(r, cfg);
+    expect(mail.html.replace(/<[^>]+>/g, " ")).not.toMatch(/January 1[16]|1[16] de enero/i);
+    expect(mail.subject).toBe(lang === "es" ? "Ya estás reservado con Tidy." : "You're booked with Tidy.");
+  });
+  it("sends the approved booking text, signed once", () => {
+    expect(reservationConfirmSms("Ana", cfg, ["lawn"], "en")).toBe("Hi Ana! You're booked with Tidy. Tidy Customer Care will text you to confirm your first visit day. $0 today, no card. Questions: (786) 829-1141. Tidy Home Concierge Customer Service");
   });
 });

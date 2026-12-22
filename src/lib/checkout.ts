@@ -73,6 +73,9 @@ export function translate(config: ConfigState) {
   return { services, addons, car_wash };
 }
 
+/** Sent with every checkout from this site: the card is saved at confirm and the first charge waits for the first completed visit. Mirrors `_shared/deferred-charge.ts`. */
+export const CARD_TIMING = 'after_first_visit' as const;
+
 export async function startCheckout(payload: CheckoutPayload): Promise<void> {
   const attribution = getUtmAttribution();
   const { config, lang, scopeRef } = payload;
@@ -82,6 +85,7 @@ export async function startCheckout(payload: CheckoutPayload): Promise<void> {
   const body = {
     services,
     reservation_id: config.reservationId,
+    card_timing: CARD_TIMING,
     heard_from: config.heardFrom,
     addons,
     car_wash,

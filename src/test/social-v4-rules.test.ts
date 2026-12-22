@@ -38,8 +38,9 @@ describe("v4 social rules", () => {
     expect(c("The best clean in Miami.")).toMatch(/banned word/);
     expect(c("Visits begin January 12.")).toMatch(/exact January date/);
     expect(c("Visits begin January 2027.")).toBe("");
-    expect(c("First visits begin Monday, January 11.")).toBe("");
-    expect(c("Las primeras visitas empiezan el lunes 11 de enero.")).toBe("");
+    expect(c("First visits begin Monday, January 11.")).toMatch(/exact January date/);
+    expect(c("Founding rates end January 10.")).toBe("");
+    expect(c("Las primeras visitas empiezan el lunes 11 de enero.")).toMatch(/exact January date/);
     expect(c("Visitas desde el 12 de enero.")).toMatch(/exact January date/);
     expect(c("A testimonial from a member.")).toMatch(/invented/);
     expect(c("500 homes served.")).toMatch(/invented/);

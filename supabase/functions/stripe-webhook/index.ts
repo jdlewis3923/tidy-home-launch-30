@@ -37,6 +37,7 @@ import { applyMemberCredit } from '../_shared/member-credits.ts';
 import { confirmationPhone } from '../_shared/customer-confirmation.ts';
 import { webhookSigningSecrets, verifyWebhookWithSecrets, signatureFailureLog } from '../_shared/stripe-webhook-verification.ts';
 import { transitionPaymentSchedule } from '../_shared/payment-schedule-transition.ts';
+import { planConfirmed, readDeferred } from '../_shared/deferred-charge.ts';
 
 const STRIPE_SECRET_KEY = stripeSecretKey();
 // Live and test endpoints have different signing secrets. Try test first, then live,
@@ -464,6 +465,8 @@ async function seedSubscriptionAndVisits(stripe: Stripe, supabase: any, opts: {
       washing_allowed: meta.access_washing_allowed === 'yes' ? true : meta.access_washing_allowed === 'no' ? false : null,
       // The Car Wash Add-On becomes its own car_wash job for a car care Pro, never a line on the base visit.
       car_wash_key: carWashKeyFromMeta(meta.car_wash_json),
+      // Deferred first charge: this row is written only once the card is saved, so the card is confirmed now.
+      ...(readDeferred(meta).deferred ? { first_charge_deferred: true, card_confirmed_at: new Date().toISOString() } : {}),
     })
     .select('id')
     .single();
@@ -642,9 +645,12 @@ async function handleCheckoutCompleted(stripe: Stripe, supabase: any, event: Str
   });
 }
 
-/** True only once the money is actually collected (or a trial has begun). */
+/**
+ * True only once the money is actually collected, or, for a deferred first charge (card saved at
+ * confirm, charged after the first visit), once the card is saved on the subscription.
+ */
 function paymentConfirmed(sub: Stripe.Subscription): boolean {
-  return sub.status === 'active' || sub.status === 'trialing';
+  return planConfirmed(sub as unknown as { status: string; metadata: Record<string, string>; default_payment_method?: unknown });
 }
 
 // deno-lint-ignore no-explicit-any
@@ -678,6 +684,16 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
   // One-time Full Detail invoices are settled synchronously by car-detail-order; they carry no subscription.
   if ((invoice.metadata as Record<string, string> | null)?.kind === 'car_detail_once') return;
   const stripeSubId = resolveStripeSubscriptionId(invoice);
+
+  // Deferred first charge: Stripe's $0 invoice at sign-up is not a payment. It must not save a plan
+  // before the card is confirmed, write a paid invoice, or credit a referrer.
+  if (stripeSubId && (invoice.amount_paid ?? 0) === 0 && invoice.billing_reason === 'subscription_create') {
+    const created = await stripe.subscriptions.retrieve(stripeSubId);
+    if (readDeferred(created.metadata as Record<string, string>).deferred) {
+      console.log('[stripe-webhook] invoice.paid skipped — $0 sign-up invoice of a deferred first charge', stripeSubId);
+      return;
+    }
+  }
 
   let userId: string | null = null;
   let localSubId: string | null = null;
@@ -752,6 +768,10 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
   // Reset attempt count + clear any pause on successful payment.
   if (localSubId) {
     const updates: Record<string, unknown> = { latest_invoice_attempt_count: 0 };
+    // The first real payment of a deferred plan is its first charge, however the trial ended.
+    if ((invoice.amount_paid ?? 0) > 0) {
+      await supabase.from('subscriptions').update({ first_charge_at: new Date().toISOString() }).eq('id', localSubId).eq('first_charge_deferred', true).is('first_charge_at', null);
+    }
     if (invoice.lines?.data?.[0]?.period?.end) {
       updates.next_billing_date = new Date(invoice.lines.data[0].period.end * 1000).toISOString().slice(0, 10);
     }

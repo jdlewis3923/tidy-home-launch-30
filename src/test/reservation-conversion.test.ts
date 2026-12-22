@@ -9,9 +9,9 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
   it("uses the approved primary button and $0 line in both languages", () => {
-    expect(RESERVE_CTA).toEqual({ en: "Claim my first visit — $0 today", es: "Aparta mi primera visita — $0 hoy" });
-    expect(ZERO_TODAY.en).toBe("$0 today. Nothing is charged until you confirm, about a week before your first visit.");
-    expect(ZERO_TODAY.es).toBe("$0 hoy. No se cobra nada hasta que confirmes, cerca de una semana antes de tu primera visita.");
+    expect(RESERVE_CTA).toEqual({ en: "Book my Tidy", es: "Reserva mi Tidy" });
+    expect(ZERO_TODAY.en).toBe("Now booking in Pinecrest, Kendall and Kendall West. $0 today, no card.");
+    expect(ZERO_TODAY.es).toBe("Ya estamos reservando en Pinecrest, Kendall y Kendall West. $0 hoy, sin tarjeta.");
     expect(BAR_TRUST.en).toBe("No card · Cancel anytime · 48-hr redo guarantee");
     const page = read("src/pages/Founding.tsx");
     expect(page).not.toContain("Continue to Date");
@@ -105,7 +105,7 @@ describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
     expect(copy.spotsLeftLine(null, "33156", "en")).toBeNull();
     expect(copy.spotsLeftLine(0, "33156", "en")).toBeNull();
     expect(copy.spotsLeftLine(5, "", "en")).toBeNull();
-    expect(copy.RATE_LOCK).toEqual({ en: "Your founding rate never goes up. No card to reserve.", es: "Tu tarifa de fundador nunca sube. No necesitas tarjeta para reservar." });
+    expect(copy.RATE_LOCK).toEqual({ en: "Your founding rate never goes up. No card to book.", es: "Tu tarifa de fundador nunca sube. No necesitas tarjeta para reservar." });
   });
 
   it("treats every giveaway source as a giveaway visit and nothing else", () => {

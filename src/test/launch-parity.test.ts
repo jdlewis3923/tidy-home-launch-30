@@ -13,16 +13,13 @@ describe("launch canon", () => {
     expect(fmtLaunchDate("2026-11-16", "en", "short")).toBe("Monday, Nov 16");
     expect(FOUNDING_CAP).toBe(25);
   });
-  it("never shows a car care customer the cleaning/lawn date alone", () => {
-    expect(startsLine(cfg, "en", ["detailing"])).toBe("Car care visits begin Monday, November 30");
-    expect(startsLine(cfg, "en", ["lawn"])).toBe("First visits begin Monday, November 16");
-    expect(startsLine(cfg, "en")).toContain("Car care visits begin Monday, November 30");
-  });
-  it("shows the opens-on-demand line while car care has no date", () => {
+  it("names no date for any service mix, with or without a car date", () => {
     const noCar: LaunchConfig = { ...cfg, car: { first_visit_date: null } as LaunchConfig["car"] };
-    expect(startsLine(noCar, "en", ["detailing"])).toBe(CAR_OPENS_LINE.en);
-    expect(startsLine(noCar, "es", ["detailing"])).toBe(CAR_OPENS_LINE.es);
-    expect(startsLine(noCar, "en", ["cleaning", "detailing"])).toContain("Car care opens as soon as");
+    for (const c of [cfg, noCar]) for (const s of [["detailing"], ["lawn"], ["cleaning", "detailing"], undefined]) {
+      expect(startsLine(c, "en", s)).toBe("Now booking. Tidy Customer Care confirms your first visit day");
+      expect(startsLine(c, "es", s)).toBe("Ya estamos reservando. Tidy Customer Care confirma el día de tu primera visita");
+    }
+    expect(CAR_OPENS_LINE.en).toBeTruthy();
   });
   it("moves a Thanksgiving Thursday first visit to the next Thursday", () => {
     expect(firstVisitOn("2026-11-23", "Thursday", ["2026-11-26"])).toBe("2026-12-03");

@@ -22,6 +22,7 @@ import { esc, logEmail, reservationConfirmEmail, foundingConfirmEmail, reservati
 import { CLEANING_MONTHLY, cleaningSizeFromRange, cleaningBand, type CleaningSize, type CanonCadence } from '../_shared/pricing-canon.ts';
 import { reservationScopeRows, reservationEmailGifts } from '../_shared/reservation-email-v2.ts';
 import { reservationEmailKey } from '../_shared/transactional-email-delivery.ts';
+import { dayOffered, noDayChosen } from '../_shared/booking-day.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Any day'] as const;
@@ -163,6 +164,12 @@ Deno.serve(async (req) => {
     if (actual !== 'quote' && !['monthly','biweekly','weekly'].includes(clean.cadence ?? '')) return jsonResponse({ ok: false, error: 'invalid_cleaning_cadence' }, 400);
     if (clean.size !== actual || (actual !== 'quote' && clean.monthly !== CLEANING_MONTHLY[actual][clean.cadence as CanonCadence])) return jsonResponse({ ok: false, error: 'cleaning_quote_mismatch' }, 400);
     b.cleaning_selected_range = selected === 'quote' ? 'Over 7,000 sq ft' : cleaningBand(selected)?.range;
+  }
+  // The preferred day must be one a Pro covers for every chosen service in this ZIP (service_days, via booking_days).
+  if (!noDayChosen(b.preferred_day)) {
+    const { data: offered, error: daysErr } = await admin.rpc('booking_days', { _zip: b.zip, _services: services });
+    if (daysErr) { console.error('[reservation-submit] booking_days', daysErr.message); return jsonResponse({ ok: false, error: 'day_check_failed' }, 500); }
+    if (!dayOffered(b.preferred_day, offered as number[] | null)) return jsonResponse({ ok: false, error: 'day_not_offered', offered: offered ?? [] }, 409);
   }
   const customQuote = lines.some((l) => l.size === 'quote');
   const monthlyCents = Math.round(lines.filter((l) => l.size !== 'quote').reduce((n, l) => n + l.monthly, 0) * 100);

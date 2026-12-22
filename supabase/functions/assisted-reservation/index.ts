@@ -14,6 +14,9 @@ import { toE164 } from '../_shared/member-followups.ts';
 import { priceLine, totalLine } from '../_shared/price-display.ts';
 import { toGsm } from '../_shared/gsm.ts';
 import { runSizeConfirmations } from '../_shared/size-confirm-run.ts';
+import { runFirstVisitSteps } from '../_shared/first-visit-run.ts';
+import { dayOffered, noDayChosen } from '../_shared/booking-day.ts';
+import { runFirstCharges } from '../_shared/first-charge-run.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!; const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin = createClient(URL_, KEY, { auth: { persistSession: false } });
@@ -91,6 +94,12 @@ Deno.serve(async (req) => {
       row.email = email.data; row.payload = { ...row.payload, email: email.data };
       await admin.from('assisted_reservations').update({ email: email.data, payload: row.payload, updated_at: new Date().toISOString() }).eq('id', row.id).eq('status', 'pending_confirm');
     }
+    // A day taken over the phone that no Pro covers becomes "No preference" (Tidy Customer Care confirms the day), so the caller is never stopped here.
+    const p = row.payload as { zip?: string; services?: string[]; preferred_day?: string };
+    if (!noDayChosen(p.preferred_day)) {
+      const { data: offered } = await admin.rpc('booking_days', { _zip: p.zip ?? '', _services: p.services ?? [] });
+      if (!dayOffered(p.preferred_day, offered as number[] | null)) row.payload = { ...row.payload, preferred_day: 'No preference' };
+    }
     const submit = await fetch(`${URL_}/functions/v1/reservation-submit`, {
       method: 'POST', headers: { Authorization: `Bearer ${KEY}`, apikey: KEY, 'Content-Type': 'application/json', 'x-forwarded-for': req.headers.get('x-forwarded-for') ?? `assisted-${row.id}` },
       body: JSON.stringify({ ...row.payload, page: 'founding', src: 'phone', sms_consent: body.sms_consent === true, scope_acceptance_ref: ref, is_test: row.is_test || undefined }),
@@ -157,7 +166,13 @@ Deno.serve(async (req) => {
     // Size confirmations (text with consent, else email) and the 20-hour owner alert ride this hourly tick.
     let size: unknown = null;
     try { size = await runSizeConfirmations(admin, now, body.size_dry_run === true); } catch (e) { size = { error: String(e) }; console.error('[assisted-reservation] size confirmations failed', String(e)); }
-    return jsonResponse({ ok: true, expired: expired?.length ?? 0, reminded, size });
+    // Book now (Dec 21 2026): card link 48 hours before a confirmed first visit, one reminder at 24 hours, then the owner alert;
+    // and the first charge 24 hours after the first completed visit. `visit_dry_run` plans both without sending or charging.
+    const dry = body.visit_dry_run === true;
+    let firstVisit: unknown = null, firstCharge: unknown = null;
+    try { firstVisit = await runFirstVisitSteps(admin, now, dry); } catch (e) { firstVisit = { error: String(e) }; console.error('[assisted-reservation] first-visit steps failed', String(e)); }
+    try { firstCharge = await runFirstCharges(admin, now, dry); } catch (e) { firstCharge = { error: String(e) }; console.error('[assisted-reservation] first charges failed', String(e)); }
+    return jsonResponse({ ok: true, expired: expired?.length ?? 0, reminded, size, first_visit: firstVisit, first_charge: firstCharge });
   }
   return jsonResponse({ error: 'unknown action' }, 400);
 });

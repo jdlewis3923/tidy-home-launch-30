@@ -47,6 +47,7 @@ import { stripeMode, stripeModeConflict, stripeSecretKey, stripeModeFor, stripeS
 import { checkoutFailure } from '../_shared/checkout-failure.ts';
 import { firstVisitAddonLines } from '../_shared/checkout-addons.ts';
 import { samePendingCheckout, stableCheckoutMetadata, checkoutSnapshotId } from '../_shared/checkout-retry.ts';
+import { CARD_TIMING, deferredMetadata, deferredTrialEnd } from '../_shared/deferred-charge.ts';
 
 const STRIPE_SECRET_KEY = stripeSecretKey();
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -66,6 +67,8 @@ const InputSchema = z.object({
   /** Ref from scope-accept: the customer's stored "I've read what's included" rows. */
   scope_acceptance_ref: z.string().trim().max(80).optional(),
   reservation_id: z.string().uuid().optional(),
+  /** Sent by pages that save the card without a charge: the first charge then waits for the first completed visit. */
+  card_timing: z.literal(CARD_TIMING).optional(),
   cleaning_range: z.union([CleaningSizeEnum, z.literal('quote')]).nullable().optional(),
   billing_period: z.enum(['monthly', 'yearly']).default('monthly'),
   services: z
@@ -417,23 +420,47 @@ Deno.serve(async (req) => {
         // a plan and retrying used to 500 forever. Always fingerprint the
         // resolved line items and the mode, and treat the client label as a
         // hint only.
+        // Card timing (owner, Dec 21 2026): the card is saved now and the first charge waits for the first
+        // completed visit. Stripe holds the plan in a trial that `first-charge-run` ends; the trial outlives
+        // the confirmed first-visit date so Stripe never charges on its own first.
+        const defer = input.card_timing === CARD_TIMING;
+        let trialEnd: number | null = null;
+        if (defer) {
+          const { data: booked } = input.reservation_id
+            ? await supabase.from('reservations').select('first_visit_on, email').eq('id', input.reservation_id).maybeSingle()
+            : { data: null };
+          const own = booked && String(booked.email ?? '').toLowerCase() === String(user.email ?? '').toLowerCase();
+          trialEnd = deferredTrialEnd(own ? booked!.first_visit_on : null, new Date());
+        }
+
         const idempotencyKey = await deterministicKey(user.id, {
           label: input.idempotency_key ?? "",
           mode: mode,
           items,
           firstVisitInvoiceItems,
+          trialEnd,
           metadata: stableCheckoutMetadata(subscriptionMetadata),
         });
 
         // Re-open the prior unpaid invoice before creating anything, including
         // subscriptions created by the old timestamp-varying idempotency path.
         const pending = await stripe.subscriptions.list({ customer: customerId, status: 'incomplete', limit: 100, expand: ['data.latest_invoice.payment_intent'] });
+        // The same cart waiting for its card (deferred first charge): hand back its setup step rather than creating a second plan.
+        if (defer) {
+          const waiting = await stripe.subscriptions.list({ customer: customerId, status: 'trialing', limit: 100, expand: ['data.pending_setup_intent'] });
+          // deno-lint-ignore no-explicit-any
+          const same = waiting.data.find((s: any) => !s.default_payment_method && s.metadata?.first_charge_deferred === 'yes' && samePendingCheckout({ ...s, status: 'incomplete' }, user.id, items, subscriptionMetadata));
+          const setup = same?.pending_setup_intent;
+          if (same && setup && typeof setup !== 'string' && setup.client_secret && setup.status !== 'succeeded' && setup.status !== 'canceled') {
+            return { ok: true as const, client_secret: setup.client_secret, intent_type: 'setup' as const, stripe_mode: mode, subscription_id: same.id, customer_id: customerId, free_addons_per_month: freeAddons };
+          }
+        }
         const prior = pending.data.find(s => samePendingCheckout(s, user.id, items, subscriptionMetadata));
         if (prior) {
           const invoice = prior.latest_invoice;
           const intent = invoice && typeof invoice !== 'string' ? invoice.payment_intent : null;
           if (intent && typeof intent !== 'string' && intent.client_secret && intent.status !== 'succeeded' && intent.status !== 'canceled') {
-            return { ok: true as const, client_secret: intent.client_secret, stripe_mode: mode, subscription_id: prior.id, customer_id: customerId, free_addons_per_month: freeAddons };
+            return { ok: true as const, client_secret: intent.client_secret, intent_type: 'payment' as const, stripe_mode: mode, subscription_id: prior.id, customer_id: customerId, free_addons_per_month: freeAddons };
           }
           throw new Error('The existing checkout is awaiting payment confirmation');
         }
@@ -481,6 +508,17 @@ Deno.serve(async (req) => {
           where: "subscription.embedded",
         });
 
+        if (defer && trialEnd) {
+          // Nothing is invoiced now: first-visit extras and the first-month credit move to the first real invoice.
+          const coupon = subParams.discounts?.[0]?.coupon ?? null;
+          delete subParams.discounts;
+          delete subParams.add_invoice_items;
+          subParams.trial_end = trialEnd;
+          // A checkout abandoned before the card is saved cancels itself; it never becomes an unpaid invoice.
+          subParams.trial_settings = { end_behavior: { missing_payment_method: 'cancel' } };
+          subParams.metadata = { ...subParams.metadata, ...deferredMetadata(coupon, firstVisitInvoiceItems) };
+        }
+
         const subscription = await stripe.subscriptions.create(subParams, {
           idempotencyKey: `sub:v2:${idempotencyKey}`,
         });
@@ -489,7 +527,9 @@ Deno.serve(async (req) => {
         const invoice: any = subscription.latest_invoice;
         // deno-lint-ignore no-explicit-any
         const paymentIntent: any = invoice?.payment_intent;
-        const clientSecret = paymentIntent?.client_secret as string | undefined;
+        // deno-lint-ignore no-explicit-any
+        const setupIntent: any = subscription.pending_setup_intent;
+        const clientSecret = (defer ? setupIntent?.client_secret : paymentIntent?.client_secret) as string | undefined;
 
         // Referral attribution (pending row; payout happens on first paid invoice).
         await recordReferralAttribution({
@@ -508,6 +548,8 @@ Deno.serve(async (req) => {
         return {
           ok: true as const,
           client_secret: clientSecret,
+          // 'setup' saves the card with no charge (first charge after the first visit); 'payment' charges now.
+          intent_type: defer ? 'setup' as const : 'payment' as const,
           // The browser compares this with its publishable key: a pk_test page
           // can never confirm a live PaymentIntent, so the mismatch has to be
           // caught before the customer taps Pay.

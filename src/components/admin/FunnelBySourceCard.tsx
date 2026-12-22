@@ -10,7 +10,7 @@ type Report = { today: Row[]; week: Row[]; all_today?: Row | null; all_week?: Ro
 type Key = keyof Omit<Row, "grp">;
 const STAGES: { key: Key; label: string }[] = [
   { key: "zip", label: "ZIP" }, { key: "services", label: "Services" }, { key: "sizes", label: "Sizes" },
-  { key: "price", label: "Price" }, { key: "reserve", label: "Reserve opened" }, { key: "reserved", label: "Reserved" },
+  { key: "price", label: "Price" }, { key: "reserve", label: "Booking opened" }, { key: "reserved", label: "Booked" },
 ];
 /** Services → Size → Price hesitation: typical seconds on each step, and visits that showed each signal. */
 const SIGNALS: { key: Key; label: string; seconds?: boolean }[] = [
