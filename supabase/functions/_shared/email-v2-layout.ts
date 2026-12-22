@@ -1,5 +1,5 @@
 import { EMAIL_BUTTON_SLUGS } from './email-buttons.ts';
-import { frame as v3Frame, stripRow, stripFor, V3_STYLE } from './email-v3.ts';
+import { frame as v3Frame, stripRow, stripFor, V3_TYPE } from './email-v3.ts';
 export interface EmailFrameOptions {member?:boolean;/** Drops the "Do you have Tidy?" line: card and visit confirmations carry no referral ask. */noAsk?:boolean;middleHtml?:string;lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};heroPicked?:boolean;minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
 const escapeEmail=(s:string)=>s.split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g).map(part=>/^\{[{%]/.test(part)?part:part.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c))).join('');
 /** Raster brand pieces (Dec 11 2026): phone mail apps recolor text and CSS fills in dark mode, never images. */
@@ -63,7 +63,7 @@ export function darkenEmailContent(html:string):string{
 export function emailV2Frame(o:EmailFrameOptions){const es=o.lang==='es';
  const list=(h:string)=>o.member?emailChecklist(h):h;
  const intro=list(o.introHtml),summary=o.summaryHtml?list(o.summaryHtml):'',sections=list(o.sectionsHtml??''),cta=o.ctaHtml??'';
- const rows=o.middleHtml!=null?list(o.middleHtml):`${intro?`<tr><td class="px" style="padding:22px 26px 0;font:500 15.5px/21px ${V3_STYLE.FONT};color:${V3_STYLE.body}">${intro}</td></tr>`:''}${summary?`<tr><td class="px" style="padding:18px 26px 0">${summary}</td></tr>`:''}${sections}${cta}`;
- const ctx=o.footerContext?`<tr><td class="px" style="padding:14px 26px 0;font:500 10px/14px ${V3_STYLE.FONT};color:${V3_STYLE.label}">${o.footerContext}</td></tr>`:'';
+ const rows=o.middleHtml!=null?list(o.middleHtml):`${intro?`<tr><td class="px" style="padding:0 36px 26px;${V3_TYPE.body}">${intro}</td></tr>`:''}${summary?`<tr><td class="px" style="padding:0 36px 26px">${summary}</td></tr>`:''}${sections}${cta}`;
+ const ctx=o.footerContext?`<tr><td class="px" style="padding:0 36px 26px;${V3_TYPE.small}">${o.footerContext}</td></tr>`:'';
  return v3Frame({lang:o.lang,title:o.heading,preview:o.preview,hero:o.minimal?'':stripRow(stripFor(`${o.heading} ${o.hero?.image??''}`)),body:rows+ctx});
 }

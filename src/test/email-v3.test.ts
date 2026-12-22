@@ -14,7 +14,7 @@ describe('owner email mockups V3 (Dec 22 2026)', () => {
     expect(html).toContain('data-tidy-email-v3=');
     expect(html).toContain(`lang="${l}"`);
     expect(html).toContain('email/v3/header.png');
-    expect(html).toContain('width="420"');
+    expect(html).toContain('width="600"');
     expect(html).not.toContain('undefined');
   });
   it('passes a V3 email byte-for-byte through every branding transform', () => {

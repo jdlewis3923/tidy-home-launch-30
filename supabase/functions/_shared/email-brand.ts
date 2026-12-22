@@ -1,6 +1,6 @@
 import { emailV2Frame, emailLockup, emailRuleRow, emailImageButton, emailTaglineRow, emailFooterLinks, EMAIL_LOCKUP } from './email-v2-layout.ts';
 import { extractEmailContent, templateMergeTokens } from './email-html.ts';
-import { anyButtonArt, infoTable, raw, V3_STYLE, V3_MARK, type Icon as V3Icon } from './email-v3.ts';
+import { anyButtonArt, infoTable, raw, V3_STYLE, V3_TYPE, V3_MARK, type Icon as V3Icon } from './email-v3.ts';
 import { V3_BUTTONS } from './email-v3-kinds.ts';
 /**
  * Tidy's single email design system — dark-first (navy) since Dec 10 2026, so phone email apps don't recolor it.
@@ -275,7 +275,7 @@ export interface TidyEmailShellOptions {
 export function emailButton(url:string,label:string):string {
  const clean=label.replace(/&rarr;|&#8594;|→/g,'').replace(/&amp;/g,'&').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
  const lang=V3_BUTTONS.es.includes(clean)&&!V3_BUTTONS.en.includes(clean)?'es':'en';
- return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 0"><tr><td>${anyButtonArt(url,clean,lang,V3_BUTTONS[lang])}</td></tr></table>`;
+ return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td>${anyButtonArt(url,clean,lang,V3_BUTTONS[lang])}</td></tr></table>`;
 }
 
 /** Image fills also work when a phone client strips CSS gradients.
@@ -349,10 +349,10 @@ export function tidyEmailV2(opts:TidyEmailV2Options):string {
  const art=!opts.art&&selectedArt.image===visitEmailArt().image?visitEmailArt(lang):es&&selectedArt.altEs?{...selectedArt,alt:selectedArt.altEs}:selectedArt;
  const highlight=opts.highlight?emailPill(opts.highlight):'';
  const F=V3_STYLE.FONT;
- const intro=opts.rawIntroHtml??`${opts.eyebrow?`<div style="font:700 7.5px/10px ${F};letter-spacing:.15em;text-transform:uppercase;color:${V3_STYLE.blue};margin-bottom:8px">${opts.eyebrow}</div>`:''}${opts.heading?`<div style="margin:0 0 8px;font:800 21.7px/26px ${F};color:${V3_STYLE.navy}">${opts.heading}</div>`:''}${highlight}<div style="font:500 15.5px/21px ${F};color:${V3_STYLE.body};letter-spacing:-.15px">${opts.bodyHtml??''}</div>`;
+ const intro=opts.rawIntroHtml??`${opts.eyebrow?`<div style="${V3_TYPE.tag};padding-bottom:15px">${opts.eyebrow}</div>`:''}${opts.heading?`<div style="${V3_TYPE.sub};padding-bottom:17px">${opts.heading}</div>`:''}${highlight}<div style="${V3_TYPE.body}">${opts.bodyHtml??''}</div>`;
  const facts=opts.facts??[];const summary=opts.rawSummaryHtml??(facts.length?emailV2Summary(opts.summaryTitle??(es?'RESUMEN':'SUMMARY'),facts):'');
  const banner=opts.member&&!opts.minimal&&!opts.fluidReservation?emailServiceBanner(`${opts.heading??''} ${opts.eyebrow??''} ${opts.bodyHtml??''} ${opts.rawIntroHtml??''}`,art.image,es):'';
- const cta=opts.ctaUrl?`<tr><td class="px" style="padding:0 26px">${emailButton(opts.ctaUrl,opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy'))}</td></tr>`:'';
+ const cta=opts.ctaUrl?`<tr><td class="px" style="padding:0 36px 32px">${(()=>{const l=(opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy')).replace(/&rarr;|&#8594;|→/g,'').replace(/&amp;/g,'&').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();const g=V3_BUTTONS.es.includes(l)&&!V3_BUTTONS.en.includes(l)?'es':lang;return anyButtonArt(opts.ctaUrl!,l,g,V3_BUTTONS[g]);})()}</td></tr>`:'';
  return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:art,heroPicked:true,minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:banner+(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,member:opts.member,noAsk:opts.noAsk,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
 }
 /** Compatibility entry point: all existing callers now render V2, without changing delivery logic. */

@@ -1,185 +1,218 @@
 /**
- * Tidy email design V3 (owner mockups "Tidy Email Mockups V3", Dec 22 2026).
- * One 420px card: navy header, hero art, white body, yellow pill button, navy footer.
- * Static headline art, header, buttons and taglines are images (exact Montserrat everywhere);
- * names, prices, dates and body copy are live text.
+ * Tidy email design V3 — owner-approved "Tidy Email Mockups V3" (Dec 22 2026), built 1:1 from the
+ * owner's V3 reference renderer (render-reference.js): one 600px card, Midnight header, photo-led hero,
+ * white body, 528×64 yellow pill, Midnight footer. Every coordinate below is the renderer's CSS-pixel
+ * geometry. Headline art, header, pills, icons and taglines are 2× images made by that renderer from the
+ * original photos and fonts; names, prices, dates and body copy are live text.
  */
 export type Lang = 'en' | 'es';
 export const V3_BASE = 'https://jointidy.co/email/v3/';
 export const V3_MARK = 'data-tidy-email-v3="20261222"';
 
+/** Colors and fonts from the V3 handoff. */
 const C = {
-  page: '#F3F4F8', bar: '#12244A', navy: '#1B2D55', body: '#263048', label: '#606C80',
-  blue: '#2162CF', panel: '#E7EFFA', line: '#C9D8EE', yellow: '#FFC800', white: '#FFFFFF',
+  mid: '#122449', navy: '#1D3466', yellow: '#FFC800', blue: '#1B63D6', sky: '#E6EFFA', deep: '#C9DCF3',
+  white: '#FFFFFF', slate: '#5B6B8C', line: '#E3E8F1', page: '#F2F4F7',
 };
 const FONT = "Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif";
-/** Text-node escape: quotes stay literal so merge tags like default:"neighbor" survive. */
 const escText = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] ?? c));
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] ?? c));
-/** Text that may carry merge tags ({{ }}) or already-built inline markup is passed with raw(). */
 type Txt = string | { raw: string };
 const t = (s: Txt) => (typeof s === 'string' ? esc(s) : s.raw);
 export const raw = (s: string) => ({ raw: s });
+const plainOf = (s: Txt) => (typeof s === 'string' ? s : s.raw.replace(/<[^>]+>/g, ''));
 const img = (src: string, w: number, h: number, alt = '', style = '') =>
   `<img src="${src.startsWith('http') ? src : V3_BASE + src}" width="${w}" height="${h}" alt="${esc(alt)}" style="display:block;border:0;outline:none;width:${w}px;height:${h}px;${style}">`;
+const tbl = (inner: string, style = '', attrs = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"${attrs} style="border-collapse:separate;${style}">${inner}</table>`;
+const f = (w: number, size: number, lh: number, color: string, extra = '') => `font-family:${FONT};font-weight:${w};font-size:${size}px;line-height:${lh}px;color:${color};${extra}`;
 
-export type Icon = 'user' | 'house' | 'map-pin' | 'receipt-text' | 'circle-check' | 'shield-check' | 'calendar-check' | 'clock' | 'info' | 'credit-card' | 'lock' | 'gift' | 'heart' | 'users' | 'camera' | 'cloud-drizzle' | 'leaf' | 'car-front' | 'file-text' | 'calendar-days' | 'badge-check';
-const ico = (n: Icon, size = 14, color: 'blue' | 'navy' = 'blue') => img(`i-${n}-${color === 'blue' ? '2162CF' : '1C315F'}.png`, size, size);
-
-// ───────── blocks (each returns <tr> rows of the 420px card) ─────────
-export const row = (inner: string, pad = '0 26px') => `<tr><td class="px" style="padding:${pad}">${inner}</td></tr>`;
-const space = (h: number) => `<tr><td style="height:${h}px;line-height:${h}px;font-size:0">&nbsp;</td></tr>`;
-
-export const eyebrow = (s: Txt) => row(`<div style="font:700 7.5px/10px ${FONT};letter-spacing:.15em;text-transform:uppercase;color:${C.blue}">${t(s)}</div>`, '20px 26px 0');
-export const h1 = (s: Txt, size = 28, top = 6) => row(`<div style="font:800 ${size}px/${Math.round(size * 1.12)}px ${FONT};color:${C.navy};letter-spacing:-.01em">${t(s)}</div>`, `${top}px 26px 0`);
-export const h2 = (s: Txt, top = 16) => row(`<div style="font:800 21.7px/26px ${FONT};color:${C.navy}">${t(s)}</div>`, `${Math.max(0, top - 5)}px 26px 0`);
-export const p = (s: Txt, top = 8) => row(`<div style="font:500 15.5px/21px ${FONT};color:${C.body};letter-spacing:-.15px">${t(s)}</div>`, `${top}px 26px 0`);
-
-export interface InfoRow { icon: Icon; label: Txt; value: Txt }
-/** Light-blue panel (or white outlined card) of label/value rows with hairlines between. */
-export function infoTable(rows: InfoRow[], o: { outline?: boolean } = {}) {
-  const box = o.outline ? `background:${C.white};border:1px solid #DCE3EE` : `background:${C.panel}`;
-  const r = rows.map((x, i) => `<tr>
-<td width="22" valign="top" style="width:22px;padding:${i ? 10 : 13}px 0 ${i === rows.length - 1 ? 13 : 10}px 0">${ico(x.icon)}</td>
-<td valign="top" style="padding:${i ? 10 : 13}px 8px ${i === rows.length - 1 ? 13 : 10}px 0;font:500 11px/15px ${FONT};color:${C.label};white-space:nowrap">${t(x.label)}</td>
-<td valign="top" align="right" width="175" style="width:175px;padding:${i ? 10 : 13}px 0 ${i === rows.length - 1 ? 13 : 10}px 0;font:700 12px/15px ${FONT};color:${C.navy};text-align:right">${t(x.value)}</td></tr>${i < rows.length - 1 ? `<tr><td colspan="3" style="height:1px;line-height:1px;font-size:0;background:${o.outline ? '#E3E8F0' : C.line}">&nbsp;</td></tr>` : ''}`).join('');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="${box};border-radius:12px"><tr><td style="padding:0 13px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${r}</table></td></tr></table>`;
+/** Icon names kept from earlier builders, mapped onto the V3 line-icon family. */
+export type Icon = 'user' | 'house' | 'map-pin' | 'receipt-text' | 'circle-check' | 'shield-check' | 'calendar-check' | 'clock' | 'info' | 'credit-card' | 'lock' | 'gift' | 'heart' | 'users' | 'camera' | 'cloud-drizzle' | 'leaf' | 'car-front' | 'file-text' | 'calendar-days' | 'badge-check' | 'arrow';
+const ICON: Record<Icon, string> = {
+  user: 'user', house: 'home', 'map-pin': 'pin', 'receipt-text': 'receipt', 'circle-check': 'check', 'shield-check': 'shield', 'calendar-check': 'calendar',
+  'calendar-days': 'calendar', clock: 'clock', info: 'info', 'credit-card': 'card', lock: 'lock', gift: 'gift', heart: 'heart', users: 'people', camera: 'camera',
+  'cloud-drizzle': 'weather', leaf: 'leaf', 'car-front': 'car', 'file-text': 'receipt', 'badge-check': 'check', arrow: 'arrow',
+};
+const ico = (n: Icon, size: number, color: 'blue' | 'navy' = 'blue') => img(`i-${ICON[n]}-${color}.png`, size, size);
+/** The renderer's iconFor(): a pair row picks its icon from its label. */
+export function iconFor(label: string): Icon {
+  const s = label.toLowerCase();
+  return /zip|ubicaci/.test(s) ? 'map-pin' : /arrival|horario|window/.test(s) ? 'clock' : /date|visit|visita|fecha|próxima/.test(s) ? 'calendar-check'
+    : /card|tarjeta|payment method|método/.test(s) ? 'credit-card' : /paid|pago|price|precio|amount|saldo|credit|crédito|total|membership|membresía/.test(s) ? 'receipt-text'
+    : /customer|cliente|pro asignado|assigned/.test(s) ? 'user' : /service|servicio|plan/.test(s) ? 'house' : /status|estado/.test(s) ? 'info' : 'circle-check';
 }
 
-export const infoRows = (rows: InfoRow[], o: { outline?: boolean; top?: number } = {}) => row(infoTable(rows, o), `${o.top ?? 20}px 26px 0`);
+/** Estimated Montserrat 800 width (em) for fit-to-width display numbers. */
+const em = (s: string) => [...s].reduce((a, ch) => a + (/[0-9$]/.test(ch) ? 0.69 : /[.,]/.test(ch) ? 0.3 : /\s/.test(ch) ? 0.28 : /[−–-]/.test(ch) ? 0.45 : /[A-Z]/.test(ch) ? 0.75 : 0.62), 0);
+const fit = (s: string, width: number, max: number) => Math.max(10, Math.min(max, Math.floor(width / Math.max(em(s), 0.1))));
+/** Rough line count for wrapped text (used only to size decorative connectors and panel heights). */
+const lines = (s: Txt, width: number, size: number, k = 0.56) => Math.max(1, Math.ceil(plainOf(s).length * size * k / width));
 
-/** Big number card: yellow (price, $0) or light blue (receipt, payment). */
-export function statCard(big: Txt, label: Txt, icon: Icon, o: { tone?: 'yellow' | 'blue'; size?: number; top?: number; height?: number } = {}) {
-  const bg = o.tone === 'blue' ? C.panel : C.yellow;
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border-radius:14px"><tr>
-<td valign="top" style="padding:${o.size && o.size < 50 ? 18 : 14}px 0 0 12px;height:${(o.height ?? 112) - 14}px;font:900 ${o.size ?? 64}px/1 ${FONT};color:${C.navy};letter-spacing:-.02em;white-space:nowrap">${t(big)}</td>
-<td valign="top" width="156" style="width:156px;padding:16px 14px 0 0"><table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td align="right" style="padding:0 6px 6px 0">${ico(icon, 18, 'navy')}</td></tr><tr><td style="font:700 13px/16px ${FONT};color:${C.navy};padding-right:18px">${t(label)}</td></tr></table></td></tr></table>`, `${o.top ?? 20}px 26px 0`);
+// ───────── blocks: each returns one <tr> of the 600px card, with the renderer's trailing gap below ─────────
+/** Content row on the 36px side margins; `bottom` is the space before the next block. */
+export const row = (inner: string, bottom = 0, top = 0) => `<tr><td class="px" style="padding:${top}px 36px ${bottom}px 36px">${inner}</td></tr>`;
+export const gap = (h: number) => (h > 0 ? `<tr><td style="height:${h}px;line-height:${h}px;font-size:0">&nbsp;</td></tr>` : '');
+
+/** Tracked caps label (11px 700 Blue, +1.4px). */
+export const label = (s: Txt, bottom = 0) => row(`<div style="${f(700, 11, 14, C.blue, 'letter-spacing:1.4px;text-transform:uppercase')}">${t(s)}</div>`, bottom);
+/** Section headline (31px 800, line 1.12), 17px after. */
+export const sub = (s: Txt, bottom = 17) => row(`<div style="${f(800, 31, 35, C.navy)}">${t(s)}</div>`, bottom);
+/** Body copy (22px 500 Navy, line 1.36), 26px after. */
+export const text = (s: Txt, bottom = 26) => row(`<div style="${f(500, 22, 30, C.navy)}">${t(s)}</div>`, bottom);
+/** Plain title page (receipt, alert, membership notice): tag 29px above a 40–43px 800 title, 20px after. */
+export function plain(title: Txt, tag: Txt, size = 40) {
+  return row(`<div style="${f(700, 11, 14, C.blue, 'letter-spacing:1.4px;text-transform:uppercase')}">${t(tag)}</div><div style="padding-top:15px;${f(800, size, Math.round(size * 1.1), C.navy)}">${t(title)}</div>`, 20);
 }
 
-/** Three icon tiles in one light-blue panel with dividers. */
-export function iconTriple(items: Array<{ icon: Icon; label: Txt }>, top = 18) {
-  const td = items.map((x, i) => `<td width="33%" align="center" valign="top" style="width:33%;padding:12px 0 12px;${i ? `border-left:1px solid ${C.line};` : ''}"><table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td align="center">${ico(x.icon, 18, 'navy')}</td></tr></table><div style="margin-top:6px;font:500 10.5px/13px ${FONT};color:${C.navy};text-align:center;white-space:nowrap">${t(x.label)}</div></td>`).join('');
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border-radius:12px"><tr>${td}</tr></table>`, `${top}px 26px 0`);
+/** Big amount card (yellow or sky, 160 high): fitted number left, icon top right, bold line right. */
+export function amount(big: string, caption: Txt, icon: Icon, bg: 'yellow' | 'sky' = 'yellow') {
+  const size = fit(big, 263, 93);
+  return row(tbl(`<tr>
+<td valign="top" width="290" style="width:290px;height:136px;padding:${24 + Math.max(0, Math.round((93 - size) * 0.35))}px 0 0 15px;${f(800, size, size, C.navy, 'white-space:nowrap')}">${esc(big)}</td>
+<td valign="top" style="padding:17px 0 0 15px">${tbl(`<tr><td align="right" style="padding:0 30px 10px 0">${ico(icon, 32, 'navy')}</td></tr><tr><td style="padding:0 20px 0 0;${f(700, 19, 23, C.navy)}">${t(caption)}</td></tr>`)}</td>
+</tr>`, `background:${bg === 'yellow' ? C.yellow : C.sky};border-radius:24px`, ` bgcolor="${bg === 'yellow' ? C.yellow : C.sky}"`), 26);
 }
 
-/** Two-step timeline: round icon, bold title, grey line under. */
-export function steps(items: Array<{ disc: string; title: Txt; sub: Txt }>, top = 12) {
-  const r = items.map((x, i) => `<tr><td width="48" valign="top" style="width:48px;padding:0">${img(x.disc, 36, 36)}${i < items.length - 1 ? `<div style="width:1px;height:22px;background:#D6DEEA;margin:2px 0 0 18px;font-size:0;line-height:0">&nbsp;</div>` : ''}</td>
-<td valign="top" style="padding:${i ? 0 : 0}px 0 ${i < items.length - 1 ? 14 : 0}px 0"><div style="font:800 14px/18px ${FONT};color:${C.navy}">${t(x.title)}</div><div style="font:500 11.5px/15px ${FONT};color:${C.label};margin-top:1px">${t(x.sub)}</div></td></tr>`).join('');
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${r}</table>`, `${top}px 26px 0`);
+/** Two amounts on Midnight (price change, give/get) with the round arrow between. */
+export function money2(a: string, b: string, labels: [Txt, Txt]) {
+  const half = (lab: Txt, v: string, color: string) => `<td valign="top" width="245" style="width:245px;padding:19px 0 0 22px;height:145px">
+<div style="${f(700, 15, 19, C.sky)}">${t(lab)}</div><div style="padding-top:15px;${f(800, fit(v, 220, 76), fit(v, 220, 76), color, 'white-space:nowrap')}">${esc(v)}</div></td>`;
+  return row(tbl(`<tr>${half(labels[0], a, C.white)}
+<td width="38" valign="top" style="width:38px;padding:30px 0 0"><div style="margin:0 auto;width:1px;height:39px;background:${C.deep};font-size:0;line-height:0">&nbsp;</div>${img('b19w-arrow.png', 38, 38, '→')}<div style="margin:0 auto;width:1px;height:29px;background:${C.deep};font-size:0;line-height:0">&nbsp;</div></td>
+${half(labels[1], b, C.yellow)}</tr>`, `background:${C.mid};border-radius:25px`, ` bgcolor="${C.mid}"`), 26);
 }
 
-/** Light-blue callout with a white round icon, bold line and a sub line. */
-export function callout(disc: string, title: Txt, sub: Txt, top = 20) {
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border-radius:12px"><tr>
-<td width="44" valign="middle" style="width:44px;padding:12px 0 12px 12px">${img(disc, 32, 32)}</td>
-<td valign="middle" style="padding:12px 12px 12px 10px"><div style="font:800 12.5px/16px ${FONT};color:${C.navy}">${t(title)}</div><div style="font:500 11.5px/15px ${FONT};color:${C.body};margin-top:2px">${t(sub)}</div></td></tr></table>`, `${top}px 26px 0`);
+export interface InfoRow { icon?: Icon; label: Txt; value: Txt }
+/** Label/value rows on Sky (or white with a hairline), icon per row, Deep dividers. */
+export function infoTable(rowsIn: InfoRow[], o: { white?: boolean } = {}) {
+  const r = rowsIn.map((x, i) => `<tr>
+<td width="34" valign="top" style="width:34px;padding:${i ? 12 : 12}px 0 0 18px">${ico(x.icon ?? iconFor(plainOf(x.label)), 24)}</td>
+<td valign="top" style="padding:11px 10px 13px 10px;${f(600, 16, 22, C.slate)}">${t(x.label)}</td>
+<td valign="top" align="right" width="246" style="width:246px;padding:11px 18px 13px 0;text-align:right;${f(700, 17, 23, C.navy)}">${t(x.value)}</td></tr>${i < rowsIn.length - 1 ? `<tr><td colspan="3" style="padding:0 18px"><div style="height:1px;background:${C.deep};font-size:0;line-height:0">&nbsp;</div></td></tr>` : ''}`).join('');
+  return tbl(`<tr><td style="padding:10px 0">${tbl(r)}</td></tr>`, o.white ? `background:${C.white};border:1.2px solid ${C.line};border-radius:20px` : `background:${C.sky};border-radius:20px`, ` bgcolor="${o.white ? C.white : C.sky}"`);
+}
+export const pairs = (rowsIn: InfoRow[], o: { white?: boolean } = {}) => row(infoTable(rowsIn, o), 26);
+
+/** Three (or n) icon columns on Sky with Deep dividers (trust strip). */
+export function strip(items: Array<[Icon, Txt]>) {
+  const w = Math.floor(528 / items.length);
+  const td = items.map(([i, s], k) => `<td width="${w}" align="center" valign="top" style="width:${w}px;padding:14px 10px 16px;${k ? `border-left:1px solid ${C.deep};` : ''}">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td>${ico(i, 30, 'navy')}</td></tr></table>
+<div style="padding-top:10px;text-align:center;${f(600, 15, 20, C.navy)}">${t(s)}</div></td>`).join('');
+  return row(tbl(`<tr>${td}</tr>`, `background:${C.sky};border-radius:22px`, ` bgcolor="${C.sky}"`), 25);
 }
 
-/** Date card (visit tomorrow / confirm your day): yellow date block + window. */
-export function dateCard(mon: Txt, day: Txt, windowLabel: Txt, window: Txt, service: Txt, top = 20) {
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border-radius:12px"><tr>
-<td width="88" valign="top" style="width:88px;padding:8px 0 8px 8px"><table role="presentation" width="88" cellpadding="0" cellspacing="0" style="background:${C.yellow};border-radius:6px;width:88px"><tr><td align="center" style="padding:12px 0 0;font:700 11px/12px ${FONT};color:${C.navy};text-transform:uppercase">${t(mon)}</td></tr><tr><td align="center" style="padding:2px 0 14px;font:800 40px/46px ${FONT};color:${C.navy}">${t(day)}</td></tr></table></td>
-<td valign="middle" style="padding:12px 12px 12px 16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="middle" style="padding:0 6px 0 0">${ico('clock', 12)}</td><td style="font:700 7.5px/10px ${FONT};letter-spacing:.08em;text-transform:uppercase;color:${C.blue}">${t(windowLabel)}</td></tr></table>
-<div style="font:800 22px/28px ${FONT};color:${C.navy};margin-top:4px;white-space:nowrap">${t(window)}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:4px"><tr><td valign="middle" style="padding:0 6px 0 0">${ico('house', 12)}</td><td style="font:600 11.5px/15px ${FONT};color:${C.navy}">${t(service)}</td></tr></table></td></tr></table>`, `${top}px 26px 0`);
+/** Timeline: round icon (first yellow, rest Sky), bold title, slate line, connector. */
+export function steps(items: Array<[Icon, Txt, Txt]>) {
+  const r = items.map(([i, title, body], k) => {
+    const h = 51 + lines(body, 438, 18) * 24;
+    return `<tr><td width="68" valign="top" style="width:68px;padding:5px 0 0">${img(`b26${k === 0 ? 'y' : 's'}-${ICON[i]}.png`, 52, 52)}${k < items.length - 1 ? `<div style="margin:2px 0 0 25px;width:2px;height:${Math.max(5, h - 58)}px;background:${C.deep};font-size:0;line-height:0">&nbsp;</div>` : ''}</td>
+<td valign="top" style="padding:3px 0 ${k < items.length - 1 ? 11 : 0}px 0"><div style="${f(800, 21, 26, C.navy)}">${t(title)}</div><div style="padding-top:2px;${f(500, 18, 24, C.slate)}">${t(body)}</div></td></tr>`;
+  }).join('');
+  return row(tbl(r), 19);
 }
 
-/** Dark card with two amounts and a round arrow between (price change, give/get). */
-export function pairCard(a: { label: Txt; value: Txt }, b: { label: Txt; value: Txt }, top = 20, upper = false) {
-  const lab = (s: Txt) => `<div style="font:600 ${upper ? '9px' : '11px'}/14px ${FONT};color:${C.white};${upper ? 'letter-spacing:.06em;text-transform:uppercase' : ''}">${t(s)}</div>`;
-  const num = (s: Txt, c: string) => `<div style="font:900 56px/62px ${FONT};color:${c};letter-spacing:-.03em;white-space:nowrap">${t(s)}</div>`;
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bar};border-radius:14px"><tr>
-<td width="50%" valign="top" style="width:50%;padding:14px 0 18px 16px">${lab(a.label)}${num(a.value, C.white)}</td>
-<td valign="top" style="padding:14px 0 18px 0;border-left:1px solid rgba(255,255,255,.22)"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td colspan="2" style="padding:0 0 0 16px">${lab(b.label)}</td></tr><tr><td valign="middle" width="20" style="width:20px;padding:0 0 0 0">${img('arrow-disc.png', 20, 20, '', 'margin-left:-10px')}</td><td valign="middle" style="padding:0 0 0 0">${num(b.value, C.yellow)}</td></tr></table></td></tr></table>`, `${top}px 26px 0`);
+/** Sky notice line: white round icon, bold title, body. */
+export function notice(i: Icon, title: Txt, body: Txt) {
+  return row(tbl(`<tr><td width="76" valign="top" style="width:76px;padding:11px 0 0 12px">${img(`b25w-${ICON[i]}.png`, 50, 50)}</td>
+<td valign="top" style="padding:15px 29px 17px 0"><div style="${f(800, 19, 24, C.navy)}">${t(title)}</div><div style="padding-top:4px;${f(500, 18, 23, C.navy)}">${t(body)}</div></td></tr>`, `background:${C.sky};border-radius:18px`, ` bgcolor="${C.sky}"`), 24);
 }
 
-/** Service tile: rounded photo left, icon + caps title + line right (membership scope). */
-export function serviceTile(photo: string, icon: Icon, title: Txt, sub: Txt, top = 10) {
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border-radius:12px"><tr>
-<td width="148" valign="middle" style="width:148px;padding:6px 0 6px 6px">${img(photo, 136, 89, '', 'border-radius:8px')}</td>
-<td valign="top" style="padding:12px 12px 10px 10px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="middle" style="padding:0 6px 0 0">${ico(icon, 14)}</td><td style="font:800 20px/24px ${FONT};color:${C.navy}">${t(title)}</td></tr></table>
-<div style="font:500 11.5px/15px ${FONT};color:${C.body};margin-top:8px">${t(sub)}</div></td></tr></table>`, `${top}px 26px 0`);
+/** Service / payment notice title: Sky round icon beside a 40px 800 title. */
+export function status(i: Icon, title: Txt) {
+  const n = lines(title, 449, 40, 0.62);
+  return row(tbl(`<tr><td width="75" valign="top" style="width:75px;padding:2px 0 0">${img(`b31s-${ICON[i]}.png`, 62, 62)}</td>
+<td valign="top" style="padding:4px 0 0;${f(800, 40, 42, C.navy)}">${t(title)}</td></tr>`), n > 1 ? 22 : Math.max(0, 79 - 4 - 42));
 }
 
-/** Photo report tile (visit complete). */
-export function photoReport(photo: string, label: Txt, title: Txt, top = 20) {
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border-radius:12px"><tr>
-<td width="126" valign="middle" style="width:126px;padding:6px 0 6px 6px">${img(photo, 113, 88, '', 'border-radius:8px')}</td>
-<td valign="middle" style="padding:10px 12px 10px 12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="middle" style="padding:0 6px 0 0">${ico('camera', 13)}</td><td style="font:700 7.5px/10px ${FONT};letter-spacing:.08em;text-transform:uppercase;color:${C.blue}">${t(label)}</td></tr></table>
-<div style="font:800 19px/22px ${FONT};color:${C.navy};margin-top:8px;padding-right:30px">${t(title)}</div></td></tr></table>`, `${top}px 26px 0`);
+/** Date panel: yellow month/day block, arrival window, service. */
+export function datePanel(mon: Txt, day: Txt, winLabel: Txt, win: Txt, service: Txt) {
+  const w = plainOf(win), size = fit(w || 'x', 351, 33);
+  return row(tbl(`<tr>
+<td width="137" valign="top" style="width:137px;padding:12px 0 12px 12px">${tbl(`<tr><td align="center" style="height:128px;padding:0;vertical-align:top"><div style="padding-top:11px;text-align:center;${f(800, 16, 20, C.navy, 'text-transform:uppercase')}">${t(mon)}</div><div style="padding-top:3px;text-align:center;${f(800, 65, 70, C.navy)}">${t(day)}</div></td></tr>`, `width:125px;background:${C.yellow};border-radius:17px`, ` bgcolor="${C.yellow}" width="125"`)}</td>
+<td valign="top" style="padding:22px 12px 0 23px">
+${tbl(`<tr><td width="29" valign="top" style="width:29px">${ico('clock', 22)}</td><td valign="middle" style="${f(800, 12, 22, C.blue, 'text-transform:uppercase')}">${t(winLabel)}</td></tr>`, '', '')}
+<div style="padding-top:9px;${f(800, size, size + 4, C.navy, 'white-space:nowrap')}">${t(win)}</div>
+${tbl(`<tr><td width="30" valign="top" style="width:30px;padding-top:${Math.max(4, 48 - size - 4)}px">${ico('house', 22)}</td><td valign="top" style="padding-top:${Math.max(4, 48 - size - 4) + 2}px;${f(600, 17, 21, C.navy)}">${t(service)}</td></tr>`)}
+</td></tr>`, `background:${C.sky};border-radius:24px`, ` bgcolor="${C.sky}"`), 28);
 }
 
-/** Schedule line: white day badge + icon + service (your month). */
-export function scheduleRow(day: Txt, icon: Icon, label: Txt, top = 8) {
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border-radius:10px"><tr>
-<td width="56" valign="middle" style="width:56px;padding:6px 0 6px 8px"><table role="presentation" width="46" cellpadding="0" cellspacing="0" style="background:${C.white};border-radius:7px;width:46px"><tr><td align="center" style="height:42px;font:800 22px/42px ${FONT};color:${C.navy}">${t(day)}</td></tr></table></td>
-<td valign="middle" style="padding:0 12px 0 8px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="middle" style="padding:0 10px 0 0">${ico(icon, 16)}</td><td style="font:700 14.5px/18px ${FONT};color:${C.navy}">${t(label)}</td></tr></table></td></tr></table>`, `${top}px 26px 0`);
+/** 05 service row: rounded photo, icon + caps title, line. */
+export function serviceRow(photo: string, i: Icon, head: Txt, line: Txt) {
+  return row(tbl(`<tr><td width="203" valign="top" style="width:203px;padding:8px 0 8px 8px">${img(photo, 195, 127)}</td>
+<td valign="top" style="padding:12px 20px 0 15px">${tbl(`<tr><td width="34" valign="top" style="width:34px;padding-top:3px">${ico(i, 25)}</td><td valign="top" style="${f(800, 32, 38, C.navy)}">${t(head)}</td></tr>`)}<div style="padding-top:13px;${f(500, 18, 22, C.navy)}">${t(line)}</div></td></tr>`, `background:${C.sky};border-radius:21px`, ` bgcolor="${C.sky}"`), 12);
 }
 
-/** Five outlined stars 1–5 with ends labels (rate your visit). Each star links to its score. */
-export function stars(links: string[], low: Txt, high: Txt, top = 20) {
-  const td = [1, 2, 3, 4, 5].map((n) => `<td width="20%" align="center" style="width:20%;padding:12px 0 0"><a href="${links[n - 1] ?? links[0]}" style="text-decoration:none">${img('star.png', 42, 42, `${n}`)}</a><div style="font:700 11px/14px ${FONT};color:${C.navy};margin-top:6px">${n}</div></td>`).join('');
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border-radius:12px"><tr>${td}</tr>
-<tr><td colspan="5" style="padding:10px 12px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font:500 9.5px/12px ${FONT};color:${C.label}">${t(low)}</td><td align="right" style="font:500 9.5px/12px ${FONT};color:${C.label};text-align:right">${t(high)}</td></tr></table></td></tr></table>`, `${top}px 26px 0`);
+/** 08 photo report card. */
+export function photoReport(photo: string, tag: Txt, title: Txt) {
+  return row(tbl(`<tr><td width="178" valign="top" style="width:178px;padding:10px 0 10px 10px">${img(photo, 160, 126, '', 'border-radius:16px;object-fit:cover')}</td>
+<td valign="top" style="padding:18px 25px 0 8px">${tbl(`<tr><td width="35" valign="top" style="width:35px">${ico('camera', 25)}</td><td valign="middle" style="${f(800, 12, 25, C.blue, 'text-transform:uppercase')}">${t(tag)}</td></tr>`)}<div style="padding-top:12px;${f(800, 28, 31, C.navy)}">${t(title)}</div></td></tr>`, `background:${C.sky};border-radius:22px`, ` bgcolor="${C.sky}"`), 26);
 }
 
-/** Notice title: round light-blue icon tile beside a big two-line heading. */
-export function noticeTitle(tile: string, title: Txt, top = 22) {
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td width="54" valign="top" style="width:54px;padding:4px 0 0">${img(tile, 44, 44)}</td>
-<td valign="top" style="font:800 28px/30px ${FONT};color:${C.navy}">${t(title)}</td></tr></table>`, `${top}px 26px 0`);
+/** 10 five stars on Sky, each a one-tap link, with end labels. */
+export function stars(links: string[], low: Txt, high: Txt) {
+  const td = [1, 2, 3, 4, 5].map((n) => `<td width="103" align="center" valign="top" style="width:103px;padding:16px 0 0"><a href="${links[n - 1] ?? links[0]}" style="text-decoration:none">${img('star.png', 64, 64, `${n}`)}</a><div style="padding-top:7px;${f(800, 19, 22, C.navy)}">${n}</div></td>`).join('');
+  return row(tbl(`<tr><td style="padding:0 21px">${tbl(`<tr>${td}</tr>`)}</td></tr><tr><td style="padding:14px 15px 15px">${tbl(`<tr><td style="${f(600, 14, 18, C.slate)}">${t(low)}</td><td align="right" style="text-align:right;${f(600, 14, 18, C.slate)}">${t(high)}</td></tr>`)}</td></tr>`, `background:${C.sky};border-radius:24px`, ` bgcolor="${C.sky}"`), 25);
 }
 
-/** Yellow pill button. Label art is an image (exact type); alt carries the label. */
-export const buttonSlug = (label: string) => label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const buttonArt = (url: string, label: string, lang: Lang) => `<a href="${url}" style="display:block;text-decoration:none">${img(`btn-${lang}-${buttonSlug(label)}.png`, 370, 44, label, 'width:100%;max-width:370px;height:auto')}</a>`;
-export function button(url: string, label: string, lang: Lang, top = 20) {
-  return row(buttonArt(url, label, lang), `${top}px 26px 0`);
+/** 14 schedule line: white day badge, icon, service. */
+export function scheduleRow(day: Txt, i: Icon, s: Txt) {
+  return row(tbl(`<tr><td width="84" valign="top" style="width:84px;padding:9px 0 9px 11px">${tbl(`<tr><td align="center" style="height:61px;text-align:center;${f(800, 36, 61, C.navy)}">${t(day)}</td></tr>`, `width:73px;background:${C.white};border-radius:13px`, ` bgcolor="${C.white}" width="73"`)}</td>
+<td width="42" valign="middle" style="width:42px;padding:0 0 0 21px">${ico(i, 28)}</td><td valign="middle" style="padding:0 16px 0 14px;${f(700, 22, 27, C.navy)}">${t(s)}</td></tr>`, `background:${C.sky};border-radius:18px`, ` bgcolor="${C.sky}"`), 11);
 }
 
-export const photo = (src: string, w: number, h: number, alt = '') => `<tr><td style="padding:0;font-size:0;line-height:0">${img(src, w, h, alt, 'width:100%;height:auto')}</td></tr>`;
+/** Display headline art (05) placed on the body. */
+export const headArt = (file: string, w: number, h: number, alt: string, bottom = 30) => row(img(file, w, h, alt, 'width:100%;max-width:528px;height:auto'), bottom);
+
+/** Yellow pill (528×64). Label art is an image (exact type); alt carries the label. */
+export const buttonSlug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const buttonArt = (url: string, s: string, lang: Lang) => `<a href="${url}" style="display:block;text-decoration:none">${img(`btn-${lang}-${buttonSlug(s)}.png`, 528, 64, s, 'width:100%;max-width:528px;height:auto')}</a>`;
+export const button = (url: string, s: string, lang: Lang) => row(buttonArt(url, s, lang), 32);
+
+/** Full-width hero art (header excluded) and the renderer's gap below it. */
+export const hero = (file: string, h: number, alt: string, after: number) => `<tr><td style="padding:0;font-size:0;line-height:0">${img(file, 600, h, alt, 'width:100%;height:auto')}</td></tr>${gap(after)}`;
 
 // ───────── frame ─────────
 export interface FrameOpts {
   lang: Lang; title: string; preview: string; hero?: string; body: string;
   /** Owner mail: footer reads "New Tidy reservation / Tidy Operations". */
   owner?: boolean; viewUrl?: string; prefsUrl?: string;
+  /** Space between the header and the first body block when there is no hero. */
+  top?: number;
 }
+const TAG_W: Record<string, number> = { 'tag-en': 273, 'tag-es': 293, 'tag-owner-en': 263, 'tag-owner-es': 236 };
 export function frame(o: FrameOpts) {
   const es = o.lang === 'es';
-  const tag = o.owner ? (es ? 'tag-owner-es.png' : 'tag-owner-en.png') : (es ? 'tag-es.png' : 'tag-en.png');
-  const tagW = o.owner ? (es ? 164 : 183) : (es ? 204 : 189);
+  const tag = `tag-${o.owner ? 'owner-' : ''}${o.lang}`;
   const tagAlt = o.owner ? (es ? 'Nueva reserva Tidy' : 'New Tidy reservation') : (es ? 'Más vida. Menos tareas.' : 'More life. Less chores.');
   const team = o.owner ? (es ? 'Operaciones Tidy' : 'Tidy Operations') : (es ? 'Atención al Cliente de Tidy Home Concierge' : 'Tidy Home Concierge Customer Service');
-  const link = (h: string, s: string) => `<a href="${h}" style="color:${C.white};text-decoration:none">${s}</a>`;
+  const link = (h: string, s: string) => `<a href="${h}" style="color:${C.sky};text-decoration:none">${s}</a>`;
   return `<!doctype html>
 <html lang="${o.lang}" ${V3_MARK}>
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <title>${escText(o.title)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light only}
 body{margin:0;padding:0;background:${C.page};-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a{text-decoration:none}
-@media (max-width:440px){.card{width:100%!important}}
+@media (max-width:620px){.card{width:100%!important}.px{padding-left:6%!important;padding-right:6%!important}}
 </style>
 </head>
 <body style="margin:0;padding:0;background:${C.page}" bgcolor="${C.page}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escText(o.preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.page}" style="background:${C.page}"><tr><td align="center" style="padding:0">
-<table class="card" role="presentation" width="420" cellpadding="0" cellspacing="0" bgcolor="${C.white}" style="width:420px;max-width:420px;background:${C.white}">
-<tr><td style="padding:0;font-size:0;line-height:0;background:${C.bar}"><a href="https://jointidy.co">${img('header.png', 420, 67, 'Tidy Home Concierge', 'width:100%;height:auto')}</a></td></tr>
-${o.hero ?? ''}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="background:${C.page}"><tr><td align="center" style="padding:0">
+<table class="card" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.white}" style="width:600px;max-width:600px;background:${C.white}">
+<tr><td bgcolor="${C.mid}" style="padding:0;font-size:0;line-height:0;background:${C.mid}"><a href="https://jointidy.co">${img('header.png', 600, 96, 'Tidy Home Concierge', 'width:100%;height:auto')}</a></td></tr>
+${o.hero ? o.hero : gap(o.top ?? 26)}
 ${o.body}
-${space(22)}
-<tr><td class="px" style="background:${C.bar};padding:16px 26px 20px">
-${img(tag, tagW, 22, tagAlt, `width:${tagW}px;height:auto`)}
-<div style="margin-top:7px;font:600 8.5px/12px ${FONT};color:${C.white}">${team}</div>
-<div style="margin-top:5px;font:700 8.5px/12px ${FONT};color:${C.white}">${link('https://jointidy.co', 'jointidy.co')} &nbsp;·&nbsp; ${link('https://jointidy.co/help', es ? 'Ayuda' : 'Help')} &nbsp;·&nbsp; ${link('https://jointidy.co/privacy', es ? 'Privacidad' : 'Privacy')}</div>
-<div style="margin-top:8px;font:500 6.5px/9px ${FONT};color:${C.white}">© 2026 Tidy Home Concierge LLC · ${link(o.prefsUrl ?? 'https://jointidy.co/account', es ? 'Preferencias de correo' : 'Email preferences')}</div>
+<tr><td class="px" bgcolor="${C.mid}" style="background:${C.mid};padding:22px 36px 23px">
+${img(`${tag}.png`, TAG_W[tag], 30, tagAlt, `width:${TAG_W[tag]}px;height:30px`)}
+<div style="padding-top:6px;${f(600, 12, 16, C.white)}">${team}</div>
+<div style="padding-top:8px;${f(600, 12, 16, C.sky)}">${link('https://jointidy.co', 'jointidy.co')}&nbsp; · &nbsp;${link('https://jointidy.co/help', es ? 'Ayuda' : 'Help')}&nbsp; · &nbsp;${link('https://jointidy.co/privacy', es ? 'Privacidad' : 'Privacy')}</div>
+<div style="padding-top:14px;${f(500, 10, 13, C.sky)}">© 2026 Tidy Home Concierge LLC · ${link(o.prefsUrl ?? 'https://jointidy.co/account', es ? 'Preferencias de correo' : 'Email preferences')}</div>
 </td></tr>
 </table>
 </td></tr></table>
@@ -187,14 +220,14 @@ ${img(tag, tagW, 22, tagAlt, `width:${tagW}px;height:auto`)}
 }
 
 // ───────── generic V3 page for emails without their own mockup ─────────
-/** HTML pill for a label that has no button art: same yellow pill, live Montserrat label, arrow art. */
-export const pillArt = (url: string, label: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.yellow};border-radius:22px"><tr>
-<td align="center" style="height:44px;padding:0 0 0 40px"><a href="${url}" style="display:block;font:800 14px/44px ${FONT};color:${C.navy};text-decoration:none">${esc(label)}</a></td>
-<td width="40" valign="middle" style="width:40px;padding:0 14px 0 0"><a href="${url}">${img('arrow-navy.png', 14, 14)}</a></td></tr></table>`;
-export const pillButton = (url: string, label: string, top = 20) => row(pillArt(url, label), `${top}px 26px 0`);
+/** HTML pill for a label without art: same 528×64 yellow pill, live label, arrow art. */
+export const pillArt = (url: string, s: string) => tbl(`<tr>
+<td align="center" style="height:64px;padding:0 0 0 52px"><a href="${url}" style="display:block;text-decoration:none;${f(800, 20, 64, C.navy)}">${esc(s)}</a></td>
+<td width="52" valign="middle" style="width:52px;padding:0 27px 0 0"><a href="${url}">${img('i-arrow-navy.png', 25, 25)}</a></td></tr>`, `background:${C.yellow};border-radius:32px`, ` bgcolor="${C.yellow}"`);
+export const pillButton = (url: string, s: string) => row(pillArt(url, s), 32);
 /** Button markup for content cells: label art when the label has art, else the live pill. */
-export function anyButtonArt(url: string, label: string, lang: Lang, known: string[]) {
-  const clean = label.replace(/&rarr;|&#8594;|→/g, '').replace(/&amp;/g, '&').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+export function anyButtonArt(url: string, s: string, lang: Lang, known: string[]) {
+  const clean = s.replace(/&rarr;|&#8594;|→/g, '').replace(/&amp;/g, '&').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   return known.includes(clean) ? buttonArt(url, clean, lang) : pillArt(url, clean);
 }
 export type StripPhoto = 'house' | 'door' | 'aerial';
@@ -204,10 +237,13 @@ export function stripFor(topic: string): StripPhoto {
   if (/access|door|key|gate|home|clean|acceso|puerta|limpieza|hogar/i.test(topic)) return 'door';
   return 'house';
 }
-export const stripRow = (f: StripPhoto) => `<tr><td style="padding:0;font-size:0;line-height:0">${img(`strip-${f}.jpg`, 420, f === 'aerial' ? 169 : f === 'door' ? 105 : 106, '', 'width:100%;height:auto')}</td></tr>`;
-/** Wraps existing builder markup (intro, facts, sections) in the V3 card. */
-export function genericV3(o: { lang: Lang; title: string; preview: string; strip?: StripPhoto | null; contentHtml: string; owner?: boolean }) {
-  const body = `<tr><td class="px" style="padding:22px 26px 0;font:500 15.5px/21px ${FONT};color:${C.body}">${o.contentHtml}</td></tr>`;
-  return frame({ lang: o.lang, title: o.title, preview: o.preview, hero: o.strip ? stripRow(o.strip) : '', body, owner: o.owner });
-}
-export const V3_STYLE = { ...C, FONT };
+/** 600×150 photo strip (the renderer's service-notice composition), 28px before the body. */
+export const stripRow = (s: StripPhoto) => hero(`strip-${s}.jpg`, 150, '', 28);
+export const V3_STYLE = { ...C, FONT, body: C.navy, label: C.slate, panel: C.sky, bar: C.mid };
+/** Generic body typography at V3 sizes, for builders that pass raw HTML. */
+export const V3_TYPE = {
+  tag: f(700, 11, 14, C.blue, 'letter-spacing:1.4px;text-transform:uppercase'),
+  sub: f(800, 31, 35, C.navy),
+  body: f(500, 22, 30, C.navy),
+  small: f(500, 16, 22, C.slate),
+};
