@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
   return jsonResponse({ ok: true, skipped: 'legacy_hiring_retired' });
   const auth = await requireServiceOrAdmin(req);
-  if ('error' in auth) return jsonResponse({ error: auth.error }, auth.status);
+  if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
   const { applicant_id, event, slot, step } = await req.json().catch(() => ({}));
   if (typeof applicant_id !== 'string' || typeof event !== 'string') return jsonResponse({ error: 'applicant_id and event required' }, 400);
 
