@@ -284,7 +284,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
             <video className="sh-video" src={config.heroVideoMobile} poster={config.heroVideoPosterMobile} autoPlay muted loop playsInline preload="auto" aria-label={config.heroAlt} />
           ) : (
             <picture>
-              {config.heroImageMobile && (
+              {config.heroVideoPosterMobile ? <source media="(max-width: 767px)" srcSet={config.heroVideoPosterMobile} /> : config.heroImageMobile && (
                 <>
                   {config.heroImageMobileWebp && <source media="(max-width: 767px)" srcSet={config.heroImageMobileWebp} type="image/webp" />}
                   <source media="(max-width: 767px)" srcSet={config.heroImageMobile} />

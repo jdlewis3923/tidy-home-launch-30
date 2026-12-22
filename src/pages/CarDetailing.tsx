@@ -1,8 +1,7 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
+import carDesktop from "@/assets/service-heroes/car-desktop.webp";
 import heroVideoMobile from "@/assets/service-heroes/m-car.mp4";
 import heroVideoPosterMobile from "@/assets/service-heroes/m-car-poster.webp";
-import heroDesktopAsset from "@/assets/brand/car-driveway-desktop-1600.jpg.asset.json";
-import heroDesktopWebp from "@/assets/brand/car-driveway-desktop-1920.webp.asset.json";
 import heroMobileAsset from "@/assets/brand/car-driveway-mobile-1080.webp.asset.json";
 
 
@@ -20,14 +19,13 @@ export const carDetailingConfig: ServiceLandingConfig = {
   stickyLabel: "Car Care · from $89/mo",
   savingsCallout:
     "A drive-through wash means leaving home and waiting in line. Shine Wash is **$89/mo** for 2 hand washes a month, inside and out — in your driveway.",
-  heroImage: heroDesktopAsset.url,
-  heroImageWebp: heroDesktopWebp.url,
+  heroImage: carDesktop,
   heroImageMobile: heroMobileAsset.url,
-  heroDimensions: [1600, 900],
+  heroDimensions: [1672, 941],
   heroMobileDimensions: [1080, 1350],
   heroVideoMobile,
   heroVideoPosterMobile,
-  heroAlt: "A white car in the driveway of a palm-lined Florida home",
+  heroAlt: "A dark SUV in the driveway of a palm-lined Florida home",
   plans: [
     // Each card is one vehicle size, so the price is exact — no "From" here.
     {
