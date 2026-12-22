@@ -14024,6 +14024,7 @@ export type Database = {
         }[]
       }
       founding_hood: { Args: { _zip: string }; Returns: string }
+      founding_open: { Args: { p_at?: string }; Returns: boolean }
       founding_price_text_body: {
         Args: {
           _first: string
