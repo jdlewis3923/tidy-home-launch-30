@@ -154,3 +154,5 @@
   .fh4--price .fh4-form { margin-top: 14px; }
 }
 .fh4-fine--top { margin: 0 0 10px; font-weight: 600; color: var(--navy); }
+/* The instant first screen (index.html) already showed this hero: no second entrance animation when the page takes over. */
+html.tidy-shell-shown .fh4-word, html.tidy-shell-shown .fh4-entry, html.tidy-shell-shown .fh4-def, html.tidy-shell-shown .fh4-obj { animation: none; }

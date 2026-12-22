@@ -32,6 +32,22 @@ export default defineConfig(({ mode }) => ({
     // Ad visitors' first /founding screen is written into index.html (dev and build) from the one module the page renders from.
     { name: 'tidy-ad-first-screen', transformIndexHtml: { order: 'pre', handler: (html: string) => html.replace('<!--tidy-ad-first-->', AD_FIRST_ENABLED ? adFirstHeadTags() : '') } } satisfies Plugin,
     mode === "development" && componentTagger(),
+    // Spanish visitors (most paid traffic) wait on the Spanish text before the page renders: fetch it alongside
+    // the app script instead of after it. Measured in the Dec 22 lab run; preloading every founding chunk was slower.
+    {
+      name: 'tidy-es-text-preload',
+      apply: 'build',
+      enforce: 'post',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html: string, ctx) {
+          const es = Object.values(ctx.bundle ?? {}).find((c) => c.type === 'chunk' && /translations-es\.ts$/.test(c.facadeModuleId ?? ''));
+          if (!es) return html;
+          const tag = `<script>(function(){try{var q=new URLSearchParams(location.search).get('lang'),l=q==='es'||q==='en'?q:localStorage.getItem('tidy.lang');if(l!=='es'&&l!=='en')l=/^es/i.test(navigator.language||'')?'es':'en';if(l==='es'){var k=document.createElement('link');k.rel='modulepreload';k.crossOrigin='';k.href='/${es.fileName}';document.head.appendChild(k)}}catch(e){}})()</script>`;
+          return html.replace('</head>', tag + '</head>');
+        },
+      },
+    } satisfies Plugin,
     // Main stylesheet must not block first paint: index.html carries the critical
     // hero CSS inline, and src/main.tsx waits for this sheet before React renders.
     {

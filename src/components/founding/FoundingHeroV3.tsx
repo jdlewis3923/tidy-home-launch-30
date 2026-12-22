@@ -5,11 +5,13 @@ import Wordmark from "@/components/brand/Wordmark";
 import LanguageToggle from "@/components/LanguageToggle";
 import { FOUNDING_OFFER_V2_COPY } from "@/lib/foundingOffer";
 import { foundingVariant } from "@/lib/foundingVariant";
-import houseImg from "@/assets/founding-objects/house-v2.webp";
-import lawnImg from "@/assets/founding-objects/lawn-v2.webp";
-import carImg from "@/assets/founding-objects/car-v2.webp";
-// Served from /public so index.html can preload and paint the same file before the app loads.
+// Served from /public so index.html can preload and paint the same files before the app loads.
 const skyImg = "/founding-sky.webp";
+const OBJ = (n: string) => ({ src: `/founding-objects/${n}-400.webp`, srcSet: `/founding-objects/${n}-400.webp 400w, /founding-objects/${n}-760.webp 760w` });
+const houseImg = OBJ("house"), lawnImg = OBJ("lawn"), carImg = OBJ("car");
+/** Choices made on the instant first screen (index.html) before this component mounted. */
+type ShellWindow = { __tidyShellPicks?: string[]; __tidyShellZip?: string; __tidyAdZip?: string };
+const shellWin = () => (typeof window === "undefined" ? {} : window) as ShellWindow;
 import cloudA from "@/assets/founding-objects/cloud-a.webp";
 import cloudB from "@/assets/founding-objects/cloud-b.webp";
 import SkyBirds from "@/components/brand/SkyBirds";
@@ -63,17 +65,22 @@ const ORDER: BuilderSvc[] = ["cleaning", "lawn", "detailing"];
 
 export default function FoundingHeroV3(p: Props) {
   const es = p.lang === "es";
-  const [zip, setZip] = useState("");
+  const [zip, setZip] = useState(() => shellWin().__tidyShellZip ?? "");
   const [bad, setBad] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const focusZip = () => { inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); window.setTimeout(() => inputRef.current?.focus(), 350); };
 
-  const [picked, setPicked] = useState<BuilderSvc[]>([]);  // nothing preselected (owner, Dec 19): the total only grows as they tap
+  // nothing preselected (owner, Dec 19): the total only grows as they tap — taps on the instant first screen carry over.
+  const [picked, setPicked] = useState<BuilderSvc[]>(() => ORDER.filter((k) => (shellWin().__tidyShellPicks ?? []).includes(k)));
   const toggle = (k: BuilderSvc) => setPicked(list => list.includes(k) ? list.filter(x => x !== k) : ORDER.filter(x => x === k || list.includes(x)));
   const priceOf = (k: BuilderSvc) => k === "cleaning" ? p.prices.cleaning : k === "lawn" ? p.prices.lawn : p.prices.car;
   const shown = useTween(picked.reduce((sum, k) => sum + priceOf(k), 0));
   const names: Record<BuilderSvc, string> = es ? { cleaning: "Casa", lawn: "Grama", detailing: "Carro" } : { cleaning: "House", lawn: "Lawn", detailing: "Car" };
 
+  useEffect(() => {
+    const w = shellWin();
+    if (w.__tidyAdZip && p.served.includes(w.__tidyAdZip) && picked.length) { const z = w.__tidyAdZip; w.__tidyAdZip = undefined; p.onZip(z, "builder", picked); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const send = (z: string, source: "typed" | "chip") => {
     if (picked.length) p.onZip(z, "builder", picked); else p.onZip(z, source);
   };
@@ -146,7 +153,7 @@ export default function FoundingHeroV3(p: Props) {
             {objects.map((o, i) => {
               const on = picked.includes(o.k);
               return <button key={o.k} type="button" className={`fh4-obj is-${o.k}${on ? "" : " is-off"}`} style={{ ["--i" as string]: i }} aria-pressed={on} onClick={() => toggle(o.k)}>
-                <img src={o.img} alt={o.alt} width={360} height={300} decoding="async" />
+                <img src={o.img.src} srcSet={o.img.srcSet} sizes="(max-width: 1023px) 34vw, 240px" alt={o.alt} width={400} height={[301, 176, 211][i]} decoding="async" fetchPriority="high" />
                 <span className="fh4-check" aria-hidden="true"><Check /></span>
                 <span className="fh4-obj-label">{names[o.k]}</span>
                 {priceFirst && <span className="fh4-obj-price">{fromOf(o.k)}</span>}

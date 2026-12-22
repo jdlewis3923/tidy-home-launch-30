@@ -82,6 +82,18 @@
       .fs0 .fs0-entry{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:16px}.fs0 .fs0-pron{margin:0;padding-top:6px;font-size:11px;font-weight:600;letter-spacing:.18em;color:#1b63d6;white-space:nowrap}.fs0 .fs0-tag{margin:0;font-size:23px;font-weight:700;line-height:1.12;letter-spacing:-.01em;text-align:right}
       .fs0-b h1{font-size:clamp(78px,23vw,112px)!important;margin-top:4px!important}.fs0-b .fs0-entry{margin-top:10px!important}.fs0-b .fs0-tag{font-size:19px!important}
       .fs0 .fs0-def{margin:14px 0 0;font-size:15px;font-weight:500;line-height:1.45;color:#5b6b8c}
+      .fs0{--fn:#1d3466;--fi:#5b6b8c;--fb:#1b63d6;--fl:#e3e8f1}.fs0 *{box-sizing:border-box}.fs0 button,.fs0 input{font-family:inherit;line-height:1.15}.fs0 .fs0-top{min-height:78px!important;padding:16px 0!important}
+      .fs0 .fs0-top{justify-content:space-between}.fs0 .fs0-brand{display:flex;align-items:center;gap:8px}.fs0 .fs0-act{display:flex;gap:8px;align-items:center}.fs0 .fs0-lang{min-width:58px;height:38px;border-radius:999px;background:#fff;display:grid;place-items:center;color:var(--fn);font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 10px rgba(29,52,102,.08)}.fs0 .fs0-call{width:38px;height:38px;border-radius:50%;background:var(--fn);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:16px}
+      .fs0 .fs0-stage{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:2px;margin:26px -10px 0}.fs0-b .fs0-stage{margin-top:14px}
+      .fs0 .fs0-obj{position:relative;border:0;padding:0 0 22px;background:none;color:var(--fn);-webkit-tap-highlight-color:transparent;transform:scale(.96)}.fs0-b .fs0-obj{padding-bottom:40px}.fs0 .fs0-obj.is-on{transform:none}
+      .fs0 .fs0-obj img{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 16px rgba(29,52,102,.16))}
+      .fs0 .fs0-check{position:absolute;top:0;right:10%;width:24px;height:24px;border-radius:50%;background:var(--fb);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;transform:scale(0);opacity:0;transition:transform .3s,opacity .3s}.fs0 .fs0-obj.is-on .fs0-check{transform:none;opacity:1}
+      .fs0 .fs0-ol{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:600;letter-spacing:.26em;text-transform:uppercase}.fs0-b .fs0-ol{bottom:18px}.fs0 .fs0-op{position:absolute;left:0;right:0;bottom:0;font-size:12px;font-weight:700;color:var(--fb)}
+      .fs0 .fs0-hint{margin:10px 0 0;text-align:center;font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--fi)}
+      .fs0 .fs0-bar{display:block;margin-top:14px;padding:14px 16px;border-radius:20px;background:#fff;border:1px solid var(--fl);box-shadow:0 10px 30px rgba(29,52,102,.08)}.fs0 .fs0-bk{display:block;font-size:9px;font-weight:700;letter-spacing:.24em;color:var(--fb)}.fs0 .fs0-bar b{display:block;margin-top:6px;font-size:18px;font-weight:800;letter-spacing:-.01em}
+      .fs0 .fs0-form{margin-top:22px}.fs0-b .fs0-form{margin-top:14px}.fs0 .fs0-ask{margin:0 0 10px;font-size:13px;font-weight:600}.fs0 .fs0-zip{display:flex;gap:8px}.fs0 .fs0-zip input{flex:1;min-width:0;border:1.5px solid var(--fn);border-radius:999px;padding:14px 18px;font-size:16px;font-weight:500;color:var(--fn);background:#fff;outline:none}.fs0 .fs0-zip button{border:0;border-radius:999px;padding:0 20px;background:var(--fn);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+      .fs0 .fs0-areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fs0 .fs0-areas button{border:1px solid var(--fl);background:#fff;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:600;color:var(--fn)}.fs0 .fs0-areas button.is-picked{background:var(--fn);color:#fff}
+      .fs0 .fs0-fine{margin:12px 0 0;font-size:12px;font-weight:500;color:var(--fi)}.fs0 .fs0-fine-top{margin:0 0 10px;font-weight:600;color:var(--fn)}.fs0.is-busy{cursor:progress}
     </style>
     <!--tidy-ad-first-->
     <script>
@@ -102,7 +114,7 @@
     </script>
     <script>
       // Founding hero: preload exactly the file each screen uses (phones a native-resolution portrait crop).
-      if(location.pathname==='/founding'){var sk=document.createElement('link');sk.rel='preload';sk.as='image';sk.type='image/webp';sk.fetchPriority='high';sk.href='/founding-sky.webp';document.head.appendChild(sk)}
+      if(location.pathname==='/founding'){var sk=document.createElement('link');sk.rel='preload';sk.as='image';sk.type='image/webp';sk.fetchPriority='high';sk.href='/founding-sky.webp';document.head.appendChild(sk);if(matchMedia('(max-width:1023px)').matches)['house','lawn','car'].forEach(function(n){var o=document.createElement('link');o.rel='preload';o.as='image';o.type='image/webp';o.href='/founding-objects/'+n+'-400.webp';document.head.appendChild(o)})}
       else if(location.pathname==='/'){
         var A='/__l5e/assets-v1/',M=matchMedia('(max-width:767px)').matches,hero=document.createElement('link');hero.rel='preload';hero.as='image';hero.type='image/avif';hero.fetchPriority='high';
         if(M){hero.href='/__l5e/assets-v1/b46d13b3-af46-4e7a-b9df-b0df724908fc/founding-exterior-mobile-1536.avif';hero.imageSrcset='/__l5e/assets-v1/3ce21cab-0c59-4249-b84e-30d3d43d88b1/founding-exterior-mobile-828.avif 828w, /__l5e/assets-v1/6189615b-5601-4ce2-b5c8-898256c19130/founding-exterior-mobile-1080.avif 1080w, /__l5e/assets-v1/724951df-caf7-43a8-8ff8-e0033ae1c20a/founding-exterior-mobile-1170.avif 1170w, /__l5e/assets-v1/a76936a0-47a3-4663-b62b-0503818e01a1/founding-exterior-mobile-1290.avif 1290w, /__l5e/assets-v1/b46d13b3-af46-4e7a-b9df-b0df724908fc/founding-exterior-mobile-1536.avif 1536w';hero.imageSizes='(max-width: 390px) 585px, 150vw';}
@@ -144,9 +156,31 @@
         if((saved&&saved.step&&saved.step!=='zip')||['cad','cs','ls','ds','lead','preview'].some(function(k){return q.has(k)})||q.get('size')==='custom')return;
         var l=q.get('lang');if(l!=='es'&&l!=='en'){try{l=localStorage.getItem('tidy.lang')}catch(e){}}if(l!=='es'&&l!=='en')l=/^es/i.test(navigator.language||'')?'es':'en';
         var es=l==='es',logo=document.querySelector('.tidy-route-loader img'),d=document.createElement('section');
-        d.id='tidy-ad-first';d.className='fs0'+(window.__tidyFV==='b'?' fs0-b':'');d.setAttribute('aria-hidden','true');
-        d.innerHTML='<div class="fs0-col"><div class="fs0-top">'+(logo?'<img alt="" src="'+logo.getAttribute('src')+'">':'')+'<b>HOME CONCIERGE</b></div><h1>Tidy<sup>\u00ae</sup></h1><div class="fs0-entry"><p class="fs0-pron">'+(es?'/T\u00c1I-di/ \u00b7 SUSTANTIVO':'/TY-dee/ \u00b7 NOUN')+'</p><p class="fs0-tag">'+(es?'El equipo propio<br>de tu hogar.':'Your home\u2019s<br>own team.')+'</p></div><p class="fs0-def">'+(es?'Las personas que cuidan tu casa, tu grama y tu carro, para que t\u00fa no tengas que hacerlo.':'The people who take care of your house, your lawn and your car, so you don\u2019t have to.')+'</p></div>';
-        document.body.appendChild(d);document.documentElement.classList.add('tidy-no-splash');window.__tidyShellAt=performance.now();
+        d.id='tidy-ad-first';d.className='fs0'+(window.__tidyFV==='b'?' fs0-b':'');
+        var P={c:139,l:45,d:89},CAP=25,from=function(n){return (es?'desde $':'from $')+n+(es?'/mes':'/mo')},B=window.__tidyFV==='b',O='/founding-objects/',
+          obj=function(k,n,name,i){return '<button type="button" class="fs0-obj" data-k="'+k+'"><img alt="" width="400" height="'+[301,176,211][i]+'" src="'+O+n+'-400.webp" srcset="'+O+n+'-400.webp 400w, '+O+n+'-760.webp 760w" sizes="(max-width:1023px) 34vw, 240px" fetchpriority="high"><span class="fs0-check">\u2713</span><span class="fs0-ol">'+name+'</span>'+(B?'<span class="fs0-op">'+from(P[k])+'</span>':'')+'</button>'},
+          fine=es?'$0 hoy. Sin tarjeta. Si no te encanta tu primera visita, es gratis.':'$0 today. No card. Love your first visit or it\u2019s free.',
+          areas=[['33156','Pinecrest'],['33183','Kendall'],['33186','Kendall West']];
+        d.innerHTML='<div class="fs0-col"><div class="fs0-top"><span class="fs0-brand">'+(logo?'<img alt="Tidy" src="'+logo.getAttribute('src')+'">':'')+'<b>HOME CONCIERGE</b></span><span class="fs0-act"><a class="fs0-lang" href="?'+(function(){var u=new URLSearchParams(location.search);u.set('lang',es?'en':'es');return u.toString()})()+'">'+(es?'EN':'ES')+'</a><a class="fs0-call" href="tel:+17868291141" aria-label="'+(es?'Llamar':'Call')+'">\u260E</a></span></div>'
+          +'<h1>Tidy<sup>\u00ae</sup></h1><div class="fs0-entry"><p class="fs0-pron">'+(es?'/T\u00c1I-di/ \u00b7 SUSTANTIVO':'/TY-dee/ \u00b7 NOUN')+'</p><p class="fs0-tag">'+(es?'El equipo propio<br>de tu hogar.':'Your home\u2019s<br>own team.')+'</p></div>'
+          +'<p class="fs0-def">'+(es?'Las personas que cuidan tu casa, tu grama y tu carro, para que t\u00fa no tengas que hacerlo.':'The people who take care of your house, your lawn and your car, so you don\u2019t have to.')+'</p>'
+          +'<div class="fs0-stage">'+obj('c','house',es?'Casa':'House',0)+obj('l','lawn',es?'Grama':'Lawn',1)+obj('d','car',es?'Carro':'Car',2)+'</div>'
+          +'<p class="fs0-hint">'+(es?'Toca lo que quieres que Tidy cuide':'Tap what you want Tidy to take care of')+'</p>'
+          +'<div class="fs0-bar"><span class="fs0-bk">'+(es?'TU TIDY':'YOUR TIDY')+'</span><b>'+(es?'Elige uno, dos o los tres':'Pick one, two or all three')+'</b></div>'
+          +'<form class="fs0-form"><p class="fs0-ask">'+(es?'\u00bfYa tienes Tidy? Solo '+CAP+' Founding Homes por ZIP.':'Do you have Tidy? Only '+CAP+' Founding Homes per ZIP.')+'</p>'
+          +(B?'<p class="fs0-fine fs0-fine-top">'+fine+'</p>':'')
+          +'<div class="fs0-zip"><input id="fs0-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="'+(es?'Tu c\u00f3digo postal':'Enter your ZIP')+'" aria-label="'+(es?'Tu c\u00f3digo postal':'Your ZIP code')+'"><button type="submit">'+(es?'Ver mi precio':'See my price')+'</button></div>'
+          +'<div class="fs0-areas">'+areas.map(function(a){return '<button type="button" data-zip="'+a[0]+'">'+a[1]+' '+a[0]+'</button>'}).join('')+'</div>'
+          +(B?'':'<p class="fs0-fine">'+fine+'</p>')+'</form></div>';
+        // Taps before the app loads are kept and applied the moment the page mounts (same handover as the old ad screen).
+        window.__tidyShellPicks=[];
+        var pick=function(z){if(window.__tidyAdZip)return;window.__tidyAdZip=z;window.__tidyAdZipAt=performance.now();d.classList.add('is-busy')};
+        d.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-zip],.fs0-obj');if(!t)return;
+          if(t.hasAttribute('data-zip')){pick(t.getAttribute('data-zip'));t.classList.add('is-picked');return}
+          var k={c:'cleaning',l:'lawn',d:'detailing'}[t.getAttribute('data-k')],L=window.__tidyShellPicks,ix=L.indexOf(k);if(ix<0)L.push(k);else L.splice(ix,1);t.classList.toggle('is-on',ix<0)});
+        d.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var v=(d.querySelector('#fs0-zip').value||'').replace(/\D/g,'');if(['33156','33183','33186'].indexOf(v)>=0)pick(v)});
+        d.querySelector('#fs0-zip').addEventListener('input',function(e){window.__tidyShellZip=e.target.value.replace(/\D/g,'').slice(0,5)});
+        document.body.appendChild(d);document.documentElement.classList.add('tidy-no-splash','tidy-shell-shown');window.__tidyShellAt=performance.now();
       }catch(e){}})();
     </script>
     <script>

@@ -422,6 +422,28 @@ export default function Founding() {
   const motionRoot = useRef<HTMLDivElement>(null);
   // Every step change requests a scroll; the effect below runs after React has rendered the new step.
   const [scrollRequest, setScrollRequest] = useState(0);
+  // ZIP step (hero V3): the sticky bar hides while the hero's ZIP form is on screen, so it never covers it, and
+  // its "See my price" brings that form up and focuses the ZIP box (Dec 22 fix: it used to do nothing here).
+  const zipHero = heroV3 && s.step === "zip";
+  const [heroZipVisible, setHeroZipVisible] = useState(true);
+  useEffect(() => {
+    if (!zipHero || typeof IntersectionObserver === "undefined") return;
+    let io: IntersectionObserver | undefined; let raf = 0;
+    const attach = () => {
+      const form = document.querySelector<HTMLElement>(".fh4-form");
+      if (!form) { raf = requestAnimationFrame(attach); return; }
+      // Any part of the form on screen hides the bar, so the two never overlap.
+      io = new IntersectionObserver(([e]) => setHeroZipVisible(e.isIntersecting), { threshold: 0 });
+      io.observe(form);
+    };
+    attach();
+    return () => { cancelAnimationFrame(raf); io?.disconnect(); };
+  }, [zipHero]);
+  const focusHeroZip = () => {
+    const input = document.getElementById("fh3-zip") as HTMLInputElement | null;
+    input?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => input?.focus({ preventScroll: true }), 350);
+  };
   const scrollQuoteIntoView = () => (document.querySelector<HTMLElement>('.founding-compact-header') ?? quoteCardRef.current)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const go = (step: Step, patch: Partial<State> = {}) => {
     set({ ...patch, step });
@@ -1326,9 +1348,9 @@ export default function Founding() {
           </button>
         </div>
       )}
-      {isPhone && !quoteVisible && s.step !== "done" && s.step !== "services" && !showPlanBar && (
+      {isPhone && !quoteVisible && s.step !== "done" && s.step !== "services" && !showPlanBar && !(zipHero && heroZipVisible) && (
         <div className="founding-sticky-bar">
-          <Button variant="ghost" type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={scrollQuoteIntoView}>
+          <Button variant="ghost" type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={zipHero ? focusHeroZip : scrollQuoteIntoView}>
             <span>{esL ? "Ver mi precio" : "See my price"}</span>
             {isZip(s.zip) && left !== null && <small>{foundingCounter(left, FOUNDING_CAP, lang)}</small>}
           </Button>

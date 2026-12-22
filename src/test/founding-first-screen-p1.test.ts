@@ -29,3 +29,12 @@ describe("price-forward test switch", () => {
     expect(readFileSync("index.html", "utf8")).toContain(`ARM='${FOUNDING_DEFAULT_ARM}'`);
   });
 });
+
+describe("instant first screen matches the live offer", () => {
+  it("uses the canon 'from' prices and the founding cap", async () => {
+    const { AD_FROM, CAR_FROM } = await import("@/lib/adFirstScreen");
+    const html = readFileSync("index.html", "utf8");
+    expect(html).toContain(`var P={c:${AD_FROM.cleaning},l:${AD_FROM.lawn},d:${CAR_FROM}},CAP=25`);
+    expect(html).toContain("window.__tidyAdZip=z");
+  });
+});
