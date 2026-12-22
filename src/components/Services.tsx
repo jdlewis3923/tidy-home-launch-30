@@ -33,7 +33,7 @@ const services = [
     priceSub: "Biweekly from $256/mo",
     description: "Consistent interior care on a set schedule, by the same Tidy Pro every visit.",
     excludes: ["Deep carpet shampooing", "Window exterior washing", "Garage or attic cleaning"],
-    addOns: "Inside oven, inside fridge, dishes, interior windows",
+    addOns: "Inside oven, inside fridge, interior windows, kitchen cabinets",
     accent: "border-t-primary",
   },
   {
@@ -125,7 +125,7 @@ const Services = () => {
                       <span data-testid="home-founding-open" className="mt-3 inline-block bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">{es ? "Precio fundador abierto" : "Founding pricing open"}</span>
                     </div>
                   );
-                })() : live[s.gate] ? (
+                })() : (live[s.gate] || carEnabled) ? (
                 <div className="mb-4">
                 <div className="inline-flex gap-2">
                   <span className="bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">{t(s.priceMain)}</span>
@@ -174,14 +174,11 @@ const Services = () => {
                       <Link to={foundingHref} data-testid={`home-card-cta-${s.gate}`} onClick={() => pushEvent("cta_click", { cta_id: `home_card_${s.gate}`, cta_text: "See my price" })} className="[--btn-px:var(--space-4)] inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gold px-5 text-sm font-bold text-gold-foreground hover:bg-gold/90 transition-colors">{UPGRADE.cta[es ? "es" : "en"]}<ArrowRight className="w-4 h-4" /></Link>
                       {isOpen(s.lpHref) && <Link to={s.lpHref} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:text-primary-deep transition-colors">{es ? "Planes y detalles" : "Plans and details"}</Link>}
                     </div>
-                  ) : live[s.gate] ? (
-                    <Link
-                      to={s.lpHref}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-deep transition-colors"
-                    >
-                      {t("See plans & details")}
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
+                  ) : (live[s.gate] || carEnabled) ? (
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                      <Link to={foundingHref} data-testid="home-card-cta-car_care" onClick={() => pushEvent("cta_click", { cta_id: "home_card_car_care", cta_text: "See my price" })} className="[--btn-px:var(--space-4)] inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gold px-5 text-sm font-bold text-gold-foreground hover:bg-gold/90 transition-colors">{UPGRADE.cta[es ? "es" : "en"]}<ArrowRight className="w-4 h-4" /></Link>
+                      {isOpen(s.lpHref) && <Link to={s.lpHref} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:text-primary-deep transition-colors">{es ? "Planes y detalles" : "Plans and details"}</Link>}
+                    </div>
                   ) : (
                     <WaitlistCapture zip="" source={`service_card_${s.gate}`} onReset={() => undefined} />
                   )}

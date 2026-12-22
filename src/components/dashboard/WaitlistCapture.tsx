@@ -68,7 +68,7 @@ export default function WaitlistCapture({ zip, source, onReset }: Props) {
           {t("We're not in")} {zip} {t('yet.')}
         </p>
         <p className="mt-1.5 text-[13px] text-ink-soft leading-relaxed">
-          {t("We launched in Pinecrest + Kendall first. Drop your email and we'll alert you the moment we expand to your area.")}
+          {t("Tidy serves Pinecrest, Kendall and Kendall West. Drop your email and we'll alert you the moment Tidy reaches your area.")}
         </p>
       </div>
 
