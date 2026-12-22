@@ -138,7 +138,7 @@ export function baselineLines(rows: FunnelRow[], startIso: string, target = [150
 }
 
 /* ── Measurement period (owner, Dec 22): EN vs ES, after the fixed site is verified live ─────────────── */
-export type MeasureCfg = { start: string; web_daily?: number; form_daily?: number; baseline_zip_pct?: number; target?: [number, number] };
+export type MeasureCfg = { start: string; deployed_at?: string; web_daily?: number; form_daily?: number; baseline_zip_pct?: number; target?: [number, number]; actual_spend?: { web?: number; form?: number; through?: string } };
 type Rsv = { lang: string | null; src: string | null; created_at: string };
 type Lead = { lang: string | null; created_at: string };
 const QA_SRC = /^(internal|qa|claude|agent|test)/i;
@@ -163,7 +163,10 @@ export function measurementLines(rows: FunnelRow[], reservations: Rsv[], leads: 
   const pc = (k: number, n: number) => (n ? `${Math.round((k / n) * 1000) / 10}%` : '—');
   const money = (v: number) => `$${v.toFixed(2)}`;
   const spend = web * days;
-  const lines = [`Budgeted spend so far: ${money(spend)} website ads ($${web}/day) + ${money(form * days)} instant form ($${form}/day) over ${days.toFixed(1)} days. Actual Meta spend is checked at the review.`];
+  const et = (iso: string) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const lines = [`Fixed site live ${cfg.deployed_at ? et(cfg.deployed_at) : '—'} ET · measurement started ${et(cfg.start)} ET (after the live test booking and website ads delivering).`,
+    `Budget (not actual spend): ${money(spend)} website ads ($${web}/day) + ${money(form * days)} instant form ($${form}/day) over ${days.toFixed(1)} days.` +
+    (cfg.actual_spend ? ` Actual Meta spend${cfg.actual_spend.through ? ` through ${cfg.actual_spend.through}` : ''}: website ${money(cfg.actual_spend.web ?? 0)} · instant form ${money(cfg.actual_spend.form ?? 0)}.` : ' Actual spend is pulled from Ads Manager at each review.')];
   for (const lang of ['en', 'es'] as const) {
     const x = all.filter((s) => s.lang === lang), n = x.length;
     const c = (f: (s: S) => boolean) => x.filter(f).length;
@@ -175,6 +178,11 @@ export function measurementLines(rows: FunnelRow[], reservations: Rsv[], leads: 
     const mb = reservations.filter((r) => (r.lang === 'es' ? 'es' : 'en') === lang && /^(map|meta-lead|meta-text)/i.test(r.src ?? '')).length;
     lines.push(`${L}: instant-form leads ${ld} · bookings confirmed through MAP / form follow-up ${mb}`);
   }
+  // Cost per successful booking, by channel (paying members are the goal; visitors and leads are steps toward it).
+  const webBooked = all.filter((s) => s.booked).length;
+  const formBooked = reservations.filter((r) => /^(map|meta-lead|meta-text)/i.test(r.src ?? '')).length;
+  const webCost = cfg.actual_spend?.web ?? spend, formCost = cfg.actual_spend?.form ?? form * days, basis = cfg.actual_spend ? 'actual spend' : 'budget';
+  lines.push(`Cost per booking (${basis}): website ${webBooked ? money(webCost / webBooked) : `— (${money(webCost)}, 0 bookings)`} · instant form ${formBooked ? money(formCost / formBooked) : `— (${money(formCost)}, 0 bookings)`}`);
   const n = all.length, z = all.filter((s) => s.zip).length;
   lines.push(n >= hi ? `Sample reached: ${n} visitors. ZIP rate ${pc(z, n)} vs the earlier ${base}% baseline. Ready for review; nothing is changed automatically.`
     : `Sample: ${n} of ${lo}–${hi} verified cold-ad visitors. ZIP rate so far ${pc(z, n)} (earlier baseline ${base}%). No conclusions yet.`);
