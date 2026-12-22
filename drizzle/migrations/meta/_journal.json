@@ -3004,6 +3004,13 @@
       "when": 1797899694927,
       "tag": "0428_heard_from_partner_location",
       "breakpoints": true
+    },
+    {
+      "idx": 429,
+      "version": "7",
+      "when": 1797910225455,
+      "tag": "0429_stop_new_founding_grants_after_deadline",
+      "breakpoints": true
     }
   ]
 }
