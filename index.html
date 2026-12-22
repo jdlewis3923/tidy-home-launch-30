@@ -93,7 +93,7 @@
       .fs0 .fs0-bar{display:block;margin-top:14px;padding:14px 16px;border-radius:20px;background:#fff;border:1px solid var(--fl);box-shadow:0 10px 30px rgba(29,52,102,.08)}.fs0 .fs0-bk{display:block;font-size:9px;font-weight:700;letter-spacing:.24em;color:var(--fb)}.fs0 .fs0-bar b{display:block;margin-top:6px;font-size:18px;font-weight:800;letter-spacing:-.01em}
       .fs0 .fs0-form{margin-top:22px}.fs0-b .fs0-form{margin-top:14px}.fs0 .fs0-ask{margin:0 0 10px;font-size:13px;font-weight:600}.fs0 .fs0-zip{display:flex;gap:8px}.fs0 .fs0-zip input{flex:1;min-width:0;border:1.5px solid var(--fn);border-radius:999px;padding:14px 18px;font-size:16px;font-weight:500;color:var(--fn);background:#fff;outline:none}.fs0 .fs0-zip button{border:0;border-radius:999px;padding:0 20px;background:var(--fn);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
       .fs0 .fs0-areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fs0 .fs0-areas button{border:1px solid var(--fl);background:#fff;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:600;color:var(--fn)}.fs0 .fs0-areas button.is-picked{background:var(--fn);color:#fff}
-      .fs0 .fs0-fine{margin:12px 0 0;font-size:12px;font-weight:500;color:var(--fi)}.fs0 .fs0-fine-top{margin:0 0 10px;font-weight:600;color:var(--fn)}.fs0.is-busy{cursor:progress}
+      .fs0 .fs0-fine{margin:12px 0 0;font-size:12px;font-weight:500;color:var(--fi)}.fs0 .fs0-fine-top{margin:0 0 10px;font-weight:600;color:var(--fn)}.fs0.is-busy{cursor:progress}.fs0 .fs0-status{margin:8px 0 0;min-height:0;font-size:13px;font-weight:700;color:var(--fb)}.fs0 .fs0-status:empty{display:none}
     </style>
     <!--tidy-ad-first-->
     <script>
@@ -170,11 +170,11 @@
           +'<form class="fs0-form"><p class="fs0-ask">'+(es?'\u00bfYa tienes Tidy? Solo '+CAP+' Founding Homes por ZIP.':'Do you have Tidy? Only '+CAP+' Founding Homes per ZIP.')+'</p>'
           +(B?'<p class="fs0-fine fs0-fine-top">'+fine+'</p>':'')
           +'<div class="fs0-zip"><input id="fs0-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="'+(es?'Tu c\u00f3digo postal':'Enter your ZIP')+'" aria-label="'+(es?'Tu c\u00f3digo postal':'Your ZIP code')+'"><button type="submit">'+(es?'Ver mi precio':'See my price')+'</button></div>'
-          +'<div class="fs0-areas">'+areas.map(function(a){return '<button type="button" data-zip="'+a[0]+'">'+a[1]+' '+a[0]+'</button>'}).join('')+'</div>'
+          +'<p class="fs0-status" role="status" aria-live="polite"></p><div class="fs0-areas">'+areas.map(function(a){return '<button type="button" data-zip="'+a[0]+'">'+a[1]+' '+a[0]+'</button>'}).join('')+'</div>'
           +(B?'':'<p class="fs0-fine">'+fine+'</p>')+'</form></div>';
         // Taps before the app loads are kept and applied the moment the page mounts (same handover as the old ad screen).
         window.__tidyShellPicks=[];
-        var pick=function(z){if(window.__tidyAdZip)return;window.__tidyAdZip=z;window.__tidyAdZipAt=performance.now();d.classList.add('is-busy')};
+        var pick=function(z){if(window.__tidyAdZip)return;window.__tidyAdZip=z;window.__tidyAdZipAt=performance.now();d.classList.add('is-busy');var st=d.querySelector('.fs0-status');if(st)st.textContent=(es?'Cargando tu precio para ':'Loading your price for ')+z+'\u2026';var sb=d.querySelector('.fs0-zip button');if(sb)sb.textContent='\u2026'};
         d.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-zip],.fs0-obj');if(!t)return;
           if(t.hasAttribute('data-zip')){pick(t.getAttribute('data-zip'));t.classList.add('is-picked');return}
           var k={c:'cleaning',l:'lawn',d:'detailing'}[t.getAttribute('data-k')],L=window.__tidyShellPicks,ix=L.indexOf(k);if(ix<0)L.push(k);else L.splice(ix,1);t.classList.toggle('is-on',ix<0)});

@@ -79,7 +79,9 @@ export default function FoundingHeroV3(p: Props) {
 
   useEffect(() => {
     const w = shellWin();
-    if (w.__tidyAdZip && p.served.includes(w.__tidyAdZip) && picked.length) { const z = w.__tidyAdZip; w.__tidyAdZip = undefined; p.onZip(z, "builder", picked); }
+    // Take the instant-screen ZIP now (so the page's own hand-over does not also use it), but act on it after the
+    // page's tracker has started, so the ZIP pick is recorded exactly once.
+    if (w.__tidyAdZip && p.served.includes(w.__tidyAdZip) && picked.length) { const z = w.__tidyAdZip, list = picked; w.__tidyAdZip = undefined; window.setTimeout(() => p.onZip(z, "builder", list), 0); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const send = (z: string, source: "typed" | "chip") => {
     if (picked.length) p.onZip(z, "builder", picked); else p.onZip(z, source);

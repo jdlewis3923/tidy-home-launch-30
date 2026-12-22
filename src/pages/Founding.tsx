@@ -580,7 +580,7 @@ export default function Founding() {
     let seen = false;
     try { seen = !!sessionStorage.getItem("tidy_ad_first_v2_seen"); sessionStorage.setItem("tidy_ad_first_v2_seen", "1"); } catch { /* still count it once per load */ }
     if (!seen) track("ad_first_screen_v2", { source: s.src, in_app: isInAppBrowser(navigator.userAgent), static_ms: staticAdShownMs(), mounted_ms: Math.round(performance.now()) });
-    if (pick && isZip(pick.zip)) { track("hero_zip_tap", { zip: pick.zip, via: "ad_v2_static", waited_ms: pick.waitedMs }); go("services", { zip: pick.zip }); }
+    if (pick && isZip(pick.zip)) { track("hero_zip_tap", { zip: pick.zip, source: "instant-screen" }, pick.waitedMs); go("services", { zip: pick.zip }); }
     else if (staticAdOtherTapped()) setAdOther(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
