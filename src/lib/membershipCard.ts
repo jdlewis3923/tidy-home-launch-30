@@ -37,7 +37,7 @@ export function stepTitle(step: Exclude<CardStep, "done">, lang: Lang, lawnOnly 
   if (step === "sizes" && carOnly) return es ? ["Tu ", "carro", ""] : ["Your ", "car", ""];
   if (step === "sizes") return lawnOnly ? (es ? ["Tu grama, ", "a escala", ""] : ["Your lawn, ", "to scale", ""]) : (es ? ["Tu hogar, ", "a escala", ""] : ["Your home, ", "to scale", ""]);
   if (step === "price") return es ? ["Tu ", "membresía", ""] : ["Your ", "membership", ""];
-  return es ? ["", "Reserva", " tu Tidy"] : ["", "Book", " your Tidy"];
+  return es ? ["", "Casi", " listo"] : ["", "Almost", " booked"];
 }
 
 export const CARD = {
