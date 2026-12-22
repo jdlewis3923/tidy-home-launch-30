@@ -800,7 +800,7 @@ export default function Founding() {
     const locked = num ? (es ? "Tu tarifa fundadora está asegurada. " : "Your founding rate is locked. ") : "";
     // Car care at capacity: the server placed the car part on the priority list.
     const carFull = result?.carListed ? (es ? "El cuidado del carro está completo por ahora: estás en la lista prioritaria y te contactaremos cuando se abra un cupo. " : "Car care is full right now: you are on the priority list for it, and we'll contact you when a spot opens. ") : "";
-    return `${num}${locked}${carFull}${es ? "Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta — no se cobra nada hasta que confirmes." : "Before your first visit we'll send a link to confirm and add your card — nothing is charged until you confirm."}`;
+    return `${num}${locked}${carFull}${es ? "Antes de tu primera visita te enviaremos un enlace para confirmar y agregar tu tarjeta. No se cobra nada hasta después de tu primera visita." : "Before your first visit we'll send a link to confirm and add your card. Nothing is charged until after your first visit."}`;
   };
   const priceStartLine = startsLine(launchCfg, lang, services, 'long', true);
   // Live Founding Member card: a presentation of the same wizard state and quote lines, nothing priced here.

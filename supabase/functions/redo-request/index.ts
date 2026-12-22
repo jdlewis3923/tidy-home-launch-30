@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
     }
 
     await sendBrevoEmail({
-      to: TIDY_OWNER_EMAIL, marketing: false,
+      to: TIDY_OWNER_EMAIL, marketing: false, adminChannel: 'urgent',
       subject: `Redo requested — schedule by ${due.toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' })}`,
       htmlContent: tidyEmailShell({
         heading: 'A member asked for a redo', eyebrow: '48-hour guarantee',
