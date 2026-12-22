@@ -31,10 +31,14 @@ const DAY_MS = 86_400_000;
 /** Days after the welcome email at which a reminder goes out. Then we stop. */
 const REMINDER_DAYS = [2, 5];
 
+// Typed as `boolean` (not inferred `true`) so the retired handler below stays
+// reachable to the type checker; runtime behavior is unchanged.
+const LEGACY_HIRING_RETIRED: boolean = true;
+
 Deno.serve(async (req) => {
   const pre = handleCors(req);
   if (pre) return pre;
-  return jsonResponse({ ok: true, skipped: 'legacy_hiring_retired' });
+  if (LEGACY_HIRING_RETIRED) return jsonResponse({ ok: true, skipped: 'legacy_hiring_retired' });
 
   if (!(await isCronAuthorized(req))) {
     const auth = await requireServiceOrAdmin(req);

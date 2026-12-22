@@ -78,9 +78,13 @@ async function dashboardWarning(title: string, key: string, applicantId: string)
   }).then(() => null, () => null);
 }
 
+// Typed as `boolean` (not inferred `true`) so the retired handler below stays
+// reachable to the type checker; runtime behavior is unchanged.
+const LEGACY_HIRING_RETIRED: boolean = true;
+
 Deno.serve(async (req) => {
   const pre = handleCors(req); if (pre) return pre;
-  return jsonResponse({ ok: true, skipped: 'legacy_hiring_retired' });
+  if (LEGACY_HIRING_RETIRED) return jsonResponse({ ok: true, skipped: 'legacy_hiring_retired' });
   const auth = await requireServiceOrAdmin(req);
   if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
   const { applicant_id, event, slot, step } = await req.json().catch(() => ({}));
