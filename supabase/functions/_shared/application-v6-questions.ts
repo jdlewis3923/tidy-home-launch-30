@@ -225,7 +225,7 @@ export const V6_QUESTIONS = [
       {
         "value": "carwash",
         "en": "Car wash/dealership",
-        "es": "Lavadero de autos o concesionario"
+        "es": "Lavadero de carros o concesionario"
       },
       {
         "value": "own",
@@ -417,7 +417,7 @@ export const V6_QUESTIONS = [
     "key": "v6.skill.lawn.cleanup",
     "section": 3,
     "label_en": "Blowing and cleanup: walkways, driveway, beds",
-    "label_es": "Soplar y limpiar: caminos, entrada de autos y macizos de plantas",
+    "label_es": "Soplar y limpiar: caminos, entrada del carro y macizos de plantas",
     "type": "slider",
     "options": null,
     "service": "lawn",
@@ -742,7 +742,7 @@ export const V6_QUESTIONS = [
     "key": "v6.licence",
     "section": 4,
     "label_en": "Do you have a valid driver’s licence and car insurance?",
-    "label_es": "¿Tienes licencia de conducir vigente y seguro de auto?",
+    "label_es": "¿Tienes licencia de conducir vigente y seguro de carro?",
     "type": "choice",
     "options": [
       {
@@ -766,7 +766,7 @@ export const V6_QUESTIONS = [
     "key": "v6.backup",
     "section": 4,
     "label_en": "If your car broke down, how would you get to a visit?",
-    "label_es": "Si tu auto se averiara, ¿cómo llegarías a una visita?",
+    "label_es": "Si tu carro se averiara, ¿cómo llegarías a una visita?",
     "type": "choice",
     "options": [
       {

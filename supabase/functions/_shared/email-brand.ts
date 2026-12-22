@@ -223,6 +223,8 @@ export function emailFactsCard(facts: TidyEmailFact[]): string {
 export interface TidyEmailShellOptions {
   /** Member/customer email: adds a credited service photo where the copy names a service, and draws lists as a checklist. */
   member?: boolean;
+  /** Drops the "Do you have Tidy?" line (card and visit confirmations). */
+  noAsk?: boolean;
   lang?: 'en' | 'es';
   /** Icon tiles shown above the body copy. */
   facts?: TidyEmailFact[];
@@ -314,7 +316,7 @@ export function tidyEmailV2(opts:TidyEmailV2Options):string {
  const facts=opts.facts??[];const summary=opts.rawSummaryHtml??(facts.length?emailV2Summary(opts.summaryTitle??(es?'RESUMEN':'SUMMARY'),facts):'');
  const banner=opts.member&&!opts.minimal&&!opts.fluidReservation?emailServiceBanner(`${opts.heading??''} ${opts.eyebrow??''} ${opts.bodyHtml??''} ${opts.rawIntroHtml??''}`,art.image,es):'';
  const cta=opts.ctaUrl?`<tr><td align="center" style="padding:24px 28px 26px">${emailButton(opts.ctaUrl,opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy'))}</td></tr>`:'';
- return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:art,heroPicked:true,minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:banner+(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,member:opts.member,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
+ return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:art,heroPicked:true,minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:banner+(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,member:opts.member,noAsk:opts.noAsk,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
 }
 /** Compatibility entry point: all existing callers now render V2, without changing delivery logic. */
 export function tidyEmailShell(opts:TidyEmailShellOptions):string {

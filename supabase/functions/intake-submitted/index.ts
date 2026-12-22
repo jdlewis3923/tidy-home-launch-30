@@ -207,7 +207,7 @@ Deno.serve(async (req) => {
     <p style="margin:0 0 18px;font:13px Arial,sans-serif;color:#94a3b8">${esc(contentsEn)} / ${esc(contentsEs)}</p>
     <p style="margin:0 0 18px;font:14px Arial,sans-serif;color:#334155">
       Car door magnets are required on the job: put them on before you arrive at each visit. A $${MAGNET_CREDIT_MONTHLY_USD}/month vehicle advertising credit goes out with your Friday deposit.<br/>
-      <span style="color:#64748b">Los imanes para las puertas del auto son obligatorios durante el trabajo: colóquelos antes de llegar a cada visita. Un crédito de publicidad de $${MAGNET_CREDIT_MONTHLY_USD} al mes sale con su depósito del viernes.</span>
+      <span style="color:#64748b">Los imanes para las puertas del carro son obligatorios durante el trabajo: colóquelos antes de llegar a cada visita. Un crédito de publicidad de $${MAGNET_CREDIT_MONTHLY_USD} al mes sale con su depósito del viernes.</span>
     </p>
     <p style="margin:0 0 6px;font:15px Arial,sans-serif;color:#0f172a"><strong>One thing left: your badge photo.</strong></p>
     <p style="margin:0 0 10px;font:14px Arial,sans-serif;color:#334155">

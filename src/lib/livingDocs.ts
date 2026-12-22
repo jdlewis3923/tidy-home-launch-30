@@ -131,7 +131,7 @@ function kitSection(l: Lang, svc?: Svc): DocSection {
       t("Vests are worn over your own clothes on every visit. No polos, no tees, no names on garments.", "Los chalecos van sobre tu propia ropa en cada visita. Sin polos, sin camisetas, sin nombres en la ropa."),
       t("The photo ID badge clips to the vest so members know who is at the door.", "La credencial con foto va en el chaleco para que el miembro sepa quién llegó."),
       t(`Vest sizes: ${VEST_SIZES.join(", ")}.`, `Tallas de chaleco: ${VEST_SIZES.join(", ")}.`),
-      t(`Car door magnets are required on the job, with a ${$(MAGNET_CREDIT_MONTHLY_USD)}/month credit under the vehicle advertising agreement.`, `Los imanes para las puertas del auto son obligatorios durante el trabajo, con un crédito de ${$(MAGNET_CREDIT_MONTHLY_USD)}/mes bajo el acuerdo de publicidad en vehículo.`),
+      t(`Car door magnets are required on the job, with a ${$(MAGNET_CREDIT_MONTHLY_USD)}/month credit under the vehicle advertising agreement.`, `Los imanes para las puertas del carro son obligatorios durante el trabajo, con un crédito de ${$(MAGNET_CREDIT_MONTHLY_USD)}/mes bajo el acuerdo de publicidad en vehículo.`),
     ]));
 }
 

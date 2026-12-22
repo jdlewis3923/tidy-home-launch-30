@@ -176,7 +176,7 @@ const STEP_BODY: Record<StepKey, { en: string; es: string; cta: { en: string; es
   },
   intake: {
     en: 'Vest size and availability, so your vests and photo ID badge are ready on day one. Tidy provides your kit at no cost to you. Tidy car door magnets are required on the job, with a $15 a month vehicle advertising credit on your Friday deposit.',
-    es: 'Talla de chaleco y disponibilidad, para que sus chalecos y su credencial con foto estén listas el primer día. Tidy le entrega su kit sin costo. Los imanes de Tidy para las puertas del auto son obligatorios durante el trabajo, con un crédito de publicidad de $15 al mes en su depósito del viernes.',
+    es: 'Talla de chaleco y disponibilidad, para que sus chalecos y su credencial con foto estén listas el primer día. Tidy le entrega su kit sin costo. Los imanes de Tidy para las puertas del carro son obligatorios durante el trabajo, con un crédito de publicidad de $15 al mes en su depósito del viernes.',
     cta: { en: 'Send your sizes', es: 'Enviar sus tallas' },
   },
 };

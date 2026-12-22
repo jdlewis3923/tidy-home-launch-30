@@ -102,7 +102,7 @@ export async function runFirstVisitSteps(admin: any, now = new Date(), dryRun = 
         } else {
           const msg = convertReminder(r, link);
           subject = msg.subject; sms = msg.sms;
-          html = tidyEmailShell({ member: true, lang: es ? 'es' : 'en', heading: msg.subject, eyebrow: es ? 'Tu visita' : 'Your visit', bodyHtml: `<p>${esc(msg.text)}</p>`, ctaUrl: msg.cta, ctaLabel: msg.ctaLabel });
+          html = tidyEmailShell({ member: true, noAsk: true, lang: es ? 'es' : 'en', heading: msg.subject, eyebrow: es ? 'Tu visita' : 'Your visit', bodyHtml: `<p>${esc(msg.text)}</p>`, ctaUrl: msg.cta, ctaLabel: msg.ctaLabel });
         }
         const key = `first_visit_${step}:${r.id}:${date}`;
         if (test) {

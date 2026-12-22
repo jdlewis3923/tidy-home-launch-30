@@ -145,3 +145,28 @@ describe('owner labels', () => {
     expect(firstChargeLine({ ...base, first_charge_deferred: false })).toBe('');
   });
 });
+
+describe('card emails and the Stripe-hosted page (owner, Dec 22 2026)', () => {
+  it('the card reminder email carries no "Do you have Tidy?" line', async () => {
+    const { tidyEmailShell } = await import('../../supabase/functions/_shared/email-brand');
+    for (const lang of ['en', 'es'] as const) {
+      const base = { member: true, lang, heading: 'Confirm your Tidy visit', bodyHtml: '<p>x</p>' };
+      expect(tidyEmailShell(base)).toMatch(/Do you have Tidy\?|¿Ya tienes Tidy\?/);
+      expect(tidyEmailShell({ ...base, noAsk: true })).not.toMatch(/Do you have Tidy\?|¿Ya tienes Tidy\?/);
+    }
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('supabase/functions/_shared/first-visit-run.ts', 'utf8')).toMatch(/tidyEmailShell\(\{ member: true, noAsk: true/);
+  });
+
+  it('no page sends a customer to a Stripe-hosted checkout, and the server refuses to build one', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['src/lib/checkout.ts', 'src/components/dashboard/steps/StepPayment.tsx']) {
+      const src = readFileSync(f, 'utf8');
+      expect(src).not.toMatch(/checkout_url|startCheckout\(/);
+    }
+    const fn = readFileSync('supabase/functions/stripe-create-checkout/index.ts', 'utf8');
+    const refusal = fn.indexOf("if (!input.add_to_existing) return jsonResponse({ ok: false, error: 'hosted_checkout_retired' }, 410);");
+    expect(refusal).toBeGreaterThan(-1);
+    expect(refusal).toBeLessThan(fn.indexOf('checkout.sessions.create'));
+  });
+});

@@ -100,7 +100,7 @@ const features:Record<string,Array<[string,string,string,string,string]>>={
 const needs:Record<string,Array<[string,string,string]>>={
  lawn:[['lock','Give gate access (code or unlocked) on your service day','Dar acceso al portón (código o abierto) el día del servicio'],['paw','Keep dogs inside during the visit','Mantener los perros dentro durante la visita'],['clear','Clear toys, hoses, furniture and anything else off the lawn','Retirar juguetes, mangueras, muebles y todo lo demás de la grama']],
  cleaning:[['lock','Give entry (lockbox, code or key)','Dar entrada (caja de llaves, código o llave)'],['paw','Secure pets during the visit','Mantener las mascotas seguras durante la visita'],['clear','Clear counters and floors of clutter','Despejar encimeras y pisos']],
- car:[['droplets','Park in reach of an outdoor spigot and outlet','Estacionar al alcance de una llave de agua y tomacorriente exteriores'],['lock','Leave the car unlocked or keys out','Dejar el carro sin seguro o las llaves disponibles'],['clear','Remove valuables from the car','Retirar objetos de valor del auto']],
+ car:[['droplets','Park in reach of an outdoor spigot and outlet','Estacionar al alcance de una llave de agua y tomacorriente exteriores'],['lock','Leave the car unlocked or keys out','Dejar el carro sin seguro o las llaves disponibles'],['clear','Remove valuables from the car','Retirar objetos de valor del carro']],
 };
 export function serviceSections(r:ReservationEmailPlan,rows:EmailScopeRow[]){
  const es=r.lang==='es',services=[...new Set((r.lines??[]).map(l=>l.service))],multi=services.length>1;

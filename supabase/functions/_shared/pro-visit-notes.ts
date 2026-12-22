@@ -56,7 +56,7 @@ const LABELS = {
     released: 'Entry details released when assigned', member: 'Member', deep: 'Quarterly Deep Clean due',
   },
   es: {
-    cleaning: 'Limpieza del hogar', lawn: 'Cuidado de la grama', detailing: 'Cuidado del auto',
+    cleaning: 'Limpieza del hogar', lawn: 'Cuidado de la grama', detailing: 'Cuidado del carro',
     homeProfile: 'PERFIL DEL HOGAR', checklist: 'LISTA DE TRABAJO', arrive: 'LLEGADA', finish: 'FINAL',
     addons: 'ADICIONALES RESERVADOS', gift: 'REGALO', photo: 'FOTO', notes: 'NOTAS DE VISITAS ANTERIORES',
     redo: 'HISTORIAL DE CORRECCIONES / 48 HORAS', out: 'FUERA DEL ALCANCE',

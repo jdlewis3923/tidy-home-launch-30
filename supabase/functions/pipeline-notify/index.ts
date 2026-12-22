@@ -33,7 +33,7 @@ type Lang = 'en' | 'es';
 const ROLE: Record<string, { en: string; es: string }> = {
   cleaning: { en: 'House Cleaning Pro', es: 'Pro de Limpieza de Casas' },
   lawn: { en: 'Lawn Care Pro', es: 'Pro de Cuidado de la Grama' },
-  car_care: { en: 'Car Care Pro', es: 'Pro de Cuidado del Auto' },
+  car_care: { en: 'Car Care Pro', es: 'Pro de Cuidado del Carro' },
 };
 const DAY: Record<string, { en: string; es: string }> = {
   mon: { en: 'Monday', es: 'lunes' }, tue: { en: 'Tuesday', es: 'martes' }, wed: { en: 'Wednesday', es: 'miércoles' },

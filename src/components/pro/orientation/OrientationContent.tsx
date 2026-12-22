@@ -23,7 +23,7 @@ export function OrientationContent({ block }: { block: OrientationBlock }) {
   return <section className={`orientation-reading-block ${block.pair ? "has-pair" : ""}`}>
     <div className="orientation-reading-copy"><h2>{nb(block.title)}</h2><p className="orientation-body">{nb(block.body)}</p><div className="orientation-spanish" lang="es"><h3>{nb(block.esTitle)}</h3><p>{nb(block.es)}</p></div></div>
     <OrientationImages block={block} interactive />
-    {block.title === "Your kit" && <p className="orientation-kit-note">Car door magnets required on the job.<br /><span lang="es">Imanes para las puertas del auto: obligatorios durante el trabajo.</span></p>}
+    {block.title === "Your kit" && <p className="orientation-kit-note">Car door magnets required on the job.<br /><span lang="es">Imanes para las puertas del carro: obligatorios durante el trabajo.</span></p>}
   </section>;
 }
 export function OrientationFooter() { return <footer className="orientation-footer">Result pictures are illustrations of the standard.<br /><span lang="es">Las imágenes de resultados ilustran el estándar.</span></footer>; }

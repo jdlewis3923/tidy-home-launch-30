@@ -236,7 +236,7 @@ function ProVisit() {
           : res.error === "gps_check_in_required"
           ? (es ? "Registre su llegada antes de completar la visita." : "Tap \\\"I've arrived\\\" when you get there, then finish the visit.")
           : res.error === "before_photos_required" || res.error === "after_photos_required"
-          ? (visit.service_type === "detailing" ? (es ? "Las visitas de auto requieren 6 fotos previas y posteriores desde los mismos ángulos." : "Car visits need 6 before photos and after photos from the same angles.") : (es ? "Agregue primero las fotos de antes y después." : "Add the before and after photos from the checklist first."))
+          ? (visit.service_type === "detailing" ? (es ? "Las visitas de carro requieren 6 fotos previas y posteriores desde los mismos ángulos." : "Car visits need 6 before photos and after photos from the same angles.") : (es ? "Agregue primero las fotos de antes y después." : "Add the before and after photos from the checklist first."))
           : res.error === "photos_required"
           ? (es ? "Agregue al menos una foto de antes y una de después." : "Add at least one before photo and one after photo first.")
           : res.error === "coi_blocked"

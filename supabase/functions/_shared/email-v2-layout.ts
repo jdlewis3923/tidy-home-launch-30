@@ -1,5 +1,5 @@
 import { EMAIL_BUTTON_SLUGS } from './email-buttons.ts';
-export interface EmailFrameOptions {member?:boolean;middleHtml?:string;lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};heroPicked?:boolean;minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
+export interface EmailFrameOptions {member?:boolean;/** Drops the "Do you have Tidy?" line: card and visit confirmations carry no referral ask. */noAsk?:boolean;middleHtml?:string;lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};heroPicked?:boolean;minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
 const escapeEmail=(s:string)=>s.split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g).map(part=>/^\{[{%]/.test(part)?part:part.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c))).join('');
 /** Raster brand pieces (Dec 11 2026): phone mail apps recolor text and CSS fills in dark mode, never images. */
 export const EMAIL_ASSET_BASE='https://vcdhpsfuilrrrqfhfsjt.supabase.co/storage/v1/object/public/social-images/brand%2Femail%2F';
@@ -102,7 +102,7 @@ ${o.fluidReservation?'@media (min-width:621px){.reservation-h1{font-size:36px!im
 <table class="w" role="presentation" width="${o.fluidReservation?'100%':'640'}" cellpadding="0" cellspacing="0" bgcolor="${D.card}" style="width:${o.fluidReservation?'100%;max-width:640px':'640px'};background:${D.card}${o.fluidReservation?';table-layout:fixed':''}">
 <!-- Header: brand lockup image -->
 <tr><td align="center" class="pad" style="padding:26px 28px 18px">${emailLockup()}</td></tr>
-${o.minimal?'':`${o.member?`<tr><td class="pad" style="padding:8px 28px 20px;color:#FFFFFF"><p style="margin:0;font:900 26px Montserrat,Arial,sans-serif">${es?'¿Ya tienes Tidy?':'Do you have Tidy?'}</p><p style="margin:8px 0 0;font:500 14px/1.5 Montserrat,Arial,sans-serif;color:#E6EDF7">${es?'Tidy se encarga de tu casa, tu grama y tu carro, para que tú no tengas que hacerlo.':"Tidy takes care of your house, your lawn and your car, so you don't have to."}</p></td></tr>`:''}
+${o.minimal?'':`${o.member&&!o.noAsk?`<tr><td class="pad" style="padding:8px 28px 20px;color:#FFFFFF"><p style="margin:0;font:900 26px Montserrat,Arial,sans-serif">${es?'¿Ya tienes Tidy?':'Do you have Tidy?'}</p><p style="margin:8px 0 0;font:500 14px/1.5 Montserrat,Arial,sans-serif;color:#E6EDF7">${es?'Tidy se encarga de tu casa, tu grama y tu carro, para que tú no tengas que hacerlo.':"Tidy takes care of your house, your lawn and your car, so you don't have to."}</p></td></tr>`:''}
 <!-- Hero: full-width photo + bold line -->
 <tr><td style="padding:0;font-size:0;line-height:0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''}${o.heroPicked ? ' data-tidy-hero="picked"' : ''} src="${o.hero.image}" width="640" alt="${o.hero.alt}" style="display:block;width:100%;height:auto;max-height:300px;object-fit:cover;border:0"></td></tr>
 ${emailTaglineRow(es)}

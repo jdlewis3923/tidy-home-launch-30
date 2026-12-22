@@ -7,7 +7,7 @@ export const checklistSeed = [
     "title_en": "Vest on, badge clipped, car magnet on",
     "howto_en": "Park legally; never block the driveway unless told to.",
     "title_es": "Chaleco puesto, credencial visible e imán en el vehículo",
-    "howto_es": "Estacione legalmente; no bloquee la entrada de autos salvo que se lo indiquen.",
+    "howto_es": "Estacione legalmente; no bloquee la entrada del carro salvo que se lo indiquen.",
     "photo_required": false,
     "active": true
   },
@@ -29,7 +29,7 @@ export const checklistSeed = [
     "title_en": "Arrival photo",
     "howto_en": "Front of the home (or the car/lawn) as you start.",
     "title_es": "Foto de llegada",
-    "howto_es": "Fotografíe el frente del hogar, el auto o la grama al comenzar.",
+    "howto_es": "Fotografíe el frente del hogar, el carro o la grama al comenzar.",
     "photo_required": true,
     "active": true
   },
@@ -699,7 +699,7 @@ export const checklistSeed = [
     "sort_order": 0,
     "title_en": "Driveway Pressure Wash",
     "howto_en": "Pre-rinse, surface-clean in even passes, rinse to the street, never spray at doors/vehicles; before/after.",
-    "title_es": "Lavado a presión de la entrada de autos",
+    "title_es": "Lavado a presión de la entrada del carro",
     "howto_es": "Enjuague primero, limpie con pasadas uniformes y enjuague hacia la calle; no dirija el chorro a puertas o vehículos. Fotos antes y después.",
     "photo_required": true,
     "active": true
@@ -864,7 +864,7 @@ export const checklistSeed = [
     "sort_order": 4,
     "title_en": "Edge driveways, walkways and curbs",
     "howto_en": "Clean, straight vertical edge.",
-    "title_es": "Bordee entradas de autos, caminos y aceras",
+    "title_es": "Bordee entradas del carro, caminos y aceras",
     "howto_es": "Deje un borde vertical limpio y recto.",
     "photo_required": false,
     "active": true
@@ -898,7 +898,7 @@ export const checklistSeed = [
     "title_en": "Blow clippings off every hard surface",
     "howto_en": "Driveway, walkways, patio, street gutter in front; never into beds or the pool.",
     "title_es": "Sople recortes de todas las superficies duras",
-    "howto_es": "Entrada de autos, caminos, patio y cuneta del frente; nunca hacia canteros ni piscina.",
+    "howto_es": "Entrada del carro, caminos, patio y cuneta del frente; nunca hacia canteros ni piscina.",
     "photo_required": false,
     "active": true
   },

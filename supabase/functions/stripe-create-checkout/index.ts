@@ -200,6 +200,10 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Owner rule (Dec 21 2026): no customer is ever sent to a Stripe-hosted page. New plans take the card on
+  // the site's own form (`create-stripe-payment-intent`); this function only adds a service to an existing plan.
+  if (!input.add_to_existing) return jsonResponse({ ok: false, error: 'hosted_checkout_retired' }, 410);
+
   if (input.add_to_existing && (input.services.length !== 1 || input.addons.length > 0 || input.car_wash)) {
     return jsonResponse({ ok: false, error: "add_service_requires_one_recurring_service" }, 400);
   }

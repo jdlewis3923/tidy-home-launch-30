@@ -18,7 +18,7 @@ export const VEHICLE_AD_AGREEMENT_TITLE = {
 export const VEHICLE_AD_AGREEMENT_CLAUSES: { en: string; es: string }[] = [
   {
     en: "Tidy car door magnets are required on the job. You put them on your vehicle before you arrive at each Tidy visit and keep them on until you leave.",
-    es: "Los imanes de Tidy para las puertas del auto son obligatorios durante el trabajo. Usted los coloca en su vehículo antes de llegar a cada visita de Tidy y los mantiene puestos hasta irse.",
+    es: "Los imanes de Tidy para las puertas del carro son obligatorios durante el trabajo. Usted los coloca en su vehículo antes de llegar a cada visita de Tidy y los mantiene puestos hasta irse.",
   },
   {
     en: "The magnets remain Tidy property. You return them when the engagement ends.",
@@ -38,7 +38,7 @@ export const VEHICLE_AD_AGREEMENT_CLAUSES: { en: string; es: string }[] = [
   },
   {
     en: "You keep your own auto insurance. This agreement does not make you a Tidy driver and does not put you on any Tidy policy.",
-    es: "Usted mantiene su propio seguro de auto. Este acuerdo no lo convierte en conductor de Tidy ni lo incluye en ninguna póliza de Tidy.",
+    es: "Usted mantiene su propio seguro de carro. Este acuerdo no lo convierte en conductor de Tidy ni lo incluye en ninguna póliza de Tidy.",
   },
   {
     en: "Before magnets are ordered, you test your driver's door with a household magnet. Aluminium and composite panels will not hold; if yours does not, tell Tidy before your first visit. Nothing is ever taped or adhered to your vehicle.",

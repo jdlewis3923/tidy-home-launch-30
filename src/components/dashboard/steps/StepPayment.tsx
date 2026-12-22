@@ -22,7 +22,7 @@ import {
 import { QUOTE_PHONE } from '@/lib/pricing-canon';
 import { trackAccessGateFail } from '@/lib/tracking';
 import { supabase as supabaseClient } from '@/integrations/supabase/client';
-import { startCheckout, translate } from '@/lib/checkout';
+import { translate } from '@/lib/checkout';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { provisionAccount } from '@/lib/account-provisioning';
 import { STRIPE_INTEGRATION_ENABLED } from '@/lib/dashboard-config';
@@ -242,14 +242,11 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
           setSubmitting(false);
           return;
         }
-        // A pk_test page cannot confirm a live PaymentIntent (or vice versa).
-        // Say so loudly in the console and pay on the hosted page instead, so
-        // a key/mode mismatch can never silently break every payment.
+        // A pk_test page cannot confirm a live intent (or vice versa). Customers are never sent to a
+        // Stripe-hosted page: stop here with the standard payment message.
         if (stripeModeMismatch(data.stripe_mode as string | undefined)) {
-          console.error(
-            '[stripe] publishable key mode does not match the server STRIPE_MODE — falling back to hosted Checkout.',
-          );
-          await startCheckout({ config: state, lang: language, scopeRef: scopeRefRef });
+          console.error('[stripe] publishable key mode does not match the server STRIPE_MODE.');
+          setError(checkoutErrorMessage('checkout_unavailable', language));
           setSubmitting(false);
           return;
         }
@@ -262,10 +259,8 @@ export default function StepPayment({ state, onChange, onPaymentReady, onEditPla
 
         // Keep submitting=true until the user finishes paying (UI shows form, no double-submit possible).
       } else {
-        // Hosted-checkout path — always reachable, regardless of any flag state.
-        await startCheckout({ config: state, lang: language, scopeRef: scopeRefRef });
-        // startCheckout redirects; clear the flag as a safety net so the button
-        // can never stay stuck if the redirect does not happen.
+        // The card is only ever taken on this page; there is no Stripe-hosted fallback.
+        setError(checkoutErrorMessage('checkout_unavailable', language));
         setSubmitting(false);
       }
     } catch (e) {

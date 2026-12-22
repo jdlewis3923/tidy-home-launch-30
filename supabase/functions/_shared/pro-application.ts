@@ -7,7 +7,7 @@ export type Field = { key: string; section: Section; type: FieldType; en: string
 export const SERVICE_LABEL: Record<Service, { en: string; es: string; position: string }> = {
   cleaning: { en: 'House Cleaning Pro', es: 'Pro de Limpieza de Casas', position: 'House Cleaning Pro' },
   lawn: { en: 'Lawn Care Pro', es: 'Pro de Cuidado de la Grama', position: 'Lawn Care Pro' },
-  car: { en: 'Car Care Pro', es: 'Pro de Cuidado de Autos', position: 'Car Care Pro' },
+  car: { en: 'Car Care Pro', es: 'Pro de Cuidado de Carros', position: 'Car Care Pro' },
 };
 
 export const EQUIPMENT: Record<Service, { key: string; en: string; es: string }[]> = {
@@ -53,7 +53,7 @@ export function fieldsFor(service: Service): Field[] {
     f('vehicle_year', 'kit', 'text', 'Vehicle year', 'Año del vehículo'), f('vehicle_make', 'kit', 'text', 'Vehicle make', 'Marca'),
     f('vehicle_model', 'kit', 'text', 'Vehicle model', 'Modelo'), f('vehicle_color', 'kit', 'text', 'Vehicle color', 'Color'),
     f('vehicle_plate', 'kit', 'text', 'License plate', 'Placa'),
-    f('magnet_opt_in', 'kit', 'yesno', 'Tidy car door magnets are required on the job. Can your vehicle carry them?', 'Los imanes de Tidy para las puertas del auto son obligatorios durante el trabajo. ¿Tu vehículo puede llevarlos?'),
+    f('magnet_opt_in', 'kit', 'yesno', 'Tidy car door magnets are required on the job. Can your vehicle carry them?', 'Los imanes de Tidy para las puertas del carro son obligatorios durante el trabajo. ¿Tu vehículo puede llevarlos?'),
     f('photo_id', 'uploads', 'file', 'Photo ID (front of license or state ID)', 'Identificación con foto (frente de licencia o ID estatal)'),
     f('badge_photo', 'uploads', 'file', 'Badge photo (front-facing, face clearly visible)', 'Foto para el gafete (de frente, cara visible)'),
     f('resume', 'uploads', 'file', 'Resume (optional)', 'Currículum (opcional)', false),

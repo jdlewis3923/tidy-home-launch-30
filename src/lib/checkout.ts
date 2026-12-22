@@ -76,66 +76,7 @@ export function translate(config: ConfigState) {
 /** Sent with every checkout from this site: the card is saved at confirm and the first charge waits for the first completed visit. Mirrors `_shared/deferred-charge.ts`. */
 export const CARD_TIMING = 'after_first_visit' as const;
 
-export async function startCheckout(payload: CheckoutPayload): Promise<void> {
-  const attribution = getUtmAttribution();
-  const { config, lang, scopeRef } = payload;
-
-  const { services, addons, car_wash } = translate(config);
-
-  const body = {
-    services,
-    reservation_id: config.reservationId,
-    card_timing: CARD_TIMING,
-    heard_from: config.heardFrom,
-    addons,
-    car_wash,
-    referral_code: config.referralCode?.trim() || undefined,
-    zip: config.zip,
-    // The underlying size inputs — the server recomputes size and rejects a
-    // mismatch, so a hand-crafted POST can't buy a size it isn't.
-    bedrooms: config.bedrooms ? parseInt(config.bedrooms, 10) : null,
-    cleaning_range: config.cleaningRange ?? null,
-    billing_period: config.billingPeriod ?? 'monthly',
-    bathrooms: config.bathrooms ? parseFloat(config.bathrooms) : null,
-    lawn_choice: config.lawnChoice ?? null,
-    vehicle_class: config.vehicleClass ?? null,
-    preferred_day: config.preferredDay,
-    preferred_time: config.preferredTime,
-    access_water_spigot: config.hasWaterSpigot ?? undefined,
-    access_electrical_outlet: config.hasElectricalOutlet ?? undefined,
-    access_washing_allowed: config.washingAllowed ?? undefined,
-    lang: lang ?? ('en' as const),
-    gclid: attribution.gclid,
-    utm_source: attribution.utm_source,
-    utm_medium: attribution.utm_medium,
-    utm_campaign: attribution.utm_campaign,
-    utm_content: attribution.utm_content,
-    utm_term: attribution.utm_term,
-    // Door-hanger split: /neighbor (English) vs /vecino (Spanish).
-    landing_source: getLandingSource() ?? undefined,
-    // Placement is separate from source: hero = scanned off the door,
-    // card = kept the tear-off and scanned later.
-    qr_placement: getQrPlacement() ?? undefined,
-    qr_zip: getQrZip() ?? undefined,
-    qr_route: getQrRoute() ?? undefined,
-    scope_acceptance_ref: scopeRef,
-  };
-
-  const { data, error } = await supabase.functions.invoke(
-    STRIPE_FUNCTIONS.CREATE_CHECKOUT,
-    { body },
-  );
-
-  if (error) {
-    console.error('[checkout] failed', error);
-    throw new Error(checkoutErrorMessage(await checkoutErrorDetails(error, data), lang ?? 'en'));
-  }
-  if (!data?.ok || !data?.checkout_url) {
-    throw new Error(checkoutErrorMessage(data?.error ?? 'checkout_unavailable', lang ?? 'en'));
-  }
-
-  window.location.href = data.checkout_url as string;
-}
+// New plans take the card on the site's own form (StepPayment). No customer is sent to a Stripe-hosted page.
 
 /**
  * Add a service to an existing plan.

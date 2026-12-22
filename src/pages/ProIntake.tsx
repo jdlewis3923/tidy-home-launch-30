@@ -105,10 +105,10 @@ const STEPS: Step[] = [
   },
   {
     title: "Car door magnets",
-    titleEs: "Imanes para las puertas del auto",
+    titleEs: "Imanes para las puertas del carro",
     short: "Magnets",
     note: `Tidy car door magnets are required on the job: put them on before you arrive at a visit. Tidy provides them at no cost and adds a $${MAGNET_CREDIT_MONTHLY_USD}/month vehicle advertising credit to your Friday deposit.`,
-    noteEs: `Los imanes de Tidy para las puertas del auto son obligatorios durante el trabajo: colóquelos antes de llegar a una visita. Tidy se los entrega sin costo y agrega un crédito de publicidad de $${MAGNET_CREDIT_MONTHLY_USD} al mes a su depósito del viernes.`,
+    noteEs: `Los imanes de Tidy para las puertas del carro son obligatorios durante el trabajo: colóquelos antes de llegar a una visita. Tidy se los entrega sin costo y agrega un crédito de publicidad de $${MAGNET_CREDIT_MONTHLY_USD} al mes a su depósito del viernes.`,
     fields: [
       { name: "vehicle_year", label: "Vehicle year", labelEs: "Año del vehículo", type: "text", required: true, placeholder: "2019", showIf: wantsMagnets },
       { name: "vehicle_make", label: "Make", labelEs: "Marca", type: "text", required: true, placeholder: "Toyota", showIf: wantsMagnets },
@@ -143,7 +143,7 @@ const STEPS: Step[] = [
       { name: "ins_carrier", label: "Insurance carrier", labelEs: "Compañía de seguro", type: "text", required: true },
       { name: "ins_policy", label: "Policy number", labelEs: "Número de póliza", type: "text", required: true },
       { name: "ins_expiry", label: "Policy expiry", labelEs: "Vencimiento de la póliza", type: "date", required: true },
-      { name: "auto_insurance", label: "Auto insurance carrier and expiry", labelEs: "Seguro de auto: compañía y vencimiento", type: "text", required: true, placeholder: "GEICO — 04/2027" },
+      { name: "auto_insurance", label: "Auto insurance carrier and expiry", labelEs: "Seguro de carro: compañía y vencimiento", type: "text", required: true, placeholder: "GEICO — 04/2027" },
     ],
   },
   {

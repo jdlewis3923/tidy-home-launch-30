@@ -27,7 +27,7 @@ const SERVICE_MAP: Record<string, string> = {
 const ROLE: Record<string, { en: string; es: string }> = {
   cleaning: { en: 'house cleaning', es: 'limpieza de casas' },
   lawn: { en: 'lawn care', es: 'cuidado de grama' },
-  car_care: { en: 'car care', es: 'cuidado de autos' },
+  car_care: { en: 'car care', es: 'cuidado de carros' },
 };
 
 const digits = (s: string) => (s ?? '').replace(/\D/g, '');
