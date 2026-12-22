@@ -1,11 +1,10 @@
 import { Check, X as XIcon, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import cleaningImgAsset from "@/assets/brand/services-cleaning.webp.asset.json";
-import lawnImgAsset from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
-import carImgAsset from "@/assets/brand/car-driveway-card-800.webp.asset.json";
-const cleaningImg = cleaningImgAsset.url;
-const lawnImg = lawnImgAsset.url;
-const carImg = carImgAsset.url;
+import cleaningImg from "@/assets/home-cards/card-cleaning-poster.webp";
+import cleaningVideo from "@/assets/home-cards/card-cleaning.mp4";
+import lawnImg from "@/assets/home-cards/card-lawn.webp";
+import carImg from "@/assets/home-cards/card-car.webp";
+import "@/styles/home-cards.css";
 import FadeIn from "./FadeIn";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CUSTOMER_DASHBOARD_ENABLED } from "@/lib/dashboard-config";
@@ -95,7 +94,7 @@ const Services = () => {
         <div className="grid md:grid-cols-3 gap-8">
           {services.map((s) => s.gate === 'car_care' && !carEnabled ? (
             <div key={s.title} data-testid="home-car-soon" aria-disabled="true" className="bg-card border rounded-xl overflow-hidden border-t-4 border-t-muted h-full flex flex-col">
-              <div className="relative overflow-hidden"><img data-brand-edit="true" src={s.image} alt={t(s.title)} width={800} height={600} loading="lazy" decoding="async" className="w-full h-48 object-cover grayscale opacity-60" /></div>
+              <div className="hc-media relative overflow-hidden"><img data-brand-edit="true" src={s.image} alt={t(s.title)} width={1200} height={675} loading="lazy" decoding="async" className="w-full h-48 object-cover grayscale opacity-60" /></div>
               <div className="p-6 flex-1 flex flex-col">
                 <h3 className="text-xl font-bold text-muted-foreground mb-3">{t(s.title)}</h3>
                 <div className="mb-4"><span data-testid="home-car-chip" className="bg-muted text-muted-foreground text-xs font-semibold px-3 py-1 rounded-full">{CAR_CHIP[es ? 'es' : 'en']} · {CAR_LATER[es ? 'es' : 'en'].toLowerCase()}</span></div>
@@ -104,9 +103,11 @@ const Services = () => {
               </div>
             </div>
           ) : (
-            <div key={s.title} className={`bg-card border rounded-xl overflow-hidden border-t-4 ${s.accent} h-full flex flex-col hover-lift`}>
-              <div className="relative overflow-hidden">
-                <img data-brand-edit="true" src={s.image} alt={t(s.title)} width={800} height={600} loading="lazy" decoding="async" className="w-full h-48 object-cover" />
+            <div key={s.title} className={`hc-card bg-card border rounded-xl overflow-hidden border-t-4 ${s.accent} h-full flex flex-col hover-lift`}>
+              <div className="hc-media relative overflow-hidden">
+                {s.gate === "cleaning"
+                  ? <video src={cleaningVideo} poster={s.image} autoPlay muted loop playsInline preload="metadata" aria-label={t(s.title)} width={960} height={540} className="w-full h-48 object-cover" />
+                  : <img data-brand-edit="true" src={s.image} alt={t(s.title)} width={1200} height={675} loading="lazy" decoding="async" className="w-full h-48 object-cover" />}
                 {s.badge && (
                   <span className="absolute top-3 left-3 bg-gold text-gold-foreground text-xs font-semibold px-3 py-1 rounded-full">{t(s.badge)}</span>
                 )}

@@ -1,0 +1,10 @@
+/* Home page service cards (owner, Dec 21 2026): the founding page's language — rounded, lifted,
+   photos that settle in, a light sheen on hover. Same media used everywhere else. */
+#root #services .hc-card, #root #services [data-testid="home-car-soon"] { border-radius: 22px; box-shadow: 0 26px 54px -34px rgba(18,36,74,.5); transition: transform .3s ease, box-shadow .3s ease; }
+@media (hover: hover) { #root #services .hc-card:hover { transform: translateY(-6px); box-shadow: 0 36px 64px -32px rgba(18,36,74,.55); } }
+#root #services .hc-media > img, #root #services .hc-media > video { height: auto; aspect-ratio: 16 / 9; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) { #root #services .hc-card:hover .hc-media > img, #root #services .hc-card:hover .hc-media > video { transform: scale(1.05); } }
+#root #services .hc-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.3) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+@media (hover: hover) { #root #services .hc-card:hover .hc-media::after { animation: hc-sheen 1.2s ease-out 1 both; } }
+@keyframes hc-sheen { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { #root #services .hc-media > img, #root #services .hc-media > video, #root #services .hc-card { transition: none; } #root #services .hc-media::after { animation: none; } }
