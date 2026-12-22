@@ -3018,6 +3018,13 @@
       "when": 1797911434065,
       "tag": "0430_booking_submit_failed_owner_alert",
       "breakpoints": true
+    },
+    {
+      "idx": 431,
+      "version": "7",
+      "when": 1797966423198,
+      "tag": "0431_expand_founding_event_tracking",
+      "breakpoints": true
     }
   ]
 }
