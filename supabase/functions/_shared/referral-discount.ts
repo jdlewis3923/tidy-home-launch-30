@@ -146,7 +146,7 @@ export interface FoundingDiscountDecision {
   reason: "off" | "not_founding" | "not_first_order" | "lookup_failed" | "applied";
 }
 
-/** True when the customer holds an active founding grant (by user id or email) and has no paid invoice yet. Never throws. */
+/** True when the customer holds an active founding grant or booked through a partner sign (by user id or email) and has no paid invoice yet. One $50 per member. Never throws. */
 export async function resolveFoundingDiscount(opts: {
   // deno-lint-ignore no-explicit-any
   supabase: any;
@@ -161,7 +161,15 @@ export async function resolveFoundingDiscount(opts: {
     q = email ? q.or(`user_id.eq.${userId},email.ilike.${email}`) : q.eq("user_id", userId);
     const { data: grants, error } = await q;
     if (error) throw new Error(error.message);
-    if (!grants || grants.length === 0) return { apply: false, reason: "not_founding" };
+    if (!grants || grants.length === 0) {
+      // Partner sign (owner, Dec 21 2026): a booking that came through a partner
+      // sign carries partner_credit_cents; it earns the same one-time $50.
+      let r = supabase.from("reservations").select("id").gt("partner_credit_cents", 0).neq("status", "canceled").limit(1);
+      r = email ? r.or(`user_id.eq.${userId},email.ilike.${email}`) : r.eq("user_id", userId);
+      const { data: partner, error: pErr } = await r;
+      if (pErr) throw new Error(pErr.message);
+      if (!partner || partner.length === 0) return { apply: false, reason: "not_founding" };
+    }
     const { data: paid, error: invErr } = await supabase.from("invoices").select("id").eq("user_id", userId).eq("status", "paid").limit(1);
     if (invErr) throw new Error(invErr.message);
     if (paid && paid.length > 0) return { apply: false, reason: "not_first_order" };
