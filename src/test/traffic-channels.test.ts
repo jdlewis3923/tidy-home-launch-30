@@ -24,3 +24,14 @@ describe("report channel split", () => {
     expect(lines.at(-1)).toContain("first screen 0.3s typical");
   });
 });
+
+import { baselineLines } from "../../supabase/functions/_shared/traffic-pace";
+describe("clean baseline", () => {
+  it("counts only in-app cold-ad visitors and shows progress to 150–200", () => {
+    const FBUA = "Mozilla/5.0 (iPhone) [FBAN/FBIOS;FBAV/450.0]";
+    const r = (id: string, src: string | null, ua: string, zip: string | null = null, step = "zip", event = "page_view") => ({ session_id: id, src, user_agent: ua, zip, step, event, detail: {} });
+    const l = baselineLines([r("a", "meta-x", FBUA, "33156"), r("a", "meta-x", FBUA, "33156", "price"), r("b", "meta-x", FBUA), r("c", "meta-lead-es", FBUA, "33156"), r("d", "meta-x", "Chrome"), r("e", "hanger-foot", "Safari", "33183")], "2026-12-22T21:30:00Z");
+    expect(l[0]).toContain("2 verified cold-ad visitors → 1 ZIP (50%) → 1 price (50%) → 0 booked (0%)");
+    expect(l[1]).toBe("Sample: 2 of 150–200 needed for a first directional read. No conclusions yet.");
+  });
+});

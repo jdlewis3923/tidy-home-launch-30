@@ -115,3 +115,24 @@ export function channelLines(rows: FunnelRow[], other: { mapMessages: number; fo
   if (mounts.length) lines.push(`Load speed in the Facebook/Instagram app (${mounts.length} visits): first screen ${sec(pct(shells, .5))} typical · ${sec(pct(shells, .75))} slow 1 in 4 · page ready ${sec(pct(mounts, .5))} typical · ${sec(pct(mounts, .75))} slow 1 in 4`);
   return lines;
 }
+
+/* ── Clean baseline (owner, Dec 22): verified cold-ad visitors since the fixed site went live ──────── */
+/** Cold ad = paid link opened in the Facebook/Instagram app, not the instant-form thank-you page. */
+export function baselineLines(rows: FunnelRow[], startIso: string, target = [150, 200] as const): string[] {
+  const by = new Map<string, { zip: boolean; price: boolean; booked: boolean }>();
+  for (const r of rows) {
+    if (!r.session_id || channelOf(r.src, r.user_agent) !== 'ads' || !IN_APP.test(r.user_agent ?? '')) continue;
+    const s = by.get(r.session_id) ?? { zip: false, price: false, booked: false };
+    if (r.zip) s.zip = true;
+    if (r.step === 'price' || r.step === 'reserve') s.price = true;
+    if (r.event === 'booking_persisted' || r.event === 'reserved') s.booked = true;
+    by.set(r.session_id, s);
+  }
+  const v = [...by.values()], n = v.length, z = v.filter((s) => s.zip).length, p = v.filter((s) => s.price).length, b = v.filter((s) => s.booked).length;
+  const pc = (k: number) => (n ? `${Math.round((k / n) * 1000) / 10}%` : '—');
+  const since = new Date(startIso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return [
+    `Since ${since} ET: ${n} verified cold-ad visitors → ${z} ZIP (${pc(z)}) → ${p} price (${pc(p)}) → ${b} booked (${pc(b)})`,
+    n >= target[1] ? `Sample reached (${n}). Ready for a first directional read.` : `Sample: ${n} of ${target[0]}–${target[1]} needed for a first directional read. No conclusions yet.`,
+  ];
+}

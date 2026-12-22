@@ -28,7 +28,7 @@ import { paperworkDigest } from '../_shared/paperwork-rules.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
 import { hangerDigestLines, sourceZipDigestLines, type HangerReport, type SourceZipCounts } from '../_shared/hanger-funnel.ts';
 import { foundingDropoffLines, type FoundingDropoff } from '../_shared/founding-dropoff.ts';
-import { adDayFraction, channelLines, mergePaceConfig, trafficPaceLines, type FunnelRow } from '../_shared/traffic-pace.ts';
+import { adDayFraction, baselineLines, channelLines, mergePaceConfig, trafficPaceLines, type FunnelRow } from '../_shared/traffic-pace.ts';
 
 const SITE = 'https://jointidy.co';
 const OWNER_EMAIL = 'hello@jointidy.co';
@@ -263,6 +263,19 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   } catch (e) {
     sections.push({ title: 'Where visitors came from · real people only', red: true, items: [{ text: `Channel report failed: ${(e as Error).message}` }] });
   }
+  // Clean baseline (owner, Dec 22): cumulative verified cold-ad visitors since the fixed site went live
+  // (app_settings.funnel_baseline.start). Shown only once a start is set.
+  try {
+    const { data: base } = await admin.from('app_settings').select('value').eq('key', 'funnel_baseline').maybeSingle();
+    const start = (base?.value as { start?: string } | null)?.start;
+    if (start) {
+      const { data: brows, error: bErr } = await admin.from('founding_events').select('session_id,src,zip,event,step,user_agent,detail').gte('created_at', start).eq('is_test', false).eq('is_bot', false).limit(50000);
+      if (bErr) throw new Error(bErr.message);
+      sections.push({ title: 'Clean baseline · fixed site', items: baselineLines((brows ?? []) as FunnelRow[], start).map((text) => ({ text, url: `${SITE}/admin/funnel`, label: 'Open funnel' })) });
+    }
+  } catch (e) {
+    sections.push({ title: 'Clean baseline · fixed site', red: true, items: [{ text: `Baseline report failed: ${(e as Error).message}` }] });
+  }
   const {data:estateReservations,error:estateError}=await admin.from('reservations').select('id,first_name,last_name,zip,cleaning_team_id,cleaning_selected_size,cleaning_verified_size').eq('is_test_row',false).in('status',['reserved','invited']).contains('services',['cleaning']);
   if(estateError)throw new Error(estateError.message);
   const needsTeam=[];
@@ -423,6 +436,7 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   sections.push({title:'Paperwork',items:[{text:paperworkDigest(paperwork??[])}]});
   { const i = sections.findIndex((x) => x.title.startsWith('Traffic pace')); if (i > 0) sections.unshift(...sections.splice(i, 1)); }
   { const j = sections.findIndex((x) => x.title.startsWith('Where visitors came from')); if (j > 1) sections.splice(1, 0, ...sections.splice(j, 1)); }
+  { const k = sections.findIndex((x) => x.title.startsWith('Clean baseline')); if (k > 2) sections.splice(2, 0, ...sections.splice(k, 1)); }
   const shown = sections.filter((s) => s.items.length);
   const nothing = edition === 'today' && !mustDo.length && !needsTeam.length;
   const heading = edition === 'today' ? 'Today' : 'Tonight';
