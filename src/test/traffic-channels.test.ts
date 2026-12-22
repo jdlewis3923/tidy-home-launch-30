@@ -35,3 +35,25 @@ describe("clean baseline", () => {
     expect(l[1]).toBe("Sample: 2 of 150–200 needed for a first directional read. No conclusions yet.");
   });
 });
+
+import { measurementLines } from "../../supabase/functions/_shared/traffic-pace";
+describe("measurement period report", () => {
+  it("splits English and Spanish, excludes QA and non-app visits, and shows progress", () => {
+    const FBUA = "Mozilla/5.0 (iPhone) [FBAN/FBIOS;FBAV/450.0]";
+    const r = (id: string, src: string, lang: string, extra: Record<string, unknown> = {}) => ({ session_id: id, src, user_agent: FBUA, zip: null, step: "zip", event: "page_view", detail: {}, lang, ...extra });
+    const rows = [
+      r("a", "meta-es-blue-pricing", "es", { zip: "33156" }), r("a", "meta-es-blue-pricing", "es", { step: "reserve", zip: "33156" }), r("a", "meta-es-blue-pricing", "es", { event: "booking_persisted" }),
+      r("a", "meta-es-blue-pricing", "es", { event: "first_screen", detail: { shell_ms: 500, mount_ms: 6000 } }),
+      r("b", "meta-blue-pricing", "en"), r("q", "qa-check", "en"), r("f", "meta-lead-es", "es"),
+    ];
+    const start = "2026-12-23T00:00:00Z", now = Date.parse("2026-12-24T00:00:00Z");
+    const l = measurementLines(rows, [{ lang: "es", src: "map", created_at: start }], [{ lang: "es", created_at: start }], { start }, now);
+    expect(l[0]).toContain("$15.00 website ads");
+    expect(l[1]).toContain("English: 1 verified cold-ad visitors");
+    expect(l[4]).toContain("Spanish: 1 verified cold-ad visitors");
+    expect(l[4]).toContain("first screen 0.5s typical");
+    expect(l[5]).toBe("Spanish: ZIP 100% · service 100% · price 100% · booking form 1 reached, 100% completed · 1 booked");
+    expect(l[6]).toBe("Spanish: instant-form leads 1 · bookings confirmed through MAP / form follow-up 1");
+    expect(l[7]).toContain("Sample: 2 of 150–200");
+  });
+});

@@ -136,3 +136,47 @@ export function baselineLines(rows: FunnelRow[], startIso: string, target = [150
     n >= target[1] ? `Sample reached (${n}). Ready for a first directional read.` : `Sample: ${n} of ${target[0]}–${target[1]} needed for a first directional read. No conclusions yet.`,
   ];
 }
+
+/* ── Measurement period (owner, Dec 22): EN vs ES, after the fixed site is verified live ─────────────── */
+export type MeasureCfg = { start: string; web_daily?: number; form_daily?: number; baseline_zip_pct?: number; target?: [number, number] };
+type Rsv = { lang: string | null; src: string | null; created_at: string };
+type Lead = { lang: string | null; created_at: string };
+const QA_SRC = /^(internal|qa|claude|agent|test)/i;
+export function measurementLines(rows: FunnelRow[], reservations: Rsv[], leads: Lead[], cfg: MeasureCfg, now = Date.now()): string[] {
+  const web = cfg.web_daily ?? 15, form = cfg.form_daily ?? 5, base = cfg.baseline_zip_pct ?? 7, [lo, hi] = cfg.target ?? [150, 200];
+  const days = Math.max(0, (now - Date.parse(cfg.start)) / 864e5);
+  type S = { lang: string; zip: boolean; svc: boolean; price: boolean; form: boolean; booked: boolean; shell: number | null; mount: number | null };
+  const by = new Map<string, S>();
+  for (const r of rows) {
+    if (!r.session_id || QA_SRC.test(r.src ?? '') || /HeadlessChrome/i.test(r.user_agent ?? '')) continue;
+    if (channelOf(r.src, r.user_agent) !== 'ads' || !IN_APP.test(r.user_agent ?? '')) continue;
+    const s = by.get(r.session_id) ?? { lang: (r as FunnelRow & { lang?: string }).lang === 'es' ? 'es' : 'en', zip: false, svc: false, price: false, form: false, booked: false, shell: null, mount: null };
+    if (r.zip) s.zip = true;
+    if (r.event === 'service_selected' || r.step === 'sizes' || r.step === 'price' || r.step === 'reserve') s.svc = true;
+    if (r.step === 'price' || r.step === 'reserve') s.price = true;
+    if (r.step === 'reserve') s.form = true;
+    if (r.event === 'booking_persisted' || r.event === 'reserved') s.booked = true;
+    if (r.event === 'first_screen' && r.detail) { const a = Number(r.detail.shell_ms), b = Number(r.detail.mount_ms); if (a > 0) s.shell = a; if (b > 0) s.mount = b; }
+    by.set(r.session_id, s);
+  }
+  const all = [...by.values()];
+  const pc = (k: number, n: number) => (n ? `${Math.round((k / n) * 1000) / 10}%` : '—');
+  const money = (v: number) => `$${v.toFixed(2)}`;
+  const spend = web * days;
+  const lines = [`Budgeted spend so far: ${money(spend)} website ads ($${web}/day) + ${money(form * days)} instant form ($${form}/day) over ${days.toFixed(1)} days. Actual Meta spend is checked at the review.`];
+  for (const lang of ['en', 'es'] as const) {
+    const x = all.filter((s) => s.lang === lang), n = x.length;
+    const c = (f: (s: S) => boolean) => x.filter(f).length;
+    const sh = x.map((s) => s.shell).filter((v): v is number => v != null), mo = x.map((s) => s.mount).filter((v): v is number => v != null);
+    const L = lang === 'en' ? 'English' : 'Spanish';
+    lines.push(`${L}: ${n} verified cold-ad visitors · cost per visitor ${n ? money(spend * (n / Math.max(1, all.length)) / n) : '—'} · first screen ${sec(pct(sh, .5))} typical (${sec(pct(sh, .75))} slow) · page ready ${sec(pct(mo, .5))}`);
+    lines.push(`${L}: ZIP ${pc(c((s) => s.zip), n)} · service ${pc(c((s) => s.svc), n)} · price ${pc(c((s) => s.price), n)} · booking form ${c((s) => s.form)} reached, ${pc(c((s) => s.booked), c((s) => s.form))} completed · ${c((s) => s.booked)} booked`);
+    const ld = leads.filter((l) => (l.lang === 'es' ? 'es' : 'en') === lang).length;
+    const mb = reservations.filter((r) => (r.lang === 'es' ? 'es' : 'en') === lang && /^(map|meta-lead|meta-text)/i.test(r.src ?? '')).length;
+    lines.push(`${L}: instant-form leads ${ld} · bookings confirmed through MAP / form follow-up ${mb}`);
+  }
+  const n = all.length, z = all.filter((s) => s.zip).length;
+  lines.push(n >= hi ? `Sample reached: ${n} visitors. ZIP rate ${pc(z, n)} vs the earlier ${base}% baseline. Ready for review; nothing is changed automatically.`
+    : `Sample: ${n} of ${lo}–${hi} verified cold-ad visitors. ZIP rate so far ${pc(z, n)} (earlier baseline ${base}%). No conclusions yet.`);
+  return lines;
+}
