@@ -31,15 +31,6 @@ import CarWaitlist, { CarWaitlistForm } from "@/components/CarWaitlist";
 import { carPriorityConfig, CAR_PRICING_LATER, CAR_PRICING_LATER_SUB } from "@/lib/carPriority";
 import { FIRST_VISITS_LINE, CAR_CHIP, CAR_LATER, fromPriceDetail } from "@/lib/foundingTrust";
 import { useCarBooking } from "@/hooks/useCarBooking";
-import "@/styles/founding-flow.css";
-import "@/styles/service-flow.css";
-import cloudA from "@/assets/founding-objects/cloud-a.webp";
-import cloudB from "@/assets/founding-objects/cloud-b.webp";
-import teamHouse from "@/assets/founding-objects/team-house.webp";
-import teamLawn from "@/assets/founding-objects/team-lawn.webp";
-import teamCar from "@/assets/founding-objects/team-car.webp";
-
-const TEAM_PHOTO = { "house-cleaning": teamHouse, "lawn-care": teamLawn, "car-detailing": teamCar } as const;
 
 export interface PlanTier {
   name: string;
@@ -104,13 +95,6 @@ export interface ServiceLandingConfig {
   /** Intrinsic pixel size of heroImageMobile. */
   heroMobileDimensions?: [number, number];
   heroAlt: string;
-  /** Optional looping hero video (muted). heroImage stays the poster and the share image fallback. */
-  heroVideo?: string;
-  heroVideoMobile?: string;
-  heroVideoPoster?: string;
-  heroVideoPosterMobile?: string;
-  /** Share image for link previews when the hero is a webp or video. */
-  ogImage?: string;
   plans: PlanTier[];
   included: string[];
   /** Optional line listing paid add-ons, shown under the included list. */
@@ -242,12 +226,12 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   const heroCta = ctaForPlan(undefined, "hero");
 
   return (
-    <div className="art sf min-h-screen bg-background flex flex-col">
+    <div className="art min-h-screen bg-background flex flex-col">
       <SeoHead
         {...config.seo}
         title={t(config.seo.title)}
         description={t(config.seo.description)}
-        ogImage={config.ogImage ?? config.heroImage}
+        ogImage={config.heroImage}
         /* Built from the same array the FAQ section renders — cannot drift. */
         faqs={faqs}
         breadcrumb={[
@@ -270,7 +254,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           below the 768px phone breakpoint, intrinsic width/height to stop layout
           shift, and fetchpriority=high because this is the LCP element.
         */}
-        {config.heroVideo ? <HeroVideo config={config} /> : <picture>
+        <picture>
           {config.heroImageMobile && (
             <>
               {config.heroImageMobileWebp && (
@@ -290,7 +274,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
             fetchPriority="high"
             decoding="async"
           />
-        </picture>}
+        </picture>
 
         <div className="absolute inset-0 service-editorial-scrim" />
 
@@ -359,22 +343,6 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
       {/* INFINITE TICKER (mirrors homepage energy) */}
       <LandingTicker />
 
-      {/* YOUR PRO — the same uniformed Pro, every visit */}
-      <section className="sf-pro" data-testid="service-pro-band">
-        <Reveal className="sf-pro-inner">
-          <figure className="sf-pro-photo"><img src={TEAM_PHOTO[config.serviceSlug]} alt={lang === "es" ? "Un Tidy Pro con uniforme" : "A uniformed Tidy Pro"} width={720} height={900} loading="lazy" decoding="async" /></figure>
-          <div className="sf-pro-copy">
-            <p className="sf-kick">{lang === "es" ? "TU TIDY PRO" : "YOUR TIDY PRO"}</p>
-            <h2 className="sf-pro-h">{lang === "es" ? <>El mismo Pro.<br /><span>En cada visita.</span></> : <>Same Pro.<br /><span>Every visit.</span></>}</h2>
-            <ul className="sf-pro-points">
-              <li><span><ShieldCheck /></span>{lang === "es" ? "Uniformado, asegurado y con verificación de antecedentes." : "Uniformed, insured and background-checked."}</li>
-              <li><span><Star /></span>{lang === "es" ? "Conoce tu hogar y cómo te gusta." : "Knows your home and how you like it."}</li>
-              <li><span><Camera /></span>{lang === "es" ? "Un reporte con fotos después de cada visita." : "A photo report after every visit."}</li>
-            </ul>
-          </div>
-        </Reveal>
-      </section>
-
       {/* WHAT'S INCLUDED — read from service_scope */}
       {(["cleaning", "lawn", "detailing"] as string[]).includes(config.signupServiceParam) && (
         <section className="bg-background pt-16 px-4" data-testid="service-scope">
@@ -417,7 +385,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
               return (
                 <Reveal key={`${p.planSlug}-${p.name}`} delay={i * 80}>
                   <div
-                    className={`sf-plan relative overflow-hidden bg-card border rounded-xl p-6 h-full flex flex-col hover-lift transition-transform ${
+                    className={`relative overflow-hidden bg-card border rounded-xl p-6 h-full flex flex-col hover-lift transition-transform ${
                       p.highlighted
                         ? "border-2 border-primary shadow-[0_0_28px_-8px_hsl(var(--primary)/0.3)] md:scale-[1.04] md:-my-1 z-10"
                         : ""
@@ -497,7 +465,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           </Reveal>
 
           <Reveal>
-            <ul className="sf-included grid sm:grid-cols-2 gap-3 bg-card border rounded-xl p-6">
+            <ul className="grid sm:grid-cols-2 gap-3 bg-card border rounded-xl p-6">
               {includedRows.map((row) => (
                 <li key={row.id} className="flex items-start gap-2 text-sm text-foreground/85">
                   <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
@@ -554,7 +522,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           <div className="hidden md:grid md:grid-cols-3 gap-6">
             {config.trustCards.map((card, i) => (
               <Reveal key={card.title} delay={i * 80}>
-                <div className="sf-why bg-card border rounded-xl p-6 h-full flex flex-col hover-lift">
+                <div className="bg-card border rounded-xl p-6 h-full flex flex-col hover-lift">
                   <h3 className="text-sm font-semibold text-foreground mb-2">{t(card.title)}</h3>
                   <p className="text-sm text-text-mid flex-1">{t(card.body)}</p>
                 </div>
@@ -603,26 +571,8 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
         service={config.signupServiceParam}
       />
 
-      <div className="ff-end sf-end">
-        <div className="ff-end-clouds" aria-hidden="true"><img src={cloudA} alt="" /><img src={cloudB} alt="" /></div>
-        <p className="fh4-end">{lang === "es" ? <>Más vida. <span>Menos tareas.</span></> : <>More life. <span>Less chores.</span></>}</p>
-      </div>
-
       <Footer />
     </div>
-  );
-};
-
-/** Muted looping hero video: phone gets the portrait cut, reduced motion gets the still poster. */
-const HeroVideo = ({ config }: { config: ServiceLandingConfig }) => {
-  const mq = (q: string) => typeof window !== "undefined" && window.matchMedia?.(q).matches;
-  const mobile = mq("(max-width: 767px)");
-  const poster = (mobile && config.heroVideoPosterMobile) || config.heroVideoPoster || config.heroImage;
-  const cls = "absolute inset-0 w-full h-full object-cover";
-  if (mq("(prefers-reduced-motion: reduce)")) return <img src={poster} alt={config.heroAlt} className={cls} loading="eager" fetchPriority="high" />;
-  return (
-    <video key={mobile ? "m" : "d"} className={`${cls} sf-hero-video`} src={(mobile && config.heroVideoMobile) || config.heroVideo}
-      poster={poster} autoPlay muted loop playsInline preload="auto" aria-label={config.heroAlt} />
   );
 };
 

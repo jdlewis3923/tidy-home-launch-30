@@ -1,7 +1,7 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
-import heroNew from "@/assets/service-heroes/hero-lawn.webp";
-import heroNewMobile from "@/assets/service-heroes/hero-lawn-mobile.webp";
 import heroDesktopAsset from "@/assets/brand/lawn-florida-desktop-1600.jpg.asset.json";
+import heroDesktopWebp from "@/assets/brand/lawn-florida-desktop-1920.webp.asset.json";
+import heroMobileAsset from "@/assets/brand/lawn-florida-mobile-1080.webp.asset.json";
 
 // Card prices are the SIZE-1 lot MONTHLY BILL. Size 2 and size 3 cost more,
 // which is why every card says "From" and carries this qualifier.
@@ -25,12 +25,12 @@ const config: ServiceLandingConfig = {
   stickyLabel: "Lawn Care · from $45 a month",
   savingsCallout:
     "Most Pinecrest lawn pros charge **$40–$60 per visit** and re-quote you later. Tidy is **from $45 a month** flat, with the same Tidy Pro for each service, every visit, and no surprise invoices.",
-  heroImage: heroNew,
-  heroImageMobile: heroNewMobile,
-  heroDimensions: [1672, 941],
-  heroMobileDimensions: [752, 941],
-  ogImage: heroDesktopAsset.url,
-  heroAlt: "A white modern Florida home with palms and a green lawn",
+  heroImage: heroDesktopAsset.url,
+  heroImageWebp: heroDesktopWebp.url,
+  heroImageMobile: heroMobileAsset.url,
+  heroDimensions: [1600, 900],
+  heroMobileDimensions: [1080, 1350],
+  heroAlt: "A striped lawn with a crisp hedge edge beside a white Florida home",
   plans: [
     {
       name: "Monthly",
