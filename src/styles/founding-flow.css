@@ -1,118 +1,99 @@
-/* /founding Services → Size → Price flow (Dec 9 2026): tappable service cards, slim Car Care line,
-   address-first size step, a price on every option and the live total. Brand tokens only. */
+/* Founding page below the sky (owner, Dec 21 2026): carry the hero's language down the page.
+   Floating objects, moving sky, big intentional type, one idea per band. Selectors start at #root
+   so they win over the older route and art-direction layers without !important. */
 
-/* ── Services step ── */
-#root .brand .fs { display: grid; gap: var(--space-3); justify-items: stretch; }
-#root .brand .fs > .fs-zip { justify-self: center; }
-#root .brand .fs-list { display: grid; gap: var(--space-3); margin-top: 0; }
-#root .brand .fs-list > .founding-bundle-callout { order: 4; margin: 0; }
-#root .brand .fs-card { position: relative; z-index: 0; order: 0; display: flex; min-height: 148px; align-items: flex-end; overflow: hidden; border: 0; border-radius: var(--radius-lg); background: hsl(var(--role-ink)); padding: calc(var(--space-3) + 44px) var(--space-4) var(--space-4); color: hsl(0 0% 100%); text-align: left; cursor: pointer; box-shadow: var(--elev-1); outline: 3px solid transparent; outline-offset: 2px; -webkit-tap-highlight-color: transparent; transition: transform var(--motion-press) var(--ease-brand), outline-color var(--motion-hover) var(--ease-brand), box-shadow var(--motion-hover) var(--ease-brand); }
-#root .brand .fs-card > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: saturate(.8) brightness(.86); transition: filter var(--motion-ui) var(--ease-brand), transform var(--motion-reveal) var(--ease-brand); }
-#root .brand .fs-card[data-service="lawn"] > img { object-position: center 70%; }
-#root .brand .fs-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, hsl(var(--role-ink) / .08) 0%, hsl(var(--role-ink) / .5) 45%, hsl(var(--role-ink) / .94) 100%); }
-#root .brand .fs-card:active { transform: scale(.98); }
-#root .brand .fs-card:focus-visible { outline-color: hsl(var(--role-action)); }
-#root .brand .fs-card.is-selected { outline-color: hsl(var(--role-ink)); box-shadow: var(--elev-3); }
-#root .brand .fs-card.is-selected > img { filter: none; transform: scale(1.03); }
-#root .brand .fs-copy { display: grid; gap: 2px; min-width: 0; }
-#root .brand .fs-copy strong { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; letter-spacing: -.015em; line-height: 1.15; }
-#root .brand .fs-from { color: hsl(var(--role-accent)); font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-#root .brand .fs-copy small { color: hsl(0 0% 100% / .86); font-size: .78rem; line-height: 1.35; }
-#root .brand .fs-state { position: absolute; top: var(--space-3); right: var(--space-3); display: inline-flex; min-height: 36px; align-items: center; gap: 6px; border-radius: var(--radius-pill); background: hsl(0 0% 100%); padding: 0 14px 0 6px; color: hsl(var(--role-ink)); font-size: .84rem; font-weight: 800; box-shadow: var(--elev-1); transition: background-color var(--motion-hover) var(--ease-brand); }
-#root .brand .fs-state i { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: hsl(var(--role-ink) / .1); }
-#root .brand .fs-state svg { width: 16px; height: 16px; stroke-width: 2.6; }
-#root .brand .fs-card.is-selected .fs-state { background: hsl(var(--role-accent)); }
-#root .brand .fs-card.is-selected .fs-state i { background: hsl(var(--role-ink)); color: hsl(var(--role-accent)); animation: fs-pop var(--motion-ui) var(--ease-brand) both; }
-#root .brand .fs-list.is-nudged .fs-card { animation: fs-nudge var(--motion-reveal) var(--ease-brand) both; }
-#root .brand .fs-list.is-nudged .fs-card:nth-child(2) { animation-delay: 70ms; }
-#root .brand .fs-car { display: flex; min-height: 44px; width: 100%; align-items: center; justify-content: center; gap: var(--space-2); border: 0; background: transparent; padding: 0 var(--space-2); color: hsl(var(--role-ink) / .7); font-size: .84rem; font-weight: 600; cursor: pointer; }
-#root .brand .fs-car svg { width: 16px; height: 16px; flex: none; }
-#root .brand .fs-car u { color: hsl(var(--role-action)); text-underline-offset: 3px; }
-#root .brand .fs-hint { margin: 0; border-radius: var(--radius-md); background: hsl(var(--role-accent) / .22); padding: var(--space-2) var(--space-3); color: hsl(var(--role-ink)); font-size: .9rem; font-weight: 700; text-align: center; }
-#root .brand .fs-cta[aria-disabled="true"] { opacity: .55; }
-#root .brand .fs-included { justify-self: center; min-height: 44px; border: 0; background-color: transparent; padding: 0 var(--space-2); color: hsl(var(--role-ink) / .78); font-size: .88rem; font-weight: 600; cursor: pointer; }
-#root .brand .fs-trust { border-top: 0; padding-top: 0; text-align: center; }
-#root .brand .fs-car-row { order: 3; }
-.fs-scope + .fs-scope { margin-top: var(--space-6); }
-.fs-scope h3 { margin: 0 0 var(--space-3); font-size: 1.1rem; font-weight: 800; }
-#root .brand .founding-step-bar > button[aria-disabled="true"] { opacity: 1; background: hsl(var(--muted)); color: hsl(var(--role-ink) / .72); box-shadow: none; }
-@media (max-width: 767px) { #root .brand.founding-has-step-bar .fs-cta { display: none; } }
-@media (min-width: 768px) {
-  #root .brand .fs-list { grid-template-columns: 1fr 1fr; }
-  #root .brand .fs-list > .founding-bundle-callout, #root .brand .fs-car-row { grid-column: 1 / -1; }
-  #root .brand .fs-card { min-height: 220px; }
-  #root .brand .fs-list.has-car { grid-template-columns: 1fr 1fr 1fr; }
-}
-@media (hover: hover) { #root .brand .fs-card:hover:not(.is-selected) { box-shadow: var(--elev-2); } #root .brand .fs-card:hover > img { filter: none; } }
+:root { --ff-navy: #12244a; --ff-ink: #0b1f3a; --ff-blue: #1b63d6; --ff-yellow: #ffc800; --ff-sky: #e6effa; }
 
-/* ── Size step ── */
-#root .brand .fz-total { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-3) 0 0; border-radius: var(--radius-md); background: hsl(var(--role-ink)); padding: var(--space-3) var(--space-4); color: hsl(0 0% 100%); }
-#root .brand .fz-total > span { font-size: .78rem; font-weight: 600; opacity: .8; }
-#root .brand .fz-total strong { margin-left: auto; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-#root .brand .fz-total strong small { font-size: .8rem; font-weight: 600; opacity: .8; }
-#root .brand .fz-total em { border-radius: var(--radius-pill); background: hsl(var(--role-accent)); padding: 3px 9px; color: hsl(var(--role-ink)); font-size: .7rem; font-style: normal; font-weight: 800; white-space: nowrap; }
-#root .brand .fa { margin: var(--space-3) 0 0; border: 1.5px solid hsl(var(--role-ink) / .14); border-radius: var(--radius-md); background: hsl(var(--role-tint)); padding: var(--space-4); }
-#root .brand .fa > label { display: flex; align-items: center; gap: var(--space-2); color: hsl(var(--role-ink)); font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; }
-#root .brand .fa > label svg { width: 20px; height: 20px; flex: none; color: hsl(var(--role-action)); }
-#root .brand .fa .founding-address-row { margin-top: var(--space-3); }
-#root .brand .fa .founding-address-row input { min-height: 52px; border-width: 1.5px; }
-#root .brand .fa .fa-go { --btn-h: 52px; }
-#root .brand .fa-confirm { display: flex; align-items: flex-start; gap: 6px; margin-top: var(--space-3); color: hsl(var(--role-ink) / .78); font-size: .78rem; font-weight: 600; }
-#root .brand .fa-confirm svg { width: 15px; height: 15px; flex: none; margin: 1px 0 0; color: hsl(var(--role-action)); }
-#root .brand .fz-or { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0 var(--space-1); color: hsl(var(--role-ink) / .66); font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-#root .brand .fz-or::before, #root .brand .fz-or::after { content: ""; height: 1px; flex: 1; background: hsl(var(--role-ink) / .14); }
-#root .brand .fz-legend { margin: var(--space-2) 0 0; color: hsl(var(--role-ink) / .66); font-size: .72rem; font-weight: 600; text-align: center; }
-#root .brand .hs-price { color: hsl(var(--role-ink)); font-size: .68rem; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-#root .brand .hs-stop:not([aria-checked="true"]) .hs-price { opacity: .72; }
-#root .brand .la-price { margin-top: 2px; font-size: .86rem; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
-#root .brand .vc-price { margin-left: auto; font-size: .98rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-@keyframes fs-pop { from { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); } to { transform: none; opacity: 1; } }
-@keyframes fs-nudge { 30% { transform: translateY(-4px); outline-color: hsl(var(--role-accent)); } to { transform: none; } }
-/* Frequency rows: name, monthly price and check on one line; the saving chip sits beneath. */
-#root .brand .vc-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-2); row-gap: var(--space-1); }
-#root .brand .vc-top .vc-chip { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
-#root .brand .vc-top .vc-price { margin-left: 0; }
-#root .brand .fz-total strong, #root .brand .fz-total strong small { color: hsl(0 0% 100%); }
-#root .brand .fz-total.fz-total > strong { color: hsl(0 0% 100%); font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1; }
-#root .brand .fz-total.fz-total > strong small { color: hsl(0 0% 100% / .8); font-size: .8rem; font-weight: 600; }
-/* Phones: the two service cards come straight after the title, so both are on the first screen; notices follow. */
-@media (max-width: 767px) {
-  #root .brand .founding-quote-card[data-step="services"] { display: flex; flex-direction: column; }
-  #root .brand .founding-quote-card[data-step="services"] > .fs { order: 1; margin-top: var(--space-3); }
-  #root .brand .founding-quote-card[data-step="services"] > :is(.founding-partner-banner, .founding-live-count, .tidy-capacity-track) { order: 2; margin-top: var(--space-3); }
-  #root .brand .fs-card { min-height: 136px; }
+/* ── 1. The Tidy team: three uniformed Pros, split like the ad ───────────────── */
+#root .ff-team { position: relative; padding: 40px max(20px, env(safe-area-inset-left, 0px)) 8px; max-width: 1040px; margin: 0 auto; }
+#root .ff-team-head { max-width: 620px; margin: 0 auto; }
+#root .ff-team .fh4-h { font-size: clamp(38px, 9vw, 64px); line-height: .98; }
+#root .ff-team .fh4-h span { color: var(--ff-blue); }
+#root .ff-team-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 26px; }
+#root .ff-team-strip figure { position: relative; margin: 0; overflow: hidden; aspect-ratio: 3 / 4.6; background: var(--ff-navy); }
+#root .ff-team-strip figure:first-child { border-radius: 22px 0 0 22px; }
+#root .ff-team-strip figure:last-child { border-radius: 0 22px 22px 0; }
+#root .ff-team-strip img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.8s cubic-bezier(.2,.7,.2,1) calc(var(--i) * .15s); }
+#root .ff-team.is-in .ff-team-strip img { transform: scale(1); }
+#root .ff-team-strip figure::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 55%, rgba(11,31,58,.78)); }
+#root .ff-team-strip figure::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+#root .ff-team.is-in .ff-team-strip figure::after { animation: ff-sheen 1.4s ease-out calc(.9s + var(--i) * .18s) 1 both; }
+#root .ff-team-strip figcaption { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 3; text-align: center; color: #fff; font: 600 11px/1 "Montserrat", sans-serif; letter-spacing: .32em; text-indent: .32em; }
+#root .ff-team-note { max-width: 620px; margin: 16px auto 0; font-size: 13px; font-weight: 600; color: #4a5b78; }
+@media (min-width: 760px) {
+  #root .ff-team { padding-top: 64px; }
+  #root .ff-team-head { max-width: 960px; text-align: center; }
+  #root .ff-team-strip { gap: 10px; margin-top: 36px; }
+  #root .ff-team-strip figure { aspect-ratio: 4 / 5; }
+  #root .ff-team-strip figcaption { bottom: 24px; font-size: 13px; }
+  #root .ff-team-note { max-width: 960px; text-align: center; font-size: 14px; }
 }
-/* Wider screens show the three frequencies side by side, so the price takes its own line. */
-@media (min-width: 768px) {
-  #root .brand .vc-top { grid-template-columns: minmax(0, 1fr) auto; }
-  #root .brand .vc-top .vc-price { grid-column: 1 / -1; grid-row: 2; }
-  #root .brand .vc-top .vc-chip { grid-row: 3; }
-}
-/* Spanish size names are longer ("Residencia"): on phones they break at a syllable instead of clipping. */
-@media (max-width: 767px) {
-  :lang(es) #root .brand .hs-stop b { max-width: 100%; font-size: .62rem; hyphens: manual; }
-}
+@keyframes ff-sheen { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 
-/* ── Size step (Dec 9 2026): size cards with their usual bedrooms/bathrooms, optional bathrooms, three frequency buttons, pinned button ── */
-#root .brand .hs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
-#root .brand .founding-quote-card .hs-card { justify-items: start; min-height: 76px; padding: var(--space-3); text-align: left; white-space: normal; }
-#root .brand .hs-card b { font-size: .92rem; font-weight: 800; line-height: 1.15; }
-#root .brand .hs-card small { font-size: .72rem; line-height: 1.3; opacity: .86; }
-#root .brand .hs-card .hs-typical { font-weight: 600; opacity: 1; }
-#root .brand .fz-baths-link { justify-self: start; min-height: 44px; margin-top: var(--space-1); padding: 0; font-size: .84rem; font-weight: 600; }
-#root .brand .fz-note.is-bumped { border-radius: var(--radius-sm); background: hsl(var(--tm-yellow) / .22); padding: var(--space-2) var(--space-3); color: hsl(var(--role-ink)); font-weight: 700; }
-#root .brand .fq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
-#root .brand .founding-quote-card .fq-option { align-content: center; justify-items: center; min-height: 64px; padding: var(--space-2) var(--space-1); text-align: center; white-space: normal; }
-#root .brand .fq-option b { font-size: .84rem; font-weight: 800; line-height: 1.15; }
-#root .brand .fq-option .fq-chip { font-size: .64rem; font-weight: 700; line-height: 1.2; opacity: .9; }
-#root .brand .founding-quote-path { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-3); border-radius: var(--radius-md); background: hsl(var(--tm-yellow) / .2); padding: var(--space-3) var(--space-4); color: hsl(var(--role-ink)); font-size: .88rem; line-height: 1.4; }
-#root .brand .founding-quote-path svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
-#root .brand .founding-plan-bar-from { font-size: .72rem; font-style: normal; font-weight: 600; opacity: .8; }
-@media (max-width: 767px) {
-  /* Phones: the cards carry the size, so the photo stages give their height back to the choices. */
-  #root .brand .fz .hs-stage, #root .brand .fz .la-stage { display: none; }
-  #root .brand .fz .hs-grid, #root .brand .fz .la-options { margin-top: 0; }
-  #root .brand .fz-footer { position: sticky; bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); z-index: 20; }
+/* ── 2. Prices: the list sits on a soft sky band with a lifted row on tap ───── */
+#root .fh4 .fh4-band { position: relative; overflow: hidden; }
+#root .fh4 .fh4-row { border-radius: 14px; padding-left: 12px; padding-right: 12px; transition: background-color .25s ease, transform .25s ease, opacity .25s ease; }
+#root .fh4 .fh4-row:not(.is-off) { background: rgba(255,255,255,.72); }
+@media (hover: hover) { #root .fh4 .fh4-row:hover { background: #fff; transform: translateX(4px); } }
+#root .fh4 .fh4-price { color: var(--ff-ink); }
+
+/* ── 3. Reviews: real quotes, lifted like notes on a board ─────────────────── */
+#root .fh4 .fh3-reviews .founding-review-strip li { position: relative; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 18px 40px -22px rgba(18,36,74,.45); padding-top: 26px; }
+#root .fh4 .fh3-reviews .founding-review-strip li::before { content: "\201C"; position: absolute; top: -18px; left: 16px; width: 38px; height: 38px; border-radius: 50%; background: var(--ff-yellow); color: var(--ff-ink); font: 900 30px/46px Georgia, serif; text-align: center; box-shadow: 0 8px 16px -8px rgba(18,36,74,.5); }
+#root .fh4 .fh3-reviews .founding-review-strip { padding-top: 22px; padding-bottom: 18px; }
+#root .fh4 .fh3-reviews .founding-review-strip li:nth-child(odd) { rotate: -.6deg; }
+#root .fh4 .fh3-reviews .founding-review-strip li:nth-child(even) { rotate: .6deg; }
+
+/* ── 4. Members only: day turns to night, the card glows under the stars ───── */
+#root .ff-night { position: relative; overflow: hidden; margin-top: 48px; padding: 72px 0 80px; background: radial-gradient(120% 80% at 85% 0%, #2a4b8f 0%, transparent 55%), linear-gradient(180deg, #0a1631 0%, #12244a 55%, #0d1b3a 100%); }
+#root .ff-night::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 90px; background: linear-gradient(180deg, #fff, rgba(255,255,255,0)); opacity: .08; }
+#root .ff-stars { position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(1.6px 1.6px at 8% 18%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 22% 64%, #fff 50%, transparent 52%), radial-gradient(1.8px 1.8px at 37% 12%, #ffe9a6 50%, transparent 52%), radial-gradient(1.1px 1.1px at 49% 80%, #fff 50%, transparent 52%), radial-gradient(1.5px 1.5px at 63% 28%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 74% 72%, #fff 50%, transparent 52%), radial-gradient(1.9px 1.9px at 88% 40%, #ffe9a6 50%, transparent 52%), radial-gradient(1.1px 1.1px at 94% 86%, #fff 50%, transparent 52%), radial-gradient(1.3px 1.3px at 14% 90%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 57% 50%, #fff 50%, transparent 52%);
+  animation: ff-twinkle 5s ease-in-out infinite alternate; }
+#root .ff-stars::after { content: ""; position: absolute; top: 16%; left: -20%; width: 140px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); transform: rotate(-18deg); opacity: 0; animation: ff-shoot 9s ease-in 2s infinite; }
+#root .ff-night .fh4-card { position: relative; z-index: 1; margin-top: 0; background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 30px 80px -30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#root .ff-night .fh4-card .fh4-h { font-size: clamp(31px, 7.4vw, 44px); line-height: 1.02; }
+#root .ff-night .fh4-cta { box-shadow: 0 0 0 0 rgba(255,200,0,.55); animation: ff-pulse 2.6s ease-out 1.2s infinite; }
+@keyframes ff-twinkle { from { opacity: .55; } to { opacity: 1; } }
+@keyframes ff-shoot { 0% { opacity: 0; translate: 0 0; } 3% { opacity: 1; } 12% { opacity: 0; translate: 70vw 22vw; } 100% { opacity: 0; translate: 70vw 22vw; } }
+@keyframes ff-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,200,0,.5); } 70% { box-shadow: 0 0 0 16px rgba(255,200,0,0); } 100% { box-shadow: 0 0 0 0 rgba(255,200,0,0); } }
+
+/* ── 5. "More life. Less chores." — morning again, clouds drifting back in ──── */
+#root .ff-end { position: relative; overflow: hidden; background: linear-gradient(180deg, #0d1b3a 0%, #5c86c8 22%, #bcd4f2 52%, #e6effa 100%); }
+#root .ff-end .fh4-end { position: relative; z-index: 1; margin: 0; background: none; padding: 110px 20px calc(120px + env(safe-area-inset-bottom, 0px)); color: var(--ff-ink); font: 900 clamp(34px, 8.6vw, 64px)/1 "Montserrat", sans-serif; letter-spacing: -.04em; }
+#root .ff-end-clouds img { position: absolute; z-index: 0; width: min(62vw, 420px); opacity: .9; animation: ff-drift 90s linear infinite; }
+#root .ff-end-clouds img:first-child { top: 38%; left: -10%; }
+#root .ff-end-clouds img:last-child { top: 62%; left: 55%; width: min(44vw, 300px); opacity: .75; animation-duration: 120s; animation-direction: reverse; }
+@keyframes ff-drift { from { translate: -15vw 0; } to { translate: 25vw 0; } }
+
+/* ── 6. Compare: readable close line, soft sky behind ─────────────────────── */
+#root .ff-flow .founding-versus-close { color: var(--ff-ink); }
+#root .ff-flow .founding-versus-close strong { color: var(--ff-ink); }
+#root .ff-flow .founding-compare-section .founding-versus-panel.is-tidy { box-shadow: 0 40px 90px -40px rgba(18,36,74,.7); }
+
+/* ── 7. Founding benefits: the icons float like the hero objects ───────────── */
+#root .ff-flow .founding-benefits-grid li { border-radius: 22px; box-shadow: 0 22px 44px -28px rgba(18,36,74,.45); transition: transform .3s ease, box-shadow .3s ease; }
+@media (hover: hover) { #root .ff-flow .founding-benefits-grid li:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -26px rgba(18,36,74,.5); } }
+#root .ff-flow .founding-benefits-grid li > span { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(160deg, #fff6d6, #ffe08a); color: var(--ff-ink); box-shadow: 0 12px 20px -10px rgba(180,130,0,.6); animation: fh4-float 5s ease-in-out infinite; }
+#root .ff-flow .founding-benefits-grid li:nth-child(2) > span { animation-delay: -1.2s; }
+#root .ff-flow .founding-benefits-grid li:nth-child(3) > span { animation-delay: -2.4s; }
+#root .ff-flow .founding-benefits-grid li:nth-child(4) > span { animation-delay: -3.6s; }
+
+/* ── 8. Plans: real photos, and the hero's sofa, lawn and car float over each card ── */
+#root .ff-flow .founding-plan-card { position: relative; overflow: visible; border-radius: 22px; }
+#root .ff-flow .founding-plan-card > picture { height: 200px; overflow: hidden; border-radius: 22px 22px 0 0; }
+#root .ff-flow .founding-plan-card > picture img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) { #root .ff-flow .founding-plan-card:hover > picture img { transform: scale(1.05); } }
+#root .ff-plan-obj { position: absolute; z-index: 2; top: 148px; right: 14px; width: 104px; height: auto; pointer-events: none; filter: drop-shadow(0 14px 14px rgba(18,36,74,.28)); animation: fh4-float 5s calc(var(--i) * -1.6s) ease-in-out infinite; }
+#root .ff-flow .founding-plans-section h2, #root .ff-flow .founding-how-section h2 { font-size: clamp(36px, 8vw, 58px); letter-spacing: -.04em; line-height: 1; }
+
+/* ── 9. After you book: gold coins on a path ───────────────────────────────── */
+#root .ff-flow .founding-after-grid li > span[aria-hidden="true"] { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2b8, #ffc800 55%, #e0a800); color: var(--ff-ink); font-weight: 900; font-size: 18px; box-shadow: 0 10px 18px -8px rgba(180,130,0,.7), inset 0 -2px 0 rgba(0,0,0,.12); animation: fh4-float 5s ease-in-out infinite; }
+#root .ff-flow .founding-after-grid li:nth-child(2) > span[aria-hidden="true"] { animation-delay: -1.6s; }
+#root .ff-flow .founding-after-grid li:nth-child(3) > span[aria-hidden="true"] { animation-delay: -3.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  #root .ff-team-strip img { transform: none; transition: none; }
+  #root .ff-team-strip figure::after, #root .ff-stars, #root .ff-stars::after, #root .ff-night .fh4-cta, #root .ff-end-clouds img, #root .ff-plan-obj,
+  #root .ff-flow .founding-benefits-grid li > span, #root .ff-flow .founding-after-grid li > span[aria-hidden="true"] { animation: none; }
 }
-@media (min-width: 768px) { #root .brand .hs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-#root .brand .founding-quote-card .hs-card { grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-content: start; }

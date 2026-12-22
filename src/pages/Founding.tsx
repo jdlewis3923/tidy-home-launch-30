@@ -76,9 +76,16 @@ import exteriorAvifSmall from '@/assets/founding-exterior-600.avif.asset.json';
 import exteriorAvifMedium from '@/assets/founding-exterior-1000.avif.asset.json';
 import exteriorAvifLarge from '@/assets/founding-exterior-1536.avif.asset.json';
 import livingRoomAsset from "@/assets/brand/cleaning-kitchen-desktop-1000.webp.asset.json";
-import cleaningServiceAsset from "@/assets/brand/services-cleaning.webp.asset.json";
 import tropicalLawnAsset from "@/assets/brand/lawn-florida-card-800.webp.asset.json";
-import carDrivewayAsset from "@/assets/brand/car-driveway-card-800.webp.asset.json";
+import planCleaning from "@/assets/founding-objects/plan-cleaning.webp";
+import planCleaning600 from "@/assets/founding-objects/plan-cleaning-600.webp";
+import planLawn from "@/assets/founding-objects/plan-lawn.webp";
+import planLawn600 from "@/assets/founding-objects/plan-lawn-600.webp";
+import planCar from "@/assets/founding-objects/plan-car.webp";
+import planCar600 from "@/assets/founding-objects/plan-car-600.webp";
+import objHouse from "@/assets/founding-objects/house-v2.webp";
+import objLawn from "@/assets/founding-objects/lawn-v2.webp";
+import objCar from "@/assets/founding-objects/car-v2.webp";
 import suvThumbAsset from "@/assets/brand/car-detail-card-800.webp.asset.json";
 import tileCleaningImg from "@/assets/hanger/hanger-house.webp";
 import tileLawnImg from "@/assets/hanger/hanger-lawn.webp";
@@ -962,7 +969,7 @@ export default function Founding() {
       {s.step !== "zip" && <TrustMarquee lang={lang} />}
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
       {s.step === "zip" && <TrustMarquee lang={lang} />}
-      <main className="founding-landing-main">
+      <main className="founding-landing-main ff-flow">
         <div className={`founding-quote-wrap ${summaryStep ? "has-member-card" : ""}`} data-step={s.step} hidden={heroV3 && s.step === "zip" && !v3Other}>
           {/* The card appears only once it has real figures: the statement on Price, the pinned bar on Reserve. */}
           {s.step === "reserve" && <MembershipCardBar d={cardData} />}
@@ -1239,12 +1246,13 @@ export default function Founding() {
             <p className="founding-section-lead">{t("Bundle the services you want. One simple bill. No hidden fees.")}</p>
             <ul className="founding-plan-grid">
               {[
-                { svc: "cleaning" as Svc, label: "House Cleaning", price: 139, image: cleaningServiceAsset.url, Icon: Sparkles, tone: "gold" },
-                { svc: "lawn" as Svc, label: "Lawn Care", price: 45, image: tropicalLawnAsset.url, Icon: Leaf, tone: "green" },
-                { svc: "detailing" as Svc, label: "Car Care", price: SIZE_PRICES.detailing[1], image: carDrivewayAsset.url, Icon: CarFront, tone: "blue" },
-              ].map(({ svc, label, price, image, Icon, tone }, index) => (
+                { svc: "cleaning" as Svc, label: "House Cleaning", price: 139, image: planCleaning, small: planCleaning600, obj: objHouse, Icon: Sparkles, tone: "gold" },
+                { svc: "lawn" as Svc, label: "Lawn Care", price: 45, image: planLawn, small: planLawn600, obj: objLawn, Icon: Leaf, tone: "green" },
+                { svc: "detailing" as Svc, label: "Car Care", price: SIZE_PRICES.detailing[1], image: planCar, small: planCar600, obj: objCar, Icon: CarFront, tone: "blue" },
+              ].map(({ svc, label, price, image, small, obj, Icon, tone }, index) => (
                 <li key={label} className={`founding-plan-card${svc === 'detailing' && !carEnabled ? ' is-later' : ''}`} style={{ animationDelay: `${index * 120}ms` }}>
-                  <picture data-fx-progress><img data-brand-edit="true" src={image} alt={t(label)} width={800} height={600} loading="lazy" decoding="async" /></picture>
+                  <picture data-fx-progress><img data-brand-edit="true" src={image} srcSet={`${small} 600w, ${image} 1200w`} sizes="(min-width: 768px) 380px, 92vw" alt={t(label)} width={1200} height={675} loading="lazy" decoding="async" /></picture>
+                  <img className="ff-plan-obj" src={obj} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ ["--i" as string]: index }} />
                   <div><Icon className={`founding-plan-icon is-${tone}`} aria-hidden="true" /><span><strong>{t(label)}{svc === 'detailing' && !carEnabled && <em className="founding-later-chip">{CAR_CHIP[lang]}</em>}</strong><small data-testid={svc === 'detailing' ? 'founding-car-plan-line' : undefined}>{svc === 'detailing' ? CAR_CARD.plan[lang] : <>{t("from")} ${price} {t("a month")}</>}</small><small className="founding-from-detail" data-testid={svc === 'detailing' ? 'founding-car-detail-line' : undefined}>{svc === 'detailing' ? CAR_CARD.detail[lang] : fromPriceDetail(svc, lang)}</small>{svc === 'detailing' && <small className="founding-from-detail" data-testid="founding-car-start-line">{carVisitsLine(launchCfg, lang)}</small>}</span><Button variant="ghost" type="button" aria-label={svc === 'detailing' && !carEnabled ? CAR_SOON[lang] : `${t("Add")} ${t(label)}`} onClick={() => svc === 'detailing' && !carEnabled ? setCarListOpen(true) : isZip(s.zip) ? go("sizes", serviceAddition(svc)) : go("zip", serviceAddition(svc))}>+</Button></div>
                   <PlanIncluded group={svc === 'cleaning' ? 'cleaning' : svc === 'lawn' ? 'lawn' : 'car_care'} lang={lang} />
                 </li>

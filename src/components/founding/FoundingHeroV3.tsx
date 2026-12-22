@@ -13,6 +13,10 @@ import cloudB from "@/assets/founding-objects/cloud-b.webp";
 import SkyBirds from "@/components/brand/SkyBirds";
 import "@/styles/founding-hero-v3.css";
 import "@/styles/founding-hero-v4.css";
+import "@/styles/founding-flow.css";
+import teamHouse from "@/assets/founding-objects/team-house.webp";
+import teamLawn from "@/assets/founding-objects/team-lawn.webp";
+import teamCar from "@/assets/founding-objects/team-car.webp";
 
 /**
  * Founding first screen, "membership as the product" (owner, Dec 19 2026).
@@ -168,6 +172,23 @@ export default function FoundingHeroV3(p: Props) {
         </div>
       </section>
 
+      {/* The Tidy team in uniform, the same three panels as the "Three services" ad (owner, Dec 21). */}
+      <section className="ff-team" data-reveal aria-labelledby="ff-team-title">
+        <div className="ff-team-head">
+          <p className="fh4-kick">{es ? "EL EQUIPO PROPIO DE TU HOGAR" : "YOUR HOME'S OWN TEAM"}</p>
+          <h2 id="ff-team-title" className="fh4-h">{es ? <>El mismo Pro.<br /><span>En cada visita.</span></> : <>Same Pro.<br /><span>Every visit.</span></>}</h2>
+        </div>
+        <div className="ff-team-strip">
+          {([[teamHouse, es ? "CASA" : "HOUSE", es ? "Pro de Tidy limpiando una casa" : "Tidy Pro cleaning a home"], [teamLawn, es ? "GRAMA" : "LAWN", es ? "Pro de Tidy cuidando la grama" : "Tidy Pro caring for a lawn"], [teamCar, es ? "CARRO" : "CAR", es ? "Pro de Tidy lavando un carro" : "Tidy Pro washing a car"]] as const).map(([src, label, alt], i) => (
+            <figure key={label} style={{ ["--i" as string]: i }}>
+              <img src={src} alt={alt} width={720} height={900} loading="lazy" decoding="async" />
+              <figcaption>{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="ff-team-note">{es ? "Uniformados, asegurados y con verificación de antecedentes. Un reporte con fotos después de cada visita." : "Uniformed, insured and background-checked. A photo report after every visit."}</p>
+      </section>
+
       <div className="fh4-band"><section id="fh3-services" className="fh4-sec fh4-col" data-reveal>
         <p className="fh4-kick">{es ? "UNA MEMBRESÍA" : "ONE MEMBERSHIP"}</p>
         <h2 className="fh4-h">{es ? "Casa. Grama. Carro." : "House. Lawn. Car."}</h2>
@@ -187,6 +208,8 @@ export default function FoundingHeroV3(p: Props) {
         {p.reviews}
       </section>
 
+      <div className="ff-night">
+        <div className="ff-stars" aria-hidden="true" />
       <section className="fh4-card" data-reveal aria-labelledby="fh3-why-title">
         <p className="fh4-kick">{es ? "SOLO MIEMBROS" : "MEMBERS ONLY"}</p>
         <h2 id="fh3-why-title" className="fh4-h">{es ? "Algunas casas en tu calle tendrán Tidy. La mayoría no." : "Some homes on your street will have Tidy. Most won't."}</h2>
@@ -195,8 +218,12 @@ export default function FoundingHeroV3(p: Props) {
         <button type="button" className="fh4-cta" onClick={focusZip}>{es ? "Reserva mi Tidy" : "Book my Tidy"}<ArrowRight aria-hidden="true" /></button>
         <p className="fh4-card-fine">{p.firstVisits}</p>
       </section>
+      </div>
 
+      <div className="ff-end">
+        <div className="ff-end-clouds" aria-hidden="true"><img src={cloudA} alt="" /><img src={cloudB} alt="" /></div>
       <p className="fh4-end">{es ? <>Más vida. <span>Menos tareas.</span></> : <>More life. <span>Less chores.</span></>}</p>
+      </div>
 
       <div className={`fh3-dock${pastForm ? " is-on" : ""}`} aria-hidden={!pastForm}>
         <span><b>{es ? "Tu primera visita" : "Your first visit"}</b>{es ? "Si no te encanta, es gratis" : "Love it or it's free"}</span>
