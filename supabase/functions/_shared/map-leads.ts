@@ -48,14 +48,14 @@ export function mapLeadText(kind: MapLeadKind, p: MapParsed, url: string, lines:
   const when = p.plan?.day ? (es ? ` Anotamos tu preferencia de día y la confirmaremos.` : ` We noted your preferred day and will confirm it.`) : '';
   const text = {
     followup: es
-      ? `${open} dando seguimiento a tu llamada. ${mapPriceRange(p, true)} Tu plan: ${url} Responde con una buena hora y un miembro de nuestro equipo te llamará, o responde SI y reservamos tu lugar de fundador por ti. No necesitas tarjeta. ${STOP[1]}`
-      : `${open} following up on your call. ${mapPriceRange(p, false)} Your plan: ${url} Reply with a good time and a member of our team will call you, or reply YES and we'll book your founding spot for you. No card needed. ${STOP[0]}`,
+      ? `${open} dando seguimiento a tu llamada. ${mapPriceRange(p, true)} Tu plan: ${url} Responde con una buena hora y un miembro de nuestro equipo te llamará, o responde SI y te reservamos tu Tidy. $0 hoy, sin tarjeta; no se cobra nada hasta después de tu primera visita. ${STOP[1]}`
+      : `${open} following up on your call. ${mapPriceRange(p, false)} Your plan: ${url} Reply with a good time and a member of our team will call you, or reply YES and we'll book you. $0 today, no card; nothing is charged until after your first visit. ${STOP[0]}`,
     reserve: es
-      ? `${open} tu lugar de fundador está guardado a tu nombre. No necesitas tarjeta. ${planLines(lines, true)}. Total ${totalLine(total, true)}.${when} Revisa y confirma con un toque: ${url} ¿Algo que cambiar? Llama al ${MAP_PHONE}. ${STOP[1]}`
-      : `${open} your founding spot is saved under your name. No card needed. ${planLines(lines, false)}. Total ${totalLine(total)}.${when} Review and confirm in one tap: ${url} Anything to change? Call ${MAP_PHONE}. ${STOP[0]}`,
+      ? `${open} tu reserva de Tidy está guardada a tu nombre. $0 hoy, sin tarjeta; no se cobra nada hasta después de tu primera visita. ${planLines(lines, true)}. Total ${totalLine(total, true)}.${when} Revisa y confirma con un toque: ${url} ¿Algo que cambiar? Llama al ${MAP_PHONE}. ${STOP[1]}`
+      : `${open} your Tidy booking is saved under your name. $0 today, no card; nothing is charged until after your first visit. ${planLines(lines, false)}. Total ${totalLine(total)}.${when} Review and confirm in one tap: ${url} Anything to change? Call ${MAP_PHONE}. ${STOP[0]}`,
     plan_link: es
-      ? `${open} gracias por tu llamada. Tu plan está listo para revisar: ${url} Elige tus opciones y reserva tu lugar de fundador, sin tarjeta. O responde con una buena hora y un miembro de nuestro equipo te llamará. ${MAP_PHONE}. ${STOP[1]}`
-      : `${open} thank you for your call. Your plan is ready to review: ${url} Choose your options and book your founding spot, no card needed. Or reply with a good time and a member of our team will call you. ${MAP_PHONE}. ${STOP[0]}`,
+      ? `${open} gracias por tu llamada. Tu plan está listo para revisar: ${url} Elige tus opciones y reserva tu Tidy: $0 hoy, sin tarjeta. O responde con una buena hora y un miembro de nuestro equipo te llamará. ${MAP_PHONE}. ${STOP[1]}`
+      : `${open} thank you for your call. Your plan is ready to review: ${url} Choose your options and book: $0 today, no card. Or reply with a good time and a member of our team will call you. ${MAP_PHONE}. ${STOP[0]}`,
     waitlist: es
       ? `${open} gracias por tu llamada. Todavía no atendemos el código postal ${p.zip}. Ya estás en nuestra lista y te avisaremos en cuanto abramos allí. ${STOP[1]}`
       : `${open} thank you for your call. We do not serve ZIP ${p.zip} yet. You are on our list and will hear from us as soon as we open there. ${STOP[0]}`,

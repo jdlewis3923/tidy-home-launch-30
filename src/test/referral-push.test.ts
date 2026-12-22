@@ -9,8 +9,8 @@ import type { LaunchConfig } from '../../supabase/functions/_shared/launch';
 const body = (path: string) => readFileSync(path, 'utf8').split('\n').slice(1).join('\n');
 const cfg = { lawn: { first_visit_date: '2026-12-14', conversion_date: '2026-11-30' } } as LaunchConfig;
 const row = { first_name: 'Maria', lang: 'en', founding: true, monthly_cents: 4500, custom_quote: false, preferred_day: 'Wednesday', preferred_time: 'morning', zip: '33156', gift_addons: [], lines: [{ service: 'lawn', size: 1, cadence: 'monthly', monthly: 45 }] };
-const EN = 'I just reserved my founding spot with Tidy (house, lawn and car care on one membership). Use my link and we each get $50: ';
-const ES = 'Acabo de reservar mi lugar fundador con Tidy (casa, grama y carro en una sola membresía). Usa mi enlace y cada uno recibe $50: ';
+const EN = 'I just booked my Tidy as a Founding Home (house, lawn and car care on one membership). Use my link and we each get $50: ';
+const ES = 'Acabo de reservar mi Tidy como Hogar Fundador (casa, grama y carro en una sola membresía). Usa mi enlace y cada uno recibe $50: ';
 
 describe('Referral push', () => {
   it('keeps the server copy identical to the browser copy', () => {
