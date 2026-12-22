@@ -1,4 +1,8 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
+import heroVideo from "@/assets/service-heroes/hero-cleaning.mp4";
+import heroVideoMobile from "@/assets/service-heroes/hero-cleaning-mobile.mp4";
+import heroPoster from "@/assets/service-heroes/hero-cleaning-poster.webp";
+import heroPosterMobile from "@/assets/service-heroes/hero-cleaning-poster-mobile.webp";
 import heroDesktopAsset from "@/assets/brand/cleaning-kitchen-desktop-1600.jpg.asset.json";
 import heroDesktopWebp from "@/assets/brand/cleaning-kitchen-desktop-1920.webp.asset.json";
 import heroMobileAsset from "@/assets/brand/cleaning-kitchen-mobile-1080.webp.asset.json";
@@ -30,7 +34,11 @@ const config: ServiceLandingConfig = {
   heroImageMobile: heroMobileAsset.url,
   heroDimensions: [1600, 900],
   heroMobileDimensions: [1080, 1350],
-  heroAlt: "A bright white kitchen with clear counters",
+  heroAlt: "A bright, calm living room with a cream sofa",
+  heroVideo,
+  heroVideoMobile,
+  heroVideoPoster: heroPoster,
+  heroVideoPosterMobile: heroPosterMobile,
   plans: [
     {
       name: "Monthly",
