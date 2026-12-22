@@ -138,7 +138,7 @@
       // waits on the logo splash. The page swaps it out the moment it mounts (clearFoundingShell).
       (function(){try{
         if(location.pathname!=='/founding')return;
-        try{var fq=new URLSearchParams(location.search).get('fv'),fs=sessionStorage.getItem('tidy.fv'),TEST=false;window.__tidyFV=fq==='a'||fq==='b'?fq:fs==='a'||fs==='b'?fs:(TEST&&Math.random()<.5?'b':'a');sessionStorage.setItem('tidy.fv',window.__tidyFV)}catch(e){window.__tidyFV='a'}
+        try{var fq=new URLSearchParams(location.search).get('fv'),ARM='b';window.__tidyFV=fq==='a'||fq==='b'?fq:ARM;sessionStorage.setItem('tidy.fv',window.__tidyFV)}catch(e){window.__tidyFV='b'}
         if(!matchMedia('(max-width:1023px)').matches||document.getElementById('tidy-ad-first'))return;
         var q=new URLSearchParams(location.search),saved=null;try{saved=JSON.parse(sessionStorage.getItem('tidy.founding.v1')||'null')}catch(e){}
         if((saved&&saved.step&&saved.step!=='zip')||['cad','cs','ls','ds','lead','preview'].some(function(k){return q.has(k)})||q.get('size')==='custom')return;

@@ -25,7 +25,7 @@ describe("founding first screen without the splash", () => {
 
 describe("price-forward test switch", () => {
   it("index.html and the page use the same on/off switch", async () => {
-    const { FOUNDING_PRICE_TEST } = await import("@/lib/foundingVariant");
-    expect(readFileSync("index.html", "utf8")).toContain(`TEST=${FOUNDING_PRICE_TEST}`);
+    const { FOUNDING_DEFAULT_ARM } = await import("@/lib/foundingVariant");
+    expect(readFileSync("index.html", "utf8")).toContain(`ARM='${FOUNDING_DEFAULT_ARM}'`);
   });
 });

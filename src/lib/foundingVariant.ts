@@ -1,21 +1,21 @@
 /**
- * /founding first-screen test (P2, owner-approved plan Dec 22). index.html assigns the arm once per
- * session (sessionStorage "tidy.fv") so the instant first screen and the page agree; ?fv=a|b forces one.
- * While FOUNDING_PRICE_TEST is false every visitor gets "a" (the current page) unless ?fv=b is in the link.
+ * /founding first screen (P2). Owner, Dec 22: "just run B" — every visitor gets the price-forward
+ * screen ("b"); no split. ?fv=a still shows the previous screen for comparison. index.html sets the
+ * same value before the instant first screen paints.
  */
-export const FOUNDING_PRICE_TEST = false;
+export const FOUNDING_PRICE_TEST = false; // no 50/50 split
+export const FOUNDING_DEFAULT_ARM = "b" as const;
 export type FoundingArm = "a" | "b";
 export function foundingVariant(): FoundingArm {
   if (typeof window === "undefined") return "a";
   const w = window as unknown as { __tidyFV?: string };
   if (w.__tidyFV === "a" || w.__tidyFV === "b") return w.__tidyFV;
-  let arm: FoundingArm = "a";
+  let arm: FoundingArm = FOUNDING_DEFAULT_ARM;
   try {
     const forced = new URLSearchParams(location.search).get("fv");
-    const saved = sessionStorage.getItem("tidy.fv");
-    arm = forced === "a" || forced === "b" ? forced : saved === "a" || saved === "b" ? saved : FOUNDING_PRICE_TEST && Math.random() < 0.5 ? "b" : "a";
+    arm = forced === "a" || forced === "b" ? forced : FOUNDING_DEFAULT_ARM;
     sessionStorage.setItem("tidy.fv", arm);
-  } catch { /* private mode: stays "a" */ }
+  } catch { /* private mode: default arm */ }
   w.__tidyFV = arm;
   return arm;
 }
