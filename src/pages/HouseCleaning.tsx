@@ -1,4 +1,6 @@
 import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/ServiceLandingPage";
+import heroVideoMobile from "@/assets/service-heroes/m-cleaning.mp4";
+import heroVideoPosterMobile from "@/assets/service-heroes/m-cleaning-poster.webp";
 import heroDesktopAsset from "@/assets/brand/cleaning-kitchen-desktop-1600.jpg.asset.json";
 import heroDesktopWebp from "@/assets/brand/cleaning-kitchen-desktop-1920.webp.asset.json";
 import heroMobileAsset from "@/assets/brand/cleaning-kitchen-mobile-1080.webp.asset.json";
@@ -30,6 +32,8 @@ const config: ServiceLandingConfig = {
   heroImageMobile: heroMobileAsset.url,
   heroDimensions: [1600, 900],
   heroMobileDimensions: [1080, 1350],
+  heroVideoMobile,
+  heroVideoPosterMobile,
   heroAlt: "A bright white kitchen with clear counters",
   plans: [
     {

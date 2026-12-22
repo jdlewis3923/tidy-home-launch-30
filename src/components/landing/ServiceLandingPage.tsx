@@ -1,7 +1,7 @@
 import { ScopeSummary } from "@/components/scope/ServiceScope";
 import { groupsFor, GROUP_SCOPES, SCOPE_HEADLINE, useServiceScope, txt } from "@/lib/serviceScope";
 import { Link } from "react-router-dom";
-import { Check, MapPin, Sparkles, ShieldCheck, BadgeCheck, Camera, Clock3, LockKeyhole, Star } from "lucide-react";
+import { Check, Sparkles, ShieldCheck, BadgeCheck, Camera, Clock3, Star, UserRound } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SeoHead, { SeoService } from "@/components/landing/SeoHead";
@@ -26,11 +26,25 @@ import CleaningPriceMenu from '@/components/CleaningPriceMenu';
 import DeepCleanCard from '@/components/DeepCleanCard';
 import FullDetailCard from '@/components/FullDetailCard';
 import { HelpCompare, AfterReserve, ConciergeLine, ReviewExcerptRow, BrandTrustBar } from "@/components/trust/SiteTrust";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CarWaitlist, { CarWaitlistForm } from "@/components/CarWaitlist";
 import { carPriorityConfig, CAR_PRICING_LATER, CAR_PRICING_LATER_SUB } from "@/lib/carPriority";
 import { FIRST_VISITS_LINE, CAR_CHIP, CAR_LATER, fromPriceDetail } from "@/lib/foundingTrust";
 import { useCarBooking } from "@/hooks/useCarBooking";
+import "@/styles/founding-flow.css";
+import "@/styles/service-flow.css";
+import cloudA from "@/assets/founding-objects/cloud-a.webp";
+import cloudB from "@/assets/founding-objects/cloud-b.webp";
+import teamHouse from "@/assets/founding-objects/team-house.webp";
+import teamLawn from "@/assets/founding-objects/team-lawn.webp";
+import teamCar from "@/assets/founding-objects/team-car.webp";
+
+const HERO_WORD = {
+  "house-cleaning": { en: "Home", es: "Hogar" },
+  "lawn-care": { en: "Lawn", es: "Grama" },
+  "car-detailing": { en: "Car", es: "Carro" },
+} as const;
+const TEAM_PHOTO = { "house-cleaning": teamHouse, "lawn-care": teamLawn, "car-detailing": teamCar } as const;
 
 export interface PlanTier {
   name: string;
@@ -95,6 +109,11 @@ export interface ServiceLandingConfig {
   /** Intrinsic pixel size of heroImageMobile. */
   heroMobileDimensions?: [number, number];
   heroAlt: string;
+  /** Phone-only looping hero video (muted) and its first frame. Desktop keeps the full-size photo. */
+  heroVideoMobile?: string;
+  heroVideoPosterMobile?: string;
+  /** Share image for link previews when the hero is a webp or video. */
+  ogImage?: string;
   plans: PlanTier[];
   included: string[];
   /** Optional line listing paid add-ons, shown under the included list. */
@@ -224,14 +243,25 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   };
 
   const heroCta = ctaForPlan(undefined, "hero");
+  // Phones only: the hero video is cut for a phone screen; desktop never downloads it.
+  const [mobileVideo, setMobileVideo] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const phone = window.matchMedia("(max-width: 767px)");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMobileVideo(phone.matches && !still.matches);
+    update();
+    phone.addEventListener?.("change", update);
+    return () => phone.removeEventListener?.("change", update);
+  }, []);
 
   return (
-    <div className="art min-h-screen bg-background flex flex-col">
+    <div className="art sf min-h-screen bg-background flex flex-col">
       <SeoHead
         {...config.seo}
         title={t(config.seo.title)}
         description={t(config.seo.description)}
-        ogImage={config.heroImage}
+        ogImage={config.ogImage ?? config.heroImage}
         /* Built from the same array the FAQ section renders — cannot drift. */
         faqs={faqs}
         breadcrumb={[
@@ -247,90 +277,56 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
         ctaLabel={config.ctaPrimaryLabel}
       />
 
-      {/* HERO */}
-      <section className="service-showcase-hero relative min-h-[calc(100svh-1rem)] flex pt-24 overflow-hidden">
-        {/*
-          One <picture>: WebP first with a jpg fallback, the portrait mobile crop
-          below the 768px phone breakpoint, intrinsic width/height to stop layout
-          shift, and fetchpriority=high because this is the LCP element.
-        */}
-        <picture>
-          {config.heroImageMobile && (
-            <>
-              {config.heroImageMobileWebp && (
-                <source media="(max-width: 767px)" srcSet={config.heroImageMobileWebp} type="image/webp" />
+      {/* HERO — the video plays behind a fixed word; phones get the portrait video, desktop the full photo */}
+      <section className="sh" data-testid="service-hero">
+        <div className="sh-media">
+          {mobileVideo && config.heroVideoMobile ? (
+            <video className="sh-video" src={config.heroVideoMobile} poster={config.heroVideoPosterMobile} autoPlay muted loop playsInline preload="auto" aria-label={config.heroAlt} />
+          ) : (
+            <picture>
+              {config.heroImageMobile && (
+                <>
+                  {config.heroImageMobileWebp && <source media="(max-width: 767px)" srcSet={config.heroImageMobileWebp} type="image/webp" />}
+                  <source media="(max-width: 767px)" srcSet={config.heroImageMobile} />
+                </>
               )}
-              <source media="(max-width: 767px)" srcSet={config.heroImageMobile} />
-            </>
+              {config.heroImageWebp && <source srcSet={config.heroImageWebp} type="image/webp" />}
+              <img data-brand-edit="true" src={config.heroImage} alt={config.heroAlt} className="sh-img"
+                width={config.heroDimensions?.[0] ?? 1600} height={config.heroDimensions?.[1] ?? 900}
+                loading="eager" fetchPriority="high" decoding="async" />
+            </picture>
           )}
-          {config.heroImageWebp && <source srcSet={config.heroImageWebp} type="image/webp" />}
-          <img data-brand-edit="true"
-            src={config.heroImage}
-            alt={config.heroAlt}
-            className="absolute inset-0 w-full h-full object-cover"
-            width={config.heroDimensions?.[0] ?? 1600}
-            height={config.heroDimensions?.[1] ?? 900}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </picture>
+          <div className="sh-fade" aria-hidden="true" />
+          <p className="sh-word" aria-hidden="true">{HERO_WORD[config.serviceSlug][lang]}</p>
+        </div>
 
-        <div className="absolute inset-0 service-editorial-scrim" />
-
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-12 md:pt-16 pb-36 md:pb-40 flex items-start">
-          <div className="max-w-xl text-left">
-            <span className="text-xs md:text-sm uppercase tracking-[0.28em] text-gold font-bold">{t(config.eyebrow)}</span>
-            {carLater && <span data-testid="service-car-chip" className="ml-3 inline-block rounded-full border border-primary-foreground/40 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground/85">{CAR_CHIP[lang]} · {CAR_LATER[lang].toLowerCase()}</span>}
-            <h1 className="service-hero-headline mt-4 text-[2.6rem] sm:text-5xl lg:text-6xl font-extrabold text-primary-foreground leading-[0.98] text-balance">
-              {t(config.h1)}
-            </h1>
-            <p className="mt-4 text-lg md:text-xl font-medium text-primary-foreground/85 max-w-lg leading-snug">
-              {t(config.subhead)}
-            </p>
-
-            <div className="mt-6 grid grid-cols-3 gap-2 md:gap-4 text-primary-foreground">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="service-trust-icon"><MapPin className="w-5 h-5 text-gold" /></span>
-                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("Serving")}<br />33156 · 33183 · 33186</span>
-              </div>
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="service-trust-icon"><ShieldCheck className="w-5 h-5" /></span>
-                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("Background-checked Tidy Pros")}</span>
-              </div>
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="service-trust-icon"><Star className="w-5 h-5 fill-gold text-gold" /></span>
-                <span className="text-[11px] md:text-sm font-semibold leading-tight">{t("The same Tidy Pro for each service, every visit")}</span>
-              </div>
+        <div className="sh-body">
+          <div className="sh-inner">
+            <h1 className="sr-only">{t(config.h1)}</h1>
+            <div className="sh-left">
+              {carLater && <span data-testid="service-car-chip" className="sh-chip">{CAR_CHIP[lang]} · {CAR_LATER[lang].toLowerCase()}</span>}
+              <p className="sh-sub">{t(config.subhead)}</p>
+              {carLater ? <p className="sh-price" data-testid="car-pricing-later">{CAR_PRICING_LATER[lang]}</p> : <p className="sh-price">
+                {t("From")} <strong>{config.priceAnchor.replace(/^From\s*/i, "").replace(/(?:\s+a month|\/mo)$/i, "")}</strong>
+                <span>{lang === "es" ? "/mes" : "/mo"}</span>
+              </p>}
+              {lead && <p className="sh-detail" data-testid="service-from-detail">{fromPriceDetail(lead, lang)}</p>}
             </div>
-
-            {carLater ? <p className="mt-7 text-xl md:text-2xl font-semibold text-primary-foreground" data-testid="car-pricing-later">{CAR_PRICING_LATER[lang]}</p> : <p className="mt-7 text-xl md:text-2xl font-semibold text-primary-foreground">
-              {t("From")} <strong className="text-3xl md:text-4xl text-gold">{config.priceAnchor.replace(/^From\s*/i, "").replace(/(?:\s+a month|\/mo)$/i, "")}</strong>{" "}
-              <span>{config.priceAnchor.toLowerCase().includes("month") ? t("a month") : t("/mo")}</span>
-            </p>}
-            {lead && <p className="mt-1 text-sm text-primary-foreground/85" data-testid="service-from-detail">{fromPriceDetail(lead, lang)}</p>}
-            <div className="mt-3 max-w-md">
-              <Link
-                to={heroCta.to}
-                onClick={heroCta.onClick}
-                className="cta-arrow cta-press flex w-full items-center justify-center animate-pulse-gold bg-gold hover:bg-gold/90 text-gold-foreground font-bold text-lg px-7 py-4 rounded-xl transition-colors"
-              >
-                {t(config.ctaPrimaryLabel ?? "Book my Tidy")} <span className="arrow ml-1">→</span>
+            <div className="sh-right">
+              <Link to={heroCta.to} onClick={heroCta.onClick} className="sh-cta cta-press">
+                {t(config.ctaPrimaryLabel ?? "Book my Tidy")} <span aria-hidden="true">→</span>
               </Link>
-              <p className={`mt-2 text-[11px] md:text-xs text-primary-foreground/85 ${lead ? "" : "whitespace-nowrap"}`}>
-                {t("No card, no account")}{lead ? ` · ${FIRST_VISITS_LINE[lang]}` : carVisitsLine(launchCfg, lang) ? ` · ${carVisitsLine(launchCfg, lang)}` : ""}
-              </p>
+              <p className="sh-fine">{lang === "es" ? "$0 hoy. Sin tarjeta. Sin cuenta." : "$0 today. No card. No account."}<br />Pinecrest · Kendall · Kendall West</p>
             </div>
           </div>
         </div>
 
-        <div className="absolute z-20 bottom-5 md:bottom-7 left-4 right-4 max-w-6xl md:mx-auto service-benefit-bar">
-          <div><span className="service-benefit-icon"><Camera /></span><strong>{t("Photo-verified visits")}</strong></div>
-          <div><span className="service-benefit-icon"><Clock3 /></span><strong>{t("48-hour guarantee")}</strong></div>
-          <div><span className="service-benefit-icon"><LockKeyhole /></span><strong>{t("Locked monthly price")}</strong></div>
+        <div className="sh-trust">
+          <div><ShieldCheck /><strong>{lang === "es" ? "Pros con verificación de antecedentes" : "Background-checked Tidy Pros"}</strong></div>
+          <div><UserRound /><strong>{lang === "es" ? "El mismo Tidy Pro en cada visita" : "Same Tidy Pro every visit"}</strong></div>
+          <div><Clock3 /><strong>{lang === "es" ? "Garantía de 48 horas" : "48-hour guarantee"}</strong></div>
         </div>
       </section>
-
       {/* SYSTEM BRIDGE — confirms intent then expands into Tidy's full-home system */}
       {config.systemBridge && (
         <section className="bg-section-alt border-y border-border/60 py-6 px-4">
@@ -342,6 +338,22 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
 
       {/* INFINITE TICKER (mirrors homepage energy) */}
       <LandingTicker />
+
+      {/* YOUR PRO — the same uniformed Pro, every visit */}
+      <section className="sf-pro" data-testid="service-pro-band">
+        <Reveal className="sf-pro-inner">
+          <figure className="sf-pro-photo"><img src={TEAM_PHOTO[config.serviceSlug]} alt={lang === "es" ? "Un Tidy Pro con uniforme" : "A uniformed Tidy Pro"} width={720} height={900} loading="lazy" decoding="async" /></figure>
+          <div className="sf-pro-copy">
+            <p className="sf-kick">{lang === "es" ? "TU TIDY PRO" : "YOUR TIDY PRO"}</p>
+            <h2 className="sf-pro-h">{lang === "es" ? <>El mismo Pro.<br /><span>En cada visita.</span></> : <>Same Pro.<br /><span>Every visit.</span></>}</h2>
+            <ul className="sf-pro-points">
+              <li><span><ShieldCheck /></span>{lang === "es" ? "Uniformado, asegurado y con verificación de antecedentes." : "Uniformed, insured and background-checked."}</li>
+              <li><span><Star /></span>{lang === "es" ? "Conoce tu hogar y cómo te gusta." : "Knows your home and how you like it."}</li>
+              <li><span><Camera /></span>{lang === "es" ? "Un reporte con fotos después de cada visita." : "A photo report after every visit."}</li>
+            </ul>
+          </div>
+        </Reveal>
+      </section>
 
       {/* WHAT'S INCLUDED — read from service_scope */}
       {(["cleaning", "lawn", "detailing"] as string[]).includes(config.signupServiceParam) && (
@@ -385,7 +397,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
               return (
                 <Reveal key={`${p.planSlug}-${p.name}`} delay={i * 80}>
                   <div
-                    className={`relative overflow-hidden bg-card border rounded-xl p-6 h-full flex flex-col hover-lift transition-transform ${
+                    className={`sf-plan relative overflow-hidden bg-card border rounded-xl p-6 h-full flex flex-col hover-lift transition-transform ${
                       p.highlighted
                         ? "border-2 border-primary shadow-[0_0_28px_-8px_hsl(var(--primary)/0.3)] md:scale-[1.04] md:-my-1 z-10"
                         : ""
@@ -465,7 +477,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           </Reveal>
 
           <Reveal>
-            <ul className="grid sm:grid-cols-2 gap-3 bg-card border rounded-xl p-6">
+            <ul className="sf-included grid sm:grid-cols-2 gap-3 bg-card border rounded-xl p-6">
               {includedRows.map((row) => (
                 <li key={row.id} className="flex items-start gap-2 text-sm text-foreground/85">
                   <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
@@ -522,7 +534,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           <div className="hidden md:grid md:grid-cols-3 gap-6">
             {config.trustCards.map((card, i) => (
               <Reveal key={card.title} delay={i * 80}>
-                <div className="bg-card border rounded-xl p-6 h-full flex flex-col hover-lift">
+                <div className="sf-why bg-card border rounded-xl p-6 h-full flex flex-col hover-lift">
                   <h3 className="text-sm font-semibold text-foreground mb-2">{t(card.title)}</h3>
                   <p className="text-sm text-text-mid flex-1">{t(card.body)}</p>
                 </div>
@@ -570,6 +582,11 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
         trackingId={`lp_${config.serviceSlug}_final`}
         service={config.signupServiceParam}
       />
+
+      <div className="ff-end sf-end">
+        <div className="ff-end-clouds" aria-hidden="true"><img src={cloudA} alt="" /><img src={cloudB} alt="" /></div>
+        <p className="fh4-end">{lang === "es" ? <>Más vida. <span>Menos tareas.</span></> : <>More life. <span>Less chores.</span></>}</p>
+      </div>
 
       <Footer />
     </div>
