@@ -31,8 +31,8 @@ describe("membership card rules", () => {
     expect(stepTitle("sizes", "en", true).join("")).toBe("Your lawn, to scale");
     expect(stepTitle("sizes", "en", true, true).join("")).toBe("Your car");
     expect(stepTitle("price", "en").join("")).toBe("Your membership");
-    expect(stepTitle("reserve", "en").join("")).toBe("Claim your spot");
-    expect(stepTitle("reserve", "es")[1]).toBe("Asegura");
+    expect(stepTitle("reserve", "en").join("")).toBe("Book your Tidy");
+    expect(stepTitle("reserve", "es")[1]).toBe("Reserva");
   });
   it("only shows a saving chip when there is a saving", () => {
     expect(savingChip(0, "en")).toBeNull();

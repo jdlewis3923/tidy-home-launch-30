@@ -425,7 +425,7 @@ const Neighbor = () => {
           <div className="mx-auto max-w-2xl">
             <h2 className="text-[28px] font-extrabold leading-tight text-[#0F1729] md:text-4xl">
               {neighborhood
-                ? `${t("Claim your spot in")} ${neighborhood}.`
+                ? `${t("Book your Tidy in")} ${neighborhood}.`
                 : t("See your price — 60 seconds")}
             </h2>
             <p className="mt-3 text-[17px] text-[#0F1729]/70">

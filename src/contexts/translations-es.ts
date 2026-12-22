@@ -1480,6 +1480,7 @@ const translations: Record<string, string> = {
   "Hand wash, wheels, glass and interior wipe-down in your driveway.":
     "Lavado a mano, ruedas, cristales e interior limpiado en tu entrada.",
   "Claim your spot in": "Reserva tu lugar en",
+  "Book your Tidy in": "Reserva tu Tidy en",
   "What a founding neighbor gets": "Lo que recibe un vecino fundador",
   "Where plans start": "Desde dónde empiezan los planes",
   "per visit, size 1": "por visita, tamaño 1",
