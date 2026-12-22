@@ -29,7 +29,7 @@ describe('Referral push', () => {
   });
   it('adds the share link after the approved booking text', () => {
     const en = reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, 'TIDY-AB12C');
-    expect(en.startsWith("Hi Maria! You're booked with Tidy. Tidy Customer Care will text you to confirm your first visit day. $0 today, no card. Questions: (786) 829-1141. Tidy Home Concierge Customer Service\n\n")).toBe(true);
+    expect(en.startsWith("Hi Maria! You're booked with Tidy. We schedule first visits in the order members book, and Tidy Customer Care will text you to confirm your day before anything is charged. $0 today, no card. Questions: (786) 829-1141. Tidy Home Concierge Customer Service\n\n")).toBe(true);
     expect(en).toContain(`${EN}jointidy.co/r/TIDY-AB12C`);
     expect(en).toContain('Questions: (786) 829-1141');
     expect(isGsm(en)).toBe(true);

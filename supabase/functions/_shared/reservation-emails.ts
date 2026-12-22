@@ -73,8 +73,8 @@ function reservationConfirmSmsPartner(first: string, cfg: LaunchConfig, services
 }
 function reservationConfirmSmsBase(first: string, _cfg: LaunchConfig, _services: string[], lang: 'en' | 'es' = 'en') {
   return lang === 'es'
-    ? `¡Hola ${first}! Ya estás reservado con Tidy. Tidy Customer Care te escribirá para confirmar el día de tu primera visita. $0 hoy, sin tarjeta. Preguntas: (786) 829-1141. ${TEXT_SIGN.es}`
-    : `Hi ${first}! You're booked with Tidy. Tidy Customer Care will text you to confirm your first visit day. $0 today, no card. Questions: (786) 829-1141. ${TEXT_SIGN.en}`;
+    ? `¡Hola ${first}! Ya estás reservado con Tidy. Programamos las primeras visitas en el orden en que los miembros reservan, y Tidy Customer Care te escribirá para confirmar tu día antes de cobrar nada. $0 hoy, sin tarjeta. Preguntas: (786) 829-1141. ${TEXT_SIGN.es}`
+    : `Hi ${first}! You're booked with Tidy. We schedule first visits in the order members book, and Tidy Customer Care will text you to confirm your day before anything is charged. $0 today, no card. Questions: (786) 829-1141. ${TEXT_SIGN.en}`;
 }
 
 const DAY_ES: Record<string, string> = { Monday: 'lunes', Tuesday: 'martes', Wednesday: 'miércoles', Thursday: 'jueves', Friday: 'viernes', Saturday: 'sábado' };
