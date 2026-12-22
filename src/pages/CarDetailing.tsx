@@ -2,6 +2,8 @@ import ServiceLandingPage, { ServiceLandingConfig } from "@/components/landing/S
 import carDesktop from "@/assets/service-heroes/car-desktop.webp";
 import heroVideoMobile from "@/assets/service-heroes/m-car.mp4";
 import heroVideoPosterMobile from "@/assets/service-heroes/m-car-poster.webp";
+import heroVideoDesktop from "@/assets/service-heroes/d-car.mp4";
+import heroVideoPosterDesktop from "@/assets/service-heroes/d-car-poster.webp";
 import heroMobileAsset from "@/assets/brand/car-driveway-mobile-1080.webp.asset.json";
 
 
@@ -25,6 +27,8 @@ export const carDetailingConfig: ServiceLandingConfig = {
   heroMobileDimensions: [1080, 1350],
   heroVideoMobile,
   heroVideoPosterMobile,
+  heroVideoDesktop,
+  heroVideoPosterDesktop,
   heroAlt: "A dark SUV in the driveway of a palm-lined Florida home",
   plans: [
     // Each card is one vehicle size, so the price is exact — no "From" here.

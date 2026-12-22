@@ -112,6 +112,9 @@ export interface ServiceLandingConfig {
   /** Phone-only looping hero video (muted) and its first frame. Desktop keeps the full-size photo. */
   heroVideoMobile?: string;
   heroVideoPosterMobile?: string;
+  /** Desktop hero video — 4K only (3840 wide), never upscaled — and its first frame. */
+  heroVideoDesktop?: string;
+  heroVideoPosterDesktop?: string;
   /** Share image for link previews when the hero is a webp or video. */
   ogImage?: string;
   plans: PlanTier[];
@@ -243,13 +246,13 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
   };
 
   const heroCta = ctaForPlan(undefined, "hero");
-  // Phones only: the hero video is cut for a phone screen; desktop never downloads it.
-  const [mobileVideo, setMobileVideo] = useState(false);
+  // Phones get the phone cut, desktop the 4K file; each screen downloads only its own.
+  const [heroMode, setHeroMode] = useState<"phone" | "desktop" | "still">("still");
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const phone = window.matchMedia("(max-width: 767px)");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setMobileVideo(phone.matches && !still.matches);
+    const update = () => setHeroMode(still.matches ? "still" : phone.matches ? "phone" : "desktop");
     update();
     phone.addEventListener?.("change", update);
     return () => phone.removeEventListener?.("change", update);
@@ -277,11 +280,13 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
         ctaLabel={config.ctaPrimaryLabel}
       />
 
-      {/* HERO — the video plays behind a fixed word; phones get the portrait video, desktop the full photo */}
+      {/* HERO — the video plays behind a fixed word; phones get the square phone cut, desktop the 4K file */}
       <section className="sh" data-testid="service-hero">
         <div className="sh-media">
-          {mobileVideo && config.heroVideoMobile ? (
-            <video className="sh-video" src={config.heroVideoMobile} poster={config.heroVideoPosterMobile} autoPlay muted loop playsInline preload="auto" aria-label={config.heroAlt} />
+          {heroMode === "phone" && config.heroVideoMobile ? (
+            <video key="phone" className="sh-video" src={config.heroVideoMobile} poster={config.heroVideoPosterMobile} autoPlay muted loop playsInline preload="auto" aria-label={config.heroAlt} />
+          ) : heroMode === "desktop" && config.heroVideoDesktop ? (
+            <video key="desktop" className="sh-video" src={config.heroVideoDesktop} poster={config.heroVideoPosterDesktop} autoPlay muted loop playsInline preload="auto" aria-label={config.heroAlt} />
           ) : (
             <picture>
               {config.heroVideoPosterMobile ? <source media="(max-width: 767px)" srcSet={config.heroVideoPosterMobile} /> : config.heroImageMobile && (
