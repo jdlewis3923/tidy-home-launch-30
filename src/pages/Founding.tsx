@@ -642,7 +642,7 @@ export default function Founding() {
     let { data, error } = await supabase.functions.invoke("reservation-submit", { body });
     const statusOf = (e: unknown) => (e as { context?: Response } | null)?.context?.status ?? 0;
     if (error && !(statusOf(error) >= 400 && statusOf(error) < 500)) {
-      track("submit_retry", { status: statusOf(error) });
+      track("submit_retry", { outcome: `HTTP ${statusOf(error) || "network"}` });
       await new Promise((r) => setTimeout(r, 1500));
       ({ data, error } = await supabase.functions.invoke("reservation-submit", { body }));
     }
@@ -652,7 +652,8 @@ export default function Founding() {
       const refused = data ?? await (error as { context?: Response } | null)?.context?.clone?.().json?.().catch(() => null);
       if (refused?.error === "day_not_offered") { track("submit_failed", { reason: "day_not_offered" }); set({ day: "" }); void booking.refetch(); setErr(BOOKING_STEP.dayGone[lang]); return; }
       // Keep the server's own reason so a failed booking can be diagnosed without function logs.
-      track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120), status: statusOf(error), code: String(refused?.error ?? "").slice(0, 60), field: refused?.details ? Object.keys(refused.details).join(",").slice(0, 80) : refused?.missing ? String(refused.missing).slice(0, 80) : "" });
+      // founding_events keeps only allow-listed detail keys, so the server's code and HTTP status ride in `reason`.
+      track("submit_failed", { reason: `${String(refused?.error ?? (error as Error)?.message ?? data?.error ?? "not ok").slice(0, 100)} · HTTP ${statusOf(error) || "?"}`, field: refused?.details ? Object.keys(refused.details).join(",").slice(0, 80) : refused?.missing ? String(refused.missing).slice(0, 80) : "" });
       setErr(language === "es" ? "No pudimos guardar tu reserva. Inténtalo otra vez, o llama o escribe a Tidy Customer Care al (786) 829-1141 y te reservamos." : "We couldn't save your booking. Try again, or call or text Tidy Customer Care at (786) 829-1141 and we'll book you."); return;
     }
     setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null, carListed: Array.isArray(data.waitlist) && data.waitlist.includes("detailing") });
