@@ -11,6 +11,7 @@ import { captureUtmFromUrl } from "@/lib/utm";
 import { captureLandingSourceFromUrl } from "@/lib/landing-source";
 import { usePageViewTracking } from "@/hooks/usePageViewTracking";
 import RouteFallback from "@/components/RouteFallback";
+import { clearFoundingShell } from "@/lib/adFirstShell";
 import SiteMotion from '@/components/motion/SiteMotion';
 import { MetaPixel } from "@/components/marketing/MetaPixel";
 import ChatbotMount from "@/components/chatbot/ChatbotMount";
@@ -227,6 +228,7 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
     });
     return () => { cancelled = true; };
   }, [previewChecked]);
+  useEffect(() => { if (!location.pathname.startsWith("/founding")) clearFoundingShell(); }, [location.pathname]);
   const isWhitelisted =
     publicProcessPathOpen(location.pathname) ||
     location.pathname === "/onboarding" || location.pathname.startsWith("/onboarding/") ||
@@ -238,10 +240,15 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
   // A signed-in member needs no site-wide visibility read before their own screens.
   const memberPath = MEMBER_OPEN_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
   if (memberPath && signedIn && memberPathOpen(location.pathname, signedIn)) return <>{children}</>;
+  const onFounding = location.pathname.startsWith("/founding");
+  // The founding page renders while the site-live and visibility reads are in flight (P1, Dec 22): its first
+  // screen never waits on them. A closed page still falls through to the gate below once they answer, and the
+  // reservation itself is checked server side.
+  if (onFounding && previewChecked && (isLoading || vis.isLoading)) return <>{children}</>;
   if (isLoading || vis.isLoading || !previewChecked) return <RouteFallback />;
   if (memberPath && signedIn === null) return <RouteFallback />;
   const pageOn = pageAllowed(location.pathname, isLive, vis.data, vis.isError);
-  if (location.pathname.startsWith("/founding")) return pageOn || hasPreview ? <>{children}</> : <AdminSiteGate>{children}</AdminSiteGate>;
+  if (onFounding) return pageOn || hasPreview ? <>{children}</> : <AdminSiteGate>{children}</AdminSiteGate>;
   // The live site does not need an auth request before every page can render.
   if (pageOn || hasPreview || isWhitelisted) return <>{children}</>;
   return <AdminSiteGate>{children}</AdminSiteGate>;

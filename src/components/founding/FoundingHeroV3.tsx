@@ -7,7 +7,8 @@ import { FOUNDING_OFFER_V2_COPY } from "@/lib/foundingOffer";
 import houseImg from "@/assets/founding-objects/house-v2.webp";
 import lawnImg from "@/assets/founding-objects/lawn-v2.webp";
 import carImg from "@/assets/founding-objects/car-v2.webp";
-import skyImg from "@/assets/founding-objects/sky.webp";
+// Served from /public so index.html can preload and paint the same file before the app loads.
+const skyImg = "/founding-sky.webp";
 import cloudA from "@/assets/founding-objects/cloud-a.webp";
 import cloudB from "@/assets/founding-objects/cloud-b.webp";
 import SkyBirds from "@/components/brand/SkyBirds";

@@ -36,12 +36,16 @@ function flush(keepalive = false) {
   if (queue.length) flush(keepalive);
 }
 
+/** Sent at once: failures, exits, and the first-screen milestones a visitor who closes the app would otherwise lose. */
+const SEND_NOW = new Set(["js_error", "submit_failed", "price_fallback", "page_leave", "referral_share_click", "call_tap", "text_tap", "hold_price_saved", "reserve_submit_error", "first_screen", "alive", "web_vitals", "hero_zip_tap", "submit_attempt", "submit_retry", "booking_persisted"]);
+const KEEPALIVE = new Set(["page_leave", "referral_share_click", "call_tap", "text_tap", "web_vitals", "alive"]);
+
 export function track(event: string, detail: Record<string, unknown> = {}, ms: number | null = null, stepOverride?: string) {
   if (!ctx || isInternalDevice()) return; // owner devices write no funnel rows
   queue.push({ session_id: ctx.session, event, step: (stepOverride ?? ctx.step)?.slice(0, 40) || null, src: ctx.src, zip: ctx.zip, lang: ctx.lang, detail, ms: ms == null ? null : Math.round(ms), user_agent: navigator.userAgent.slice(0, 300) });
   // A share tap opens Messages or WhatsApp and a call tap opens the dialer; both can leave the page, so they are sent at once.
-  if (event === "js_error" || event === "submit_failed" || event === "price_fallback" || event === "page_leave" || event === "referral_share_click" || event === "call_tap" || event === "text_tap" || event === "hold_price_saved" || event === "reserve_submit_error") flush(event === "page_leave" || event === "referral_share_click" || event === "call_tap");
-  else if (!timer) timer = window.setTimeout(() => flush(), 3000);
+  if (SEND_NOW.has(event)) flush(KEEPALIVE.has(event));
+  else if (!timer) timer = window.setTimeout(() => flush(), performance.now() < 15000 ? 1000 : 3000);
 }
 
 /** Called on every render-relevant change; logs step_leave with time on the previous step. */
@@ -63,6 +67,24 @@ function stepTime(step: string | undefined) {
   if ((step === "services" || step === "sizes") && ms >= 1000) track(`${step}_dwell_ms`, {}, ms, step);
 }
 
+/** Core Web Vitals from the browser, no library: FCP, LCP, CLS and a worst-interaction INP estimate. */
+const vitals = { fcp: null as number | null, lcp: null as number | null, cls: 0, inp: null as number | null };
+let vitalsSent = false;
+function observeVitals() {
+  if (typeof PerformanceObserver === "undefined") return;
+  const on = (type: string, fn: (e: PerformanceEntry) => void, extra: Record<string, unknown> = {}) => {
+    try { new PerformanceObserver((l) => l.getEntries().forEach(fn)).observe({ type, buffered: true, ...extra } as PerformanceObserverInit); } catch { /* unsupported */ }
+  };
+  on("paint", (e) => { if (e.name === "first-contentful-paint") vitals.fcp = Math.round(e.startTime); });
+  on("largest-contentful-paint", (e) => { vitals.lcp = Math.round(e.startTime); });
+  on("layout-shift", (e) => { const x = e as PerformanceEntry & { value: number; hadRecentInput: boolean }; if (!x.hadRecentInput) vitals.cls = Math.round((vitals.cls + x.value) * 1000) / 1000; });
+  on("event", (e) => { vitals.inp = Math.max(vitals.inp ?? 0, Math.round(e.duration)); }, { durationThreshold: 40 });
+}
+function sendVitals() {
+  if (vitalsSent) return; vitalsSent = true;
+  track("web_vitals", { fcp: vitals.fcp, lcp: vitals.lcp, cls: vitals.cls, inp: vitals.inp }, performance.now());
+}
+
 const labelOf = (el: Element) => (el.getAttribute("data-track") || el.getAttribute("aria-label") || (el as HTMLElement).innerText || "").replace(/\s+/g, " ").trim().slice(0, 60);
 const fieldOf = (el: Element) => (el.id || el.getAttribute("name") || "").slice(0, 40);
 
@@ -70,6 +92,13 @@ const fieldOf = (el: Element) => (el.id || el.getAttribute("name") || "").slice(
 export function installFoundingTracker(root: HTMLElement, validity: () => Record<string, boolean>) {
   if (installed) return () => {};
   installed = true; pageAt = Date.now(); stepAt = Date.now();
+  // Clock origin is navigation start (performance.now), not page mount, so time spent before the page
+  // appeared (download, app start, site checks) is counted. shell_ms: when index.html painted the first screen.
+  const w = window as unknown as { __tidyShellAt?: number };
+  observeVitals();
+  requestAnimationFrame(() => track("first_screen", { shell_ms: w.__tidyShellAt != null ? Math.round(w.__tidyShellAt) : null, mount_ms: Math.round(performance.now()), in_app: /FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent) }, performance.now()));
+  // Heartbeats: time on page survives even when the in-app browser closes without a page-hide event.
+  const beats = [3000, 8000, 15000, 30000].map((t) => window.setTimeout(() => { if (document.visibilityState === "visible") track("alive", { nav_ms: Math.round(performance.now()) }, Date.now() - pageAt); if (t === 30000) sendVitals(); }, t));
   const onClick = (e: Event) => {
     const el = (e.target as Element | null)?.closest("button, a, [role=button], [role=radio], [role=checkbox], label, summary");
     if (!el || !root.contains(el) || el.closest("form input, textarea")) return;
@@ -118,7 +147,8 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
     // Left from the ZIP step without ever choosing a ZIP.
     if (ctx?.step === "zip" && !ctx.zip) track("zip_exit", {}, Date.now() - stepAt, "zip");
     stepTime(ctx?.step);
-    track("page_leave", ctx?.step === "reserve" ? { missing } : {}, Date.now() - pageAt);
+    sendVitals();
+    track("page_leave", { ...(ctx?.step === "reserve" ? { missing } : {}), nav_ms: Math.round(performance.now()) }, Date.now() - pageAt);
   };
   root.addEventListener("click", onClick, true);
   root.addEventListener("focusin", onFocus);
@@ -129,6 +159,7 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
   addEventListener("pagehide", onHide);
   return () => {
     installed = false;
+    beats.forEach((b) => clearTimeout(b));
     root.removeEventListener("click", onClick, true); root.removeEventListener("focusin", onFocus); root.removeEventListener("focusout", onBlur);
     removeEventListener("error", onError); removeEventListener("unhandledrejection", onError);
     document.removeEventListener("visibilitychange", onHide); removeEventListener("pagehide", onHide);

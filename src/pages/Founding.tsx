@@ -663,6 +663,7 @@ export default function Founding() {
       track("submit_failed", { reason: `${String(refused?.error ?? (error as Error)?.message ?? data?.error ?? "not ok").slice(0, 100)} · HTTP ${statusOf(error) || "?"}`, field: refused?.details ? Object.keys(refused.details).join(",").slice(0, 80) : refused?.missing ? String(refused.missing).slice(0, 80) : "" });
       setErr(language === "es" ? "No pudimos guardar tu reserva. Inténtalo otra vez, o llama o escribe a Tidy Customer Care al (786) 829-1141 y te reservamos." : "We couldn't save your booking. Try again, or call or text Tidy Customer Care at (786) 829-1141 and we'll book you."); return;
     }
+    track("booking_persisted", { booking_id: data.id ? String(data.id).slice(0, 40) : null, updated: !!data.updated });
     setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null, carListed: Array.isArray(data.waitlist) && data.waitlist.includes("detailing") });
     if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(total), currency: 'USD', content_name: 'Founding reservation', content_category: [...services].sort().join(','), ...metaTags(s.src, language) }, leadEventId(String(data.id)));
     setReservationComplete(true);
