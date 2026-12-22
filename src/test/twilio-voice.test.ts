@@ -36,11 +36,12 @@ describe('answering-service forwarding', () => {
     expect(dialStatusTwiml({ dialCallStatus: 'completed', voiceUrl })).toContain('<Hangup/>');
   });
 
-  it('keeps same-day vs next-business-day callback promises', () => {
+  it('keeps period routing; voicemail promises a text, never a callback', () => {
     expect(voicePeriod(new Date('2026-12-08T13:00:00Z'))).toBe('today');
     expect(voicePeriod(new Date('2026-12-08T23:00:00Z'))).toBe('next_business_day');
     expect(voicePeriod(new Date('2026-12-13T18:00:00Z'))).toBe('next_business_day');
-    expect(dialStatusTwiml({ dialCallStatus: 'failed', voiceUrl, now: new Date('2026-12-08T23:00:00Z') })).toContain('the next business day.');
+    expect(dialStatusTwiml({ dialCallStatus: 'failed', voiceUrl, now: new Date('2026-12-08T23:00:00Z') })).toContain('text you your next steps');
+    expect(dialStatusTwiml({ dialCallStatus: 'failed', voiceUrl, now: new Date('2026-12-08T23:00:00Z') })).not.toContain('call you back');
   });
 });
 

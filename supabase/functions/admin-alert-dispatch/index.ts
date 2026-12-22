@@ -28,6 +28,7 @@ import { paperworkDigest } from '../_shared/paperwork-rules.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
 import { hangerDigestLines, sourceZipDigestLines, type HangerReport, type SourceZipCounts } from '../_shared/hanger-funnel.ts';
 import { foundingDropoffLines, type FoundingDropoff } from '../_shared/founding-dropoff.ts';
+import { adDayFraction, mergePaceConfig, trafficPaceLines } from '../_shared/traffic-pace.ts';
 
 const SITE = 'https://jointidy.co';
 const OWNER_EMAIL = 'hello@jointidy.co';
@@ -227,6 +228,28 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   } else if (dropoff.error) {
     sections.push({ title: 'Founding funnel · last 12h', red: true, items: [{ text: `Funnel report failed: ${dropoff.error.message}`, url: `${SITE}/admin/funnel`, label: 'Open funnel' }] });
   }
+  // Traffic pace (owner ask, 22 Dec 2026): real customers vs what the ad money and the bookings goal say we should have by now.
+  try {
+    const periodDay = edition === 'today' ? addDays(today, -1) : today;
+    const wd = new Date(`${periodDay}T12:00:00Z`).getUTCDay();
+    const monday = addDays(periodDay, -((wd + 6) % 7));
+    const [{ data: paceCfg }, { data: sessions, error: sessErr }, { count: leadCount, error: leadErr }, { count: weekCount, error: weekErr }] = await Promise.all([
+      admin.from('app_settings').select('value').eq('key', 'traffic_pace').maybeSingle(),
+      admin.from('founding_events').select('session_id').gte('created_at', dayStart).lt('created_at', dayEnd).eq('is_test', false).eq('is_bot', false).limit(20000),
+      admin.from('leads').select('*', { count: 'exact', head: true }).gte('created_at', dayStart).lt('created_at', dayEnd),
+      admin.from('reservations').select('*', { count: 'exact', head: true }).eq('is_test_row', false).gte('created_at', etMidnightUtc(monday)).lt('created_at', dayEnd),
+    ]);
+    if (sessErr || leadErr || weekErr) throw new Error(sessErr?.message ?? leadErr?.message ?? weekErr?.message);
+    const cfg = mergePaceConfig(paceCfg?.value);
+    const fraction = edition === 'today' ? 1 : adDayFraction(et().hour, cfg);
+    const weekDays = (Date.parse(`${periodDay}T12:00:00Z`) - Date.parse(`${monday}T12:00:00Z`)) / 864e5 + fraction;
+    const visitors = new Set((sessions ?? []).map((r) => r.session_id).filter(Boolean)).size;
+    const pace = trafficPaceLines(edition === 'today' ? 'Yesterday (full day)' : 'Today through 9 PM', fraction,
+      { visitors, leads: leadCount ?? 0, bookings: reservations, weekBookings: weekCount ?? 0, weekDays }, cfg);
+    sections.unshift({ title: 'Traffic pace · actual vs expected', red: pace.red, items: pace.lines.map((text) => ({ text, url: `${SITE}/admin/funnel`, label: 'Open funnel' })) });
+  } catch (e) {
+    sections.unshift({ title: 'Traffic pace · actual vs expected', red: true, items: [{ text: `Pace report failed: ${(e as Error).message}` }] });
+  }
   const {data:estateReservations,error:estateError}=await admin.from('reservations').select('id,first_name,last_name,zip,cleaning_team_id,cleaning_selected_size,cleaning_verified_size').eq('is_test_row',false).in('status',['reserved','invited']).contains('services',['cleaning']);
   if(estateError)throw new Error(estateError.message);
   const needsTeam=[];
@@ -385,6 +408,7 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
   const {data:paperwork,error:paperworkError}=await admin.from('pro_pay_profiles').select('name,paperwork_complete,is_test');
   if(paperworkError)throw paperworkError;
   sections.push({title:'Paperwork',items:[{text:paperworkDigest(paperwork??[])}]});
+  { const i = sections.findIndex((x) => x.title.startsWith('Traffic pace')); if (i > 0) sections.unshift(...sections.splice(i, 1)); }
   const shown = sections.filter((s) => s.items.length);
   const nothing = edition === 'today' && !mustDo.length && !needsTeam.length;
   const heading = edition === 'today' ? 'Today' : 'Tonight';

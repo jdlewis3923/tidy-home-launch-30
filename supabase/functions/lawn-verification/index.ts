@@ -48,8 +48,8 @@ export function noticeFor(kind: string, r: any, v: any): { subject: string; text
   }
   if (kind === 'quote') {
     const text = es
-      ? `Medimos tu grama desde arriba en unos ${area} pies², más de 12,000 pies². Lo cotizamos a mano y te llamamos antes de cualquier visita. No se cobra nada.`
-      : `We measured your lawn from above at about ${area} sq ft — larger than 12,000 sq ft. We'll quote it by hand and call you before any visit. Nothing is charged.`;
+      ? `Medimos tu grama desde arriba en unos ${area} pies², más de 12,000 pies². Lo cotizamos a mano y te enviamos tu precio por texto antes de cualquier visita. No se cobra nada.`
+      : `We measured your lawn from above at about ${area} sq ft — larger than 12,000 sq ft. We'll quote it by hand and text you your price before any visit. Nothing is charged.`;
     return { subject: es ? 'Cotizaremos tu grama' : "We'll quote your lawn by hand", text };
   }
   return null;

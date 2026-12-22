@@ -22,10 +22,10 @@ export function missedCallReason(dialCallStatus?: string, dialCallDuration?: str
   return null;
 }
 
-const TODAY_EN = 'Thank you for calling Tidy Home Concierge. We\'re with other members right now. Leave your name, number and ZIP code after the tone and we\'ll call you back today. You can also reserve anytime at join tidy dot co.';
-const TODAY_ES = 'Gracias por llamar a Tidy Home Concierge. Estamos atendiendo a otros miembros en este momento. Deja tu nombre, número y código postal después del tono y te llamaremos hoy. También puedes reservar en cualquier momento en join tidy punto co.';
-const NEXT_DAY_EN = 'Thank you for calling Tidy Home Concierge. Our member team is away right now. Leave your name, number and ZIP code after the tone and we\'ll call you back the next business day. You can also reserve anytime at join tidy dot co.';
-const NEXT_DAY_ES = 'Gracias por llamar a Tidy Home Concierge. Nuestro equipo no está disponible en este momento. Deja tu nombre, número y código postal después del tono y te llamaremos el siguiente día laborable. También puedes reservar en cualquier momento en join tidy punto co.';
+const TODAY_EN = 'Thank you for calling Tidy Home Concierge. We\'re with other members right now. Leave your name, number and ZIP code after the tone and we\'ll text you your next steps. You can also see your price and book anytime at join tidy dot co.';
+const TODAY_ES = 'Gracias por llamar a Tidy Home Concierge. Estamos atendiendo a otros miembros en este momento. Deja tu nombre, número y código postal después del tono y te enviaremos un texto con los próximos pasos. También puedes ver tu precio y reservar en cualquier momento en join tidy punto co.';
+const NEXT_DAY_EN = 'Thank you for calling Tidy Home Concierge. Our member team is away right now. Leave your name, number and ZIP code after the tone and we\'ll text you your next steps. You can also see your price and book anytime at join tidy dot co.';
+const NEXT_DAY_ES = 'Gracias por llamar a Tidy Home Concierge. Nuestro equipo no está disponible en este momento. Deja tu nombre, número y código postal después del tono y te enviaremos un texto con los próximos pasos. También puedes ver tu precio y reservar en cualquier momento en join tidy punto co.';
 
 export type VoicePeriod = 'today' | 'next_business_day';
 

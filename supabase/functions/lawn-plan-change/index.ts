@@ -65,8 +65,8 @@ function notice(kind: string, es: boolean, v: any): { subject: string; text: str
   if (kind === 'quote') return {
     subject: es ? 'Cotizaremos tu grama' : "We'll quote your lawn by hand",
     text: es
-      ? `Medimos tu grama desde arriba en unos ${area} pies², más de 12,000 pies². Lo cotizamos a mano y te llamamos antes de cualquier cambio. No se cobra nada.`
-      : `We measured your lawn from above at about ${area} sq ft — larger than 12,000 sq ft. We'll quote it by hand and call you before anything changes. Nothing is charged.`,
+      ? `Medimos tu grama desde arriba en unos ${area} pies², más de 12,000 pies². Lo cotizamos a mano y te enviamos tu precio por texto antes de cualquier cambio. No se cobra nada.`
+      : `We measured your lawn from above at about ${area} sq ft — larger than 12,000 sq ft. We'll quote it by hand and text you your price before anything changes. Nothing is charged.`,
   };
   return null;
 }
