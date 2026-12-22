@@ -2997,6 +2997,13 @@
       "when": 1797897487483,
       "tag": "0427_member_guide_gate_accepts_both_revisions",
       "breakpoints": true
+    },
+    {
+      "idx": 428,
+      "version": "7",
+      "when": 1797899694927,
+      "tag": "0428_heard_from_partner_location",
+      "breakpoints": true
     }
   ]
 }

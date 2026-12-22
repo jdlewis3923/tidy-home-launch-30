@@ -22,7 +22,7 @@ const Body = z.object({
   estimate: z.record(z.unknown()).optional(), dry_run: z.boolean().default(false),
 });
 const esc = (s: string) => s.replace(/[<>&"']/g, c => `&#${c.charCodeAt(0)};`);
-const NAME: Record<string, [string, string]> = { cleaning: ['House Cleaning', 'Limpieza del hogar'], lawn: ['Lawn Care', 'Cuidado de la grama'], detailing: ['Car Care', 'Cuidado del auto'] };
+const NAME: Record<string, [string, string]> = { cleaning: ['House Cleaning', 'Limpieza del hogar'], lawn: ['Lawn Care', 'Cuidado de la grama'], detailing: ['Car Care', 'Cuidado del carro'] };
 
 export function quoteSms(first: string, total: number, url: string, es: boolean) {
   const hi = first ? `${first}, ` : '';

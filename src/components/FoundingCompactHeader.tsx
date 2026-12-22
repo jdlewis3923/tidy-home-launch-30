@@ -10,7 +10,7 @@ export default function FoundingCompactHeader({ current, language, onSelect, fur
     <div className="founding-compact-inner">
       <div className="founding-compact-brand-row">
         <div className="founding-compact-brand"><TidyLogo size="sm" priority /><span className="founding-brand-divider" /><Wordmark tagOnly /></div>
-        <div className="founding-compact-right"><span className="founding-compact-services">{es ? 'HOGAR' : 'HOME'} <b>•</b> {es ? 'GRAMA' : 'LAWN'} <b>•</b> {es ? 'AUTO' : 'CAR'}</span>{onFaq && <button type="button" className="founding-header-faq" data-testid="founding-header-faq" onClick={onFaq}>{es ? '¿Preguntas?' : 'Questions?'}</button>}<div className="founding-language"><LanguageToggle /></div></div>
+        <div className="founding-compact-right"><span className="founding-compact-services">{es ? 'HOGAR' : 'HOME'} <b>•</b> {es ? 'GRAMA' : 'LAWN'} <b>•</b> {es ? 'CARRO' : 'CAR'}</span>{onFaq && <button type="button" className="founding-header-faq" data-testid="founding-header-faq" onClick={onFaq}>{es ? '¿Preguntas?' : 'Questions?'}</button>}<div className="founding-language"><LanguageToggle /></div></div>
       </div>
       <CheckoutStepper labels={es ? ['ZIP', 'Servicios', 'Tamaño', 'Precio', 'Reserva'] : ['ZIP', 'Services', 'Size', 'Price', 'Book']} current={current} onSelect={onSelect} furthest={furthest} />
     </div>

@@ -18,10 +18,13 @@ function stripeFor(mode: StripeMode): Stripe | null {
 }
 
 // deno-lint-ignore no-explicit-any
-export async function runFirstCharges(admin: any, now = new Date(), dryRun = false) {
-  const { data: subs, error } = await admin.from('subscriptions')
+export async function runFirstCharges(admin: any, now = new Date(), dryRun = false, only?: { userId: string }) {
+  let q = admin.from('subscriptions')
     .select('id,user_id,stripe_subscription_id,stripe_customer_id,is_test,first_charge_hold,card_confirmed_at,status')
-    .eq('first_charge_deferred', true).is('first_charge_at', null).not('card_confirmed_at', 'is', null).not('stripe_subscription_id', 'is', null).in('status', ['active', 'paused']).limit(200);
+    .eq('first_charge_deferred', true).is('first_charge_at', null).not('card_confirmed_at', 'is', null).not('stripe_subscription_id', 'is', null).in('status', ['active', 'paused']);
+  // `only` (owner acceptance) limits a run to one member, so a test never touches another plan.
+  if (only) q = q.eq('user_id', only.userId);
+  const { data: subs, error } = await q.limit(200);
   if (error) throw new Error(`first charge read failed: ${error.message}`);
   const out = { checked: subs?.length ?? 0, charged: 0, held: 0, extended: 0, failed: 0, plan: [] as unknown[] };
 
@@ -80,7 +83,7 @@ export async function runFirstCharges(admin: any, now = new Date(), dryRun = fal
         await writeAlert(admin, { level: 'action', category: 'money', tier: 'urgent', title: 'First charge on hold',
           body: `A member's first charge is on hold because ${why}. Nothing is charged until you release it in Bookings.`,
           what: `First charge held: ${why}.`, why_today: 'The member has not been charged for the first visit.', if_ignored: 'The plan stays unbilled.',
-          action_label: 'Open bookings', action_url: '/admin/reservations', dedupe_key: `first_charge_hold:${s.id}`, context: { subscription_id: s.id, user_id: s.user_id, reason: decision.reason } });
+          action_label: 'Open bookings', action_url: '/admin/reservations', dedupe_key: `first_charge_hold:${s.id}`, context: { subscription_id: s.id, user_id: s.user_id, reason: decision.reason, is_test: !!s.is_test } });
         out.held++;
       }
       // Still waiting (no completed visit, inside the 24 hours, or on hold): keep Stripe's trial ahead of us.
@@ -91,7 +94,7 @@ export async function runFirstCharges(admin: any, now = new Date(), dryRun = fal
     } catch (e) {
       out.failed++;
       console.error('[first-charge-run]', s.id, e instanceof Error ? e.message : String(e));
-      await writeAlert(admin, { level: 'warning', category: 'money', title: 'First charge could not be processed', body: `The first charge check failed for one member and will retry on the next hourly check. ${e instanceof Error ? e.message.slice(0, 200) : ''}`, action_label: 'Open bookings', action_url: '/admin/reservations', dedupe_key: `first_charge_failed:${s.id}`, context: { subscription_id: s.id } });
+      await writeAlert(admin, { level: 'warning', category: 'money', title: 'First charge could not be processed', body: `The first charge check failed for one member and will retry on the next hourly check. ${e instanceof Error ? e.message.slice(0, 200) : ''}`, action_label: 'Open bookings', action_url: '/admin/reservations', dedupe_key: `first_charge_failed:${s.id}`, context: { subscription_id: s.id, is_test: !!s.is_test } });
     }
   }
   return out;

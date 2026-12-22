@@ -73,8 +73,8 @@ const TITLES: Record<string, [string, string]> = {
   cleaning: ['House Cleaning', 'Limpieza del hogar'],
   cleaning_deep_clean: ['Quarterly deep clean', 'Limpieza profunda trimestral'],
   lawn: ['Lawn Care', 'Cuidado de la grama'],
-  car_wash: ['Car Care — maintenance wash', 'Cuidado del Auto — lavado de mantenimiento'],
-  car_detail: ['Car Care — full detail', 'Cuidado del Auto — detallado completo'],
+  car_wash: ['Car Care — maintenance wash', 'Cuidado del Carro — lavado de mantenimiento'],
+  car_detail: ['Car Care — full detail', 'Cuidado del Carro — detallado completo'],
 };
 const SECTIONS: Record<string, [string, string]> = {
   included: ['Included', 'Incluido'], not_included: ['Not included', 'No incluido'],

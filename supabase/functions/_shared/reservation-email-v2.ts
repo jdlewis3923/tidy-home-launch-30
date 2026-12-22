@@ -14,7 +14,7 @@ const servicePhotos: Record<string, { plan: string; banner: string; planAlt: [st
  cleaning: { plan: 'plan-cleaning-20261211.jpg', banner: 'includes-cleaning-20261211.jpg', planAlt: ['A clean white kitchen counter', 'Una encimera de cocina blanca y limpia'], bannerAlt: ['A bright, clean kitchen', 'Una cocina limpia y luminosa'] },
  lawn: { plan: 'plan-lawn-20261211.jpg', banner: 'includes-lawn-20261211.jpg', planAlt: ['A freshly cut lawn beside a home', 'Grama recién cortada junto a una casa'], bannerAlt: ['A freshly cut lawn in front of a white home', 'Grama recién cortada frente a una casa blanca'] },
 };
-const names: Record<string,[string,string]> = {lawn:['Lawn Care','Cuidado de la grama'],cleaning:['House Cleaning','Limpieza de casa'],detailing:['Car Care','Cuidado del auto'],car:['Car Care','Cuidado del auto'],car_care:['Car Care','Cuidado del auto']};
+const names: Record<string,[string,string]> = {lawn:['Lawn Care','Cuidado de la grama'],cleaning:['House Cleaning','Limpieza de casa'],detailing:['Car Care','Cuidado del carro'],car:['Car Care','Cuidado del carro'],car_care:['Car Care','Cuidado del carro']};
 const days:Record<string,string> = {Monday:'lunes',Tuesday:'martes',Wednesday:'miércoles',Thursday:'jueves',Friday:'viernes',Saturday:'sábado','Any day':'cualquier día'};
 const cadence:Record<string,[string,string]> = {monthly:['Once a month','Una vez al mes'],biweekly:['Every 2 weeks','Cada 2 semanas'],weekly:['Weekly','Cada semana']};
 export function emailServiceName(service:string,es:boolean){ return names[service]?.[es?1:0] ?? service; }
@@ -100,7 +100,7 @@ const features:Record<string,Array<[string,string,string,string,string]>>={
 const needs:Record<string,Array<[string,string,string]>>={
  lawn:[['lock','Give gate access (code or unlocked) on your service day','Dar acceso al portón (código o abierto) el día del servicio'],['paw','Keep dogs inside during the visit','Mantener los perros dentro durante la visita'],['clear','Clear toys, hoses, furniture and anything else off the lawn','Retirar juguetes, mangueras, muebles y todo lo demás de la grama']],
  cleaning:[['lock','Give entry (lockbox, code or key)','Dar entrada (caja de llaves, código o llave)'],['paw','Secure pets during the visit','Mantener las mascotas seguras durante la visita'],['clear','Clear counters and floors of clutter','Despejar encimeras y pisos']],
- car:[['droplets','Park in reach of an outdoor spigot and outlet','Estacionar al alcance de una llave de agua y tomacorriente exteriores'],['lock','Leave the car unlocked or keys out','Dejar el auto sin seguro o las llaves disponibles'],['clear','Remove valuables from the car','Retirar objetos de valor del auto']],
+ car:[['droplets','Park in reach of an outdoor spigot and outlet','Estacionar al alcance de una llave de agua y tomacorriente exteriores'],['lock','Leave the car unlocked or keys out','Dejar el carro sin seguro o las llaves disponibles'],['clear','Remove valuables from the car','Retirar objetos de valor del auto']],
 };
 export function serviceSections(r:ReservationEmailPlan,rows:EmailScopeRow[]){
  const es=r.lang==='es',services=[...new Set((r.lines??[]).map(l=>l.service))],multi=services.length>1;

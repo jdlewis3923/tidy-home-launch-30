@@ -34,7 +34,7 @@ export default function FoundingSizeEditor(p: Props) {
   const sections = useRef<Partial<Record<CanonService, HTMLElement | null>>>({});
   const incomplete = firstMissingSizeService(p.services, p.sizeFor, p.frequencyFor, p.bathrooms);
   const selected = (['cleaning', 'lawn', 'detailing'] as const).filter(service => p.services.includes(service));
-  const subjects = selected.map(service => service === 'cleaning' ? local('home', 'hogar') : service === 'lawn' ? local('lawn', 'grama') : local('car', 'auto'));
+  const subjects = selected.map(service => service === 'cleaning' ? local('home', 'hogar') : service === 'lawn' ? local('lawn', 'grama') : local('car', 'carro'));
   const subjectLine = subjects.length === 1 ? subjects[0] : `${subjects.slice(0, -1).join(', ')} ${local('and', 'y')} ${subjects.at(-1)}`;
   const continueToPrice = () => {
     if (incomplete) {
@@ -60,7 +60,7 @@ export default function FoundingSizeEditor(p: Props) {
           : [1, 2, 3].map(n => ({ value: n as SizeSelection, title: local(['Sedan', 'SUV', 'Truck · 3-row · Van'][n - 1], ['Sedán', 'SUV', 'Camioneta · 3 filas · Van'][n - 1]), range: '' }));
       const sizeLabel = service === 'cleaning' ? local('Home size', 'Tamaño del hogar') : service === 'lawn' ? local('Lawn size', 'Tamaño de la grama') : local('Vehicle size', 'Tamaño del vehículo');
       return <section key={service} ref={node => { sections.current[service] = node; }} className={`fz-service ${missing === service ? 'is-missing' : ''}`} data-service={service} data-size={size ?? ''} data-frequency={service === 'detailing' ? 'none' : cadence ?? ''} aria-labelledby={`founding-${service}-heading`}>
-        <header className="fz-head"><p className="fl-eyebrow">{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu auto')}</p><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu grama?') : local('What do you drive?', '¿Qué vehículo tienes?')}</h3></header>
+        <header className="fz-head"><p className="fl-eyebrow">{service === 'cleaning' ? local('Your home', 'Tu hogar') : service === 'lawn' ? local('Your lawn', 'Tu grama') : local('Your car', 'Tu carro')}</p><h3 id={`founding-${service}-heading`}>{service === 'cleaning' ? local('How big is your home?', '¿Qué tamaño tiene tu casa?') : service === 'lawn' ? local("What's the size of your yard?", '¿Qué tamaño tiene tu grama?') : local('What do you drive?', '¿Qué vehículo tienes?')}</h3></header>
         <div className="fz-body">
           {p.estimateNote?.[service] && <p className="fz-note" data-testid={`founding-estimate-${service}`}><Info aria-hidden="true" />{p.estimateNote[service]}</p>}
           {service === 'cleaning' && <>

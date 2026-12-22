@@ -3,7 +3,7 @@ import { HEARD_FROM, validHeardFrom } from '@/lib/heard-from';
 import { nextdoorScheduledFor } from '@/lib/socialCampaign';
 describe('marketing booking rules', () => {
   it('requires one of the six owner-approved discovery channels', () => {
-    expect(HEARD_FROM).toEqual(['door_hanger','google','nextdoor','facebook_instagram','referral','other']);
+    expect(HEARD_FROM).toEqual(['door_hanger','google','nextdoor','facebook_instagram','referral','partner_location','other']);
     for (const value of HEARD_FROM) expect(validHeardFrom(value)).toBe(true);
     expect(validHeardFrom('')).toBe(false);
     expect(validHeardFrom('made_up')).toBe(false);

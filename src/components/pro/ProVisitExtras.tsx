@@ -42,7 +42,7 @@ export default function ProVisitExtras({ visitId, accessOpen = false }: { visitI
       {c && (
         <div className={x.addons.length ? "mt-3" : ""}>
           <p className="pb-1 text-[12px] font-bold uppercase tracking-wide text-[hsl(var(--pro-ink-soft))]">{es ? "Vehículo" : "Vehicle"}</p>
-          {row(es ? "Auto" : "Car", [c.vehicle_color, c.vehicle_make, c.vehicle_model].filter(Boolean).join(" "))}
+          {row(es ? "Carro" : "Car", [c.vehicle_color, c.vehicle_make, c.vehicle_model].filter(Boolean).join(" "))}
           {row(es ? "Estacionado" : "Parked", c.parking_spot)}
           {row("Interior", c.interior_included ? `${es ? "Incluido" : "Included"} — ${accessOpen ? (c.interior_access || (es ? "Sin instrucciones de acceso" : "No access instructions")) : (es ? "Acceso oculto fuera de su ventana" : "Access hidden outside your window")}` : (es ? "Solo exterior" : "Exterior only"))}
           

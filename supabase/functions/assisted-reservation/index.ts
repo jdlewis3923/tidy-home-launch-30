@@ -29,7 +29,7 @@ const Payload = z.object({
   street: z.string().trim().min(3).max(200), zip: z.string().regex(/^(33156|33183|33186)$/), lang: z.enum(['en', 'es']).default('en'),
 }).passthrough();
 const esc = (s: string) => s.replace(/[<>&"']/g, c => `&#${c.charCodeAt(0)};`);
-const NAME: Record<string, [string, string]> = { cleaning: ['House Cleaning', 'Limpieza del hogar'], lawn: ['Lawn Care', 'Cuidado de la grama'], detailing: ['Car Care', 'Cuidado del auto'] };
+const NAME: Record<string, [string, string]> = { cleaning: ['House Cleaning', 'Limpieza del hogar'], lawn: ['Lawn Care', 'Cuidado de la grama'], detailing: ['Car Care', 'Cuidado del carro'] };
 const link = (token: string, es: boolean) => `${SITE}/reserve/confirm/phone/${token}${es ? '?lang=es' : ''}`;
 
 type Row = { id: string; token: string; first_name: string; email: string; phone: string; lang: string; payload: z.infer<typeof Payload>; monthly_cents: number; text_ok: boolean; is_test: boolean; status: string; expires_at: string };

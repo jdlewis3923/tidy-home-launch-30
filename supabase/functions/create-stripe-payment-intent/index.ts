@@ -105,7 +105,7 @@ const InputSchema = z.object({
   access_washing_allowed: z.boolean().optional(),
   lang: z.enum(["en", "es"]).default("en"),
   idempotency_key: z.string().min(8).max(128).optional(),
-  heard_from: z.enum(["door_hanger", "google", "nextdoor", "facebook_instagram", "referral", "other"]).optional(),
+  heard_from: z.enum(["door_hanger", "google", "nextdoor", "facebook_instagram", "referral", "partner_location", "other"]).optional(),
   // Attribution
   gclid: z.string().max(500).optional(),
   utm_source: z.string().max(500).optional(),

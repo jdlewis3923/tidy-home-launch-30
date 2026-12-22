@@ -1,0 +1,4 @@
+ALTER TABLE public.reservations DROP CONSTRAINT reservations_heard_from_check;
+ALTER TABLE public.reservations ADD CONSTRAINT reservations_heard_from_check CHECK (heard_from = ANY (ARRAY['door_hanger'::text, 'google'::text, 'nextdoor'::text, 'facebook_instagram'::text, 'referral'::text, 'partner_location'::text, 'other'::text, 'not_answered'::text]));
+ALTER TABLE public.subscriptions DROP CONSTRAINT subscriptions_heard_from_valid;
+ALTER TABLE public.subscriptions ADD CONSTRAINT subscriptions_heard_from_valid CHECK (heard_from IS NULL OR heard_from = ANY (ARRAY['door_hanger'::text, 'google'::text, 'nextdoor'::text, 'facebook_instagram'::text, 'referral'::text, 'partner_location'::text, 'other'::text]));

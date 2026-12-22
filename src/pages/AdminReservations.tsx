@@ -15,7 +15,7 @@ import CleaningTeamStaffing from '@/components/admin/CleaningTeamStaffing';
 import CallBackButton from '@/components/admin/CallBackButton';
 
 const SIZE_WORD: Record<string, string> = { "1": "S1", "2": "S2", "3": "S3", "4": "Estate", "5": "Estate Plus", quote: "walkthrough" };
-const HEARD: Record<string, string> = { door_hanger: "Door hanger", nextdoor: "Nextdoor", google: "Google", facebook_instagram: "Facebook-Instagram", referral: "Friend or neighbor", other: "Other" };
+const HEARD: Record<string, string> = { door_hanger: "Door hanger", nextdoor: "Nextdoor", google: "Google", facebook_instagram: "Facebook-Instagram", referral: "Friend or neighbor", partner_location: "Partner location", other: "Other" };
 
 export default function AdminReservations() {
   const { rows, reload } = useReservations();

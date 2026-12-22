@@ -115,7 +115,7 @@ const CheckoutInputSchema = z.object({
   preferred_day: z.string().max(20).optional(),
   preferred_time: z.string().max(20).optional(),
   lang: z.enum(["en", "es"]).default("en"),
-  heard_from: z.enum(["door_hanger", "google", "nextdoor", "facebook_instagram", "referral", "other"]).optional(),
+  heard_from: z.enum(["door_hanger", "google", "nextdoor", "facebook_instagram", "referral", "partner_location", "other"]).optional(),
   // Attribution
   gclid: z.string().max(500).optional(),
   utm_source: z.string().max(500).optional(),
