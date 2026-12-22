@@ -4,6 +4,7 @@ import TidyLogo from "@/components/TidyLogo";
 import Wordmark from "@/components/brand/Wordmark";
 import LanguageToggle from "@/components/LanguageToggle";
 import { FOUNDING_OFFER_V2_COPY } from "@/lib/foundingOffer";
+import { foundingVariant } from "@/lib/foundingVariant";
 import houseImg from "@/assets/founding-objects/house-v2.webp";
 import lawnImg from "@/assets/founding-objects/lawn-v2.webp";
 import carImg from "@/assets/founding-objects/car-v2.webp";
@@ -113,9 +114,12 @@ export default function FoundingHeroV3(p: Props) {
   }, []);
 
   const offer = FOUNDING_OFFER_V2_COPY[p.lang].items;
+  // P2 test (Dec 22): arm "b" shows each service's "from" price on the first screen and a shorter Tidy word on phones.
+  const priceFirst = foundingVariant() === "b";
+  const fromOf = (k: BuilderSvc) => `${es ? "desde" : "from"} $${priceOf(k)}/${es ? "mes" : "mo"}`;
 
   return (
-    <header className="fh3 fh4" data-testid="founding-hero-v3" ref={rootRef}>
+    <header className={`fh3 fh4${priceFirst ? " fh4--price" : ""}`} data-testid="founding-hero-v3" data-variant={priceFirst ? "b" : "a"} ref={rootRef}>
       <section className="fh4-hero" style={{ ["--fh4-sky" as string]: `url(${skyImg})` }}>
         {/* Clouds cut from the same sky photo, drifting slowly left to right (owner, Dec 19). */}
         <div className="fh4-clouds" aria-hidden="true">
@@ -145,6 +149,7 @@ export default function FoundingHeroV3(p: Props) {
                 <img src={o.img} alt={o.alt} width={360} height={300} decoding="async" />
                 <span className="fh4-check" aria-hidden="true"><Check /></span>
                 <span className="fh4-obj-label">{names[o.k]}</span>
+                {priceFirst && <span className="fh4-obj-price">{fromOf(o.k)}</span>}
               </button>;
             })}
           </div>
@@ -161,6 +166,7 @@ export default function FoundingHeroV3(p: Props) {
           {picked.includes("detailing") && p.carVisits && <p className="fh4-fine" data-testid="founding-builder-car-start">{p.carVisits}</p>}
           <form className="fh4-form" ref={formRef} onSubmit={submit}>
             <p className="fh4-ask">{es ? `¿Ya tienes Tidy? Solo ${p.cap} Founding Homes por ZIP.` : `Do you have Tidy? Only ${p.cap} Founding Homes per ZIP.`}</p>
+            {priceFirst && <p className="fh4-fine fh4-fine--top">{es ? "$0 hoy. Sin tarjeta. Si no te encanta tu primera visita, es gratis." : "$0 today. No card. Love your first visit or it's free."}</p>}
             <div className={`fh4-zip${bad ? " is-bad" : ""}`}>
               <input ref={inputRef} id="fh3-zip" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder={es ? "Tu código postal" : "Enter your ZIP"} aria-label={es ? "Tu código postal" : "Your ZIP code"} value={zip} onChange={e => { setZip(e.target.value.replace(/\D/g, "")); setBad(false); }} data-testid="fh3-zip-input" />
               <button type="submit" data-testid="fh3-continue">{es ? "Ver mi precio" : "See my price"}</button>
@@ -168,7 +174,7 @@ export default function FoundingHeroV3(p: Props) {
             <div className="fh4-areas" role="group" aria-label={es ? "O toca tu zona" : "Or tap your area"}>
               {AREAS.map(([z, area]) => <button key={z} type="button" onClick={() => send(z, "chip")} aria-label={`${z} ${area}`}>{area} {z}</button>)}
             </div>
-            <p className="fh4-fine">{es ? "$0 hoy. Sin tarjeta. Si no te encanta tu primera visita, es gratis." : "$0 today. No card. Love your first visit or it's free."}</p>
+            {!priceFirst && <p className="fh4-fine">{es ? "$0 hoy. Sin tarjeta. Si no te encanta tu primera visita, es gratis." : "$0 today. No card. Love your first visit or it's free."}</p>}
           </form>
         </div>
       </section>

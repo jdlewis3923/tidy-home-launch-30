@@ -80,6 +80,7 @@
       .fs0 .fs0-top{display:flex;align-items:center;gap:10px;padding:16px 0;min-height:44px}.fs0 .fs0-top img{height:40px;width:auto}.fs0 .fs0-top b{font-size:9px;font-weight:600;letter-spacing:.32em;white-space:nowrap}
       .fs0 h1{position:relative;display:inline-block;margin:14px 0 0 -6px;font-weight:800;font-size:clamp(112px,34vw,172px);line-height:.85;letter-spacing:-.055em;color:#1d3466}.fs0 h1 sup{position:absolute;top:.1em;right:-.26em;font-size:.16em;font-weight:600;letter-spacing:0}
       .fs0 .fs0-entry{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:16px}.fs0 .fs0-pron{margin:0;padding-top:6px;font-size:11px;font-weight:600;letter-spacing:.18em;color:#1b63d6;white-space:nowrap}.fs0 .fs0-tag{margin:0;font-size:23px;font-weight:700;line-height:1.12;letter-spacing:-.01em;text-align:right}
+      .fs0-b h1{font-size:clamp(78px,23vw,112px)!important;margin-top:4px!important}.fs0-b .fs0-entry{margin-top:10px!important}.fs0-b .fs0-tag{font-size:19px!important}
       .fs0 .fs0-def{margin:14px 0 0;font-size:15px;font-weight:500;line-height:1.45;color:#5b6b8c}
     </style>
     <!--tidy-ad-first-->
@@ -136,12 +137,14 @@
       // /founding, first screen: the real hero top painted from this file so no visitor (ad, hanger or organic)
       // waits on the logo splash. The page swaps it out the moment it mounts (clearFoundingShell).
       (function(){try{
-        if(location.pathname!=='/founding'||!matchMedia('(max-width:1023px)').matches||document.getElementById('tidy-ad-first'))return;
+        if(location.pathname!=='/founding')return;
+        try{var fq=new URLSearchParams(location.search).get('fv'),fs=sessionStorage.getItem('tidy.fv'),TEST=false;window.__tidyFV=fq==='a'||fq==='b'?fq:fs==='a'||fs==='b'?fs:(TEST&&Math.random()<.5?'b':'a');sessionStorage.setItem('tidy.fv',window.__tidyFV)}catch(e){window.__tidyFV='a'}
+        if(!matchMedia('(max-width:1023px)').matches||document.getElementById('tidy-ad-first'))return;
         var q=new URLSearchParams(location.search),saved=null;try{saved=JSON.parse(sessionStorage.getItem('tidy.founding.v1')||'null')}catch(e){}
         if((saved&&saved.step&&saved.step!=='zip')||['cad','cs','ls','ds','lead','preview'].some(function(k){return q.has(k)})||q.get('size')==='custom')return;
         var l=q.get('lang');if(l!=='es'&&l!=='en'){try{l=localStorage.getItem('tidy.lang')}catch(e){}}if(l!=='es'&&l!=='en')l=/^es/i.test(navigator.language||'')?'es':'en';
         var es=l==='es',logo=document.querySelector('.tidy-route-loader img'),d=document.createElement('section');
-        d.id='tidy-ad-first';d.className='fs0';d.setAttribute('aria-hidden','true');
+        d.id='tidy-ad-first';d.className='fs0'+(window.__tidyFV==='b'?' fs0-b':'');d.setAttribute('aria-hidden','true');
         d.innerHTML='<div class="fs0-col"><div class="fs0-top">'+(logo?'<img alt="" src="'+logo.getAttribute('src')+'">':'')+'<b>HOME CONCIERGE</b></div><h1>Tidy<sup>\u00ae</sup></h1><div class="fs0-entry"><p class="fs0-pron">'+(es?'/T\u00c1I-di/ \u00b7 SUSTANTIVO':'/TY-dee/ \u00b7 NOUN')+'</p><p class="fs0-tag">'+(es?'El equipo propio<br>de tu hogar.':'Your home\u2019s<br>own team.')+'</p></div><p class="fs0-def">'+(es?'Las personas que cuidan tu casa, tu grama y tu carro, para que t\u00fa no tengas que hacerlo.':'The people who take care of your house, your lawn and your car, so you don\u2019t have to.')+'</p></div>';
         document.body.appendChild(d);document.documentElement.classList.add('tidy-no-splash');window.__tidyShellAt=performance.now();
       }catch(e){}})();

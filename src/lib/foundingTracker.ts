@@ -96,7 +96,7 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
   // appeared (download, app start, site checks) is counted. shell_ms: when index.html painted the first screen.
   const w = window as unknown as { __tidyShellAt?: number };
   observeVitals();
-  requestAnimationFrame(() => track("first_screen", { shell_ms: w.__tidyShellAt != null ? Math.round(w.__tidyShellAt) : null, mount_ms: Math.round(performance.now()), in_app: /FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent) }, performance.now()));
+  requestAnimationFrame(() => track("first_screen", { shell_ms: w.__tidyShellAt != null ? Math.round(w.__tidyShellAt) : null, mount_ms: Math.round(performance.now()), in_app: /FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent), kind: `arm_${(window as unknown as { __tidyFV?: string }).__tidyFV ?? "a"}` }, performance.now()));
   // Heartbeats: time on page survives even when the in-app browser closes without a page-hide event.
   const beats = [3000, 8000, 15000, 30000].map((t) => window.setTimeout(() => { if (document.visibilityState === "visible") track("alive", { nav_ms: Math.round(performance.now()) }, Date.now() - pageAt); if (t === 30000) sendVitals(); }, t));
   const onClick = (e: Event) => {

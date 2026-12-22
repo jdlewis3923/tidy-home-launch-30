@@ -22,3 +22,10 @@ describe("founding first screen without the splash", () => {
     for (const e of ["first_screen", "alive", "web_vitals", "booking_persisted"]) expect(t + readFileSync("src/pages/Founding.tsx", "utf8")).toContain(`"${e}"`);
   });
 });
+
+describe("price-forward test switch", () => {
+  it("index.html and the page use the same on/off switch", async () => {
+    const { FOUNDING_PRICE_TEST } = await import("@/lib/foundingVariant");
+    expect(readFileSync("index.html", "utf8")).toContain(`TEST=${FOUNDING_PRICE_TEST}`);
+  });
+});

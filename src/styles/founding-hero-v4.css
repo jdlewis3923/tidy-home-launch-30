@@ -139,3 +139,18 @@
   .fh4-hero .fh4-form { grid-area: form; margin-top: 28px; max-width: 520px; }
   .fh4-band .fh4-col, .fh3-reviews.fh4-col { max-width: 960px; }
 }
+
+/* P2 test arm "b": "from" prices on the three objects and a shorter Tidy word on phones, so the prices,
+   the ZIP form and "$0 today. No card." sit on the first screen. Desktop is unchanged. */
+.fh4-obj-price { display: none; }
+.fh4--price .fh4-obj { padding-bottom: 40px; }
+.fh4--price .fh4-obj-label { bottom: 18px; }
+.fh4--price .fh4-obj-price { display: block; position: absolute; left: 0; right: 0; bottom: 0; font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--blue); }
+@media (max-width: 1023px) {
+  .fh4--price h1.fh4-word { font-size: clamp(78px, 23vw, 112px); margin-top: 4px; }
+  .fh4--price .fh4-entry { margin-top: 10px; }
+  .fh4--price .fh4-tag { font-size: 19px; }
+  .fh4--price .fh4-stage { margin-top: 14px; }
+  .fh4--price .fh4-form { margin-top: 14px; }
+}
+.fh4-fine--top { margin: 0 0 10px; font-weight: 600; color: var(--navy); }
