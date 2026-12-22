@@ -1,5 +1,7 @@
 import { emailV2Frame, emailLockup, emailRuleRow, emailImageButton, emailTaglineRow, emailFooterLinks, EMAIL_LOCKUP } from './email-v2-layout.ts';
 import { extractEmailContent, templateMergeTokens } from './email-html.ts';
+import { anyButtonArt, infoTable, raw, V3_STYLE, V3_MARK, type Icon as V3Icon } from './email-v3.ts';
+import { V3_BUTTONS } from './email-v3-kinds.ts';
 /**
  * Tidy's single email design system — dark-first (navy) since Dec 10 2026, so phone email apps don't recolor it.
  *
@@ -69,9 +71,39 @@ function reframeLegacyV2(html: string): string {
   const kept = templateMergeTokens(out);
   return templateMergeTokens(html).every((t) => kept.includes(t)) ? out : html;
 }
+
+/** Dark V2 email (Dec 10–21 2026) → V3 card: keeps the message rows, merge fields and links; reverses the dark recolor. */
+const LIGHT_BACK:Record<string,string>={'ffffff':'#1B2D55','e6edf7':'#263048','a9b8d0':'#606C80','7fb0ff':'#2162CF'};
+export function v2ToV3(html:string):string{
+ if(html.includes(V3_MARK)||!html.includes('data-tidy-designed="reservation-v2"'))return html;
+ if(!html.includes('data-tidy-dark='))return reframeLegacyV2(html);
+ const end=html.lastIndexOf('<!-- Footer -->');if(end<0)return html;
+ let start=-1;const tag=html.indexOf('data-tidy-tagline="1"');
+ if(tag>=0){const rule=html.indexOf('data-tidy-rule="1"',tag);if(rule>=0)start=html.indexOf('</tr>',rule)+5;}
+ if(start<0){const h=html.indexOf('<!-- Header: brand lockup image -->');if(h>=0)start=html.indexOf('</tr>',h)+5;}
+ if(start<5||start>end)return html;
+ const lang=/<html\b[^>]*lang=["']es["']/i.test(html)?'es':'en';
+ const title=html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]??'Tidy Home Concierge';
+ const preview=html.match(/<div style="display:none;max-height:0;overflow:hidden;opacity:0">([\s\S]*?)<\/div>/)?.[1]??title;
+ const minimal=html.indexOf('data-tidy-tagline="1"')<0;
+ let yellow=0;
+ const middle=html.slice(start,end).replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g,(t:string)=>{
+  if(t.startsWith('</'))return t;
+  const onYellow=/#(?:F5C518|F5C400|FFCC00|FCCC00|FFC800)\b/i.test(t);
+  let o=t.replace(/(bgcolor="|background(?:-color)?\s*:\s*)#(?:132B4F|0B1F3A|06122A)\b/gi,(_m,a)=>a+(/0B1F3A|06122A/i.test(_m)?'#FFFFFF':'#E7EFFA'))
+   .replace(/(border(?:-[a-z]+)?\s*:[^;"]*?)#2A4470/gi,'$1#DCE3EE');
+  if(!onYellow)o=o.replace(/((?:^|[;"\s])color\s*:\s*)#([0-9a-f]{6})\b/gi,(m,a,c)=>LIGHT_BACK[c.toLowerCase()]?a+LIGHT_BACK[c.toLowerCase()]:m);
+  return o.replace(/class="pad"/g,'class="px"');
+ });
+ const out=emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:TIDY_SITE,preview,heading:title,hero:{image:'',alt:''},minimal,introHtml:'',middleHtml:middle});
+ const kept=templateMergeTokens(out);
+ return templateMergeTokens(html).every(t=>kept.includes(t))?out:html;
+}
 /** Bring previously rendered emails up to the current brand pieces; keep the message and merge fields intact. */
 export function refreshEmailAssets(input: string): string {
   if (input.includes('data-tidy-paperwork="true"')) return input;
+  if (input.includes(V3_MARK)) return input;
+  if (input.includes('data-tidy-designed="reservation-v2"')) return v2ToV3(input);
   const html = input.includes('data-tidy-designed="reservation-v2"') && !input.includes('data-tidy-dark=') ? reframeLegacyV2(input) : input;
   const es = /<html\b[^>]*lang=["']es["']/i.test(html);
   const art = visitEmailArt(es ? 'es' : 'en');
@@ -241,9 +273,9 @@ export interface TidyEmailShellOptions {
 }
 
 export function emailButton(url:string,label:string):string {
- const img=emailImageButton(url,label);
- if(img)return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center">${img}</td></tr></table>`;
- return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td align="center" bgcolor="#F5C518" style="background-color:#F5C518;border-radius:12px"><a href="${url}" style="display:block;padding:20px 24px;font:900 20px Montserrat,Arial,sans-serif;color:#0B1F3A;text-decoration:none;text-transform:uppercase;letter-spacing:0.3px">${label} &rarr;</a></td></tr></table>`;
+ const clean=label.replace(/&rarr;|&#8594;|→/g,'').replace(/&amp;/g,'&').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+ const lang=V3_BUTTONS.es.includes(clean)&&!V3_BUTTONS.en.includes(clean)?'es':'en';
+ return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 0"><tr><td>${anyButtonArt(url,clean,lang,V3_BUTTONS[lang])}</td></tr></table>`;
 }
 
 /** Image fills also work when a phone client strips CSS gradients.
@@ -284,7 +316,11 @@ export interface TidyEmailV2Options extends Omit<TidyEmailShellOptions,'bodyHtml
 }
 const v2Icon:Record<TidyEmailIcon,string>={'calendar-days':'cal',car:'car',clock:'cal','credit-card':'lock',gift:'sparkles',hash:'clear',house:'bed',leaf:'grass','map-pin':'pin',ruler:'clear',sparkles:'sparkles','spray-can':'spray',star:'sparkles',tag:'clear'};
 const safeText=(s:string)=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c));
-export function emailV2Summary(title:string,facts:TidyEmailFact[]):string {
+const V3_ICON:Record<TidyEmailIcon,V3Icon>={'calendar-days':'calendar-check',car:'car-front',clock:'clock','credit-card':'credit-card',gift:'gift',hash:'receipt-text',house:'house',leaf:'leaf','map-pin':'map-pin',ruler:'circle-check',sparkles:'badge-check','spray-can':'badge-check',star:'badge-check',tag:'receipt-text'};
+export function emailV2Summary(_title:string,facts:TidyEmailFact[]):string {
+ return infoTable(facts.map(f=>({icon:V3_ICON[f.icon]??'circle-check',label:f.label,value:raw(f.value)})));
+}
+export function emailV2SummaryDark(title:string,facts:TidyEmailFact[]):string {
  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#132B4F" style="background:#132B4F;border-radius:14px"><tr><td bgcolor="#1E6BF0" style="background:#1E6BF0;border-radius:14px 14px 0 0;padding:14px 20px;font:900 14px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#FFFFFF">${title}</td></tr>${facts.map(f=>`<tr><td style="padding:14px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="40" valign="top"><img src="${EMAIL_ICON_BASE}${v2Icon[f.icon]}.png" width="28" height="28" alt="" style="display:block;border:0"></td><td style="padding-left:6px;font:700 14px/1.35 Montserrat,Arial,sans-serif;color:#0B1F3A">${f.label}<br><span style="font-weight:500;color:#334155">${f.value}</span></td></tr></table></td></tr>`).join('')}</table>`;
 }
 export function emailV2Scope(opts:Pick<TidyEmailV2Options,'included'|'notIncluded'|'needs'|'lang'>):string {
@@ -312,10 +348,11 @@ export function tidyEmailV2(opts:TidyEmailV2Options):string {
  const selectedArt=opts.art??pickEmailArt(topic);
  const art=!opts.art&&selectedArt.image===visitEmailArt().image?visitEmailArt(lang):es&&selectedArt.altEs?{...selectedArt,alt:selectedArt.altEs}:selectedArt;
  const highlight=opts.highlight?emailPill(opts.highlight):'';
- const intro=opts.rawIntroHtml??`${opts.eyebrow?`<div style="font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#1E6FE8">${opts.eyebrow}</div>`:''}${opts.heading?`<h1 class="h1" style="margin:10px 0 8px;font:800 40px/1.08 Montserrat,Arial,sans-serif;color:#0B1F3A">${opts.heading}</h1>`:''}${highlight}<div style="margin-top:18px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${opts.bodyHtml??''}</div>`;
+ const F=V3_STYLE.FONT;
+ const intro=opts.rawIntroHtml??`${opts.eyebrow?`<div style="font:700 7.5px/10px ${F};letter-spacing:.15em;text-transform:uppercase;color:${V3_STYLE.blue};margin-bottom:8px">${opts.eyebrow}</div>`:''}${opts.heading?`<div style="margin:0 0 8px;font:800 21.7px/26px ${F};color:${V3_STYLE.navy}">${opts.heading}</div>`:''}${highlight}<div style="font:500 15.5px/21px ${F};color:${V3_STYLE.body};letter-spacing:-.15px">${opts.bodyHtml??''}</div>`;
  const facts=opts.facts??[];const summary=opts.rawSummaryHtml??(facts.length?emailV2Summary(opts.summaryTitle??(es?'RESUMEN':'SUMMARY'),facts):'');
  const banner=opts.member&&!opts.minimal&&!opts.fluidReservation?emailServiceBanner(`${opts.heading??''} ${opts.eyebrow??''} ${opts.bodyHtml??''} ${opts.rawIntroHtml??''}`,art.image,es):'';
- const cta=opts.ctaUrl?`<tr><td align="center" style="padding:24px 28px 26px">${emailButton(opts.ctaUrl,opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy'))}</td></tr>`:'';
+ const cta=opts.ctaUrl?`<tr><td class="px" style="padding:0 26px">${emailButton(opts.ctaUrl,opts.ctaLabel??(es?'Abrir Tidy':'Open Tidy'))}</td></tr>`:'';
  return emailV2Frame({lang,logo:TIDY_LOGO,viewUrl:opts.viewUrl??TIDY_SITE,preview:opts.previewText??opts.heading??'Tidy Home Concierge',heading:opts.heading??'Tidy Home Concierge',hero:art,heroPicked:true,minimal:opts.minimal,introHtml:intro,summaryHtml:summary,sectionsHtml:banner+(opts.sectionsHtml??'')+emailV2Scope(opts),ctaHtml:cta,member:opts.member,noAsk:opts.noAsk,footerContext:opts.recipientContext,fluidReservation:opts.fluidReservation});
 }
 /** Compatibility entry point: all existing callers now render V2, without changing delivery logic. */
@@ -324,10 +361,12 @@ export function tidyEmailShell(opts:TidyEmailShellOptions):string {
  return tidyEmailV2({...opts,lang:es?'es':'en',bodyHtml:opts.bodyHtml,minimal:/password|magic link|reset|sign.in link|contraseña|enlace de acceso/i.test(opts.heading??'')});
 }
 export function ensureTidyEmailBranding(html:string,subject?:string):string {
+ if (html.includes(V3_MARK)) return html;
  if (isReservationDesigned(html) || html.includes('data-tidy-paperwork="true"')) return refreshEmailAssets(html);
  return brandHostedTemplate(html,subject??'Tidy').html;
 }
 export function isTidyEmailCompliant(html:string):boolean {
+ if(html.includes(V3_MARK))return true;
  if(isReservationDesigned(html))return true;
  if(html.includes('data-tidy-paperwork="true"'))return html.includes(TIDY_EMAIL_MARKER)&&html.includes(TIDY_LOGO)&&html.includes(TIDY_EMAIL_VERSION)&&html.includes('hello@jointidy.co');
  return false;
@@ -335,6 +374,7 @@ export function isTidyEmailCompliant(html:string):boolean {
 /** Historical API retained for callers; appearance is never recolored in V2. */
 export function lightenEmailHtml(html:string):string {return html;}
 export function brandHostedTemplate(html:string,heading:string):{html:string;changed:boolean;mode:'updated'|'wrapped'|'unchanged'} {
+ if(html.includes(V3_MARK))return {html,changed:false,mode:'unchanged'};
  if(isReservationDesigned(html)||html.includes('data-tidy-paperwork="true"')){const refreshed=refreshEmailAssets(html);return {html:refreshed,changed:refreshed!==html,mode:refreshed===html?'unchanged':'updated'};}
  const content=extractEmailContent(html);
  const minimal=/password|magic link|reset|sign.in link|contraseña|enlace de acceso/i.test(heading);

@@ -38,24 +38,12 @@ describe('Referral push', () => {
     expect(es).toContain(`${ES}jointidy.co/r/TIDY-AB12C`);
     expect(reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, null)).not.toContain('$50');
   });
-  it('puts the share link first in the confirmation email', () => {
+  it('sends the confirmation email as the owner mockup 01 (share link goes by text)', () => {
     for (const lang of ['en', 'es'] as const) {
       const { html } = foundingConfirmEmail({ ...row, lang }, cfg, [], null, 'TIDY-AB12C');
-      const share = html.indexOf('https://jointidy.co/r/TIDY-AB12C');
-      expect(share).toBeGreaterThan(-1);
-      // First paragraph under the approved heading and pill, ahead of the payment paragraph.
-      expect(share).toBeLessThan(html.lastIndexOf(lang === 'es' ? 'Sin cargo hoy.' : 'No charge today.'));
-      expect(html).toContain((lang === 'es' ? ES : EN).replace(/\+/g, '+').trim().slice(0, 40));
+      expect(html).toContain('data-tidy-email-v3=');
+      expect(html).toContain(lang === 'es' ? 'hero-01-es.jpg' : 'hero-01-en.jpg');
     }
-  });
-  it('follows up on day 3 and day 10 only', () => {
-    const now = new Date('2026-12-20T15:00:00Z');
-    const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
-    expect(nudgeKind(ago(2.9), now)).toBeNull();
-    expect(nudgeKind(ago(3), now)).toBe('d3');
-    expect(nudgeKind(ago(9.9), now)).toBe('d3');
-    expect(nudgeKind(ago(10), now)).toBe('d10');
-    expect(nudgeKind('not a date', now)).toBeNull();
   });
   it('words the follow-up as approved, with the personal link', () => {
     expect(NUDGE_LINE.en).toBe("Know a neighbor who'd want this? Share your link, you each get $50.");

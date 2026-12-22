@@ -187,14 +187,12 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
       fetchImpl: impl,
     });
     const html = String(payload.htmlContent ?? '');
-    expect(html).toContain('data-tidy-designed="reservation-v2"');
-    expect(html).toContain(OFFICIAL_LOGO);
-    expect(html).toContain('2121 Biscayne Blvd #1562');
+    expect(html).toContain('data-tidy-email-v3=');
+    expect(html).toContain('email/v3/header.png');
     expect(html).toContain('<p>Plain content</p>');
     // Light mode only: no dark panels anywhere.
     expect(html).not.toMatch(/background(?:-color)?\s*:\s*#0f172a/i);
     expect(html).not.toMatch(/bgcolor\s*=\s*"#0f172a"/i);
-    expect(html).toContain('Hero: full-width photo + bold line');
   });
 
   it('lightens dark panels inside the caller HTML and keeps a hero focal point', async () => {
@@ -215,8 +213,7 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
     const html = String(payload.htmlContent ?? '');
     expect(html).not.toMatch(/background\s*:\s*#0f172a/i);
     expect(html).toContain('Dark block</p>');
-    expect(html).toContain('Hero: full-width photo + bold line');
-    expect(html).toContain('email%2Freal%2Fcleaning.jpg');
+    expect(html).toContain('data-tidy-email-v3=');
   });
 
   it('does not nest an already branded email', async () => {
@@ -231,8 +228,8 @@ describe('sendBrevoEmail Tidy branding enforcement', () => {
       apiKey: 'test-key', lovableApiKey: 'test-lovable-key', fetchImpl: impl,
     });
     expect(payload.htmlContent).not.toBe(branded);
-    expect(String(payload.htmlContent)).toContain(OFFICIAL_LOGO);
-    expect(String(payload.htmlContent)).toContain('data-tidy-designed="reservation-v2"');
+    expect(String(payload.htmlContent)).toContain('data-tidy-email-v3=');
+    expect(String(payload.htmlContent).match(/<html/g)?.length).toBe(1);
   });
 });
 
@@ -241,15 +238,14 @@ describe('hosted Tidy template branding', () => {
     const source = '<!doctype html><html><body><table><!-- Brand bar --><tr><td style="background:#0f172a"><img src="https://raw.githubusercontent.com/jdlewis3923/tidy-home-launch-30/main/tidy-logo-circle.png"></td></tr><!-- Hero banner --><tr><td>Hello {{ params.first_name }}</td></tr></table></body></html>';
     const result = brandHostedTemplate(source, 'Welcome');
     expect(result.changed).toBe(true);
-    expect(result.html).toContain(OFFICIAL_LOGO);
-    expect(result.html).toContain('data-tidy-designed="reservation-v2"');
+    expect(result.html).toContain('data-tidy-email-v3=');
     expect(result.html).toContain('{{ params.first_name }}');
   });
 
   it('wraps a plain hosted template in the complete Tidy shell', () => {
     const result = brandHostedTemplate('<html><body><p>Hello {{ contact.FIRSTNAME }}</p></body></html>', 'Hello');
     expect(result.mode).toBe('updated');
-    expect(result.html).toContain('data-tidy-designed="reservation-v2"');
+    expect(result.html).toContain('data-tidy-email-v3=');
     expect(result.html).toContain('{{ contact.FIRSTNAME }}');
   });
 });

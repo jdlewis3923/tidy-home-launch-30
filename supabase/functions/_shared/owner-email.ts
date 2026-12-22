@@ -26,4 +26,4 @@ function ownerReportBody(data:OwnerEmailData):string {
  const priorities=[...attention,...unresolved].filter((i,n,a)=>i.url&&a.findIndex(x=>x.text===i.text)===n).slice(0,3);
  return section('YOUR ATTENTION',attention.length?attention:[{text:'No decisions waiting on you.'}],'#FEF7D9')+(data.operations?.length?section('TODAY’S OPERATIONS',data.operations.map(op=>({text:`${op.service}: ${op.completed} / ${op.total} jobs complete`}))) :'')+section(`UNRESOLVED ITEMS · ${unresolved.length}`,unresolved.length?unresolved.slice(0,12):[{text:'No unresolved alerts.'}])+data.sections.filter(s=>s.items.length).map(s=>section(esc(s.title.toUpperCase()),s.items)).join('')+section('THE CEO CALL',priorities.length?priorities:[{text:'Nothing needs a decision right now.'}]);
 }
-export function isOwnerEmail(html:string):boolean {return html.includes('data-tidy-designed="reservation-v2"')&&html.includes('The Daily Signal');}
+export function isOwnerEmail(html:string):boolean {return (html.includes('data-tidy-designed="reservation-v2"')||html.includes('data-tidy-email-v3='))&&html.includes('The Daily Signal');}

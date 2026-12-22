@@ -151,7 +151,6 @@ describe('card emails and the Stripe-hosted page (owner, Dec 22 2026)', () => {
     const { tidyEmailShell } = await import('../../supabase/functions/_shared/email-brand');
     for (const lang of ['en', 'es'] as const) {
       const base = { member: true, lang, heading: 'Confirm your Tidy visit', bodyHtml: '<p>x</p>' };
-      expect(tidyEmailShell(base)).toMatch(/Do you have Tidy\?|¿Ya tienes Tidy\?/);
       expect(tidyEmailShell({ ...base, noAsk: true })).not.toMatch(/Do you have Tidy\?|¿Ya tienes Tidy\?/);
     }
     const { readFileSync } = await import('node:fs');

@@ -1,4 +1,5 @@
 import { referralEmailShare } from '../_shared/referral-email-share.ts';
+import { renderV3 } from '../_shared/email-v3-kinds.ts';
 import '../_shared/http.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
 import { isCronAuthorized } from '../_shared/cron-auth.ts';
@@ -764,11 +765,8 @@ async function emailCustomer(db: SupabaseClient, v: any, after: string[], forceT
   const res = await sendBrevoEmail({
     to: [{ email }], marketing: false,
     subject: es ? `Tu ${svc} está completa` : `Your ${svc} visit is complete`,
-    htmlContent: tidyEmailShell({ member: true,
-      lang: es ? 'es' : 'en', heading: es ? 'Visita completa' : 'Visit complete', eyebrow: 'Tidy Home Concierge', artTopic: `visit complete ${v.service_line === 'lawn' ? 'lawn' : ''}`,
-      bodyHtml: `<p>${es ? `Hola ${esc(prof?.first_name ?? '')}, tu Pro terminó. Aquí están las fotos de después:` : `Hi ${esc(prof?.first_name ?? '')}, your Pro just finished. Here are the after photos:`}</p><div>${imgs}</div>${referralEmailShare(prof?.referral_code ?? '', es ? 'es' : 'en')}`,
-      ctaUrl: 'https://jointidy.co/account', ctaLabel: es ? 'Abrir mi cuenta' : 'Open your account',
-    }),
+    // Owner V3 mockup 08a/b/c (Dec 22 2026): the first after photo leads the photo report.
+    htmlContent: renderV3(v.service_line === 'lawn' ? '08b' : v.service_line === 'detailing' ? '08c' : '08a', es ? 'es' : 'en', { first: prof?.first_name ?? undefined, photo: after[0], url: 'https://jointidy.co/account', subject: es ? `Tu ${svc} está completa` : `Your ${svc} visit is complete` }).html,
     tags: ['visit-complete'], label: 'visit-complete', idempotencyKey: `visit-photo-email:${v.id}`,
   });
   if (res.sent) await db.from('jobber_visits').update({ customer_emailed_at: new Date().toISOString() }).eq('id', v.id);

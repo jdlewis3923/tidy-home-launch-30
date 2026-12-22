@@ -1,10 +1,11 @@
 // Reservation confirmation + convert-invite copy. Dates come from launch_config (passed in as cfg).
+import { renderV3 } from './email-v3-kinds.ts';
 import { RESERVATION_SERVICE_LABEL, fmtLaunchDate, firstVisitOn, launchScope, startsLine, type LaunchConfig, type ReservableService } from './launch.ts';
 import { TEXT_SIGN } from './customer-text-sign.ts';
 import { tidyEmailShell, TIDY_SITE } from './email-brand.ts';
 import { nextdoorEmailBlock } from './nextdoor-ask.ts';
 import { SHARE_SEND, SHARE_TITLE, referralPath, referralUrl, shareMessage, whatsappShareHref, type ShareLang } from './referral-share.ts';
-import { reservationV2Html, escapeEmail, type ReservationEmailPlan, type EmailScopeRow } from './reservation-email-v2.ts';
+import { reservationV2Html, escapeEmail, emailServiceName, type ReservationEmailPlan, type EmailScopeRow } from './reservation-email-v2.ts';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export const svcLabel = (s: string) => RESERVATION_SERVICE_LABEL[s as ReservableService] ?? s;
@@ -121,7 +122,12 @@ export function convertEmail(r: ReservationEmailPlan & { assigned_day: string; a
   // Card saved at confirm; the first month is charged only after the first visit is completed.
   const payment = es ? 'Confirma y añade tu tarjeta. No se cobra nada hasta después de tu visita, y si tu primera visita no te encanta, es gratis.' : "Confirm and add your card. Nothing is charged until after your visit, and if you don't love your first visit, it's free.";
   const visit = `<tr><td class="pad" style="padding:18px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#EEF3FA" style="background:#EEF3FA;border-radius:14px"><tr><td bgcolor="#E2EBF7" style="background:#E2EBF7;border-radius:14px 14px 0 0;padding:14px 20px;font:800 13px Montserrat,Arial,sans-serif;letter-spacing:2.5px;color:#0B1F3A">${es?'TU VISITA':'YOUR VISIT'}</td></tr><tr><td style="padding:18px 20px;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#334155"><b>${escapeEmail(day)}</b> · ${escapeEmail(es?windowEs(r.assigned_window):r.assigned_window)}<br>${es?'Tu Pro de Tidy':'Your Tidy Pro'}: <b>${escapeEmail(r.assigned_pro_first_name)}</b></td></tr></table></td></tr>`;
-  const html = reservationV2Html({...r, lines:r.lines?.filter(l=>services.includes(l.service))}, {preview:heading, starts:heading, heading, eyebrow:es?'CONFIRMA TU VISITA':'CONFIRM YOUR VISIT', convert:true, visit, scopeRows, ctaUrl:link, ctaLabel:es?'Confirmar y añadir tarjeta':'Confirm & add card', paragraphs:`<p class="f" style="margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937">${escapeEmail(payment+car)}</p>`});
+  void visit; void scopeRows; void payment;
+  // Owner V3 mockup 03 (Dec 22 2026): date card, arrival window, secure payment, Confirm and add card.
+  const on = actual ? actual.match(/(\d{4})-(\d{2})-(\d{2})/) : null;
+  const mon = on ? (es ? ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'] : ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'])[Number(on[2]) - 1] : undefined;
+  const svc = (r.lines?.filter(l=>services.includes(l.service)) ?? []).map(l => emailServiceName(l.service, es)).join(' + ') || undefined;
+  const html = renderV3('03', es ? 'es' : 'en', { first: r.first_name, mon, day: on ? String(Number(on[3])) : undefined, window: es ? windowEs(r.assigned_window) : r.assigned_window, service: svc, url: link, note: car.trim() || undefined, subject: es?`${r.first_name}, confirma tu visita de Tidy`:`${r.first_name}, confirm your Tidy visit` }).html;
   return {subject:es?`${r.first_name}, confirma tu visita de Tidy`:`${r.first_name}, confirm your Tidy visit`,html,sms:convertSms(r, link, car),first_visit:actual};
 }
 
@@ -148,6 +154,11 @@ export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig,
  // Car care at capacity: the car part is on the priority list (set by the reservations capacity trigger).
  const fullP = carFull ? `<p class="f" style="${pStyle}">${es ? 'El cuidado del carro está completo por ahora. Estás en la lista prioritaria y te contactaremos cuando se abra un cupo.' : "Car care is full right now. You are on the priority list for it, and we'll contact you when a spot opens."}</p>` : '';
  const paragraphs = partner || refer || carFull ? refer + base + partnerP + fullP + nd : undefined;
- return { subject: es ? 'Ya estás reservado con Tidy.' : "You're booked with Tidy.",
- html: reservationV2Html(r, {preview:line, starts:line, heading:es?'Ya estás reservado.':"You're booked.", paragraphs, eyebrow:r.founding?(es?'RESERVA FUNDADORA':'FOUNDING BOOKING'):(es?'RESERVA':'BOOKING'), scopeRows}) };
+ void paragraphs; void scopeRows;
+ // Owner V3 mockup 01 (Dec 22 2026). Partner credit and a full car line stay as one plain note.
+ const note = [partner ? (es?`Cortesía de ${partner.name}: $${partner.creditCents/100} de crédito en tu primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`) : '', carFull ? (es ? 'El cuidado del carro está completo por ahora. Estás en la lista prioritaria y te contactaremos cuando se abra un cupo.' : "Car care is full right now. You are on the priority list for it, and we'll contact you when a spot opens.") : ''].filter(Boolean).join(' ');
+ const plan = (r.lines ?? []).map(l => ({ cleaning: es?'Casa':'Home', lawn: es?'grama':'lawn' } as Record<string,string>)[l.service] ?? (es?'carro':'car')).join(' + ');
+ const subject = es ? 'Ya estás reservado con Tidy.' : "You're booked with Tidy.";
+ return { subject,
+ html: renderV3('01', es ? 'es' : 'en', { first: r.first_name, plan: plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : undefined, price: !r.custom_quote && typeof r.monthly_cents === 'number' ? `$${Math.round(r.monthly_cents/100)}` : undefined, url: 'https://jointidy.co/account', note: note || undefined, subject, preview: line || subject }).html };
 }

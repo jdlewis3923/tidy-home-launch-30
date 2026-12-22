@@ -55,15 +55,9 @@ describe('email intent artwork', () => {
     expect(pickEmailArt('Tu visita de Tidy es mañana')).toBe(EMAIL_PHOTOS.frontDoor);
     for (const key of ['lawn', 'lawnFront', 'lawnBackyard', 'lawnPool'] as const) expect(EMAIL_PHOTOS[key].image).toContain('%2Flawn');
   });
-  it('gives a stored email the photo its own title names, and leaves a freshly rendered hero alone', () => {
+  it('gives a stored legacy email the photo its own title names', () => {
     const stored = (title: string) => `<html lang="en"><title>${title}</title><img src="${PHOTO_BASE}cleaning.jpg" alt="A bright, clean living room"></html>`;
     expect(refreshEmailAssets(stored('Lawn Care complete. How did we do?'))).toContain('lawn-pool-20261212.jpg');
     expect(refreshEmailAssets(stored('Your Tidy visit is tomorrow'))).toContain('welcome-brand-v1.jpg');
-    expect(refreshEmailAssets(stored("Maria, you're reserved"))).toContain(PHOTO_BASE + 'cleaning.jpg');
-    const fresh = tidyEmailShell({ member: true, heading: 'How was your visit?', bodyHtml: '<p>Hi</p>', art: visitEmailArt() });
-    expect(refreshEmailAssets(fresh)).toContain(PHOTO_BASE + 'cleaning.jpg');
-  });
-  it('uses Spanish alt text in Spanish emails', () => {
-    expect(tidyEmailShell({ member: true, heading: '¿Cómo te fue la visita?', bodyHtml: '<p>Hola</p>', artTopic: 'how was your visit' })).toContain('alt="Una sala luminosa con un sofá blanco"');
   });
 });

@@ -1,4 +1,5 @@
 import { REFERRAL_CODE_PATTERN } from '../_shared/referral-share.ts';
+import { renderV3 } from '../_shared/email-v3-kinds.ts';
 // Public: create (or update) a founding reservation. No card, no account, no Stripe.
 // WRITE FIRST, NOTIFY SECOND: the row is saved and success returned before any
 // email/SMS is attempted; a notification failure is logged for admin only.
@@ -109,7 +110,9 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
     const detail = lines.map((l) => `${esc(svcLabel(l.service))} · size ${esc(String(l.size))}${l.service !== 'detailing' && l.cadence ? ` · ${esc(l.cadence)}` : ''} · ${l.size === 'quote' ? 'CUSTOM QUOTE — price manually' : `$${Math.round(l.monthly)}/mo`}`).join('<br>');
     const subject = `${T}${isUpdate ? 'Updated' : 'New'} reservation — ${row.first_name} · ${summary}`;
     const sent = await sendBrevoEmail({ to: TIDY_OWNER_EMAIL, marketing: false, adminChannel: 'urgent', subject, label: 'reservation-owner',
-      htmlContent: tidyEmailShell({ heading: isUpdate ? 'A reservation was updated' : 'A new founding reservation', eyebrow: 'Reservations', bodyHtml: `<p><b>${esc(row.first_name)} ${esc(row.last_name)}</b> · ${esc(row.email)} · ${esc(row.phone)}</p><p>${detail}</p><p>${esc(summary)}<br>${esc(row.street)} ${esc(row.zip)}<br>${row.custom_quote ? 'Includes a custom quote' : `Monthly total $${(row.monthly_cents / 100).toFixed(2)}`} · ${row.founding ? 'FOUNDING' : 'standard terms'} · src ${esc(row.src ?? '—')} · lang ${esc(row.lang)}${row.gift_addons?.length ? `<br>Free add-on(s): ${esc(row.gift_addons.join(', '))}` : ''}${row.partner_name ? `<br><b>Partner: ${esc(row.partner_name)} — $${(row.partner_credit_cents / 100).toFixed(0)} member credit on first month (apply at conversion)</b>` : ''}</p>`, ctaUrl: 'https://jointidy.co/admin/reservations', ctaLabel: 'Open reservations' }) });
+      // Owner V3 mockup 00 (Dec 22 2026): the booking at a glance; contact details stay in a small note.
+      htmlContent: renderV3('00', 'en', { subject, customer: `${row.first_name ?? ''} ${(row.last_name ?? '').slice(0, 1)}${row.last_name ? '.' : ''}`.trim(), plan: row.services.map(svcLabel).join(' + '), zip: String(row.zip ?? ''), price: row.custom_quote ? 'Custom quote' : `$${Math.round(row.monthly_cents / 100)}`, url: 'https://jointidy.co/admin/reservations',
+        note_html: `<div style="font:500 11px/16px Montserrat,Arial,sans-serif;color:#606C80">${isUpdate ? '<b>Updated reservation.</b> ' : ''}${esc(row.first_name)} ${esc(row.last_name)} · ${esc(row.email)} · ${esc(row.phone)}<br>${esc(row.street)} ${esc(row.zip)} · ${detail}<br>${row.founding ? 'FOUNDING' : 'standard terms'} · src ${esc(row.src ?? '—')} · lang ${esc(row.lang)}${row.gift_addons?.length ? `<br>Free add-on(s): ${esc(row.gift_addons.join(', '))}` : ''}${row.partner_name ? `<br><b>Partner: ${esc(row.partner_name)} — $${(row.partner_credit_cents / 100).toFixed(0)} member credit on first month (apply at conversion)</b>` : ''}</div>` }).html });
     await logEmail(admin, 'reservation-owner', TIDY_OWNER_EMAIL, subject, sent, 'reservation-submit');
     if (!sent.sent) throw new Error(sent.reason ?? 'send failed');
   });

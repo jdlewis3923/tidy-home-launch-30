@@ -1,4 +1,5 @@
 import { referralUrl } from './referral-share.ts';
+import { renderV3 } from './email-v3-kinds.ts';
 import { JOURNEY_REFERRAL } from './referral-email-share.ts';
 // Post-visit follow-ups for members, plus Pro Partner auto-promotion.
 //
@@ -154,11 +155,8 @@ async function queueAsk(admin: any, visit: Visit, kind: 'review' | 'referral', s
   // Review asks also go by email, released at the same moment, same one-tap link.
   let emailed = false;
   if (kind === 'review' && email) {
-    const html = tidyEmailShell({ member: true,
-      heading: 'Would you leave us a Google review?', eyebrow: 'One tap',
-      bodyHtml: `<p>Hi ${first}, glad your Tidy visits are going well. A quick Google review helps your neighbors find us.</p>${emailButton(link, 'Leave a Google review')}`,
-      artTopic: 'review',
-    });
+    // Owner V3 mockup 11a (Dec 22 2026).
+    const html = renderV3('11a', 'en', { first, url: link, subject: 'One tap: a quick Google review?' }).html;
     const e = await sendBrevoEmail({ to: email, marketing: false, subject: 'One tap: a quick Google review?', htmlContent: html,
       tags: ['review-ask'], label: `review-ask-${seq}`, idempotencyKey: `review-ask-email:${ask.id}`, scheduledAt: release.toISOString() }).catch(() => ({ sent: false }));
     emailed = !!(e as { sent?: boolean }).sent;

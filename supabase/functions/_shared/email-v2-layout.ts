@@ -1,4 +1,5 @@
 import { EMAIL_BUTTON_SLUGS } from './email-buttons.ts';
+import { frame as v3Frame, stripRow, stripFor, V3_STYLE } from './email-v3.ts';
 export interface EmailFrameOptions {member?:boolean;/** Drops the "Do you have Tidy?" line: card and visit confirmations carry no referral ask. */noAsk?:boolean;middleHtml?:string;lang:'en'|'es';logo:string;viewUrl:string;preview:string;heading:string;hero:{image:string;alt:string;brandEdit?:boolean};heroPicked?:boolean;minimal?:boolean;introHtml:string;summaryHtml?:string;sectionsHtml?:string;ctaHtml?:string;footerContext?:string;fluidReservation?:boolean}
 const escapeEmail=(s:string)=>s.split(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g).map(part=>/^\{[{%]/.test(part)?part:part.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]??c))).join('');
 /** Raster brand pieces (Dec 11 2026): phone mail apps recolor text and CSS fills in dark mode, never images. */
@@ -58,67 +59,11 @@ export function darkenEmailContent(html:string):string{
   return out;
  });
 }
-export function emailV2Frame(o:EmailFrameOptions){const es=o.lang==='es',t=(en:string,sp:string)=>es?sp:en,D=EMAIL_DARK;
+/** Every framed email now renders in the V3 card (owner mockups, Dec 22 2026): light body, no dark recolor. */
+export function emailV2Frame(o:EmailFrameOptions){const es=o.lang==='es';
  const list=(h:string)=>o.member?emailChecklist(h):h;
- const intro=darkenEmailContent(list(o.introHtml)),summary=o.summaryHtml?darkenEmailContent(list(o.summaryHtml)):'',sections=darkenEmailContent(list(o.sectionsHtml??'')),cta=darkenEmailContent(o.ctaHtml??''),footerCtx=o.footerContext?darkenEmailContent(o.footerContext):'';
- return `<!doctype html>
-<html lang="${o.lang}" data-tidy-designed="reservation-v2" data-tidy-dark="20261210">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="dark only"><meta name="supported-color-schemes" content="dark only">
-<title>${escapeEmail(o.heading)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;0,900;1,800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark only;supported-color-schemes:dark only}
-body{margin:0;padding:0;background:${D.page}}
-.f{font-family:'Montserrat',Arial,Helvetica,sans-serif}
-.v2-content h1,.v2-content .h1{text-transform:uppercase;letter-spacing:-0.5px;font-weight:900!important}
-.v2-content a{color:#FFFFFF}
-.v2-content h1,.v2-content .h1{overflow-wrap:anywhere;word-break:break-word}
-@media (max-width:620px){
- .w{width:100%!important}
- .stack{display:block!important;width:100%!important;box-sizing:border-box}
- .pad{padding-left:20px!important;padding-right:20px!important}
- .h1{font-size:${o.fluidReservation?30:34}px!important}
- .pill{font-size:28px!important}
- .hide-m{display:none!important}
- .v2-content table{max-width:100%!important}
- .v2-content td{overflow-wrap:anywhere}
- .v2-content .mp{padding-left:0!important;padding-right:0!important}
- .v2-content td[width="25%"],.v2-content td[width="33%"],.v2-content td[width="50%"]{display:block!important;width:100%!important;box-sizing:border-box;padding:12px 0!important}
- .v2-content [style*="padding:28px"]{padding:8px 0!important}
- .v2-content [style*="padding:26px"]{padding:8px 0!important}
- .v2-content img{max-width:100%!important;height:auto}
- .icol{display:inline-block!important;width:33%!important;margin-bottom:12px}
- .multi-title{font-size:14px!important;letter-spacing:2px!important;overflow-wrap:break-word}
+ const intro=list(o.introHtml),summary=o.summaryHtml?list(o.summaryHtml):'',sections=list(o.sectionsHtml??''),cta=o.ctaHtml??'';
+ const rows=o.middleHtml!=null?list(o.middleHtml):`${intro?`<tr><td class="px" style="padding:22px 26px 0;font:500 15.5px/21px ${V3_STYLE.FONT};color:${V3_STYLE.body}">${intro}</td></tr>`:''}${summary?`<tr><td class="px" style="padding:18px 26px 0">${summary}</td></tr>`:''}${sections}${cta}`;
+ const ctx=o.footerContext?`<tr><td class="px" style="padding:14px 26px 0;font:500 10px/14px ${V3_STYLE.FONT};color:${V3_STYLE.label}">${o.footerContext}</td></tr>`:'';
+ return v3Frame({lang:o.lang,title:o.heading,preview:o.preview,hero:o.minimal?'':stripRow(stripFor(`${o.heading} ${o.hero?.image??''}`)),body:rows+ctx});
 }
-${o.fluidReservation?'@media (min-width:621px){.reservation-h1{font-size:36px!important}.convert-h1{font-size:34px!important}.reservation-total-cell{display:table-cell!important;width:55%!important;padding:14px 12px 14px 0!important}.reservation-total-price{width:45%!important;text-align:right!important;padding:14px 0 14px 12px!important}}':''}
-</style>
-</head>
-<body style="margin:0;padding:0;background:${D.page}" bgcolor="${D.page}">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeEmail(o.preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${D.page}" style="background:${D.page}">
-<tr><td align="center" style="padding:0">
-<table class="w" role="presentation" width="${o.fluidReservation?'100%':'640'}" cellpadding="0" cellspacing="0" bgcolor="${D.card}" style="width:${o.fluidReservation?'100%;max-width:640px':'640px'};background:${D.card}${o.fluidReservation?';table-layout:fixed':''}">
-<!-- Header: brand lockup image -->
-<tr><td align="center" class="pad" style="padding:26px 28px 18px">${emailLockup()}</td></tr>
-${o.minimal?'':`${o.member&&!o.noAsk?`<tr><td class="pad" style="padding:8px 28px 20px;color:#FFFFFF"><p style="margin:0;font:900 26px Montserrat,Arial,sans-serif">${es?'¿Ya tienes Tidy?':'Do you have Tidy?'}</p><p style="margin:8px 0 0;font:500 14px/1.5 Montserrat,Arial,sans-serif;color:#E6EDF7">${es?'Tidy se encarga de tu casa, tu grama y tu carro, para que tú no tengas que hacerlo.':"Tidy takes care of your house, your lawn and your car, so you don't have to."}</p></td></tr>`:''}
-<!-- Hero: full-width photo + bold line -->
-<tr><td style="padding:0;font-size:0;line-height:0"><img${o.hero.brandEdit ? ' data-brand-edit="true"' : ''}${o.heroPicked ? ' data-tidy-hero="picked"' : ''} src="${o.hero.image}" width="640" alt="${o.hero.alt}" style="display:block;width:100%;height:auto;max-height:300px;object-fit:cover;border:0"></td></tr>
-${emailTaglineRow(es)}
-${emailRuleRow()}
-`}
-${o.middleHtml!=null?darkenEmailContent(list(o.middleHtml)):`${o.fluidReservation?`<tr><td class="pad v2-content" style="padding:28px 28px 8px;font:500 16px/1.6 Montserrat,Arial,sans-serif;color:${D.body}">${intro}</td></tr>${summary?`<tr><td class="pad" style="padding:18px 28px 0">${summary}</td></tr>`:''}`:`<tr><td class="pad" style="padding:28px 28px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="stack v2-content" ${summary?'width="58%"':''} valign="top" style="padding:6px 16px 0 8px;font:500 16px/1.6 Montserrat,Arial,sans-serif;color:${D.body}">${intro}</td>${summary?`<td class="stack" width="42%" valign="top" style="padding:0">${summary}</td>`:''}</tr></table></td></tr>`}
-${sections}
-${cta}
-`}
-<!-- Footer -->
-${emailRuleRow()}
-<tr><td class="pad" style="padding:22px 28px 28px">
- <div class="f" style="font:800 14px Montserrat,Arial,sans-serif;color:${D.text}">Tidy Home Concierge LLC</div>
- <div class="f" style="margin-top:6px;font:500 13px/1.7 Montserrat,Arial,sans-serif;color:${D.muted}">${emailFooterLinks('tel:+17868291141')}<br>2121 Biscayne Blvd #1562, Miami, FL 33137</div>${footerCtx?`<div style="margin-top:6px;font:500 11px/1.6 Montserrat,Arial,sans-serif;color:${D.muted}">${footerCtx}</div>`:''}
- <div class="hide-m" style="margin-top:8px"><a href="${o.viewUrl}" class="f" style="font:500 11px Montserrat,Arial,sans-serif;color:${D.muted};text-decoration:underline">${t('View in browser','Ver en el navegador')}</a></div>
-</td></tr>
-</table>
-</td></tr></table>
-</body></html>`;}

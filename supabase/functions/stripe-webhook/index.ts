@@ -19,6 +19,7 @@
 //
 // Dunning thresholds keyed off invoice.attempt_count (1-indexed).
 
+import { renderV3 } from '../_shared/email-v3-kinds.ts';
 import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { resolveStripeSubscriptionId } from '../_shared/resolve-stripe-subscription-id.ts';
@@ -581,9 +582,11 @@ async function seedSubscriptionAndVisits(stripe: Stripe, supabase: any, opts: {
           to: { email: to, name: prof?.first_name ?? undefined }, marketing: false,
           messagePurpose: 'customer_transactional',
           subject: es ? 'Lo que incluye tu plan Tidy' : 'What your Tidy plan includes',
-          htmlContent: tidyEmailShell({ member: true, heading: es ? 'Tu plan incluye' : 'Your plan includes', eyebrow: es ? 'Confirmación' : 'Confirmation',
-            bodyHtml: `<p>${es ? 'Este es exactamente lo que incluye y no incluye cada visita. También está en tu cuenta.' : "Here's exactly what each visit includes and doesn't. It's on your Account page too."}</p><p><a href="https://jointidy.co/account">${es?'Lo que incluye tu plan':'What’s included in your plan'}</a></p>${services.some((s:{service:string})=>s.service==='cleaning')?`<p>${es?'Puedes añadir una Limpieza profunda a cualquier visita regular, con precio según el tamaño de tu hogar.':'Add a Deep Clean to any regular visit, priced for your home size.'}</p>`:''}${scope}<h2>${es?'GUÍA PARA MIEMBROS DE TIDY':'TIDY MEMBER GUIDE'}</h2><p>${MEMBER_GUIDE_INTRO[es?'es':'en']}</p>${MEMBER_GUIDE.map(s=>`<h3>${s[es?'es':'en'].heading}</h3><ul>${s[es?'es':'en'].items.map(i=>`<li>${i}</li>`).join('')}</ul>`).join('')}`,
-            ctaUrl: 'https://jointidy.co/account', ctaLabel: es ? 'Abrir mi cuenta' : 'Open my account' }),
+          // Owner V3 mockup 05 (Dec 22 2026): one tile per service on the plan; full scope lives on the Account page.
+          htmlContent: renderV3('05', es ? 'es' : 'en', { first: prof?.first_name ?? undefined, url: 'https://jointidy.co/account', subject: es ? 'Lo que incluye tu plan Tidy' : 'What your Tidy plan includes',
+            home: services.some((x: { service: string }) => x.service === 'cleaning') ? undefined : 'no',
+            lawn: services.some((x: { service: string }) => x.service === 'lawn') ? undefined : 'no',
+            car: services.some((x: { service: string }) => x.service === 'detailing' || x.service === 'car') || !!meta.car_wash_json ? undefined : 'no' }).html,
           label: 'plan-scope-confirm', tags: ['plan-scope'],
         });
         await supabase.from('member_notifications').update({ email_status: sent.sent ? 'sent' : 'failed', email_error: sent.sent ? null : String(sent.reason ?? 'send failed') }).eq('dedupe_key', `plan_scope:${subRow.id}`);
