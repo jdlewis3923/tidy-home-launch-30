@@ -155,6 +155,7 @@ const translations: Record<string, string> = {
   "A confirmation email is on its way.": "Te enviamos un correo de confirmación.",
   "Founding member benefits": "Beneficios de miembro fundador",
   "Your price never rises": "Tu precio nunca sube",
+  "The same Pro for each service, every visit": "El mismo Pro para cada servicio, en cada visita",
   "Free premium add-on on visit one": "Servicio adicional premium gratis en la primera visita",
   "Plans from $45 a month.": "Planes desde $45 al mes.",
   "a month": "al mes",
@@ -1148,7 +1149,7 @@ const translations: Record<string, string> = {
   "Choose the day and time that suits you.": "Elige el día y la hora que te convenga.",
   "Meet your Pro": "Conoce a tu Pro",
   "The same background-checked Tidy Pro, every visit.": "El mismo Pro de Tidy con verificación de antecedentes, en cada visita.",
-  "First visit perfect or it's free": "Garantía de 48 horas",
+  "First visit perfect or it's free": "Si no te encanta tu primera visita, es gratis",
   "Only 25 founding homes per ZIP": "Solo 25 casas fundadoras por código postal",
 
   // Refer page
@@ -1443,7 +1444,7 @@ const translations: Record<string, string> = {
   // The Spanish wording here is the exact copy printed on the tear-off card.
   "Founding neighbor offer": "Oferta de vecino fundador",
   "Your founding rate is locked — your price never rises": "Tu tarifa de fundador queda fija — tu precio nunca sube",
-  "First visit perfect or it’s free": "Garantía de 48 horas",
+  "First visit perfect or it’s free": "Si no te encanta tu primera visita, es gratis",
   "Capped at 25 founding homes per ZIP": "Limitado a 25 hogares fundadores por código postal",
   "Be one of the first 25 homes on your street":
     "Sé uno de los primeros 25 hogares de tu calle",
