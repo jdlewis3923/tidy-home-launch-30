@@ -637,13 +637,23 @@ export default function Founding() {
       size_estimate: s.estimate ?? undefined,
       scope_acceptance_ref: acc.ref, spigot_at_parking: services.includes("detailing") ? spigot ?? undefined : undefined,
     };
-    const { data, error } = await supabase.functions.invoke("reservation-submit", { body });
+    // A server blip (5xx, network, a function mid-deploy) is retried once; a 4xx is a real answer and is not.
+    // Resubmitting is safe: the server updates the same person's open booking instead of adding a second one.
+    let { data, error } = await supabase.functions.invoke("reservation-submit", { body });
+    const statusOf = (e: unknown) => (e as { context?: Response } | null)?.context?.status ?? 0;
+    if (error && !(statusOf(error) >= 400 && statusOf(error) < 500)) {
+      track("submit_retry", { status: statusOf(error) });
+      await new Promise((r) => setTimeout(r, 1500));
+      ({ data, error } = await supabase.functions.invoke("reservation-submit", { body }));
+    }
     setBusy(false);
     if (error || !data?.ok) {
       // The server rechecks the chosen day against the days a Tidy Pro covers; a refused day is cleared and the list refreshed.
-      const refused = data ?? await (error as { context?: Response } | null)?.context?.json?.().catch(() => null);
+      const refused = data ?? await (error as { context?: Response } | null)?.context?.clone?.().json?.().catch(() => null);
       if (refused?.error === "day_not_offered") { track("submit_failed", { reason: "day_not_offered" }); set({ day: "" }); void booking.refetch(); setErr(BOOKING_STEP.dayGone[lang]); return; }
-      track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120) }); setErr(t("We couldn't save that. Check your details and try again, or call us.")); return;
+      // Keep the server's own reason so a failed booking can be diagnosed without function logs.
+      track("submit_failed", { reason: String((error as Error)?.message ?? data?.error ?? "not ok").slice(0, 120), status: statusOf(error), code: String(refused?.error ?? "").slice(0, 60), field: refused?.details ? Object.keys(refused.details).join(",").slice(0, 80) : refused?.missing ? String(refused.missing).slice(0, 80) : "" });
+      setErr(language === "es" ? "No pudimos guardar tu reserva. Inténtalo otra vez, o llama o escribe a Tidy Customer Care al (786) 829-1141 y te reservamos." : "We couldn't save your booking. Try again, or call or text Tidy Customer Care at (786) 829-1141 and we'll book you."); return;
     }
     setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null, carListed: Array.isArray(data.waitlist) && data.waitlist.includes("detailing") });
     if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(total), currency: 'USD', content_name: 'Founding reservation', content_category: [...services].sort().join(','), ...metaTags(s.src, language) }, leadEventId(String(data.id)));
