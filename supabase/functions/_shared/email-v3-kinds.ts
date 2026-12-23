@@ -25,7 +25,7 @@ function heroFor(k: string, lang: Lang, alt: string, month?: number) {
 }
 
 export const V3_SUBJECTS: Record<V3Kind, [string, string]> = {
-  '00': ['New booking', 'Nueva reserva'], '01': ["You're booked with Tidy", 'Ya estás reservado con Tidy'],
+  '00': ['New booking', 'Nueva contratación'], '01': ["You're booked with Tidy", 'Tu Tidy ya está contratado'],
   '02a': ['Your Tidy price is saved', 'Tu precio Tidy está guardado'], '02b': ['Your Tidy price is saved', 'Tu precio Tidy está guardado'],
   '03': ['Confirm your Tidy day and add your card', 'Confirma tu día y agrega tu tarjeta'], '04': ['Please review your size and price', 'Revisa el tamaño y precio'],
   '05': ['What your Tidy plan includes', 'Qué incluye tu plan Tidy'], '06': ['Meet your Tidy Pro', 'Conoce a tu Tidy Pro'],

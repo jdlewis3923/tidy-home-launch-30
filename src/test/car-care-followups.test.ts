@@ -20,7 +20,7 @@ describe("no customer line names a start date", () => {
     const r = { first_name: "Ana", lang, founding: true, monthly_cents: 8900, custom_quote: false, preferred_day: "Saturday", preferred_time: "morning", zip: "33156", gift_addons: [], lines: [{ service: "detailing", size: 1, cadence: "monthly", monthly: 89 }] };
     const mail = foundingConfirmEmail(r, cfg);
     expect(mail.html.replace(/<[^>]+>/g, " ")).not.toMatch(/January 1[16]|1[16] de enero/i);
-    expect(mail.subject).toBe(lang === "es" ? "Ya estás reservado con Tidy." : "You're booked with Tidy.");
+    expect(mail.subject).toBe(lang === "es" ? "Tu Tidy ya está contratado." : "You're booked with Tidy.");
   });
   it("sends the approved booking text, signed once", () => {
     expect(reservationConfirmSms("Ana", cfg, ["lawn"], "en")).toBe("Hi Ana! You're booked with Tidy. We schedule first visits in the order members book, and Tidy Customer Care will text you to confirm your day before anything is charged. $0 today, no card. Questions: (786) 829-1141. Tidy Customer Care");

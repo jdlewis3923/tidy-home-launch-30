@@ -158,7 +158,7 @@ export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig,
  // Owner V3 mockup 01 (Dec 22 2026). Partner credit and a full car line stay as one plain note.
  const note = [partner ? (es?`Cortesía de ${partner.name}: $${partner.creditCents/100} de crédito en tu primer mes.`:`Courtesy of ${partner.name}: $${partner.creditCents/100} member credit on your first month.`) : '', carFull ? (es ? 'El cuidado del carro está completo por ahora. Estás en la lista prioritaria y te contactaremos cuando se abra un cupo.' : "Car care is full right now. You are on the priority list for it, and we'll contact you when a spot opens.") : ''].filter(Boolean).join(' ');
  const plan = (r.lines ?? []).map(l => ({ cleaning: es?'Casa':'Home', lawn: es?'grama':'lawn' } as Record<string,string>)[l.service] ?? (es?'carro':'car')).join(' + ');
- const subject = es ? 'Ya estás reservado con Tidy.' : "You're booked with Tidy.";
+ const subject = es ? 'Tu Tidy ya está contratado.' : "You're booked with Tidy.";
  return { subject,
  html: renderV3('01', es ? 'es' : 'en', { first: r.first_name, plan: plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : undefined, price: !r.custom_quote && typeof r.monthly_cents === 'number' ? `$${Math.round(r.monthly_cents/100)}` : undefined, url: 'https://jointidy.co/account', note: note || undefined, subject, preview: line || subject }).html };
 }
