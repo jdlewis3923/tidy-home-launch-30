@@ -68,9 +68,9 @@ const LpFinalCta = ({ headline, subhead, ctaLabel, trackingId, service, plan, bu
           <TidyLogo size="lg" withBackground />
         </div>
 
-        <h2 className="text-3xl md:text-5xl font-bold text-primary-foreground mb-4">{headline}</h2>
+        <h2 className="text-3xl md:text-5xl font-bold text-primary-foreground mb-4" style={{ color: "#FFFFFF" }}>{headline}</h2>
         {subhead && <p className="text-primary-foreground/70 font-medium mb-2">{subhead}</p>}
-        <p className="text-primary-foreground/50 mb-8">{t("No contracts. Cancel anytime.")}</p>
+        <p className="text-primary-foreground/70 mb-8">{t("No contracts. Cancel anytime.")}</p>
 
         <Link
           to={ctaProps.to}
