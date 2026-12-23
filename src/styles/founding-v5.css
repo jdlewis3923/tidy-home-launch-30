@@ -317,3 +317,9 @@
 #root #fv5 .fz-footer .fz-continue { overflow: hidden; isolation: isolate; }
 #root #fv5 .fz-footer .fz-continue::before, #root #fv5 .fz-footer .fz-continue::after { border-radius: inherit !important; }
 #root #fv5 .fz .st { margin-bottom: 10px; }
+/* steps inside the original founding page (owner, Dec 23 2026): only the flow takes the v5 look */
+#root #fv5.fv5-steps { display: block !important; max-width: 720px !important; width: auto !important; margin: 0 auto !important; padding: 6px max(16px, env(safe-area-inset-right, 0px)) 26px max(16px, env(safe-area-inset-left, 0px)) !important; background: var(--fv-paper) !important; border-radius: 0; }
+#root #fv5.fv5-steps .fv-progress { padding-left: 0; padding-right: 0; }
+#root #fv5 .fz-footer .fz-continue::before, #root #fv5 .fz-footer .fz-continue::after { display: none !important; }
+#root #fv5 .fz-footer { box-shadow: none !important; }
+#root #fv5 .fz-footer.is-ready::before, #root #fv5 .fz-footer::before, #root #fv5 .fz-footer::after { display: none !important; }

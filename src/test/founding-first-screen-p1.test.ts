@@ -6,10 +6,10 @@ import { readFileSync } from "node:fs";
 describe("founding first screen without the splash", () => {
   const html = readFileSync("index.html", "utf8");
   it("paints the hero top for all visitors, ad links included, and hides the loader", () => {
-    expect(html).toContain("d.id='tidy-ad-first';d.className='fv5s'");
+    expect(html).toContain("d.id='tidy-ad-first';d.className='fs0'");
     expect(html).toContain("html.tidy-no-splash .tidy-route-loader{display:none}");
     expect(html).not.toMatch(/location\.pathname==='\/founding'\)&&!\(window\.__tidyFounding/);
-    expect(html).toContain("o.href='/founding-v5/'+n+'.webp'");
+    expect(html).toContain("sk.href='/founding-sky.webp'");
   });
   it("uses the same sky file the hero uses", () => {
     expect(readFileSync("src/components/founding/FoundingHeroV3.tsx", "utf8")).toContain('const skyImg = "/founding-sky.webp";');

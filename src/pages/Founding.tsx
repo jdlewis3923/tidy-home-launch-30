@@ -7,7 +7,7 @@ import { REFERRAL_CODE_PATTERN, FOUNDING_CREDIT } from "@/lib/referralShare";
 import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
 import { FOUNDING_OFFER_V2, FOUNDING_OFFER_V2_COPY, FOUNDING_HERO_V3 } from "@/lib/foundingOffer";
 import FoundingHeroV3 from "@/components/founding/FoundingHeroV3";
-import { FvHeader, FvProgress, FvSubbar, FvTitle, FvFooter, FvZip, FvServices, FvQuote, FvBookSummary, FvWelcome, FvTrust, type FvSvc } from "@/components/founding/FoundingV5";
+import { FvHeader, FvSubbar, FvTitle, FvFooter, FvServices, FvQuote, FvBookSummary, FvWelcome, FvTrust, type FvSvc } from "@/components/founding/FoundingV5";
 import ReferralShareCard from "@/components/founding/ReferralShareCard";
 import { NextdoorShareWhenOn } from "@/components/founding/NextdoorShareBlock";
 import { clearFoundingShell, staticAdOtherTapped, staticAdShownMs, takeStaticAdPick } from "@/lib/adFirstShell";
@@ -916,7 +916,7 @@ export default function Founding() {
   }
   if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:welcomeLine(s.first,result?.number??null,FOUNDING_CAP,lang),card:<MembershipCard d={cardData} face="front" />,note:[partner?partnerBanner(partner.name,language==='es'):'',giveaway?GIVEAWAY.entered[lang]:''].filter(Boolean).join(' ')||undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
-    <div ref={motionRoot} id={v5 ? "fv5" : undefined} className={`${v5 ? "fv5 " : ""}founding-landing art brand fl min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""} ${prices === null ? "ts-loading-prices" : ""}`}>
+    <div ref={motionRoot} className={`founding-landing art brand fl min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""} ${prices === null ? "ts-loading-prices" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
       <Helmet>
         <html lang={language} />
@@ -933,8 +933,7 @@ export default function Founding() {
         <meta name="twitter:image" content="https://jointidy.co/og-founding.jpg" />
       </Helmet>
 
-      {v5 && <><FvHeader lang={fvLang} onQuestions={() => openFaq("header")} onLang={() => setLanguage(esL ? "en" : "es")} /><FvProgress lang={fvLang} current={Math.max(0, stepIdx)} furthest={furthest} onSelect={i => jumpTo(i)} /></>}
-      {!v5 && <>{giveaway && !adFirst && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
+      {giveaway && !adFirst && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
       {adFirst && <AdFirstScreen lang={lang}
         onPick={z => { track("hero_zip_tap", { zip: z, via: "ad_v2" }); go("services", { zip: z }); }}
         onOther={() => setAdOther(true)} onLang={setLanguage}
@@ -1031,15 +1030,9 @@ export default function Founding() {
 
       {s.step !== "zip" && <TrustMarquee lang={lang} />}
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
-      {s.step === "zip" && <TrustMarquee lang={lang} />}</>}
-      <main className={`founding-landing-main ff-flow${v5 ? " fv-main" : ""}`}>
-        {v5 && s.step === "zip" && <FvZip lang={fvLang} prices={{ cleaning: AD_FROM.cleaning, lawn: AD_FROM.lawn, car: CAR_FROM }} carEnabled={carEnabled} served={FOUNDING_ZIPS}
-          onZip={(z, source) => { track("hero_zip_tap", { zip: z, source: `v5-${source}` }); go("services", { zip: z }); }}
-          onOutside={z => { setOtherZip(z); track("hero_zip_other", { zip: z }); }}
-          outsideForm={waitDone
-            ? <p>{t("Thanks — we'll email you when we reach")} {otherZip}.</p>
-            : <form onSubmit={joinWaitlist}><span>{t("We're not in your ZIP yet — we'll tell you when we are.")}</span><input type="email" autoComplete="email" required aria-label={t("Email")} placeholder={t("Email")} value={waitEmail} onChange={(e) => setWaitEmail(e.target.value)} /><button type="submit">{t("Tell me when you're here")}</button></form>} />}
-        <div className={`founding-quote-wrap ${summaryStep ? "has-member-card" : ""}`} data-step={s.step} hidden={(v5 || heroV3) && s.step === "zip" && !(v3Other && !v5)}>
+      {s.step === "zip" && <TrustMarquee lang={lang} />}
+      <main className="founding-landing-main ff-flow">
+        <div id={v5 && s.step !== "zip" ? "fv5" : undefined} className={`founding-quote-wrap ${summaryStep && !v5 ? "has-member-card" : ""}${v5 && s.step !== "zip" ? " fv5 fv5-steps" : ""}`} data-step={s.step} hidden={heroV3 && s.step === "zip" && !v3Other}>
           {/* The card appears only once it has real figures: the statement on Price, the pinned bar on Reserve. */}
           {!v5 && s.step === "reserve" && <MembershipCardBar d={cardData} />}
           <section ref={quoteCardRef} data-step={s.step} data-testid="founding-quote-card" data-step-dir={stepSeen.current.dir} aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
@@ -1325,9 +1318,7 @@ export default function Founding() {
           </div> : undefined} /></aside>}
         </div>
 
-        {v5 && <FvFooter lang={fvLang} />}
         {/* BELOW THE FOLD */}
-        {!v5 && <>
         {s.step === "zip" && <FoundingReviewStrip reviews={heroReviews} lang={lang} placement="below" />}
         <FoundingCompare lang={lang} foundingOpen={!foundingFull} />
         <Reveal as="section" className={`founding-benefits-section ${foundingFull ? "is-full" : ""}`}>
@@ -1387,7 +1378,7 @@ export default function Founding() {
           <ConciergeNote lang={lang} onCall={() => { logEvent("tap_to_call", s, language); track("call_tap", { source: "footer" }); }} />
           <p className="founding-cancel">{t("Cancel anytime. No contracts.")}</p>
           <LegalRow tone="light" className="founding-legal-row" />
-        </Reveal></>}
+        </Reveal>
       </main>
       {!v5 && showPlanBar && (
         <aside className="founding-plan-bar" data-testid="founding-plan-bar" aria-label={language === "es" ? "Tu plan" : "Your plan"}>
