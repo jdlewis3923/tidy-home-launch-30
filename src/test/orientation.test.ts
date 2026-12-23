@@ -32,7 +32,7 @@ describe("orientation preview preserves content and stage gates", () => {
   });
   it("uses the exact bilingual source blocks without changing content", () => {
     const slides = orientationSlides(ORIENTATION_SECTIONS);
-    expect(slides).toHaveLength(53);
+    expect(slides).toHaveLength(60);
     for (const slide of slides) {
       expect(slide.block).toBe(ORIENTATION_COPY[slide.section.id][slide.index]);
       expect(slide.block.title && slide.block.esTitle).toBeTruthy();
@@ -92,7 +92,7 @@ describe("orientation policy copy", () => {
     expect(CAR_CARE_BLOCKS.job.map(b => b.pair ?? b.title)).toEqual(["Car care scope", "C1", "C2", "C3", "C4"]);
   });
   it("carries the Dec 7 uniform, pay, policy and work-flow rules in both languages", () => {
-    for (const v of ["$18 small, $26 standard, $40 large", "40% of the visit price", "still pay you the full 40%", "every Friday", "+10% on everything at 50+ visits, a 4.8+ rating and 60+ days", "$25: one per member, ever", "$50 a month for your first 3 months", "50% of the visit rate", "one paid redo per member every 60 days",
+    for (const v of ["$18 small, $26 standard, $40 large", "40% of the visit price", "still pay you the full 40%", "every Friday", "+10% on everything at 50+ visits, a 4.8+ rating and 60+ days", "100% is yours", "$50 a month for your first 3 months", "50% of the visit rate", "never an automatic penalty",
       "over your own clothes", "within 7 days of leaving Tidy, or $50 per vest", "clipped to the vest", "Car door magnets are required", "wait 15 minutes", "Same Pro every visit", "never do it",
       "100-item", "released once the visit is assigned", "10-question Visit Report", "Notes for next visit", "Issue found?", "Before and after photos are required", "member's water and power", "1099",
       "son obligatorios durante el trabajo", "$50 por chaleco", "Reporte de visita de 10 preguntas", "El mismo Pro en cada visita", "el agua y la electricidad del miembro"]) expect(all).toContain(v);
@@ -105,7 +105,7 @@ describe("Dec 8 trim: merged slides keep every fact, in both languages", () => {
   const has = (title: string, en: string[], es: string[]) => { for (const v of en) expect(block(title).body).toContain(v); for (const v of es) expect(block(title).es).toContain(v); };
   it("first assignment and 48-hour wording", () => {
     has("Your first assignment", ["Member bookings are open. Tidy confirms your exact first date in your Connecteam schedule.", "Confirm the service, date, arrival window"], ["Las reservas de los miembros están abiertas."]);
-    has("The 48-hour standard", ["required and unpaid, and Tidy is notified"], ["sin pago, y Tidy recibe un aviso"]);
+    has("The 48-hour standard", ["never an automatic penalty"], ["nunca como penalidad automática"]);
     expect(Object.values(ORIENTATION_COPY).flat().map(b => `${b.body} ${b.es}`).join(" ")).not.toMatch(/owner-alerted|alerta al dueño|soft start|main launch|arranque inicial|lanzamiento principal/);
   });
   it("Welcome, Insurance and Your kit", () => {
@@ -135,26 +135,26 @@ describe("Dec 8 trim: merged slides keep every fact, in both languages", () => {
 
 describe("a Pro sees only the slides for their service", () => {
   const titles = (service: string | null) => orientationSlides(ORIENTATION_SECTIONS, orientationCopyForService(ORIENTATION_COPY, orientationService(service))).map(s => s.block.pair ?? s.block.title);
-  const cleaningOnly = ["Pay per completed visit", "Estate Plus and larger homes", "Estate Plus team visits", "Cleaning scope", "Home bigger than booked", "K1", "K2", "B1", "B2", "F1", "F2", "Cleaning add-ons", "Cleaning add-on pay"];
-  const lawnOnly = ["Lawn care pay", "Lawn scope", "Lawn add-on pay", "L1", "L2", "L3", "L4"];
-  it("cleaning Pro: 40 slides, no lawn slides", () => {
+  const cleaningOnly = ["Signature finishes: house cleaning", "Pay per completed visit", "Estate Plus and larger homes", "Estate Plus team visits", "Cleaning scope", "Home bigger than booked", "K1", "K2", "B1", "B2", "F1", "F2", "Cleaning add-ons", "Cleaning add-on pay"];
+  const lawnOnly = ["Signature finishes: lawn", "Lawn care pay", "Lawn scope", "Lawn add-on pay", "L1", "L2", "L3", "L4"];
+  it("cleaning Pro: 45 slides, no lawn slides", () => {
     const t = titles("cleaning");
-    expect(t).toHaveLength(40);
+    expect(t).toHaveLength(45);
     for (const x of cleaningOnly) expect(t).toContain(x);
     for (const x of lawnOnly) expect(t).not.toContain(x);
   });
-  it("lawn Pro: 34 slides, no cleaning slides", () => {
+  it("lawn Pro: 39 slides, no cleaning slides", () => {
     const t = titles("lawn");
-    expect(t).toHaveLength(34);
+    expect(t).toHaveLength(39);
     for (const x of lawnOnly) expect(t).toContain(x);
     for (const x of cleaningOnly) expect(t).not.toContain(x);
   });
   it("no service on the Pro record shows everything; everyone sees the shared slides", () => {
-    expect(titles(null)).toHaveLength(53);
-    expect(titles("")).toHaveLength(53);
-    const carOnly = [...CAR_CARE_BLOCKS.pay, ...CAR_CARE_BLOCKS.job].map(b => b.pair ?? b.title);
+    expect(titles(null)).toHaveLength(60);
+    expect(titles("")).toHaveLength(60);
+    const carOnly = [...CAR_CARE_BLOCKS.pay, ...CAR_CARE_BLOCKS.job].map(b => b.pair ?? b.title).concat("Signature finishes: car care");
     const shared = titles(null).filter(x => ![...cleaningOnly, ...lawnOnly, ...carOnly].includes(x));
-    expect(shared).toHaveLength(27);
+    expect(shared).toHaveLength(31);
     for (const s of ["cleaning", "lawn", "car_care"]) for (const x of shared) expect(titles(s)).toContain(x);
   });
   it("scope pages built from the live scope follow the same service", () => {
@@ -172,10 +172,10 @@ describe("Dec 8: condensed scope pages", () => {
     expect(pages("cleaning").map(b => b.title)).toEqual(["Cleaning scope: Included", "Cleaning scope: Not included", "Cleaning scope: Add-ons and Pro pay", "Cleaning scope: Customer must"]);
     expect(pages("lawn").map(b => b.title)).toEqual(["Lawn scope: Included and not included", "Lawn scope: Add-ons and Pro pay"]);
   });
-  it("the whole deck is 43 slides for a cleaning Pro and 35 for a lawn Pro", () => {
+  it("the whole deck is 48 slides for a cleaning Pro and 40 for a lawn Pro", () => {
     const count = (service: "cleaning" | "lawn") => Object.values(orientationCopyForService(orientationCopyWithScope(scopeRows as never, catalog as never), service)).flat().length;
-    expect(count("cleaning")).toBe(43);
-    expect(count("lawn")).toBe(35);
+    expect(count("cleaning")).toBe(48);
+    expect(count("lawn")).toBe(40);
   });
   it("every page reads in both languages with matching tiles, six at most", () => {
     for (const b of [...pages("cleaning"), ...pages("lawn")]) {
