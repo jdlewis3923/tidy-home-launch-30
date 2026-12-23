@@ -1,3 +1,4 @@
+import { perVisitPrice } from '@/lib/priceDisplay';
 import { useState } from "react";
 import { HelpCircle } from "lucide-react";
 import FadeIn from "./FadeIn";
@@ -39,7 +40,7 @@ const PricingTable = () => {
   const [yearly, setYearly] = useState(false);
   const carEnabled = useCarBooking();
   const visitCount = VISITS_PER_MONTH[cadence];
-  const visitLabel = t(visitCount === 1 ? "1 visit a month" : `${visitCount} visits a month`);
+  const visitLabel = t(cadence === "monthly" ? "1 visit a month" : cadence === "biweekly" ? "Every 2 weeks, 26 visits a year" : "Every week, 52 visits a year");
   return (
     <section id="pricing" className="bg-background py-20 px-4">
       <div className="max-w-4xl mx-auto text-center">
@@ -51,7 +52,7 @@ const PricingTable = () => {
           </h2>
           <p className="text-text-mid mt-4 max-w-xl mx-auto">
             {t(
-              "Size sets the price per visit. Every 2 weeks saves 8% per visit; weekly saves 18%. Cleaning starts at $139 a month. Prepay a year and save 10%.",
+              "Size sets your price. Every 2 weeks and weekly plans are a flat monthly price that covers every visit, including months with an extra week. Cleaning starts at $139 a month. Prepay a year and save 10%.",
             )}
           </p>
 
@@ -82,7 +83,7 @@ const PricingTable = () => {
               <h3 className="font-bold text-foreground">{language === 'es' ? band.name.replace('Size', 'Tamaño').replace('Estate Plus', 'Residencia Plus').replace('Estate', 'Residencia') : band.name}</h3>
               <p className="text-xs text-muted-foreground">{language === 'es' ? band.range.replace('Up to', 'Hasta').replace('sq ft', 'pies²') : band.range}</p>
               <p className="mt-3 text-xl font-bold text-foreground">${(yearly ? cleaningAnnualCents(band.size, cadence) / 100 : CLEANING_MONTHLY[band.size][cadence]).toLocaleString(language === 'es' ? 'es-US' : 'en-US', { minimumFractionDigits: yearly ? 2 : 0, maximumFractionDigits: yearly ? 2 : 0 })}<span className="text-sm font-normal">{yearly ? (language === 'es' ? '/año' : '/year') : t('/mo')}</span></p>
-              <p className="mt-1 text-xs text-muted-foreground">${CLEANING_PER_VISIT[band.size][cadence]} {language === 'es' ? 'por visita' : 'per visit'} · {visitLabel}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{cadence === 'monthly' ? '' : (language === 'es' ? 'aprox. ' : 'about ')}${Math.round(perVisitPrice(CLEANING_MONTHLY[band.size][cadence], cadence))} {language === 'es' ? 'por visita' : 'per visit'} · {visitLabel}</p>
               <p className="mt-1 text-xs text-muted-foreground">{language === 'es' ? `Hasta ${band.baths} baños` : `Up to ${band.baths} baths`}</p>
             </div>)}
           </div>

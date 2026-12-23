@@ -53,7 +53,7 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
         {group === 'cleaning' && <aside className="space-y-3 border-l-4 border-primary bg-primary/5 p-3 text-sm text-foreground">
           <p>{es ? 'Tu plan es una limpieza de mantenimiento que mantiene tu hogar limpio, visita tras visita. No es una limpieza profunda.' : 'Your plan is a maintenance clean that keeps your home consistently clean, visit after visit. It is not a deep clean.'}</p>
           <p>{deep?.q ? es ? `¿Quieres una? Añade una Limpieza profunda ($${deep.q.cents / 100} para tu hogar) a cualquier visita:` : `Want one? Add a Deep Clean ($${deep.q.cents / 100} for your home) to any visit:` : es ? 'La Limpieza profunda se cotiza según el tamaño verificado de tu hogar.' : 'Deep Clean is quoted for your verified home size.'} {deepRows.map(r => txt(r, language)).join(' · ')}.</p>
-          <p>{es ? 'Los planes semanales también incluyen una limpieza profunda trimestral cada 13 semanas.' : 'Weekly plans also include a quarterly deep clean every 13th week.'}</p>
+          <p>{es ? 'Las membresías semanales incluyen una mejora trimestral a limpieza profunda en tu visita regular, sin costo adicional.' : 'Weekly memberships include a quarterly deep-clean upgrade to your regular cleaning, at no additional charge.'}</p>
           {deep?.q && onAddonsChange && <label className="flex items-center justify-between gap-3">
             <span>{es ? `Empezar con una Limpieza profunda en mi primera visita (+$${deep.q.cents / 100})` : `Start with a Deep Clean on my first visit (+$${deep.q.cents / 100})`}</span>
             <Switch checked={selectedAddons.includes('deep_clean')} onCheckedChange={() => toggle('deep_clean')} />

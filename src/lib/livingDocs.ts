@@ -195,7 +195,7 @@ function deepCleanSection(src: DocSources, l: Lang): DocSection {
     list([
       t("Adds time to the visit. One after-photo for each item above is required to finish.", "Agrega tiempo a la visita. Se requiere una foto final por cada punto de arriba para terminar."),
       t("Never a free gift. Baseboards, blinds, light fixtures and walls can also be booked on their own, priced by home size.", "Nunca es un regalo. Zócalos, persianas, lámparas y paredes también se reservan por separado, con precio según el tamaño de la casa."),
-      t("Weekly cleaning plans get a quarterly deep clean every 13th week.", "Los planes semanales incluyen una limpieza profunda trimestral cada 13.ª semana."),
+      t("Weekly memberships include a quarterly deep-clean upgrade to your regular cleaning, at no additional charge.", "Las membresías semanales incluyen una mejora trimestral a limpieza profunda en tu visita regular, sin costo adicional."),
       t("Never offered: a one-time clean without a plan, move-in or move-out, post-construction.", "Nunca se ofrece: limpieza única sin plan, mudanza de entrada o salida, ni post-construcción."),
     ]));
 }
@@ -381,7 +381,7 @@ export const LIVING_DOCS: DocDef[] = [
       sec(t("\"I want a deep clean\"", "\"Quiero una limpieza profunda\""), list([
         t("Offer the Deep Clean add-on at their home's size price:", "Ofrece la Limpieza profunda al precio de su tamaño de casa:"),
         ...CLEANING_BANDS.map((b) => `${b.name}: ${$(DEEP_CLEAN_PRICE[b.size as CleaningSize])}`),
-        t("Weekly cleaning plans already get a quarterly deep clean every 13th week.", "Los planes semanales ya incluyen una limpieza profunda trimestral cada 13.ª semana."),
+        t("Weekly memberships include a quarterly deep-clean upgrade to your regular cleaning, at no additional charge.", "Las membresías semanales incluyen una mejora trimestral a limpieza profunda en tu visita regular, sin costo adicional."),
         t("Never a one-time clean without a plan, move-in/move-out or post-construction.", "Nunca limpieza única sin plan, mudanzas ni post-construcción."),
       ])),
       redoSection(l), lockoutSection(l),

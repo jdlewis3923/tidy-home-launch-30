@@ -58,10 +58,10 @@ const config: ServiceLandingConfig = {
       price: "$256",
       cadence: "/mo",
       planSlug: "biweekly",
-      description: "Two visits per month, priority scheduling.",
+      description: "A visit every 2 weeks, all year, at one flat monthly price.",
       highlighted: true,
       isFromPrice: true,
-      visitNote: "2 visits a month · $128 a visit",
+      visitNote: "Every 2 weeks · 26 visits a year · about $118 a visit",
       sizeNote: SIZE_NOTE,
       priceValue: 256,
       size: 1,
@@ -72,9 +72,9 @@ const config: ServiceLandingConfig = {
       price: "$456",
       cadence: "/mo",
       planSlug: "weekly",
-      description: "Weekly visits, dedicated Pro, quarterly deep-clean.",
+      description: "A visit every week, all year, with a quarterly deep-clean upgrade.",
       isFromPrice: true,
-      visitNote: "4 visits a month · $114 a visit",
+      visitNote: "Every week · 52 visits a year · about $105 a visit",
       sizeNote: SIZE_NOTE,
       priceValue: 456,
       size: 1,
@@ -102,7 +102,7 @@ const config: ServiceLandingConfig = {
   faqs: [
     {
       q: "What's the price and what's it based on?",
-      a: "Square footage sets your cleaning size: Size 1 $139, Size 2 $189, Size 3 $279, Estate $425, Estate Plus $595 on the monthly plan. Every 2 weeks saves 8% per visit; weekly saves 18%. Prepay a year and save 10%. More bathrooms than your band's limit moves the home up one size. Above 7,000 sq ft needs a walkthrough quote.",
+      a: "Square footage sets your cleaning size: Size 1 $139, Size 2 $189, Size 3 $279, Estate $425, Estate Plus $595 on the monthly plan. Every 2 weeks and weekly plans are one flat monthly price that covers every visit, all year. Prepay a year and save 10%. More bathrooms than your band's limit moves the home up one size. Above 7,000 sq ft needs a walkthrough quote.",
     },
     {
       q: "Can I cancel anytime?",

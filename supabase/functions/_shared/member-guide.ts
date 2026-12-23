@@ -205,7 +205,7 @@ export const MEMBER_GUIDE = [
       "items": [
         "Every visit follows the standard list for your service: Kitchen, Bathrooms, Every room, Finish, and what's not included. That list is in your account under your plan.",
         "Before you book, you check a box for each service to confirm what's included and not included. We keep that record with the date.",
-        "Deep Clean add-on: everything in the visit plus deep baseboards, blinds, fans and fixtures, walls and doors, inside the oven and inside the fridge. Priced by your home's size. Weekly cleaning plans also get a quarterly deep clean every 13th week.",
+        "Deep Clean add-on: everything in the visit plus deep baseboards, blinds, fans and fixtures, walls and doors, inside the oven and inside the fridge. Priced by your home's size. Weekly cleaning memberships include a quarterly deep-clean upgrade to the regular cleaning, at no additional charge.",
         "Something wasn't right? Tap \"Something wasn't right\" and we come back within 48 hours, free."
       ]
     },
@@ -214,7 +214,7 @@ export const MEMBER_GUIDE = [
       "items": [
         "Cada visita sigue la lista estándar de tu servicio: Cocina, Baños, Cada habitación, Toque final y lo que no incluye. Esa lista está en tu cuenta, en tu plan.",
         "Antes de reservar, marcas una casilla por cada servicio para confirmar lo que incluye y lo que no. Guardamos ese registro con la fecha.",
-        "Limpieza profunda adicional: todo lo de la visita más zócalos a fondo, persianas, ventiladores y lámparas, paredes y puertas, dentro del horno y dentro del refrigerador. El precio depende del tamaño de tu casa. Los planes semanales de limpieza también incluyen una limpieza profunda trimestral cada 13.ª semana.",
+        "Limpieza profunda adicional: todo lo de la visita más zócalos a fondo, persianas, ventiladores y lámparas, paredes y puertas, dentro del horno y dentro del refrigerador. El precio depende del tamaño de tu casa. Las membresías semanales de limpieza incluyen una mejora trimestral a limpieza profunda en la visita regular, sin costo adicional.",
         "¿Algo no quedó bien? Toca \"Algo no quedó bien\" y volvemos en 48 horas, gratis."
       ]
     }

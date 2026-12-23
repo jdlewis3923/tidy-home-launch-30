@@ -1,3 +1,4 @@
+import { perVisitPrice } from '@/lib/priceDisplay';
 import { useState } from 'react';
 import { CLEANING_BANDS, CLEANING_MONTHLY, CLEANING_PER_VISIT, CADENCES, cleaningAnnualCents, type CanonCadence } from '@/lib/pricing-canon';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,7 @@ export default function CleaningPriceMenu() {
       <h4 className="font-bold">{es?b.name.replace('Size','Tamaño').replace('Estate Plus','Residencia Plus').replace('Estate','Residencia'):b.name}</h4>
       <p className="text-xs text-muted-foreground">{es?b.range.replace('Up to','Hasta').replace('sq ft','pies²'):b.range}</p>
       <p className="mt-2 text-xl font-bold">${(yearly?cleaningAnnualCents(b.size,cadence)/100:CLEANING_MONTHLY[b.size][cadence]).toLocaleString(es?'es-US':'en-US',{minimumFractionDigits:yearly?2:0,maximumFractionDigits:yearly?2:0})}<span className="text-sm font-normal">{yearly?(es?'/año':'/year'):(es?'/mes':'/mo')}</span></p>
-      <p className="mt-1 text-xs text-muted-foreground">${CLEANING_PER_VISIT[b.size][cadence]} {es?'por visita':'per visit'} · {es?'hasta':'up to'} {b.baths} {es?'baños':'baths'}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{cadence==='monthly'?'':(es?'aprox. ':'about ')}${Math.round(perVisitPrice(CLEANING_MONTHLY[b.size][cadence],cadence))} {es?'por visita':'per visit'} · {es?'hasta':'up to'} {b.baths} {es?'baños':'baths'}</p>
     </article>)}</div>
     <p className="text-center text-sm text-muted-foreground">{es?'Más de 7,000 pies²: programemos una visita breve.':'Over 7,000 sq ft: let’s schedule a quick walkthrough.'}</p>
   </div>;
