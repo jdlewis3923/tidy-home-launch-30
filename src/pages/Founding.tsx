@@ -26,7 +26,7 @@ import { validHeardFrom } from '@/lib/heard-from';
  * /founding — the door-hanger landing page. Price first, reserve second.
  * Mobile-first, bilingual through the shared t() layer, every load logged.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScopeSummary, ScopeAcceptChecks, SpigotQuestion, OutletQuestion, allScopeChecked, checkboxText } from "@/components/scope/ServiceScope";
 import { ConsentCheckbox, ConsentContinue } from "@/components/scope/ConsentCheckbox";
 import { validateBookingConsents } from "@/lib/booking-consent";
@@ -147,6 +147,8 @@ import lawnCard12 from "@/assets/founding-step-lawn-1200.webp";
 const faceLawn6 = { url: lawnCard6 }, faceLawn12 = { url: lawnCard12 };
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
 import { heroSubline, visitsHeadline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_CARD, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
+const HomeV5 = lazy(() => import("@/components/home/HomeV5"));
+const HomeV5Footer = lazy(() => import("@/components/home/HomeV5").then(m => ({ default: m.HomeV5Footer })));
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -951,7 +953,7 @@ export default function Founding() {
         </div>}
       </AdFirstScreen>}
       {giveaway && adFirst && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
-      {heroV3 && s.step === "zip" ? <FoundingHeroV3
+      {heroV3 && s.step === "zip" ? <FoundingHeroV3 heroOnly={v5}
         lang={lang}
         prices={{ cleaning: AD_FROM.cleaning, lawn: AD_FROM.lawn, car: CAR_FROM }}
         photos={{ cleaning: tileCleaningImg, lawn: tileLawnImg, car: tileCarImg, hero: <picture><source media="(max-width: 767px)" srcSet={heroDayMobile.url} /><img src={heroDayDesktop.url} alt="" width={1600} height={1000} loading="eager" fetchPriority="high" /></picture> }}
@@ -1318,7 +1320,13 @@ export default function Founding() {
           </div> : undefined} /></aside>}
         </div>
 
-        {/* BELOW THE FOLD */}
+        {/* BELOW THE FOLD — owner, Dec 23 2026: the home page's v5 sections, below this page's own hero. ?flow=classic keeps the previous ones. */}
+        {v5 ? <Suspense fallback={<div className="min-h-48" />}>
+          <HomeV5 founding
+            onStart={() => { track("price_cta_click", { source: "v5_below" }); if (s.step === "zip") { window.scrollTo({ top: 0, behavior: "smooth" }); window.setTimeout(() => document.querySelector<HTMLInputElement>('[data-testid="fh3-zip-input"]')?.focus({ preventScroll: true }), 450); } else document.querySelector(".founding-quote-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+            onZip={z => { track("hero_zip_tap", { zip: z, source: "v5-below" }); go("services", { zip: z }); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+          <HomeV5Footer />
+        </Suspense> : <>
         {s.step === "zip" && <FoundingReviewStrip reviews={heroReviews} lang={lang} placement="below" />}
         <FoundingCompare lang={lang} foundingOpen={!foundingFull} />
         <Reveal as="section" className={`founding-benefits-section ${foundingFull ? "is-full" : ""}`}>
@@ -1378,7 +1386,7 @@ export default function Founding() {
           <ConciergeNote lang={lang} onCall={() => { logEvent("tap_to_call", s, language); track("call_tap", { source: "footer" }); }} />
           <p className="founding-cancel">{t("Cancel anytime. No contracts.")}</p>
           <LegalRow tone="light" className="founding-legal-row" />
-        </Reveal>
+        </Reveal></>}
       </main>
       {!v5 && showPlanBar && (
         <aside className="founding-plan-bar" data-testid="founding-plan-bar" aria-label={language === "es" ? "Tu plan" : "Your plan"}>

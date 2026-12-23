@@ -32,6 +32,8 @@ import teamCar from "@/assets/founding-objects/team-car.webp";
  */
 type Lang = "en" | "es";
 type Props = {
+  /** v5 (owner, Dec 23 2026): only the first screen; the sections after it come from the v5 page sections. */
+  heroOnly?: boolean;
   lang: Lang;
   prices: { cleaning: number; lawn: number; car: number };
   photos: { cleaning: string; lawn: string; car: string; hero: ReactNode };
@@ -188,6 +190,7 @@ export default function FoundingHeroV3(p: Props) {
         </div>
       </section>
 
+      {!p.heroOnly && <>
       {/* The Tidy team in uniform, the same three panels as the "Three services" ad (owner, Dec 21). */}
       <section className="ff-team" data-reveal aria-labelledby="ff-team-title">
         <div className="ff-team-head">
@@ -240,6 +243,8 @@ export default function FoundingHeroV3(p: Props) {
         <div className="ff-end-clouds" aria-hidden="true"><img src={cloudA} alt="" /><img src={cloudB} alt="" /></div>
       <p className="fh4-end">{es ? <>Más vida. <span>Menos tareas.</span></> : <>More life. <span>Less chores.</span></>}</p>
       </div>
+
+      </>}
 
       <div className={`fh3-dock${pastForm ? " is-on" : ""}`} aria-hidden={!pastForm}>
         <span><b>{es ? "Tu primera visita" : "Your first visit"}</b>{es ? "Si no te encanta, es gratis" : "Love it or it's free"}</span>

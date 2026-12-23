@@ -36,11 +36,13 @@ function useHrefs() {
 function Title({ a, b, sub, id }: { a: string; b: string; sub?: string; id?: string }) {
   return <header className="hv-title"><h2 id={id}>{a}<br /><span>{b}</span></h2>{sub && <p>{sub}</p>}</header>;
 }
-function Cta({ to, children, dark, className = "" }: { to: string; children: ReactNode; dark?: boolean; className?: string }) {
+function Cta({ to, children, dark, className = "", onStart }: { to: string; children: ReactNode; dark?: boolean; className?: string; onStart?: () => void }) {
+  if (onStart) return <button type="button" onClick={onStart} className={`hv-btn${dark ? " dark" : ""} ${className}`}>{children}<ArrowRight aria-hidden="true" /></button>;
   return <Link to={to} className={`hv-btn${dark ? " dark" : ""} ${className}`}>{children}<ArrowRight aria-hidden="true" /></Link>;
 }
 
-export default function HomeV5() {
+/** On /founding (owner, Dec 23 2026) the same sections sit below that page's hero: CTAs return to the page's own flow, and the hero already picks services. */
+export default function HomeV5({ onStart, onZip, founding = false }: { onStart?: () => void; onZip?: (zip: string) => void; founding?: boolean } = {}) {
   const { language } = useLanguage();
   const lang: Lang = language === "es" ? "es" : "en";
   const L = (en: string, es: string) => lang === "es" ? es : en;
@@ -94,7 +96,7 @@ export default function HomeV5() {
   const [zip, setZip] = useState("");
   const [zipMsg, setZipMsg] = useState("");
   const checkZip = (z: string) => {
-    if (ZIPS.some(([x]) => x === z)) navigate(add({ zip: z }));
+    if (ZIPS.some(([x]) => x === z)) { if (onZip) onZip(z); else navigate(add({ zip: z })); }
     else setZipMsg(/^\d{5}$/.test(z) ? L(`We're not in ${z} yet. Tidy serves 33156, 33183 and 33186 today.`, `Aún no estamos en ${z}. Hoy Tidy atiende 33156, 33183 y 33186.`) : L("Enter a 5-digit ZIP code.", "Escribe un código postal de 5 dígitos."));
   };
 
@@ -103,8 +105,8 @@ export default function HomeV5() {
   const q = lang === "es" ? "?lang=es" : "";
 
   return <div className="hv" data-testid="home-v5">
-    {/* 1 Same chores. One membership. */}
-    <section className="hv-sec" aria-labelledby="hv-pick">
+    {/* 1 Same chores. One membership. (home only: the founding hero already picks services) */}
+    {!founding && <section className="hv-sec" aria-labelledby="hv-pick">
       <p className="hv-eyebrow">{L("Your home's own team", "El equipo propio de tu hogar")}</p>
       <Title id="hv-pick" a={L("Same chores.", "Las mismas tareas.")} b={L("One membership.", "Una membresía.")} sub={L("Choose what Tidy takes care of. See your price before you commit.", "Elige lo que Tidy cuida por ti. Mira tu precio antes de decidir.")} />
       <div className="hv-pick">
@@ -123,10 +125,10 @@ export default function HomeV5() {
       </div>
       <div className="hv-pickbar">
         <span>{picked.length === 1 ? L("1 service selected", "1 servicio elegido") : L(`${picked.length} services selected`, `${picked.length} servicios elegidos`)}</span>
-        <Cta to={base} className="hv-btn-sm">{L("See my price", "Ver mi precio")}</Cta>
+        <Cta onStart={onStart} to={base} className="hv-btn-sm">{L("See my price", "Ver mi precio")}</Cta>
       </div>
       <p className="hv-fine"><Lock aria-hidden="true" />{L("$0 today · No card · Cancel anytime", "$0 hoy · Sin tarjeta · Cancela cuando quieras")}</p>
-    </section>
+    </section>}
 
     {/* 2 Bundle benefit */}
     <section className="hv-sec hv-tight">
@@ -147,7 +149,7 @@ export default function HomeV5() {
         <li><span className="hv-ic sky2"><DollarSign aria-hidden="true" /></span><div><b>{L("See your price.", "Mira tu precio.")}</b><p>{L("Know the monthly total before you commit.", "Conoce el total mensual antes de decidir.")}</p></div></li>
         <li><span className="hv-ic navy"><Calendar aria-hidden="true" /></span><div><b>{L("Book.", "Reserva.")}</b><p>{L("No card. Customer Care confirms your day.", "Sin tarjeta. Customer Care confirma tu día.")}</p></div></li>
       </ol>
-      <Cta to={base}>{L("See my price", "Ver mi precio")}</Cta>
+      <Cta onStart={onStart} to={base}>{L("See my price", "Ver mi precio")}</Cta>
       <figure className="hv-photo">
         <img src={family900} srcSet={`${family900} 900w, ${family1536} 1536w`} sizes="(min-width: 900px) 520px, 92vw" alt={L("A family relaxing at home", "Una familia descansando en casa")} width={900} height={600} loading="lazy" />
         <figcaption><b>{L("More life.", "Más vida.")}<br /><span>{L("Less chores.", "Menos tareas.")}</span></b><p>{L("Your weekend belongs to you.", "Tu fin de semana es tuyo.")}</p></figcaption>
@@ -224,7 +226,7 @@ export default function HomeV5() {
           {pTab !== "detailing" && <label><span>{L("Frequency", "Frecuencia")}</span><select value={pCad} onChange={e => setPCad(e.target.value as CanonCadence)}>{(["monthly", "biweekly", "weekly"] as CanonCadence[]).map(c => <option key={c} value={c}>{cadName(c)}</option>)}</select></label>}
         </div>
         <div className="hv-ref"><p className="hv-eyebrow sky">{L("Your price reference", "Tu precio de referencia")}</p><p className="hv-ref-num"><b>${price.toLocaleString("en-US")}</b><span>{L("/mo", "/mes")}</span></p><small>{visits} · {pTab === "detailing" ? CAR_NOTE[lang] : L("base home size", "tamaño base")}</small></div>
-        <Cta to={base}>{L("See my exact price", "Ver mi precio exacto")}</Cta>
+        <Cta onStart={onStart} to={base}>{L("See my exact price", "Ver mi precio exacto")}</Cta>
         <p className="hv-fine light">{L("Illustrative public price reference. Final quote calculated in the live booking flow.", "Precio de referencia público. La cotización final se calcula al reservar.")}</p>
         <button type="button" className="hv-refs" aria-expanded={showRefs} onClick={() => setShowRefs(v => !v)}>{L("View published price references", "Ver precios publicados")}<Plus aria-hidden="true" /></button>
         {showRefs && <div className="hv-refs-list">
@@ -251,13 +253,14 @@ export default function HomeV5() {
         <h2 id="hv-founding">{L("Your first visit.", "Tu primera visita.")}<br /><span>{L("Your call.", "Tú decides.")}</span></h2>
         <div className="hv-due"><strong>$0</strong><div><b>{L("Due today.", "A pagar hoy.")}</b><p>{L("No card to book. Pay after your first visit.", "Sin tarjeta para reservar. Pagas después de tu primera visita.")}</p></div></div>
         <ul>
+          {founding && <li><Gift aria-hidden="true" />{L("$50 off your first month", "$50 de descuento en tu primer mes")}</li>}
           <li><BadgeCheck aria-hidden="true" />{L("Love your first visit or it's free", "Te encanta tu primera visita o es gratis")}</li>
           <li><Lock aria-hidden="true" />{L("Founding rate locked, never rises", "Tarifa fundadora asegurada, nunca sube")}</li>
           <li><Gift aria-hidden="true" />{L("One free premium add-on on your first visit", "Un complemento premium gratis en tu primera visita")}</li>
           <li><Clock3 aria-hidden="true" />{L("Month to month. Cancel anytime.", "Mes a mes. Cancela cuando quieras.")}</li>
         </ul>
-        <Cta to={base}>{L("Book my Tidy", "Reserva mi Tidy")}</Cta>
-        <p className="hv-fine">{L("25 founding homes per ZIP. Subject to availability and current offer terms.", "25 hogares fundadores por ZIP. Sujeto a disponibilidad y a los términos vigentes.")}</p>
+        <Cta onStart={onStart} to={base}>{L("Book my Tidy", "Reserva mi Tidy")}</Cta>
+        <p className="hv-fine">{founding ? L("Only 25 Founding Homes per ZIP. Founding rates end January 10.", "Solo 25 Hogares Fundadores por ZIP. Las tarifas fundadoras terminan el 10 de enero.") : L("25 founding homes per ZIP. Subject to availability and current offer terms.", "25 hogares fundadores por ZIP. Sujeto a disponibilidad y a los términos vigentes.")}</p>
       </div>
       <div className="hv-card hv-zip">
         <h3>{L("Tidy in your neighborhood?", "¿Tidy en tu vecindario?")}</h3>
@@ -267,7 +270,7 @@ export default function HomeV5() {
           <button type="submit">{L("Check", "Revisar")}<ArrowRight aria-hidden="true" /></button>
         </form>
         {zipMsg && <p className="hv-zipmsg" role="status">{zipMsg}</p>}
-        <div className="hv-chips">{ZIPS.map(([z, n]) => <Link key={z} to={add({ zip: z })}><b>{z}</b>{n}</Link>)}</div>
+        <div className="hv-chips">{ZIPS.map(([z, n]) => onZip ? <button key={z} type="button" onClick={() => onZip(z)}><b>{z}</b>{n}</button> : <Link key={z} to={add({ zip: z })}><b>{z}</b>{n}</Link>)}</div>
       </div>
     </section>
 
@@ -288,7 +291,7 @@ export default function HomeV5() {
         <img src={logo} alt="" width={56} height={56} loading="lazy" />
         <h2>{L("Your home.", "Tu hogar.")}<br /><span>{L("Handled.", "En buenas manos.")}</span></h2>
         <p>{L("One membership. The chores you already get done. More time for everything else.", "Una membresía. Las tareas de siempre, resueltas. Más tiempo para todo lo demás.")}</p>
-        <Cta to={base}>{L("See my price", "Ver mi precio")}</Cta>
+        <Cta onStart={onStart} to={base}>{L("See my price", "Ver mi precio")}</Cta>
         <p className="hv-fine sky">{L("$0 today · No card · Cancel anytime", "$0 hoy · Sin tarjeta · Cancela cuando quieras")}</p>
       </div>
     </section>
