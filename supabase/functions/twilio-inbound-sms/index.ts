@@ -127,9 +127,17 @@ async function handleConversation(supabase: any, args: {
   const shouldAutoSend = !result.escalate && result.confidence >= 0.7;
   // A YES/SÍ plan summary or a CONFIRM still goes out instantly, and the owner is alerted to set it up.
   const needsOwner = !shouldAutoSend || result.notify === true;
+  // Escalations (complaint, "talk to a person", anything unsure): the assistant's own acknowledgment goes out when it
+  // names the issue and carries no price, link or sales line; otherwise a plain acknowledgment in the customer's language.
+  const es = /[¿¡ñáéíóú]|\b(hola|gracias|quiero|necesito|estoy|nadie|persona|precio|casa|limpieza|grama|por favor)\b/i.test(body);
+  const ackOk = !!result.reply && result.reply.length <= 480 && !/\$\d|https?:|jointidy\.co|founding|fundador|book|contrat/i.test(result.reply);
   const replyToSend = shouldAutoSend
     ? result.reply
-    : "Thanks for your message. Tidy Customer Care has it and will follow up with you right here by text.\n— Tidy Customer Care";
+    : ackOk
+      ? result.reply
+      : es
+        ? "Gracias por tu mensaje. Tidy Customer Care ya lo tiene y te responderá por aquí mismo.\n— Tidy Customer Care"
+        : "Thanks for your message. Tidy Customer Care has it and will follow up with you right here by text.\n— Tidy Customer Care";
 
   // Send through send-twilio-sms so the FTSA send window, idempotency,
   // delivery callback and logging apply. The AI must never reply at 11pm on
