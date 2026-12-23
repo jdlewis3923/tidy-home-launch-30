@@ -16,9 +16,6 @@ import family900 from "@/assets/home-v5/family-900.webp";
 import family1536 from "@/assets/home-v5/family-1536.webp";
 import proTeam from "@/assets/home-v5/pro-team.webp";
 import kitchen from "@/assets/member-center/mc-kitchen.webp";
-import teamHouse from "@/assets/founding-objects/team-house.webp";
-import teamLawn from "@/assets/founding-objects/team-lawn.webp";
-import teamCar from "@/assets/founding-objects/team-car.webp";
 import "@/styles/home-v5.css";
 
 /**
@@ -141,15 +138,6 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
         <h3>{L("Two services.", "Dos servicios.")}<br />{L("1 free extra.", "1 extra gratis.")}</h3>
         <p>{L("Choose one eligible premium add-on every month with two or more qualifying services.", "Elige un complemento premium elegible cada mes con dos o más servicios.")}</p>
         <Cta to="/bundle" dark className="hv-btn-sm">{L("Explore bundles", "Ver bundles")}</Cta>
-      </div>
-    </section>
-
-    {/* Real Tidy Pros (owner, Dec 23 2026) */}
-    <section className="hv-sec" aria-labelledby="hv-team">
-      <Title id="hv-team" a={L("Same Pro.", "El mismo Pro.")} b={L("Every visit.", "En cada visita.")} sub={L("Uniformed, insured and background-checked. A photo report after every visit.", "Uniformados, asegurados y con verificación de antecedentes. Un reporte con fotos después de cada visita.")} />
-      <div className="hv-team">
-        {([[teamHouse, L("HOUSE", "CASA"), L("Tidy Pro cleaning a home", "Pro de Tidy limpiando una casa")], [teamLawn, L("LAWN", "GRAMA"), L("Tidy Pro caring for a lawn", "Pro de Tidy cuidando la grama")], [teamCar, L("CAR", "CARRO"), L("Tidy Pro washing a car", "Pro de Tidy lavando un carro")]] as const).map(([src, label, alt]) =>
-          <figure key={label}><img src={src} alt={alt} width={738} height={922} loading="lazy" decoding="async" /><figcaption>{label}</figcaption></figure>)}
       </div>
     </section>
 
