@@ -31,6 +31,8 @@ const HelpCompare = lazy(() => import("@/components/trust/SiteTrust").then(m => 
 const AfterReserve = lazy(() => import("@/components/trust/SiteTrust").then(m => ({ default: m.AfterReserve })));
 const ConciergeLine = lazy(() => import("@/components/trust/SiteTrust").then(m => ({ default: m.ConciergeLine })));
 const LeadPopup = lazy(() => import("@/components/LeadPopup"));
+const HomeV5 = lazy(() => import("@/components/home/HomeV5"));
+const HomeV5Footer = lazy(() => import("@/components/home/HomeV5").then(m => ({ default: m.HomeV5Footer })));
 
 const POPUP_DISMISS_KEY = "tidy_popup_dismissed";
 const DISMISS_DURATION = 24 * 60 * 60 * 1000; // 24 hours
@@ -123,6 +125,8 @@ const Index = () => {
     return () => document.removeEventListener("mouseleave", handleMouseLeave);
   }, [canShowPopup, popupOpen]);
 
+  // Owner, Dec 23 2026: the v5 sections below the (unchanged) hero. ?home=classic shows the previous page.
+  const homeV5 = new URLSearchParams(location.search).get("home") !== "classic";
   return (
     <div className="art brand min-h-screen">
       {/* index.html no longer hardcodes any head tags — every route owns its own. */}
@@ -134,6 +138,7 @@ const Index = () => {
       />
       <Navbar onOpenPopup={handleCTA} glass />
       <Hero onOpenPopup={handleCTA} />
+      {homeV5 ? <Suspense fallback={<div className="min-h-48" />}><HomeV5 /><HomeV5Footer /></Suspense> : <>
       <HomeMembership onStart={handleCTA} />
       <ProofBar />
       <BelowFold bands={BANDS} eager={!!anchor}>
@@ -153,7 +158,7 @@ const Index = () => {
         <AfterReserve><ConciergeLine /></AfterReserve>
         <FinalCTA onOpenPopup={handleCTA} />
         <Footer />
-      </BelowFold>
+      </BelowFold></>}
       <HomeDock onStart={handleCTA} />
       <Suspense fallback={null}>
         {popupOpen && (

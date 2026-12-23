@@ -1,0 +1,257 @@
+/* Home page below the hero, v5 (owner's design, Dec 23 2026). Scoped to .hv / .hv-footer. */
+#root .hv, #root .hv-footer { --n:#0b1f3a; --d:#112e51; --b:#1268bf; --s:#83d1f5; --i:#c6ebfa; --p:#edf5fa; --y:#ffca0a; --m:#405e76; --l:#cadce8;
+  font-family: "Montserrat", system-ui, sans-serif; color: var(--n); }
+#root .hv { background: var(--p); padding: 6px 0 8px; }
+#root .hv *, #root .hv-footer * { box-sizing: border-box; }
+#root .hv h2, #root .hv h3, #root .hv-footer b { font-family: "Montserrat", system-ui, sans-serif; font-weight: 800; letter-spacing: -.05em; line-height: 1.03; margin: 0; }
+#root .hv h2::after, #root .hv h3::after { content: none !important; }
+#root .hv p { margin: 0; }
+#root .hv a:focus-visible, #root .hv button:focus-visible, #root .hv input:focus-visible, #root .hv select:focus-visible { outline: 3px solid #1678cf; outline-offset: 3px; }
+#root .hv .hv-sec { max-width: 1120px; margin: 0 auto; padding: 30px max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px)); }
+#root .hv .hv-tight { padding-top: 14px; }
+#root .hv .hv-eyebrow { font: 700 10px/1.4 "Montserrat", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #2a6289; margin-bottom: 6px; }
+#root .hv .hv-eyebrow.sky { color: var(--s); }
+#root .hv .hv-title { margin-bottom: 16px; }
+#root .hv .hv-title h2 { font-size: clamp(34px, 9vw, 56px); }
+#root .hv .hv-title h2 span { color: var(--b); }
+#root .hv .hv-title p { font: 400 14px/1.45 Inter, system-ui, sans-serif; color: var(--m); margin-top: 8px; max-width: 560px; }
+#root .hv .hv-fine { display: flex; gap: 6px; align-items: center; font: 400 11.5px/1.45 Inter, system-ui, sans-serif; color: var(--m); margin-top: 10px; }
+#root .hv .hv-fine svg { width: 14px; height: 14px; flex: none; }
+#root .hv .hv-fine.light { color: #cfe4f3; }
+#root .hv .hv-fine.sky { color: var(--s); justify-content: center; font-weight: 700; }
+#root .hv .hv-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; padding: 14px 20px; border-radius: 100px; background: var(--y); color: var(--n); font-weight: 800; font-size: 15px; text-decoration: none; box-shadow: 0 10px 22px -14px rgba(11, 31, 58, .55); transition: transform .12s; margin-top: 14px; }
+#root .hv .hv-btn:active { transform: scale(.985); }
+#root .hv .hv-btn svg { width: 18px; height: 18px; }
+#root .hv .hv-btn.dark { background: var(--n); color: #fff; }
+#root .hv .hv-btn-sm { width: auto; display: inline-flex; min-height: 46px; padding: 0 20px; font-size: 14px; }
+#root .hv .hv-card { background: #fff; border-radius: 20px; padding: 16px; margin-top: 12px; }
+
+/* 1 picker */
+#root .hv .hv-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+#root .hv .hv-svc { position: relative; overflow: hidden; text-align: left; border: 2px solid transparent; border-radius: 20px; padding: 13px 14px; min-height: 150px; background: var(--s); color: var(--n); cursor: pointer; display: flex; flex-direction: column; font-family: inherit; }
+#root .hv .hv-svc-cleaning { grid-column: 1 / -1; background: var(--i); min-height: 128px; }
+#root .hv .hv-svc-detailing { background: var(--d); color: #fff; }
+#root .hv .hv-svc.on { border-color: var(--n); box-shadow: inset 0 0 0 1px var(--n); }
+#root .hv .hv-svc-detailing.on { border-color: var(--y); box-shadow: inset 0 0 0 1px var(--y); }
+#root .hv .hv-svc:disabled { cursor: default; }
+#root .hv .hv-eb { font: 700 9px/1.4 "Montserrat", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #2a6289; }
+#root .hv .hv-svc-detailing .hv-eb { color: var(--s); }
+#root .hv .hv-big { font-size: 30px; font-weight: 800; letter-spacing: -.065em; line-height: 1; margin: 5px 0 2px; }
+#root .hv .hv-svc-cleaning .hv-big { font-size: 38px; }
+#root .hv .hv-svc img { width: 72%; height: 58px; object-fit: contain; margin: 2px 0 2px; align-self: center; animation: hv-float 5s ease-in-out infinite; pointer-events: none; }
+#root .hv .hv-svc-cleaning img { position: absolute; right: 10px; bottom: 8px; width: 42%; height: 92px; }
+#root .hv .hv-svc-lawn img { animation-delay: -1.6s; }
+#root .hv .hv-svc-detailing img { animation-delay: -3.2s; }
+#root .hv .hv-from { font-weight: 800; font-size: 14px; margin-top: auto; }
+#root .hv .hv-svc-cleaning .hv-from { font-size: 16px; margin-top: 6px; }
+#root .hv .hv-svc small { font: 400 10.5px/1.35 Inter, system-ui, sans-serif; margin-top: 2px; }
+#root .hv .hv-mark { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--n); background: rgba(255, 255, 255, .6); color: var(--n); }
+#root .hv .hv-svc-detailing .hv-mark { border-color: #fff; }
+#root .hv .hv-svc.on .hv-mark { background: var(--y); border-color: var(--n); animation: hv-pop .25s ease both; }
+#root .hv .hv-mark svg { width: 16px; height: 16px; }
+#root .hv .hv-tag { position: absolute; right: 10px; top: 10px; font-style: normal; font-size: 9.5px; font-weight: 700; background: var(--s); color: var(--n); padding: 5px 10px; border-radius: 99px; }
+#root .hv .hv-pickbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+#root .hv .hv-pickbar > span { font-size: 12px; font-weight: 700; }
+#root .hv .hv-pickbar .hv-btn { margin: 0; }
+
+/* 2 bundle */
+#root .hv .hv-bundle { position: relative; background: var(--y); border-radius: 22px; padding: 18px; }
+#root .hv .hv-bundle .hv-eyebrow { color: var(--n); }
+#root .hv .hv-bundle h3 { font-size: clamp(28px, 7.5vw, 40px); text-transform: uppercase; letter-spacing: -.04em; }
+#root .hv .hv-bundle p:not(.hv-eyebrow) { font: 400 13px/1.45 Inter, system-ui, sans-serif; margin: 8px 0 0; max-width: 340px; }
+#root .hv .hv-gift { position: absolute; right: 18px; top: 18px; width: 40px; height: 40px; }
+
+/* 3 steps */
+#root .hv .hv-steps { list-style: none; padding: 0; margin: 0; }
+#root .hv .hv-steps li { display: flex; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--l); }
+#root .hv .hv-steps li:last-child { border-bottom: 0; }
+#root .hv .hv-steps b { font-size: 20px; font-weight: 800; letter-spacing: -.04em; }
+#root .hv .hv-steps p { font: 400 12.5px/1.4 Inter, system-ui, sans-serif; color: var(--m); margin-top: 2px; }
+#root .hv .hv-ic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; }
+#root .hv .hv-ic svg { width: 22px; height: 22px; }
+#root .hv .hv-ic.sky { background: var(--i); }
+#root .hv .hv-ic.sky2 { background: var(--s); }
+#root .hv .hv-ic.navy { background: var(--n); color: #fff; }
+#root .hv .hv-photo { position: relative; margin: 14px 0 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; }
+#root .hv .hv-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#root .hv .hv-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 31, 58, 0) 35%, rgba(11, 31, 58, .82) 100%); }
+#root .hv .hv-photo figcaption { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; color: #fff; }
+#root .hv .hv-photo b { font-size: clamp(30px, 8.5vw, 44px); font-weight: 800; letter-spacing: -.05em; line-height: 1.02; }
+#root .hv .hv-photo b span { color: var(--s); }
+#root .hv .hv-photo p { font: 400 13px/1.4 Inter, system-ui, sans-serif; margin-top: 6px; }
+
+/* 4 standard + 48 */
+#root .hv .hv-std { background: var(--n); color: #fff; border-radius: 22px; overflow: hidden; }
+#root .hv .hv-std-top { display: grid; grid-template-columns: 1fr 42%; }
+#root .hv .hv-std-top > div { padding: 18px 0 18px 18px; }
+#root .hv .hv-std-top h2 { font-size: clamp(28px, 7.6vw, 42px); }
+#root .hv .hv-std-top h2 span { color: var(--s); }
+#root .hv .hv-std-top p:not(.hv-eyebrow) { font: 400 12.5px/1.45 Inter, system-ui, sans-serif; margin-top: 10px; color: #e3f2ff; }
+#root .hv .hv-std-top img { width: 100%; height: 100%; min-height: 200px; object-fit: cover; object-position: center top; display: block; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
+#root .hv .hv-std-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(255, 255, 255, .14); }
+#root .hv .hv-std-grid div { padding: 14px 14px 14px 16px; display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; align-items: start; }
+#root .hv .hv-std-grid div:nth-child(odd) { border-right: 1px solid rgba(255, 255, 255, .14); }
+#root .hv .hv-std-grid div:nth-child(-n+2) { border-bottom: 1px solid rgba(255, 255, 255, .14); }
+#root .hv .hv-std-grid svg { width: 18px; height: 18px; color: var(--s); grid-row: span 2; margin-top: 1px; }
+#root .hv .hv-std-grid b { font-size: 12.5px; font-weight: 800; }
+#root .hv .hv-std-grid small { font: 400 11px/1.35 Inter, system-ui, sans-serif; color: #cfe4f3; }
+#root .hv .hv-48 { display: flex; gap: 14px; align-items: center; background: var(--i); border-radius: 20px; padding: 16px 18px; margin-top: 10px; }
+#root .hv .hv-48 strong { font-size: 54px; font-weight: 800; letter-spacing: -.07em; line-height: .9; flex: none; }
+#root .hv .hv-48 strong small { font-size: 22px; letter-spacing: 0; margin-left: 2px; }
+#root .hv .hv-48 b { font-size: 16px; font-weight: 800; letter-spacing: -.03em; }
+#root .hv .hv-48 p { font: 400 12px/1.4 Inter, system-ui, sans-serif; color: var(--m); margin-top: 3px; }
+#root .hv .hv-48 a { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--b); text-decoration: none; }
+
+/* 5 compare + review */
+#root .hv .hv-cmp-head, #root .hv .hv-cmp-row { display: grid; grid-template-columns: 1fr 1.1fr; gap: 8px; }
+#root .hv .hv-cmp-head span { font-size: 11.5px; font-weight: 700; padding: 9px 10px; border-radius: 10px; background: var(--p); }
+#root .hv .hv-cmp-head span:last-child { background: var(--n); color: #fff; }
+#root .hv .hv-cmp-row { padding: 9px 4px; border-bottom: 1px solid var(--l); font: 400 12px/1.35 Inter, system-ui, sans-serif; }
+#root .hv .hv-cmp-row span:first-child { color: var(--m); }
+#root .hv .hv-cmp-row span:last-child { font-family: "Montserrat", sans-serif; font-weight: 700; display: flex; gap: 6px; align-items: center; }
+#root .hv .hv-cmp-row svg { width: 15px; height: 15px; color: var(--b); flex: none; }
+#root .hv .hv-rv-top { display: flex; align-items: center; gap: 10px; }
+#root .hv .hv-rating { font-size: 30px; font-weight: 800; letter-spacing: -.05em; }
+#root .hv .hv-stars { display: inline-flex; gap: 1px; color: var(--y); }
+#root .hv .hv-stars svg { width: 15px; height: 15px; fill: currentColor; }
+#root .hv .hv-g { margin-left: auto; font-size: 11px; font-weight: 700; background: var(--p); color: var(--n); padding: 6px 12px; border-radius: 99px; text-decoration: none; }
+#root .hv .hv-review .hv-fine { margin-top: 2px; }
+#root .hv .hv-review h3 { font-size: 22px; margin-top: 12px; }
+#root .hv .hv-review blockquote { margin: 10px 0 0; font: 500 16px/1.45 Inter, system-ui, sans-serif; color: var(--n); min-height: 70px; }
+#root .hv .hv-rv-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+#root .hv .hv-rv-foot b { font-size: 13px; display: block; }
+#root .hv .hv-rv-foot small { font: 400 11px/1.4 Inter, system-ui, sans-serif; color: var(--m); }
+#root .hv .hv-rv-nav { display: flex; gap: 8px; }
+#root .hv .hv-rv-nav button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--i); color: var(--n); display: grid; place-items: center; cursor: pointer; }
+#root .hv .hv-rv-nav svg { width: 18px; height: 18px; }
+
+/* 6 included */
+#root .hv .hv-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--i); border-radius: 14px; }
+#root .hv .hv-tabs button { border: 0; border-radius: 11px; min-height: 42px; font: 700 13px/1 "Montserrat", sans-serif; background: transparent; color: var(--n); cursor: pointer; }
+#root .hv .hv-tabs button[aria-selected="true"] { background: var(--n); color: #fff; }
+#root .hv .hv-tabs.dark { background: var(--d); margin-bottom: 12px; }
+#root .hv .hv-tabs.dark button { color: #fff; }
+#root .hv .hv-tabs.dark button[aria-selected="true"] { background: var(--s); color: var(--n); }
+#root .hv .hv-inc-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+#root .hv .hv-inc-head h3 { font-size: 22px; }
+#root .hv .hv-inc-head img { width: 84px; height: 62px; object-fit: contain; }
+#root .hv .hv-inc ul { list-style: none; padding: 0; margin: 10px 0 0; }
+#root .hv .hv-inc li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; font: 400 13px/1.4 Inter, system-ui, sans-serif; }
+#root .hv .hv-inc li svg { width: 16px; height: 16px; color: var(--b); flex: none; margin-top: 2px; }
+#root .hv .hv-inc .hv-no li { color: var(--m); padding-left: 24px; }
+#root .hv .hv-more, #root .hv .hv-refs { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; border: 0; border-top: 1px solid var(--l); background: none; padding: 12px 0; margin-top: 8px; font: 700 13px/1.3 "Montserrat", sans-serif; color: var(--n); cursor: pointer; text-align: left; }
+#root .hv .hv-more svg, #root .hv .hv-refs svg { width: 16px; height: 16px; color: var(--b); }
+
+/* 7 price finder + deep clean */
+#root .hv .hv-finder { background: var(--n); color: #fff; border-radius: 22px; padding: 16px; }
+#root .hv .hv-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#root .hv .hv-selects label span { display: block; font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+#root .hv .hv-selects select { width: 100%; height: 46px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .25); background: var(--d); color: #fff; padding: 0 8px; font: 600 12px/1 "Montserrat", sans-serif; text-overflow: ellipsis; }
+#root .hv .hv-ref { position: relative; overflow: hidden; background: var(--d); border-radius: 18px; padding: 14px 16px; margin-top: 12px; }
+#root .hv .hv-ref::after { content: ""; position: absolute; left: 62%; top: -45%; width: 58%; height: 190%; background: rgba(61, 155, 223, .14); transform: rotate(19deg); }
+#root .hv .hv-ref-num { display: flex; align-items: baseline; gap: 6px; position: relative; z-index: 1; }
+#root .hv .hv-ref-num b { font-size: clamp(58px, 16vw, 84px); font-weight: 800; letter-spacing: -.085em; line-height: .95; }
+#root .hv .hv-ref-num span { font-size: 20px; color: var(--s); font-weight: 700; }
+#root .hv .hv-ref small { font: 400 11.5px/1.4 Inter, system-ui, sans-serif; color: #cfe4f3; position: relative; z-index: 1; }
+#root .hv .hv-refs { background: #fff; border-radius: 12px; padding: 12px 14px; border: 0; margin-top: 10px; }
+#root .hv .hv-refs-list { background: #fff; color: var(--n); border-radius: 12px; padding: 12px 14px; margin-top: 6px; display: grid; gap: 10px; }
+#root .hv .hv-refs-list p { display: grid; gap: 3px; font: 400 12px/1.4 Inter, system-ui, sans-serif; }
+#root .hv .hv-refs-list b { font-family: "Montserrat", sans-serif; font-size: 13px; }
+#root .hv .hv-refs-list span { display: flex; justify-content: space-between; gap: 8px; }
+#root .hv .hv-refs-list em { font-style: normal; font-weight: 700; white-space: nowrap; }
+#root .hv .hv-refs-list small { font: 400 11px/1.4 Inter, sans-serif; color: var(--m); }
+#root .hv .hv-deep { position: relative; overflow: hidden; border-radius: 22px; margin-top: 12px; background: var(--n); color: #fff; min-height: 300px; }
+#root .hv .hv-deep img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#root .hv .hv-deep::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 31, 58, .78) 0%, rgba(11, 31, 58, .55) 45%, rgba(11, 31, 58, .9) 100%); }
+#root .hv .hv-deep-in { position: relative; z-index: 1; padding: 18px; }
+#root .hv .hv-deep h3 { font-size: 34px; }
+#root .hv .hv-deep-from { font-size: 11px; font-weight: 800; color: var(--y); text-transform: uppercase; letter-spacing: .1em; margin-top: 10px !important; }
+#root .hv .hv-deep-in > b { font-size: 46px; font-weight: 800; letter-spacing: -.07em; color: var(--y); line-height: 1; }
+#root .hv .hv-deep-in > p:not(.hv-eyebrow):not(.hv-deep-from) { font: 400 13px/1.45 Inter, system-ui, sans-serif; margin-top: 8px; max-width: 300px; }
+
+/* 8 founding + zip */
+#root .hv .hv-founding { position: relative; background: var(--i); border-radius: 22px; padding: 18px; }
+#root .hv .hv-f-logo { position: absolute; right: 16px; top: 16px; width: 58px; height: 58px; object-fit: contain; }
+#root .hv .hv-founding h2 { font-size: clamp(30px, 8vw, 44px); }
+#root .hv .hv-founding h2 span { color: var(--b); }
+#root .hv .hv-due { display: flex; gap: 14px; align-items: center; background: var(--n); color: #fff; border-radius: 16px; padding: 12px 16px; margin-top: 14px; }
+#root .hv .hv-due strong { font-size: 46px; font-weight: 800; letter-spacing: -.08em; color: var(--y); line-height: 1; }
+#root .hv .hv-due b { font-size: 18px; }
+#root .hv .hv-due p { font: 400 12px/1.4 Inter, system-ui, sans-serif; color: #dbeaf6; margin-top: 2px; }
+#root .hv .hv-founding ul { list-style: none; padding: 0; margin: 12px 0 0; }
+#root .hv .hv-founding li { display: flex; gap: 8px; align-items: center; padding: 5px 0; font-size: 12.5px; font-weight: 700; }
+#root .hv .hv-founding li svg { width: 16px; height: 16px; color: var(--b); flex: none; }
+#root .hv .hv-zip h3 { font-size: 22px; }
+#root .hv .hv-zip > p { font: 400 12.5px/1.4 Inter, system-ui, sans-serif; color: var(--m); margin-top: 4px; }
+#root .hv .hv-zip form { display: flex; gap: 8px; margin-top: 12px; }
+#root .hv .hv-zip input { width: 42%; min-width: 0; height: 50px; border: 1.5px solid var(--l); border-radius: 12px; padding: 0 12px; font: 600 16px/1 "Montserrat", sans-serif; color: var(--n); }
+#root .hv .hv-zip form button { flex: 1; border: 0; border-radius: 99px; background: var(--n); color: #fff; font: 800 15px/1 "Montserrat", sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+#root .hv .hv-zip form button svg { width: 17px; height: 17px; }
+#root .hv .hv-zipmsg { font-size: 12.5px; font-weight: 700; color: var(--b); margin-top: 8px !important; }
+#root .hv .hv-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+#root .hv .hv-chips a { display: block; text-align: center; background: var(--p); border: 1px solid var(--l); border-radius: 12px; padding: 8px 3px; font-size: 10.5px; font-weight: 700; color: var(--n); text-decoration: none; }
+#root .hv .hv-chips b { display: block; font-size: 15px; letter-spacing: -.02em; }
+
+/* 9 faq */
+#root .hv .hv-faq { padding: 4px 16px; }
+#root .hv .hv-faq > div { border-bottom: 1px solid var(--l); }
+#root .hv .hv-faq > div:last-child { border-bottom: 0; }
+#root .hv .hv-faq button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0; background: none; padding: 14px 0; font: 700 13.5px/1.35 "Montserrat", sans-serif; color: var(--n); text-align: left; cursor: pointer; }
+#root .hv .hv-faq button svg { width: 17px; height: 17px; color: var(--b); flex: none; transition: transform .18s; }
+#root .hv .hv-faq .open button svg { transform: rotate(45deg); }
+#root .hv .hv-faq p { font: 400 13px/1.5 Inter, system-ui, sans-serif; color: var(--m); padding: 0 0 14px; }
+#root .hv .hv-care { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--b); text-decoration: none; }
+
+/* 10 final */
+#root .hv .hv-final { position: relative; overflow: hidden; background: var(--n); color: #fff; border-radius: 22px; padding: 20px; }
+#root .hv .hv-final::after { content: ""; position: absolute; left: 62%; top: -45%; width: 58%; height: 190%; background: rgba(61, 155, 223, .14); transform: rotate(19deg); }
+#root .hv .hv-final > * { position: relative; z-index: 1; }
+#root .hv .hv-final img { width: 56px; height: 56px; object-fit: contain; }
+#root .hv .hv-star { position: absolute; right: 20px; top: 14px; color: var(--y); font-size: 38px; }
+#root .hv .hv-final h2 { font-size: clamp(36px, 10vw, 56px); margin-top: 8px; }
+#root .hv .hv-final h2 span { color: var(--s); }
+#root .hv .hv-final p:not(.hv-fine) { font: 400 13.5px/1.45 Inter, system-ui, sans-serif; color: #e3f2ff; margin-top: 10px; max-width: 420px; }
+
+/* footer */
+#root .hv-footer { background: var(--n); color: #fff; padding: 28px max(20px, env(safe-area-inset-left, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)); }
+#root .hv-footer > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
+#root .hv-footer .hv-foot-brand { display: flex; gap: 12px; align-items: center; }
+#root .hv-footer .hv-foot-brand img { width: 64px; height: 64px; object-fit: contain; }
+#root .hv-footer .hv-foot-brand b { font-size: 26px; }
+#root .hv-footer .hv-foot-brand b span { color: var(--s); }
+#root .hv-footer > p { font: 400 12.5px/1.7 Inter, system-ui, sans-serif; color: #dbeaf6; margin-top: 14px; }
+#root .hv-footer a { color: #fff; text-decoration: none; }
+#root .hv-footer .hv-foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; margin-top: 20px; }
+#root .hv-footer .hv-eyebrow { font: 700 10px/1.4 "Montserrat", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--s); margin: 0 0 6px; }
+#root .hv-footer ul { list-style: none; padding: 0; margin: 0; }
+#root .hv-footer li a { display: inline-block; padding: 4px 0; font: 400 13px/1.4 Inter, system-ui, sans-serif; }
+#root .hv-footer .hv-foot-legal { border-top: 1px solid rgba(255, 255, 255, .16); padding-top: 14px; margin-top: 20px; font-size: 11px; color: #b9d3e8; }
+
+@keyframes hv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes hv-pop { 0% { transform: scale(.9); } 65% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+@media (min-width: 900px) {
+  #root .hv .hv-sec { padding-top: 56px; }
+  #root .hv .hv-pick { grid-template-columns: 1.3fr 1fr 1fr; }
+  #root .hv .hv-svc-cleaning { grid-column: auto; min-height: 210px; }
+  #root .hv .hv-svc { min-height: 210px; padding: 18px; }
+  #root .hv .hv-svc img { height: 90px; }
+  #root .hv .hv-svc-cleaning img { position: static; width: 72%; height: 90px; }
+  #root .hv .hv-pickbar { justify-content: flex-end; gap: 18px; }
+  #root .hv #how-it-works { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
+  #root .hv #how-it-works .hv-photo { grid-column: 2; grid-row: 1 / span 3; margin: 0; aspect-ratio: auto; height: 100%; min-height: 420px; }
+  #root .hv #how-it-works .hv-btn { width: auto; display: inline-flex; padding: 0 28px; }
+  #root .hv section[aria-labelledby="hv-std"] { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; align-items: start; }
+  #root .hv .hv-std-top { grid-template-columns: 1fr 200px; }
+  #root .hv .hv-std-top img { max-height: 330px; min-height: 0; }
+  #root .hv .hv-48 { margin-top: 0; flex-direction: column; align-items: flex-start; justify-content: center; }
+  #root .hv section[aria-labelledby="hv-cmp"], #root .hv section[aria-labelledby="hv-price"], #root .hv section[aria-labelledby="hv-founding"] { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: start; }
+  #root .hv section[aria-labelledby="hv-cmp"] > .hv-title, #root .hv section[aria-labelledby="hv-price"] > .hv-title, #root .hv section[aria-labelledby="hv-price"] > .hv-fine { grid-column: 1 / -1; }
+  #root .hv section[aria-labelledby="hv-price"] .hv-deep { margin-top: 0; height: 100%; }
+  #root .hv section[aria-labelledby="hv-founding"] .hv-zip { margin-top: 0; }
+  #root .hv .hv-final { text-align: center; padding: 44px; }
+  #root .hv .hv-final p:not(.hv-fine) { margin-left: auto; margin-right: auto; }
+  #root .hv .hv-final .hv-btn { width: auto; display: inline-flex; padding: 0 40px; }
+  #root .hv-footer .hv-foot-cols { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { #root .hv * { animation: none !important; transition: none !important; } }
