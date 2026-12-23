@@ -147,8 +147,7 @@ import lawnCard12 from "@/assets/founding-step-lawn-1200.webp";
 const faceLawn6 = { url: lawnCard6 }, faceLawn12 = { url: lawnCard12 };
 import { FoundingCompare, AfterReserveSteps, FoundingReviewStrip, ConciergeNote, PlanIncluded } from "@/components/founding/FoundingTrust";
 import { heroSubline, visitsHeadline, FIRST_VISITS_LINE, AFTER_RESERVE, CAR_CHIP, CAR_CARD, fromPriceDetail, reviewExcerpts, SERVICE_CARD, foundingCounter, showsRemaining, bundleNudge, STEP_BAR, STEPS_COPY, typicalBaths, aboutVisits } from "@/lib/foundingTrust";
-const HomeV5 = lazy(() => import("@/components/home/HomeV5"));
-const HomeV5Footer = lazy(() => import("@/components/home/HomeV5").then(m => ({ default: m.HomeV5Footer })));
+const FoundingBelow = lazy(() => import("@/components/founding/FoundingBelow"));
 
 type Svc = "cleaning" | "lawn" | "detailing";
 type Step = "zip" | "services" | "sizes" | "price" | "reserve" | "done";
@@ -1325,10 +1324,7 @@ export default function Founding() {
 
         {/* BELOW THE FOLD — owner, Dec 23 2026: the home page's v5 sections, below this page's own hero. ?flow=classic keeps the previous ones. */}
         {v5 ? <Suspense fallback={<div className="min-h-48" />}>
-          <HomeV5 founding
-            onStart={() => { track("price_cta_click", { source: "v5_below" }); if (s.step === "zip") { window.scrollTo({ top: 0, behavior: "smooth" }); window.setTimeout(() => document.querySelector<HTMLInputElement>('[data-testid="fh3-zip-input"]')?.focus({ preventScroll: true }), 450); } else document.querySelector(".founding-quote-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
-            onZip={z => { track("hero_zip_tap", { zip: z, source: "v5-below" }); go("services", { zip: z }); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
-          <HomeV5Footer />
+          <FoundingBelow onStart={() => { track("price_cta_click", { source: "v5_below" }); if (s.step === "zip") { window.scrollTo({ top: 0, behavior: "smooth" }); window.setTimeout(() => document.querySelector<HTMLInputElement>('[data-testid="fh3-zip-input"]')?.focus({ preventScroll: true }), 450); } else document.querySelector(".founding-quote-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
         </Suspense> : <>
         {s.step === "zip" && <FoundingReviewStrip reviews={heroReviews} lang={lang} placement="below" />}
         <FoundingCompare lang={lang} foundingOpen={!foundingFull} />
