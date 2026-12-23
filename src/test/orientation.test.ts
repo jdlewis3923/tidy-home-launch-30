@@ -32,7 +32,7 @@ describe("orientation preview preserves content and stage gates", () => {
   });
   it("uses the exact bilingual source blocks without changing content", () => {
     const slides = orientationSlides(ORIENTATION_SECTIONS);
-    expect(slides).toHaveLength(60);
+    expect(slides).toHaveLength(61);
     for (const slide of slides) {
       expect(slide.block).toBe(ORIENTATION_COPY[slide.section.id][slide.index]);
       expect(slide.block.title && slide.block.esTitle).toBeTruthy();
@@ -136,22 +136,22 @@ describe("Dec 8 trim: merged slides keep every fact, in both languages", () => {
 describe("a Pro sees only the slides for their service", () => {
   const titles = (service: string | null) => orientationSlides(ORIENTATION_SECTIONS, orientationCopyForService(ORIENTATION_COPY, orientationService(service))).map(s => s.block.pair ?? s.block.title);
   const cleaningOnly = ["Signature finishes: house cleaning", "Pay per completed visit", "Estate Plus and larger homes", "Estate Plus team visits", "Cleaning scope", "Home bigger than booked", "K1", "K2", "B1", "B2", "F1", "F2", "Cleaning add-ons", "Cleaning add-on pay"];
-  const lawnOnly = ["Signature finishes: lawn", "Lawn care pay", "Lawn scope", "Lawn add-on pay", "L1", "L2", "L3", "L4"];
+  const lawnOnly = ["Pinecrest rules", "Signature finishes: lawn", "Lawn care pay", "Lawn scope", "Lawn add-on pay", "L1", "L2", "L3", "L4"];
   it("cleaning Pro: 45 slides, no lawn slides", () => {
     const t = titles("cleaning");
     expect(t).toHaveLength(45);
     for (const x of cleaningOnly) expect(t).toContain(x);
     for (const x of lawnOnly) expect(t).not.toContain(x);
   });
-  it("lawn Pro: 39 slides, no cleaning slides", () => {
+  it("lawn Pro: 40 slides, no cleaning slides", () => {
     const t = titles("lawn");
-    expect(t).toHaveLength(39);
+    expect(t).toHaveLength(40);
     for (const x of lawnOnly) expect(t).toContain(x);
     for (const x of cleaningOnly) expect(t).not.toContain(x);
   });
   it("no service on the Pro record shows everything; everyone sees the shared slides", () => {
-    expect(titles(null)).toHaveLength(60);
-    expect(titles("")).toHaveLength(60);
+    expect(titles(null)).toHaveLength(61);
+    expect(titles("")).toHaveLength(61);
     const carOnly = [...CAR_CARE_BLOCKS.pay, ...CAR_CARE_BLOCKS.job].map(b => b.pair ?? b.title).concat("Signature finishes: car care");
     const shared = titles(null).filter(x => ![...cleaningOnly, ...lawnOnly, ...carOnly].includes(x));
     expect(shared).toHaveLength(31);
@@ -172,10 +172,10 @@ describe("Dec 8: condensed scope pages", () => {
     expect(pages("cleaning").map(b => b.title)).toEqual(["Cleaning scope: Included", "Cleaning scope: Not included", "Cleaning scope: Add-ons and Pro pay", "Cleaning scope: Customer must"]);
     expect(pages("lawn").map(b => b.title)).toEqual(["Lawn scope: Included and not included", "Lawn scope: Add-ons and Pro pay"]);
   });
-  it("the whole deck is 48 slides for a cleaning Pro and 40 for a lawn Pro", () => {
+  it("the whole deck is 48 slides for a cleaning Pro and 41 for a lawn Pro", () => {
     const count = (service: "cleaning" | "lawn") => Object.values(orientationCopyForService(orientationCopyWithScope(scopeRows as never, catalog as never), service)).flat().length;
     expect(count("cleaning")).toBe(48);
-    expect(count("lawn")).toBe(40);
+    expect(count("lawn")).toBe(41);
   });
   it("every page reads in both languages with matching tiles, six at most", () => {
     for (const b of [...pages("cleaning"), ...pages("lawn")]) {
