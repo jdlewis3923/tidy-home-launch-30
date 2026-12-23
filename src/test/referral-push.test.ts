@@ -34,7 +34,7 @@ describe('Referral push', () => {
     expect(en).toContain('Questions: (786) 829-1141');
     expect(isGsm(en)).toBe(true);
     const es = reservationConfirmSms('Maria', cfg, ['lawn'], 'es', null, 'TIDY-AB12C');
-    expect(es.startsWith('¡Hola Maria! Ya estás reservado con Tidy.')).toBe(true);
+    expect(es.startsWith('¡Hola Maria! Tu Tidy ya está contratado.')).toBe(true);
     expect(es).toContain(`${ES}jointidy.co/r/TIDY-AB12C`);
     expect(reservationConfirmSms('Maria', cfg, ['lawn'], 'en', null, null)).not.toContain('$50');
   });

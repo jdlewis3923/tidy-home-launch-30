@@ -48,20 +48,20 @@ export function mapLeadText(kind: MapLeadKind, p: MapParsed, url: string, lines:
   const when = p.plan?.day ? (es ? ` Anotamos tu preferencia de día y la confirmaremos.` : ` We noted your preferred day and will confirm it.`) : '';
   const text = {
     followup: es
-      ? `${open} dando seguimiento a tu llamada. ${mapPriceRange(p, true)} Tu plan: ${url} Responde SI y te reservamos tu Tidy, o llama a Servicio al Cliente al ${MAP_PHONE}. $0 hoy, sin tarjeta; no se cobra nada hasta después de tu primera visita. ${STOP[1]}`
-      : `${open} following up on your call. ${mapPriceRange(p, false)} Your plan: ${url} Reply YES and we'll book you, or call Customer Care at ${MAP_PHONE}. $0 today, no card; nothing is charged until after your first visit. ${STOP[0]}`,
+      ? `${open} dando seguimiento a tu llamada. ${mapPriceRange(p, true)} Tu plan: ${url} Responde aquí y te ayudamos a dejar tu plan listo, o llama al ${MAP_PHONE}. $0 hoy, sin tarjeta; no se cobra nada hasta después de tu primera visita. ${STOP[1]}`
+      : `${open} following up on your call. ${mapPriceRange(p, false)} Your plan: ${url} Reply here and we'll help you set up your plan, or call ${MAP_PHONE}. $0 today, no card; nothing is charged until after your first visit. ${STOP[0]}`,
     reserve: es
-      ? `${open} tu reserva de Tidy está guardada a tu nombre. $0 hoy, sin tarjeta; no se cobra nada hasta después de tu primera visita. ${planLines(lines, true)}. Total ${totalLine(total, true)}.${when} Revisa y confirma con un toque: ${url} ¿Algo que cambiar? Llama al ${MAP_PHONE}. ${STOP[1]}`
+      ? `${open} tu plan de Tidy está guardado a tu nombre. $0 hoy, sin tarjeta; no se cobra nada hasta después de tu primera visita. ${planLines(lines, true)}. Total ${totalLine(total, true)}.${when} Revisa y confirma con un toque: ${url} ¿Algo que cambiar? Llama al ${MAP_PHONE}. ${STOP[1]}`
       : `${open} your Tidy booking is saved under your name. $0 today, no card; nothing is charged until after your first visit. ${planLines(lines, false)}. Total ${totalLine(total)}.${when} Review and confirm in one tap: ${url} Anything to change? Call ${MAP_PHONE}. ${STOP[0]}`,
     plan_link: es
-      ? `${open} gracias por tu llamada. Tu plan está listo para revisar: ${url} Elige tus opciones y reserva tu Tidy: $0 hoy, sin tarjeta. ¿Preguntas? Llama a Servicio al Cliente al ${MAP_PHONE}. ${STOP[1]}`
-      : `${open} thank you for your call. Your plan is ready to review: ${url} Choose your options and book: $0 today, no card. Questions? Call Customer Care at ${MAP_PHONE}. ${STOP[0]}`,
+      ? `${open} gracias por tu llamada. Tu plan está listo para revisar: ${url} Elige tus opciones y contrata tu Tidy: $0 hoy, sin tarjeta. ¿Preguntas? Responde aquí o llama al ${MAP_PHONE}. ${STOP[1]}`
+      : `${open} thank you for your call. Your plan is ready to review: ${url} Choose your options and book: $0 today, no card. Questions? Reply here or call ${MAP_PHONE}. ${STOP[0]}`,
     waitlist: es
-      ? `${open} gracias por tu llamada. Todavía no atendemos el código postal ${p.zip}. Ya estás en nuestra lista y te avisaremos en cuanto abramos allí. ${STOP[1]}`
-      : `${open} thank you for your call. We do not serve ZIP ${p.zip} yet. You are on our list and will hear from us as soon as we open there. ${STOP[0]}`,
+      ? `${open} gracias por tu llamada. Todavía no atendemos el código postal ${p.zip}. Ya estás en nuestra lista de interés para esa zona y te avisaremos cuando Tidy esté disponible allí. ${STOP[1]}`
+      : `${open} thank you for your call. We do not serve ZIP ${p.zip} yet. You're on our interest list for it, and we'll let you know when Tidy is available there. ${STOP[0]}`,
     yes_ack: es
-      ? `${open} gracias. Para completar tu reserva nos faltan unos datos. Llama a Servicio al Cliente al ${MAP_PHONE} y la terminamos contigo en minutos. No necesitas tarjeta. ${STOP[1]}`
-      : `${open} thank you. We need a few more details to finish your booking. Call Customer Care at ${MAP_PHONE} and we'll complete it with you in minutes. No card needed. ${STOP[0]}`,
+      ? `${open} gracias. Para dejar tu plan listo nos faltan unos datos: respóndenos aquí con tu nombre completo, dirección y correo, o llama al ${MAP_PHONE}. No necesitas tarjeta. ${STOP[1]}`
+      : `${open} thank you. We need a few more details to finish your booking: reply here with your full name, service address and email, or call ${MAP_PHONE}. No card needed. ${STOP[0]}`,
   }[kind];
   return toGsm(text, es ? 'es' : 'en');
 }

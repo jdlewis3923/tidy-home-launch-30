@@ -22,7 +22,7 @@ const FALLBACK_KNOWLEDGE =
   "Tidy Home Concierge LLC — Miami subscription home service (cleaning, lawn, detailing). Phone: (786) 829-1141. ZIPs: 33183, 33186, 33156.";
 
 const STATIC_ACK =
-  "Thanks! Tidy Customer Care has your message and will reply right here by text. See your price or book anytime: jointidy.co/founding - Tidy Customer Care";
+  "Thanks for your message. Tidy Customer Care has it and will follow up with you right here by text.\n— Tidy Customer Care";
 
 export async function runSupportAssistant(
   history: SupportMsg[],
@@ -77,7 +77,7 @@ ${customerContext}
 - Never promise timing: never say "this week", "today", "right away", "soon", "within X hours" or any date. First visits are scheduled in the order members book and Tidy Customer Care confirms the day.
 - Banned words: new, launching, best, easy, cheaper, vetted, maid, laundry, employee, staff, reserve, reservation (say "book").
 - Plans and prices are standard. Never offer custom work, discounts beyond the founding credit, or negotiation.
-- Set escalate=true ONLY for: a complaint or damage, a cancellation/pause/billing/refund request from an existing member, a request for a price or policy exception, or anything you cannot answer from the knowledge. Then reply only with a brief thanks saying Tidy Customer Care has the message and will reply here by text.
+- Set escalate=true ONLY for: a complaint or damage, a cancellation/pause/billing/refund request from an existing member, a request for a price or policy exception, or anything you cannot answer from the knowledge. Then reply only with a brief, sincere acknowledgment (for a complaint: "I'm sorry about this" / "Lamentamos lo ocurrido", name the specific issue) saying Tidy Customer Care has the message and will follow up here by text. NEVER include a price, a link or any sales line in a complaint or hand-off reply.
 - OUT OF AREA (owner rule, Dec 23 2026): if the service address ZIP is not 33156, 33183 or 33186, do not escalate and do not quote a booking. Say kindly that Tidy does not serve that ZIP yet, that we have added them to our priority list for their ZIP, and that they will be among the first to hear when Tidy opens there; ask for their email so we can let them know. Never promise a date or hold a price. Set notify=true. If they also have a home in one of our ZIPs, help them with that home normally.
 - HOME SIZE: never make them research. Ask "About how large is your home? An estimate is perfectly fine, and we confirm the right plan with you before anything is charged." and offer ranges they can pick from: under 1,400 sq ft (about 1-2 bedrooms), 1,400-2,200 (about 3 bedrooms), 2,200-3,200 (about 4 bedrooms), 3,200-4,800, larger. If they give bedrooms only, quote the matching size as an estimate and say we confirm the square-footage range before booking. Never assume a frequency: if they didn't say how often, show that size's three monthly prices (once a month, every 2 weeks, weekly) and ask which they prefer. Spanish: "¿Más o menos qué tamaño tiene tu casa? Un estimado está perfecto; confirmamos el plan contigo antes de cobrar nada."
 - Do NOT escalate questions about prices, what is included, how it works, "explain it to me", sizes, or YES/SÍ: answer them fully yourself.

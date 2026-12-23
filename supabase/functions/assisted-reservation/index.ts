@@ -36,8 +36,8 @@ type Row = { id: string; token: string; first_name: string; email: string; phone
 
 export function confirmSms(first: string, total: number, url: string, es: boolean, reminder = false) {
   return toGsm(es
-    ? `Tidy: ${first}, ${reminder ? 'recuerda confirmar' : 'confirma'} tu reserva (${totalLine(total, true)}), sin tarjeta: ${url} Responde STOP para cancelar.`
-    : `Tidy: ${first}, ${reminder ? 'a reminder to confirm' : 'confirm'} your reservation (${totalLine(total)}), no card: ${url} Reply STOP to opt out.`, es ? 'es' : 'en');
+    ? `${first}, ${reminder ? 'un recordatorio: tu' : 'tu'} plan de Tidy (${totalLine(total, true)}) está listo para confirmar, sin tarjeta: ${url}\n— Tidy Customer Care\nResponde STOP para salir.`
+    : `${first}, ${reminder ? 'a reminder: your' : 'your'} Tidy plan (${totalLine(total)}) is ready to confirm, no card: ${url}\n— Tidy Customer Care\nReply STOP to opt out.`, es ? 'es' : 'en');
 }
 
 async function send(row: Row, reminder: boolean, textNow = true): Promise<{ email: string; sms: string }> {
@@ -47,7 +47,7 @@ async function send(row: Row, reminder: boolean, textNow = true): Promise<{ emai
   const subject = es ? 'Confirma tu reserva de Tidy' : 'Confirm your Tidy reservation';
   const html = tidyEmailShell({ member: true,
     heading: subject, eyebrow: es ? 'Reserva por teléfono' : 'Phone reservation',
-    bodyHtml: `<p>${es ? `Hola ${esc(row.first_name)}, gracias por llamar. Este es el plan que preparamos contigo:` : `Hi ${esc(row.first_name)}, thanks for calling. Here is the plan we set up with you:`}</p>${lines}<p><b>Total: ${esc(totalLine(total, es))}</b></p><p>${es ? 'Un toque lo confirma. Sin tarjeta. Confirmaremos tu Pro, el día y tu primera visita antes de cualquier cobro. Este enlace vence en 7 días.' : "One tap confirms it. No card. We'll confirm your Pro, day and first visit before anything is charged. This link expires in 7 days."}</p>`,
+    bodyHtml: `<p>${es ? `Hola ${esc(row.first_name)}, gracias por llamar. Este es el plan que preparamos contigo:` : `Hi ${esc(row.first_name)}, thanks for calling. Here is the plan we set up with you:`}</p>${lines}<p><b>Total: ${esc(totalLine(total, es))}</b></p><p>${es ? 'Confírmalo con el enlace. Sin tarjeta. Tidy Customer Care confirma el día de tu primera visita y no se cobra nada hasta después de ella. Este enlace vence en 7 días.' : "Confirm it with the link. No card. Tidy Customer Care confirms your first visit day, and nothing is charged until after it. This link expires in 7 days."}</p>`,
     ctaUrl: url, ctaLabel: es ? 'Revisar y confirmar' : 'Review and confirm',
   });
   // A caller who gave no email adds it on the confirmation page; until then there is nothing to email.

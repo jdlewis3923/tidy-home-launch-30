@@ -27,8 +27,8 @@ const NAME: Record<string, [string, string]> = { cleaning: ['House Cleaning', 'L
 export function quoteSms(first: string, total: number, url: string, es: boolean) {
   const hi = first ? `${first}, ` : '';
   return toGsm(es
-    ? `Tidy: ${hi}tu precio es ${totalLine(total, true)}. Míralo y reserva sin tarjeta: ${url} Responde STOP para cancelar.`
-    : `Tidy: ${hi}your price is ${totalLine(total)}. See it and reserve, no card: ${url} Reply STOP to opt out.`, es ? 'es' : 'en');
+    ? `${hi}tu precio de Tidy es ${totalLine(total, true)}. Míralo y contrata sin tarjeta: ${url}\n— Tidy Customer Care\nResponde STOP para salir.`
+    : `${hi}your Tidy price is ${totalLine(total)}. See it and book, no card: ${url}\n— Tidy Customer Care\nReply STOP to opt out.`, es ? 'es' : 'en');
 }
 
 Deno.serve(async (req) => {
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       const rows = b.lines.map(l => `<p style="margin:0 0 8px"><b>${esc(NAME[l.service][es ? 1 : 0])}</b>${l.label ? ` · ${esc(l.label)}` : ''}<br>${esc(priceLine(l.monthly, l.service === 'detailing' ? null : l.cadence, es))}</p>`).join('');
       const html = tidyEmailShell({ member: true,
         heading: es ? 'Tu precio de Tidy' : 'Your Tidy price', eyebrow: es ? 'Cotización' : 'Quote',
-        bodyHtml: `<p>${es ? `Hola${b.first_name ? ` ${esc(b.first_name)}` : ''}, este es el plan del que hablamos.` : `Hi${b.first_name ? ` ${esc(b.first_name)}` : ''}, here is the plan we talked about.`}</p>${rows}<p><b>${es ? 'Total' : 'Total'}: ${esc(totalLine(total, es))}</b></p><p>${es ? 'Reservar no requiere tarjeta. Confirmaremos tu Pro, el día y tu primera visita antes de cualquier cobro.' : "Reserving needs no card. We'll confirm your Pro, day and first visit before anything is charged."}</p>`,
+        bodyHtml: `<p>${es ? `Hola${b.first_name ? ` ${esc(b.first_name)}` : ''}, este es el plan del que hablamos.` : `Hi${b.first_name ? ` ${esc(b.first_name)}` : ''}, here is the plan we talked about.`}</p>${rows}<p><b>${es ? 'Total' : 'Total'}: ${esc(totalLine(total, es))}</b></p><p>${es ? 'Contratar no requiere tarjeta. Tidy Customer Care confirma el día de tu primera visita y no se cobra nada hasta después de ella.' : "Booking needs no card. Tidy Customer Care confirms your first visit day, and nothing is charged until after it."}</p>`,
         ctaUrl: b.url, ctaLabel: es ? 'Ver mi precio y reservar' : 'See my price and reserve',
       });
       const sent = await sendBrevoEmail({ to: { email: b.email, name: b.first_name || undefined }, marketing: false, subject: es ? 'Tu precio de Tidy' : 'Your Tidy price', htmlContent: html, label: 'quote-link', tags: ['quote'] });

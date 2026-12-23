@@ -78,7 +78,7 @@ describe('MAP out-of-area callers', () => {
   it('go to the waitlist with one polite text, never a reservation', () => {
     expect(isOutOfArea(out)).toBe(true);
     expect(keys(out)).toEqual(['sms:waitlist', 'owner:digest']);
-    expect(mapLeadText('waitlist', out, '')).toContain('We do not serve ZIP 33143 yet. You are on our list and will hear from us as soon as we open there.');
+    expect(mapLeadText('waitlist', out, '')).toContain('We do not serve ZIP 33143 yet. You're on our interest list for it, and we'll let you know when Tidy is available there.');
     expect(mapLeadText('waitlist', out, '')).not.toContain('http');
   });
   it('a missing ZIP is not treated as out of area', () => {

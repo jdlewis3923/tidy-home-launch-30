@@ -129,7 +129,7 @@ async function handleConversation(supabase: any, args: {
   const needsOwner = !shouldAutoSend || result.notify === true;
   const replyToSend = shouldAutoSend
     ? result.reply
-    : "Thanks! Tidy Customer Care has your message and will reply right here by text. See your price or book anytime: jointidy.co/founding - Tidy Customer Care";
+    : "Thanks for your message. Tidy Customer Care has it and will follow up with you right here by text.\n— Tidy Customer Care";
 
   // Send through send-twilio-sms so the FTSA send window, idempotency,
   // delivery callback and logging apply. The AI must never reply at 11pm on

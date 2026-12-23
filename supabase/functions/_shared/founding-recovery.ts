@@ -22,8 +22,8 @@ export function recoveryCopy(kind: RecoveryKind, lang: 'en' | 'es', zip: string,
     ? { subject: `Tu precio fundador en ${hood} está guardado`, line: `Tu precio fundador en ${hood} está guardado: ${link}`, link }
     : { subject: `Your ${hood} founding price is saved`, line: `Your ${hood} founding price is saved: ${link}`, link };
   return lang === 'es'
-    ? { subject: `Los cupos fundadores en ${hood} son solo 25`, line: `Los cupos fundadores en ${hood} son solo 25. Tu precio: ${link}`, link }
-    : { subject: `Founding spots in ${hood} are limited to 25`, line: `Founding spots in ${hood} are limited to 25. Your price: ${link}`, link };
+    ? { subject: `Tarifas fundadoras en ${hood}: terminan el 10 de enero`, line: `Las tarifas fundadoras en ${hood} terminan el 10 de enero: $50 de descuento en tu primer mes. Tu precio: ${link}`, link }
+    : { subject: `${hood} founding rates end January 10`, line: `Founding rates in ${hood} end January 10: $50 off your first month. Your price: ${link}`, link };
 }
 
 // deno-lint-ignore no-explicit-any
@@ -55,7 +55,7 @@ export async function runFoundingRecovery(db: any, now = new Date()) {
         to: { email: l.email, name: l.first_name ?? undefined }, marketing: true, subject: c.subject, label: 'founding-recovery', tags: ['founding-recovery'],
         idempotencyKey: `founding-recovery:${r.kind}:${l.id}`,
         htmlContent: tidyEmailShell({ member: true,
-          heading: c.subject, eyebrow: lang === 'es' ? 'Tu reserva fundadora' : 'Founding homes',
+          heading: c.subject, eyebrow: lang === 'es' ? 'Tu precio fundador' : 'Founding homes',
           bodyHtml: `<p>${lang === 'es' ? 'Hola' : 'Hi'} ${(l.first_name ?? '').replace(/[<>&"]/g, '')},</p><p>${c.line.replace(c.link, `<a href="${href}">${c.link.replace(/\?.*/, '')}</a>`)}</p><p>${lang === 'es' ? 'Sin tarjeta. Sin cargo hoy.' : 'No card. No charge today.'}</p>`,
           ctaUrl: href, ctaLabel: lang === 'es' ? 'Ver mi precio' : 'See my price',
         }),
