@@ -71,7 +71,7 @@ export default function DashboardVisit() {
         <header className="mt-6 flex flex-col gap-3 border-b border-[hsl(var(--hairline))] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-semibold text-[hsl(var(--primary))]">{t("Visit record")}</p>
-            <h1 className="mt-1 text-3xl font-black">{serviceLabel(visit.service)}</h1>
+            <h1 className="mt-1 text-3xl font-black">{(visit as { visit_kind?: string | null }).visit_kind === "quarterly_deep_clean" ? (useLanguageEs ? "Limpieza profunda de cortesía" : "Complimentary deep clean") : serviceLabel(visit.service)}</h1>
             <p className="mt-1 text-sm text-ink-soft">{formatLongDate(visit.visit_date)}</p>
           </div>
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
