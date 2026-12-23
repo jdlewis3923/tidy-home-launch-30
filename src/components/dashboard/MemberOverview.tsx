@@ -40,7 +40,7 @@ export default function MemberOverview({data,children,onVisit,onSkip}:{data:Dash
   window.addEventListener('scroll',update,{passive:true});return()=>{window.removeEventListener('scroll',update);io.disconnect();cancelAnimationFrame(frame);};
  },[]);
  const svcLabel=(s:string)=>es?({lawn:'Cuidado de la Grama',cleaning:'Limpieza del Hogar',detailing:'Cuidado del carro'} as Record<string,string>)[s]??s:({lawn:'Lawn Care',cleaning:'House Cleaning',detailing:'Car Care'} as Record<string,string>)[s]??s;
- const vLabel=(v:{service:string;visit_kind?:string|null})=>v.visit_kind==='quarterly_deep_clean'?(es?'Limpieza profunda de cortesía':'Complimentary deep clean'):vLabel(v);
+ const vLabel=(v:{service:string;visit_kind?:string|null})=>v.visit_kind==='quarterly_deep_clean'?(es?'Limpieza profunda de cortesía':'Complimentary deep clean'):svcLabel(v.service);
  const date=(iso?:string|null)=>iso?new Date(iso.slice(0,10)+'T12:00:00').toLocaleDateString(es?'es-US':'en-US',{month:'short',day:'numeric',weekday:'short'}):es?'Por confirmar':'To be confirmed';
  const active=data.subscription?.status==='active';const services=data.subscription?.services??[];
  const heroTopic=resultPhoto(services,'hero');
