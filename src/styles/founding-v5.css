@@ -323,3 +323,8 @@
 #root #fv5 .fz-footer .fz-continue::before, #root #fv5 .fz-footer .fz-continue::after { display: none !important; }
 #root #fv5 .fz-footer { box-shadow: none !important; }
 #root #fv5 .fz-footer.is-ready::before, #root #fv5 .fz-footer::before, #root #fv5 .fz-footer::after { display: none !important; }
+#root #fv5 .fv-book-summary .fv-bs-credit, #root #fv5 .fv-book-summary .fv-bs-first { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+#root #fv5 .fv-book-summary .fv-bs-credit b, #root #fv5 .fv-book-summary .fv-bs-first b { font-size: 13px; letter-spacing: 0; font-weight: 700; }
+#root #fv5 .fv-book-summary .fv-bs-credit b { color: var(--fv-sky); }
+#root #fv5 .fv-book-summary .fv-bs-first { border-top: 1px solid rgba(255,255,255,.18); padding-top: 6px; }
+#root #fv5 .fv-book-summary .fv-bs-first b { color: var(--fv-yellow); font-size: 15px; }

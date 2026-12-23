@@ -184,9 +184,12 @@ export function FvQuote({ lang, founding, totalText, perText, fromLabel, lines, 
   </div>;
 }
 
-export function FvBookSummary({ lang, total, per, detail, fromLabel }: { lang: Lang; total: string; per: string; detail: string; fromLabel?: string }) {
+export function FvBookSummary({ lang, total, per, detail, fromLabel, credit, firstMonth }: { lang: Lang; total: string; per: string; detail: string; fromLabel?: string; credit?: { label: string; amount: string } | null; firstMonth?: string | null }) {
   return <section className="fv-book-summary fv-angle" data-testid="founding-v5-book-summary">
-    <div><p className="fv-eyebrow">{L(lang, "Your plan", "Tu plan")}</p><b>{fromLabel ? <small className="fv-from-inline">{fromLabel} </small> : null}{total}<small>{per}</small></b><p>{detail}</p></div>
+    <div><p className="fv-eyebrow">{L(lang, "Your plan", "Tu plan")}</p><b>{fromLabel ? <small className="fv-from-inline">{fromLabel} </small> : null}{total}<small>{per}</small></b><p>{detail}</p>
+      {credit && <p className="fv-bs-credit" data-testid="founding-v5-book-credit"><span>{credit.label}</span> <b>{credit.amount}</b></p>}
+      {credit && firstMonth && <p className="fv-bs-first" data-testid="founding-v5-book-first"><span>{L(lang, "First month, after credit", "Primer mes, con crédito")}</span> <b>{firstMonth}</b></p>}
+    </div>
     <div className="fv-right"><p className="fv-eyebrow">{L(lang, "Due today", "A pagar hoy")}</p><b>$0</b><p>{L(lang, "No card required", "Sin tarjeta")}</p></div>
   </section>;
 }

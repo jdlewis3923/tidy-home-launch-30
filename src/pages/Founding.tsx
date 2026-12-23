@@ -187,6 +187,23 @@ function fromLink(params: URLSearchParams, src: string): State | null {
     ...(priced ? { sizeChoices: services, frequencyChoices: services, completedSizes: services, priceSeen: true } : { sizeChoices: services.filter(x => x !== "detailing") }),
   };
 }
+/** Home price finder (Dec 23 2026): ?svc=l&ls=3&cad=l:biweekly with no ZIP yet keeps the size and frequency picked there. */
+function presetSizes(params: URLSearchParams): Partial<State> {
+  const z = FOUNDING_ZIPS[0] as string;
+  const p = new URLSearchParams(params); p.set("zip", z);
+  const link = parseFoundingLink(p, FOUNDING_ZIPS as readonly string[]);
+  if (!link || !["cad", "cs", "ls", "ds"].some(k => params.has(k))) return {};
+  const out: Partial<State> = {};
+  if (link.cleaningRange) { out.cleaningRange = link.cleaningRange; out.baths = link.baths ?? typicalBaths(link.cleaningRange as number); }
+  if (link.lawn) out.lawn = link.lawn;
+  if (link.car) out.car = link.car;
+  const sized = (["cleaning", "lawn", "detailing"] as Svc[]).filter(x => x === "cleaning" ? !!link.cleaningRange : x === "lawn" ? !!link.lawn : !!link.car);
+  if (sized.length) out.sizeChoices = sized;
+  const cadSet = (["cleaning", "lawn"] as Svc[]).filter(x => !!link.cadence[x as "cleaning" | "lawn"]);
+  if (cadSet.length) out.frequencyChoices = cadSet;
+  if (link.cadence.cleaning || link.cadence.lawn) out.cadence = { cleaning: link.cadence.cleaning ?? "biweekly", lawn: link.cadence.lawn ?? "biweekly" };
+  return out;
+}
 /** A quote link (it names sizes or cadence) always wins over an older saved visit in this tab. */
 const isQuoteLink = (params: URLSearchParams) => ["cad", "cs", "ls", "ds"].some(k => params.has(k));
 const BUNDLE_SHIMMER_KEY = "tidy.founding.bundleShimmer";
@@ -365,8 +382,9 @@ export default function Founding() {
       if (linked) return linked;
       // Home page picker (owner, Dec 23 2026): ?svc=c,l carries the services picked there, so they are not asked again.
       const pre = Array.from(new Set((params.get("svc") ?? "").split(",").map(x => ({ c: "cleaning", l: "lawn", d: "detailing" } as Record<string, Svc>)[x.trim()]).filter(Boolean)));
-      if (saved) return { ...saved, ...(pre.length && (saved.step === "zip" || saved.step === "done") ? { services: pre } : {}), src: urlSrc || saved.src, step: saved.step === "done" ? (isZip(saved.zip) ? "services" : "zip") : (!isZip(saved.zip) ? "zip" : saved.step) };
-      if (pre.length) return { ...blank("", urlSrc), services: pre };
+      const sized = pre.length ? presetSizes(params) : {};
+      if (saved) return { ...saved, ...(pre.length && (saved.step === "zip" || saved.step === "done") ? { services: pre, ...sized, ...(sized.cadence ? { cadence: { ...saved.cadence, ...sized.cadence } } : {}) } : {}), src: urlSrc || saved.src, step: saved.step === "done" ? (isZip(saved.zip) ? "services" : "zip") : (!isZip(saved.zip) ? "zip" : saved.step) };
+      if (pre.length) { const b = blank("", urlSrc); return { ...b, services: pre, ...sized, cadence: { ...b.cadence, ...(sized.cadence ?? {}) } }; }
     } catch { /* fresh */ }
     return blank("", urlSrc);
   });
@@ -1231,7 +1249,9 @@ export default function Founding() {
               </div>
             )}
 
-            {v5 && s.step === "reserve" && <FvBookSummary lang={fvLang} total={money(anyQuote ? fromTotal : total)} per={per} fromLabel={anyQuote ? FLOW.from[lang] : undefined} detail={fvPlanLine} />}
+            {v5 && s.step === "reserve" && <FvBookSummary lang={fvLang} total={money(anyQuote ? fromTotal : total)} per={per} fromLabel={anyQuote ? FLOW.from[lang] : undefined} detail={fvPlanLine}
+              credit={fvCredit && !yearlyOne ? { label: fvCredit.label, amount: `−$${fvCredit.cents / 100}` } : null}
+              firstMonth={fvCredit && !yearlyOne && total * 100 > fvCredit.cents ? money(total - fvCredit.cents / 100) : null} />}
             {s.step === "reserve" && (
               <form onSubmit={reserve} noValidate className="space-y-3 rs">
                 {!v5 && <ReserveHeader line={t("Book your Tidy — no card, no account, no password.")} />}

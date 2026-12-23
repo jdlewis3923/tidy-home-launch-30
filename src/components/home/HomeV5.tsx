@@ -226,7 +226,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
           {pTab !== "detailing" && <label><span>{L("Frequency", "Frecuencia")}</span><select value={pCad} onChange={e => setPCad(e.target.value as CanonCadence)}>{(["monthly", "biweekly", "weekly"] as CanonCadence[]).map(c => <option key={c} value={c}>{cadName(c)}</option>)}</select></label>}
         </div>
         <div className="hv-ref"><p className="hv-eyebrow sky">{L("Your price reference", "Tu precio de referencia")}</p><p className="hv-ref-num"><b>${price.toLocaleString("en-US")}</b><span>{L("/mo", "/mes")}</span></p><small>{visits} · {pTab === "detailing" ? CAR_NOTE[lang] : L("base home size", "tamaño base")}</small></div>
-        <Cta onStart={onStart} to={base}>{L("See my exact price", "Ver mi precio exacto")}</Cta>
+        <Cta onStart={onStart} to={add(pTab === "cleaning" ? { svc: "c", cs: String(size), cad: `c:${pCad}` } : pTab === "lawn" ? { svc: "l", ls: String(size), cad: `l:${pCad}` } : { svc: "d", ds: String(size) })}>{L("See my exact price", "Ver mi precio exacto")}</Cta>
         <p className="hv-fine light">{L("Illustrative public price reference. Final quote calculated in the live booking flow.", "Precio de referencia público. La cotización final se calcula al reservar.")}</p>
         <button type="button" className="hv-refs" aria-expanded={showRefs} onClick={() => setShowRefs(v => !v)}>{L("View published price references", "Ver precios publicados")}<Plus aria-hidden="true" /></button>
         {showRefs && <div className="hv-refs-list">
