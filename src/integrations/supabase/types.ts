@@ -3416,6 +3416,7 @@ export type Database = {
           cadence: string
           claim_id: string
           created_at: string
+          deep_clean_pending: boolean
           details: NonNullable<Json>
           end_reason: string | null
           ended_at: string | null
@@ -3437,6 +3438,7 @@ export type Database = {
           cadence: string
           claim_id: string
           created_at?: string
+          deep_clean_pending?: boolean
           details?: NonNullable<Json>
           end_reason?: string | null
           ended_at?: string | null
@@ -3457,6 +3459,7 @@ export type Database = {
           cadence?: string
           claim_id?: string
           created_at?: string
+          deep_clean_pending?: boolean
           details?: NonNullable<Json>
           end_reason?: string | null
           ended_at?: string | null
@@ -13762,6 +13765,10 @@ export type Database = {
         Returns: undefined
       }
       cleaning_team_valid: { Args: { _team: string }; Returns: boolean }
+      cleaning_visit_paired: {
+        Args: { _kind: string; _size: number; _team_kind: string }
+        Returns: boolean
+      }
       cleanup_owner_refunded_test: { Args: { _charge: Json }; Returns: Json }
       coi_token_load: { Args: { _token: string }; Returns: Json }
       connecteam_commit_paperwork: {
@@ -13917,6 +13924,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      deep_clean_bonus_cents: { Args: { _size: number }; Returns: number }
       deep_clean_capacity_check: {
         Args: { _minutes: number; _visit: string }
         Returns: undefined
