@@ -84,6 +84,8 @@ async function handleConversation(supabase: any, args: {
 
   // Decide reply
   const shouldAutoSend = !result.escalate && result.confidence >= 0.7;
+  // A YES/SÍ plan summary or a CONFIRM still goes out instantly, and the owner is alerted to set it up.
+  const needsOwner = !shouldAutoSend || result.notify === true;
   const replyToSend = shouldAutoSend
     ? result.reply
     : "Thanks! Tidy Customer Care has your message and will reply right here by text. See your price or book anytime: jointidy.co/founding - Tidy Customer Care";
@@ -152,9 +154,8 @@ async function handleConversation(supabase: any, args: {
       .eq("id", convId)
       .single();
     updates.ai_handled_count = (conv?.ai_handled_count ?? 0) + 1;
-  } else {
-    updates.status = "escalated";
   }
+  if (needsOwner) updates.status = "escalated";
   await supabase.from("support_conversations").update(updates).eq("id", convId);
 
   // Email admin — always name the person, not just the number.
@@ -171,7 +172,7 @@ async function handleConversation(supabase: any, args: {
     inboundBody: body,
     aiDraft: result.reply,
     conversationId: convId,
-    escalated: !shouldAutoSend,
+    escalated: needsOwner,
     confidence: result.confidence,
   });
 }
