@@ -82,6 +82,7 @@ const DashboardIndex = lazy(() => import("./pages/DashboardIndex.tsx"));
 const DashboardPlan = lazy(() => import("./pages/DashboardPlan.tsx"));
 const DashboardServices = lazy(() => import("./pages/DashboardServices.tsx"));
 const DashboardSchedule = lazy(() => import("./pages/DashboardSchedule.tsx"));
+const DashboardCenter = lazy(() => import("./pages/DashboardCenter.tsx"));
 const DashboardVisit = lazy(() => import("./pages/DashboardVisit.tsx"));
 const DashboardConfirmation = lazy(() => import("./pages/DashboardConfirmation.tsx"));
 const Account = lazy(() => import("./pages/Account.tsx"));
@@ -352,6 +353,30 @@ const App = () => (
                   <Route
                     path="/dashboard/services"
                     element={CUSTOMER_DASHBOARD_ENABLED ? <DashboardServices /> : <Navigate to="/" replace />}
+                  />
+                  <Route
+                    path="/dashboard/calendar"
+                    element={CUSTOMER_DASHBOARD_ENABLED ? <DashboardCenter /> : <Navigate to="/" replace />}
+                  />
+                  <Route
+                    path="/dashboard/extras"
+                    element={CUSTOMER_DASHBOARD_ENABLED ? <DashboardCenter /> : <Navigate to="/" replace />}
+                  />
+                  <Route
+                    path="/dashboard/reports"
+                    element={CUSTOMER_DASHBOARD_ENABLED ? <DashboardCenter /> : <Navigate to="/" replace />}
+                  />
+                  <Route
+                    path="/dashboard/home"
+                    element={CUSTOMER_DASHBOARD_ENABLED ? <DashboardCenter /> : <Navigate to="/" replace />}
+                  />
+                  <Route
+                    path="/dashboard/care"
+                    element={CUSTOMER_DASHBOARD_ENABLED ? <DashboardCenter /> : <Navigate to="/" replace />}
+                  />
+                  <Route
+                    path="/dashboard/account"
+                    element={CUSTOMER_DASHBOARD_ENABLED ? <DashboardCenter /> : <Navigate to="/" replace />}
                   />
                   <Route
                     path="/dashboard/schedule"

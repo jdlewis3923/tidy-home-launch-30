@@ -98,3 +98,63 @@
   #root .sf .sh-img, #root .sf .sh-cta, #root .sf section h2.text-3xl::after,
   #root .sf .sf-pro-points li > span, #root .sf .sf-why::before, #root .sf .sf-pro-photo::after, #root .sf .ff-end-clouds img { animation: none; }
 }
+
+/* ── Make it yours: service extras + bundle panel (Dec 22 2026 mockup pack) ── */
+#root .sf .sx { padding: 8px max(20px, env(safe-area-inset-left, 0px)) 36px; background: #eef4fc; }
+#root .sf .sx-inner { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
+#root .sf .sx-h { font: 900 clamp(30px, 7vw, 44px)/1 "Montserrat", sans-serif; letter-spacing: -.04em; color: #12244a; }
+#root .sf .sx-h::after { content: none; }
+#root .sf .sx-sub { margin-top: 6px; font: 500 14px/1.4 "Montserrat", sans-serif; color: #4a5f80; }
+#root .sf .sx-list { list-style: none; margin: 14px 0 0; padding: 4px 16px; background: #fff; border-radius: 18px; }
+#root .sf .sx-list li { display: flex; align-items: center; gap: 12px; padding: 13px 0; font: 700 15px/1.2 "Montserrat", sans-serif; color: #12244a; }
+#root .sf .sx-list li + li { border-top: 1px solid rgba(18,36,74,.08); }
+#root .sf .sx-plus { width: 24px; height: 24px; border-radius: 50%; background: #dceafb; display: grid; place-items: center; flex: none; }
+#root .sf .sx-plus svg { width: 14px; height: 14px; color: #1b63d6; stroke-width: 2.6; }
+#root .sf .sx-name { flex: 1; min-width: 0; }
+#root .sf .sx-price { color: #1b63d6; white-space: nowrap; }
+#root .sf .sx-fine { margin-top: 10px; font: 500 12px/1.4 "Montserrat", sans-serif; color: #5b6f8f; }
+#root .sf .sx-bundle { position: relative; background: #ffc800; border-radius: 22px; padding: 22px 20px 20px; color: #12244a; align-self: start; }
+#root .sf .sx-star { position: absolute; right: 18px; top: 12px; font-size: 30px; line-height: 1; }
+#root .sf .sx-bh { font: 900 clamp(24px, 6vw, 32px)/1.05 "Montserrat", sans-serif; letter-spacing: -.035em; padding-right: 28px; }
+#root .sf .sx-bsub { margin-top: 8px; font: 500 14px/1.4 "Montserrat", sans-serif; }
+#root .sf .sx-bcta { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; background: #12244a; color: #fff; font: 800 15px/1 "Montserrat", sans-serif; text-decoration: none; }
+#root .sf .sx-bcta svg { width: 16px; height: 16px; }
+@media (min-width: 768px) {
+  #root .sf .sx { padding: 16px max(5vw, 32px) 48px; }
+  #root .sf .sx-inner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: end; }
+}
+
+/* ── Bundle page: 1 FREE hero line + one-membership tiles + free-extra panel ── */
+#root .sf .bx-free { align-items: center; gap: 14px; }
+#root .sf .bx-free strong { font-size: 52px; letter-spacing: -.04em; white-space: nowrap; }
+#root .sf .bx-free span { display: flex; flex-direction: column; font: 700 17px/1.2 "Montserrat", sans-serif; }
+#root .sf .bx-free em { font-style: normal; font-weight: 500; color: #8ec8ff; font-size: 15px; }
+#root .sf .bx { padding: 8px max(20px, env(safe-area-inset-left, 0px)) 40px; background: #eef4fc; }
+#root .sf .bx-inner { max-width: 1100px; margin: 0 auto; display: grid; gap: 18px; }
+#root .sf .bx-h { font: 900 clamp(30px, 7vw, 46px)/1.02 "Montserrat", sans-serif; letter-spacing: -.04em; color: #12244a; }
+#root .sf .bx-h span { color: #1b63d6; }
+#root .sf .bx-h::after { content: none; }
+#root .sf .bx-sub { margin-top: 6px; font: 500 14px/1.4 "Montserrat", sans-serif; color: #4a5f80; }
+#root .sf .bx-tiles { margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#root .sf .bx-tile { border-radius: 18px; padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-decoration: none; color: #12244a; min-height: 150px; }
+#root .sf .bx-tile.home { background: #c6ebfa; } #root .sf .bx-tile.lawn { background: #83d1f5; } #root .sf .bx-tile.car { background: #123266; color: #fff; }
+#root .sf .bx-tile strong { font: 900 24px/1 "Montserrat", sans-serif; letter-spacing: -.04em; }
+#root .sf .bx-tile img { width: 100%; height: 64px; object-fit: contain; margin: auto 0 0; }
+#root .sf .bx-tile small { font: 700 12px/1.2 "Montserrat", sans-serif; align-self: center; }
+#root .sf .bx-gift { position: relative; background: #ffc800; border-radius: 22px; padding: 22px 20px 20px; color: #12244a; align-self: end; }
+#root .sf .bx-star { position: absolute; right: 18px; top: 12px; font-size: 30px; line-height: 1; }
+#root .sf .bx-gh { font: 900 clamp(24px, 6vw, 32px)/1.05 "Montserrat", sans-serif; letter-spacing: -.035em; padding-right: 28px; }
+#root .sf .bx-gift ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font: 700 14px/1.4 "Montserrat", sans-serif; }
+#root .sf .bx-gift li::before { content: "✓ "; color: #1b63d6; }
+#root .sf .bx-gfine { margin-top: 8px; font: 500 12px/1.4 "Montserrat", sans-serif; color: #4a3b00; }
+#root .sf .bx-gcta { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; background: #12244a; color: #fff; font: 800 15px/1 "Montserrat", sans-serif; text-decoration: none; }
+#root .sf .bx-gcta svg { width: 16px; height: 16px; }
+@media (min-width: 768px) {
+  #root .sf .bx { padding: 16px max(5vw, 32px) 56px; }
+  #root .sf .bx-inner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; }
+  #root .sf .bx-tile { min-height: 190px; padding: 18px 14px; }
+  #root .sf .bx-tile img { height: 92px; }
+  #root .sf .bx-free strong { font-size: 64px; }
+}
+#root .sf [data-testid="bundle-hero"] .sh-word { font-size: clamp(78px, 23vw, 128px); }
+@media (min-width: 768px) { #root .sf [data-testid="bundle-hero"] .sh-word { font-size: clamp(150px, 16vw, 250px); } }

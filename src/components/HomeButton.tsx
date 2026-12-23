@@ -28,6 +28,8 @@ const HIDE_ON_PREFIXES = [
   "/contract/",
   // The Pro Portal is its own installable app shell with in-app navigation.
   "/pro/",
+  // The Customer Center has its own side rail and bottom nav.
+  "/dashboard",
 
 ];
 

@@ -33,6 +33,7 @@ import {
 } from "@/lib/stripe-config";
 import { supabase } from "@/integrations/supabase/client";
 import DashboardTopNav from "@/components/dashboard/DashboardTopNav";
+import { McPaidWrap, McBillingPending } from "@/components/member-center/McMemberPages";
 import CheckoutShell from "@/components/dashboard/CheckoutShell";
 import RouteFallback from "@/components/RouteFallback";
 import {
@@ -188,10 +189,9 @@ export default function Billing() {
   };
 
 
+  if (!sub) return <McBillingPending />;
   return (
-    <CheckoutShell current={0} labels={null} backTo="/dashboard"
-      title={language === "es" ? "Pagos y plan" : "Billing & plan"}
-      subtitle={billingTiming(sub, language)}>
+    <McPaidWrap view="billing" titleEn="Your billing." titleEs="Tu facturación." subtitle={billingTiming(sub, language)}>
       <section>
 
         {/* Top summary */}
@@ -474,7 +474,7 @@ export default function Billing() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </CheckoutShell>
+    </McPaidWrap>
   );
 }
 

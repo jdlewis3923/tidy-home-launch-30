@@ -1,3 +1,4 @@
+import ServiceExtrasStrip from "./ServiceExtrasStrip";
 import { ScopeSummary } from "@/components/scope/ServiceScope";
 import { groupsFor, GROUP_SCOPES, SCOPE_HEADLINE, useServiceScope, txt } from "@/lib/serviceScope";
 import { Link } from "react-router-dom";
@@ -332,6 +333,8 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           <div><Clock3 /><strong>{lang === "es" ? "Garantía de 48 horas" : "48-hour guarantee"}</strong></div>
         </div>
       </section>
+      {/* MAKE IT YOURS — published extras for this service + the bundle benefit, below the first-screen CTA */}
+      {!carLater && <ServiceExtrasStrip service={config.signupServiceParam} lang={lang} />}
       {/* SYSTEM BRIDGE — confirms intent then expands into Tidy's full-home system */}
       {config.systemBridge && (
         <section className="bg-section-alt border-y border-border/60 py-6 px-4">

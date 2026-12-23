@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, MapPin, Gift, ShieldCheck, Users, LockKeyhole, Leaf, Plus, House, ArrowRight } from "lucide-react";
+import { Check, MapPin, Gift, ShieldCheck, Users, LockKeyhole, Leaf, Plus, House, ArrowRight, Clock3 } from "lucide-react";
+import bundleHeroWide from "@/assets/member-center/mc-hero-1920.webp";
+import bundleHeroPortrait from "@/assets/member-center/mc-hero-portrait.webp";
+import tileHome from "@/assets/member-center/mc-home.webp";
+import tileLawn from "@/assets/member-center/mc-lawn.webp";
+import tileCar from "@/assets/member-center/mc-car.webp";
+import "@/styles/service-flow.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SeoHead from "@/components/landing/SeoHead";
@@ -87,6 +93,13 @@ const BundleInner = () => {
     }
   };
 
+  const heroCta = getCtaProps({
+    trackingId: "bundle_hero",
+    ctaText: "Book my Tidy",
+    bundle: "true",
+    services: "cleaning,lawn",
+  });
+
   const twoBundleCta = getCtaProps({
     trackingId: "bundle_2_service",
     ctaText: "Build my 2-service bundle",
@@ -109,7 +122,7 @@ const BundleInner = () => {
   });
 
   return (
-    <div className="offer-page art min-h-screen bg-background flex flex-col">
+    <div className="offer-page art sf min-h-screen bg-background flex flex-col">
       <SeoHead
         title={t("Bundle Your Services in Pinecrest, Kendall & Kendall West | Tidy Home Concierge")}
         description={t(
@@ -126,57 +139,55 @@ const BundleInner = () => {
         services={carLater ? "cleaning,lawn" : "cleaning,lawn,detailing"}
       />
 
-      {/* HERO */}
-      <section className="editorial-offer-hero offer-bundle relative min-h-svh overflow-hidden">
-        <picture className="absolute inset-0">
-          <source media="(max-width: 767px)" srcSet={bundleMobile.url} />
-          <img data-brand-edit="true" src={bundleDesktop.url} alt="Home and lawn with a car in the driveway" width={1316} height={876} className="h-full w-full object-cover object-center" loading="eager" fetchPriority="high" decoding="async" />
-        </picture>
-        <div className="absolute inset-0 bundle-editorial-scrim" />
-        <div className="offer-bundle-content relative z-10 mx-auto w-full max-w-5xl px-4 text-center text-navy">
-          <span className="offer-eyebrow">{t("Bundle your services")}</span>
-          <h1 className="offer-bundle-title">
-            {t("Bundle & get a")}<br /><span className="offer-title-dash">{t("free premium add-on")}</span>
-          </h1>
-          <p className="offer-bundle-intro">
-            {t("Hold two or more services and you’ll get one free premium add-on every month.")}
-          </p>
-
-          <div className="offer-bundle-tiles">
-            <div className="bundle-service-tile">
-              <span className="offer-card-icon offer-card-icon-blue"><House aria-hidden="true" /></span>
-              <img data-brand-edit="true" src={cleaningImage.url} alt="" />
-              <strong>{t("House Cleaning")}</strong><Check className="bundle-check" />
+      {/* HERO — same family as the service pages (Dec 22 2026 mockup pack) */}
+      <section className="sh" data-testid="bundle-hero">
+        <div className="sh-media">
+          <picture>
+            <source media="(max-width: 767px)" srcSet={bundleHeroPortrait} />
+            <img data-brand-edit="true" src={bundleHeroWide} alt={t("A Miami home with a striped lawn, palms and a car in the driveway")} className="sh-img" width={1270} height={580} loading="eager" fetchPriority="high" decoding="async" />
+          </picture>
+          <div className="sh-fade" aria-hidden="true" />
+          <p className="sh-word" aria-hidden="true">{language === "es" ? "Paquete" : "Bundle"}</p>
+        </div>
+        <div className="sh-body">
+          <div className="sh-inner">
+            <h1 className="sr-only">{t("Bundle & get a")} {t("free premium add-on")}</h1>
+            <div className="sh-left">
+              <p className="sh-sub">{language === "es" ? "Ten dos o más servicios Tidy elegibles. Recibe un extra premium cada mes." : "Hold two or more eligible Tidy services. Get one premium add-on every month."}</p>
+              <p className="sh-price bx-free"><strong>{language === "es" ? "1 GRATIS" : "1 FREE"}</strong><span>{language === "es" ? "extra premium" : "premium add-on"}<em>{language === "es" ? "cada mes" : "every month"}</em></span></p>
             </div>
-            <div className="bundle-service-tile">
-              <span className="offer-card-icon offer-card-icon-green"><Leaf aria-hidden="true" /></span>
-              <img data-brand-edit="true" src={lawnImage.url} alt="" />
-              <strong>{t("Lawn Care")}</strong><Check className="bundle-check" />
-            </div>
-            <span className="bundle-plus"><Plus aria-hidden="true" /></span>
-            <ArrowRight className="bundle-flow-arrow" aria-hidden="true" />
-            <div className="bundle-gift-tile">
-              <span className="offer-card-icon offer-card-icon-gold"><Gift aria-hidden="true" /></span>
-              <span>{t("Your choice of a")}</span>
-              <strong>{t("FREE")}<br /><em>{t("premium add-on")}</em></strong>
-              <small>{t("every month")}</small>
-              <ul>
-                {!carLater && <li><Check aria-hidden="true" />{t("Car Wash & Detail")}</li>}
-                <li><Check aria-hidden="true" />{t("Window Cleaning")}</li>
-                <li><Check aria-hidden="true" />{t("Pressure Washing")}</li>
-              </ul>
+            <div className="sh-right">
+              <Link to={heroCta.to} onClick={heroCta.onClick} className="sh-cta cta-press">{language === "es" ? "Reserva mi Tidy" : "Book my Tidy"} <span aria-hidden="true">→</span></Link>
+              <p className="sh-fine">{language === "es" ? "$0 hoy. Sin tarjeta. Sin cuenta." : "$0 today. No card. No account."}<br />Pinecrest · Kendall · Kendall West</p>
             </div>
           </div>
-
-          <a href="#bundle-builder" className="offer-zip-pill">
-            <MapPin className="w-4 h-4" /> {t(SERVICE_AREA_TRUST)}
-          </a>
         </div>
-        <div className="relative z-20 bundle-trust-bar">
-          <div><ShieldCheck /><strong>{t("Background-Checked Tidy Pros")}</strong></div>
-          <div><Users /><strong>{t("The same Tidy Pro for each service, every visit")}</strong></div>
-          <div><LockKeyhole /><strong>{t("Locked monthly price")}</strong></div>
-          <div><Leaf /><strong>{t("Surface-safe on stone and hardwood")}</strong></div>
+        <div className="sh-trust">
+          <div><ShieldCheck /><strong>{language === "es" ? "Pros con verificación de antecedentes" : "Background-checked Tidy Pros"}</strong></div>
+          <div><Users /><strong>{language === "es" ? "El mismo Tidy Pro en cada visita" : "Same Tidy Pro every visit"}</strong></div>
+          <div><Clock3 /><strong>{language === "es" ? "Garantía de 48 horas" : "48-hour guarantee"}</strong></div>
+        </div>
+      </section>
+
+      {/* ONE MEMBERSHIP — the three services and the free monthly extra */}
+      <section className="bx" data-testid="bundle-one-membership">
+        <div className="bx-inner">
+          <div>
+            <h2 className="bx-h">{language === "es" ? "Casa. Grama. Carro." : "House. Lawn. Car."}<br /><span>{language === "es" ? "Una membresía." : "One membership."}</span></h2>
+            <p className="bx-sub">{language === "es" ? "Elige dos o más servicios elegibles." : "Choose two or more eligible services."}</p>
+            <div className="bx-tiles">
+              <Link to="/house-cleaning" className="bx-tile home"><strong>{language === "es" ? "Casa" : "Home"}</strong><img src={tileHome} alt="" loading="lazy" /><small>{language === "es" ? "Desde" : "From"} ${SIZE_PRICES.cleaning[1]}{language === "es" ? "/mes" : "/mo"}</small></Link>
+              <Link to="/lawn-care" className="bx-tile lawn"><strong>{language === "es" ? "Grama" : "Lawn"}</strong><img src={tileLawn} alt="" loading="lazy" /><small>{language === "es" ? "Desde" : "From"} ${SIZE_PRICES.lawn[1]}{language === "es" ? "/mes" : "/mo"}</small></Link>
+              <Link to="/car-detailing" className="bx-tile car"><strong>{language === "es" ? "Carro" : "Car"}</strong><img src={tileCar} alt="" loading="lazy" /><small>{carLater ? carChip : `${language === "es" ? "Desde" : "From"} $${SIZE_PRICES.detailing[1]}${language === "es" ? "/mes" : "/mo"}`}</small></Link>
+            </div>
+          </div>
+          <div className="bx-gift">
+            <span className="bx-star" aria-hidden="true">✦</span>
+            <p className="bx-gh">{language === "es" ? "Tu extra gratis del mes." : "Your free monthly extra."}</p>
+            <ul>{(language === "es" ? [!carLater && "Lavado y detallado de carro", "Limpieza de ventanas", "Lavado a presión"] : [!carLater && "Car wash & detail", "Window cleaning", "Pressure washing"]).filter(Boolean).map((x) => <li key={String(x)}>{x}</li>)}</ul>
+            <p className="bx-gfine">{language === "es" ? "Solo ejemplos; sujeto a servicios elegibles y disponibilidad local." : "Examples only; subject to eligible services and local availability."}</p>
+            <a href="#bundle-builder" className="bx-gcta">{language === "es" ? "Ver mi precio" : "See my price"} <ArrowRight aria-hidden="true" /></a>
+          </div>
         </div>
       </section>
 

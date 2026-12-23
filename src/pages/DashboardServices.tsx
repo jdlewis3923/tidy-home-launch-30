@@ -23,6 +23,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { addonIcon } from '@/lib/addonIcons';
 import { ArrowRight, Check, Gift, Loader2, Plus, Sparkles, User, X } from 'lucide-react';
 import DashboardTopNav from '@/components/dashboard/DashboardTopNav';
+import { McPaidWrap, McServicesPending } from '@/components/member-center/McMemberPages';
 import CheckoutShell from '@/components/dashboard/CheckoutShell';
 import RouteFallback from '@/components/RouteFallback';
 import { supabase } from '@/integrations/supabase/client';
@@ -444,9 +445,10 @@ export default function DashboardServices() {
   if (data.loading) return <RouteFallback />;
 
   const noPlan = !sub;
+  if (noPlan) return <McServicesPending />;
 
   return (
-    <CheckoutShell current={0} labels={null} backTo="/dashboard" title={t('Services & add-ons')} subtitle={t('Redeem your free add-on, attach extras to your next visit, or add a service.')}>
+    <McPaidWrap view="services" titleEn="My services." titleEs="Mis servicios." subtitle={t('Redeem your free add-on, attach extras to your next visit, or add a service.')}>
       <div className="space-y-5">
 
         {noPlan ? (
@@ -805,6 +807,6 @@ export default function DashboardServices() {
           </div>
         )}
       </div>
-    </CheckoutShell>
+    </McPaidWrap>
   );
 }

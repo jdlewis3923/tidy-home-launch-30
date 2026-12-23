@@ -18,7 +18,7 @@ import { openTidyChat } from '@/lib/chatLauncher';
  * If they're authed but have no subscription → calm empty state CTA.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Calendar,
@@ -72,7 +72,11 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import heroWash from '@/assets/hero-miami-home.jpg';
 import RedoButton from '@/components/dashboard/RedoButton';
 import HomeProfile from '@/components/dashboard/HomeProfile';
-import MemberOverview from '@/components/dashboard/MemberOverview';
+import MemberCenterShell from '@/components/member-center/MemberCenterShell';
+import { useMemberCenter, useMc } from '@/components/member-center/mc-data';
+import { McCalendar, McNextCard } from '@/components/member-center/McSchedule';
+import { McHero, McServiceTiles, McBundle, McLower, McFeaturedExtras, McExtraSheet, McReferral } from '@/components/member-center/McBlocks';
+import type { McExtra } from '@/components/member-center/mc-extras';
 import { Button } from '@/components/ui/button';
 import '@/styles/member-mockups.css';
 
@@ -92,7 +96,11 @@ const SERVICE_DOT_BG: Record<string, string> = {
 export default function DashboardIndex() {
   const navigate = useNavigate();
   const { t } = useLanguage();
-  const data = useDashboardData();
+  const mc = useMemberCenter();
+  const data = mc.data;
+  const { t: mt } = useMc();
+  const [extra, setExtra] = useState<McExtra | null>(null);
+  const [params, setParams] = useSearchParams();
   const [selectedDate, setSelectedDate] = useState(() =>
     new Date().toISOString().slice(0, 10)
   );
@@ -199,6 +207,18 @@ export default function DashboardIndex() {
     }
   };
 
+  // Open the month of the next confirmed visit once it loads.
+  const nextDate = data.nextVisit?.visit_date?.slice(0, 10);
+  useEffect(() => { if (nextDate) setSelectedDate(nextDate); }, [nextDate]);
+
+  // Other Customer Center pages open these dialogs with /dashboard?open=<name>.
+  useEffect(() => {
+    const open = params.get('open');
+    if (!open || data.loading || !data.isAuthed) return;
+    if (['note', 'access', 'reschedule', 'help', 'visit'].includes(open)) setActiveModal(open as 'note');
+    params.delete('open'); setParams(params, { replace: true });
+  }, [params, data.loading, data.isAuthed, setParams]);
+
   // Bounce unauthenticated visitors to login (after the auth state resolves).
   useEffect(() => {
     if (!data.loading && !data.isAuthed) {
@@ -233,25 +253,30 @@ export default function DashboardIndex() {
   // Empty-plan state — gentle nudge, doesn't shout.
   const noPlan = !data.subscription || data.subscription.services.length === 0;
 
+  const openVisit = () => data.nextVisit && setActiveModal('visit');
   return (
-    <div className="mockup-page">
-      <HomeAppHead /><DashboardTopNav initials={data.initials} /><HomeInstallPrompt />
-      <MemberOverview data={data} onVisit={() => data.nextVisit && setActiveModal('visit')} onSkip={setSkipVisit}>
-        {noPlan ? <section className="py-6 text-center"><h2 className="text-2xl font-bold">{t('Nothing scheduled yet.')}</h2><Button asChild className="checkout-primary mt-4"><Link to="/dashboard/plan">{t('Choose your plan')}<ArrowRight /></Link></Button></section> : <>
+    <>
+      <HomeAppHead /><HomeInstallPrompt />
+      <MemberCenterShell view="overview" crumbEn="Overview" crumbEs="Inicio" initials={data.initials} founding={mc.founding} footer="full">
+        <McHero m={mc} />
+        <div className="mc-title"><h2>{mt('Your schedule.', 'Tu horario.')}</h2><Link className="textbtn" to="/dashboard/calendar">{mt('View calendar', 'Ver calendario')} ↗</Link></div>
+        <div className="mc-schedule">
+          <McCalendar visits={data.visits} selected={selectedDate} onSelect={setSelectedDate} />
+          <McNextCard m={mc} onView={openVisit} onChange={() => setActiveModal('reschedule')} />
+        </div>
+        <div className="mc-title"><h2>{mt('Your services.', 'Tus servicios.')}</h2><Link className="textbtn" to="/dashboard/services">{mt('Manage services', 'Administrar servicios')} ↗</Link></div>
+        <McServiceTiles m={mc} />
+        <McBundle m={mc} />
+        <McLower m={mc} onNote={() => setActiveModal('note')} onAccess={() => setActiveModal('access')} />
+        {!noPlan && data.subscription && <section className="mc-legacy" id="add-to-visit">
           <FreeAddonPicker />
-          {data.subscription && <AddToNextVisitPanel userId={data.subscription.user_id} services={(data.subscription.services as AddonService[]) ?? []} nextVisit={data.nextVisit as any} nextNextVisit={(data.upcoming[1] ?? null) as any} />}
-          {data.subscription && <AddonsYearStat userId={data.subscription.user_id} />}
-          <HomeProfile services={[...(data.subscription?.services ?? []), ...(data.subscription?.car_wash_key ? ['car_wash'] : [])]} beforeFirstVisit={!data.lastCompleted && !!data.nextVisit} />
-          <section className="py-6"><h3 className="text-sm font-bold">{t('Quick Actions')}</h3><div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
-            <QuickAction icon={<Calendar className="h-4 w-4" />} label={t('Reschedule')} onClick={() => setActiveModal('reschedule')} />
-            <QuickAction icon={<StickyNote className="h-4 w-4" />} label={t('Add a Note')} onClick={() => setActiveModal('note')} />
-            <QuickAction icon={<Lock className="h-4 w-4" />} label={t('Update Access')} onClick={() => setActiveModal('access')} />
-            <QuickAction icon={<Sparkles className="h-4 w-4" />} label={t('Manage Plan')} onClick={() => setActiveModal('plan')} />
-            <QuickAction icon={<CreditCard className="h-4 w-4" />} label={t('Payment Method')} onClick={() => setActiveModal('payment')} />
-            <QuickAction icon={<HelpCircle className="h-4 w-4" />} label={t('Help Center')} onClick={() => setActiveModal('help')} />
-          </div></section>
-        </>}
-      </MemberOverview>
+          <AddToNextVisitPanel userId={data.subscription.user_id} services={(data.subscription.services as AddonService[]) ?? []} nextVisit={data.nextVisit as any} nextNextVisit={(data.upcoming[1] ?? null) as any} />
+          <AddonsYearStat userId={data.subscription.user_id} />
+        </section>}
+        <McFeaturedExtras m={mc} onPick={setExtra} />
+        <McReferral />
+      </MemberCenterShell>
+      <McExtraSheet m={mc} extra={extra} onClose={() => setExtra(null)} />
 
       {/* Quick action modals — shared shell, copy varies */}
       <CalmModal
@@ -291,6 +316,7 @@ export default function DashboardIndex() {
               Add note
             </button>
           </div>
+          {data.nextVisit && <button type="button" onClick={() => { const v = data.nextVisit; setActiveModal(null); if (v) setSkipVisit(v); }} className="w-full rounded-lg py-2 text-sm font-medium text-ink-soft hover:bg-cream">{t('Skip this visit')}</button>}
         </div>
       </CalmModal>
 
@@ -462,7 +488,7 @@ export default function DashboardIndex() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }
 
