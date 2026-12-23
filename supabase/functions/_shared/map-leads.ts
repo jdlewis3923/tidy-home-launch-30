@@ -1,5 +1,5 @@
 // MAP phone-lead texts and the decisions around them. Pure: no database, no sending.
-// Every text is signed "Tidy Home Concierge Customer Service", names no person, and carries only (786) 829-1141.
+// Every text is signed "Tidy Customer Care", names no person, and carries only (786) 829-1141.
 import { toGsm } from './gsm.ts';
 import { BILLED_MONTHLY, CLEANING_MONTHLY, SHINE_MONTHLY, cleaningSizeFromRange, type CanonCadence } from './pricing-canon.ts';
 import { CADENCE_WORDS, totalLine } from './price-display.ts';
@@ -11,7 +11,7 @@ export type MapLeadKind = typeof MAP_LEAD_KINDS[number];
 export const isMapLeadKind = (kind: string): kind is MapLeadKind => (MAP_LEAD_KINDS as readonly string[]).includes(kind);
 
 const SERVICE: Record<'cleaning' | 'lawn', [string, string]> = { cleaning: ['House Cleaning', 'Limpieza del hogar'], lawn: ['Lawn Care', 'Cuidado de la grama'] };
-const SIGN: [string, string] = ['Tidy Home Concierge Customer Service', 'Servicio al Cliente de Tidy Home Concierge'];
+const SIGN: [string, string] = ['Tidy Customer Care', 'Tidy Customer Care'];
 const STOP: [string, string] = ['Reply STOP to opt out.', 'Responde STOP para cancelar.'];
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const firstName = (p: MapParsed) => p.caller.trim().split(/\s+/)[0] ?? '';

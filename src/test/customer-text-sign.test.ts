@@ -2,19 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { TEXT_SIGN, isCustomerText, signCustomerText } from '../../supabase/functions/_shared/customer-text-sign';
 import { mapLeadText } from '../../supabase/functions/_shared/map-leads';
 
-describe('customer texts are signed "Tidy Home Concierge Customer Service"', () => {
+describe('customer texts are signed "— Tidy Customer Care"', () => {
   it('signs once, before the STOP line, replacing the short opener or sign-off', () => {
     expect(signCustomerText('Tidy: Your Pinecrest founding price is saved: jointidy.co/f Reply STOP to opt out'))
-      .toBe('Your Pinecrest founding price is saved: jointidy.co/f - Tidy Home Concierge Customer Service. Reply STOP to opt out');
-    expect(signCustomerText('Ana is on the way! ETA 9:10. — Tidy')).toBe('Ana is on the way! ETA 9:10. - Tidy Home Concierge Customer Service');
-    expect(signCustomerText('Welcome to Tidy, Ana! Questions? Just reply here. — Team Tidy')).toBe('Welcome to Tidy, Ana! Questions? Just reply here. - Tidy Home Concierge Customer Service');
+      .toBe('Your Pinecrest founding price is saved: jointidy.co/f\n— Tidy Customer Care\nReply STOP to opt out');
+    expect(signCustomerText('Ana is on the way! ETA 9:10. — Tidy')).toBe('Ana is on the way! ETA 9:10.\n— Tidy Customer Care');
+    expect(signCustomerText('Welcome to Tidy, Ana! Questions? Just reply here. — Team Tidy')).toBe('Welcome to Tidy, Ana! Questions? Just reply here.\n— Tidy Customer Care');
     const once = signCustomerText('Your Tidy quote is ready: jointidy.co/q');
     expect(signCustomerText(once)).toBe(once);
   });
 
   it('signs Spanish texts in Spanish', () => {
     expect(signCustomerText('Tidy: Tu precio fundador en Kendall está guardado: jointidy.co/f Responde STOP para salir'))
-      .toBe(`Tu precio fundador en Kendall está guardado: jointidy.co/f - ${TEXT_SIGN.es}. Responde STOP para salir`);
+      .toBe(`Tu precio fundador en Kendall está guardado: jointidy.co/f\n— ${TEXT_SIGN.es}\nResponde STOP para salir`);
   });
 
   it('leaves caller texts, which already carry the signature, unchanged', () => {

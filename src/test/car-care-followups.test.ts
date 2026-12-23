@@ -23,6 +23,6 @@ describe("no customer line names a start date", () => {
     expect(mail.subject).toBe(lang === "es" ? "Ya estás reservado con Tidy." : "You're booked with Tidy.");
   });
   it("sends the approved booking text, signed once", () => {
-    expect(reservationConfirmSms("Ana", cfg, ["lawn"], "en")).toBe("Hi Ana! You're booked with Tidy. We schedule first visits in the order members book, and Tidy Customer Care will text you to confirm your day before anything is charged. $0 today, no card. Questions: (786) 829-1141. Tidy Home Concierge Customer Service");
+    expect(reservationConfirmSms("Ana", cfg, ["lawn"], "en")).toBe("Hi Ana! You're booked with Tidy. We schedule first visits in the order members book, and Tidy Customer Care will text you to confirm your day before anything is charged. $0 today, no card. Questions: (786) 829-1141. Tidy Customer Care");
   });
 });

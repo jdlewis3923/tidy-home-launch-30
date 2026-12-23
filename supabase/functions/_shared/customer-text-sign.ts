@@ -1,9 +1,10 @@
-// Every customer text is signed "Tidy Home Concierge Customer Service" (owner rule, Dec 21 2026).
+// Every customer text is signed "— Tidy Customer Care" (owner rule, Dec 23 2026; replaces the Dec 21 wording).
 // Applied once, at send time, so queued and code-built texts are covered alike. Pro, candidate and
 // owner texts are never signed here. Pure: no database, no sending.
 import { looksSpanish } from './gsm.ts';
 
-export const TEXT_SIGN = { en: 'Tidy Home Concierge Customer Service', es: 'Servicio al Cliente de Tidy Home Concierge' } as const;
+export const TEXT_SIGN = { en: 'Tidy Customer Care', es: 'Tidy Customer Care' } as const;
+const OLD_SIGNS = ['Tidy Home Concierge Customer Service', 'Servicio al Cliente de Tidy Home Concierge'];
 
 /** Producers (sms `triggered_by`) whose texts go to customers. */
 const CUSTOMER_PRODUCERS = new Set([
@@ -24,12 +25,12 @@ export function isCustomerText(triggeredBy: string | null | undefined, templateN
 /** Adds the signature once: before a closing STOP line, replacing a "Tidy:" opener or a "- Tidy" sign-off. */
 export function signCustomerText(body: string, lang?: 'en' | 'es'): string {
   const text = body.trim();
-  if (!text || text.includes(TEXT_SIGN.en) || text.includes(TEXT_SIGN.es)) return body;
+  if (!text || text.includes(TEXT_SIGN.en) || OLD_SIGNS.some((x) => text.includes(x))) return body;
   const sign = TEXT_SIGN[lang ?? (looksSpanish(text) ? 'es' : 'en')];
   const stop = text.match(/\s*((?:Reply|Responde) STOP[^.\n]*\.?)\s*$/i);
   const core = (stop ? text.slice(0, stop.index) : text)
     .replace(/^(\[TEST\] )?Tidy: /, '$1')
     .replace(/\s*[—–-]\s*(Team )?Tidy\s*$/, '')
     .trimEnd();
-  return `${core} - ${sign}${stop ? `. ${stop[1]}` : ''}`;
+  return `${core}\n— ${sign}${stop ? `\n${stop[1]}` : ''}`;
 }

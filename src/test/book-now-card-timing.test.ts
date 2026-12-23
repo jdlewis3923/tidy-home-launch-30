@@ -61,7 +61,7 @@ describe('card link, reminder and owner alert', () => {
   });
   it('uses the approved 48-hour text, signed once, and names no public start date', () => {
     const row = { first_name: 'Ana', lang: 'en', first_visit_on: '2027-01-13', assigned_day: 'Wednesday', assigned_window: '9–11 AM' };
-    expect(convertSms(row, 'https://jointidy.co/reserve/confirm/abc')).toBe("Hi Ana! Your Tidy visit is Wednesday, January 13, 9–11 AM. Confirm here: https://jointidy.co/reserve/confirm/abc. Nothing is charged until after your visit, and if you don't love your first visit, it's free. Tidy Home Concierge Customer Service");
+    expect(convertSms(row, 'https://jointidy.co/reserve/confirm/abc')).toBe("Hi Ana! Your Tidy visit is Wednesday, January 13, 9–11 AM. Confirm here: https://jointidy.co/reserve/confirm/abc. Nothing is charged until after your visit, and if you don't love your first visit, it's free. Tidy Customer Care");
     for (const lang of ['en', 'es'] as const) {
       const sign = TEXT_SIGN[lang];
       const reminder = convertReminder({ ...row, lang }, 'https://jointidy.co/reserve/confirm/abc').sms;

@@ -113,13 +113,13 @@ describe('MAP customer copy rules', () => {
   it('renders every new text in English and Spanish', () => expect(all).toHaveLength(12));
   it('every text opens with the same greeting and signature, with or without a first name', () => {
     for (const p of mapLeadPreviews()) {
-      expect(p.en.startsWith('Hi Maria! Tidy Home Concierge Customer Service, ')).toBe(true);
-      expect(p.es.startsWith('¡Hola Maria! Servicio al Cliente de Tidy Home Concierge, ')).toBe(true);
+      expect(p.en.startsWith('Hi Maria! Tidy Customer Care, ')).toBe(true);
+      expect(p.es.startsWith('¡Hola Maria! Tidy Customer Care, ')).toBe(true);
     }
     const anon = (language: 'en' | 'es') => ({ caller: '', phone: '+13055550100', email: '', address: '', zip: '33156', reason: '', message: '', category: 'SIGNUP', service: 'cleaning', services: ['cleaning'], language, confidence: .9, plan: {} }) as never;
     for (const k of ['followup', 'reserve', 'plan_link', 'waitlist', 'yes_ack'] as const) {
-      expect(mapLeadText(k, anon('en'), 'https://jointidy.co/x').startsWith('Hi! Tidy Home Concierge Customer Service, ')).toBe(true);
-      expect(mapLeadText(k, anon('es'), 'https://jointidy.co/x').startsWith('¡Hola! Servicio al Cliente de Tidy Home Concierge, ')).toBe(true);
+      expect(mapLeadText(k, anon('en'), 'https://jointidy.co/x').startsWith('Hi! Tidy Customer Care, ')).toBe(true);
+      expect(mapLeadText(k, anon('es'), 'https://jointidy.co/x').startsWith('¡Hola! Tidy Customer Care, ')).toBe(true);
     }
   });
   it('never shows a monthly-to-weekly price range', () => {
@@ -128,8 +128,8 @@ describe('MAP customer copy rules', () => {
     expect(sized.en).toContain(`House Cleaning: from $${CLEANING_MONTHLY[2].monthly}/mo. Lawn Care: from $`);
     expect(sized.es).toContain(`desde $${CLEANING_MONTHLY[2].monthly}/mes`);
   });
-  it('is signed by Customer Service and never names a person', () => {
-    for (const t of all) expect(t).toMatch(/Tidy Home Concierge Customer Service|Servicio al Cliente de Tidy Home Concierge/);
+  it('is signed by Tidy Customer Care and never names a person', () => {
+    for (const t of all) expect(t).toMatch(/Tidy Customer Care/);
     for (const t of [...all, ...old]) expect(t).not.toMatch(/Justin/i);
   });
   it('uses only (786) 829-1141, no banned words and no start day', () => {
