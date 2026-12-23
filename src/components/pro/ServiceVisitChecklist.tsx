@@ -7,12 +7,12 @@ import { Button } from '@/components/ui/button';
 import DeepCleanChecklist from './DeepCleanChecklist';
 
 const LABELS: Record<string,[string,string]> = {
-  shoe_covers:['Shoe covers on','Cubrezapatos puestos'],top_bottom:['Top to bottom; floors last','De arriba hacia abajo; pisos al final'],
+  shoe_covers:['Shoe covers on','Cubrezapatos puestos'],top_bottom:['Cleaned surfaces free of visible dust; floors finished clean','Superficies limpias sin polvo visible; pisos limpios al terminar'],
   touchpoints:['Light switches and door handles wiped','Interruptores y manijas de puertas limpios'],stainless:['Appliance exteriors wiped','Exterior de electrodomésticos limpio'],
   glass:['Glass and mirrors streak-free','Vidrios y espejos sin marcas'],microwave:['Inside microwave','Interior del microondas'],
   kitchen:['Kitchen','Cocina'],baths:['Bathrooms','Baños'],bedrooms:['Bedrooms','Dormitorios'],living:['Living areas','Áreas de estar'],
   towels:['Hotel-fold towels','Toallas dobladas estilo hotel'],surface_safe:['Stone: pH-neutral only; wood-safe hardwood; fragile only if asked','Piedra: solo pH neutro; productos seguros para madera; frágiles solo a pedido'],
-  electric_blower:['Battery/electric blower only — no gas in Pinecrest','Solo soplador eléctrico o de batería — sin gasolina en Pinecrest'],clippings:['Clippings off all hard surfaces','Retirar recortes de todas las superficies duras'],beds:['Beds left as found','Canteros como se encontraron'],gate:['Gate closed','Portón cerrado'],
+  electric_blower:['Hard surfaces clear; local noise rules respected (Pinecrest bans gas leaf blowers)','Superficies despejadas; se respetan las reglas de ruido locales (Pinecrest prohíbe sopladores de gasolina)'],clippings:['Clippings off all hard surfaces','Retirar recortes de todas las superficies duras'],beds:['Beds left as found','Canteros como se encontraron'],gate:['Gate closed','Portón cerrado'],
   exterior:['Exterior wash','Lavado exterior'],wheels:['Wheels and tires dressed','Rines y llantas acondicionados'],glass_in_out:['Glass inside and out','Vidrios por dentro y por fuera'],vacuum:['Interior vacuumed seat by seat','Interior aspirado asiento por asiento'],jambs:['Door jambs wiped','Marcos de puertas limpios'],mats:['Mats returned','Alfombrillas colocadas'],
   locked:['Locked or not applicable','Cerrado con llave o no aplica'],alarm:['Alarm set or not applicable','Alarma activada o no aplica'],lights_ac:['Lights/AC as found','Luces/aire como se encontraron'],keys_returned:['Keys returned or not applicable','Llaves devueltas o no aplica'],
 };
