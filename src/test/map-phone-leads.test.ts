@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseMapLabels, mapActionPlan, buildMapPlan, mapReply, MAP_CATEGORIES, type MapPlanResult } from '../../supabase/functions/_shared/map-policy';
-import { mapLeadText, mapLeadPreviews, mapPriceRange, mapSmsGate, isYesReply, yesEligible, isOutOfArea } from '../../supabase/functions/_shared/map-leads';
+import { missingList, mapLeadText, mapLeadPreviews, mapPriceRange, mapSmsGate, isYesReply, yesEligible, isOutOfArea } from '../../supabase/functions/_shared/map-leads';
 import { isWindowOpen } from '../../supabase/functions/_shared/sms-window';
 import { CLEANING_MONTHLY, BILLED_MONTHLY } from '../../supabase/functions/_shared/pricing-canon';
 
@@ -78,7 +78,13 @@ describe('MAP out-of-area callers', () => {
   it('go to the waitlist with one polite text, never a reservation', () => {
     expect(isOutOfArea(out)).toBe(true);
     expect(keys(out)).toEqual(['sms:waitlist', 'owner:digest']);
-    expect(mapLeadText('waitlist', out, '')).toContain('We do not serve ZIP 33143 yet. You're on our interest list for it, and we'll let you know when Tidy is available there.');
+    expect(mapLeadText('waitlist', out, '')).toContain("We do not serve ZIP 33143 yet. Would you like us to add you to our interest list for it?");
+    expect(mapLeadText('waitlist', out, '')).not.toContain("You're on our interest list");
+  });
+  it('ask a caller only for the details MAP did not collect', () => {
+    expect(missingList({ caller: 'Ana Ruiz', address: '1 Main St', email: '', zip: '33156' }, false)).toBe('your email');
+    expect(missingList({ caller: 'Ana', address: '', email: 'a@b.co', zip: '33156' }, false)).toBe('your full name and your service address');
+    expect(missingList({ caller: 'Ana', address: '', email: '', zip: '33156' }, true)).toBe('tu nombre completo, la dirección del servicio y tu correo');
     expect(mapLeadText('waitlist', out, '')).not.toContain('http');
   });
   it('a missing ZIP is not treated as out of area', () => {

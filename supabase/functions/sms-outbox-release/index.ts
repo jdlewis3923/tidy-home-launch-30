@@ -38,6 +38,8 @@ Deno.serve(withCronCompletion(async (req) => {
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  // One sales department: cancel queued sales follow-ups the Sales desk already owns, and closed founding offers.
+  await admin.rpc('sales_outreach_sweep').then(() => {}, (e: Error) => console.error('[sms-outbox-release] outreach sweep', e?.message));
   // Unfinished-scan recovery (consented +2h/+48h follow-ups); never blocks the outbox.
   await runFoundingRecovery(admin).catch((e) => console.error('[sms-outbox-release] founding recovery', (e as Error).message));
   // Day-3 and day-10 Give $50 / Get $50 follow-ups, queued before this run's release so texts go out in the same window.

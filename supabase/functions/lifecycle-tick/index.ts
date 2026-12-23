@@ -87,6 +87,8 @@ Deno.serve(withCronCompletion(async (req) => {
     if (!planningError) await setSetting(admin, 'lifecycle_last_planned_day', day);
     else console.error('[lifecycle-tick] daily planning failed', planningError.message);
   }
+  // One sales department: cancel automated sales follow-ups the Sales desk already owns, and closed founding offers.
+  await admin.rpc('sales_outreach_sweep').then(() => {}, (e: Error) => console.error('[lifecycle-tick] outreach sweep', e?.message));
   // Claim due rows.
   const { data: due, error } = await admin
     .from('message_queue')
@@ -226,7 +228,13 @@ Deno.serve(withCronCompletion(async (req) => {
       continue;
     }
     const useEs = contact.lang === 'es' && tpl.es_reviewed && tpl.body_es;
-    row.tokens = {first: contact.first_name || (contact.lang==='es' ? 'hola' : 'there'), ...(row.tokens ?? {})};
+    // Founding lines appear only while founding rates are open for this ZIP (deadline Jan 10, spots left).
+    const { data: foundingOpen } = await admin.rpc('founding_offer_open', { _zip: contact.zip ?? null });
+    const fo = foundingOpen === true;
+    row.tokens = {first: contact.first_name || (contact.lang==='es' ? 'hola' : 'there'),
+      founding_note: fo ? (useEs ? ' Los Hogares Fundadores conservan su tarifa mientras sean miembros.' : ' Founding Homes keep their rate for as long as they stay.') : '',
+      founding_deadline: fo ? (useEs ? ' Las tarifas fundadoras terminan el 10 de enero.' : ' Founding rates end January 10.') : '',
+      ...(row.tokens ?? {})};
     const bodyText = fillTokens(useEs ? tpl.body_es : tpl.body_en, row.tokens);
     const subject = fillTokens(useEs ? (tpl.subject_es ?? tpl.subject_en ?? '') : (tpl.subject_en ?? ''), row.tokens);
 

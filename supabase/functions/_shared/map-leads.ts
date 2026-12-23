@@ -40,6 +40,19 @@ export function mapPriceRange(p: MapParsed, es: boolean): string {
 
 const planLines = (lines: MapPlanLine[], es: boolean) => lines.map(l => `${SERVICE[l.service][es ? 1 : 0]}, ${CADENCE_WORDS[l.cadence][es ? 1 : 0].toLowerCase()}: ${totalLine(l.monthly, es)}`).join('. ');
 
+/** Only the details MAP did not already collect, joined naturally. */
+export function missingList(p: Pick<MapParsed, 'caller' | 'address' | 'email' | 'zip'>, es: boolean): string {
+  const full = (p.caller ?? '').trim().split(/\s+/).filter(Boolean).length >= 2;
+  const items = [
+    !full && (es ? 'tu nombre completo' : 'your full name'),
+    !(p.address ?? '').trim() && (es ? 'la dirección del servicio' : 'your service address'),
+    !/@/.test(p.email ?? '') && (es ? 'tu correo' : 'your email'),
+  ].filter(Boolean) as string[];
+  if (!items.length) return es ? 'confirmar que todo está correcto' : 'a quick confirmation that everything is correct';
+  if (items.length === 1) return items[0];
+  return items.slice(0, -1).join(', ') + (es ? ' y ' : ' and ') + items[items.length - 1];
+}
+
 /** One customer text per kind. `url` is the caller's private link ('' for kinds that carry none). */
 export function mapLeadText(kind: MapLeadKind, p: MapParsed, url: string, lines: MapPlanLine[] = []): string {
   const es = p.language === 'es', first = firstName(p), total = lines.reduce((n, l) => n + l.monthly, 0);
@@ -57,11 +70,11 @@ export function mapLeadText(kind: MapLeadKind, p: MapParsed, url: string, lines:
       ? `${open} gracias por tu llamada. Tu plan está listo para revisar: ${url} Elige tus opciones y contrata tu Tidy: $0 hoy, sin tarjeta. ¿Preguntas? Responde aquí o llama al ${MAP_PHONE}. ${STOP[1]}`
       : `${open} thank you for your call. Your plan is ready to review: ${url} Choose your options and book: $0 today, no card. Questions? Reply here or call ${MAP_PHONE}. ${STOP[0]}`,
     waitlist: es
-      ? `${open} gracias por tu llamada. Todavía no atendemos el código postal ${p.zip}. Ya estás en nuestra lista de interés para esa zona y te avisaremos cuando Tidy esté disponible allí. ${STOP[1]}`
-      : `${open} thank you for your call. We do not serve ZIP ${p.zip} yet. You're on our interest list for it, and we'll let you know when Tidy is available there. ${STOP[0]}`,
+      ? `${open} gracias por tu llamada. Todavía no atendemos el código postal ${p.zip}. ¿Quieres que te agreguemos a nuestra lista de interés para esa zona? Responde aquí con tu correo y te avisaremos cuando Tidy esté disponible allí. ${STOP[1]}`
+      : `${open} thank you for your call. We do not serve ZIP ${p.zip} yet. Would you like us to add you to our interest list for it? Reply here with your email and we'll let you know when Tidy is available there. ${STOP[0]}`,
     yes_ack: es
-      ? `${open} gracias. Para dejar tu plan listo nos faltan unos datos: respóndenos aquí con tu nombre completo, dirección y correo, o llama al ${MAP_PHONE}. No necesitas tarjeta. ${STOP[1]}`
-      : `${open} thank you. We need a few more details to finish your booking: reply here with your full name, service address and email, or call ${MAP_PHONE}. No card needed. ${STOP[0]}`,
+      ? `${open} gracias. Para dejar tu plan listo solo nos falta ${missingList(p, true)}: respóndenos aquí o llama al ${MAP_PHONE}. No necesitas tarjeta. ${STOP[1]}`
+      : `${open} thank you. To finish your booking we only need ${missingList(p, false)}: reply here or call ${MAP_PHONE}. No card needed. ${STOP[0]}`,
   }[kind];
   return toGsm(text, es ? 'es' : 'en');
 }
