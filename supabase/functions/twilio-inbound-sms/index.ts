@@ -57,6 +57,41 @@ function validateTwilioSignature(
   return expected === signature;
 }
 
+// What Tidy already knows about this number: the lead record (ZIP, address, services, quote, status) and the
+// last texts both ways on the Tidy number, including texts sent outside this conversation (MAP follow-ups,
+// Sales desk). Best-effort: any failure returns what was found so far.
+// deno-lint-ignore no-explicit-any
+async function customerContext(supabase: any, phone: string): Promise<string> {
+  const lines: string[] = [];
+  try {
+    const { data: lead } = await supabase.from("leads").select("first_name, last_name, zip, lang, source, details, created_at")
+      .eq("phone", phone).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (lead) {
+      const d = lead.details ?? {}; const p = d.pipeline ?? {};
+      lines.push(`Lead: ${[lead.first_name, lead.last_name].filter(Boolean).join(" ") || "unknown name"}; ZIP ${lead.zip ?? "unknown"}; language ${lead.lang ?? "?"}; source ${lead.source ?? "?"}`);
+      const extra = { address: d.address ?? d.street ?? null, services: d.services ?? d.services_answer ?? null, size: d.size ?? d.home_size ?? null, map_note: d.map_note ?? d.message ?? null };
+      lines.push(`Details: ${JSON.stringify(extra).slice(0, 400)}`);
+      if (p.status) lines.push(`Pipeline: status ${p.status}; quote ${JSON.stringify(p.quote ?? null).slice(0, 200)}; last notes ${JSON.stringify((p.history ?? []).slice(-3)).slice(0, 500)}`);
+    }
+  } catch (_) { /* best effort */ }
+  try {
+    const sid = Deno.env.get("TWILIO_ACCOUNT_SID"), token = Deno.env.get("TWILIO_AUTH_TOKEN");
+    if (sid && token) {
+      const auth = "Basic " + btoa(`${sid}:${token}`);
+      const base = `https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json?PageSize=8`;
+      const [a, b] = await Promise.all([
+        vendorFetch(`${base}&To=${encodeURIComponent(phone)}`, { headers: { Authorization: auth } }).then((r) => r.json()).catch(() => ({})),
+        vendorFetch(`${base}&From=${encodeURIComponent(phone)}`, { headers: { Authorization: auth } }).then((r) => r.json()).catch(() => ({})),
+      ]);
+      const msgs = [...(a.messages ?? []), ...(b.messages ?? [])]
+        .sort((x: { date_created: string }, y: { date_created: string }) => Date.parse(x.date_created) - Date.parse(y.date_created)).slice(-12);
+      if (msgs.length) lines.push("Recent texts on the Tidy number (oldest first):\n" + msgs.map((m: { direction: string; body: string }) =>
+        `${m.direction === "inbound" ? "Customer" : "Tidy"}: ${String(m.body).slice(0, 300)}`).join("\n"));
+    }
+  } catch (_) { /* best effort */ }
+  return lines.join("\n").slice(0, 4000);
+}
+
 // deno-lint-ignore no-explicit-any
 async function handleConversation(supabase: any, args: {
   convId: string;
@@ -65,6 +100,12 @@ async function handleConversation(supabase: any, args: {
   messageSid: string | null;
 }) {
   const { convId, from, body, messageSid } = args;
+
+  // Two texts sent seconds apart get ONE combined reply: wait briefly and let the newest message's handler answer.
+  await new Promise((r) => setTimeout(r, 7000));
+  const { data: newest } = await supabase.from("support_messages").select("twilio_sid")
+    .eq("conversation_id", convId).eq("sender_type", "customer").order("created_at", { ascending: false }).limit(1);
+  if (messageSid && newest?.[0]?.twilio_sid && newest[0].twilio_sid !== messageSid) return;
 
   // Build history (last 20 messages)
   const { data: hist } = await supabase
@@ -80,7 +121,7 @@ async function handleConversation(supabase: any, args: {
   }));
 
   // Run assistant (unbounded on purpose — off the response path)
-  const result = await runSupportAssistant(history, "sms");
+  const result = await runSupportAssistant(history, "sms", "en", await customerContext(supabase, from));
 
   // Decide reply
   const shouldAutoSend = !result.escalate && result.confidence >= 0.7;
