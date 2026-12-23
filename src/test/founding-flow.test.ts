@@ -102,7 +102,8 @@ describe("/founding Services → Size → Price (owner brief, Dec 9 2026)", () =
 
   it("shows no price before the Price step (owner decision, Dec 9 2026)", () => {
     const page = read("src/pages/Founding.tsx");
-    const services = page.slice(page.indexOf('{s.step === "services" && ('), page.indexOf('{s.step === "price" && ('));
+    // The classic flow (?flow=classic) keeps this rule; the v5 flow (owner, Dec 23 2026) shows "from" prices on its cards by design.
+    const services = page.slice(page.indexOf('{!v5 && s.step === "services" && ('), page.indexOf('{s.step === "price" && ('));
     expect(services).not.toMatch(/money\(|servicePriceLines|priceFor=|planTotal=|total=/);
     expect(services).toContain("FLOW.cardLine[svc][lang]");
     expect(FLOW.cardLine.cleaning).toEqual({ en: "Every room, top to bottom", es: "Cada habitación, de arriba abajo" });

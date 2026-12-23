@@ -16,8 +16,8 @@ describe("/founding layout pass (owner, Dec 9 2026)", () => {
   it("shows the membership card only from the Price step on, as the statement", () => {
     const page = read("src/pages/Founding.tsx");
     expect(page).toContain('const summaryStep = s.step === "price" || s.step === "reserve";');
-    expect(page).toContain('{summaryStep && <aside className="tm-rail"');
-    expect(page).toContain('{s.step === "reserve" && <MembershipCardBar d={cardData} />}');
+    expect(page).toContain('{!v5 && summaryStep && <aside className="tm-rail"');
+    expect(page).toContain('{!v5 && s.step === "reserve" && <MembershipCardBar d={cardData} />}');
     expect(page).not.toContain("storyStep");
   });
 

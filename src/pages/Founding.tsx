@@ -7,6 +7,9 @@ import { REFERRAL_CODE_PATTERN, FOUNDING_CREDIT } from "@/lib/referralShare";
 import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
 import { FOUNDING_OFFER_V2, FOUNDING_OFFER_V2_COPY, FOUNDING_HERO_V3 } from "@/lib/foundingOffer";
 import FoundingHeroV3 from "@/components/founding/FoundingHeroV3";
+import { FvHeader, FvProgress, FvSubbar, FvTitle, FvFooter, FvZip, FvServices, FvQuote, FvBookSummary, FvWelcome, FvTrust, type FvSvc } from "@/components/founding/FoundingV5";
+import ReferralShareCard from "@/components/founding/ReferralShareCard";
+import { NextdoorShareWhenOn } from "@/components/founding/NextdoorShareBlock";
 import { clearFoundingShell, staticAdOtherTapped, staticAdShownMs, takeStaticAdPick } from "@/lib/adFirstShell";
 import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, BOOKING_STEP, keepCoveredDay, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
@@ -346,6 +349,8 @@ export default function Founding() {
   const heroV3 = FOUNDING_HERO_V3 || params.get("hero") === "v3";
   const heroV3Offer = FOUNDING_OFFER_V2 || params.get("hero") === "v3";
   const [v3Other, setV3Other] = useState(false);
+  // Owner, Dec 23 2026: the v5 "See my price" flow is the founding page. ?flow=classic shows the previous one.
+  const v5 = params.get("flow") !== "classic";
   const urlSrc = params.get("src") ?? "";
   const [s, setS] = useState<State>(() => {
     try {
@@ -875,9 +880,43 @@ export default function Founding() {
     first: s.step === "reserve" || s.step === "done" ? s.first : undefined,
     number: s.step === "done" ? result?.number ?? null : null,
   };
+  const fvLang = lang as "en" | "es";
+  const fvTitles = {
+    services: esL ? ["¿Qué quieres", "que cuidemos?", carEnabled ? "Elige uno, o combina dos o tres servicios." : "Elige uno o combina ambos servicios."] : ["What should", "we handle?", carEnabled ? "Pick one, or bundle two or three services." : "Pick one or bundle both available services."],
+    sizes: esL ? ["Hazlo ", "tuyo.", "Unos detalles. Un precio a la medida de tu hogar."] : ["Make it ", "yours.", "A few details. A price that fits your home."],
+    price: esL ? ["Aquí está tu", "Tidy.", "Un precio mensual claro. Nada que pagar hoy."] : ["Here's your", "Tidy.", "One clear monthly price. Nothing to pay today."],
+    reserve: esL ? ["Ya casi", "es tuyo.", "Sin tarjeta. Sin contraseña. Solo dinos a dónde ir."] : ["Almost", "yours.", "No card. No password. Just tell us where to go."],
+  } as const;
+  const fvPlanLine = cardData.lines.map(l => [l.name, l.detail?.split(" · ").slice(-1)[0]].filter(Boolean).join(" · ")).join(" + ");
+  const fvCredit = !foundingFull && !anyQuote && total > 0 ? (partner ? { label: esL ? `Crédito de ${partner.name}` : `${partner.name} credit`, cents: partner.creditCents } : { label: esL ? "Crédito Hogar Fundador" : "Founding Home credit", cents: 5000 }) : null;
+  if (v5 && completionReady(s.step)) {
+    const es = esL;
+    return <div id="fv5" className="fv5 fv5-welcome-root min-h-screen">
+      <FvHeader lang={fvLang} onQuestions={() => openFaq('header')} onLang={() => setLanguage(es ? 'en' : 'es')} />
+      <main className="fv-main" style={{ paddingTop: 16 }}>
+        <FvWelcome lang={fvLang} first={s.first} plan={fvPlanLine} total={priced.length ? `${money(total)}${per}` : null}
+          foundingNumber={result?.founding && typeof result.number === 'number' ? result.number : null} zip={s.zip} founding={result?.founding !== false}
+          notes={<>
+            {result?.updated && <p className="fv-welcome-note">{t("We found your earlier booking and updated it.")}</p>}
+            {result?.carListed && <p className="fv-welcome-note">{es ? "El cuidado del carro está completo por ahora: estás en la lista prioritaria y te contactaremos cuando se abra un cupo." : "Car care is full right now: you're on the priority list for it, and we'll contact you when a spot opens."}</p>}
+            {result?.founding === false && <p className="fv-welcome-note">{t("Founding homes are fully reserved in")} {s.zip} — {t("you're booking at standard terms.")}</p>}
+            {(partner || giveaway) && <p className="fv-welcome-note">{[partner ? partnerBanner(partner.name, es) : '', giveaway ? GIVEAWAY.entered[lang] : ''].filter(Boolean).join(' ')}</p>}
+          </>}
+          steps={[
+            { title: es ? "Reserva recibida" : "Booking received", body: es ? "Guardamos tu reserva. No se cobró nada." : "Your booking request was saved. Nothing was charged." },
+            { title: es ? "Te asignamos tu Tidy Pro" : "We'll match your Tidy Pro", body: s.sms ? (es ? "Tidy Customer Care te escribe por texto para confirmar tu día y horario." : "Tidy Customer Care texts you to confirm your day and window.") : (es ? "Tidy Customer Care te contacta para confirmar tu día y horario." : "Tidy Customer Care contacts you to confirm your day and window.") },
+            { title: es ? "Tu primera visita" : "Your first visit", body: es ? "Antes de tu visita te enviamos un enlace para confirmar y agregar tu tarjeta. No se cobra nada hasta después de tu primera visita." : "Before it, we send a link to confirm and add your card. Nothing is charged until after your first visit." },
+          ]}
+          extras={result?.referralCode ? <div className="fv-welcome-extras"><NextdoorShareWhenOn code={result.referralCode} lang={fvLang} /><ReferralShareCard code={result.referralCode} lang={fvLang} /></div> : undefined}
+          ctaTo="/dashboard" />
+      </main>
+      <FvFooter lang={fvLang} />
+      <FoundingFaqDrawer open={faqOpen} onOpenChange={setFaqOpen} language={language} onQuestion={id => track("faq_question", { label: id })} />
+    </div>;
+  }
   if(completionReady(s.step)) return <CheckoutComplete reservation={{ first:s.first,services:services,identity:s.email,founding:result?.founding,updated:result?.updated,firstVisit:(l=>l&&!/[.!]$/.test(l)?l+'.':l)(startsLine(launchCfg,lang,services,'long',true)),nextSteps:doneNextSteps(),welcome:welcomeLine(s.first,result?.number??null,FOUNDING_CAP,lang),card:<MembershipCard d={cardData} face="front" />,note:[partner?partnerBanner(partner.name,language==='es'):'',giveaway?GIVEAWAY.entered[lang]:''].filter(Boolean).join(' ')||undefined,referralCode:result?.referralCode??null,preferred:`${s.day?t(s.day):(language==='es'?'Sin preferencia':'No preference')} · ${s.time==='morning'?t('Mornings'):t('Afternoons')} · ${s.zip}` }} />;
   return (
-    <div ref={motionRoot} className={`founding-landing art brand fl min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""} ${prices === null ? "ts-loading-prices" : ""}`}>
+    <div ref={motionRoot} id={v5 ? "fv5" : undefined} className={`${v5 ? "fv5 " : ""}founding-landing art brand fl min-h-screen bg-background text-ink ${s.step !== "zip" ? "founding-compact-flow" : ""} ${showPlanBar ? "founding-has-plan-bar" : ""} ${isPhone && s.step === "services" && !showPlanBar ? "founding-has-step-bar" : ""} ${prices === null ? "ts-loading-prices" : ""}`}>
       <div className="founding-scroll-progress" aria-hidden="true" />
       <Helmet>
         <html lang={language} />
@@ -894,7 +933,8 @@ export default function Founding() {
         <meta name="twitter:image" content="https://jointidy.co/og-founding.jpg" />
       </Helmet>
 
-      {giveaway && !adFirst && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
+      {v5 && <><FvHeader lang={fvLang} onQuestions={() => openFaq("header")} onLang={() => setLanguage(esL ? "en" : "es")} /><FvProgress lang={fvLang} current={Math.max(0, stepIdx)} furthest={furthest} onSelect={i => jumpTo(i)} /></>}
+      {!v5 && <>{giveaway && !adFirst && <GiveawayBanner text={GIVEAWAY.banner[lang]} rules={GIVEAWAY.rules[lang]} href={GIVEAWAY.rulesHref} />}
       {adFirst && <AdFirstScreen lang={lang}
         onPick={z => { track("hero_zip_tap", { zip: z, via: "ad_v2" }); go("services", { zip: z }); }}
         onOther={() => setAdOther(true)} onLang={setLanguage}
@@ -991,13 +1031,21 @@ export default function Founding() {
 
       {s.step !== "zip" && <TrustMarquee lang={lang} />}
       {s.step !== "zip" && <FoundingCompactHeader current={stepIdx} language={language} onSelect={i => jumpTo(i)} furthest={furthest} onFaq={() => openFaq('header')} />}
-      {s.step === "zip" && <TrustMarquee lang={lang} />}
-      <main className="founding-landing-main ff-flow">
-        <div className={`founding-quote-wrap ${summaryStep ? "has-member-card" : ""}`} data-step={s.step} hidden={heroV3 && s.step === "zip" && !v3Other}>
+      {s.step === "zip" && <TrustMarquee lang={lang} />}</>}
+      <main className={`founding-landing-main ff-flow${v5 ? " fv-main" : ""}`}>
+        {v5 && s.step === "zip" && <FvZip lang={fvLang} prices={{ cleaning: AD_FROM.cleaning, lawn: AD_FROM.lawn, car: CAR_FROM }} carEnabled={carEnabled} served={FOUNDING_ZIPS}
+          onZip={(z, source) => { track("hero_zip_tap", { zip: z, source: `v5-${source}` }); go("services", { zip: z }); }}
+          onOutside={z => { setOtherZip(z); track("hero_zip_other", { zip: z }); }}
+          outsideForm={waitDone
+            ? <p>{t("Thanks — we'll email you when we reach")} {otherZip}.</p>
+            : <form onSubmit={joinWaitlist}><span>{t("We're not in your ZIP yet — we'll tell you when we are.")}</span><input type="email" autoComplete="email" required aria-label={t("Email")} placeholder={t("Email")} value={waitEmail} onChange={(e) => setWaitEmail(e.target.value)} /><button type="submit">{t("Tell me when you're here")}</button></form>} />}
+        <div className={`founding-quote-wrap ${summaryStep ? "has-member-card" : ""}`} data-step={s.step} hidden={(v5 || heroV3) && s.step === "zip" && !(v3Other && !v5)}>
           {/* The card appears only once it has real figures: the statement on Price, the pinned bar on Reserve. */}
-          {s.step === "reserve" && <MembershipCardBar d={cardData} />}
+          {!v5 && s.step === "reserve" && <MembershipCardBar d={cardData} />}
           <section ref={quoteCardRef} data-step={s.step} data-testid="founding-quote-card" data-step-dir={stepSeen.current.dir} aria-label={t("Your price")} className={`founding-quote-card checkout-premium checkout-embedded ${s.step === "price" ? "founding-quote-overview" : ""} ${s.step === "sizes" ? "founding-stacked-card" : ""}`}>
-            {s.step !== "done" && s.step !== "sizes" && (() => {
+            {v5 && s.step !== "zip" && s.step !== "done" && <FvSubbar lang={fvLang} zip={s.zip} hood={hood} onBack={back} onZip={() => go("zip")} />}
+            {v5 && (s.step === "services" || s.step === "price" || s.step === "reserve") && <FvTitle a={fvTitles[s.step][0]} b={fvTitles[s.step][1]} sub={fvTitles[s.step][2]} />}
+            {!v5 && s.step !== "done" && s.step !== "sizes" && (() => {
               const order: Step[] = ["zip", "services", "sizes", "price", "reserve"];
               const es = language === "es";
               const labels = es ? ["ZIP", "Servicios", "Tamaño", "Precio", "1ra visita"] : ["ZIP", "Services", "Size", "Price", "First visit"];
@@ -1006,11 +1054,11 @@ export default function Founding() {
               if (s.step === "services" || s.step === "price" || s.step === "reserve") return <StepTitle index={cur + 1} label={labels[cur]} parts={stepTitle(s.step, lang)} lang={lang} sub={s.step === "services" ? STORY.atHome(hood, lang) : titles[cur]} />;
               return <>{s.step === "zip" && <CheckoutStepper labels={labels} current={cur} onSelect={i => jumpTo(i)} furthest={furthest} />}<CheckoutBand level={2} title={titles[cur]} /></>;
             })()}
-            {isHangerSrc(s.src) && s.step !== "done" && s.step !== "zip" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
+            {!v5 && isHangerSrc(s.src) && s.step !== "done" && s.step !== "zip" && <p className="founding-partner-banner" data-testid="founding-hanger-banner"><Home aria-hidden="true" />{esL ? "Hola, vecino: encontraste nuestra tarjeta en tu puerta." : "Welcome, neighbor — you found our door hanger."}</p>}
             {partner && s.step !== "done" && <p className="founding-partner-banner" data-testid="founding-partner-banner"><Gift aria-hidden="true" />{partnerBanner(partner.name, esL)}</p>}
             {s.step === "zip" && isMetaSrc(s.src) && heroReviews[0] && <p className="fc-meta-review" data-testid="founding-meta-review"><Stars lang={lang} /> <q>{heroReviews[0].text}</q> <cite>{heroReviews[0].name} · Google</cite></p>}
             {s.step === "zip" && <p className={`founding-fine mb-3 text-xs text-ink-faint text-center${isMetaSrc(s.src) ? " fc-meta-line" : ""}`} data-testid="founding-zip-promise">{isMetaSrc(s.src) ? META_LINE[lang] : /^hanger/i.test(s.src) ? (esL ? "Sin tarjeta. Sin cuenta." : "No card. No account.") : t("See your price in 60 seconds. No card. No account.")}</p>}
-            {s.step !== "price" && s.step !== "sizes" && isZip(s.zip) && left !== null && (
+            {!v5 && s.step !== "price" && s.step !== "sizes" && isZip(s.zip) && left !== null && (
               <div data-testid="founding-live-count" className="founding-live-count" aria-live="polite">
                 <span aria-hidden="true" />
                 <div className="founding-live-count-message">
@@ -1021,7 +1069,7 @@ export default function Founding() {
               </div>
             )}
 
-            {s.step !== "sizes" && isZip(s.zip) && left !== null && (left === 0 || showsRemaining(left, FOUNDING_CAP)) && <div className="tidy-capacity-track" role="progressbar" aria-label={t("founding homes reserved")} aria-valuemin={0} aria-valuemax={FOUNDING_CAP} aria-valuenow={FOUNDING_CAP - left}><span style={{ transform: `scaleX(${(FOUNDING_CAP - left) / FOUNDING_CAP})` }} /></div>}
+            {!v5 && s.step !== "sizes" && isZip(s.zip) && left !== null && (left === 0 || showsRemaining(left, FOUNDING_CAP)) && <div className="tidy-capacity-track" role="progressbar" aria-label={t("founding homes reserved")} aria-valuemin={0} aria-valuemax={FOUNDING_CAP} aria-valuenow={FOUNDING_CAP - left}><span style={{ transform: `scaleX(${(FOUNDING_CAP - left) / FOUNDING_CAP})` }} /></div>}
 
             {/* ZIP is always the dedicated first step. QR codes carry source attribution only. */}
             {s.step === "zip" && (
@@ -1047,7 +1095,17 @@ export default function Founding() {
               </fieldset>
             )}
 
-            {s.step === "services" && (
+            {v5 && s.step === "services" && <>
+              <FvServices lang={fvLang} count={services.length} nudged={pickHint > 0 && !services.length}
+                hint={!services.length && pickHint > 0 ? FLOW.hint[lang] : ""}
+                cards={(["cleaning", "lawn", "detailing"] as FvSvc[]).map(svc => ({ svc, on: services.includes(svc), soon: svc === "detailing" && !carEnabled,
+                  from: svc === "cleaning" ? AD_FROM.cleaning : svc === "lawn" ? AD_FROM.lawn : CAR_FROM,
+                  line: svc === "cleaning" ? (esL ? "Limpieza completa · Mensual" : "Full home clean · Monthly") : svc === "lawn" ? (esL ? "Corte, bordes, poda y soplado" : "Mow, edge, trim, blow") : carEnabled ? (esL ? "2 lavados al mes, por dentro y por fuera" : "2 washes a month, inside and out") : (esL ? "Únete a la lista prioritaria" : "Join priority list") }))}
+                onToggle={(svc, on) => toggleService(svc, on, "card")} onSoon={() => setCarListOpen(true)}
+                onSeePrice={seePrice} onCustomize={() => { if (!services.length) { setPickHint(n => n + 1); return; } track("step_jump", { from: "services", to: "sizes", source: "customize" }); go("sizes"); }} />
+              <FvTrust lang={fvLang} />
+            </>}
+            {!v5 && s.step === "services" && (
               <div className="fs">
                 <div key={pickHint} className={`sp-list fs-list${carEnabled ? " has-car" : ""}${pickHint && !services.length ? " is-nudged" : ""}`}>
                   {(carEnabled ? (["cleaning", "lawn", "detailing"] as const) : (["cleaning", "lawn"] as const)).map(svc => {
@@ -1072,7 +1130,10 @@ export default function Founding() {
             {s.step === "sizes" && services.length > 0 && (
               <FoundingSizeEditor language={language} services={services} bathrooms={s.baths}
                 frequencyFor={frequencyFor} sizeFor={sizeForEditor}
-                header={services.every(x => x === "detailing") ? undefined : <AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} />}
+                header={services.every(x => x === "detailing") ? undefined : v5
+                  ? <details className="fv-address" open={!!s.estimate || undefined}><summary>{esL ? "Usar mi dirección para medir mi casa" : "Use my address to size my home"}</summary><AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} /></details>
+                  : <AddressEstimateField zip={s.zip} street={s.street} es={esL} estimate={s.estimate ?? null} onStreet={street => set({ street })} onEstimate={applyEstimate} />}
+                titleParts={v5 ? [fvTitles.sizes[0], fvTitles.sizes[1], ""] : undefined} subtitle={v5 ? fvTitles.sizes[2] : undefined}
                 effectiveCleaning={cleanSize}
                 onSize={(service, size) => { if (size !== sizeForEditor(service) && sizeReselect.current(service)) track("size_reselect", { service, count: 2 }); set({ edited: true, ...(service === 'cleaning' ? { cleaningRange: size, bathsSet: false, ...(typeof size === 'number' ? { baths: typicalBaths(size) } : {}) } : service === 'lawn' ? { lawn: size as Lawn } : { car: size as CanonSize }), sizeChoices: [...new Set([...(s.sizeChoices ?? []), service])] }); }}
                 onCadence={(service, cadence) => { if (service !== 'detailing') set({ edited: true, cadence: { ...s.cadence, [service]: cadence }, frequencyChoices: [...new Set([...(s.frequencyChoices ?? []), service])] }); }}
@@ -1089,8 +1150,22 @@ export default function Founding() {
 
             {s.step === "price" && (
               <div className="pr">
-                <div className="tm-inline"><MembershipCard d={cardData} face="back" /></div>
-                <div className="founding-summary-panel">
+                {v5 && <FvQuote lang={fvLang} founding={!foundingFull} ready={ready} ctaText={RESERVE_CTA[lang]}
+                  fromLabel={anyQuote ? FLOW.totalFrom[lang] : undefined}
+                  totalText={yearlyOne ? `$${(cleaningAnnualCents(priced[0].size as CleaningSize, priced[0].cadence) / 100).toLocaleString('en-US', { maximumFractionDigits: 0 })}` : money(anyQuote ? fromTotal : total)}
+                  perText={yearlyOne ? (esL ? "/año" : "/yr") : per}
+                  lines={cardData.lines.filter(l => l.amount).map(l => ({ svc: l.service as FvSvc, name: l.name, detail: l.detail, amount: l.amount! }))}
+                  onEdit={() => go("sizes")}
+                  totalPlain={!anyQuote && !yearlyOne && total > 0 ? money(total) : null}
+                  credit={fvCredit && !yearlyOne ? { label: fvCredit.label, amount: `−$${fvCredit.cents / 100}` } : null}
+                  firstMonth={fvCredit && !yearlyOne && total * 100 > fvCredit.cents ? money(total - fvCredit.cents / 100) : null}
+                  onBook={() => { track("price_cta_click", { source: "v5_quote" }); go("reserve"); }}
+                  guarantee={!foundingFull
+                    ? <><b>{esL ? "Te encanta tu primera visita o es gratis." : "Love your first visit or it's free."}</b><p>{t("Not right? We come back within 48 hours, free.")}</p></>
+                    : <><b>{esL ? "Garantía de 48 horas." : "48-hour service guarantee."}</b><p>{t("Not right? We come back within 48 hours, free.")}</p></>} />}
+                {v5 && priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
+                {!v5 && <div className="tm-inline"><MembershipCard d={cardData} face="back" /></div>}
+                {!v5 && <div className="founding-summary-panel">
                 {priced.length > 0 && (
                   <div className="founding-price-stats text-center">
                     <Stat label={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? (language === 'es' ? 'Pago anual' : 'Yearly payment') : anyQuote ? FLOW.totalFrom[lang] : t("Monthly total")} value={s.yearly && priced.length === 1 && priced[0]?.service === 'cleaning' ? `$${(cleaningAnnualCents(priced[0].size as CleaningSize,priced[0].cadence)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}` : <Ticker n={anyQuote ? fromTotal : total} suffix={per} />} big className="founding-price-total" />
@@ -1106,8 +1181,8 @@ export default function Founding() {
                 <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? We come back within 48 hours, free.")}</p>
                 {/* P3-a (Dec 22): how and when they pay, next to the price, in the site's existing wording. */}
                 <p className="founding-billing-line" data-testid="founding-billing-line"><CalendarDays aria-hidden="true" />{esL ? "$0 hoy. No se cobra nada hasta después de tu primera visita, y luego en la misma fecha cada mes." : "$0 today. Nothing is charged until after your first visit, then on the same date each month."} {t("Cancel anytime. No contracts.")}</p>
-                </div>
-                {!foundingFull && <FirstVisitBand lang={lang} />}
+                </div>}
+                {!v5 && <>{!foundingFull && <FirstVisitBand lang={lang} />}
                 <TrustBand lang={lang} />
                 <div className="founding-stats"><ProofBar /></div>
                 <div className="founding-services-title"><h2>{language === 'es' ? 'Tus servicios' : 'Your Services'}</h2><Button variant="link" onClick={() => go('services')}>{language === 'es' ? 'Cambiar servicios' : 'Change services'}</Button></div>
@@ -1128,7 +1203,7 @@ export default function Founding() {
                       </Button>
                     </div>;
                   })}
-                </div>
+                </div></>}
                 <PriceIncluded services={services} lang={lang} />
                 {anyQuote && <p className="founding-quote-path" data-testid="founding-quote-path"><ShieldCheck aria-hidden="true" /><span><strong>{(cleanSize === 'quote' ? FLOW.walkthrough : FLOW.lawnMeasure)[lang]}</strong> {language === 'es' ? '$0 hoy. No se cobra nada hasta que confirmes.' : '$0 today. Nothing is charged until you confirm.'}</span></p>}
                 {cleanSize === 'quote' && <CleaningWalkthroughSlots value={s.walkthroughSlot ?? ''} onChange={walkthroughSlot => set({ walkthroughSlot })} />}
@@ -1155,15 +1230,16 @@ export default function Founding() {
                 <Button variant="link" type="button" className="founding-faq-link" data-testid="founding-faq-link" onClick={() => openFaq('price')}>{esL ? 'Más preguntas' : 'More questions'}</Button>
                 <CareContact lang={lang} step="price" source="price" open={careIsOpen} onCall={() => logEvent("tap_to_call", s, language)} />
                 <HoldPrice session={sessionId()} zip={s.zip} services={services} src={s.src} lang={lang} step={s.step} total={total} />
-                <Button variant="link" className="founding-back" onClick={back}><ArrowLeft aria-hidden="true" />{t("Back")}</Button>
+                {!v5 && <Button variant="link" className="founding-back" onClick={back}><ArrowLeft aria-hidden="true" />{t("Back")}</Button>}
               </div>
             )}
 
+            {v5 && s.step === "reserve" && <FvBookSummary lang={fvLang} total={money(anyQuote ? fromTotal : total)} per={per} fromLabel={anyQuote ? FLOW.from[lang] : undefined} detail={fvPlanLine} />}
             {s.step === "reserve" && (
               <form onSubmit={reserve} noValidate className="space-y-3 rs">
-                <ReserveHeader line={t("Book your Tidy — no card, no account, no password.")} />
+                {!v5 && <ReserveHeader line={t("Book your Tidy — no card, no account, no password.")} />}
                 <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
-                <h3 className="rs-head">{STORY.details[lang]}</h3>
+                {v5 ? <h3 className="fv-form-head">{esL ? "Tus datos." : "Your details."}</h3> : <h3 className="rs-head">{STORY.details[lang]}</h3>}
                 <Field id="f-name" filled={!!fullName} valid={fullName.trim().length > 1} label={RESERVE_FORM.fullName[lang]} error={touched["f-name"] && !fullName.trim() ? RESERVE_FORM.nameError[lang] : ""}><input id="f-name" autoComplete="name" className={input} value={fullName} onChange={(e) => { const n = splitFullName(e.target.value); set({ name: e.target.value, first: n.first, last: n.last }); }} onBlur={() => setTouched(o => ({ ...o, "f-name": true }))} required /></Field>
                 <Field id="f-phone" filled={!!s.phone} valid={phoneOk} label={t("Mobile")} error={touched["f-phone"] && !phoneOk ? t("Enter a 10-digit US mobile number.") : ""}><input id="f-phone" type="tel" inputMode="tel" autoComplete="tel-national" className={input} value={s.phone} onChange={(e) => set({ phone: e.target.value })} onBlur={() => { setTouched(o => ({ ...o, "f-phone": true })); savePartial.current(); }} required /></Field>
                 <Field id="f-email" filled={!!s.email} valid={emailOk} label={t("Email")} error={touched["f-email"] && !emailOk ? t("Enter a valid email.") : ""}><input id="f-email" type="email" autoComplete="email" className={input} value={s.email} onChange={(e) => set({ email: e.target.value })} onBlur={() => { setTouched(o => ({ ...o, "f-email": true })); savePartial.current(); }} required /></Field>
@@ -1171,6 +1247,7 @@ export default function Founding() {
                 {zipEdit
                   ? <Field id="f-zip" label={t("ZIP")}><select id="f-zip" className={input} value={s.zip} onChange={(e) => { set({ zip: e.target.value }); setZipEdit(false); }}>{FOUNDING_ZIPS.map((z) => <option key={z}>{z}</option>)}</select></Field>
                   : <p className="fc-zip-line" data-testid="founding-zip-line">ZIP {s.zip}{hood ? ` · ${hood}` : ""} · <button type="button" onClick={() => setZipEdit(true)}>{RESERVE_FORM.change[lang]}</button></p>}
+                {v5 && <h3 className="fv-form-head" style={{ marginTop: 18 }}>{esL ? "Tu visita preferida." : "Your preferred visit."}</h3>}
                 <div className="space-y-3" data-testid="founding-first-visit">
                   <p className="text-sm font-semibold">{BOOKING_STEP.lead[lang]}</p>
                   {booking.days.length > 0
@@ -1207,17 +1284,18 @@ export default function Founding() {
                 <ScopeAcceptChecks groups={scopeGroups} checked={scopeChecked} onChange={setScopeChecked} cleaningSize={typeof cleanSize === 'number' ? cleanSize : null} single={singleAgree} collapsed={!!singleAgree} />
                 {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
                 {partner && <p className="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
-<div className="founding-reserve-summary" data-testid="founding-reserve-summary">
+{!v5 && <><div className="founding-reserve-summary" data-testid="founding-reserve-summary">
                   {priced.length > 0 && <p className="founding-reserve-total"><span>{STEPS_COPY.planTotal[lang]}</span><strong>{money(total)}{per}</strong></p>}
                   <p className="fc-summary-line"><ShieldCheck aria-hidden="true" />{RESERVE_FORM.summary[lang]}</p>
                 </div>
                 <div className="founding-after-compact" data-testid="founding-after-compact">
                   <p>{RESERVE_FORM.nextTitle[lang]}</p>
                   <ol>{nextSteps(lang).map((line, i) => <li key={i}><span aria-hidden="true">{i + 1}</span><span>{line}</span></li>)}</ol>
-                </div>
+                </div></>}
                 <CareContact lang={lang} step="reserve" source="reserve" open={careIsOpen} onCall={() => logEvent("tap_to_call", s, language)} />
                 <div className="fc-submit"><ConsentContinue disabled={!scopeOk}><Button type="submit" className="booking-submit" data-testid="founding-reserve-submit" loading={busy} disabled={busy}>{busy ? t("Saving…") : RESERVE_CTA[lang]}</Button></ConsentContinue></div>
-                <Button variant="ghost" type="button" className="ts-btn ts-btn-secondary w-full" onClick={back}><ArrowLeft aria-hidden="true" />{t("Back to my price")}</Button>
+                {v5 && <p className="fv-due">{esL ? "$0 hoy · pagas después de tu primera visita" : "$0 today · pay after your first visit"}</p>}
+                {!v5 && <Button variant="ghost" type="button" className="ts-btn ts-btn-secondary w-full" onClick={back}><ArrowLeft aria-hidden="true" />{t("Back to my price")}</Button>}
               </form>
             )}
 
@@ -1241,13 +1319,15 @@ export default function Founding() {
               </div>
             )}
           </section>
-          {summaryStep && <aside className="tm-rail" data-testid="founding-summary" aria-label={CARD.open[lang]}><MembershipCard d={cardData} face="back" footer={s.step === "price" ? <div className="fl-summary-action">
+          {!v5 && summaryStep && <aside className="tm-rail" data-testid="founding-summary" aria-label={CARD.open[lang]}><MembershipCard d={cardData} face="back" footer={s.step === "price" ? <div className="fl-summary-action">
             <Button type="button" className="founding-plan-bar-cta" data-testid="founding-summary-cta" disabled={!ready} onClick={() => { track("price_cta_click", { source: "summary" }); go("reserve"); }}>{RESERVE_CTA[lang]}<ArrowRight aria-hidden="true" /></Button>
             <small>{BAR_TRUST[lang]}</small>
           </div> : undefined} /></aside>}
         </div>
 
+        {v5 && <FvFooter lang={fvLang} />}
         {/* BELOW THE FOLD */}
+        {!v5 && <>
         {s.step === "zip" && <FoundingReviewStrip reviews={heroReviews} lang={lang} placement="below" />}
         <FoundingCompare lang={lang} foundingOpen={!foundingFull} />
         <Reveal as="section" className={`founding-benefits-section ${foundingFull ? "is-full" : ""}`}>
@@ -1307,9 +1387,9 @@ export default function Founding() {
           <ConciergeNote lang={lang} onCall={() => { logEvent("tap_to_call", s, language); track("call_tap", { source: "footer" }); }} />
           <p className="founding-cancel">{t("Cancel anytime. No contracts.")}</p>
           <LegalRow tone="light" className="founding-legal-row" />
-        </Reveal>
+        </Reveal></>}
       </main>
-      {showPlanBar && (
+      {!v5 && showPlanBar && (
         <aside className="founding-plan-bar" data-testid="founding-plan-bar" aria-label={language === "es" ? "Tu plan" : "Your plan"}>
           <div className="founding-plan-bar-total min-w-0">
             <span>{language === "es" ? "Tu plan" : "Your plan"}</span>
@@ -1341,14 +1421,14 @@ export default function Founding() {
           </section>
         </div>
       )}
-      {isPhone && s.step === "services" && !showPlanBar && (
+      {!v5 && isPhone && s.step === "services" && !showPlanBar && (
         <div className={`founding-step-bar ${services.length ? 'is-ready' : ''}`} data-testid="founding-step-bar">
           <button type="button" data-testid="founding-step-bar-cta" aria-disabled={!services.length} onClick={seePrice}>
             <span id="founding-step-bar-hint">{services.length ? STEP_BAR.count(services.length, lang) : FLOW.hint[lang]}</span><strong>{FLOW.seePrice[lang]} <ArrowRight aria-hidden="true" /></strong>
           </button>
         </div>
       )}
-      {isPhone && !quoteVisible && s.step !== "done" && s.step !== "services" && !showPlanBar && !(zipHero && heroZipVisible) && (
+      {!v5 && isPhone && !quoteVisible && s.step !== "done" && s.step !== "services" && !showPlanBar && !(zipHero && heroZipVisible) && (
         <div className="founding-sticky-bar">
           <Button variant="ghost" type="button" data-testid="founding-sticky-cta" className="founding-sticky-quote" onClick={zipHero ? focusHeroZip : scrollQuoteIntoView}>
             <span>{esL ? "Ver mi precio" : "See my price"}</span>
