@@ -20,7 +20,7 @@ const FALLBACK_KNOWLEDGE =
   "Tidy Home Concierge LLC — Miami subscription home service (cleaning, lawn, detailing). Phone: (786) 829-1141. ZIPs: 33183, 33186, 33156.";
 
 const STATIC_ACK =
-  "Got your message — a member of our team gets back to you within 1 hour.";
+  "Thanks! Tidy Customer Care has your message and will reply right here by text. See your price or book anytime: jointidy.co/founding - Tidy Customer Care";
 
 export async function runSupportAssistant(
   history: SupportMsg[],

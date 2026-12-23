@@ -86,7 +86,7 @@ async function handleConversation(supabase: any, args: {
   const shouldAutoSend = !result.escalate && result.confidence >= 0.7;
   const replyToSend = shouldAutoSend
     ? result.reply
-    : "Got your message — a member of our team gets back to you within 1 hour.";
+    : "Thanks! Tidy Customer Care has your message and will reply right here by text. See your price or book anytime: jointidy.co/founding - Tidy Customer Care";
 
   // Send through send-twilio-sms so the FTSA send window, idempotency,
   // delivery callback and logging apply. The AI must never reply at 11pm on
