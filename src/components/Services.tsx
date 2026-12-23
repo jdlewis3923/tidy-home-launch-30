@@ -1,7 +1,6 @@
 import { Check, X as XIcon, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import cleaningImg from "@/assets/home-cards/card-cleaning-poster.webp";
-import cleaningVideo from "@/assets/home-cards/card-cleaning.mp4";
+import cleaningImg from "@/assets/home-cards/card-cleaning-living.webp";
 import lawnImg from "@/assets/home-cards/card-lawn.webp";
 import carImg from "@/assets/home-cards/card-car.webp";
 import "@/styles/home-cards.css";
@@ -105,9 +104,7 @@ const Services = () => {
           ) : (
             <div key={s.title} className={`hc-card bg-card border rounded-xl overflow-hidden border-t-4 ${s.accent} h-full flex flex-col hover-lift`}>
               <div className="hc-media relative overflow-hidden">
-                {s.gate === "cleaning"
-                  ? <video src={cleaningVideo} poster={s.image} autoPlay muted loop playsInline preload="metadata" aria-label={t(s.title)} width={960} height={540} className="w-full h-48 object-cover" />
-                  : <img data-brand-edit="true" src={s.image} alt={t(s.title)} width={1200} height={675} loading="lazy" decoding="async" className="w-full h-48 object-cover" />}
+                {<img data-brand-edit="true" src={s.image} alt={t(s.title)} width={1200} height={675} loading="lazy" decoding="async" className="w-full h-48 object-cover" />}
                 {s.badge && (
                   <span className="absolute top-3 left-3 bg-gold text-gold-foreground text-xs font-semibold px-3 py-1 rounded-full">{t(s.badge)}</span>
                 )}
