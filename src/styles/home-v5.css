@@ -255,3 +255,25 @@
   #root .hv-footer .hv-foot-cols { grid-template-columns: repeat(3, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { #root .hv * { animation: none !important; transition: none !important; } }
+
+/* Owner, Dec 23 2026: phone spacing. Sections never wait on scroll reveals (they left blank gaps mid-scroll), one even rhythm between sections. */
+#root .hv .motion-reveal, #root .hv.motion-reveal, #root .hv [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+#root .hv > .hv-sec { padding-top: 28px; padding-bottom: 0; }
+#root .hv > .hv-sec.hv-tight { padding-top: 14px; }
+#root .hv > .hv-sec:last-child { padding-bottom: 28px; }
+#root .hv .hv-title { margin-bottom: 14px; }
+#root .hv .hv-std-grid div { min-height: 76px; }
+#root .hv section[aria-labelledby="hv-founding"] .hv-founding + .hv-zip { margin-top: 12px; }
+@media (min-width: 900px) {
+  #root .hv > .hv-sec { padding-top: 56px; }
+  #root .hv > .hv-sec.hv-tight { padding-top: 24px; }
+  #root .hv > .hv-sec:last-child { padding-bottom: 56px; }
+  #root .hv section[aria-labelledby="hv-founding"] .hv-founding + .hv-zip { margin-top: 0; }
+}
+@media (min-width: 900px) { #root .hv section.hv-solo { display: block !important; } #root .hv section.hv-solo .hv-founding { max-width: 720px; margin: 0 auto; } }
+#root .hv .hv-std-top img { max-height: 250px; min-height: 0; } #root .hv .hv-std-top { align-items: stretch; }
+@media (min-width: 900px) {
+  #root .hv section[aria-labelledby="hv-std"] { align-items: stretch !important; }
+  #root .hv .hv-48 { height: 100%; justify-content: center; }
+  #root .hv .hv-std-top img { max-height: 280px; }
+}

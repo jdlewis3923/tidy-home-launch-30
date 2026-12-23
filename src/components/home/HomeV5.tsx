@@ -125,7 +125,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
       </div>
       <div className="hv-pickbar">
         <span>{picked.length === 1 ? L("1 service selected", "1 servicio elegido") : L(`${picked.length} services selected`, `${picked.length} servicios elegidos`)}</span>
-        <Cta onStart={onStart} to={base} className="hv-btn-sm">{L("See my price", "Ver mi precio")}</Cta>
+        <Cta onStart={onStart} to={picked.length ? add({ svc: picked.map(x => ({ cleaning: "c", lawn: "l", detailing: "d" })[x]).join(",") }) : base} className="hv-btn-sm">{L("See my price", "Ver mi precio")}</Cta>
       </div>
       <p className="hv-fine"><Lock aria-hidden="true" />{L("$0 today · No card · Cancel anytime", "$0 hoy · Sin tarjeta · Cancela cuando quieras")}</p>
     </section>}
@@ -246,7 +246,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
     </section>
 
     {/* 8 Founding + ZIP */}
-    <section className="hv-sec" aria-labelledby="hv-founding">
+    <section className={`hv-sec${founding ? " hv-solo" : ""}`} aria-labelledby="hv-founding">
       <div className="hv-founding">
         <img className="hv-f-logo" src={logo} alt="" width={64} height={64} loading="lazy" />
         <p className="hv-eyebrow">{L("Founding Homes", "Hogares Fundadores")}</p>
@@ -262,7 +262,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
         <Cta onStart={onStart} to={base}>{L("Book my Tidy", "Reserva mi Tidy")}</Cta>
         <p className="hv-fine">{founding ? L("Only 25 Founding Homes per ZIP. Founding rates end January 10.", "Solo 25 Hogares Fundadores por ZIP. Las tarifas fundadoras terminan el 10 de enero.") : L("25 founding homes per ZIP. Subject to availability and current offer terms.", "25 hogares fundadores por ZIP. Sujeto a disponibilidad y a los términos vigentes.")}</p>
       </div>
-      <div className="hv-card hv-zip">
+      {!founding && <div className="hv-card hv-zip">
         <h3>{L("Tidy in your neighborhood?", "¿Tidy en tu vecindario?")}</h3>
         <p>{L("Choose your area or enter your ZIP.", "Elige tu zona o escribe tu ZIP.")}</p>
         <form onSubmit={e => { e.preventDefault(); checkZip(zip); }}>
@@ -271,7 +271,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
         </form>
         {zipMsg && <p className="hv-zipmsg" role="status">{zipMsg}</p>}
         <div className="hv-chips">{ZIPS.map(([z, n]) => onZip ? <button key={z} type="button" onClick={() => onZip(z)}><b>{z}</b>{n}</button> : <Link key={z} to={add({ zip: z })}><b>{z}</b>{n}</Link>)}</div>
-      </div>
+      </div>}
     </section>
 
     {/* 9 FAQ */}

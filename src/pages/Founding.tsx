@@ -364,7 +364,10 @@ export default function Founding() {
       }
       const linked = !saved || isQuoteLink(params) ? fromLink(params, urlSrc) : null;
       if (linked) return linked;
-      if (saved) return { ...saved, src: urlSrc || saved.src, step: saved.step === "done" ? (isZip(saved.zip) ? "services" : "zip") : (!isZip(saved.zip) ? "zip" : saved.step) };
+      // Home page picker (owner, Dec 23 2026): ?svc=c,l carries the services picked there, so they are not asked again.
+      const pre = Array.from(new Set((params.get("svc") ?? "").split(",").map(x => ({ c: "cleaning", l: "lawn", d: "detailing" } as Record<string, Svc>)[x.trim()]).filter(Boolean)));
+      if (saved) return { ...saved, ...(pre.length && (saved.step === "zip" || saved.step === "done") ? { services: pre } : {}), src: urlSrc || saved.src, step: saved.step === "done" ? (isZip(saved.zip) ? "services" : "zip") : (!isZip(saved.zip) ? "zip" : saved.step) };
+      if (pre.length) return { ...blank("", urlSrc), services: pre };
     } catch { /* fresh */ }
     return blank("", urlSrc);
   });
