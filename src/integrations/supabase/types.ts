@@ -14032,6 +14032,10 @@ export type Database = {
         }[]
       }
       founding_hood: { Args: { _zip: string }; Returns: string }
+      founding_offer_open: {
+        Args: { _at?: string; _zip: string }
+        Returns: boolean
+      }
       founding_open: { Args: { p_at?: string }; Returns: boolean }
       founding_price_text_body: {
         Args: {
@@ -14678,6 +14682,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      outreach_suppressed: {
+        Args: { _email: string; _phone: string }
+        Returns: string
+      }
       owner_refund_cleanup_regression: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -15185,6 +15193,7 @@ export type Database = {
         Returns: Json
       }
       review_kpis: { Args: Record<PropertyKey, never>; Returns: Json }
+      sales_outreach_sweep: { Args: Record<PropertyKey, never>; Returns: Json }
       sched_active_pro_count: {
         Args: { _s: Database["public"]["Enums"]["service_type"] }
         Returns: number
