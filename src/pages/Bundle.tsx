@@ -1,8 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, MapPin, Gift, ShieldCheck, Users, LockKeyhole, Leaf, Plus, House, ArrowRight, Clock3 } from "lucide-react";
-import bundleHeroWide from "@/assets/member-center/mc-hero-1920.webp";
-import bundleHeroPortrait from "@/assets/member-center/mc-hero-portrait.webp";
+import exteriorPhoto from "@/assets/founding-exterior-reference-1536.webp";
+import exAvifLarge from "@/assets/founding-exterior-1536.avif.asset.json";
+import exMob1080Avif from "@/assets/founding-exterior-mobile-1080.avif.asset.json";
+import exMob1536Avif from "@/assets/founding-exterior-mobile-1536.avif.asset.json";
+import exMob1080Webp from "@/assets/founding-exterior-mobile-1080.webp.asset.json";
+import exMob1536Webp from "@/assets/founding-exterior-mobile-1536.webp.asset.json";
 import tileHome from "@/assets/member-center/mc-home.webp";
 import tileLawn from "@/assets/member-center/mc-lawn.webp";
 import tileCar from "@/assets/member-center/mc-car.webp";
@@ -143,18 +147,23 @@ const BundleInner = () => {
       <section className="sh" data-testid="bundle-hero">
         <div className="sh-media">
           <picture>
-            <source media="(max-width: 767px)" srcSet={bundleHeroPortrait} />
-            <img data-brand-edit="true" src={bundleHeroWide} alt={t("A Miami home with a striped lawn, palms and a car in the driveway")} className="sh-img" width={1270} height={580} loading="eager" fetchPriority="high" decoding="async" />
+            <source media="(max-width: 767px)" type="image/avif" srcSet={`${exMob1080Avif.url} 1080w, ${exMob1536Avif.url} 1536w`} sizes="100vw" />
+            <source media="(max-width: 767px)" type="image/webp" srcSet={`${exMob1080Webp.url} 1080w, ${exMob1536Webp.url} 1536w`} sizes="100vw" />
+            <source type="image/avif" srcSet={exAvifLarge.url} />
+            <img data-brand-edit="true" src={exteriorPhoto} alt={t("A modern Miami home with a manicured lawn at dusk")} className="sh-img" width={1536} height={1024} loading="eager" fetchPriority="high" decoding="async" />
           </picture>
           <div className="sh-fade" aria-hidden="true" />
-          <p className="sh-word" aria-hidden="true">{language === "es" ? "Paquete" : "Bundle"}</p>
+          <div className="bx-offer">
+            <p className="bx-kick">{language === "es" ? "Combina 2 o más servicios" : "Bundle 2+ services"}</p>
+            <p className="bx-big" aria-hidden="true">{language === "es" ? <>1 extra <b>GRATIS</b><br />cada mes.</> : <>1 <b>FREE</b> add-on.<br />Every month.</>}</p>
+          </div>
         </div>
         <div className="sh-body">
           <div className="sh-inner">
-            <h1 className="sr-only">{t("Bundle & get a")} {t("free premium add-on")}</h1>
+            <h1 className="sr-only">{language === "es" ? "Combina 2 o más servicios: 1 extra gratis cada mes" : "Bundle 2+ services: 1 free premium add-on every month"}</h1>
             <div className="sh-left">
               <p className="sh-sub">{language === "es" ? "Ten dos o más servicios Tidy elegibles. Recibe un extra premium cada mes." : "Hold two or more eligible Tidy services. Get one premium add-on every month."}</p>
-              <p className="sh-price bx-free"><strong>{language === "es" ? "1 GRATIS" : "1 FREE"}</strong><span>{language === "es" ? "extra premium" : "premium add-on"}<em>{language === "es" ? "cada mes" : "every month"}</em></span></p>
+              <p className="bx-refer"><strong>{language === "es" ? "Regala $50. Recibe $50." : "Give $50. Get $50."}</strong> {language === "es" ? "Refiere a un vecino: recibe $50 de descuento y tú $50, más $10 cada mes que se quede." : "Refer a neighbor: they get $50 off, you get $50, plus $10 every month they stay."}</p>
             </div>
             <div className="sh-right">
               <Link to={heroCta.to} onClick={heroCta.onClick} className="sh-cta cta-press">{language === "es" ? "Reserva mi Tidy" : "Book my Tidy"} <span aria-hidden="true">→</span></Link>

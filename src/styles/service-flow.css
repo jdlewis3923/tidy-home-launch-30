@@ -158,3 +158,22 @@
 }
 #root .sf [data-testid="bundle-hero"] .sh-word { font-size: clamp(78px, 23vw, 128px); }
 @media (min-width: 768px) { #root .sf [data-testid="bundle-hero"] .sh-word { font-size: clamp(150px, 16vw, 250px); } }
+
+/* Bundle hero: an offer, not a word (owner, Dec 22 2026) */
+#root .sf .bx-offer { position: absolute; z-index: 2; left: max(20px, env(safe-area-inset-left, 0px)); right: max(20px, env(safe-area-inset-right, 0px)); bottom: 18px; color: #fff; }
+#root .sf .bx-kick { display: inline-block; font: 800 12px/1 "Montserrat", sans-serif; letter-spacing: .22em; text-transform: uppercase; background: #ffc800; color: #12244a; border-radius: 999px; padding: 7px 12px; }
+#root .sf .bx-big { margin-top: 12px; font: 900 clamp(40px, 11.5vw, 60px)/.95 "Montserrat", sans-serif; letter-spacing: -.045em; text-shadow: 0 10px 40px rgba(18,36,74,.55); }
+#root .sf .bx-big b { color: #ffc800; font-weight: 900; }
+#root .sf .bx-refer { margin-top: 14px; font: 500 15px/1.45 "Montserrat", sans-serif; color: rgba(255,255,255,.92); max-width: 40ch; border-left: 3px solid #ffc800; padding-left: 12px; }
+#root .sf .bx-refer strong { color: #ffc800; font-weight: 800; }
+#root .sf [data-testid="bundle-hero"] .sh-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,36,74,0) 35%, rgba(18,36,74,.55) 75%, rgba(18,36,74,.85) 100%); pointer-events: none; }
+@media (min-width: 768px) {
+  #root .sf .bx-offer { left: max(5vw, 32px); bottom: 34px; }
+  #root .sf .bx-big { font-size: clamp(64px, 7vw, 108px); }
+}
+/* Tiles: objects float like the founding page */
+#root .sf .bx-tile img { animation: fh4-float 5s ease-in-out infinite; filter: drop-shadow(0 12px 12px rgba(29,52,102,.18)); }
+#root .sf .bx-tile.lawn img { animation-delay: -1.6s; }
+#root .sf .bx-tile.car img { animation-delay: -3.2s; }
+@keyframes fh4-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { #root .sf .bx-tile img { animation: none; } }
