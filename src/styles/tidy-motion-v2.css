@@ -273,3 +273,12 @@ html[data-motion="v2"] #root .sv-opt.is-selected .sv-tick, html[data-motion="v2"
 @media (prefers-reduced-motion: reduce) {
   html[data-motion="v2"] #root :is(.sv-word, .sv-ck, .sv-ck2, .sv-tick, .sv-step-ic, .sv-bundle-ic, svg, .hv-ic), html[data-motion="v2"] [data-tm-rise] :is(h2, h3, .sv-sub, .tm-l, .tm-a) { animation: none !important; }
 }
+
+/* Owner, Dec 23 2026: stars do a quick free spin in place (≈0.6s), then rest, instead of a slow turn. */
+@keyframes tm-star-flick { 0% { transform: rotate(0) scale(1); } 4% { transform: rotate(40deg) scale(1.15); } 15% { transform: rotate(380deg) scale(1.1); } 18% { transform: rotate(360deg) scale(1); } 100% { transform: rotate(360deg) scale(1); } }
+html[data-motion="v2"] :is(.sv-star, .hv-star, .bn-star, .fv-star, .sx-star) { animation: tm-star-flick 4s cubic-bezier(.3,.7,.2,1) infinite; }
+html[data-motion="v2"] .tm-shown :is(.sv-star, .hv-star), html[data-motion="v2"] :is(.sv-final, .hv-final).tm-shown > :is(.sv-star, .hv-star) { animation: tm-star-arrive 700ms var(--tm-out) both, tm-star-flick 4s cubic-bezier(.3,.7,.2,1) 1.2s infinite; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="v2"] :is(.sv-star, .hv-star, .bn-star, .fv-star):hover { animation: tm-star-flick 0.8s cubic-bezier(.3,.7,.2,1) infinite; }
+}
+@media (prefers-reduced-motion: reduce) { html[data-motion="v2"] :is(.sv-star, .hv-star, .bn-star, .fv-star, .sx-star) { animation: none !important; } }
