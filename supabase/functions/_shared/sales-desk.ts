@@ -196,7 +196,7 @@ Also: missed_opportunity (one sentence, or null) and recommendation (one sentenc
 export async function scoreConversation(db: DB, apiKey: string, convId: string, canon: string) {
   const { data: msgs } = await db.from("support_messages").select("sender_type, body, created_at").eq("conversation_id", convId).order("created_at", { ascending: true }).limit(60);
   if (!msgs?.length) return null;
-  const out = await modelJson(apiKey, "google/gemini-2.5-pro", `${SCORE}\n\nCANON PRICES:\n${canon}`, transcript(msgs as Msg[]));
+  const out = await modelJson(apiKey, "google/gemini-2.5-flash", `${SCORE}\n\nCANON PRICES:\n${canon}`, transcript(msgs as Msg[]));
   if (!out) return null;
   const keys = ["accuracy", "personalization", "objection_resolution", "value_communication", "closing_attempt", "next_action"];
   const quality: Record<string, number> = {};
