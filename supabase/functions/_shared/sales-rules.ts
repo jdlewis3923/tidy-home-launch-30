@@ -51,6 +51,7 @@ export function followupDue(row: SalesRow, now: Date, ctx: { smsStopped: boolean
   if (row.is_test) return { skip: "test" };
   if (row.channel !== "sms" || !row.phone) return { skip: "not_sms" };
   if (row.booked) return { skip: "booked" };
+  if (row.followup_stop_reason) return { skip: row.followup_stop_reason };
   if (ctx.smsStopped) return { skip: "stopped" };
   if (ctx.escalated || row.stage === "support") return { skip: "support_or_escalated" };
   if (row.explicit_decline) return { skip: "declined" };

@@ -7,6 +7,8 @@ import { vendorFetch } from './http.ts';
 import { loadServiceScopeKnowledge } from './service-scope-knowledge.ts';
 import { MEMBER_GUIDE } from './member-guide.ts';
 import { reviewReply, type ReviewResult } from './reply-review.ts';
+import { quoteConversation } from './quote-facts.ts';
+import { quoteBrief } from './quote-engine.ts';
 
 export type SupportMsg = { role: "user" | "assistant"; content: string };
 
@@ -70,6 +72,11 @@ export async function runSupportAssistant(
       ? "Reply in the same language the customer writes in. If unclear, reply in Latin-American Spanish. In Spanish always address the customer as tú, never usted."
       : "Reply in the same language the customer writes in. If unclear, reply in English.";
 
+  // Pricing engine first: the assistant may quote only what the engine verified for this customer.
+  const convoText = `${customerContext ? `CONTEXT:\n${customerContext}\n\n` : ""}${history.map((m) => `${m.role === "user" ? "CUSTOMER" : "TIDY"}: ${m.content}`).join("\n")}`;
+  const priced = await quoteConversation(LOVABLE_API_KEY, convoText);
+  const engineBrief = priced.quote ? quoteBrief(priced.quote) : "PRICING ENGINE: unavailable — do not quote a specific price; ask for their home size, bathrooms and ZIP, or escalate.";
+
   const systemPrompt = `You are Tidy's support assistant for ${channel.toUpperCase()} customers.
 
 ${channelGuide}
@@ -114,6 +121,9 @@ SALES DESK (how to close by text):
 7. VALUE BEFORE PRICE: before defending or repeating a price, connect Tidy's advantages to THEIR concern, using only what BUSINESS KNOWLEDGE and the MEMBER GUIDE state: the same Tidy Pro every visit, background-checked, uniformed, licensed and insured ($1M), a photo report after every visit, love your first visit or it's free, the 48-hour service guarantee, month to month with no contract, $0 today and nothing charged until after the first visit. Pick the one or two that answer their worry (trust -> who comes in; value -> what every visit includes and the guarantee; budget -> lightest plan and no contract). Never send a generic promo list.
 8. Never offer, promise or schedule a phone call; Tidy Customer Care follows up here by text.
 
+${engineBrief}
+
+MENU (reference for showing options only; THIS customer's price must come from the PRICING ENGINE above; never compute a size or price yourself):
 ${PRICE_CANON}
 - For membership policies, the approved MEMBER GUIDE overrides older knowledge. Use its exact relevant English/Spanish wording and link to https://jointidy.co/member-guide#SECTION_ID (append -es for Spanish). Never claim enforcement or an action happened.
 - Yearly collection is not available yet; do not offer to take yearly payment.
@@ -179,7 +189,7 @@ ${JSON.stringify(MEMBER_GUIDE)}`;
 
     // Pre-send review: nothing reaches a customer until a second pass checks it.
     const canon = PRICE_CANON;
-    const review = await reviewReply({ apiKey: LOVABLE_API_KEY, history, draft: reply, channel, canon });
+    const review = await reviewReply({ apiKey: LOVABLE_API_KEY, history, draft: reply, channel, canon: `${engineBrief}\n\n${canon}`, allowedAmounts: priced.quote?.allowed_amounts });
     if (review.blocked) {
       return { reply: STATIC_ACK, confidence: 0, escalate: true, notify: true, knowledge_used, review };
     }

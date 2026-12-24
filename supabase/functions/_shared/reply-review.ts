@@ -6,6 +6,7 @@
 //    the conversation escalates to Tidy Customer Care instead of sending a bad text.
 import { vendorFetch } from "./http.ts";
 import { lintReply, isPricePushback, diagnoseReply } from "./reply-lint.ts";
+import { unverifiedAmounts } from "./quote-engine.ts";
 
 export type ObjectionType =
   | "none" | "price" | "value" | "billing_confusion" | "service_mismatch" | "trust" | "timing" | "other";
@@ -41,6 +42,8 @@ STEP 2 — Check the draft. It FAILS if any is true:
 - It claims a booking is confirmed or scheduled.
 - Do not add or remove a sign-off; the signature is added at send time.
 
+If the CANON section starts with PRICING ENGINE, every price for this customer must match it exactly; a price the engine did not give is a FAIL.
+
 STEP 3 — If it fails, write the corrected reply (same language, same facts, keep it short). If it passes, return it unchanged.
 
 Return JSON only: {"objection":"...","verdict":"pass"|"fix","issues":["..."],"reply":"<final reply>"}`;
@@ -52,6 +55,8 @@ export async function reviewReply(opts: {
   channel: "sms" | "web";
   canon: string;
   customerName?: string | null;
+  /** Dollar figures the pricing engine verified for this customer; any other figure blocks the reply. */
+  allowedAmounts?: number[];
 }): Promise<ReviewResult> {
   const { apiKey, history, draft, channel, canon } = opts;
   const lastCustomer = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
@@ -103,6 +108,10 @@ export async function reviewReply(opts: {
   if (lint2.length && isPricePushback(lastCustomer)) {
     candidate = diagnoseReply(lastCustomer, opts.customerName);
     lint2 = lintReply(candidate, channel, lastCustomer);
+  }
+  if (opts.allowedAmounts) {
+    const bad = unverifiedAmounts(candidate, { allowed_amounts: opts.allowedAmounts });
+    if (bad.length) lint2 = [...lint2, `price not verified by the pricing engine: ${bad.map((n) => `$${n}`).join(", ")}`];
   }
   const issues = [...lint1, ...modelIssues];
   const revised = candidate !== draft;

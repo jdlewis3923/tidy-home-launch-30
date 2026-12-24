@@ -14,6 +14,7 @@ import { analyzeConversation, buildFollowup, scoreConversation, weeklyLearning }
 import { followupDue, isHoliday, recoveryText, type SalesRow } from '../_shared/sales-rules.ts';
 import { lintReply } from '../_shared/reply-lint.ts';
 import { PRICE_CANON } from '../_shared/support-assistant.ts';
+import { quote as engineQuote } from '../_shared/quote-engine.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL') ?? '';
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -103,9 +104,12 @@ async function followups(db: DB, send: boolean, only?: string, force = false) {
       continue;
     }
     if ('skip' in due) { if (only) out.push({ conversation_id: row.conversation_id, skip: due.skip }); continue; }
-    const { data: existing } = await db.from('sales_followups').select('id, status').eq('conversation_id', row.conversation_id).eq('kind', due.kind).maybeSingle();
-    if (existing && !['preview', 'preview_forced'].includes(existing.status)) continue;
-    const built = await buildFollowup(db, AI, row, due.kind, PRICE_CANON);
+    const { data: existing } = await db.from('sales_followups').select('id, status, body').eq('conversation_id', row.conversation_id).eq('kind', due.kind).maybeSingle();
+    if (existing && !['preview', 'preview_forced', 'approved'].includes(existing.status)) continue;
+    // Owner-approved wording is sent exactly as approved (still linted); otherwise the writer drafts it.
+    const built = existing?.status === 'approved' && existing.body && lintReply(existing.body, 'sms').length === 0
+      ? { body: existing.body as string, review: { reply: existing.body as string, passed: true, revised: false, blocked: false, objection: 'owner_approved' as never, issues: [] as string[] } }
+      : await buildFollowup(db, AI, row, due.kind, PRICE_CANON);
     if (!built || built.review.blocked) {
       await db.from('sales_followups').upsert({ conversation_id: row.conversation_id, kind: due.kind, body: built?.body ?? '', review: built?.review ?? null, status: 'skipped', detail: { reason: built ? 'review_blocked' : 'no_draft' } }, { onConflict: 'conversation_id,kind' });
       continue;
@@ -142,7 +146,7 @@ async function recoveries(db: DB, send: boolean, onlyId?: string) {
     const body = recoveryText(r);
     if (r.status === 'open') {
       await db.from('admin_alerts').insert({
-        alert_type: 'sales_booking_recovery', tier: 'urgent', title: 'A booking failed — recovery task',
+        alert_type: 'sales_booking_recovery', tier: 'digest', title: 'Booking error — recovery text ready',
         body: `${r.first_name ?? 'Customer'} (${r.zip ?? '?'}) tried to book ${(r.selections?.services ?? []).join(' + ') || 'a plan'}${r.selections?.price_cents ? ` at $${Math.round(r.selections.price_cents / 100)}/month` : ''}. Error: ${r.failure || 'unknown'}.`,
         context: { recovery_id: r.id, session_id: r.session_id, is_test: r.is_test },
       }).then(() => {}, () => {});
@@ -227,6 +231,8 @@ Deno.serve(withCronCompletion(async (req) => {
     if (mode === 'analyze') return json({ ok: true, row: await analyzeConversation(db, AI, String(body.conversation_id)) });
     if (mode === 'preview_followup') return json({ ok: true, out: await followups(db, false, String(body.conversation_id), body.force === true) });
     if (mode === 'nightly') return json({ ok: true, scored: await nightly(db) });
+    // Verified quote for any channel (LSA, Facebook, MAP, owner-sent quotes): facts in, engine price out.
+    if (mode === 'quote') return json({ ok: true, quote: engineQuote(body.facts ?? {}) });
     if (mode === 'score') return json({ ok: true, quality: await scoreConversation(db, AI, String(body.conversation_id), PRICE_CANON) });
     if (mode === 'weekly') {
       const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));

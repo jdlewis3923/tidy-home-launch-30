@@ -7,6 +7,8 @@
 // Pure rules live in sales-rules.ts (tested); this file does the model calls and database writes.
 import { vendorFetch } from "./http.ts";
 import { reviewReply } from "./reply-review.ts";
+import { extractFacts } from "./quote-facts.ts";
+import { quote as engineQuote, quoteBrief, type Quote, type QuoteFacts } from "./quote-engine.ts";
 import { bookingLink, callbackPriority, followupDue, membershipValueCents, openObjections, repeatsPrior, type Objection, type Plan, type SalesRow } from "./sales-rules.ts";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
@@ -56,7 +58,6 @@ Tidy serves ZIPs 33156, 33183, 33186 only. Services: cleaning, lawn, car. Plans 
 Fields:
 - services: array of "cleaning"|"lawn"|"car" the customer wants.
 - home_size: short text (e.g. "2,500 sq ft, 5 bed/4 bath") or null.
-- quote_monthly_cents: the monthly price Tidy quoted for the plan they seem most interested in (integer cents) or null.
 - zip: 5-digit service ZIP if stated, else null. in_area: true/false/null.
 - stage: question|quoted|objection|ready|booked|lost|out_of_area|support (support = existing member issue or complaint).
 - intent: high|medium|low. intent_score: 0-100.
@@ -70,7 +71,7 @@ Fields:
 - priorities: up to 4 short phrases for what matters to this customer in their own terms (e.g. "trust: who enters the home", "budget", "has a dog", "interior only", "4 bathrooms"). [] if none.
 - callback_requested: true only if the customer explicitly asked for a phone call or to speak with a person.
 - unanswered_question: the customer's latest question Tidy has NOT answered yet (short), else null.
-- plan: {"services": [...], "cleaning_size": 1-5 or null (Size 1 up to 1,400 sq ft, 2 up to 2,200, 3 up to 3,200, 4 Estate up to 4,800, 5 Estate Plus up to 7,000; move up ONE size when bathrooms exceed 2/2.5/3.5/5/6.5 for sizes 1-5), "bathrooms": number or null, "cleaning_cadence": "monthly"|"biweekly"|"weekly"|null, "lawn_size": 1-3 or null, "lawn_cadence": same or null, "car_size": 1-3 or null}.
+- (prices and sizes are NOT yours to decide: the pricing engine computes them separately)
 - next_best_action: one short sentence: what Tidy should do next to help this person buy, using only what Tidy actually offers (monthly memberships, $50 founding credit, love-your-first-visit-or-free, 48-hour guarantee). Never suggest a one-time service, a trial, a discount or a phone call.
 Return JSON only.`;
 
@@ -85,8 +86,12 @@ export async function analyzeConversation(db: DB, apiKey: string, convId: string
   const lastCustomer = [...msgs].reverse().find((m: Msg) => m.sender_type === "customer")?.created_at ?? null;
   const lastTidy = [...msgs].reverse().find((m: Msg) => m.sender_type !== "customer")?.created_at ?? null;
   const lang = (msgs as Msg[]).some((m) => m.sender_type === "customer" && /[¿¡ñáéíóú]|\b(hola|gracias|casa|cuánto|quiero)\b/i.test(m.body)) ? "es" : "en";
+  const facts = await extractFacts(apiKey, transcript(msgs as Msg[]));
+  const q: Quote | null = facts ? engineQuote(facts) : null;
   const services = Array.isArray(out.services) ? (out.services as string[]).filter((s) => ["cleaning", "lawn", "car"].includes(s)) : [];
-  const quote = Number.isFinite(Number(out.quote_monthly_cents)) && Number(out.quote_monthly_cents) > 0 ? Math.round(Number(out.quote_monthly_cents)) : null;
+  // Engine price: the chosen plan total, else the lightest option of each sized service.
+  const engineMonthly = q ? (q.monthly_total ?? (q.lines.length ? q.lines.reduce((t, l) => t + l.options[0].monthly, 0) : null)) : null;
+  const quote = engineMonthly ? engineMonthly * 100 : null;
   const intentScore = Math.max(0, Math.min(100, Math.round(Number(out.intent_score) || 0)));
   const value = membershipValueCents(quote);
   const row = {
@@ -99,8 +104,8 @@ export async function analyzeConversation(db: DB, apiKey: string, convId: string
     home_size: typeof out.home_size === "string" ? out.home_size.slice(0, 120) : null,
     quote_monthly_cents: quote,
     membership_value_cents: value,
-    zip: typeof out.zip === "string" && /^\d{5}$/.test(out.zip) ? out.zip : null,
-    in_area: typeof out.in_area === "boolean" ? out.in_area : null,
+    zip: facts?.zip ?? (typeof out.zip === "string" && /^\d{5}$/.test(out.zip) ? out.zip : null),
+    in_area: q?.in_area ?? (typeof out.in_area === "boolean" ? out.in_area : null),
     stage: typeof out.stage === "string" ? out.stage : null,
     intent: typeof out.intent === "string" ? out.intent : null,
     intent_score: intentScore,
@@ -116,7 +121,7 @@ export async function analyzeConversation(db: DB, apiKey: string, convId: string
     priorities: Array.isArray(out.priorities) ? (out.priorities as string[]).map(String).slice(0, 4) : [],
     callback_requested: out.callback_requested === true,
     unanswered_question: typeof out.unanswered_question === "string" && out.unanswered_question.trim() ? out.unanswered_question.slice(0, 200) : null,
-    plan: typeof out.plan === "object" && out.plan ? out.plan : null,
+    plan: q ? { facts, lines: q.lines.map((l) => ({ service: l.service, size: l.size, size_name: l.size_name, estimated: l.size_estimated, cadence: l.cadence })), monthly_total: q.monthly_total, first_month: q.first_month, needs: q.needs, escalate: q.escalate } : null,
     first_inquiry_at: (msgs as Msg[]).find((m) => m.sender_type === "customer")?.created_at ?? null,
     source: await leadSource(db, conv.customer_phone_e164),
     last_customer_at: lastCustomer,
@@ -142,12 +147,25 @@ Second follow-up (72h): a different, softer angle and say this is the last check
 Do not add a sign-off (it is added at send time). Return JSON: {"body":"..."}`;
 
 export async function buildFollowup(db: DB, apiKey: string, row: SalesRow & { conversation_id: string }, kind: "24h" | "72h", canon: string) {
+  // canon is reassigned below to lead with the pricing engine's verified quote for this customer.
   const { data: msgs } = await db.from("support_messages").select("sender_type, body, created_at").eq("conversation_id", row.conversation_id).order("created_at", { ascending: true }).limit(40);
   const t = transcript((msgs ?? []) as Msg[]);
-  const r = row as SalesRow & { objections?: Objection[]; priorities?: string[]; plan?: Plan | null };
-  const link = bookingLink(row.zip, r.plan ?? null);
+  const r = row as SalesRow & { objections?: Objection[]; priorities?: string[]; plan?: { facts?: QuoteFacts | null } | null };
+  const q = r.plan?.facts ? engineQuote(r.plan.facts) : null;
+  if (q && (q.escalate.length || !q.lines.length)) return null;            // nothing verified to follow up with
+  const linkPlan: Plan | null = q ? {
+    services: q.lines.map((l) => l.service),
+    cleaning_size: q.lines.find((l) => l.service === "cleaning")?.size ?? null,
+    bathrooms: r.plan?.facts?.bathrooms ?? null,
+    cleaning_cadence: q.lines.find((l) => l.service === "cleaning")?.cadence ?? null,
+    lawn_size: q.lines.find((l) => l.service === "lawn")?.size ?? null,
+    lawn_cadence: q.lines.find((l) => l.service === "lawn")?.cadence ?? null,
+    car_size: q.lines.find((l) => l.service === "car")?.size ?? null,
+  } : null;
+  const link = bookingLink(row.zip, linkPlan);
+  canon = q ? `${quoteBrief(q)}\n\n${canon}` : canon;
   const priors = ((msgs ?? []) as Msg[]).filter((m) => m.sender_type !== "customer").map((m) => m.body);
-  const facts = JSON.stringify({ kind, name: row.customer_name, services: row.services, home_size: row.home_size, quote_monthly_cents: row.quote_monthly_cents, zip: row.zip, open_concerns: openObjections(r.objections), priorities: r.priorities ?? [], signals: row.buying_signals, prefilled_link: link, lang: row.lang });
+  const facts = JSON.stringify({ kind, name: row.customer_name, services: row.services, home_size: row.home_size, quote_monthly_cents: row.quote_monthly_cents, verified_quote: q ? quoteBrief(q) : null, zip: row.zip, open_concerns: openObjections(r.objections), priorities: r.priorities ?? [], signals: row.buying_signals, prefilled_link: link, lang: row.lang });
   let draft = "";
   for (let attempt = 0; attempt < 2 && !draft; attempt++) {
     const out = await modelJson(apiKey, "google/gemini-2.5-pro", `${FOLLOWUP}\n\nCANON PRICES:\n${canon}`, `FACTS: ${facts}\n\nPRIOR TIDY MESSAGES:\n${priors.slice(-6).join("\n---\n")}\n\nCONVERSATION:\n${t}`);
@@ -156,12 +174,13 @@ export async function buildFollowup(db: DB, apiKey: string, row: SalesRow & { co
   }
   if (!draft) return null;
   const history = ((msgs ?? []) as Msg[]).map((m) => ({ role: m.sender_type === "customer" ? "user" as const : "assistant" as const, content: m.body }));
-  let review = await reviewReply({ apiKey, history, draft, channel: "sms", canon });
+  const allowedAmounts = q?.allowed_amounts;
+  let review = await reviewReply({ apiKey, history, draft, channel: "sms", canon, allowedAmounts });
   if (review.blocked) {
     // One retry with the exact problems named, so a fixable word never costs the customer their follow-up.
     const out = await modelJson(apiKey, "google/gemini-2.5-pro", `${FOLLOWUP}\n\nCANON PRICES:\n${canon}`, `FIX THESE PROBLEMS IN THE DRAFT: ${review.issues.join("; ")}\nDRAFT: ${review.reply}\n\nFACTS: ${facts}\n\nCONVERSATION:\n${t}`);
     const b = typeof out?.body === "string" ? out.body.trim() : "";
-    if (b) review = await reviewReply({ apiKey, history, draft: b, channel: "sms", canon });
+    if (b) review = await reviewReply({ apiKey, history, draft: b, channel: "sms", canon, allowedAmounts });
   }
   if (repeatsPrior(review.reply, priors)) return { body: review.reply, review: { ...review, blocked: true, issues: [...review.issues, "repeats an earlier Tidy message"] } };
   return { body: review.reply, review };

@@ -107,3 +107,9 @@ describe("holidays, repeats, links, objections", () => {
     expect(k.costPerPayingMemberCents).toBeNull();
   });
 });
+
+describe("owner holds", () => {
+  it("a conversation the owner is handling gets no automated follow-up", () => {
+    expect(followupDue({ ...base, followup_stop_reason: "owner_handling" }, now, ctx)).toEqual({ skip: "owner_handling" });
+  });
+});
