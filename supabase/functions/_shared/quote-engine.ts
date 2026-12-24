@@ -48,6 +48,7 @@ const CADS: CanonCadence[] = ['monthly', 'biweekly', 'weekly'];
 
 export function quote(f: QuoteFacts): Quote {
   const needs: string[] = []; const escalate: string[] = []; const lines: Line[] = [];
+  let cleaningPending = false;   // size facts given but not enough to verify: no cleaning prices at all
   const zip = (f.zip ?? '').trim();
   const in_area = zip ? (SERVED_ZIPS as readonly string[]).includes(zip) : null;
   if (in_area === null) needs.push('service ZIP');
@@ -67,6 +68,8 @@ export function quote(f: QuoteFacts): Quote {
       else if (baths === null) needs.push('number of bathrooms');
     } else needs.push('approximate home size in sq ft (or bedrooms) and bathrooms');
     if (size === 'quote') { if (f.home_sqft) escalate.push('cleaning over Estate Plus limits: price confirmed at booking'); size = null; }
+    // Bathrooms decide the size (one size up past the band's limit): no verified price without them.
+    if (baths === null) { size = null; cleaningPending = true; }
     if (typeof size === 'number') {
       const c = f.cleaning_cadence ?? null;
       lines.push({ service: 'cleaning', size, size_name: CLEANING_NAMES[size], size_estimated: est, basis, cadence: c,
@@ -109,7 +112,7 @@ export function quote(f: QuoteFacts): Quote {
   // A service the customer hasn't sized yet may be shown as its full menu (to help them pick a size).
   if (svcs.has('lawn') && !lines.some((l) => l.service === 'lawn')) for (const s of [1, 2, 3] as CanonSize[]) for (const c of CADS) { allowed.add(BILLED_MONTHLY.lawn[s][c]); allowed.add(perVisit(BILLED_MONTHLY.lawn[s][c], c)); }
   if (svcs.has('car') && !lines.some((l) => l.service === 'car')) for (const s of [1, 2, 3] as CanonSize[]) allowed.add(SHINE_MONTHLY[s]);
-  if (svcs.has('cleaning') && !lines.some((l) => l.service === 'cleaning')) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
+  if (svcs.has('cleaning') && !cleaningPending && !lines.some((l) => l.service === 'cleaning')) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
   if (!svcs.size) { allowed.add(45); allowed.add(89); allowed.add(139); }               // "from" prices
   return { ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b) };
 }

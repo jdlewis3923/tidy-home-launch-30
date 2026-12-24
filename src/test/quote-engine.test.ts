@@ -23,6 +23,11 @@ describe("quote engine (checkout canon is the only source)", () => {
     const q = quote({ zip: "33156", services: ["cleaning"], home_sqft: 1200, bathrooms: 1 });
     expect(q.lines[0].options.map((o) => o.per_visit_approx)).toEqual([139, 118, 105]);
   });
+  it("never prices cleaning before bathrooms are known", () => {
+    const q = quote({ zip: "33183", services: ["cleaning"], home_sqft: 1800 });
+    expect(q.lines).toEqual([]);
+    expect(unverifiedAmounts("$189/month for once a month", q)).toEqual([189]);
+  });
   it("asks instead of estimating when facts are missing", () => {
     expect(quote({ zip: "33186", services: ["cleaning"], home_sqft: 2500 }).needs.join(" ")).toMatch(/bathrooms/);
     expect(quote({ services: ["cleaning"], home_sqft: 2500, bathrooms: 2 }).needs).toContain("service ZIP");
