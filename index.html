@@ -6,10 +6,8 @@
       try{var h=localStorage.getItem('tidy:hero-src');if(h&&/^https:\/\//.test(h)&&location.pathname==='/dashboard'&&innerWidth<768){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.href=h;l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}catch(e){}
     </script>
     <script>
-      // Motion v2 is staged: on for the Lovable preview, local builds and ?motion=v2 (remembered per tab); ?motion=off returns to v1.
-      // Production (jointidy.co) stays on v1 until the owner approves. See src/lib/motion-gate.ts.
-      (function(){var v='v1';try{var q=new URLSearchParams(location.search).get('motion');if(q==='off'){sessionStorage.removeItem('tidy:motion');sessionStorage.setItem('tidy:motion-off','1')}else if(q==='v2'||q==='preview'){sessionStorage.setItem('tidy:motion','v2');sessionStorage.removeItem('tidy:motion-off')}
-      if(sessionStorage.getItem('tidy:motion')==='v2'||(!sessionStorage.getItem('tidy:motion-off')&&/^(id-preview--|preview--)|^(localhost|127\.0\.0\.1)$/.test(location.hostname)))v='v2'}catch(e){}document.documentElement.setAttribute('data-motion',v)})();
+      // Motion v2 + service pages v2: published Dec 23 2026 (owner approved). ?motion=off returns a tab to v1 for comparison.
+      (function(){var v='v2';try{var q=new URLSearchParams(location.search).get('motion');if(q==='off')sessionStorage.setItem('tidy:motion-off','1');else if(q==='v2')sessionStorage.removeItem('tidy:motion-off');if(sessionStorage.getItem('tidy:motion-off'))v='v1'}catch(e){}document.documentElement.setAttribute('data-motion',v)})();
     </script>
     <meta charset="UTF-8" />
     <!-- The site has its own English/Español switch. Browser auto-translate (Chrome/Edge) rewrites text nodes React owns and crashes the page (removeChild NotFoundError), so it is turned off. -->

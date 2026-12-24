@@ -1,8 +1,4 @@
-/**
- * Motion v2 (Dec 2026 motion brief) ships dark: index.html sets <html data-motion="v2"> only on the
- * Lovable preview, local builds, or a tab opened with ?motion=v2. Production stays "v1" until the
- * owner approves; publishing v2 means making index.html default to "v2" — nothing else changes.
- */
+/** Motion v2 (Dec 2026 brief), published Dec 23 2026: index.html sets <html data-motion="v2"> unless a tab opted out with ?motion=off. */
 export function motionV2(): boolean {
   return typeof document !== 'undefined' && document.documentElement.dataset.motion === 'v2';
 }
