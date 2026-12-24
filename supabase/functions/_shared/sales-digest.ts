@@ -1,5 +1,5 @@
 // Sales desk lines for the owner's 9 AM / 9 PM report. Real customers only (tests excluded).
-import { objectionTally, OBJECTION_LABEL } from './sales-rules.ts';
+import { objectionTally, OBJECTION_LABEL, salesKpis, type Objection } from './sales-rules.ts';
 
 // deno-lint-ignore no-explicit-any
 type DB = any;
@@ -16,7 +16,7 @@ export async function salesDeskSections(db: DB, edition: 'today' | 'tonight') {
 
   const booked = all.filter((r: { booked: boolean }) => r.booked).length;
   const sales = all.filter((r: { stage: string }) => r.stage !== 'support');
-  const t = objectionTally(sales);
+  const t = objectionTally(sales.flatMap((r: { objections: Objection[] }) => (r.objections ?? []).map((o) => ({ objection_type: o.type, objection_source: o.source, objection_resolved: o.resolved }))));
   const fmt = (o: Record<string, number>) => Object.entries(o).map(([k, n]) => `${n} ${OBJECTION_LABEL[k] ?? k}`).join(', ') || 'none';
   const scored = all.filter((r: { quality: { overall?: number } | null }) => r.quality?.overall);
   const avg = scored.length ? (scored.reduce((s: number, r: { quality: { overall: number } }) => s + r.quality.overall, 0) / scored.length).toFixed(1) : null;
@@ -26,13 +26,47 @@ export async function salesDeskSections(db: DB, edition: 'today' | 'tonight') {
   ];
   sections.push({ title: 'Sales desk · last 24 hours', items });
 
+  // Where revenue is won or lost (last 30 days). Booked, activated and paid stay separate: a booking is not revenue.
+  try {
+    const since30 = new Date(Date.now() - 30 * 86400000).toISOString();
+    const [{ data: r30 }, { count: fuBooked }, { data: res }, { data: subs }, { data: spend }] = await Promise.all([
+      db.from('sales_conversations').select('in_area, stage, quote_monthly_cents, booked, explicit_decline, objections, first_inquiry_at, booked_at, followups_sent').eq('is_test', false).gte('created_at', since30).limit(1000),
+      db.from('sales_followups').select('*', { count: 'exact', head: true }).eq('led_to_booking', true).gte('created_at', since30),
+      db.from('reservations').select('id, src, subscription_id').eq('is_test_row', false).gte('created_at', since30).limit(2000),
+      db.from('subscriptions').select('id, card_confirmed_at, first_charge_at, monthly_total_cents, status').eq('is_test', false).limit(2000),
+      db.from('app_settings').select('value').eq('key', 'ad_spend').maybeSingle(),
+    ]);
+    const bySrc: Record<string, number> = {}; const subSrc = new Map<string, string>();
+    for (const r of res ?? []) { const k = r.src || 'direct'; bySrc[k] = (bySrc[k] ?? 0) + 1; if (r.subscription_id) subSrc.set(r.subscription_id, k); }
+    const k = salesKpis({
+      rows: (r30 ?? []) as never, followupBookings: fuBooked ?? 0, bookingsBySource: bySrc,
+      subs: (subs ?? []).map((x: { id: string; card_confirmed_at: string | null; first_charge_at: string | null; monthly_total_cents: number | null; status: string | null }) => ({ ...x, src: subSrc.get(x.id) ?? 'unknown' })),
+      spendCents: Number(spend?.value?.total_cents ?? 0),
+    });
+    const pct = (v: number | null) => (v === null ? '—' : `${v}%`);
+    const src = (o: Record<string, number>) => Object.entries(o).map(([a, n]) => `${a} ${n}`).join(', ') || 'none';
+    sections.push({ title: 'Revenue funnel · last 30 days', items: [
+      { text: `Qualified in-area leads: ${k.qualifiedLeads} · quote-to-booking ${pct(k.quoteToBookingPct)} (${k.bookedQuoted}/${k.quoted}) · objections resolved ${pct(k.objectionResolutionPct)} (${k.objections})` },
+      { text: `Follow-up-to-booking ${pct(k.followupToBookingPct)} (${k.followedUp} followed up) · median inquiry-to-booking ${k.medianHoursToBooking === null ? '—' : `${k.medianHoursToBooking} h`}` },
+      { text: `Bookings by source: ${src(k.bookingsBySource)} · first paid visits by source: ${src(k.paidBySource)}` },
+      { text: `Activated members (card confirmed): ${k.activatedMembers} · paid members (first charge done): ${k.paidMembers} · cost per paying member: ${k.costPerPayingMemberCents === null ? '— (no paid members yet)' : money(k.costPerPayingMemberCents)} on ${money(Number(spend?.value?.total_cents ?? 0))} ad spend${spend?.value?.through ? ` through ${spend.value.through}` : ''}` },
+      { text: `Pipeline MRR (open in-area quotes): ${money(k.pipelineMrrCents)} · activated MRR: ${money(k.activatedMrrCents)} · paid MRR: ${money(k.paidMrrCents)}` },
+    ] });
+  } catch (e) {
+    sections.push({ title: 'Revenue funnel · last 30 days', red: true, items: [{ text: `Funnel KPIs failed: ${(e as Error).message}` }] });
+  }
+
+  // Customers who asked for a call come first, separate from proactive follow-ups.
+  const asked = all.filter((r: { callback_requested: boolean; booked: boolean }) => r.callback_requested && !r.booked);
+  if (asked.length) sections.push({ title: 'Asked to speak with someone', red: true, items: asked.map((r: { customer_name: string | null; phone: string | null; unanswered_question: string | null }) => ({ text: `${r.customer_name ?? 'Customer'} …${(r.phone ?? '').slice(-4)}${r.unanswered_question ? ` · their question: ${r.unanswered_question}` : ''}` })) });
+
   // Missed opportunities with the fix (nightly scoring).
   const missed = scored.filter((r: { missed_opportunity: string | null; booked: boolean }) => r.missed_opportunity && !r.booked).slice(0, 4);
   if (missed.length) sections.push({ title: 'Missed sales opportunities', items: missed.map((r: { customer_name: string | null; phone: string | null; missed_opportunity: string; recommendation: string | null; quality: { overall: number } }) => ({ text: `${r.customer_name ?? `…${(r.phone ?? '').slice(-4)}`} (${r.quality.overall}/5): ${r.missed_opportunity}${r.recommendation ? ` Fix: ${r.recommendation}` : ''}` })) });
 
   // Callback priority: buying intent x membership value, open sales only.
-  const cb = sales.filter((r: { booked: boolean; explicit_decline: boolean; in_area: boolean | null; callback_priority: number | null }) => !r.booked && !r.explicit_decline && r.in_area !== false && (r.callback_priority ?? 0) >= 40).slice(0, 5);
-  if (cb.length) sections.push({ title: 'Highest-value open leads (call priority)', items: cb.map((r: { customer_name: string | null; phone: string | null; services: string[]; home_size: string | null; quote_monthly_cents: number | null; membership_value_cents: number | null; intent: string | null; callback_priority: number; analysis: { next_best_action?: string } | null }) => ({ text: `${r.customer_name ?? 'Customer'} …${(r.phone ?? '').slice(-4)} · ${r.services.join(' + ') || '?'}${r.home_size ? ` · ${r.home_size}` : ''} · quoted ${money(r.quote_monthly_cents)}/mo (~${money(r.membership_value_cents)}/yr) · intent ${r.intent} · priority ${r.callback_priority}${r.analysis?.next_best_action ? ` · Next: ${r.analysis.next_best_action}` : ''}` })) });
+  const cb = sales.filter((r: { booked: boolean; explicit_decline: boolean; in_area: boolean | null; callback_priority: number | null; callback_requested: boolean }) => !r.booked && !r.explicit_decline && !r.callback_requested && r.in_area !== false && (r.callback_priority ?? 0) >= 40).slice(0, 5);
+  if (cb.length) sections.push({ title: 'Highest-value open leads (not requested; call priority)', items: cb.map((r: { customer_name: string | null; phone: string | null; services: string[]; home_size: string | null; quote_monthly_cents: number | null; membership_value_cents: number | null; intent: string | null; callback_priority: number; analysis: { next_best_action?: string } | null }) => ({ text: `${r.customer_name ?? 'Customer'} …${(r.phone ?? '').slice(-4)} · ${r.services.join(' + ') || '?'}${r.home_size ? ` · ${r.home_size}` : ''} · quoted ${money(r.quote_monthly_cents)}/mo (~${money(r.membership_value_cents)}/yr) · intent ${r.intent} · priority ${r.callback_priority}${r.analysis?.next_best_action ? ` · Next: ${r.analysis.next_best_action}` : ''}` })) });
 
   // Out-of-area demand (ZIP, services, value); waitlist only with their yes.
   const ooa = all.filter((r: { in_area: boolean | null; zip: string | null }) => r.in_area === false);

@@ -23,7 +23,7 @@ const RUBRIC = `You review a reply that Tidy Home Concierge's automated assistan
 
 STEP 1 — Diagnose the customer's latest message. objection is one of:
 none (just a question), price (genuinely outside budget), value (doesn't see what they get), billing_confusion (misreads how billing works, e.g. thinks the monthly price is charged every visit), service_mismatch (wants something Tidy isn't: one-time, outside-only, etc.), trust (unsure about a company in their home), timing (when can you come), other.
-If the customer pushes back on price or says "never mind" / "too much" and has not yet said WHY, the correct reply contains NO dollar amounts at all: acknowledge, then ask one short diagnosing question (was the monthly cost higher than expected, or were they looking for a different type of service?).
+If the customer pushes back on price or says "never mind" / "too much" and has not yet said WHY, the correct reply contains NO dollar amounts at all: acknowledge, then ask one short diagnosing question that does not invite negotiation (e.g. occasional cleaning or someone to consistently take care of their home?).
 
 STEP 2 — Check the draft. It FAILS if any is true:
 - It doesn't answer the customer's exact question first.
@@ -34,6 +34,11 @@ STEP 2 — Check the draft. It FAILS if any is true:
 - It invents a discount, custom price, or negotiates. Prices are fixed.
 - Tone: must be friendly, high-energy, and clearly Tidy's automated customer care system — not a person, not stiff.
 - Wrong language (reply in the customer's language; Miami Latin Spanish: "grama", "contratar").
+- It sounds like an advertisement instead of a continuation of this conversation (slogans, hype openers like "Ready to enjoy...?").
+- It repeats a pitch, offer or sentence Tidy already sent in this conversation, or asks for something Tidy already has.
+- It mentions the $50 credit without the first-month charge, or blurs monthly billing with visit frequency.
+- It applies the wrong size: a home with more bathrooms than its size includes moves up one size (see CANON PRICES).
+- It claims a booking is confirmed or scheduled.
 - Do not add or remove a sign-off; the signature is added at send time.
 
 STEP 3 — If it fails, write the corrected reply (same language, same facts, keep it short). If it passes, return it unchanged.

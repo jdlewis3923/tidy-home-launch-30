@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { followupDue, objectionTally, callbackPriority, recoveryText, type SalesRow } from "../../supabase/functions/_shared/sales-rules";
+import { followupDue, objectionTally, callbackPriority, recoveryText, isHoliday, repeatsPrior, bookingLink, openObjections, salesKpis, type SalesRow } from "../../supabase/functions/_shared/sales-rules";
 import { lintReply } from "../../supabase/functions/_shared/reply-lint";
 
 const now = new Date("2026-12-26T15:00:00Z");
@@ -53,12 +53,57 @@ describe("callbackPriority", () => {
 });
 
 describe("recoveryText", () => {
-  it("restates saved selections and passes the reply lint (EN + ES)", () => {
-    const en = recoveryText({ first_name: "Ana Diaz", lang: "en", zip: "33183", selections: { services: ["cleaning", "lawn"], price_cents: 18400 } });
-    expect(en).toContain("house cleaning and lawn care in 33183, $184/month");
+  it("uses the approved wording and passes the lint (EN + ES)", () => {
+    const en = recoveryText({ first_name: "Ana Diaz", lang: "en", selections: { services: ["cleaning", "lawn"], price_cents: 18400 } })!;
+    expect(en).toBe("Hi Ana, we noticed your Tidy booking wasn't completed. Your selected plan and price have been saved, and nothing was charged. If you'd like, we can help you complete your booking right here by text.");
     expect(lintReply(en, "sms")).toEqual([]);
-    const es = recoveryText({ first_name: "Ana", lang: "es", zip: "33183", selections: { services: ["cleaning"], price_cents: 18900 } });
-    expect(es).toContain("$189 al mes");
+    const es = recoveryText({ first_name: "Ana", lang: "es", selections: { services: ["cleaning"], price_cents: 18900 } })!;
+    expect(es.startsWith("Hola, Ana. Notamos que no se completó tu solicitud con Tidy.")).toBe(true);
     expect(lintReply(es, "sms")).toEqual([]);
+  });
+  it("sends nothing unless the saved selections are verified", () => {
+    expect(recoveryText({ first_name: "Ana", lang: "en", selections: { services: [], price_cents: 18900 } })).toBeNull();
+    expect(recoveryText({ first_name: "Ana", lang: "en", selections: { services: ["cleaning"], price_cents: null } })).toBeNull();
+  });
+});
+
+describe("holidays, repeats, links, objections", () => {
+  it("defers on holidays", () => {
+    expect(isHoliday("2026-12-24")).toBe(true);
+    expect(isHoliday("2026-12-25")).toBe(true);
+    expect(isHoliday("2026-11-26")).toBe(true);
+    expect(isHoliday("2026-12-26")).toBe(false);
+    expect(followupDue(base, now, { ...ctx, holiday: true })).toEqual({ skip: "holiday" });
+  });
+  it("catches a repeated pitch", () => {
+    const prior = "Your cleaning plan for 2,500 sq ft covers all five bedrooms and four bathrooms for $425 al mes";
+    expect(repeatsPrior("Your cleaning plan for 2,500 sq ft covers all five bedrooms and four bathrooms for $425/month!", [prior])).toBe(true);
+    expect(repeatsPrior("Hi Ileana, any questions about how the first visit works or what is included each time?", [prior])).toBe(false);
+  });
+  it("builds a prefilled booking link only for in-area plans", () => {
+    expect(bookingLink("33186", { services: ["cleaning"], cleaning_size: 4, bathrooms: 4, cleaning_cadence: "monthly" })).toBe("https://jointidy.co/founding?zip=33186&svc=c&cad=c:monthly&cs=4&cb=4&src=sales-desk");
+    expect(bookingLink("33101", { services: ["cleaning"], cleaning_size: 2 })).toBeNull();
+  });
+  it("drops resolved objections", () => {
+    expect(openObjections([{ type: "trust", source: "stated", resolved: true }, { type: "price", source: "stated", resolved: false }])).toEqual([{ type: "price", source: "stated", resolved: false }]);
+  });
+  it("keeps booked, activated and paid separate", () => {
+    const k = salesKpis({
+      rows: [
+        { in_area: true, stage: "quoted", quote_monthly_cents: 27900, booked: false, explicit_decline: false, objections: [], first_inquiry_at: null, booked_at: null, followups_sent: 1 },
+        { in_area: true, stage: "booked", quote_monthly_cents: 18900, booked: true, explicit_decline: false, objections: [{ type: "price", source: "stated", resolved: true }], first_inquiry_at: "2026-12-20T10:00:00Z", booked_at: "2026-12-21T10:00:00Z", followups_sent: 0 },
+        { in_area: false, stage: "out_of_area", quote_monthly_cents: null, booked: false, explicit_decline: false, objections: [], first_inquiry_at: null, booked_at: null, followups_sent: 0 },
+      ],
+      followupBookings: 0, bookingsBySource: { meta_lead_form: 1 }, spendCents: 9087,
+      subs: [{ card_confirmed_at: "x", first_charge_at: null, monthly_total_cents: 18900, status: "trialing", src: "meta_lead_form" }],
+    });
+    expect(k.qualifiedLeads).toBe(2);
+    expect(k.quoteToBookingPct).toBe(50);
+    expect(k.objectionResolutionPct).toBe(100);
+    expect(k.medianHoursToBooking).toBe(24);
+    expect(k.pipelineMrrCents).toBe(27900);
+    expect(k.activatedMembers).toBe(1);
+    expect(k.paidMembers).toBe(0);
+    expect(k.costPerPayingMemberCents).toBeNull();
   });
 });

@@ -52,6 +52,6 @@ export function diagnoseReply(lastCustomerMsg: string, name?: string | null): st
   const n = (name || "").trim().split(/\s+/)[0];
   const es = /[¿¡ñáéíóú]|\b(caro|mucho|dinero|presupuesto|gracias|olv[ií]dalo|demasiado)\b/i.test(lastCustomerMsg || "");
   return es
-    ? `Te entendemos totalmente${n ? ", " + n : ""}. Cada presupuesto es distinto. ¿El costo mensual fue más alto de lo que esperabas, o buscabas otro tipo de servicio de limpieza? Queremos ver qué tiene más sentido para tu hogar.`
-    : `We completely understand${n ? ", " + n : ""}. Everyone has a different budget. Was the monthly cost higher than you expected, or were you looking for a different type of cleaning service? We'd love to see what makes the most sense for your home.`;
+    ? `Te entendemos${n ? ", " + n : ""}. Encontrar el servicio adecuado a un precio con el que te sientas cómodo es importante. ¿Buscabas una limpieza ocasional o a alguien que cuide tu hogar de forma constante? Con gusto te ayudamos a encontrar la opción adecuada.`
+    : `We understand${n ? ", " + n : ""}. Finding the right service at a price you're comfortable with is important. Were you looking for occasional cleaning or someone to consistently take care of your home? We'd be happy to help you find the right fit.`;
 }

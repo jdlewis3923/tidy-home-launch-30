@@ -11,7 +11,7 @@ import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { vendorFetch } from '../_shared/http.ts';
 import { analyzeConversation, buildFollowup, scoreConversation, weeklyLearning } from '../_shared/sales-desk.ts';
-import { followupDue, recoveryText, type SalesRow } from '../_shared/sales-rules.ts';
+import { followupDue, isHoliday, recoveryText, type SalesRow } from '../_shared/sales-rules.ts';
 import { lintReply } from '../_shared/reply-lint.ts';
 import { PRICE_CANON } from '../_shared/support-assistant.ts';
 
@@ -50,7 +50,11 @@ async function markBookings(db: DB) {
     if (d.length !== 10) continue;
     const { data: res } = await db.from('reservations').select('id, phone, created_at').gte('created_at', r.created_at).eq('is_test_row', false).ilike('phone', `%${d.slice(-7)}`).limit(5);
     const hit = (res ?? []).find((x: { phone: string }) => digits(x.phone) === d);
-    if (hit) { await db.from('sales_conversations').update({ booked: true, booked_reservation_id: hit.id, stage: 'booked', updated_at: new Date().toISOString() }).eq('conversation_id', r.conversation_id); n++; }
+    if (hit) {
+      await db.from('sales_conversations').update({ booked: true, booked_reservation_id: hit.id, booked_at: hit.created_at, stage: 'booked', updated_at: new Date().toISOString() }).eq('conversation_id', r.conversation_id);
+      await db.from('sales_followups').update({ led_to_booking: true }).eq('conversation_id', r.conversation_id).eq('status', 'sent').lte('sent_at', hit.created_at);
+      n++;
+    }
   }
   return n;
 }
@@ -86,6 +90,7 @@ async function followups(db: DB, send: boolean, only?: string, force = false) {
       smsStopped: (contact ?? []).some((c: { sms_stopped: boolean }) => c.sms_stopped),
       recentOtherText: (recent ?? []).length > 0,
       escalated: conv?.status === 'escalated',
+      holiday: isHoliday(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })),
     });
     if ('skip' in due && force && only) {
       // Preview only (owner review): show what the next follow-up would say, ignoring timing. Never sends or stores.
@@ -121,8 +126,10 @@ async function followups(db: DB, send: boolean, only?: string, force = false) {
 }
 
 /** Booking errors: open recovery tasks -> owner task + (when switched on) a text restating their saved selections. */
-async function recoveries(db: DB, send: boolean) {
-  const { data: rows } = await db.from('sales_recoveries').select('*').in('status', ['open', 'preview']).lte('created_at', new Date(Date.now() - 10 * 60000).toISOString()).gte('created_at', new Date(Date.now() - 3 * 86400000).toISOString()).limit(20);
+async function recoveries(db: DB, send: boolean, onlyId?: string) {
+  let q = db.from('sales_recoveries').select('*').in('status', ['open', 'preview']).lte('created_at', new Date(Date.now() - 3 * 60000).toISOString()).gte('created_at', new Date(Date.now() - 3 * 86400000).toISOString());
+  if (onlyId) q = db.from('sales_recoveries').select('*').eq('id', onlyId).in('status', ['open', 'preview']);
+  const { data: rows } = await q.limit(20);
   const out: Record<string, unknown>[] = [];
   for (const r of rows ?? []) {
     // Recovered on their own? (the booking went through later in the same session, or a reservation with that phone exists)
@@ -135,19 +142,19 @@ async function recoveries(db: DB, send: boolean) {
     const body = recoveryText(r);
     if (r.status === 'open') {
       await db.from('admin_alerts').insert({
-        alert_type: 'sales_booking_recovery', title: 'A booking failed — recovery task',
+        alert_type: 'sales_booking_recovery', tier: 'urgent', title: 'A booking failed — recovery task',
         body: `${r.first_name ?? 'Customer'} (${r.zip ?? '?'}) tried to book ${(r.selections?.services ?? []).join(' + ') || 'a plan'}${r.selections?.price_cents ? ` at $${Math.round(r.selections.price_cents / 100)}/month` : ''}. Error: ${r.failure || 'unknown'}.`,
         context: { recovery_id: r.id, session_id: r.session_id, is_test: r.is_test },
       }).then(() => {}, () => {});
     }
-    const canText = !!r.phone && r.selections?.sms_consent === true && lintReply(body, 'sms').length === 0;
+    const canText = !!body && !!r.phone && r.selections?.sms_consent === true && lintReply(body, 'sms').length === 0;
     if (send && canText && !r.is_test) {
       const e164 = r.phone.startsWith('+') ? r.phone : `+1${d}`;
-      const s = await sendSms(e164, body, `sales-recover:${r.id}`, 'sales_booking_recovery');
+      const s = await sendSms(e164, body!, `sales-recover:${r.id}`, 'sales_booking_recovery');
       if (s.status === 'sent' || s.status === 'queued') {
         // Start a text conversation so YES lands with the assistant, which sees the saved selections in context.
         const { data: conv } = await db.from('support_conversations').insert({ channel: 'sms', customer_phone_e164: e164, customer_name: r.first_name, status: 'open', last_message_at: new Date().toISOString() }).select('id').single();
-        if (conv?.id) await db.from('support_messages').insert({ conversation_id: conv.id, direction: 'outbound', sender_type: 'ai', body, twilio_sid: s.sid });
+        if (conv?.id) await db.from('support_messages').insert({ conversation_id: conv.id, direction: 'outbound', sender_type: 'ai', body: body!, twilio_sid: s.sid });
         // Never stack the founding recovery sequence on top.
         if (r.lead_id) await db.from('sms_outbox').update({ status: 'canceled', last_error: 'sales_desk_recovery_sent', updated_at: new Date().toISOString() }).like('idempotency_key', `recover-%:${r.lead_id}`).eq('status', 'queued');
         await db.from('sales_recoveries').update({ status: 'texted', body, sms_key: `sales-recover:${r.id}`, updated_at: new Date().toISOString() }).eq('id', r.id);
@@ -158,6 +165,26 @@ async function recoveries(db: DB, send: boolean) {
     out.push({ id: r.id, status: 'preview', can_text: canText });
   }
   return out;
+}
+
+/** Owner alerts that cannot wait: a customer asked for a call, or a customer question has gone unanswered. */
+async function escalations(db: DB) {
+  const { data: rows } = await db.from('sales_conversations').select('conversation_id, phone, customer_name, callback_requested, unanswered_question, last_customer_at, last_tidy_at, alerted_at, is_test').eq('is_test', false).gte('last_customer_at', new Date(Date.now() - 86400000).toISOString()).limit(100);
+  let n = 0;
+  for (const r of rows ?? []) {
+    if (r.alerted_at && Date.parse(r.alerted_at) >= Date.parse(r.last_customer_at)) continue;
+    const waitingMin = r.last_tidy_at && Date.parse(r.last_tidy_at) >= Date.parse(r.last_customer_at) ? 0 : (Date.now() - Date.parse(r.last_customer_at)) / 60000;
+    const why = r.callback_requested ? 'asked to speak with someone' : waitingMin >= 15 ? `has waited ${Math.round(waitingMin)} min with no answer` : r.unanswered_question ? `question not answered: "${r.unanswered_question}"` : null;
+    if (!why) continue;
+    await db.from('admin_alerts').insert({
+      alert_type: 'sales_customer_waiting', tier: 'urgent', title: `Customer ${why}`,
+      body: `${r.customer_name ?? 'Customer'} …${(r.phone ?? '').slice(-4)} ${why}.${r.unanswered_question ? ` Their question: ${r.unanswered_question}` : ''}`,
+      context: { conversation_id: r.conversation_id, is_test: false },
+    }).then(() => {}, () => {});
+    await db.from('sales_conversations').update({ alerted_at: new Date().toISOString() }).eq('conversation_id', r.conversation_id);
+    n++;
+  }
+  return n;
 }
 
 async function nightly(db: DB) {
@@ -189,7 +216,13 @@ Deno.serve(withCronCompletion(async (req) => {
       const booked = await markBookings(db);
       const fu = await followups(db, cfg.followupsSend && !dry);
       const rec = await recoveries(db, cfg.recoverySend && !dry);
-      return json({ ok: true, analyzed, booked, followups: fu.length, recoveries: rec.length });
+      const alerts = dry ? 0 : await escalations(db);
+      return json({ ok: true, analyzed, booked, followups: fu.length, recoveries: rec.length, alerts });
+    }
+    if (mode === 'recover') {
+      // Give the page's own retry ~90 s to succeed, then work this booking error right away.
+      await new Promise((r) => setTimeout(r, 90_000));
+      return json({ ok: true, out: await recoveries(db, cfg.recoverySend && !dry, String(body.id)) });
     }
     if (mode === 'analyze') return json({ ok: true, row: await analyzeConversation(db, AI, String(body.conversation_id)) });
     if (mode === 'preview_followup') return json({ ok: true, out: await followups(db, false, String(body.conversation_id), body.force === true) });

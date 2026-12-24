@@ -7,7 +7,7 @@
 // Pure rules live in sales-rules.ts (tested); this file does the model calls and database writes.
 import { vendorFetch } from "./http.ts";
 import { reviewReply } from "./reply-review.ts";
-import { callbackPriority, followupDue, membershipValueCents, type SalesRow } from "./sales-rules.ts";
+import { bookingLink, callbackPriority, followupDue, membershipValueCents, openObjections, repeatsPrior, type Objection, type Plan, type SalesRow } from "./sales-rules.ts";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 // deno-lint-ignore no-explicit-any
@@ -39,6 +39,14 @@ async function isTestPhone(db: DB, phone: string | null): Promise<boolean> {
   return (data ?? []).some((c: { is_test: boolean }) => c.is_test);
 }
 
+async function leadSource(db: DB, phone: string | null): Promise<string | null> {
+  if (!phone) return null;
+  const d = phone.replace(/\D/g, "").slice(-10);
+  const { data } = await db.from("leads").select("source, phone").ilike("phone", `%${d.slice(-7)}`).order("created_at", { ascending: true }).limit(5);
+  const hit = (data ?? []).find((l: { phone: string }) => (l.phone ?? "").replace(/\D/g, "").slice(-10) === d);
+  return hit?.source ?? "sms_inbound";
+}
+
 export function transcript(msgs: Msg[], max = 30): string {
   return msgs.slice(-max).map((m) => `${m.sender_type === "customer" ? "CUSTOMER" : "TIDY"} [${m.created_at.slice(0, 16)}]: ${m.body}`).join("\n");
 }
@@ -58,6 +66,11 @@ Fields:
 - objection_resolved: true if the customer's later messages show the concern was addressed, false if still open, null if none.
 - explicit_decline: true ONLY for a clear final no: "not interested", "no thanks", "stop", "found someone else", "please don't contact me". "Too much money", "never mind, that's expensive", "es mucho" after a price is a PRICE objection (stated), NOT a decline: explicit_decline false.
 - waitlist_requested: true if out of area and they asked or agreed to hear when Tidy comes to their ZIP. waitlist_consent: true only if they explicitly agreed (said yes or gave an email for it).
+- objections: EVERY objection in the conversation, in order: [{"type": one of the objection types, "source": "stated"|"inferred", "resolved": true|false}]. [] if none. Silence is never an objection.
+- priorities: up to 4 short phrases for what matters to this customer in their own terms (e.g. "trust: who enters the home", "budget", "has a dog", "interior only", "4 bathrooms"). [] if none.
+- callback_requested: true only if the customer explicitly asked for a phone call or to speak with a person.
+- unanswered_question: the customer's latest question Tidy has NOT answered yet (short), else null.
+- plan: {"services": [...], "cleaning_size": 1-5 or null (Size 1 up to 1,400 sq ft, 2 up to 2,200, 3 up to 3,200, 4 Estate up to 4,800, 5 Estate Plus up to 7,000; move up ONE size when bathrooms exceed 2/2.5/3.5/5/6.5 for sizes 1-5), "bathrooms": number or null, "cleaning_cadence": "monthly"|"biweekly"|"weekly"|null, "lawn_size": 1-3 or null, "lawn_cadence": same or null, "car_size": 1-3 or null}.
 - next_best_action: one short sentence: what Tidy should do next to help this person buy, using only what Tidy actually offers (monthly memberships, $50 founding credit, love-your-first-visit-or-free, 48-hour guarantee). Never suggest a one-time service, a trial, a discount or a phone call.
 Return JSON only.`;
 
@@ -99,6 +112,13 @@ export async function analyzeConversation(db: DB, apiKey: string, convId: string
     waitlist_requested: out.waitlist_requested === true,
     waitlist_consent: out.waitlist_consent === true,
     callback_priority: callbackPriority(intentScore, value),
+    objections: Array.isArray(out.objections) ? (out.objections as Objection[]).filter((o) => o && typeof o.type === "string").map((o) => ({ type: o.type, source: o.source === "inferred" ? "inferred" : "stated", resolved: o.resolved === true })).slice(0, 6) : [],
+    priorities: Array.isArray(out.priorities) ? (out.priorities as string[]).map(String).slice(0, 4) : [],
+    callback_requested: out.callback_requested === true,
+    unanswered_question: typeof out.unanswered_question === "string" && out.unanswered_question.trim() ? out.unanswered_question.slice(0, 200) : null,
+    plan: typeof out.plan === "object" && out.plan ? out.plan : null,
+    first_inquiry_at: (msgs as Msg[]).find((m) => m.sender_type === "customer")?.created_at ?? null,
+    source: await leadSource(db, conv.customer_phone_e164),
     last_customer_at: lastCustomer,
     last_tidy_at: lastTidy,
     analysis: { next_best_action: out.next_best_action ?? null },
@@ -111,23 +131,33 @@ export async function analyzeConversation(db: DB, apiKey: string, convId: string
   return row;
 }
 
-const FOLLOWUP = `You write ONE follow-up text from Tidy Customer Care (Tidy Home Concierge's automated customer care system) to a customer who went quiet after talking with Tidy.
-Make it personal: name their exact service, home/lawn size and the plan they were quoted, and speak to THEIR concern (if they had one). Lead with the value that answers that concern, not with the price.
-Rules: under 300 characters; friendly, upbeat, confident, clearly Tidy's automated customer care (never a person, no emoji); same language as the customer (Miami Latin Spanish: "grama", "contratar", tú).
-Give one clear, easy next step (reply YES to set it up, or answer one short question). No pressure, no fake urgency, no discounts beyond the $50 founding credit, never promise a date or time.
-Every plan price must have "/month" or "al mes" right after it. If they pushed back on price without saying why, do not repeat prices; ask what would make it work.
-Second follow-up (72h): a different angle from the first, softer, and say this is the last check-in.
+const FOLLOWUP = `You write ONE follow-up text from Tidy Customer Care (Tidy Home Concierge's automated customer care system) to a customer who went quiet. Tidy sounds like an established national brand with genuine warmth: the customer should feel assisted, not pursued.
+It must read as a continuation of THIS conversation, never an advertisement: no slogans, no hype openers ("Ready to enjoy...?"). Open by name, plainly (e.g. "Hi Ileana," / "Hola, Ileana.").
+Personalize: name their exact service and plan, and speak to their OPEN concerns and PRIORITIES only (resolved concerns never come back). Lead with what answers their concern.
+Make the commitment unmistakable: monthly price with "/month" or "al mes", and if the $50 founding credit is mentioned, the first-month total too (e.g. "$279/month, $229 your first month"); $0 today and no card needed to book.
+Give one easy next step: book right here by text (reply YES) or their prefilled link if provided. No urgency, no scarcity, no discounts beyond the $50 founding credit, never a date or time, never claim anything is booked.
+If they pushed back on price without saying why: no prices at all; ask whether they wanted occasional cleaning or someone to consistently take care of their home.
+Never repeat a sentence or pitch Tidy already sent (see PRIOR TIDY MESSAGES). Same language as the customer (Miami Latin Spanish: "grama", "contratar", tú). Under 320 characters.
+Second follow-up (72h): a different, softer angle and say this is the last check-in.
 Do not add a sign-off (it is added at send time). Return JSON: {"body":"..."}`;
 
 export async function buildFollowup(db: DB, apiKey: string, row: SalesRow & { conversation_id: string }, kind: "24h" | "72h", canon: string) {
   const { data: msgs } = await db.from("support_messages").select("sender_type, body, created_at").eq("conversation_id", row.conversation_id).order("created_at", { ascending: true }).limit(40);
   const t = transcript((msgs ?? []) as Msg[]);
-  const facts = JSON.stringify({ kind, name: row.customer_name, services: row.services, home_size: row.home_size, quote_monthly_cents: row.quote_monthly_cents, zip: row.zip, objection: row.objection_type, objection_source: row.objection_source, signals: row.buying_signals, lang: row.lang });
-  const out = await modelJson(apiKey, "google/gemini-2.5-pro", `${FOLLOWUP}\n\nCANON PRICES:\n${canon}`, `FACTS: ${facts}\n\nCONVERSATION:\n${t}`);
-  const draft = typeof out?.body === "string" ? out.body.trim() : "";
+  const r = row as SalesRow & { objections?: Objection[]; priorities?: string[]; plan?: Plan | null };
+  const link = bookingLink(row.zip, r.plan ?? null);
+  const priors = ((msgs ?? []) as Msg[]).filter((m) => m.sender_type !== "customer").map((m) => m.body);
+  const facts = JSON.stringify({ kind, name: row.customer_name, services: row.services, home_size: row.home_size, quote_monthly_cents: row.quote_monthly_cents, zip: row.zip, open_concerns: openObjections(r.objections), priorities: r.priorities ?? [], signals: row.buying_signals, prefilled_link: link, lang: row.lang });
+  let draft = "";
+  for (let attempt = 0; attempt < 2 && !draft; attempt++) {
+    const out = await modelJson(apiKey, "google/gemini-2.5-pro", `${FOLLOWUP}\n\nCANON PRICES:\n${canon}`, `FACTS: ${facts}\n\nPRIOR TIDY MESSAGES:\n${priors.slice(-6).join("\n---\n")}\n\nCONVERSATION:\n${t}`);
+    const b = typeof out?.body === "string" ? out.body.trim() : "";
+    if (b && !repeatsPrior(b, priors)) draft = b;
+  }
   if (!draft) return null;
   const history = ((msgs ?? []) as Msg[]).map((m) => ({ role: m.sender_type === "customer" ? "user" as const : "assistant" as const, content: m.body }));
   const review = await reviewReply({ apiKey, history, draft, channel: "sms", canon });
+  if (repeatsPrior(review.reply, priors)) return { body: review.reply, review: { ...review, blocked: true, issues: [...review.issues, "repeats an earlier Tidy message"] } };
   return { body: review.reply, review };
 }
 
