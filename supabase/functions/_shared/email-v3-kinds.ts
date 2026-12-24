@@ -170,7 +170,9 @@ export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
       heroHtml = heroFor('10', lang, L('How did we do?', '¿Cómo nos fue?'));
       body = text(L('Your feedback helps us deliver the experience you deserve, every time. How did we do?', 'Tu opinión nos ayuda a darte el servicio que mereces en cada visita. ¿Cómo nos fue?')) +
         stars(links.length ? links : [1, 2, 3, 4, 5].map(() => url), L('Needs improvement', 'Debe mejorar'), L('Excellent', 'Excelente')) +
-        btn('Rate my visit', 'Calificar mi visita', links[4] || url);
+        // The button opens the star picker; it must never record a rating by itself (a 5-star link here inflated
+        // ratings and skipped the low-rating hold on the first charge).
+        btn('Rate my visit', 'Calificar mi visita', (links[0] ?? url).replace(/([?&])s=\d(&|$)/, (_m, a, b) => (b ? a : '')));
       break;
     }
     case '11a':

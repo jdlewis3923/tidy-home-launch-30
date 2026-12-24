@@ -7,6 +7,7 @@ import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import { stripeSecretKeyFor, stripeModeConflictFor, type StripeMode } from './stripe-mode.ts';
 import { writeAlert } from './alerts.ts';
 import { deferredTrialEnd, firstChargeDecision, readDeferred, trialNeedsExtension } from './deferred-charge.ts';
+import { correctionDecision, findCorrection, type PriceCorrection } from './price-correction.ts';
 
 const clients = new Map<StripeMode, Stripe | null>();
 function stripeFor(mode: StripeMode): Stripe | null {
@@ -70,7 +71,44 @@ export async function runFirstCharges(admin: any, now = new Date(), dryRun = fal
         // deno-lint-ignore no-explicit-any
         const params: any = { trial_end: 'now', proration_behavior: 'none' };
         if (d.coupon) params.discounts = [{ coupon: d.coupon }];
-        await stripe.subscriptions.update(sub.id, params, { idempotencyKey: `first-charge:${sub.id}` });
+        let usedCorrection: { all: PriceCorrection[]; id: string } | null = null;
+        // Owner-approved pricing correction (e.g. a quote error Tidy honors): the first month is exactly the approved
+        // amount. Its one-time coupon replaces the founding coupon (the approved amount already includes it).
+        const { data: pcRow } = await admin.from('app_settings').select('value').eq('key', 'pricing_corrections').maybeSingle();
+        const corrections = (Array.isArray(pcRow?.value) ? pcRow.value : []) as PriceCorrection[];
+        if (corrections.some((c) => c.status === 'active')) {
+          const [{ data: res }, authUser] = await Promise.all([
+            admin.from('reservations').select('phone,email').eq('user_id', s.user_id).limit(10),
+            admin.auth.admin.getUserById(s.user_id).then((r: { data: { user: { email?: string; phone?: string } | null } }) => r.data?.user ?? null).catch(() => null),
+          ]);
+          const pc = findCorrection(corrections, {
+            phones: [...(res ?? []).map((r: { phone: string | null }) => r.phone), authUser?.phone ?? null],
+            emails: [...(res ?? []).map((r: { email: string | null }) => r.email), authUser?.email ?? null],
+          });
+          if (pc) {
+            // deno-lint-ignore no-explicit-any
+            const planSubtotal = (sub.items?.data ?? []).reduce((t: number, it: any) => t + (it.price?.unit_amount ?? 0) * (it.quantity ?? 1), 0);
+            const verdict = correctionDecision(pc, planSubtotal);
+            if (verdict.action === 'hold') {
+              await admin.from('subscriptions').update({ first_charge_hold: 'price_correction_review' }).eq('id', s.id);
+              await writeAlert(admin, { level: 'action', category: 'money', tier: 'urgent', title: 'First charge held: approved price correction',
+                body: `This member has an approved first-month price of $${pc.first_month_cents / 100}, but ${verdict.reason}. Nothing is charged until you release it in Bookings.`,
+                what: 'Approved price correction needs your review before the first charge.', why_today: 'The member is due for the first charge.', if_ignored: 'The plan stays unbilled.',
+                action_label: 'Open bookings', action_url: '/admin/reservations', dedupe_key: `price_correction_hold:${s.id}`, context: { subscription_id: s.id, correction_id: pc.id, is_test: !!s.is_test } });
+              out.held++;
+              continue;
+            }
+            const coupon = await stripe.coupons.create({ amount_off: verdict.amount_off_cents, currency: 'usd', duration: 'once', max_redemptions: 1, name: 'Approved pricing correction', metadata: { correction_id: pc.id, subscription: sub.id } }, { idempotencyKey: `price-correction:${pc.id}:${sub.id}` });
+            params.discounts = [{ coupon: coupon.id }];
+            usedCorrection = { all: corrections, id: pc.id };
+          }
+        }
+        await stripe.subscriptions.update(sub.id, params, { idempotencyKey: `first-charge:${sub.id}${usedCorrection ? ':pc' : ''}` });
+        // Marked used only after Stripe accepted the charge, so a failed run retries with the correction intact.
+        if (usedCorrection) {
+          const uc = usedCorrection;
+          await admin.from('app_settings').update({ value: uc.all.map((c) => (c.id === uc.id ? { ...c, status: 'used', used_on_subscription: s.id } : c)) }).eq('key', 'pricing_corrections');
+        }
         await admin.from('subscriptions').update({ first_charge_at: now.toISOString(), first_charge_hold: null }).eq('id', s.id);
         await admin.from('admin_alerts').update({ resolved_at: now.toISOString() }).eq('dedupe_key', `first_charge_hold:${s.id}`).is('resolved_at', null).then(() => {}, () => {});
         out.charged++;

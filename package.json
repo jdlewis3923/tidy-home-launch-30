@@ -11,7 +11,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:database": "bun scripts/payment-trigger-ci.ts"
+    "test:database": "bun scripts/payment-trigger-ci.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "check:predeploy": "tsc --noEmit -p tsconfig.app.json && vitest run"
   },
   "dependencies": {
     "@lovable.dev/ai-gateway": "^0.1.21",
