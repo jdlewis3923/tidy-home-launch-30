@@ -10509,17 +10509,21 @@ export type Database = {
       }
       sales_conversations: {
         Row: {
+          alerted_at: string | null
           analysis: Json | null
           analyzed_at: string | null
           booked: boolean
+          booked_at: string | null
           booked_reservation_id: string | null
           buying_signals: string[]
           callback_priority: number | null
+          callback_requested: boolean
           channel: string
           conversation_id: string
           created_at: string
           customer_name: string | null
           explicit_decline: boolean
+          first_inquiry_at: string | null
           followup_stop_reason: string | null
           followups_sent: number
           home_size: string | null
@@ -10536,13 +10540,18 @@ export type Database = {
           objection_resolved: boolean | null
           objection_source: string | null
           objection_type: string | null
+          objections: NonNullable<Json>
           phone: string | null
+          plan: Json | null
+          priorities: string[]
           quality: Json | null
           quality_scored_at: string | null
           quote_monthly_cents: number | null
           recommendation: string | null
           services: string[]
+          source: string | null
           stage: string | null
+          unanswered_question: string | null
           updated_at: string
           waitlist_consent: boolean
           waitlist_requested: boolean
@@ -10550,17 +10559,21 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alerted_at?: string | null
           analysis?: Json | null
           analyzed_at?: string | null
           booked?: boolean
+          booked_at?: string | null
           booked_reservation_id?: string | null
           buying_signals?: string[]
           callback_priority?: number | null
+          callback_requested?: boolean
           channel: string
           conversation_id: string
           created_at?: string
           customer_name?: string | null
           explicit_decline?: boolean
+          first_inquiry_at?: string | null
           followup_stop_reason?: string | null
           followups_sent?: number
           home_size?: string | null
@@ -10577,30 +10590,39 @@ export type Database = {
           objection_resolved?: boolean | null
           objection_source?: string | null
           objection_type?: string | null
+          objections?: NonNullable<Json>
           phone?: string | null
+          plan?: Json | null
+          priorities?: string[]
           quality?: Json | null
           quality_scored_at?: string | null
           quote_monthly_cents?: number | null
           recommendation?: string | null
           services?: string[]
+          source?: string | null
           stage?: string | null
+          unanswered_question?: string | null
           updated_at?: string
           waitlist_consent?: boolean
           waitlist_requested?: boolean
           zip?: string | null
         }
         Update: {
+          alerted_at?: string | null
           analysis?: Json | null
           analyzed_at?: string | null
           booked?: boolean
+          booked_at?: string | null
           booked_reservation_id?: string | null
           buying_signals?: string[]
           callback_priority?: number | null
+          callback_requested?: boolean
           channel?: string
           conversation_id?: string
           created_at?: string
           customer_name?: string | null
           explicit_decline?: boolean
+          first_inquiry_at?: string | null
           followup_stop_reason?: string | null
           followups_sent?: number
           home_size?: string | null
@@ -10617,13 +10639,18 @@ export type Database = {
           objection_resolved?: boolean | null
           objection_source?: string | null
           objection_type?: string | null
+          objections?: NonNullable<Json>
           phone?: string | null
+          plan?: Json | null
+          priorities?: string[]
           quality?: Json | null
           quality_scored_at?: string | null
           quote_monthly_cents?: number | null
           recommendation?: string | null
           services?: string[]
+          source?: string | null
           stage?: string | null
+          unanswered_question?: string | null
           updated_at?: string
           waitlist_consent?: boolean
           waitlist_requested?: boolean
@@ -10647,6 +10674,7 @@ export type Database = {
           detail: Json | null
           id: string
           kind: string
+          led_to_booking: boolean | null
           review: Json | null
           sent_at: string | null
           status: string
@@ -10659,6 +10687,7 @@ export type Database = {
           detail?: Json | null
           id?: string
           kind: string
+          led_to_booking?: boolean | null
           review?: Json | null
           sent_at?: string | null
           status: string
@@ -10670,6 +10699,7 @@ export type Database = {
           detail?: Json | null
           id?: string
           kind?: string
+          led_to_booking?: boolean | null
           review?: Json | null
           sent_at?: string | null
           status?: string
