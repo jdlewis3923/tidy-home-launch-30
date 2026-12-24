@@ -128,3 +128,36 @@ export async function cleanupExtras(db: any) {
   out.test_bookings = rids;
   return out;
 }
+
+/** Price-correction acceptance on Stripe TEST: an isolated account on the Estate monthly test price, an approved
+ *  correction keyed to its email, a completed visit, then the real first-charge run. Returns the first invoice and
+ *  removes the probe correction. Run booknow_cleanup afterwards for the account and Stripe test objects. */
+export async function correctionProbe(stripe: Stripe, db: any, firstMonthCents = 22900) {
+  const email = `agent-test+booknow-pc-${crypto.randomUUID()}@example.com`;
+  const made = await db.auth.admin.createUser({ email, password: `Tidy-${crypto.randomUUID()}-aA1`, email_confirm: true }); need(made.error);
+  const userId = made.data.user!.id as string;
+  const { data: cat } = await db.from('stripe_catalog').select('stripe_price_id_test,price_cents').eq('canon_key', 'clean_estate_monthly').eq('active', true).maybeSingle();
+  if (!cat?.stripe_price_id_test) throw new Error('estate_test_price_missing');
+  const customer = await stripe.customers.create({ email, metadata: { user_id: userId, is_test: 'true' } });
+  if (customer.livemode) throw new Error('not_test_mode');
+  const pm = await stripe.paymentMethods.attach('pm_card_visa', { customer: customer.id });
+  await stripe.customers.update(customer.id, { invoice_settings: { default_payment_method: pm.id } });
+  const ins = await db.from('subscriptions').insert({ user_id: userId, stripe_customer_id: customer.id, is_test: true, status: 'active', first_charge_deferred: true, card_confirmed_at: new Date(Date.now() - 3_600_000).toISOString(), services: ['cleaning'], monthly_total_cents: cat.price_cents }).select('id').single(); need(ins.error);
+  const sub = await stripe.subscriptions.create({ customer: customer.id, items: [{ price: cat.stripe_price_id_test }], trial_end: Math.floor(Date.now() / 1000) + 7 * 86400, default_payment_method: pm.id, metadata: { user_id: userId, first_charge_deferred: 'true' } });
+  need((await db.from('subscriptions').update({ stripe_subscription_id: sub.id }).eq('id', ins.data.id)).error);
+  const probeId = `pc-probe-${crypto.randomUUID().slice(0, 8)}`;
+  const readPc = async () => { const { data } = await db.from('app_settings').select('value').eq('key', 'pricing_corrections').maybeSingle(); return (Array.isArray(data?.value) ? data.value : []) as any[]; };
+  need((await db.from('app_settings').update({ value: [...await readPc(), { id: probeId, email, phone: null, first_month_cents: firstMonthCents, monthly_cents: cat.price_cents, status: 'active', approved_by: 'probe', reason: 'Stripe test probe' }] }).eq('key', 'pricing_corrections')).error);
+  try {
+    const visit = await completeVisit(db, userId);
+    const charge = await chargeRun(db, userId, 25);
+    const invoices = await stripe.invoices.list({ subscription: sub.id, limit: 5 });
+    const after = await stripe.subscriptions.retrieve(sub.id);
+    const pcAfter = (await readPc()).find((c) => c.id === probeId);
+    return { user_id: userId, visit, charge, subscription_status: after.status, plan_subtotal_cents: cat.price_cents, expected_first_month_cents: firstMonthCents,
+      invoices: invoices.data.map((i: any) => ({ total: i.total, subtotal: i.subtotal, amount_paid: i.amount_paid, status: i.status, reason: i.billing_reason, discounts: (i.total_discount_amounts ?? []).map((d: any) => d.amount) })),
+      correction_status_after: pcAfter?.status ?? null, next_invoice_cents: cat.price_cents };
+  } finally {
+    await db.from('app_settings').update({ value: (await readPc()).filter((c) => c.id !== probeId) }).eq('key', 'pricing_corrections');
+  }
+}
