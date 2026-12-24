@@ -15621,6 +15621,7 @@ export type Database = {
         }[]
       }
       visit_customer_price_cents: { Args: { _visit: string }; Returns: number }
+      visit_reminder_pro_line: { Args: { _visit: string }; Returns: string }
     }
     Enums: {
       app_role: "customer" | "crew" | "admin" | "pro"
