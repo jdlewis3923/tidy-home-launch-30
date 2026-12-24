@@ -156,7 +156,13 @@ export async function buildFollowup(db: DB, apiKey: string, row: SalesRow & { co
   }
   if (!draft) return null;
   const history = ((msgs ?? []) as Msg[]).map((m) => ({ role: m.sender_type === "customer" ? "user" as const : "assistant" as const, content: m.body }));
-  const review = await reviewReply({ apiKey, history, draft, channel: "sms", canon });
+  let review = await reviewReply({ apiKey, history, draft, channel: "sms", canon });
+  if (review.blocked) {
+    // One retry with the exact problems named, so a fixable word never costs the customer their follow-up.
+    const out = await modelJson(apiKey, "google/gemini-2.5-pro", `${FOLLOWUP}\n\nCANON PRICES:\n${canon}`, `FIX THESE PROBLEMS IN THE DRAFT: ${review.issues.join("; ")}\nDRAFT: ${review.reply}\n\nFACTS: ${facts}\n\nCONVERSATION:\n${t}`);
+    const b = typeof out?.body === "string" ? out.body.trim() : "";
+    if (b) review = await reviewReply({ apiKey, history, draft: b, channel: "sms", canon });
+  }
   if (repeatsPrior(review.reply, priors)) return { body: review.reply, review: { ...review, blocked: true, issues: [...review.issues, "repeats an earlier Tidy message"] } };
   return { body: review.reply, review };
 }
