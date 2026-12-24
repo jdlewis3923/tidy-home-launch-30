@@ -147,7 +147,11 @@ export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
           : s === 'lawn' ? L("Your lawn is ready to enjoy. Review today's service photos and tell us how your visit went.", 'Tu grama está lista para disfrutar. Revisa las fotos del servicio de hoy y cuéntanos cómo nos fue.')
           : L('Your car care visit is complete. Review the photos and share your feedback with us.', 'Tu servicio de carro está completo. Revisa las fotos y comparte tus comentarios con nosotros.')) +
         photoReport(d.photo && /^https:\/\//.test(d.photo) ? d.photo : `rep-${s}.jpg`, L('Photo report', 'Informe de fotos'), L('Your results are ready.', 'Tus resultados están listos.')) +
-        btn('View photo report & rate', 'Ver fotos y calificar');
+        btn('View photo report & rate', 'Ver fotos y calificar') +
+        // Subtle referral link (owner rule Dec 24 2026): after the member has experienced Tidy, one quiet line.
+        (d.referral_link && /^https:\/\/jointidy\.co\/r\//.test(d.referral_link)
+          ? raw(`<tr><td class="px" style="padding:0 36px 28px 36px;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:500;font-size:13px;line-height:19px;color:#5B6B8C;">${L('Know a neighbor who would love Tidy?', '¿Conoces a un vecino a quien le encantaría Tidy?')} <a href="${d.referral_link}" style="color:#1D5FD6;text-decoration:underline">${L('Share your link', 'Comparte tu enlace')}</a> ${L('and you each get $50.', 'y cada uno recibe $50.')}</td></tr>`)
+          : '');
       break;
     }
     case '09': {
@@ -167,7 +171,11 @@ export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
     }
     case '10': {
       const links = (d.rate_links ?? '').split('|').filter(Boolean);
-      heroHtml = heroFor('10', lang, L('How did we do?', '¿Cómo nos fue?'));
+      // Lawn and car visits get their own service photo under the same headline (owner rule: the right photo per service).
+      const svc = d.service === 'lawn' || d.service === 'car' || d.service === 'detailing' ? (d.service === 'lawn' ? 'lawn' : 'car') : null;
+      heroHtml = svc
+        ? hero(`hero-10-${lang}-${svc}.jpg`, HERO_H[`10-${lang}`], L('How did we do?', '¿Cómo nos fue?'), AFTER[HERO_TYPE['10']])
+        : heroFor('10', lang, L('How did we do?', '¿Cómo nos fue?'));
       body = text(L('Your feedback helps us deliver the experience you deserve, every time. How did we do?', 'Tu opinión nos ayuda a darte el servicio que mereces en cada visita. ¿Cómo nos fue?')) +
         stars(links.length ? links : [1, 2, 3, 4, 5].map(() => url), L('Needs improvement', 'Debe mejorar'), L('Excellent', 'Excelente')) +
         // The button opens the star picker; it must never record a rating by itself (a 5-star link here inflated

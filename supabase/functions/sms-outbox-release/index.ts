@@ -43,7 +43,9 @@ Deno.serve(withCronCompletion(async (req) => {
   // Unfinished-scan recovery (consented +2h/+48h follow-ups); never blocks the outbox.
   await runFoundingRecovery(admin).catch((e) => console.error('[sms-outbox-release] founding recovery', (e as Error).message));
   // Day-3 and day-10 Give $50 / Get $50 follow-ups, queued before this run's release so texts go out in the same window.
-  await runReferralNudges(admin).catch((e) => console.error('[sms-outbox-release] referral nudges', (e as Error).message));
+  // Retired (owner rule Dec 24 2026): no referral asks before the member's first completed visit; growth-asks
+  // sends them after visits 1 and 2 instead.
+  void runReferralNudges;
 
   // ---- Expiry first: never deliver a message about a moment that has passed --
   //

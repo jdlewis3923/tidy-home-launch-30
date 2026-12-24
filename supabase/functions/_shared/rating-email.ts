@@ -27,6 +27,6 @@ export function ratingEmail(o: { first?: string | null; token: string; lang: Rat
   void lawn; void first;
   // Owner V3 mockup 10 (Dec 22 2026): five star links, each one tap to /rate?v=…&s=N.
   const subject = es ? '¿Cómo te fue con tu visita de Tidy?' : 'How was your Tidy visit?';
-  const html = renderV3('10', o.lang, { first: (o.first ?? '').trim() || undefined, rate_links: [1, 2, 3, 4, 5].map((n) => rateStarUrl(o.token, n)).join('|'), url: rateStarUrl(o.token, 5), subject }).html;
+  const html = renderV3('10', o.lang, { first: (o.first ?? '').trim() || undefined, rate_links: [1, 2, 3, 4, 5].map((n) => rateStarUrl(o.token, n)).join('|'), url: `${TIDY_SITE}/rate?v=${encodeURIComponent(o.token)}`, service: o.service ?? undefined, subject }).html;
   return { subject: es ? '¿Cómo te fue con tu visita de Tidy?' : 'How was your Tidy visit?', html };
 }

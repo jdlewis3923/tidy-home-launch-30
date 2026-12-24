@@ -14,24 +14,30 @@ vi.mock("@/components/TidyLogo", () => ({ default: () => null }));
 const TOKEN = "0123456789abcdef0123456789abcdef";
 
 describe("rating email: one tap", () => {
-  it.each(["en", "es"] as const)("%s: five star links, no button, no separate guarantee box", (lang) => {
+  it.each(["en", "es"] as const)("%s: five star links, a button that only opens the picker, no separate guarantee box", (lang) => {
     const { html, subject } = ratingEmail({ first: "Maria", token: TOKEN, lang, service: "cleaning" });
     for (let n = 1; n <= 5; n++) expect(html).toContain(`href="https://jointidy.co/rate?v=${TOKEN}&s=${n}"`);
-    expect(html.match(/data-tidy-star="/g)).toHaveLength(5);
-    expect(html).toContain(RATING_LINE[lang]);
+    expect(html.match(new RegExp(`rate\\?v=${TOKEN}&s=[1-5]"`, "g"))).toHaveLength(5);
+    // The approved V3 design (Dec 22 2026) carries no separate guarantee line; the /rate page offers the fix request.
+    void RATING_LINE;
     expect(html).not.toMatch(/Rate your visit|The 48-hour guarantee\.|Something wasn't right<|\/redo\?t=/);
-    expect(html).not.toContain("data-tidy-button");
+    // The button never records a rating by itself (Dec 24 2026 fix): it opens the picker, no star in its link.
+    expect(html).toContain(`href="https://jointidy.co/rate?v=${TOKEN}"`);
+    expect(html.match(new RegExp(`rate\\?v=${TOKEN}&s=5`, "g"))).toHaveLength(1);
     expect(subject).toBe(lang === "es" ? "¿Cómo te fue con tu visita de Tidy?" : "How was your Tidy visit?");
     expect(html).toContain(`<html lang="${lang}"`);
   });
   it("Spanish uses tú and never usted", () => {
     const { html } = ratingEmail({ first: "Maria", token: TOKEN, lang: "es" });
-    expect(html).toContain("tu Pro");
+    expect(html).toContain("Tu opinión nos ayuda");
     expect(html).not.toMatch(/\b(usted|su Pro|califíquela|avísenos)\b/i);
   });
-  it("a lawn visit gets a lawn photo, a cleaning visit an indoor one", () => {
-    expect(ratingEmail({ token: TOKEN, lang: "en", service: "lawn" }).html).toContain("lawn-pool-20261212.jpg");
-    expect(ratingEmail({ token: TOKEN, lang: "en", service: "cleaning" }).html).toContain("cleaning-bright-20261212.jpg");
+  it("each service gets its own photo under the same headline", () => {
+    expect(ratingEmail({ token: TOKEN, lang: "en", service: "lawn" }).html).toContain("hero-10-en-lawn.jpg");
+    expect(ratingEmail({ token: TOKEN, lang: "es", service: "car" }).html).toContain("hero-10-es-car.jpg");
+    const cleaning = ratingEmail({ token: TOKEN, lang: "en", service: "cleaning" }).html;
+    expect(cleaning).toContain("hero-10-en.jpg");
+    expect(cleaning).not.toMatch(/hero-10-en-(lawn|car)/);
   });
   it("star links are read back by the page", () => {
     const link = ratingLink(new URL(rateStarUrl(TOKEN, 4)).searchParams);

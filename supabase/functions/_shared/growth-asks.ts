@@ -59,8 +59,10 @@ async function memberContext(admin: any, userId: string, now: Date) {
   };
 }
 
-function govern(ctx: any, ch: PromoChannel, now: Date) {
-  return promoAllowed({ now, channel: ch, sentAt: ctx.sentOn(ch), lastRedoAt: ctx.lastRedoAt, lastLowRatingAt: ctx.lastLowRatingAt, paymentFailing: ctx.paymentFailing });
+function govern(ctx: any, ch: PromoChannel, now: Date, kind?: string) {
+  // A review request is offered regardless of rating (owner rule + Google policy: no review gating);
+  // frequency caps, redo and payment holds still apply.
+  return promoAllowed({ now, channel: ch, sentAt: ctx.sentOn(ch), lastRedoAt: ctx.lastRedoAt, lastLowRatingAt: kind === 'review' ? null : ctx.lastLowRatingAt, paymentFailing: ctx.paymentFailing });
 }
 
 function copy(kind: GrowthAsk | 'addon', es: boolean, first: string, link: string, extra: Record<string, string> = {}) {
@@ -88,8 +90,8 @@ async function send(admin: any, ctx: any, d: { user_id: string; kind: GrowthAsk 
   const es = String(ctx.profile?.language ?? '').trim() === 'es';
   const first = (ctx.profile?.first_name ?? '').trim();
   const phone = ctx.profile && !ctx.profile.sms_opt_out && preferenceAllows(ctx.profile.sms_preference, 'addon_attach').allow ? toE164(ctx.profile.phone) : null;
-  const smsGov = phone ? govern(ctx, 'sms', now) : { ok: false, reason: 'no_phone_or_opted_out' } as const;
-  const emailGov = d.emailToo && ctx.email ? govern(ctx, 'email', now) : { ok: false, reason: 'no_email_step' } as const;
+  const smsGov = phone ? govern(ctx, 'sms', now, d.kind) : { ok: false, reason: 'no_phone_or_opted_out' } as const;
+  const emailGov = d.emailToo && ctx.email ? govern(ctx, 'email', now, d.kind) : { ok: false, reason: 'no_email_step' } as const;
   out.sms = smsGov.ok ? 'allowed' : (smsGov as any).reason;
   out.email = emailGov.ok ? 'allowed' : (emailGov as any).reason;
   if (dryRun) return out;

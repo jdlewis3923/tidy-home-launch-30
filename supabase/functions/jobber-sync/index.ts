@@ -766,7 +766,7 @@ async function emailCustomer(db: SupabaseClient, v: any, after: string[], forceT
     to: [{ email }], marketing: false,
     subject: es ? `Tu ${svc} está completa` : `Your ${svc} visit is complete`,
     // Owner V3 mockup 08a/b/c (Dec 22 2026): the first after photo leads the photo report.
-    htmlContent: renderV3(v.service_line === 'lawn' ? '08b' : v.service_line === 'detailing' ? '08c' : '08a', es ? 'es' : 'en', { first: prof?.first_name ?? undefined, photo: after[0], url: 'https://jointidy.co/account', subject: es ? `Tu ${svc} está completa` : `Your ${svc} visit is complete` }).html,
+    htmlContent: renderV3(v.service_line === 'lawn' ? '08b' : v.service_line === 'detailing' ? '08c' : '08a', es ? 'es' : 'en', { first: prof?.first_name ?? undefined, photo: after[0], url: 'https://jointidy.co/account', referral_link: prof?.referral_code ? `https://jointidy.co/r/${encodeURIComponent(prof.referral_code)}` : undefined, subject: es ? `Tu ${svc} está completa` : `Your ${svc} visit is complete` }).html,
     tags: ['visit-complete'], label: 'visit-complete', idempotencyKey: `visit-photo-email:${v.id}`,
   });
   if (res.sent) await db.from('jobber_visits').update({ customer_emailed_at: new Date().toISOString() }).eq('id', v.id);

@@ -16,6 +16,14 @@ export type RecommendDeps = {
 
 export async function recommendAfterRating(admin: any, a: { userId: string; ratingId: string; stars: number }, d: RecommendDeps, now = new Date()): Promise<string | null> {
   if (!asksRecommend(a.stars) || !(await recommendOn(admin))) return null;
+  // Owner rule (Dec 24 2026): Nextdoor sharing is introduced from the second completed visit, and only once per member;
+  // the first visit gets the referral text from growth-asks only.
+  const [{ count: jv }, { count: sv }, { count: asked }] = await Promise.all([
+    admin.from('jobber_visits').select('id', { count: 'exact', head: true }).eq('user_id', a.userId).eq('status', 'complete').is('deleted_at', null),
+    admin.from('visits').select('id', { count: 'exact', head: true }).eq('user_id', a.userId).eq('status', 'complete').eq('is_sample', false),
+    admin.from('integration_logs').select('id', { count: 'exact', head: true }).eq('source', 'internal').eq('event', 'nextdoor_ask_sent').eq('detail->>user_id', a.userId),
+  ]);
+  if (Math.max(jv ?? 0, sv ?? 0) < 2 || (asked ?? 0) > 0) return null;
   const { profile, email } = await d.loadMember(admin, a.userId);
   const code = typeof profile?.referral_code === 'string' && profile.referral_code ? profile.referral_code : null;
   if (!code) return null;
@@ -36,5 +44,6 @@ export async function recommendAfterRating(admin: any, a: { userId: string; rati
     const mail = recommendAskEmail(lang, (profile?.first_name ?? '').trim() || (lang === 'es' ? 'vecino' : 'there'), code);
     await d.sendEmail({ to: email, marketing: false, subject: mail.subject, htmlContent: mail.html, tags: ['nextdoor-ask'], label: 'nextdoor-ask', idempotencyKey: `nextdoor-ask-email:${a.ratingId}` });
   }
+  await admin.from('integration_logs').insert({ source: 'internal', event: 'nextdoor_ask_sent', status: 'success', detail: { user_id: a.userId, rating_id: a.ratingId } }).then(() => {}, () => {});
   return code;
 }

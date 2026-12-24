@@ -80,15 +80,14 @@ describe('nextdoor_referral: share block after reserving', () => {
     expect(foundingConfirmEmail(row('en'), cfg, [], null, 'TIDY-AB12C', false).html).not.toContain('Nextdoor');
     expect(reservationConfirmEmail({ first_name: 'Maria', services: ['lawn'], waitlist_services: [], preferred_day: 'Wednesday', preferred_time: 'morning' }, cfg, '', 'TIDY-AB12C').html).not.toContain('Nextdoor');
   });
-  it('on: the confirmation email carries the navy card with the share button and the personal link, in both languages', () => {
-    const en = foundingConfirmEmail(row('en'), cfg, [], null, 'TIDY-AB12C', true).html;
-    expect(en).toContain(NEXTDOOR.share.en);
-    expect(en).toContain('When a neighbor joins with your link, you each get $50.');
-    expect(en).toContain('bgcolor="#0B1F3A"');
-    expect(en).toContain('jointidy.co/r/TIDY-AB12C');
-    const es = foundingConfirmEmail(row('es'), cfg, [], null, 'TIDY-AB12C', true).html;
-    expect(es).toContain(NEXTDOOR.share.es);
-    expect(es).toContain('Cuando un vecino se une con tu enlace, cada uno recibe $50.');
+  // Owner decision (Dec 24 2026): the booking confirmation only welcomes the member and explains next steps;
+  // referral and Nextdoor asks come after the first and second completed visits.
+  it('on: the confirmation email still carries no referral or Nextdoor card', () => {
+    for (const lang of ['en', 'es']) {
+      const html = foundingConfirmEmail(row(lang), cfg, [], null, 'TIDY-AB12C', true).html;
+      expect(html).not.toContain('Nextdoor');
+      expect(html).not.toContain('jointidy.co/r/TIDY-AB12C');
+    }
   });
   it('on without a referral link: no card', () => {
     expect(foundingConfirmEmail(row('en'), cfg, [], null, null, true).html).not.toContain('Nextdoor');
@@ -97,11 +96,17 @@ describe('nextdoor_referral: share block after reserving', () => {
 
 describe('recommend_ask: after a 4–5 star visit', () => {
   const OPEN = new Date('2026-10-26T15:00:00Z'), SUNDAY = new Date('2026-10-25T16:00:00Z'), NIGHT = new Date('2026-10-27T02:30:00Z');
-  function setup(o: { on?: boolean; contactTest?: boolean; subTest?: boolean; code?: string | null; phone?: string | null; email?: string | null; lang?: string } = {}) {
+  function setup(o: { on?: boolean; contactTest?: boolean; subTest?: boolean; code?: string | null; phone?: string | null; email?: string | null; lang?: string; visits?: number; askedBefore?: boolean } = {}) {
     const queued: { row: any; release: Date }[] = []; const emails: any[] = [];
+    const counts: Record<string, number> = { jobber_visits: o.visits ?? 2, visits: 0, integration_logs: o.askedBefore ? 1 : 0 };
     const admin = {
       rpc: vi.fn(async (_fn: string, args: { _key: string }) => ({ data: args._key === 'recommend_ask' ? o.on ?? true : false, error: null })),
-      from: (table: string) => { const b: any = { select: () => b, eq: () => b, limit: () => b, maybeSingle: async () => ({ data: table === 'contacts' ? { is_test: !!o.contactTest } : o.subTest ? { id: 's1' } : null }) }; return b; },
+      from: (table: string) => {
+        const b: any = { select: () => b, eq: () => b, is: () => b, limit: () => b, insert: () => Promise.resolve({ error: null }),
+          then: (res: any) => Promise.resolve({ count: counts[table] ?? 0, data: null, error: null }).then(res),
+          maybeSingle: async () => ({ data: table === 'contacts' ? { is_test: !!o.contactTest } : o.subTest ? { id: 's1' } : null }) };
+        return b;
+      },
     };
     const deps: RecommendDeps = {
       loadMember: async () => ({ profile: { first_name: 'Maria', referral_code: o.code === undefined ? 'TIDY-AB12C' : o.code, language: o.lang ?? 'en' }, email: o.email === undefined ? 'maria@example.com' : o.email }),
@@ -114,6 +119,14 @@ describe('recommend_ask: after a 4–5 star visit', () => {
     return { run, queued, emails, admin };
   }
 
+  it('owner rule (Dec 24 2026): never before the second completed visit, and only once per member', async () => {
+    const first = setup({ visits: 1 });
+    expect(await first.run(5)).toBeNull();
+    expect(first.queued).toHaveLength(0); expect(first.emails).toHaveLength(0);
+    const again = setup({ visits: 3, askedBefore: true });
+    expect(await again.run(5)).toBeNull();
+    expect(again.queued).toHaveLength(0); expect(again.emails).toHaveLength(0);
+  });
   it('asks only after 4 or 5 stars', () => {
     expect([1, 2, 3, 4, 5, 4.5, 0, 6].map(asksRecommend)).toEqual([false, false, false, true, true, false, false, false]);
   });
