@@ -174,7 +174,7 @@ export function attachSignature(root: HTMLElement, reduced: boolean): () => void
   }
 
   // ── Below-the-fold editorial reveals (once) ──
-  const revealSel = '[data-tm-line], [data-tm-lines], [data-tm-photo], [data-tm-icon], [data-tm-rows], [data-tm-fill], [data-tm-merge]';
+  const revealSel = '[data-tm-line], [data-tm-lines], [data-tm-photo], [data-tm-icon], [data-tm-rows], [data-tm-fill], [data-tm-merge], [data-tm-star]';
   const armed = new WeakSet<Element>();
   const show = (el: Element) => {
     el.classList.add('tm-shown');
@@ -185,7 +185,7 @@ export function attachSignature(root: HTMLElement, reduced: boolean): () => void
     if (!e.isIntersecting) return;
     io.unobserve(e.target);
     requestAnimationFrame(() => show(e.target));
-  }), { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });
+  }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
   // Geometry arrives asynchronously, so arming never forces layout and never hides painted content.
   const classify = new IntersectionObserver(entries => entries.forEach(e => {
     classify.unobserve(e.target);
@@ -197,7 +197,12 @@ export function attachSignature(root: HTMLElement, reduced: boolean): () => void
     el.querySelectorAll<HTMLElement>('[data-tm-line]').forEach((l, i) => l.style.setProperty('--tm-i', String(i)));
     el.classList.add('tm-armed'); io.observe(el);
   }));
-  const arm = () => root.querySelectorAll(revealSel).forEach(el => { if (armed.has(el)) return; armed.add(el); classify.observe(el); });
+  // Owner, Dec 23 2026: make motion visible — cards and sections rise into place once as they scroll in.
+  const RISE = '.sv-main > section:not(.sv-hero), .sv-pair > *, .sv-stack > *, .sv-main > footer, .hv .hv-pick > *, .hv .hv-bundle, .hv .hv-steps > li, .hv .hv-photo, .hv .hv-std, .hv .hv-48, .hv .hv-card, .hv .hv-finder, .hv .hv-deep, .hv .hv-founding, .hv .hv-final, .hv-footer, .bn > section, .fb > section, .fb > figure, .mc .card';
+  const arm = () => {
+    root.querySelectorAll(RISE).forEach(el => { if (!el.hasAttribute('data-tm-rise') && !el.closest('[data-tm-rise]:not(:scope)')) { el.setAttribute('data-tm-rise', ''); const i = el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : 0; (el as HTMLElement).style.setProperty('--tm-ri', String(Math.min(i, 3))); } });
+    root.querySelectorAll(revealSel + ', [data-tm-rise]').forEach(el => { if (armed.has(el)) return; armed.add(el); classify.observe(el); });
+  };
 
   // ── Tidy Merge ──
   function merge(host: HTMLElement) {

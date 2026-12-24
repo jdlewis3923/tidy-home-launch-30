@@ -211,3 +211,65 @@ html[data-motion="v2"] .mc-mobilebar a span.ic { transition: background-color va
 html[data-motion="v2"] .mc-mobilebar a.current span.ic { animation: tm-pop var(--tm-state) var(--tm-out); }
 html[data-motion="v2"] .mc .mc-fade { animation: tm-fade-in var(--tm-state) var(--tm-ease); }
 @media (prefers-reduced-motion: reduce) { html[data-motion="v2"] :is(.mc .navitem, .mc .navitem svg, .mc-mobilebar a span.ic) { transition: none; } html[data-motion="v2"] :is(.mc-mobilebar a.current span.ic, .mc .mc-fade) { animation: none; } }
+
+/* ── Owner, Dec 23 2026: visible motion ── */
+/* Sections and cards rise into place once as they scroll in (only what starts below the fold). */
+html[data-motion="v2"] [data-tm-rise].tm-armed { opacity: 0; transform: translateY(34px) scale(.97); }
+html[data-motion="v2"] [data-tm-rise].tm-shown { opacity: 1; transform: none; transition: opacity 700ms var(--tm-out), transform 800ms var(--tm-out); transition-delay: calc(var(--tm-ri, 0) * 90ms); }
+/* Stars spin: a slow, steady turn, and a quick full spin when they arrive or are hovered. */
+@keyframes tm-star-turn { to { transform: rotate(360deg); } }
+@keyframes tm-star-arrive { 0% { transform: rotate(-180deg) scale(.2); opacity: 0; } 60% { transform: rotate(20deg) scale(1.25); opacity: 1; } 100% { transform: rotate(0) scale(1); } }
+html[data-motion="v2"] :is(.sv-star, .hv-star, .bn-star, .fv-star, .sx-star) { display: inline-block; transform-origin: 50% 50%; animation: tm-star-turn 9s linear infinite; }
+html[data-motion="v2"] .tm-shown :is(.sv-star, .hv-star), html[data-motion="v2"] :is(.sv-final, .hv-final).tm-shown > :is(.sv-star, .hv-star) { animation: tm-star-arrive 900ms var(--tm-out) both, tm-star-turn 9s linear 900ms infinite; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="v2"] :is(.sv-star, .hv-star, .bn-star, .fv-star):hover { animation-duration: 1.2s; }
+  /* Hover: cards grow toward you; photos zoom inside their frames; buttons lift. */
+  html[data-motion="v2"] #root :is(.sv-card, .sv-video, .sv-bundle, .sv-final, .sv-zip, .sv-opt, .sv-exlist li, .sv-exg, .sv-tile, .sv-deep, .sv-detail, .sv-miami, .sv-editorial-photo, .sv-lawn-ed, .sv-hood-sky, .sv-water,
+    .hv-svc, .hv-bundle, .hv-card, .hv-std, .hv-48, .hv-finder, .hv-deep, .hv-founding, .hv-final, .hv-photo, .hv-chips > *, .hv-steps > li,
+    .bn-tile, .bn-benefit, .bn-yours, .bn-trust > *, .fb-card, .fb-tile, .fv-svc, .fv-zip-choice, .mc .card) {
+    transition: transform 360ms var(--tm-out), box-shadow 360ms var(--tm-out), opacity 700ms var(--tm-out); will-change: transform;
+  }
+  html[data-motion="v2"] #root :is(.sv-card, .sv-video, .sv-final, .sv-deep, .sv-detail, .sv-miami, .sv-editorial-photo, .sv-lawn-ed, .sv-hood-sky, .sv-water, .hv-card, .hv-std, .hv-48, .hv-finder, .hv-deep, .hv-founding, .hv-final, .hv-photo, .bn-benefit, .bn-yours, .fb-card, .mc .card):hover { transform: translateY(-4px) scale(1.015); box-shadow: 0 26px 50px -28px rgba(11,31,58,.55); }
+  html[data-motion="v2"] #root :is(.sv-bundle, .sv-zip, .sv-opt, .sv-exlist li, .sv-exg, .sv-tile, .hv-svc, .hv-bundle, .hv-chips > *, .hv-steps > li, .bn-tile, .bn-trust > *, .fb-tile, .fv-svc, .fv-zip-choice):hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 18px 34px -20px rgba(11,31,58,.5); z-index: 2; position: relative; }
+  html[data-motion="v2"] #root :is(.sv-video-media, .sv-pro-photo, .sv-miami, .sv-editorial-photo, .sv-deep, .sv-detail, .hv-photo, .hv-deep, .fb-wide, .fb-photo, .fb-team-photo) img { transition: transform 900ms var(--tm-out), clip-path var(--tm-cinematic) var(--tm-out); }
+  html[data-motion="v2"] #root :is(.sv-video, .sv-pro, .sv-miami, .sv-editorial-photo, .sv-deep, .sv-detail, .hv-photo, .hv-deep, .fb-wide, .fb-photo, .fb-team-photo):hover img { transform: scale(1.07); }
+  html[data-motion="v2"] #root :is(.sv-btn, .hv-btn, .bn-cta, .fb-btn, .fv-btn, .site-nav-cta, .sh-cta):hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 26px -12px rgba(255,200,0,.75); }
+  html[data-motion="v2"] #root :is(.sv-btn, .hv-btn, .bn-cta, .fb-btn, .fv-btn, .site-nav-cta) { transition: transform 260ms var(--tm-out), box-shadow 260ms var(--tm-out), background-color 180ms ease; }
+  html[data-motion="v2"] #root .sv-hero:hover .sv-cutout, html[data-motion="v2"] #root .hv-svc:hover img { transform: scale(1.06) rotate(-1.5deg); }
+  html[data-motion="v2"] #root :is(.sv-cutout, .hv-svc img) { transition: transform 600ms var(--tm-out); }
+}
+/* Phones: the hero cutout drifts in once; touch gives a firm press. */
+@keyframes tm-cutout-in { from { opacity: 0; transform: translateX(40px) scale(.92); } to { opacity: 1; transform: none; } }
+html[data-motion="v2"] #root .sv-cutout { animation: tm-cutout-in 900ms var(--tm-out) 120ms both; }
+html[data-motion="v2"] #root :is(.sv-opt, .sv-zip, .sv-bundle, .sv-exlist li, .hv-svc, .fv-svc):active { transform: scale(.97); transition-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="v2"] [data-tm-rise] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  html[data-motion="v2"] :is(.sv-star, .hv-star, .bn-star, .fv-star, .sx-star), html[data-motion="v2"] #root .sv-cutout { animation: none !important; }
+}
+
+/* Headlines: words arrive with energy when their section scrolls in (lines rise and settle one after another). */
+@keyframes tm-word-in { 0% { opacity: 0; transform: translateY(.7em) rotate(2deg); filter: blur(4px); } 60% { opacity: 1; transform: translateY(-.08em) rotate(0); filter: blur(0); } 100% { transform: none; } }
+html[data-motion="v2"] [data-tm-rise].tm-shown :is(h2, h3, .sv-word, .sv-ed-h, .hv-title p, .sv-sub) { animation: tm-word-in 800ms var(--tm-out) both; }
+html[data-motion="v2"] [data-tm-rise].tm-shown :is(.sv-sub, .hv-title p) { animation-delay: 160ms; }
+html[data-motion="v2"] [data-tm-rise].tm-shown h2 .tm-l + br + .tm-l, html[data-motion="v2"] [data-tm-rise].tm-shown h2 .tm-a { display: inline-block; animation: tm-word-in 800ms var(--tm-out) 180ms both; }
+/* Hero word on first paint: the big HOME./LAWN./CAR. word drops in (price and button never wait). */
+@keyframes tm-hero-word { 0% { transform: translateY(-.35em) scale(1.08); opacity: 0; } 55% { transform: translateY(.04em) scale(.98); opacity: 1; } 100% { transform: none; } }
+html[data-motion="v2"] #root .sv-hero .sv-word { animation: tm-hero-word 900ms var(--tm-out) 60ms both; }
+/* Icons bounce in when their section arrives, then keep a gentle hop. */
+@keyframes tm-bounce-in { 0% { transform: scale(.2) translateY(14px); opacity: 0; } 55% { transform: scale(1.18) translateY(-6px); opacity: 1; } 75% { transform: scale(.94) translateY(2px); } 100% { transform: none; } }
+@keyframes tm-hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-5px); } 90% { transform: translateY(1px); } }
+html[data-motion="v2"] #root :is(.sv-trust, .sv-pro-icons, .sv-three ol, .sv-next ol, .sv-diff-navy, .hv-std-grid, .hv-steps) :is(svg, .sv-step-ic, .hv-ic) { animation: tm-hop 3.6s ease-in-out infinite; animation-delay: calc(var(--tm-hi, 0) * 0.4s); }
+html[data-motion="v2"] #root :is(.sv-trust > div:nth-child(2), .sv-pro-icons > div:nth-child(2), .sv-next li:nth-child(2), .sv-three li:nth-child(3), .hv-std-grid > div:nth-child(2), .hv-steps li:nth-child(2)) { --tm-hi: 1; }
+html[data-motion="v2"] #root :is(.sv-trust > div:nth-child(3), .sv-pro-icons > div:nth-child(3), .sv-next li:nth-child(3), .sv-three li:nth-child(5), .hv-std-grid > div:nth-child(3), .hv-steps li:nth-child(3)) { --tm-hi: 2; }
+html[data-motion="v2"] #root .hv-std-grid > div:nth-child(4) { --tm-hi: 3; }
+html[data-motion="v2"] #root [data-tm-rise].tm-shown :is(.sv-ck, .sv-ck2, .sv-tick, .hv-mark, .sv-step-ic) { animation: tm-bounce-in 700ms var(--tm-out) both; }
+html[data-motion="v2"] #root [data-tm-rise].tm-shown li:nth-child(2) :is(.sv-ck, .sv-ck2, .sv-step-ic) { animation-delay: 90ms; }
+html[data-motion="v2"] #root [data-tm-rise].tm-shown li:nth-child(3) :is(.sv-ck, .sv-ck2, .sv-step-ic) { animation-delay: 180ms; }
+html[data-motion="v2"] #root [data-tm-rise].tm-shown li:nth-child(n+4) :is(.sv-ck, .sv-ck2, .sv-step-ic) { animation-delay: 260ms; }
+html[data-motion="v2"] #root .sv-opt.is-selected .sv-tick, html[data-motion="v2"] #root .sv-bundle-ic { animation: tm-bounce-in 600ms var(--tm-out) both; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="v2"] #root :is(.sv-trust > div, .sv-pro-icons > div, .sv-three li, .sv-next li, .sv-diff-navy li, .hv-std-grid > div, .hv-steps li, .sv-zip, .sv-bundle):hover :is(svg, .sv-step-ic) { animation: tm-bounce-in 600ms var(--tm-out); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="v2"] #root :is(.sv-word, .sv-ck, .sv-ck2, .sv-tick, .sv-step-ic, .sv-bundle-ic, svg, .hv-ic), html[data-motion="v2"] [data-tm-rise] :is(h2, h3, .sv-sub, .tm-l, .tm-a) { animation: none !important; }
+}
