@@ -67,7 +67,7 @@ export function quote(f: QuoteFacts): Quote {
       else if (baths === null) needs.push('number of bathrooms');
     } else needs.push('approximate home size in sq ft (or bedrooms) and bathrooms');
     if (size === 'quote') { if (f.home_sqft) escalate.push('cleaning over Estate Plus limits: price confirmed at booking'); size = null; }
-    if (size) {
+    if (typeof size === 'number') {
       const c = f.cleaning_cadence ?? null;
       lines.push({ service: 'cleaning', size, size_name: CLEANING_NAMES[size], size_estimated: est, basis, cadence: c,
         options: (c ? [c] : CADS).map((cad) => ({ cadence: cad, monthly: CLEANING_MONTHLY[size as CleaningSize][cad], per_visit_approx: perVisit(CLEANING_MONTHLY[size as CleaningSize][cad], cad) })) });
