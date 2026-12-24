@@ -352,6 +352,19 @@ export default function DashboardPlan() {
           </div>
         </div>
 
+        {/* Owner-approved price correction, carried on a Customer Care reservation's quote. first-charge-run enforces it. */}
+        {(() => {
+          const pc = state as unknown as { approvedFirstMonthCents?: number; approvedMonthlyCents?: number };
+          if (!claim || (step !== 6 && step !== 7) || !pc.approvedFirstMonthCents || !pc.approvedMonthlyCents) return null;
+          const first = `$${Math.round(pc.approvedFirstMonthCents / 100)}`; const monthly = `$${Math.round(pc.approvedMonthlyCents / 100)}`;
+          return (
+            <div className="rounded-xl border-2 border-[#1d4ed8] bg-white p-4 text-sm text-ink" data-testid="approved-price">
+              <p className="font-semibold">{language === 'es' ? `Tu primer mes: ${first}` : `Your first month: ${first}`}</p>
+              <p className="mt-1 text-ink-soft">{language === 'es' ? `Precio aprobado por Tidy Customer Care. A partir del segundo mes: ${monthly} al mes.` : `Approved by Tidy Customer Care. From month two: ${monthly}/month.`}</p>
+            </div>
+          );
+        })()}
+
         {(step === 6 || step === 7) && customQuote && (
           <div className="rounded-xl border border-hairline bg-white/70 p-4 text-sm text-ink-soft animate-calm-in">
             <p className="font-semibold mb-1 text-ink">custom plan required</p>
