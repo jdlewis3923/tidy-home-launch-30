@@ -178,11 +178,11 @@ import { CLEANING_BANDS } from "@/lib/pricing-canon";
 describe("/founding steps 3–5 (Dec 8 friction pass)", () => {
   it("shows the real cadence saving on the frequency buttons", () => {
     expect(frequencyLabel("cleaning", null, "monthly", "en")).toBe("Once a month");
-    expect(frequencyLabel("cleaning", 1, "biweekly", "en")).toBe("Every 2 weeks · save 8% a visit");
-    expect(frequencyLabel("cleaning", 1, "weekly", "en")).toBe("Weekly · save 18% a visit");
-    expect(frequencyLabel("cleaning", 3, "weekly", "es")).toBe("Cada semana · ahorra 18% por visita");
-    expect(cadenceSavingPct("lawn", 2, "biweekly")).toBe(8);
-    expect(cadenceSavingPct("lawn", 2, "weekly")).toBe(18);
+    expect(frequencyLabel("cleaning", 1, "biweekly", "en")).toBe("Every 2 weeks · save 15% a visit");
+    expect(frequencyLabel("cleaning", 1, "weekly", "en")).toBe("Weekly · save 24% a visit");
+    expect(frequencyLabel("cleaning", 3, "weekly", "es")).toBe("Cada semana · ahorra 24% por visita");
+    expect(cadenceSavingPct("lawn", 2, "biweekly")).toBe(15);
+    expect(cadenceSavingPct("lawn", 2, "weekly")).toBe(25);
   });
   it("steps bathrooms by 0.5 between 1 and 7+", () => {
     expect(stepBaths("2", 1)).toBe("2.5");

@@ -1,3 +1,4 @@
+import { perVisitPrice as displayPerVisit } from '@/lib/priceDisplay';
 import {
   BILLED_MONTHLY,
   CADENCE_FACTOR,
@@ -272,7 +273,10 @@ export function visitsPerMonth(frequency: Frequency): number {
 export function getPerVisitPrice(state: ConfigState, service: ServiceType): number {
   const size = sizeFor(state, service);
   if (!size || size === 'quote') return 0;
-  return perVisitPrice(service, size, state.frequencies[service] ?? 'monthly');
+  // Per scheduled visit (owner policy): monthly x 12 / visits a year (26 every 2 weeks, 52 weekly).
+  const cadence = state.frequencies[service] ?? 'monthly';
+  const monthly = service === 'cleaning' ? CLEANING_MONTHLY[size as keyof typeof CLEANING_MONTHLY]?.[cadence] : BILLED_MONTHLY[service]?.[size as CanonSize]?.[cadence];
+  return monthly ? Math.round(displayPerVisit(monthly, service === 'detailing' ? null : cadence)) : perVisitPrice(service, size, cadence);
 }
 
 /** Cleaning surcharge per visit for the home size answered at checkout. */

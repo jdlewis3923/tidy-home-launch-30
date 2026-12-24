@@ -2,7 +2,8 @@
  * Trust and clarity copy for /founding, the home page and the service pages (EN + Miami Spanish, always "tú") and the small rules behind it.
  * Prices and visit counts come from the pricing canon; review text is always verbatim.
  */
-import { BILLED_MONTHLY, SIZE_PRICES, CLEANING_PER_VISIT, PER_VISIT_PRICES, CLEANING_BANDS, SHINE_MONTHLY, CAR_DETAIL_ONCE_PRICES } from "@/lib/pricing-canon";
+import { BILLED_MONTHLY, SIZE_PRICES, CLEANING_MONTHLY, CLEANING_BANDS, SHINE_MONTHLY, CAR_DETAIL_ONCE_PRICES } from "@/lib/pricing-canon";
+import { perVisitPrice } from "@/lib/priceDisplay";
 import { perVisitPrice, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
 import { shortName, type GoogleReview } from "@/lib/googleReviews";
 import { FIRST_VISITS_LINE as LAUNCH_FIRST_VISITS } from "@/lib/launch";
@@ -178,10 +179,12 @@ export const STEP_BAR = {
 
 /** ── /founding steps 3–5 (Dec 8 2026 friction pass) ── */
 /** Real per-visit saving of a cadence against once a month, for the chosen size (size 1 until one is picked). */
+// Owner policy (Dec 23-24 2026): every 2 weeks = 26 scheduled visits a year, weekly = 52, at the flat monthly price,
+// so the per-visit saving is measured per scheduled visit (monthly x 12 / visits a year), not monthly / 2 or 4.
 export function cadenceSavingPct(service: "cleaning" | "lawn", size: number | null, cadence: "monthly" | "biweekly" | "weekly"): number {
-  const table = service === "cleaning" ? CLEANING_PER_VISIT : PER_VISIT_PRICES.lawn;
-  const row = (table as Record<number, Record<string, number>>)[size ?? 1] ?? (table as Record<number, Record<string, number>>)[1];
-  return Math.round((1 - row[cadence] / row.monthly) * 100);
+  const table = (service === "cleaning" ? CLEANING_MONTHLY : BILLED_MONTHLY.lawn) as Record<number, Record<string, number>>;
+  const row = table[size ?? 1] ?? table[1];
+  return Math.round((1 - perVisitPrice(row[cadence], cadence) / row.monthly) * 100);
 }
 const CADENCE_NAME = { monthly: { en: "Once a month", es: "Una vez al mes" }, biweekly: { en: "Every 2 weeks", es: "Cada 2 semanas" }, weekly: { en: "Weekly", es: "Cada semana" } };
 /** "Every 2 weeks · save 8% a visit" */

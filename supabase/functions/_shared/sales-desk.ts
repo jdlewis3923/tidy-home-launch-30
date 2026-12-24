@@ -7,6 +7,7 @@
 // Pure rules live in sales-rules.ts (tested); this file does the model calls and database writes.
 import { vendorFetch } from "./http.ts";
 import { reviewReply } from "./reply-review.ts";
+import { OWNER_ALERT_PHONE } from "./notification-routing.ts";
 import { extractFacts } from "./quote-facts.ts";
 import { quote as engineQuote, quoteBrief, type Quote, type QuoteFacts } from "./quote-engine.ts";
 import { bookingLink, callbackPriority, followupDue, membershipValueCents, openObjections, repeatsPrior, type Objection, type Plan, type SalesRow } from "./sales-rules.ts";
@@ -36,7 +37,7 @@ async function modelJson(apiKey: string, model: string, system: string, user: st
 async function isTestPhone(db: DB, phone: string | null): Promise<boolean> {
   if (!phone) return false;
   const d = phone.replace(/\D/g, "").slice(-10);
-  if (d === "3052404465") return true; // owner's test number (reservation-submit test rule)
+  if (d === OWNER_ALERT_PHONE.replace(/\D/g, "").slice(-10)) return true; // owner's own number is always a test
   const { data } = await db.from("contacts").select("is_test").eq("phone", phone).limit(5);
   return (data ?? []).some((c: { is_test: boolean }) => c.is_test);
 }

@@ -189,7 +189,11 @@ ${JSON.stringify(MEMBER_GUIDE)}`;
 
     // Pre-send review: nothing reaches a customer until a second pass checks it.
     const canon = PRICE_CANON;
-    const review = await reviewReply({ apiKey: LOVABLE_API_KEY, history, draft: reply, channel, canon: `${engineBrief}\n\n${canon}`, allowedAmounts: priced.quote?.allowed_amounts });
+    // An owner-approved price correction in the customer context is a verified figure too.
+    const approved = /APPROVED PRICE CORRECTION[^\n]*/.exec(customerContext)?.[0] ?? "";
+    const approvedAmounts = [...approved.matchAll(/\$(\d+)/g)].map((m) => Number(m[1]));
+    const allowedAmounts = priced.quote ? [...priced.quote.allowed_amounts, ...approvedAmounts] : undefined;
+    const review = await reviewReply({ apiKey: LOVABLE_API_KEY, history, draft: reply, channel, canon: `${engineBrief}${approved ? `\n${approved}` : ""}\n\n${canon}`, allowedAmounts });
     if (review.blocked) {
       // Missing facts for a verified price: ask for them instead of estimating or handing off.
       const ask = priced.quote?.needs.length && !priced.quote.escalate.length

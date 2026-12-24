@@ -80,6 +80,9 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
   // --- added Nov 2026 (scheduled at runtime; see docs/cron-runtime-overrides.json) ---
   { name: 'pro-photos-retry-hourly', schedule: '17 * * * *', kind: 'http', fn: 'pro-application', purpose: 'Retries Pro photo ID/badge photo pushes to Connecteam.' },
   { name: 'ops-agents-tick', schedule: '*/15 * * * *', kind: 'sql', purpose: 'Autonomous operations audit.' },
+  { name: 'sales-desk-tick', schedule: '5 * * * *', kind: 'http', fn: 'sales-desk', purpose: 'Sales desk: conversation analysis backstop, bookings, approved follow-ups, booking-error recovery, owner escalations.' },
+  { name: 'sales-desk-nightly', schedule: '30 1 * * *', kind: 'http', fn: 'sales-desk', purpose: 'Sales desk: scores finished conversations for the 9 PM report.' },
+  { name: 'sales-desk-weekly', schedule: '0 12 * * 1', kind: 'http', fn: 'sales-desk', purpose: 'Sales desk: weekly booked-vs-not learning, recommendations for owner approval.' },
 
   { name: 'escalate-stale-unread-replies', schedule: '5 * * * *', kind: 'sql', purpose: 'Escalates unread inbound replies.' },
   { name: 'sms-status-backfill-hourly', schedule: '35 * * * *', kind: 'http', fn: 'sms-status-backfill', purpose: 'Backfills text delivery receipts.' },
@@ -93,6 +96,7 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
 
 /** Jobs deliberately NOT scheduled — listed so "missing" never means "forgotten". */
 export const RETIRED_CRON_JOBS: Array<{ name: string; reason: string }> = [
+  { name: 'sales-desk-recover', reason: 'Not a schedule: label the booking-error trigger (sales_recovery_on_failed_submit) passes when it calls sales-desk directly.' },
   { name: 'signing-selftest-nightly', reason: 'Susan signed; the one-time nightly self-test is no longer needed.' },
   { name: 'generate-recurring-visits-daily', reason: 'Site scheduling retired; Jobber is the schedule of record (Nov 5 audit).' },
   { name: 'pipeline-coi-tick', reason: 'Old pipeline insurance tick retired; Connecteam paperwork sync + coi-expiry-check cover it (Nov 5 audit).' },

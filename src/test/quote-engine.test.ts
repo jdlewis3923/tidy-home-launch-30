@@ -4,6 +4,7 @@ import { sizeFromHomeSqFt, CLEANING_MONTHLY } from "../../supabase/functions/_sh
 
 describe("quote engine (checkout canon is the only source)", () => {
   it("Ileana: 2,500 sq ft with 4 bathrooms is Estate, $425/month once a month, $375 first month", () => {
+    expect(quote({ zip: "33186", services: ["cleaning"], home_sqft: 2500, bathrooms: 4, cleaning_cadence: "monthly" }).status).toBe("verified");
     expect(sizeFromHomeSqFt(2500, 4)).toBe(4);
     const q = quote({ zip: "33186", services: ["cleaning"], home_sqft: 2500, bathrooms: 4, cleaning_cadence: "monthly" });
     expect(q.lines[0].size_name).toBe("Estate");
@@ -23,10 +24,20 @@ describe("quote engine (checkout canon is the only source)", () => {
     const q = quote({ zip: "33156", services: ["cleaning"], home_sqft: 1200, bathrooms: 1 });
     expect(q.lines[0].options.map((o) => o.per_visit_approx)).toEqual([139, 118, 105]);
   });
-  it("never prices cleaning before bathrooms are known", () => {
-    const q = quote({ zip: "33183", services: ["cleaning"], home_sqft: 1800 });
-    expect(q.lines).toEqual([]);
-    expect(unverifiedAmounts("$189/month for once a month", q)).toEqual([189]);
+  it("three pricing levels: starting, estimated (range), verified", () => {
+    expect(quote({ zip: "33183", services: ["cleaning"] }).status).toBe("starting");
+    const est = quote({ zip: "33183", services: ["cleaning"], home_sqft: 1800 });
+    expect(est.status).toBe("estimated");
+    expect(est.monthly_total).toBeNull();
+    expect(quoteBrief(est)).toContain("once a month $189–$279/month");
+    expect(unverifiedAmounts("$189 to $279 a month depending on bathrooms", est)).toEqual([]);
+    expect(unverifiedAmounts("$425/month", est)).toEqual([425]);
+    const beds = quote({ zip: "33183", services: ["cleaning"], bedrooms: 3, bathrooms: 2, cleaning_cadence: "monthly" });
+    expect(beds.status).toBe("estimated");
+    expect(beds.monthly_total).toBeNull();
+    const ver = quote({ zip: "33183", services: ["cleaning"], home_sqft: 1800, bathrooms: 2, cleaning_cadence: "monthly" });
+    expect(ver.status).toBe("verified");
+    expect(ver.monthly_total).toBe(189);
   });
   it("asks instead of estimating when facts are missing", () => {
     expect(quote({ zip: "33186", services: ["cleaning"], home_sqft: 2500 }).needs.join(" ")).toMatch(/bathrooms/);

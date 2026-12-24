@@ -31,9 +31,14 @@ export type Line = {
   size: number; size_name: string; size_estimated: boolean; basis: string;
   cadence: CanonCadence | null;        // null = cadence not chosen: all three listed
   options: { cadence: CanonCadence; monthly: number; per_visit_approx: number }[];
+  /** Estimated cleaning only: the next size up, when bathrooms or square footage could move it. */
+  range_high?: { size: number; size_name: string; options: { cadence: CanonCadence; monthly: number; per_visit_approx: number }[] };
 };
+/** Owner rule (Dec 24 2026): starting price (advertised) → estimated price (engine range from what we know, labeled) → verified price (size, bathrooms, frequency confirmed). */
+export type PriceStatus = 'starting' | 'estimated' | 'verified';
 export type Quote = {
-  ok: boolean;                         // true when at least one line is fully priced
+  status: PriceStatus;
+  ok: boolean;                         // true when at least one line is priced (estimated or verified)
   in_area: boolean | null;
   lines: Line[];
   monthly_total: number | null;        // only when every line has a chosen cadence
@@ -48,7 +53,6 @@ const CADS: CanonCadence[] = ['monthly', 'biweekly', 'weekly'];
 
 export function quote(f: QuoteFacts): Quote {
   const needs: string[] = []; const escalate: string[] = []; const lines: Line[] = [];
-  let cleaningPending = false;   // size facts given but not enough to verify: no cleaning prices at all
   const zip = (f.zip ?? '').trim();
   const in_area = zip ? (SERVED_ZIPS as readonly string[]).includes(zip) : null;
   if (in_area === null) needs.push('service ZIP');
@@ -68,12 +72,15 @@ export function quote(f: QuoteFacts): Quote {
       else if (baths === null) needs.push('number of bathrooms');
     } else needs.push('approximate home size in sq ft (or bedrooms) and bathrooms');
     if (size === 'quote') { if (f.home_sqft) escalate.push('cleaning over Estate Plus limits: price confirmed at booking'); size = null; }
-    // Bathrooms decide the size (one size up past the band's limit): no verified price without them.
-    if (baths === null) { size = null; cleaningPending = true; }
     if (typeof size === 'number') {
       const c = f.cleaning_cadence ?? null;
-      lines.push({ service: 'cleaning', size, size_name: CLEANING_NAMES[size], size_estimated: est, basis, cadence: c,
-        options: (c ? [c] : CADS).map((cad) => ({ cadence: cad, monthly: CLEANING_MONTHLY[size as CleaningSize][cad], per_visit_approx: perVisit(CLEANING_MONTHLY[size as CleaningSize][cad], cad) })) });
+      const opts = (sz: CleaningSize) => (c ? [c] : CADS).map((cad) => ({ cadence: cad, monthly: CLEANING_MONTHLY[sz][cad], per_visit_approx: perVisit(CLEANING_MONTHLY[sz][cad], cad) }));
+      // Without bathrooms the size can move up one band, so it is an ESTIMATE shown as a range.
+      const unsure = baths === null || est;
+      if (baths === null) est = true;
+      const high = unsure && size < 5 ? ((size + 1) as CleaningSize) : null;
+      lines.push({ service: 'cleaning', size, size_name: CLEANING_NAMES[size], size_estimated: est, basis, cadence: c, options: opts(size),
+        ...(high ? { range_high: { size: high, size_name: CLEANING_NAMES[high], options: opts(high) } } : {}) });
     }
   }
   if (svcs.has('lawn')) {
@@ -98,12 +105,13 @@ export function quote(f: QuoteFacts): Quote {
       options: [{ cadence: 'monthly', monthly: SHINE_MONTHLY[size], per_visit_approx: Math.round(SHINE_MONTHLY[size] / 2) }] });
   }
 
-  const allChosen = lines.length > 0 && lines.every((l) => l.cadence) && !needs.length;
+  const estimated = lines.some((l) => l.size_estimated);
+  const allChosen = lines.length > 0 && lines.every((l) => l.cadence) && !needs.length && !estimated;
   const monthly_total = allChosen ? lines.reduce((s, l) => s + l.options[0].monthly, 0) : null;
   const credit = f.founding_eligible === false ? 0 : FOUNDING_CREDIT;
   const first_month = monthly_total === null ? null : Math.max(0, monthly_total - credit);
   const allowed = new Set<number>([0, FOUNDING_CREDIT, 10]);
-  for (const l of lines) for (const o of l.options) { allowed.add(o.monthly); allowed.add(o.per_visit_approx); allowed.add(Math.max(0, o.monthly - credit)); }
+  for (const l of lines) for (const o of [...l.options, ...(l.range_high?.options ?? [])]) { allowed.add(o.monthly); allowed.add(o.per_visit_approx); allowed.add(Math.max(0, o.monthly - credit)); }
   if (monthly_total !== null) { allowed.add(monthly_total); allowed.add(first_month!); }
   // Fixed, size-independent figures the assistant may cite for anyone.
   for (const l of lines) if (l.service === 'cleaning') allowed.add(DEEP_CLEAN_PRICE[l.size as CleaningSize]);
@@ -112,9 +120,10 @@ export function quote(f: QuoteFacts): Quote {
   // A service the customer hasn't sized yet may be shown as its full menu (to help them pick a size).
   if (svcs.has('lawn') && !lines.some((l) => l.service === 'lawn')) for (const s of [1, 2, 3] as CanonSize[]) for (const c of CADS) { allowed.add(BILLED_MONTHLY.lawn[s][c]); allowed.add(perVisit(BILLED_MONTHLY.lawn[s][c], c)); }
   if (svcs.has('car') && !lines.some((l) => l.service === 'car')) for (const s of [1, 2, 3] as CanonSize[]) allowed.add(SHINE_MONTHLY[s]);
-  if (svcs.has('cleaning') && !cleaningPending && !lines.some((l) => l.service === 'cleaning')) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
+  if (svcs.has('cleaning') && !lines.some((l) => l.service === 'cleaning')) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
   if (!svcs.size) { allowed.add(45); allowed.add(89); allowed.add(139); }               // "from" prices
-  return { ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b) };
+  const status: PriceStatus = !lines.length ? 'starting' : estimated || needs.length ? 'estimated' : 'verified';
+  return { status, ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b) };
 }
 
 /** Dollar figures in a reply that the engine did not produce for this customer. */
@@ -128,9 +137,16 @@ export function quoteBrief(q: Quote): string {
   if (!q.lines.length && !q.needs.length && !q.escalate.length) return 'PRICING ENGINE: no plan details yet.';
   const parts: string[] = ['PRICING ENGINE (verified; quote ONLY these numbers, never calculate your own):'];
   if (q.in_area === false) parts.push('- ZIP is outside 33156/33183/33186: do not quote; follow OUT OF AREA.');
+  parts.push(`- PRICE STATUS: ${q.status.toUpperCase()}${q.status === 'estimated' ? ' — call it an estimate, give the range, and ask only for what is missing; the price is confirmed before booking' : q.status === 'starting' ? ' — give "from" prices only and ask for their details' : ' — this is their price'}.`);
+  const cad = (c: string) => (c === 'monthly' ? 'once a month' : c === 'biweekly' ? 'every 2 weeks' : 'weekly');
   for (const l of q.lines) {
-    const opts = l.options.map((o) => `${o.cadence === 'monthly' ? 'once a month' : o.cadence === 'biweekly' ? 'every 2 weeks' : 'weekly'} $${o.monthly}/month (about $${o.per_visit_approx} per visit; first month $${Math.max(0, o.monthly - FOUNDING_CREDIT)} with the $50 founding credit)`).join('; ');
-    parts.push(`- ${l.service}: ${l.size_name} from ${l.basis}${l.size_estimated ? ' — ESTIMATE, say the size is confirmed before booking' : ''}: ${opts}.`);
+    const opts = l.options.map((o, i) => {
+      const hi = l.range_high?.options[i];
+      return hi
+        ? `${cad(o.cadence)} $${o.monthly}–$${hi.monthly}/month (about $${o.per_visit_approx}–$${hi.per_visit_approx} per visit)`
+        : `${cad(o.cadence)} $${o.monthly}/month (about $${o.per_visit_approx} per visit; first month $${Math.max(0, o.monthly - FOUNDING_CREDIT)} with the $50 founding credit)`;
+    }).join('; ');
+    parts.push(`- ${l.service}: ${l.range_high ? `${l.size_name} or ${l.range_high.size_name}` : l.size_name} from ${l.basis}${l.size_estimated ? ' (ESTIMATE)' : ''}: ${opts}.`);
   }
   if (q.monthly_total !== null) parts.push(`- Plan total: $${q.monthly_total}/month; first month $${q.first_month}.`);
   if (q.needs.length) parts.push(`- Missing (ask for these, one message, before giving a final price): ${q.needs.join('; ')}.`);
