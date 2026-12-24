@@ -185,6 +185,22 @@ async function handleConversation(supabase: any, args: {
     twilio_sid: twilioOutboundSid,
   });
 
+  // Pre-send review audit trail (draft vs sent, diagnosed objection, issues found).
+  if (result.review) {
+    await supabase.from("integration_logs").insert({
+      source: "internal",
+      event: "reply_review",
+      status: result.review.blocked ? "error" : result.review.revised ? "warning" : "success",
+      detail: {
+        outcome: result.review.blocked ? "blocked" : result.review.revised ? "revised" : "passed",
+        conversation_id: convId,
+        objection: result.review.objection,
+        issues: result.review.issues,
+        sent: replyToSend.slice(0, 700),
+      },
+    }).then(() => {}, () => {});
+  }
+
   if (twilioError) {
     await supabase.from("admin_alerts").insert({
       alert_type: "support_reply_send_failed",

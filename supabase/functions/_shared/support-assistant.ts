@@ -6,6 +6,7 @@ import { sendBrevoEmail as sendViaBrevo } from "./brevo-send.ts";
 import { vendorFetch } from './http.ts';
 import { loadServiceScopeKnowledge } from './service-scope-knowledge.ts';
 import { MEMBER_GUIDE } from './member-guide.ts';
+import { reviewReply, type ReviewResult } from './reply-review.ts';
 
 export type SupportMsg = { role: "user" | "assistant"; content: string };
 
@@ -16,6 +17,8 @@ export type AssistantResult = {
   /** Reply goes out AND the owner is alerted (a YES/SÍ/CONFIRM or a plan to set up). */
   notify?: boolean;
   knowledge_used: boolean;
+  /** Pre-send review: objection diagnosis + rubric/canon check; a blocked reply escalates. */
+  review?: ReviewResult;
 };
 
 const FALLBACK_KNOWLEDGE =
@@ -158,7 +161,14 @@ ${JSON.stringify(MEMBER_GUIDE)}`;
       return { reply: STATIC_ACK, confidence: 0, escalate: true, knowledge_used };
     }
 
-    return { reply, confidence, escalate, notify: parsed.notify === true, knowledge_used };
+    // Pre-send review: nothing reaches a customer until a second pass checks it.
+    const pi = systemPrompt.indexOf("PRICES (canon");
+    const canon = pi >= 0 ? systemPrompt.slice(pi, pi + 5000) : "";
+    const review = await reviewReply({ apiKey: LOVABLE_API_KEY, history, draft: reply, channel, canon });
+    if (review.blocked) {
+      return { reply: STATIC_ACK, confidence: 0, escalate: true, notify: true, knowledge_used, review };
+    }
+    return { reply: review.reply, confidence, escalate, notify: parsed.notify === true, knowledge_used, review };
   } catch (e) {
     console.error("[support-assistant] error", e);
     return { reply: STATIC_ACK, confidence: 0, escalate: true, knowledge_used };
