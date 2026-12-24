@@ -221,4 +221,4 @@
   #root .fb .fb-team-photo { min-height: 340px; }
   #root .fb .fb-team-photo > img { position: absolute; inset: 0; height: 100%; }
 }
-#root .fb .fb-team-photo > img { object-position: center 12%; }
+#root .fb .fb-team-photo > img { object-position: 30% 55%; }

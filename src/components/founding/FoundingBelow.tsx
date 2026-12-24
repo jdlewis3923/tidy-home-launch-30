@@ -145,7 +145,7 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
             <div><Lock aria-hidden="true" /><b>{L("$1M liability coverage", "Cobertura de $1M")}</b><small>{L("Licensed & insured", "Con licencia y asegurados")}</small></div>
           </div>
         </div>
-        <figure className="fb-team-photo"><img src={proClean} alt={L("A Tidy Pro in uniform vacuuming", "Un Pro de Tidy en uniforme aspirando")} width={1080} height={1890} loading="lazy" />
+        <figure className="fb-team-photo"><img src={proClean} alt={L("A Tidy Pro in uniform mopping a living room", "Una Pro de Tidy en uniforme trapeando la sala")} width={1672} height={941} loading="lazy" />
           <figcaption><img src={logo} alt="TIDY®" width={40} height={40} />{L("Your home. In good hands.", "Tu hogar. En buenas manos.")}</figcaption></figure>
       </section>
 
