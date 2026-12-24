@@ -63,7 +63,7 @@ async function build() {
     db.from('pro_pay_profiles').select('name, service_line, applicant_id, active, is_test, started_on').eq('active', true).eq('is_test', false),
     db.from('applicants').select('id, first_name, last_name, service, current_stage, contractor_id, contracts_signed, w9_status, bg_check_status, checkr_report_status, coi_review_status, coi_general_liability_status, coi_expires_at, insurance_status, insurance_expires_at, badge_status, training_passed, available_minutes_week, start_date, gate_confirmations, is_test_row, training_scheduled_at').or('is_test_row.is.null,is_test_row.eq.false'),
     db.from('orientation_attendees').select('applicant_id, attended'),
-    db.from('subscriptions').select('id, user_id, services, cadence, frequency, size_tier, sizes_json, plan_lines, status, is_test, is_sample, first_charge_at, monthly_total_cents, car_wash_key').in('status', ['active', 'past_due', 'trialing']),
+    db.from('subscriptions').select('id, user_id, services, cadence, frequency, size_tier, sizes_json, plan_lines, status, is_test, is_sample, first_charge_at, monthly_total_cents, car_wash_key').eq('status', 'active'),
     db.from('reservations').select('id, services, status, quote, cleaning_selected_size, cleaning_verified_size, lawn_verified_size, car_waiting, waitlist_services, first_visit_on, subscription_id, is_test_row, src, phone, created_at').eq('is_test_row', false),
     db.from('leads').select('id, phone, zip, source, details, created_at').gte('created_at', new Date(Date.now() - 45 * DAY).toISOString()),
     db.from('workforce_requisitions').select('*').order('created_at', { ascending: false }).limit(50),
@@ -72,7 +72,7 @@ async function build() {
     db.from('pro_pay_lines').select('pay_cents, is_test'),
     db.from('founding_grants').select('reservation_id, status'),
     db.from('referral_credits').select('amount_cents, status'),
-    db.from('visits').select('service, visit_date, status, assigned_pro_id, is_sample').gte('visit_date', today).lte('visit_date', new Date(Date.parse(today) + 7 * DAY).toISOString().slice(0, 10)).in('status', ['scheduled', 'confirmed']),
+    db.from('visits').select('service, visit_date, status, assigned_pro_id, is_sample').gte('visit_date', today).lte('visit_date', new Date(Date.parse(today) + 7 * DAY).toISOString().slice(0, 10)).in('status', ['scheduled', 'on_the_way']),
     db.from('visit_ratings').select('stars, rating, created_at').gte('created_at', new Date(Date.now() - 30 * DAY).toISOString()),
     db.from('redo_requests').select('id, is_test_row, requested_at').gte('requested_at', new Date(Date.now() - 30 * DAY).toISOString()),
   ]);
