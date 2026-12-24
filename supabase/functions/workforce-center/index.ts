@@ -15,6 +15,8 @@ import {
   WF_SERVICES, type WfService, type WfConfig, DEFAULT_WF_CONFIG, normCadence, memberWeeklyMinutes, evaluateService,
   readinessGates, isReady, channelSignal, road80TargetOn, type ProSupply, type ServiceResult, type AdBand,
 } from '../_shared/workforce.ts';
+// Tolerant list reader: services fields are arrays, comma strings, or {service: true} objects depending on source.
+const asList = (v: unknown): string[] => Array.isArray(v) ? v.map((x) => typeof x === 'string' ? x : String((x as Row)?.service ?? (x as Row)?.key ?? '')) : typeof v === 'string' ? v.split(/[,\s]+/) : v && typeof v === 'object' ? Object.entries(v as Row).filter(([, on]) => on).map(([k]) => k) : [];
 
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
@@ -134,7 +136,7 @@ async function build() {
   for (const sub of subsLive) {
     const lines = Array.isArray(sub.plan_lines) ? sub.plan_lines as Row[] : [];
     const svcs = new Set<WfService>();
-    for (const x of (sub.services ?? []) as string[]) { const s = svcOf(x); if (s) svcs.add(s); }
+    for (const x of asList(sub.services)) { const s = svcOf(x); if (s) svcs.add(s); }
     if (sub.car_wash_key) svcs.add('car');
     for (const s of svcs) {
       const pl = lines.find((l) => svcOf(l.service ?? l.svc) === s) ?? {};
@@ -147,8 +149,8 @@ async function build() {
   const vehicle: Record<string, number> = { sedan: 1, coupe: 1, suv: 2, crossover: 2, truck: 3, van: 3 };
   for (const r of openRes) {
     const qd = (r.quote ?? {}) as Row; const fq = (qd.frequencies ?? {}) as Row;
-    const wl = new Set(((r.waitlist_services ?? []) as string[]).map(svcOf));
-    for (const x of (r.services ?? []) as string[]) {
+    const wl = new Set(asList(r.waitlist_services).map(svcOf));
+    for (const x of asList(r.services)) {
       const s = svcOf(x); if (!s || wl.has(s)) continue;
       if (s === 'car' && r.car_waiting) continue;
       const size = s === 'cleaning' ? (r.cleaning_verified_size ?? r.cleaning_selected_size ?? qd.cleaningRange)
@@ -168,7 +170,7 @@ async function build() {
     if (!['new', 'qualifying', 'quoted', 'awaiting_confirm', 'confirmed'].includes(st)) continue;
     if (!AREA.includes(String(l.zip ?? ''))) continue;
     if (bookedPhones.has(String(l.phone ?? '').replace(/\D/g, '').slice(-10))) continue;
-    const svcs = new Set<WfService>(((l.details?.services ?? l.details?.pipeline?.quote?.services ?? []) as string[]).map(svcOf).filter(Boolean) as WfService[]);
+    const svcs = new Set<WfService>(asList(l.details?.services ?? l.details?.pipeline?.quote?.services ?? l.details?.service).map(svcOf).filter(Boolean) as WfService[]);
     if (!svcs.size) svcs.add('cleaning');
     for (const s of svcs) pipeline[s]++;
   }
