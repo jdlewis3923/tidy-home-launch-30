@@ -31,6 +31,14 @@ async function modelJson(apiKey: string, model: string, system: string, user: st
   }
 }
 
+async function isTestPhone(db: DB, phone: string | null): Promise<boolean> {
+  if (!phone) return false;
+  const d = phone.replace(/\D/g, "").slice(-10);
+  if (d === "3052404465") return true; // owner's test number (reservation-submit test rule)
+  const { data } = await db.from("contacts").select("is_test").eq("phone", phone).limit(5);
+  return (data ?? []).some((c: { is_test: boolean }) => c.is_test);
+}
+
 export function transcript(msgs: Msg[], max = 30): string {
   return msgs.slice(-max).map((m) => `${m.sender_type === "customer" ? "CUSTOMER" : "TIDY"} [${m.created_at.slice(0, 16)}]: ${m.body}`).join("\n");
 }
@@ -48,9 +56,9 @@ Fields:
 - objection_type: none|price|value|billing_confusion|service_mismatch|trust|timing|other.
 - objection_source: "stated" if the customer said it in words, "inferred" if you deduce it, null if none. SILENCE OR NO REPLY IS NEVER AN OBJECTION: never infer price from silence.
 - objection_resolved: true if the customer's later messages show the concern was addressed, false if still open, null if none.
-- explicit_decline: true only if the customer clearly said no / not interested / stop / found someone else.
+- explicit_decline: true ONLY for a clear final no: "not interested", "no thanks", "stop", "found someone else", "please don't contact me". "Too much money", "never mind, that's expensive", "es mucho" after a price is a PRICE objection (stated), NOT a decline: explicit_decline false.
 - waitlist_requested: true if out of area and they asked or agreed to hear when Tidy comes to their ZIP. waitlist_consent: true only if they explicitly agreed (said yes or gave an email for it).
-- next_best_action: one short sentence: what Tidy should do next to help this person buy.
+- next_best_action: one short sentence: what Tidy should do next to help this person buy, using only what Tidy actually offers (monthly memberships, $50 founding credit, love-your-first-visit-or-free, 48-hour guarantee). Never suggest a one-time service, a trial, a discount or a phone call.
 Return JSON only.`;
 
 export async function analyzeConversation(db: DB, apiKey: string, convId: string, opts: { isTest?: boolean } = {}) {
@@ -95,7 +103,7 @@ export async function analyzeConversation(db: DB, apiKey: string, convId: string
     last_tidy_at: lastTidy,
     analysis: { next_best_action: out.next_best_action ?? null },
     analyzed_at: new Date().toISOString(),
-    is_test: opts.isTest === true || conv.customer_name === "TEST QA",
+    is_test: opts.isTest === true || conv.customer_name === "TEST QA" || await isTestPhone(db, conv.customer_phone_e164),
     updated_at: new Date().toISOString(),
   };
   const { error } = await db.from("sales_conversations").upsert(row, { onConflict: "conversation_id" });

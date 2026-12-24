@@ -71,7 +71,7 @@ async function catchUpAnalysis(db: DB) {
   return n;
 }
 
-async function followups(db: DB, send: boolean, only?: string) {
+async function followups(db: DB, send: boolean, only?: string, force = false) {
   const out: Record<string, unknown>[] = [];
   let q = db.from('sales_conversations').select('*').eq('booked', false).eq('channel', 'sms').lt('followups_sent', 2).gte('last_customer_at', new Date(Date.now() - 10 * 86400000).toISOString());
   if (only) q = db.from('sales_conversations').select('*').eq('conversation_id', only);
@@ -87,9 +87,19 @@ async function followups(db: DB, send: boolean, only?: string) {
       recentOtherText: (recent ?? []).length > 0,
       escalated: conv?.status === 'escalated',
     });
+    if ('skip' in due && force && only) {
+      // Preview only (owner review): show what the next follow-up would say, ignoring timing. Never sends or stores.
+      const kind = row.followups_sent === 0 ? '24h' : '72h';
+      const built = await buildFollowup(db, AI, row, kind, PRICE_CANON);
+      const review = built ? { objection: built.review.objection, issues: built.review.issues, blocked: built.review.blocked } : null;
+      // Stored as preview_forced (never sent); the real follow-up later overwrites it.
+      await db.from('sales_followups').upsert({ conversation_id: row.conversation_id, kind, body: built?.body ?? '', review, status: 'preview_forced', detail: { would_skip_now: due.skip } }, { onConflict: 'conversation_id,kind' });
+      out.push({ conversation_id: row.conversation_id, kind, would_skip_now: due.skip, body: built?.body ?? null, review });
+      continue;
+    }
     if ('skip' in due) { if (only) out.push({ conversation_id: row.conversation_id, skip: due.skip }); continue; }
     const { data: existing } = await db.from('sales_followups').select('id, status').eq('conversation_id', row.conversation_id).eq('kind', due.kind).maybeSingle();
-    if (existing && existing.status !== 'preview') continue;
+    if (existing && !['preview', 'preview_forced'].includes(existing.status)) continue;
     const built = await buildFollowup(db, AI, row, due.kind, PRICE_CANON);
     if (!built || built.review.blocked) {
       await db.from('sales_followups').upsert({ conversation_id: row.conversation_id, kind: due.kind, body: built?.body ?? '', review: built?.review ?? null, status: 'skipped', detail: { reason: built ? 'review_blocked' : 'no_draft' } }, { onConflict: 'conversation_id,kind' });
@@ -182,7 +192,7 @@ Deno.serve(withCronCompletion(async (req) => {
       return json({ ok: true, analyzed, booked, followups: fu.length, recoveries: rec.length });
     }
     if (mode === 'analyze') return json({ ok: true, row: await analyzeConversation(db, AI, String(body.conversation_id)) });
-    if (mode === 'preview_followup') return json({ ok: true, out: await followups(db, false, String(body.conversation_id)) });
+    if (mode === 'preview_followup') return json({ ok: true, out: await followups(db, false, String(body.conversation_id), body.force === true) });
     if (mode === 'nightly') return json({ ok: true, scored: await nightly(db) });
     if (mode === 'score') return json({ ok: true, quality: await scoreConversation(db, AI, String(body.conversation_id), PRICE_CANON) });
     if (mode === 'weekly') {
