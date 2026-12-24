@@ -10507,6 +10507,266 @@ export type Database = {
           },
         ]
       }
+      sales_conversations: {
+        Row: {
+          analysis: Json | null
+          analyzed_at: string | null
+          booked: boolean
+          booked_reservation_id: string | null
+          buying_signals: string[]
+          callback_priority: number | null
+          channel: string
+          conversation_id: string
+          created_at: string
+          customer_name: string | null
+          explicit_decline: boolean
+          followup_stop_reason: string | null
+          followups_sent: number
+          home_size: string | null
+          id: string
+          in_area: boolean | null
+          intent: string | null
+          intent_score: number | null
+          is_test: boolean
+          lang: string | null
+          last_customer_at: string | null
+          last_tidy_at: string | null
+          membership_value_cents: number | null
+          missed_opportunity: string | null
+          objection_resolved: boolean | null
+          objection_source: string | null
+          objection_type: string | null
+          phone: string | null
+          quality: Json | null
+          quality_scored_at: string | null
+          quote_monthly_cents: number | null
+          recommendation: string | null
+          services: string[]
+          stage: string | null
+          updated_at: string
+          waitlist_consent: boolean
+          waitlist_requested: boolean
+          zip: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          analysis?: Json | null
+          analyzed_at?: string | null
+          booked?: boolean
+          booked_reservation_id?: string | null
+          buying_signals?: string[]
+          callback_priority?: number | null
+          channel: string
+          conversation_id: string
+          created_at?: string
+          customer_name?: string | null
+          explicit_decline?: boolean
+          followup_stop_reason?: string | null
+          followups_sent?: number
+          home_size?: string | null
+          id?: string
+          in_area?: boolean | null
+          intent?: string | null
+          intent_score?: number | null
+          is_test?: boolean
+          lang?: string | null
+          last_customer_at?: string | null
+          last_tidy_at?: string | null
+          membership_value_cents?: number | null
+          missed_opportunity?: string | null
+          objection_resolved?: boolean | null
+          objection_source?: string | null
+          objection_type?: string | null
+          phone?: string | null
+          quality?: Json | null
+          quality_scored_at?: string | null
+          quote_monthly_cents?: number | null
+          recommendation?: string | null
+          services?: string[]
+          stage?: string | null
+          updated_at?: string
+          waitlist_consent?: boolean
+          waitlist_requested?: boolean
+          zip?: string | null
+        }
+        Update: {
+          analysis?: Json | null
+          analyzed_at?: string | null
+          booked?: boolean
+          booked_reservation_id?: string | null
+          buying_signals?: string[]
+          callback_priority?: number | null
+          channel?: string
+          conversation_id?: string
+          created_at?: string
+          customer_name?: string | null
+          explicit_decline?: boolean
+          followup_stop_reason?: string | null
+          followups_sent?: number
+          home_size?: string | null
+          id?: string
+          in_area?: boolean | null
+          intent?: string | null
+          intent_score?: number | null
+          is_test?: boolean
+          lang?: string | null
+          last_customer_at?: string | null
+          last_tidy_at?: string | null
+          membership_value_cents?: number | null
+          missed_opportunity?: string | null
+          objection_resolved?: boolean | null
+          objection_source?: string | null
+          objection_type?: string | null
+          phone?: string | null
+          quality?: Json | null
+          quality_scored_at?: string | null
+          quote_monthly_cents?: number | null
+          recommendation?: string | null
+          services?: string[]
+          stage?: string | null
+          updated_at?: string
+          waitlist_consent?: boolean
+          waitlist_requested?: boolean
+          zip?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_conversations_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: true
+            referencedRelation: "support_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_followups: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          detail: Json | null
+          id: string
+          kind: string
+          review: Json | null
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          detail?: Json | null
+          id?: string
+          kind: string
+          review?: Json | null
+          sent_at?: string | null
+          status: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          detail?: Json | null
+          id?: string
+          kind?: string
+          review?: Json | null
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_followups_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "support_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_learning: {
+        Row: {
+          created_at: string
+          id: string
+          recommendations: Json | null
+          status: string
+          summary: Json | null
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          recommendations?: Json | null
+          status?: string
+          summary?: Json | null
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recommendations?: Json | null
+          status?: string
+          summary?: Json | null
+          week_start?: string
+        }
+        Relationships: []
+      }
+      sales_recoveries: {
+        Row: {
+          body: string | null
+          created_at: string
+          failure: string | null
+          first_name: string | null
+          id: string
+          is_test: boolean
+          lang: string | null
+          lead_id: string | null
+          phone: string | null
+          selections: Json | null
+          session_id: string
+          sms_key: string | null
+          status: string
+          updated_at: string
+          zip: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string
+          failure?: string | null
+          first_name?: string | null
+          id?: string
+          is_test?: boolean
+          lang?: string | null
+          lead_id?: string | null
+          phone?: string | null
+          selections?: Json | null
+          session_id: string
+          sms_key?: string | null
+          status?: string
+          updated_at?: string
+          zip?: string | null
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          failure?: string | null
+          first_name?: string | null
+          id?: string
+          is_test?: boolean
+          lang?: string | null
+          lead_id?: string | null
+          phone?: string | null
+          selections?: Json | null
+          session_id?: string
+          sms_key?: string | null
+          status?: string
+          updated_at?: string
+          zip?: string | null
+        }
+        Relationships: []
+      }
       sched_blackouts: {
         Row: {
           created_at: string
