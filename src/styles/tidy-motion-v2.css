@@ -282,3 +282,10 @@ html[data-motion="v2"] .tm-shown :is(.sv-star, .hv-star), html[data-motion="v2"]
   html[data-motion="v2"] :is(.sv-star, .hv-star, .bn-star, .fv-star):hover { animation: tm-star-flick 0.8s cubic-bezier(.3,.7,.2,1) infinite; }
 }
 @media (prefers-reduced-motion: reduce) { html[data-motion="v2"] :is(.sv-star, .hv-star, .bn-star, .fv-star, .sx-star) { animation: none !important; } }
+
+/* Every star on the site does the quick spin (incl. founding-below, comparison sparkle, Customer Center, heading stars). */
+html[data-motion="v2"] #root :is(.fb-star, .founding-compare-sparkle, .mc-star, .sv-star, .hv-star, .bn-star, .fv-star, .sx-star) { display: inline-block; transform-origin: 50% 50%; animation: tm-star-flick 4s cubic-bezier(.3,.7,.2,1) infinite !important; }
+html[data-motion="v2"] #root .bn-hero .bn-star.bn-in { animation: bn-rise .7s var(--tm-out) var(--d) both, tm-star-flick 4s cubic-bezier(.3,.7,.2,1) 1.4s infinite !important; }
+html[data-motion="v2"] .tidy-motion h2:not(.checkout-header-band h2)::after, html[data-motion="v2"] #root .sf section h2.text-3xl::after { display: inline-block; animation: tm-star-flick 4s cubic-bezier(.3,.7,.2,1) infinite !important; }
+@media (hover: hover) and (pointer: fine) { html[data-motion="v2"] #root :is(.fb-star, .founding-compare-sparkle, .mc-star, .sv-star, .hv-star, .bn-star, .fv-star, .sx-star):hover { animation-duration: .8s !important; } }
+@media (prefers-reduced-motion: reduce) { html[data-motion="v2"] #root :is(.fb-star, .founding-compare-sparkle, .mc-star, .sv-star, .hv-star, .bn-star, .fv-star, .sx-star), html[data-motion="v2"] .tidy-motion h2::after { animation: none !important; } }

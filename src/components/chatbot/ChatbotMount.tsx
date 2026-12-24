@@ -5,7 +5,8 @@ import { OPEN_CHAT_EVENT, type ChatContext } from "@/lib/chatLauncher";
 
 const ChatbotWidget = lazy(() => import("./ChatbotWidget"));
 
-const ALLOWED_PATHS = new Set<string>(["/", "/dashboard"]);
+// Owner, Dec 23 2026: the assistant shows on every customer page so visitors know it is there.
+const ALLOWED_PATHS = new Set<string>(["/", "/dashboard", "/founding", "/house-cleaning", "/lawn-care", "/car-detailing", "/bundle", "/refer", "/service-guarantee", "/member-guide"]);
 
 export default function ChatbotMount() {
   const { pathname } = useLocation();
@@ -15,7 +16,7 @@ export default function ChatbotMount() {
     const timer = window.setTimeout(() => {
       if ('requestIdleCallback' in window) window.requestIdleCallback(() => setIdleReady(true));
       else setIdleReady(true);
-    }, 8000);
+    }, 2500);
     return () => window.clearTimeout(timer);
   }, []);
   useEffect(() => {

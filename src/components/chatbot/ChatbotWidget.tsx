@@ -51,6 +51,32 @@ function TypingDots() {
 export default function ChatbotWidget({ openRequest }: { openRequest?: { context: ChatContext | null; at: number } | null }) {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
+  // A one-time "Ask Tidy" label so visitors notice the assistant; hidden once used or dismissed this session.
+  const [teaser, setTeaser] = useState(false);
+  useEffect(() => {
+    let seen = false; try { seen = !!sessionStorage.getItem("tidy:chat-teaser"); } catch { /* ok */ }
+    if (seen) return;
+    // Appears once the visitor scrolls past the first screen, so it never covers the ZIP, price or booking buttons up top.
+    let hide = 0;
+    const onScroll = () => { if (window.scrollY > window.innerHeight * 0.9) { window.removeEventListener("scroll", onScroll); setTeaser(true); hide = window.setTimeout(() => setTeaser(false), 12000); } };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); window.clearTimeout(hide); };
+  }, []);
+  const [nearTop, setNearTop] = useState(true);
+  useEffect(() => { const f = () => setNearTop(window.scrollY < window.innerHeight * 0.6); f(); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
+  const dismissTeaser = () => { setTeaser(false); try { sessionStorage.setItem("tidy:chat-teaser", "1"); } catch { /* ok */ } };
+  useEffect(() => { if (open) dismissTeaser(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Sit above any bottom bar the page shows (plan bar, call dock) so it never covers a button.
+  const [lift, setLift] = useState(0);
+  useEffect(() => {
+    const check = () => {
+      const bars = Array.from(document.querySelectorAll<HTMLElement>(".founding-plan-bar, .founding-sticky-call, .home2-dock.is-on, [data-bottom-bar]"));
+      const h = bars.reduce((m, el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom >= window.innerHeight - 4 && getComputedStyle(el).visibility !== "hidden" ? Math.max(m, window.innerHeight - r.top) : m; }, 0);
+      setLift(h);
+    };
+    check(); const id = window.setInterval(check, 800);
+    return () => window.clearInterval(id);
+  }, []);
   const [chatContext, setChatContext] = useState<ChatContext | null>(null);
   useEffect(() => {
     if (!openRequest) return;
@@ -173,8 +199,16 @@ export default function ChatbotWidget({ openRequest }: { openRequest?: { context
 
   return (
     <>
+      {teaser && !open && !nearTop && <div className="tidy-chat-teaser fixed right-5 z-50" style={{ bottom: 92 + lift }} role="status">
+        <button type="button" className="tidy-chat-teaser-main" onClick={() => setOpen(true)}>
+          <b>{language === "es" ? "¿Preguntas? Pregúntale a Tidy" : "Questions? Ask Tidy"}</b>
+          <span>{language === "es" ? "Respuestas al instante sobre precios y servicios" : "Instant answers on prices and services"}</span>
+        </button>
+        <button type="button" className="tidy-chat-teaser-x" aria-label={language === "es" ? "Cerrar" : "Dismiss"} onClick={dismissTeaser}><X className="h-3.5 w-3.5" /></button>
+      </div>}
       <Button
         type="button"
+        style={{ bottom: 20 + lift }}
         aria-label={open ? t("Close chat") : t("Open chat with Tidy assistant")}
         onClick={() => setOpen((v) => !v)}
         className={cn(
@@ -187,8 +221,9 @@ export default function ChatbotWidget({ openRequest }: { openRequest?: { context
 
       {open && (
         <div
+          style={{ bottom: 96 + lift }}
           className={cn(
-            "fixed bottom-24 right-5 z-50 flex w-[calc(100vw-2.5rem)] max-w-[380px] flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl",
+            "fixed right-5 z-50 flex w-[calc(100vw-2.5rem)] max-w-[380px] flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl",
             "tidy-chat-panel h-[min(560px,calc(100vh-8rem))]",
           )}
         >
