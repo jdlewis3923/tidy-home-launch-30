@@ -11,7 +11,7 @@ import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { vendorFetch } from '../_shared/http.ts';
 import { analyzeConversation, buildFollowup, scoreConversation, weeklyLearning } from '../_shared/sales-desk.ts';
-import { followupDue, isHoliday, recoveryText, type SalesRow } from '../_shared/sales-rules.ts';
+import { followupDue, isHoliday, isOptOutText, recoveryText, type SalesRow } from '../_shared/sales-rules.ts';
 import { lintReply } from '../_shared/reply-lint.ts';
 import { PRICE_CANON } from '../_shared/support-assistant.ts';
 import { quote as engineQuote } from '../_shared/quote-engine.ts';
@@ -173,10 +173,20 @@ async function recoveries(db: DB, send: boolean, onlyId?: string) {
 
 /** Owner alerts that cannot wait: a customer asked for a call, or a customer question has gone unanswered. */
 async function escalations(db: DB) {
-  const { data: rows } = await db.from('sales_conversations').select('conversation_id, phone, customer_name, callback_requested, unanswered_question, last_customer_at, last_tidy_at, alerted_at, is_test').eq('is_test', false).gte('last_customer_at', new Date(Date.now() - 86400000).toISOString()).limit(100);
+  const { data: rows } = await db.from('sales_conversations').select('conversation_id, phone, customer_name, callback_requested, unanswered_question, last_customer_at, last_tidy_at, alerted_at, is_test, stage').eq('is_test', false).gte('last_customer_at', new Date(Date.now() - 86400000).toISOString()).limit(100);
+  // A STOP / opt-out is not a question waiting for an answer: Twilio confirms it and Tidy must never text back.
+  const phones = (rows ?? []).map((r: { phone: string | null }) => r.phone).filter(Boolean) as string[];
+  const { data: stopped } = phones.length ? await db.from('contacts').select('phone').in('phone', phones).eq('sms_stopped', true) : { data: [] };
+  const stoppedSet = new Set((stopped ?? []).map((c: { phone: string }) => c.phone));
   let n = 0;
   for (const r of rows ?? []) {
     if (r.alerted_at && Date.parse(r.alerted_at) >= Date.parse(r.last_customer_at)) continue;
+    if (['opted_out', 'declined'].includes(String(r.stage ?? '')) || stoppedSet.has(r.phone)) continue;
+    const { data: lastIn } = await db.from('support_messages').select('body').eq('conversation_id', r.conversation_id).eq('direction', 'inbound').order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (isOptOutText(lastIn?.body)) {
+      await db.from('sales_conversations').update({ stage: 'opted_out', alerted_at: new Date().toISOString() }).eq('conversation_id', r.conversation_id);
+      continue;
+    }
     const waitingMin = r.last_tidy_at && Date.parse(r.last_tidy_at) >= Date.parse(r.last_customer_at) ? 0 : (Date.now() - Date.parse(r.last_customer_at)) / 60000;
     const why = r.callback_requested ? 'asked to speak with someone' : waitingMin >= 15 ? `has waited ${Math.round(waitingMin)} min with no answer` : r.unanswered_question ? `question not answered: "${r.unanswered_question}"` : null;
     if (!why) continue;

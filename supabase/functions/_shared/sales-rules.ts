@@ -183,3 +183,9 @@ export function salesKpis(input: {
     paidMrrCents: paid.reduce((s, x) => s + (x.monthly_total_cents ?? 0), 0),
   };
 }
+
+/** STOP-style keywords (carrier + Twilio opt-out list, plus Spanish). */
+export function isOptOutText(body: unknown): boolean {
+  return /^\s*(stop|stopall|stop all|unsubscribe|cancel|end|quit|optout|opt out|revoke|baja|parar|alto)\s*[.!]*\s*$/i.test(String(body ?? ''));
+}
+

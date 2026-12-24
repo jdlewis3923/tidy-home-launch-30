@@ -113,3 +113,11 @@ describe("owner holds", () => {
     expect(followupDue({ ...base, followup_stop_reason: "owner_handling" }, now, ctx)).toEqual({ skip: "owner_handling" });
   });
 });
+
+import { isOptOutText } from "../../supabase/functions/_shared/sales-rules";
+describe("opt-out keywords never count as an unanswered customer", () => {
+  it("recognizes STOP-style replies, not normal questions", () => {
+    for (const t of ["Stop", "STOP", " stop. ", "Unsubscribe", "baja", "Parar", "cancel"]) expect(isOptOutText(t)).toBe(true);
+    for (const t of ["Stop by tomorrow?", "how much to stop the weeds", "Too much", ""]) expect(isOptOutText(t)).toBe(false);
+  });
+});
