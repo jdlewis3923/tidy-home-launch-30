@@ -2041,6 +2041,37 @@ export type Database = {
         }
         Relationships: []
       }
+      channel_spend: {
+        Row: {
+          cents: number
+          channel: string
+          created_at: string
+          day: string
+          id: string
+          note: string | null
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          cents: number
+          channel: string
+          created_at?: string
+          day: string
+          id?: string
+          note?: string | null
+          source?: string
+        }
+        Update: {
+          cents?: number
+          channel?: string
+          created_at?: string
+          day?: string
+          id?: string
+          note?: string | null
+          source?: string
+        }
+        Relationships: []
+      }
       chatbot_knowledge: {
         Row: {
           content: string
@@ -13427,6 +13458,79 @@ export type Database = {
           requested_at?: string
           source?: string
           zip?: string
+        }
+        Relationships: []
+      }
+      workforce_requisitions: {
+        Row: {
+          audit: NonNullable<Json>
+          candidate_ids: string[]
+          cause: string | null
+          closed_at: string | null
+          created_at: string
+          deferral_reason: string | null
+          deferred_until: string | null
+          gap_minutes_week: number
+          id: string
+          need_by: string | null
+          next_action: string | null
+          next_action_due: string | null
+          orientation_by: string | null
+          owner: string | null
+          pro_equivalents: number | null
+          recruit_by: string | null
+          service: string
+          shadow: boolean
+          status: string
+          trigger_status: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit?: NonNullable<Json>
+          candidate_ids?: string[]
+          cause?: string | null
+          closed_at?: string | null
+          created_at?: string
+          deferral_reason?: string | null
+          deferred_until?: string | null
+          gap_minutes_week?: number
+          id?: string
+          need_by?: string | null
+          next_action?: string | null
+          next_action_due?: string | null
+          orientation_by?: string | null
+          owner?: string | null
+          pro_equivalents?: number | null
+          recruit_by?: string | null
+          service: string
+          shadow?: boolean
+          status?: string
+          trigger_status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          audit?: NonNullable<Json>
+          candidate_ids?: string[]
+          cause?: string | null
+          closed_at?: string | null
+          created_at?: string
+          deferral_reason?: string | null
+          deferred_until?: string | null
+          gap_minutes_week?: number
+          id?: string
+          need_by?: string | null
+          next_action?: string | null
+          next_action_due?: string | null
+          orientation_by?: string | null
+          owner?: string | null
+          pro_equivalents?: number | null
+          recruit_by?: string | null
+          service?: string
+          shadow?: boolean
+          status?: string
+          trigger_status?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
