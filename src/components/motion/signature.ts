@@ -16,7 +16,7 @@ import { TM } from '@/lib/motion-gate';
 
 const SELECTABLE = [
   '.hv-svc', '.fv-svc', '.fs-card', '.founding-service-card', '.founding-addon-choice', '.founding-zip-choice', '.sp', '.vc-option', '.la-option', '.la-quote',
-  '.hs-stop', '.checkout-option', '.mockup-calendar-day', '[data-tm-select]',
+  '.hs-stop', '.checkout-option', '.mockup-calendar-day', '.sv-opt', '[data-tm-select]',
 ].join(',');
 const PRICES = [
   '.hv-ref-num b', '.tm-total', '.tm-bar-total', '.founding-plan-bar-total > strong', '.founding-price-total', '.founding-reserve-total strong', '.founding-price-line strong',

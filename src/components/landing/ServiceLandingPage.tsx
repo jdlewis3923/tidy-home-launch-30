@@ -27,7 +27,10 @@ import CleaningPriceMenu from '@/components/CleaningPriceMenu';
 import DeepCleanCard from '@/components/DeepCleanCard';
 import FullDetailCard from '@/components/FullDetailCard';
 import { HelpCompare, AfterReserve, ConciergeLine, ReviewExcerptRow, BrandTrustBar } from "@/components/trust/SiteTrust";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { motionV2 } from "@/lib/motion-gate";
+// Staged service-page redesign (owner boards, Dec 23 2026): preview only until approved; publishing makes it the default.
+const ServicePageV2 = lazy(() => import("@/components/landing/ServicePageV2"));
 import CarWaitlist, { CarWaitlistForm } from "@/components/CarWaitlist";
 import { carPriorityConfig, CAR_PRICING_LATER, CAR_PRICING_LATER_SUB } from "@/lib/carPriority";
 import { FIRST_VISITS_LINE, CAR_CHIP, CAR_LATER, fromPriceDetail } from "@/lib/foundingTrust";
@@ -167,7 +170,7 @@ const ServiceLandingPage = ({ config }: Props) => {
   const shown = carSoon ? { ...carPriorityConfig(config), ctaPrimaryLabel: CAR_JOIN, ctaPlanLabel: CAR_JOIN } : config;
   return (
     <PrimaryCtaProvider intercept={carSoon ? open : undefined}>
-      <ServiceLandingPageInner config={shown} onPriorityList={carSoon ? open : undefined} />
+      {motionV2() ? <Suspense fallback={<div className="min-h-screen" />}><ServicePageV2 config={shown} onPriorityList={carSoon ? open : undefined} /></Suspense> : <ServiceLandingPageInner config={shown} onPriorityList={carSoon ? open : undefined} />}
       {carSoon && <CarWaitlist open={listOpen} onOpenChange={setListOpen} language={language} page="car" />}
     </PrimaryCtaProvider>
   );

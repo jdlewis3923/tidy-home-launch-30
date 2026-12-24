@@ -306,3 +306,5 @@ Real photographs from Pexels, used under the Pexels License (free for commercial
 | https://www.pexels.com/photo/modern-kitchen-design-15409513/ | A spotless white kitchen | nd1215pm (nextdoor, 2026-12-15 pm) |
 | https://www.pexels.com/photo/aerial-view-of-suburban-neighborhood-in-florida-38880947/ | An aerial view of a South Florida residential neighborhood with canals and tree-lined streets. | li1215pm (linkedin, 2026-12-15 pm) |
 | https://www.pexels.com/photo/a-couple-sitting-on-the-couch-together-6197039/ | A couple sits together on the sofa at home, smiling. | gb1215pm (google_business, 2026-12-15 pm) |
+- founding-v5/vehicle-suv.webp — Unsplash photo-1722352164197-a91380a57621 (free Unsplash License), background removed. Service page vehicle picker (Dec 23 2026).
+- founding-v5/vehicle-truck.webp — Unsplash photo-1628464682320-6a9ae020cb2b (free Unsplash License), background removed. Service page vehicle picker (Dec 23 2026).
