@@ -23,6 +23,7 @@ const AdminToday=lazy(()=>import('@/pages/AdminToday'));
 const AdminFunnel=lazy(()=>import('@/pages/AdminFunnel'));
 const AdminPaperwork=lazy(()=>import('@/pages/AdminPaperwork'));
 const AdminHiringTriggers=lazy(()=>import('@/pages/AdminHiringTriggers'));
+const AdminWorkforce=lazy(()=>import('@/pages/AdminWorkforce'));
 const AdminDigest=lazy(()=>import('@/pages/AdminDigest'));
 const AdminQr=lazy(()=>import('@/pages/AdminQr'));
 const AdminChrome = lazy(() => import("@/components/admin/AdminChrome"));
@@ -452,6 +453,7 @@ const App = () => (
                   <Route path="/admin/funnel" element={<AdminFunnel />} />
                   <Route path="/admin/paperwork" element={<AdminPaperwork />} />
                   <Route path="/admin/hiring-triggers" element={<AdminHiringTriggers />} />
+                  <Route path="/admin/workforce" element={<AdminWorkforce />} />
                   <Route path="/admin/alerts" element={<AdminAlerts />} />
                   <Route path="/admin/alert-rules" element={<AdminAlertRules />} />
                   <Route path="/admin/onboarding" element={<AdminServiceHandoff />} />
