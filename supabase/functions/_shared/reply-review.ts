@@ -5,7 +5,7 @@
 //    and returns a corrected reply. The corrected reply is linted again; if it still fails,
 //    the conversation escalates to Tidy Customer Care instead of sending a bad text.
 import { vendorFetch } from "./http.ts";
-import { lintReply, isPricePushback } from "./reply-lint.ts";
+import { lintReply, isPricePushback, diagnoseReply } from "./reply-lint.ts";
 
 export type ObjectionType =
   | "none" | "price" | "value" | "billing_confusion" | "service_mismatch" | "trust" | "timing" | "other";
@@ -23,7 +23,7 @@ const RUBRIC = `You review a reply that Tidy Home Concierge's automated assistan
 
 STEP 1 — Diagnose the customer's latest message. objection is one of:
 none (just a question), price (genuinely outside budget), value (doesn't see what they get), billing_confusion (misreads how billing works, e.g. thinks the monthly price is charged every visit), service_mismatch (wants something Tidy isn't: one-time, outside-only, etc.), trust (unsure about a company in their home), timing (when can you come), other.
-If the message is ambiguous between types (e.g. "too much money", "never mind"), the correct reply ASKS one short diagnosing question and does NOT repeat or re-pitch prices.
+If the customer pushes back on price or says "never mind" / "too much" and has not yet said WHY, the correct reply contains NO dollar amounts at all: acknowledge, then ask one short diagnosing question (was the monthly cost higher than expected, or were they looking for a different type of service?).
 
 STEP 2 — Check the draft. It FAILS if any is true:
 - It doesn't answer the customer's exact question first.
@@ -46,6 +46,7 @@ export async function reviewReply(opts: {
   draft: string;
   channel: "sms" | "web";
   canon: string;
+  customerName?: string | null;
 }): Promise<ReviewResult> {
   const { apiKey, history, draft, channel, canon } = opts;
   const lastCustomer = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
@@ -91,7 +92,12 @@ export async function reviewReply(opts: {
     console.error("[reply-review] error", e instanceof Error ? e.message : e);
   }
 
-  const lint2 = lintReply(candidate, channel, lastCustomer);
+  let lint2 = lintReply(candidate, channel, lastCustomer);
+  // A price pushback the reviewer couldn't fix gets the owner-approved diagnosing question, not a re-pitch.
+  if (lint2.length && isPricePushback(lastCustomer)) {
+    candidate = diagnoseReply(lastCustomer, opts.customerName);
+    lint2 = lintReply(candidate, channel, lastCustomer);
+  }
   const issues = [...lint1, ...modelIssues];
   const revised = candidate !== draft;
   const blocked = lint2.length > 0;

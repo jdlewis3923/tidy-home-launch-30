@@ -16,6 +16,7 @@ describe("reply-lint", () => {
   it("blocks re-pitching prices after a price pushback with no question", () => {
     expect(has("Totally understand. Our once-a-month plan at $189/month is our lightest option.", "Never mind, that's too much money", "price objection")).toBe(true);
     expect(has("We completely understand, Darlene. Was the monthly cost higher than you expected?", "Never mind, that's too much money", "price objection")).toBe(false);
+    expect(has("What are you comparing against? Once a month at $189 is our lowest option.", "Never mind, that's too much money", "price objection")).toBe(true);
   });
   it("blocks time promises, banned words and card requests", () => {
     expect(has("We'll come tomorrow!", "", "time promise")).toBe(true);

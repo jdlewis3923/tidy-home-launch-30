@@ -35,7 +35,7 @@ export function lintReply(reply: string, channel: "sms" | "web", lastCustomerMsg
   if (/card number|n[uú]mero de (?:la )?tarjeta|cvv|\bcvc\b/i.test(text)) issues.push("asks for card details by text");
   if (channel === "sms" && text.length > 760) issues.push("too long for SMS");
   // Customer pushed back on price -> reply must not lead with / re-pitch numbers.
-  if (isPricePushback(lastCustomerMsg) && /\$\d/.test(text) && !/\?/.test(text)) {
+  if (isPricePushback(lastCustomerMsg) && /\$\s?\d/.test(text)) {
     issues.push("price objection answered by repeating prices instead of a diagnosing question");
   }
   return issues;
@@ -46,3 +46,12 @@ export function isPricePushback(msg: string): boolean {
     .test(msg || "");
 }
 
+
+/** Owner-approved diagnosing reply for a price pushback (sent when a draft can't be fixed). */
+export function diagnoseReply(lastCustomerMsg: string, name?: string | null): string {
+  const n = (name || "").trim().split(/\s+/)[0];
+  const es = /[¿¡ñáéíóú]|\b(caro|mucho|dinero|presupuesto|gracias|olv[ií]dalo|demasiado)\b/i.test(lastCustomerMsg || "");
+  return es
+    ? `Te entendemos totalmente${n ? ", " + n : ""}. Cada presupuesto es distinto. ¿El costo mensual fue más alto de lo que esperabas, o buscabas otro tipo de servicio de limpieza? Queremos ver qué tiene más sentido para tu hogar.`
+    : `We completely understand${n ? ", " + n : ""}. Everyone has a different budget. Was the monthly cost higher than you expected, or were you looking for a different type of cleaning service? We'd love to see what makes the most sense for your home.`;
+}

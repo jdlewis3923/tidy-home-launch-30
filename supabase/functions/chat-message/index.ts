@@ -149,6 +149,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         reply: replyToSend,
+        review: result.review ? (result.review.blocked ? "blocked" : result.review.revised ? "revised" : "passed") : "none",
         conversation_id: convId,
         escalated: !shouldAutoSend,
       }),
