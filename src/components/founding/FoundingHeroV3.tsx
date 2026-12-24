@@ -142,7 +142,7 @@ export default function FoundingHeroV3(p: Props) {
             <div className="fh4-brand"><TidyLogo size="sm" priority /><Wordmark tagOnly className="fh4-wordmark" /></div>
             <div className="fh4-actions">
               <div className="fh3-lang founding-language"><LanguageToggle /></div>
-              <a className="fh4-call" href={p.phoneTel} aria-label={es ? `Llamar ${p.phoneDisplay}` : `Call ${p.phoneDisplay}`}><Phone aria-hidden="true" /></a>
+              <a className="fh4-call" href={`tel:${p.phoneTel}`} aria-label={es ? `Llamar ${p.phoneDisplay}` : `Call ${p.phoneDisplay}`}><Phone aria-hidden="true" /></a>
             </div>
           </div>
 
