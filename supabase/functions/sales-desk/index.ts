@@ -1,0 +1,197 @@
+import '../_shared/http.ts';
+// Tidy Sales desk (owner ask, Dec 24 2026). One scheduled function, three modes:
+//  tick    (hourly): catch up analysis, mark bookings, personalized 24h/72h follow-ups, booking-error recovery.
+//  nightly (8:30 PM ET): score finished conversations for the 9 PM report.
+//  weekly  (Mon 7 AM ET): booked-vs-not learning -> recommendations for owner approval (never auto-applied).
+// Sends only through send-twilio-sms (window, STOP, idempotency, signature). Follow-up and recovery
+// sends stay previews until app_settings.sales_desk.followups_send / recovery_send are switched on.
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { withCronCompletion } from '../_shared/cron-completion.ts';
+import { isCronAuthorized } from '../_shared/cron-auth.ts';
+import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
+import { vendorFetch } from '../_shared/http.ts';
+import { analyzeConversation, buildFollowup, scoreConversation, weeklyLearning } from '../_shared/sales-desk.ts';
+import { followupDue, recoveryText, type SalesRow } from '../_shared/sales-rules.ts';
+import { lintReply } from '../_shared/reply-lint.ts';
+import { PRICE_CANON } from '../_shared/support-assistant.ts';
+
+const URL_ = Deno.env.get('SUPABASE_URL') ?? '';
+const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const AI = Deno.env.get('LOVABLE_API_KEY') ?? '';
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json' } });
+const digits = (p: string | null | undefined) => (p ?? '').replace(/\D/g, '').slice(-10);
+// deno-lint-ignore no-explicit-any
+type DB = any;
+
+async function settings(db: DB) {
+  const { data } = await db.from('app_settings').select('value').eq('key', 'sales_desk').maybeSingle();
+  const v = (data?.value ?? {}) as Record<string, unknown>;
+  return { followupsSend: v.followups_send === true, recoverySend: v.recovery_send === true };
+}
+
+async function sendSms(to: string, body: string, key: string, template: string) {
+  const r = await vendorFetch(`${URL_}/functions/v1/send-twilio-sms`, {
+    method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ to_phone_e164: to, body, idempotency_key: key, template_name: template, triggered_by: 'sales-desk' }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 202 && d?.queued === true) return { status: 'queued' as const, sid: null };
+  if (r.ok && (d?.sent === true || d?.reason === 'duplicate_idempotency_key')) return { status: 'sent' as const, sid: d?.message_sid ?? null };
+  if (r.ok && d?.skipped) return { status: 'skipped' as const, sid: null, reason: String(d.skipped) };
+  return { status: 'failed' as const, sid: null, reason: `${r.status} ${String(d?.error ?? '').slice(0, 120)}` };
+}
+
+/** Mark conversations booked when a reservation with the same phone appears after the conversation started. */
+async function markBookings(db: DB) {
+  const { data: rows } = await db.from('sales_conversations').select('conversation_id, phone, created_at').eq('booked', false).not('phone', 'is', null).gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString()).limit(300);
+  let n = 0;
+  for (const r of rows ?? []) {
+    const d = digits(r.phone);
+    if (d.length !== 10) continue;
+    const { data: res } = await db.from('reservations').select('id, phone, created_at').gte('created_at', r.created_at).eq('is_test_row', false).ilike('phone', `%${d.slice(-7)}`).limit(5);
+    const hit = (res ?? []).find((x: { phone: string }) => digits(x.phone) === d);
+    if (hit) { await db.from('sales_conversations').update({ booked: true, booked_reservation_id: hit.id, stage: 'booked', updated_at: new Date().toISOString() }).eq('conversation_id', r.conversation_id); n++; }
+  }
+  return n;
+}
+
+/** Analyze conversations whose newest message is newer than their last analysis (backstop for the live hook). */
+async function catchUpAnalysis(db: DB) {
+  const since = new Date(Date.now() - 3 * 86400000).toISOString();
+  const { data: convs } = await db.from('support_conversations').select('id, last_message_at, customer_name').gte('last_message_at', since).is('pro_user_id', null).limit(100);
+  const { data: done } = await db.from('sales_conversations').select('conversation_id, analyzed_at').in('conversation_id', (convs ?? []).map((c: { id: string }) => c.id));
+  const at = new Map((done ?? []).map((d: { conversation_id: string; analyzed_at: string }) => [d.conversation_id, d.analyzed_at]));
+  let n = 0;
+  for (const c of convs ?? []) {
+    const a = at.get(c.id);
+    if (a && Date.parse(a as string) >= Date.parse(c.last_message_at)) continue;
+    await analyzeConversation(db, AI, c.id); n++;
+    if (n >= 25) break;
+  }
+  return n;
+}
+
+async function followups(db: DB, send: boolean, only?: string) {
+  const out: Record<string, unknown>[] = [];
+  let q = db.from('sales_conversations').select('*').eq('booked', false).eq('channel', 'sms').lt('followups_sent', 2).gte('last_customer_at', new Date(Date.now() - 10 * 86400000).toISOString());
+  if (only) q = db.from('sales_conversations').select('*').eq('conversation_id', only);
+  const { data: rows } = await q.limit(50);
+  for (const row of (rows ?? []) as (SalesRow & { conversation_id: string })[]) {
+    const [{ data: conv }, { data: contact }, { data: recent }] = await Promise.all([
+      db.from('support_conversations').select('status').eq('id', row.conversation_id).maybeSingle(),
+      db.from('contacts').select('sms_stopped').eq('phone', row.phone).limit(5),
+      db.from('sms_outbox').select('id, triggered_by').eq('to_phone_e164', row.phone).gte('created_at', new Date(Date.now() - 86400000).toISOString()).neq('triggered_by', 'sales-desk').limit(1),
+    ]);
+    const due = followupDue(row, new Date(), {
+      smsStopped: (contact ?? []).some((c: { sms_stopped: boolean }) => c.sms_stopped),
+      recentOtherText: (recent ?? []).length > 0,
+      escalated: conv?.status === 'escalated',
+    });
+    if ('skip' in due) { if (only) out.push({ conversation_id: row.conversation_id, skip: due.skip }); continue; }
+    const { data: existing } = await db.from('sales_followups').select('id, status').eq('conversation_id', row.conversation_id).eq('kind', due.kind).maybeSingle();
+    if (existing && existing.status !== 'preview') continue;
+    const built = await buildFollowup(db, AI, row, due.kind, PRICE_CANON);
+    if (!built || built.review.blocked) {
+      await db.from('sales_followups').upsert({ conversation_id: row.conversation_id, kind: due.kind, body: built?.body ?? '', review: built?.review ?? null, status: 'skipped', detail: { reason: built ? 'review_blocked' : 'no_draft' } }, { onConflict: 'conversation_id,kind' });
+      continue;
+    }
+    let status = 'preview'; let detail: Record<string, unknown> = {};
+    if (send && !row.is_test) {
+      const r = await sendSms(row.phone!, built.body, `sales-fu:${row.conversation_id}:${due.kind}`, `sales_followup_${due.kind}`);
+      status = r.status; detail = { sid: r.sid, reason: (r as { reason?: string }).reason ?? null };
+      if (r.status === 'sent' || r.status === 'queued') {
+        await db.from('support_messages').insert({ conversation_id: row.conversation_id, direction: 'outbound', sender_type: 'ai', body: r.status === 'queued' ? `[queued for next send window] ${built.body}` : built.body, twilio_sid: r.sid });
+        await db.from('sales_conversations').update({ followups_sent: row.followups_sent + 1, last_tidy_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('conversation_id', row.conversation_id);
+      }
+    }
+    await db.from('sales_followups').upsert({ conversation_id: row.conversation_id, kind: due.kind, body: built.body, review: { objection: built.review.objection, issues: built.review.issues, revised: built.review.revised }, status, detail, sent_at: status === 'sent' ? new Date().toISOString() : null }, { onConflict: 'conversation_id,kind' });
+    out.push({ conversation_id: row.conversation_id, kind: due.kind, status, body: built.body });
+  }
+  return out;
+}
+
+/** Booking errors: open recovery tasks -> owner task + (when switched on) a text restating their saved selections. */
+async function recoveries(db: DB, send: boolean) {
+  const { data: rows } = await db.from('sales_recoveries').select('*').in('status', ['open', 'preview']).lte('created_at', new Date(Date.now() - 10 * 60000).toISOString()).gte('created_at', new Date(Date.now() - 3 * 86400000).toISOString()).limit(20);
+  const out: Record<string, unknown>[] = [];
+  for (const r of rows ?? []) {
+    // Recovered on their own? (the booking went through later in the same session, or a reservation with that phone exists)
+    const { data: ok } = await db.from('founding_events').select('id').eq('session_id', r.session_id).in('event', ['booking_persisted', 'reserve_success']).limit(1);
+    const d = digits(r.phone);
+    const { data: res } = d.length === 10 ? await db.from('reservations').select('id, phone').gte('created_at', r.created_at).ilike('phone', `%${d.slice(-7)}`).limit(5) : { data: [] };
+    if ((ok ?? []).length || (res ?? []).some((x: { phone: string }) => digits(x.phone) === d)) {
+      await db.from('sales_recoveries').update({ status: 'recovered', updated_at: new Date().toISOString() }).eq('id', r.id); continue;
+    }
+    const body = recoveryText(r);
+    if (r.status === 'open') {
+      await db.from('admin_alerts').insert({
+        alert_type: 'sales_booking_recovery', title: 'A booking failed — recovery task',
+        body: `${r.first_name ?? 'Customer'} (${r.zip ?? '?'}) tried to book ${(r.selections?.services ?? []).join(' + ') || 'a plan'}${r.selections?.price_cents ? ` at $${Math.round(r.selections.price_cents / 100)}/month` : ''}. Error: ${r.failure || 'unknown'}.`,
+        context: { recovery_id: r.id, session_id: r.session_id, is_test: r.is_test },
+      }).then(() => {}, () => {});
+    }
+    const canText = !!r.phone && r.selections?.sms_consent === true && lintReply(body, 'sms').length === 0;
+    if (send && canText && !r.is_test) {
+      const e164 = r.phone.startsWith('+') ? r.phone : `+1${d}`;
+      const s = await sendSms(e164, body, `sales-recover:${r.id}`, 'sales_booking_recovery');
+      if (s.status === 'sent' || s.status === 'queued') {
+        // Start a text conversation so YES lands with the assistant, which sees the saved selections in context.
+        const { data: conv } = await db.from('support_conversations').insert({ channel: 'sms', customer_phone_e164: e164, customer_name: r.first_name, status: 'open', last_message_at: new Date().toISOString() }).select('id').single();
+        if (conv?.id) await db.from('support_messages').insert({ conversation_id: conv.id, direction: 'outbound', sender_type: 'ai', body, twilio_sid: s.sid });
+        // Never stack the founding recovery sequence on top.
+        if (r.lead_id) await db.from('sms_outbox').update({ status: 'canceled', last_error: 'sales_desk_recovery_sent', updated_at: new Date().toISOString() }).like('idempotency_key', `recover-%:${r.lead_id}`).eq('status', 'queued');
+        await db.from('sales_recoveries').update({ status: 'texted', body, sms_key: `sales-recover:${r.id}`, updated_at: new Date().toISOString() }).eq('id', r.id);
+        out.push({ id: r.id, status: 'texted' }); continue;
+      }
+    }
+    await db.from('sales_recoveries').update({ status: 'preview', body: canText ? body : null, updated_at: new Date().toISOString() }).eq('id', r.id);
+    out.push({ id: r.id, status: 'preview', can_text: canText });
+  }
+  return out;
+}
+
+async function nightly(db: DB) {
+  const cutoff = new Date(Date.now() - 2 * 3600000).toISOString();
+  const { data: rows } = await db.from('sales_conversations').select('conversation_id, last_customer_at, last_tidy_at, quality_scored_at, stage').gte('updated_at', new Date(Date.now() - 2 * 86400000).toISOString()).limit(60);
+  let n = 0;
+  for (const r of rows ?? []) {
+    const last = Math.max(Date.parse(r.last_customer_at ?? 0), Date.parse(r.last_tidy_at ?? 0));
+    if (!last || last > Date.parse(cutoff)) continue; // still active
+    if (r.quality_scored_at && Date.parse(r.quality_scored_at) >= last) continue;
+    await scoreConversation(db, AI, r.conversation_id, PRICE_CANON); n++;
+  }
+  return n;
+}
+
+Deno.serve(withCronCompletion(async (req) => {
+  const body = await req.json().catch(() => ({}));
+  if (!(await isCronAuthorized(req))) {
+    const auth = await requireServiceOrAdmin(req);
+    if (!auth.ok) return json({ ok: false, error: auth.error }, auth.status);
+  }
+  const db = createClient(URL_, KEY, { auth: { persistSession: false } });
+  const mode = String(body.mode ?? 'tick');
+  const cfg = await settings(db);
+  const dry = body.dry_run === true;
+  try {
+    if (mode === 'tick') {
+      const analyzed = await catchUpAnalysis(db);
+      const booked = await markBookings(db);
+      const fu = await followups(db, cfg.followupsSend && !dry);
+      const rec = await recoveries(db, cfg.recoverySend && !dry);
+      return json({ ok: true, analyzed, booked, followups: fu.length, recoveries: rec.length });
+    }
+    if (mode === 'analyze') return json({ ok: true, row: await analyzeConversation(db, AI, String(body.conversation_id)) });
+    if (mode === 'preview_followup') return json({ ok: true, out: await followups(db, false, String(body.conversation_id)) });
+    if (mode === 'nightly') return json({ ok: true, scored: await nightly(db) });
+    if (mode === 'score') return json({ ok: true, quality: await scoreConversation(db, AI, String(body.conversation_id), PRICE_CANON) });
+    if (mode === 'weekly') {
+      const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+      return json({ ok: true, ...(await weeklyLearning(db, AI, d.toISOString().slice(0, 10))) });
+    }
+    return json({ ok: false, error: 'unknown mode' }, 400);
+  } catch (e) {
+    console.error('[sales-desk]', e instanceof Error ? e.message : e);
+    return json({ ok: false, error: 'sales desk failed' }, 500);
+  }
+}));

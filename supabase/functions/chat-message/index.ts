@@ -2,6 +2,7 @@ import '../_shared/http.ts'; // bounds every outbound call in this invocation (t
 // Web chat ingest endpoint. Public — no JWT required.
 // Same assistant + admin email path as SMS, but reply returned inline.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { analyzeConversation } from "../_shared/sales-desk.ts";
 import { runSupportAssistant, notifyAdminEmail, type SupportMsg } from "../_shared/support-assistant.ts";
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 
@@ -119,6 +120,13 @@ Deno.serve(async (req) => {
       body: replyToSend,
       ai_confidence: result.confidence,
     });
+
+    // Sales desk analysis runs after the response (never slows the chat).
+    {
+      const bg = analyzeConversation(supabase, Deno.env.get("LOVABLE_API_KEY") ?? "", convId!).catch((e) => console.error("[chat-message] sales analysis", e));
+      const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      if (rt?.waitUntil) rt.waitUntil(bg);
+    }
 
     const updates: Record<string, unknown> = {};
     if (shouldAutoSend) {

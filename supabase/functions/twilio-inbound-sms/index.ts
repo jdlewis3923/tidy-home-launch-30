@@ -13,6 +13,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { createHmac } from "node:crypto";
 import { runSupportAssistant, notifyAdminEmail, type SupportMsg } from "../_shared/support-assistant.ts";
+import { analyzeConversation } from "../_shared/sales-desk.ts";
 import { vendorFetch } from '../_shared/http.ts';
 import { handleHiringInbound } from '../_shared/hiring-inbound.ts';
 import { handleMapYes, mapDb } from '../_shared/map-worker.ts';
@@ -73,6 +74,12 @@ async function customerContext(supabase: any, phone: string): Promise<string> {
       lines.push(`Details: ${JSON.stringify(extra).slice(0, 400)}`);
       if (p.status) lines.push(`Pipeline: status ${p.status}; quote ${JSON.stringify(p.quote ?? null).slice(0, 200)}; last notes ${JSON.stringify((p.history ?? []).slice(-3)).slice(0, 500)}`);
     }
+  } catch (_) { /* best effort */ }
+  try {
+    const d = phone.replace(/\D/g, "").slice(-10);
+    const { data: rec } = await supabase.from("sales_recoveries").select("first_name, zip, selections, failure, created_at")
+      .ilike("phone", `%${d.slice(-7)}`).in("status", ["texted", "preview", "open"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (rec) lines.push(`Booking recovery: their online booking failed on ${String(rec.created_at).slice(0, 10)}. Saved selections: ${JSON.stringify({ services: rec.selections?.services, monthly_cents: rec.selections?.price_cents, zip: rec.zip })}. If they reply YES, confirm these selections, ask only for anything missing (full name, service address, email), say Tidy Customer Care will finish the booking and text their confirmation, and set notify=true.`);
   } catch (_) { /* best effort */ }
   try {
     const sid = Deno.env.get("TWILIO_ACCOUNT_SID"), token = Deno.env.get("TWILIO_AUTH_TOKEN");
@@ -200,6 +207,9 @@ async function handleConversation(supabase: any, args: {
       },
     }).then(() => {}, () => {});
   }
+
+  // Sales desk: record what this customer wants, their quote, intent and objection (best effort).
+  await analyzeConversation(supabase, Deno.env.get("LOVABLE_API_KEY") ?? "", convId).catch((e) => console.error("[twilio-inbound-sms] sales analysis", e));
 
   if (twilioError) {
     await supabase.from("admin_alerts").insert({

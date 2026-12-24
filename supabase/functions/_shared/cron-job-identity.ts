@@ -8,6 +8,7 @@ export function scheduledJobIdentity(fn: string, body: Record<string, unknown>, 
   if (fn === 'pro-pay' && action === 'statements') return 'pro-pay-statements-friday';
   if (fn === 'pro-application' && action === 'retry_photos') return 'pro-photos-retry-hourly';
   if (fn === 'hiring-triggers' && action === 'tick') return 'hiring-triggers-tick';
+  if (fn === 'sales-desk' && ['tick', 'nightly', 'weekly'].includes(String(body.mode))) return `sales-desk-${body.mode}`;
   if (fn === 'kpi-alerts' && (body.window === 'am' || body.window === 'pm')) return `kpi-alerts-${body.window}`;
   if (fn === 'kpi-rollup' && (body.window === 'am' || body.window === 'pm')) return `kpi-rollup-${body.window}`;
   const single: Record<string, string> = {

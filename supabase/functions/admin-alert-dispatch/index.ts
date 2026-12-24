@@ -28,6 +28,7 @@ import { paperworkDigest } from '../_shared/paperwork-rules.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
 import { hangerDigestLines, sourceZipDigestLines, type HangerReport, type SourceZipCounts } from '../_shared/hanger-funnel.ts';
 import { foundingDropoffLines, type FoundingDropoff } from '../_shared/founding-dropoff.ts';
+import { salesDeskSections, finishedConversationLogs } from '../_shared/sales-digest.ts';
 import { adDayFraction, channelLines, measurementLines, mergePaceConfig, trafficPaceLines, type FunnelRow, type MeasureCfg } from '../_shared/traffic-pace.ts';
 
 const SITE = 'https://jointidy.co';
@@ -435,6 +436,13 @@ async function digest(admin: SupabaseClient, edition: 'today' | 'tonight', force
     if (urgentToday.length > 3) sections.push({ title: `${urgentToday.length} urgent alerts today — re-tier the noisy ones?`, red: true, items: urgentToday.map((u) => ({ text: `${u.title} (${u.alert_type})`, url: `${SITE}/admin/alerts#tiers`, label: 'Change tier' })) });
   }
 
+  // Sales desk (owner ask, Dec 24 2026): objections, quality, missed opportunities, call priority, out-of-area demand, approvals.
+  try {
+    sections.push(...(await salesDeskSections(admin, edition)));
+    if (edition === 'tonight') sections.push(...(await finishedConversationLogs(admin, new Date(Date.now() - 24 * 3600000).toISOString())));
+  } catch (e) {
+    sections.push({ title: 'Sales desk', red: true, items: [{ text: `Sales desk report failed: ${(e as Error).message}` }] });
+  }
   const {data:paperwork,error:paperworkError}=await admin.from('pro_pay_profiles').select('name,paperwork_complete,is_test');
   if(paperworkError)throw paperworkError;
   sections.push({title:'Paperwork',items:[{text:paperworkDigest(paperwork??[])}]});

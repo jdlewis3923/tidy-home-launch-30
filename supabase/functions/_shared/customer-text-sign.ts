@@ -11,7 +11,7 @@ const CUSTOMER_PRODUCERS = new Set([
   'reservation-submit', 'reservation-admin', 'referral-nudge', 'founding_recovery', 'founding_text_my_price',
   'twilio-inbound-sms', 'twilio-voice', 'growth-asks', 'member-followups', 'submit-visit-rating', 'pro-visit-action',
   'price-text-send', 'request-addon', 'admin-quote', 'size-confirm', 'assisted-reservation', 'lifecycle-tick',
-  'map-intake', 'send-zapier-event',
+  'map-intake', 'send-zapier-event', 'sales-desk',
 ]);
 /** Templates from those producers that go to a Pro, or are carrier keyword replies. */
 const NOT_CUSTOMER = /^(pro_praise|consent-)/;
