@@ -3,7 +3,6 @@
  * Prices and visit counts come from the pricing canon; review text is always verbatim.
  */
 import { BILLED_MONTHLY, SIZE_PRICES, CLEANING_MONTHLY, CLEANING_BANDS, SHINE_MONTHLY, CAR_DETAIL_ONCE_PRICES } from "@/lib/pricing-canon";
-import { perVisitPrice } from "@/lib/priceDisplay";
 import { perVisitPrice, visitsPerMonth, visitsLabel } from "@/lib/priceDisplay";
 import { shortName, type GoogleReview } from "@/lib/googleReviews";
 import { FIRST_VISITS_LINE as LAUNCH_FIRST_VISITS } from "@/lib/launch";
