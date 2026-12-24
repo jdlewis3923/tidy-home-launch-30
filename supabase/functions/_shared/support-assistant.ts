@@ -8,7 +8,7 @@ import { loadServiceScopeKnowledge } from './service-scope-knowledge.ts';
 import { MEMBER_GUIDE } from './member-guide.ts';
 import { reviewReply, type ReviewResult } from './reply-review.ts';
 import { quoteConversation } from './quote-facts.ts';
-import { quoteBrief } from './quote-engine.ts';
+import { askForNeeds, quoteBrief } from './quote-engine.ts';
 
 export type SupportMsg = { role: "user" | "assistant"; content: string };
 
@@ -191,6 +191,11 @@ ${JSON.stringify(MEMBER_GUIDE)}`;
     const canon = PRICE_CANON;
     const review = await reviewReply({ apiKey: LOVABLE_API_KEY, history, draft: reply, channel, canon: `${engineBrief}\n\n${canon}`, allowedAmounts: priced.quote?.allowed_amounts });
     if (review.blocked) {
+      // Missing facts for a verified price: ask for them instead of estimating or handing off.
+      const ask = priced.quote?.needs.length && !priced.quote.escalate.length
+        ? askForNeeds(priced.quote.needs, /[¿¡ñáéíóú]|\b(hola|casa|cuánto|precio|baños)\b/i.test(history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "") ? "es" : lang)
+        : null;
+      if (ask) return { reply: ask, confidence: 0.9, escalate: false, notify: false, knowledge_used, review: { ...review, reply: ask } };
       return { reply: STATIC_ACK, confidence: 0, escalate: true, notify: true, knowledge_used, review };
     }
     return { reply: review.reply, confidence, escalate, notify: parsed.notify === true, knowledge_used, review };

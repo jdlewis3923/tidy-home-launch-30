@@ -110,8 +110,8 @@ Deno.serve(async (req) => {
     const replyToSend = shouldAutoSend
       ? result.reply
       : lang === "es"
-        ? "Gracias — un miembro del equipo te contactará en breve. También puedes llamarnos al (786) 829-1141."
-        : "Thanks — a real teammate will reach out shortly. You can also call us at (786) 829-1141.";
+        ? "Gracias por tu mensaje. Tidy Customer Care ya lo tiene. Para atención inmediata, llama o escribe al (786) 829-1141."
+        : "Thanks for your message. Tidy Customer Care has it. For the fastest help, call or text (786) 829-1141.";
 
     await supabase.from("support_messages").insert({
       conversation_id: convId!,
@@ -120,6 +120,14 @@ Deno.serve(async (req) => {
       body: replyToSend,
       ai_confidence: result.confidence,
     });
+
+    if (result.review) {
+      await supabase.from("integration_logs").insert({
+        source: "internal", event: "reply_review",
+        status: result.review.blocked ? "error" : result.review.revised ? "warning" : "success",
+        detail: { channel: "web", conversation_id: convId, outcome: result.review.blocked ? "blocked" : result.review.revised ? "revised" : "passed", objection: result.review.objection, issues: result.review.issues, sent: replyToSend.slice(0, 700) },
+      }).then(() => {}, () => {});
+    }
 
     // Sales desk analysis runs after the response (never slows the chat).
     {

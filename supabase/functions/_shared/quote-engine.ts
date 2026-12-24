@@ -134,3 +134,19 @@ export function quoteBrief(q: Quote): string {
   if (q.escalate.length) parts.push(`- Do not price: ${q.escalate.join('; ')} (escalate).`);
   return parts.join('\n');
 }
+
+/** When a price can't be verified yet: ask for exactly what the engine needs (no price, no estimate). */
+export function askForNeeds(needs: string[], lang: 'en' | 'es' = 'en'): string | null {
+  if (!needs.length) return null;
+  const es: Record<string, string> = {
+    'service ZIP': 'el código postal de tu casa',
+    'which services (cleaning, lawn, car care)': 'qué servicio te interesa (limpieza, grama o lavado de auto)',
+  };
+  const items = needs.map((n) => (lang === 'es'
+    ? es[n] ?? (/bathroom/.test(n) ? 'cuántos baños tiene' : /home size|square footage|sq ft/.test(n) ? 'el tamaño aproximado en pies cuadrados (un estimado está bien)' : /lawn/.test(n) ? 'el tamaño de tu grama (pequeña hasta 3,000 pies², estándar hasta 7,000, grande hasta 12,000)' : /vehicle/.test(n) ? 'el tipo de vehículo (sedán, SUV o camioneta)' : n)
+    : /bathroom/.test(n) ? 'how many bathrooms your home has' : n === 'service ZIP' ? 'your ZIP code' : /home size|square footage/.test(n) ? 'the approximate size of your home in sq ft' : /^which services/.test(n) ? 'which service you are interested in (cleaning, lawn or car care)' : /^lawn size/.test(n) ? 'your lawn size (small up to 3,000 sq ft of grass, standard up to 7,000, large up to 12,000)' : /^vehicle/.test(n) ? 'your vehicle type (sedan/coupe, SUV/crossover, or truck/3-row SUV/van)' : n));
+  const list = items.length > 1 ? `${items.slice(0, -1).join(', ')} ${lang === 'es' ? 'y' : 'and'} ${items[items.length - 1]}` : items[0];
+  return lang === 'es'
+    ? `¡Con gusto te damos tu precio exacto! Solo necesitamos ${list}. Un estimado está perfecto; confirmamos todo contigo antes de cobrar nada.`
+    : `Happy to get you your exact price! We just need ${list}. An estimate is perfectly fine; we confirm everything with you before anything is charged.`;
+}

@@ -47,3 +47,16 @@ describe("quote engine (checkout canon is the only source)", () => {
     expect(unverifiedAmounts("$189/month", sized)).toEqual([189]);
   });
 });
+
+import { askForNeeds } from "../../supabase/functions/_shared/quote-engine";
+import { lintReply } from "../../supabase/functions/_shared/reply-lint";
+describe("asks instead of estimating", () => {
+  it("asks for bathrooms in EN/ES with no price", () => {
+    const q = quote({ zip: "33183", services: ["cleaning"], home_sqft: 1800 });
+    const en = askForNeeds(q.needs, "en")!;
+    expect(en).toBe("Happy to get you your exact price! We just need how many bathrooms your home has. An estimate is perfectly fine; we confirm everything with you before anything is charged.");
+    expect(en).not.toMatch(/\$/);
+    expect(lintReply(en, "sms")).toEqual([]);
+    expect(askForNeeds(q.needs, "es")).toContain("cuántos baños tiene");
+  });
+});
