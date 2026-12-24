@@ -120,17 +120,17 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
           <p className="fb-p">{L("Hold two or more qualifying Tidy services and choose one eligible premium extra every month.", "Ten dos o más servicios Tidy y elige un extra premium elegible cada mes.")}</p>
           <Btn onClick={onStart} dark className="fb-btn-sm">{L("Build my Tidy", "Arma mi Tidy")}</Btn>
         </div>
-        <div className="fb-bundle-art">
+        <div className="fb-bundle-art" data-tm-merge="home,lawn">
           <div className="fb-tiles">
             <div className="fb-tile light"><b>{L("HOME.", "CASA.")}</b><img src={house} alt="" width={380} height={295} loading="lazy" /></div>
             <span className="fb-plus" aria-hidden="true"><Plus /></span>
             <div className="fb-tile dark"><b>{L("LAWN.", "GRAMA.")}</b><img src={lawnArt} alt="" width={361} height={166} loading="lazy" /></div>
           </div>
-          <p className="fb-extra"><Gift aria-hidden="true" />{L("1 free premium extra. Every month.", "1 extra premium gratis. Cada mes.")}</p>
+          <p className="fb-extra" data-tm-merge-target><Gift aria-hidden="true" />{L("1 free premium extra. Every month.", "1 extra premium gratis. Cada mes.")}</p>
         </div>
       </section>
 
-      <figure className="fb-wide"><img src={proLawn} alt={L("A Tidy Pro trimming a lawn", "Un Pro de Tidy cortando la grama")} width={1706} height={922} loading="lazy" /></figure>
+      <figure className="fb-wide" data-tm-photo="edge"><img src={proLawn} alt={L("A Tidy Pro trimming a lawn", "Un Pro de Tidy cortando la grama")} width={1706} height={922} loading="lazy" /></figure>
 
       {/* same pro */}
       <section className="fb-team" aria-labelledby="fb-team">
@@ -145,7 +145,7 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
             <div><Lock aria-hidden="true" /><b>{L("$1M liability coverage", "Cobertura de $1M")}</b><small>{L("Licensed & insured", "Con licencia y asegurados")}</small></div>
           </div>
         </div>
-        <figure className="fb-team-photo"><img src={proClean} alt={L("A Tidy Pro in uniform mopping a living room", "Una Pro de Tidy en uniforme trapeando la sala")} width={1672} height={941} loading="lazy" />
+        <figure className="fb-team-photo" data-tm-photo="finish"><img src={proClean} alt={L("A Tidy Pro in uniform mopping a living room", "Una Pro de Tidy en uniforme trapeando la sala")} width={1672} height={941} loading="lazy" />
           <figcaption><img src={logo} alt="TIDY®" width={40} height={40} />{L("Your home. In good hands.", "Tu hogar. En buenas manos.")}</figcaption></figure>
       </section>
 
@@ -174,7 +174,7 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
         <Link className="fb-link" to={cur[4] + q}>{L("Full service details »", "Detalles del servicio »")}</Link>
       </section>
 
-      <figure className="fb-wide"><img src={proCar} alt={L("A Tidy Pro washing a car", "Un Pro de Tidy lavando un carro")} width={1706} height={922} loading="lazy" /></figure>
+      <figure className="fb-wide" data-tm-photo="reflection"><img src={proCar} alt={L("A Tidy Pro washing a car", "Un Pro de Tidy lavando un carro")} width={1706} height={922} loading="lazy" /></figure>
 
       {/* faq */}
       <section aria-labelledby="fb-faq" id="faq" className="fb-faq-sec">

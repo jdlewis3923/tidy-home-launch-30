@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MOTION, useReducedMotion } from '@/lib/motion';
 import { attachCraft } from './craft';
+import { attachSignature } from './signature';
+import { motionV2 } from '@/lib/motion-gate';
 
 /** Enhances existing route markup without remounting forms or changing application state. */
 export default function SiteMotion({ children }: { children: ReactNode }) {
@@ -24,8 +26,10 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     const node = root.current;
     if (!node || !enabled || (pathname === '/founding' && !interacted)) return;
     const seen = new WeakSet<Element>();
+    // v2 (motion brief): no generic section fade-ins, no parallax, no 3D tilt; signature interactions instead.
+    const v2 = motionV2();
     // Phones skip scroll parallax: per-frame style writes cost more than they add.
-    const parallax = !reduced && !window.matchMedia('(pointer: coarse)').matches;
+    const parallax = !v2 && !reduced && !window.matchMedia('(pointer: coarse)').matches;
     const bar = node.querySelector<HTMLElement>(':scope > .tidy-scroll-progress');
     let scrolled = false; let long = false;
     const photos = new Map<HTMLElement, number>();
@@ -60,10 +64,10 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
       sections.forEach(section => {
         if (seen.has(section)) return; seen.add(section);
         // First paint is never hidden; avoid nested section/reveal double animation.
-        if (!section.closest('.motion-reveal') && !section.matches('.checkout-header-band, .founding-quote-card') && !section.matches('.tidy-reveal') && !section.querySelector('.tidy-reveal, .reveal-init, .reveal-in')) {
+        if (!v2 && !section.closest('.motion-reveal') && !section.matches('.checkout-header-band, .founding-quote-card') && !section.matches('.tidy-reveal') && !section.querySelector('.tidy-reveal, .reveal-init, .reveal-in')) {
           classify.observe(section);
         }
-        section.querySelectorAll<HTMLElement>(':scope > div > ul > li, :scope > div > ol > li').forEach((child, i) => {
+        if (!v2) section.querySelectorAll<HTMLElement>(':scope > div > ul > li, :scope > div > ol > li').forEach((child, i) => {
           if (child.classList.contains('motion-stagger')) return;
           child.classList.add('motion-stagger'); child.style.setProperty('--motion-index', String(i % 6));
         });
@@ -117,7 +121,10 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
         prepareFrame = requestAnimationFrame(() => { prepareFrame = 0; prepare(); });
       }
     });
-    prepare(); const craft = attachCraft(node, reduced); resizeObserver.observe(node); mutation.observe(node, { childList: true, subtree: true });
+    prepare(); const craft = attachCraft(node, reduced, v2); let signature = () => {};
+    // v2 engine attaches once the main thread is idle (it decorates interactions; nothing waits for it).
+    const idleId = v2 ? ('requestIdleCallback' in window ? window.requestIdleCallback(() => { signature = attachSignature(node, reduced); }, { timeout: 1200 }) : globalThis.setTimeout(() => { signature = attachSignature(node, reduced); }, 200) as unknown as number) : 0;
+    const cancelSignature = () => { if ('cancelIdleCallback' in window) window.cancelIdleCallback(idleId); else globalThis.clearTimeout(idleId); }; resizeObserver.observe(node); mutation.observe(node, { childList: true, subtree: true });
     window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', measure, { passive: true });
     const invalid = (event: Event) => {
       const target = event.target;
@@ -126,9 +133,9 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     };
     node.addEventListener('invalid', invalid, true);
     // Opacity only; never key/remount the router (checkout state must survive).
-    const animation = node.animate?.([{ opacity: 0.65 }, { opacity: 1 }], { duration: MOTION.route });
+    const animation = v2 ? undefined : node.animate?.([{ opacity: 0.65 }, { opacity: 1 }], { duration: MOTION.route });
     return () => {
-      craft(); observer.disconnect(); classify.disconnect(); photoObserver.disconnect(); resizeObserver.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame); cancelAnimationFrame(prepareFrame);
+      craft(); cancelSignature(); signature(); observer.disconnect(); classify.disconnect(); photoObserver.disconnect(); resizeObserver.disconnect(); mutation.disconnect(); animation?.cancel(); cancelAnimationFrame(frame); cancelAnimationFrame(prepareFrame);
       window.removeEventListener('scroll', scroll); window.removeEventListener('resize', measure); node.removeEventListener('invalid', invalid, true);
     };
   }, [pathname, reduced, enabled, interacted]);

@@ -350,11 +350,11 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
       {/* YOUR PRO — the same uniformed Pro, every visit */}
       <section className="sf-pro" data-testid="service-pro-band">
         <Reveal className="sf-pro-inner">
-          <figure className="sf-pro-photo"><img src={TEAM_PHOTO[config.serviceSlug]} alt={lang === "es" ? "Un Tidy Pro con uniforme" : "A uniformed Tidy Pro"} width={720} height={900} loading="lazy" decoding="async" /></figure>
+          <figure className="sf-pro-photo" data-tm-photo={({ "house-cleaning": "finish", "lawn-care": "edge", "car-detailing": "reflection" } as Record<string, string>)[config.serviceSlug] ?? "finish"}><img src={TEAM_PHOTO[config.serviceSlug]} alt={lang === "es" ? "Un Tidy Pro con uniforme" : "A uniformed Tidy Pro"} width={720} height={900} loading="lazy" decoding="async" /></figure>
           <div className="sf-pro-copy">
             <p className="sf-kick">{lang === "es" ? "TU TIDY PRO" : "YOUR TIDY PRO"}</p>
             <h2 className="sf-pro-h">{lang === "es" ? <>El mismo Pro.<br /><span>En cada visita.</span></> : <>Same Pro.<br /><span>Every visit.</span></>}</h2>
-            <ul className="sf-pro-points">
+            <ul className="sf-pro-points" data-tm-icon>
               <li><span><ShieldCheck /></span>{lang === "es" ? "Uniformado, asegurado y con verificación de antecedentes." : "Uniformed, insured and background-checked."}</li>
               <li><span><Star /></span>{lang === "es" ? "Conoce tu hogar y cómo te gusta." : "Knows your home and how you like it."}</li>
               <li><span><Camera /></span>{lang === "es" ? "Un reporte con fotos después de cada visita." : "A photo report after every visit."}</li>

@@ -1,0 +1,213 @@
+/*
+ * TIDY® motion v2 — Dec 2026 production motion brief.
+ * Everything is scoped to html[data-motion="v2"] (set in index.html), so production keeps v1 until the
+ * owner approves. `#root` is repeated where a v1 rule is id-scoped: specificity decides, not load order.
+ *
+ * Signature vocabulary (engine: components/motion/signature.ts):
+ *   Tidy Check   .tm-trace / .tm-draw     a selected card's border traces once and its check draws
+ *   Tidy Unlock  .tm-spark                one yellow four-point sparkle when a real benefit becomes eligible
+ *   Tidy Merge   .tm-merge                separate service chips converge into one membership
+ *   Tidy Flow    .checkout-step-line      progress fills only after a step is completed; 8px directional step swap
+ *   Tidy Finish  [data-tm-photo]          an authentic photo is unmasked once (finish / edge / reflection)
+ *   Tidy Welcome .tm-welcome              server-confirmed booking: ring, check, one brand-colour burst
+ * Prices swap in place (.tm-swap): the real new figure rises into place, never counted through fake values.
+ */
+html[data-motion="v2"] {
+  --tm-press: 100ms; --tm-micro: 180ms; --tm-state: 260ms; --tm-component: 360ms; --tm-editorial: 550ms; --tm-cinematic: 850ms;
+  --tm-out: cubic-bezier(.22,1,.36,1); --tm-ease: cubic-bezier(.2,.8,.2,1);
+  --tm-yellow: #ffc800; --tm-blue: #1e6fd3; --tm-navy: #0e2346;
+  /* v1 contract remapped to the brief's tokens, so every existing transition adopts the new feel. */
+  --motion-enter: var(--tm-out); --motion-state: var(--tm-ease);
+  --motion-press: var(--tm-press); --motion-hover: var(--tm-micro); --motion-ui: var(--tm-state);
+  --motion-reveal: var(--tm-editorial); --motion-stagger: 55ms;
+}
+
+/* ── 1. Retired v1 effects (brief: no generic fade-ins, no 3D, no parallax, no looping CTA effects) ── */
+html[data-motion="v2"] .tidy-scroll-progress { display: none; }
+html[data-motion="v2"] :is(.motion-reveal, .tidy-reveal:not(.tm-keep)) { opacity: 1 !important; transform: none !important; transition: none !important; }
+html[data-motion="v2"] .motion-visible > div > :is(ul,ol) > .motion-stagger { animation: none; }
+html[data-motion="v2"] .motion-parallax { transform: none !important; }
+html[data-motion="v2"] .is-tilting { transform: none !important; }
+html[data-motion="v2"] .tidy-motion h2:not(.checkout-header-band h2)::after,
+html[data-motion="v2"] #root .sf section h2.text-3xl::after { animation: none !important; }
+html[data-motion="v2"] .tidy-motion :is(.tidy-primary,.booking-submit,.founding-continue,.checkout-primary)::after { animation: none !important; }
+html[data-motion="v2"] :is(.founding-showcase-cta, .animate-bounce-float) { animation: none !important; }
+html[data-motion="v2"] #root .ff-night .fh4-cta { animation: none !important; box-shadow: none; }
+html[data-motion="v2"] .founding-anim :is(.founding-continue,.founding-sticky-quote,.booking-submit),
+html[data-motion="v2"] .founding-anim.founding-sticky-quote,
+html[data-motion="v2"] .founding-anim .founding-live-count strong,
+html[data-motion="v2"] .founding-anim.founding-cap-pill > svg { animation: none !important; }
+html[data-motion="v2"] .founding-anim :is(.founding-continue,.booking-submit)::after,
+html[data-motion="v2"] .founding-anim.founding-sticky-quote::after { display: none; }
+/* Illustrations on selectable cards stay still: selection is the motion there. */
+html[data-motion="v2"] #root .hv .hv-svc img,
+html[data-motion="v2"] #root .bn-tile img,
+html[data-motion="v2"] #root #fv5 .fv-mini img,
+html[data-motion="v2"] #root .sf .bx-tile img { animation: none; }
+/* Decorative stars twinkle at most once, never forever. */
+html[data-motion="v2"] #root .bn-hero .bn-star.bn-in { animation: bn-rise .7s var(--tm-out) var(--d) both; }
+html[data-motion="v2"] #root #fv5 .fv-star { animation: none; }
+/* Ambient loops (approved marquees, drifting clouds) pause when off screen (engine adds .tm-off). */
+html[data-motion="v2"] .tm-off, html[data-motion="v2"] .tm-off * { animation-play-state: paused !important; }
+
+/* ── 2. Buttons and links ── */
+html[data-motion="v2"] .tidy-motion button:active:not(:disabled),
+html[data-motion="v2"] .tidy-motion :is(a[role=button], .hv-btn, .bn-cta, .site-nav-cta, .site-menu-cta, .sh-cta):active { transform: scale(.985) !important; transition-duration: var(--tm-press) !important; }
+html[data-motion="v2"] :is(.tidy-arrow, .hv-btn > svg, .cta-arrow, .site-menu-cta > svg, .bn-cta > span[aria-hidden], .hv-zip button > svg) { display: inline-block; transition: transform var(--tm-micro) var(--tm-out); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="v2"] :is(a, button):not([aria-pressed]):not([role="tab"]):not([aria-expanded]):not(:disabled):hover > :is(.tidy-arrow, svg.lucide-arrow-right, .cta-arrow, span[aria-hidden]:last-child:not(:only-child)):not(.tm-no-travel) { transform: translateX(4px); }
+  html[data-motion="v2"] :is(.hv-footer, .bn-foot, footer) a:not([role=button]),
+  html[data-motion="v2"] :is(.hv-48, .hv-care) a, html[data-motion="v2"] a.hv-care {
+    text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size var(--tm-state) var(--tm-out);
+  }
+  html[data-motion="v2"] :is(.hv-footer, .bn-foot, footer) a:not([role=button]):hover,
+  html[data-motion="v2"] :is(.hv-48, .hv-care) a:hover, html[data-motion="v2"] a.hv-care:hover { background-size: 100% 1.5px; }
+  /* Restrained image zoom on cards that link somewhere; never the only way to see information. */
+  html[data-motion="v2"] .tidy-motion :is(.founding-plan-card,.tidy-card):hover picture img, html[data-motion="v2"] .tidy-how-photo:hover img { transform: scale(1.025); }
+  html[data-motion="v2"] .tidy-motion :is(.tidy-card,.motion-card,.founding-plan-card,.founding-addon-choice,.checkout-option):hover { transform: translateY(-1px); }
+}
+
+/* ── 3. Navigation: one sliding indicator on desktop; the menu already unfolds with a short stagger ── */
+html[data-motion="v2"] .site-nav-links { position: relative; }
+html[data-motion="v2"] .site-nav-links.tm-has-ind .site-nav-link::after { opacity: 0; }
+html[data-motion="v2"] .tm-nav-ind { position: absolute; left: 0; bottom: 8px; height: 2px; width: 1px; border-radius: 2px; background: var(--tm-yellow); transform-origin: left; pointer-events: none; opacity: 0;
+  transition: transform var(--tm-component) var(--tm-out), opacity var(--tm-micro) var(--tm-ease); }
+html[data-motion="v2"] .tm-nav-ind.is-on { opacity: 1; }
+html[data-motion="v2"] .site-menu-link, html[data-motion="v2"] .site-menu-foot { transition-duration: var(--tm-component); }
+html[data-motion="v2"] .site-menu.is-open :is(.site-menu-link, .site-menu-foot) { transition-delay: calc(min(var(--i, 0) * 40ms, 200ms) + 60ms); }
+/* Language switch: the page's text crossfades; nothing remounts. */
+html[data-motion="v2"] .tm-lang-swap #root { animation: tm-fade-in var(--tm-state) var(--tm-ease); }
+
+/* ── 4. Tabs, accordions, expanders ── */
+html[data-motion="v2"] [role="tablist"].tm-tabs { position: relative; }
+html[data-motion="v2"] .tm-tab-ind { position: absolute; left: 0; bottom: 0; height: 3px; width: 1px; border-radius: 3px; background: var(--tm-yellow); transform-origin: left; pointer-events: none; z-index: 1;
+  transition: transform var(--tm-component) var(--tm-out); }
+html[data-motion="v2"] .tm-panel-in { animation: tm-panel-in var(--tm-state) var(--tm-out); }
+html[data-motion="v2"] button[aria-expanded] > svg:is(.lucide-plus) { transition: transform var(--tm-state) var(--tm-out); }
+html[data-motion="v2"] button[aria-expanded="true"] > svg:is(.lucide-plus) { transform: rotate(45deg); }
+html[data-motion="v2"] button[aria-expanded] > svg:is(.lucide-chevron-down) { transition: transform var(--tm-state) var(--tm-out); }
+html[data-motion="v2"] button[aria-expanded="true"] > svg:is(.lucide-chevron-down) { transform: rotate(180deg); }
+/* Conditionally rendered answers (home FAQ, "not included", price references) unfold instead of popping. */
+html[data-motion="v2"] #root :is(.hv-faq .open > p, .fb-faq .open > p, .hv .hv-no, .hv .hv-refs-list) { animation: tm-unfold var(--tm-state) var(--tm-out); transform-origin: top; }
+
+/* ── 5. Dialogs, sheets, chat ── */
+html[data-motion="v2"] [role="dialog"][data-state="open"]:not([data-vaul-drawer]) { animation: tm-modal-in var(--tm-component) var(--tm-out) !important; }
+html[data-motion="v2"] [role="dialog"][data-state="closed"]:not([data-vaul-drawer]) { animation: tm-modal-out var(--tm-micro) var(--tm-ease) !important; }
+@media (max-width: 640px) {
+  html[data-motion="v2"] [role="dialog"][data-state="open"].tm-sheet, html[data-motion="v2"] [role="dialog"][data-state="open"][data-side="bottom"] { animation: tm-sheet-in var(--tm-component) var(--tm-out) !important; }
+}
+html[data-motion="v2"] [data-state="open"].fixed.inset-0:not([role="dialog"]) { animation: tm-fade-in var(--tm-state) var(--tm-ease) !important; }
+html[data-motion="v2"] .tidy-chat-bubble { animation-delay: 0s; }
+html[data-motion="v2"] .tidy-chat-panel { animation: tm-modal-in var(--tm-component) var(--tm-out); transform-origin: bottom right; }
+
+/* ── 6. Forms: focus is immediate, errors are stable (no shake on every keystroke) ── */
+html[data-motion="v2"] .tidy-motion :is(input,textarea,select):focus-visible { transition: none; }
+html[data-motion="v2"] .tidy-motion [aria-invalid=true] { animation: tm-nudge 240ms var(--tm-ease) 1; }
+
+/* ── 7. Tidy Check ── */
+html[data-motion="v2"] .tm-trace { position: absolute; left: -5px; top: -5px; pointer-events: none; z-index: 3; overflow: visible; width: calc(100% + 10px); height: calc(100% + 10px); }
+html[data-motion="v2"] .tm-trace rect { fill: none; stroke: var(--tm-trace, var(--tm-yellow)); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: tm-trace var(--tm-component) var(--tm-out) forwards, tm-fade-out var(--tm-micro) var(--tm-ease) calc(var(--tm-component) + 120ms) forwards; }
+html[data-motion="v2"] .tm-draw path, html[data-motion="v2"] .tm-draw polyline { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tm-trace var(--tm-state) var(--tm-out) 60ms forwards; }
+html[data-motion="v2"] .tm-pop { animation: tm-pop var(--tm-state) var(--tm-out); }
+
+/* ── 8. Tidy Unlock ── */
+html[data-motion="v2"] .tm-spark { position: absolute; width: 22px; height: 22px; pointer-events: none; z-index: 4; color: var(--tm-yellow); animation: tm-spark var(--tm-editorial) var(--tm-out) forwards; }
+html[data-motion="v2"] .tm-spark svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 6px rgba(255,200,0,.55)); }
+html[data-motion="v2"] .tm-unlocked { animation: tm-pop var(--tm-component) var(--tm-out); }
+html[data-motion="v2"] .tm-benefit { display: inline-flex; align-items: center; gap: 6px; position: relative; font-weight: 700; }
+
+/* ── 9. Tidy Merge ── */
+html[data-motion="v2"] .tm-merge { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+html[data-motion="v2"] .tm-merge > i { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: #fff; color: var(--tm-navy); box-shadow: 0 6px 16px -6px rgba(14,35,70,.35);
+  animation: tm-merge var(--tm-cinematic) var(--tm-out) var(--tm-d, 0ms) forwards; }
+html[data-motion="v2"] .tm-merge > i svg { width: 16px; height: 16px; }
+html[data-motion="v2"] .tm-merged { animation: tm-pop var(--tm-component) var(--tm-out) 640ms; }
+
+/* ── 10. Tidy Flow ── */
+html[data-motion="v2"] .checkout-step-line > span { transform-origin: left; transition: transform var(--tm-component) var(--tm-out) !important; }
+html[data-motion="v2"] .checkout-steps li:not(.is-complete) .checkout-step-line > span { transform: scaleX(0) !important; }
+html[data-motion="v2"] .checkout-steps li.is-complete .checkout-step-line > span { transform: scaleX(1) !important; }
+html[data-motion="v2"] .founding-anim .checkout-steps li.is-current .checkout-step-circle::after { animation: tm-ring-once var(--tm-editorial) var(--tm-out) 1 forwards !important; }
+html[data-motion="v2"] .founding-quote-card[data-step-dir="forward"] { --step-shift: 8px; }
+html[data-motion="v2"] .founding-quote-card[data-step-dir="back"] { --step-shift: -8px; }
+html[data-motion="v2"] :is(.founding-quote-card > :is(fieldset,form), .founding-quote-card > div:not(.founding-live-count):not(.tidy-capacity-track), .tidy-motion .checkout-transition) { animation-duration: var(--tm-state) !important; animation-timing-function: var(--tm-out) !important; }
+
+/* ── 11. Prices swap in place ── */
+html[data-motion="v2"] .tm-swap { display: inline-block; animation: tm-swap var(--tm-state) var(--tm-ease); }
+
+/* ── 12. Editorial reveals (display headlines and authentic photos, below the fold, once per visit) ── */
+html[data-motion="v2"] #root .tm-armed [data-tm-line], html[data-motion="v2"] #root [data-tm-line].tm-armed { display: inline-block; clip-path: inset(0 0 -.2em 0); }
+html[data-motion="v2"] .tm-armed [data-tm-line] > span, html[data-motion="v2"] [data-tm-line].tm-armed > span { display: inline-block; transform: translateY(105%); }
+html[data-motion="v2"] .tm-shown [data-tm-line] > span, html[data-motion="v2"] [data-tm-line].tm-shown > span { transform: none; transition: transform var(--tm-editorial) var(--tm-out); transition-delay: calc(var(--tm-i, 0) * 55ms); }
+html[data-motion="v2"] [data-tm-photo] { overflow: hidden; }
+html[data-motion="v2"] [data-tm-photo].tm-armed > :is(img, video), html[data-motion="v2"] [data-tm-photo].tm-armed > picture > img { clip-path: var(--tm-from); transform: scale(var(--tm-scale, 1.04)); }
+html[data-motion="v2"] [data-tm-photo].tm-shown > :is(img, video), html[data-motion="v2"] [data-tm-photo].tm-shown > picture > img { clip-path: inset(0 0 0 0); transform: none; transition: clip-path var(--tm-cinematic) var(--tm-out), transform calc(var(--tm-cinematic) + 400ms) var(--tm-out); }
+html[data-motion="v2"] [data-tm-photo="finish"] { --tm-from: inset(0 0 100% 0 round 0); }     /* the finished room settles in from the top */
+html[data-motion="v2"] [data-tm-photo="edge"] { --tm-from: inset(0 100% 0 0); --tm-scale: 1; } /* Perfect Edge: left to right, along the walkway */
+html[data-motion="v2"] [data-tm-photo="reflection"] { --tm-from: inset(0 0 0 100%); --tm-scale: 1.03; } /* Tidy Reflection: right to left across the paint */
+html[data-motion="v2"] [data-tm-icon].tm-armed svg :is(path, polyline, circle, rect) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+html[data-motion="v2"] [data-tm-icon].tm-shown svg :is(path, polyline, circle, rect) { stroke-dashoffset: 0; transition: stroke-dashoffset var(--tm-editorial) var(--tm-out); }
+html[data-motion="v2"] [data-tm-rows].tm-armed > [data-tm-row] { opacity: 0; transform: translateY(6px); }
+html[data-motion="v2"] [data-tm-rows].tm-shown > [data-tm-row] { opacity: 1; transform: none; transition: opacity var(--tm-component) var(--tm-out), transform var(--tm-component) var(--tm-out); transition-delay: calc(min(var(--tm-i, 0) * 45ms, 200ms)); }
+html[data-motion="v2"] [data-tm-fill].tm-armed > span { transform: scaleX(0); }
+html[data-motion="v2"] [data-tm-fill] > span { transform-origin: left; }
+html[data-motion="v2"] [data-tm-fill].tm-shown > span { transform: scaleX(1); transition: transform var(--tm-editorial) var(--tm-out) 120ms; }
+
+/* ── 13. Tidy Welcome ── */
+html[data-motion="v2"] .tm-welcome-ring { animation: tm-pop var(--tm-component) var(--tm-out) both; }
+html[data-motion="v2"] .tm-welcome .tm-welcome-ring svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: tm-trace var(--tm-state) var(--tm-out) 180ms forwards; }
+html[data-motion="v2"] .tm-welcome-next > * { animation: tm-rise-in var(--tm-component) var(--tm-out) both; animation-delay: calc(240ms + min(var(--tm-i, 0) * 55ms, 200ms)); }
+
+@keyframes tm-fade-in { from { opacity: .001; } to { opacity: 1; } }
+@keyframes tm-fade-out { to { opacity: 0; } }
+@keyframes tm-trace { to { stroke-dashoffset: 0; } }
+@keyframes tm-pop { 0% { transform: scale(1); } 40% { transform: scale(1.035); } 100% { transform: scale(1); } }
+@keyframes tm-spark { 0% { opacity: 0; transform: scale(.2) rotate(-30deg); } 35% { opacity: 1; transform: scale(1.15) rotate(10deg); } 100% { opacity: 0; transform: scale(.6) rotate(45deg); } }
+@keyframes tm-merge { 0% { opacity: 0; transform: translate(var(--tm-x), var(--tm-y)) scale(.9); } 20% { opacity: 1; } 70% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(0,0) scale(.4); } }
+@keyframes tm-swap { from { opacity: .25; transform: translateY(.28em); } to { opacity: 1; transform: none; } }
+@keyframes tm-rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes tm-panel-in { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes tm-unfold { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes tm-modal-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes tm-modal-out { to { opacity: 0; transform: translateY(4px); } }
+@keyframes tm-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes tm-nudge { 0%,100% { transform: none; } 30% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
+@keyframes tm-ring-once { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+
+/* ── Reduced motion: instant states; nothing hidden, nothing travels ── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="v2"] #root .hv .hv-unlock-wrap { transition: none; }
+  html[data-motion="v2"] :is(.tm-trace, .tm-spark, .tm-merge) { display: none !important; }
+  html[data-motion="v2"] :is(.tm-draw path, .tm-draw polyline, .tm-welcome .tm-welcome-ring svg path, [data-tm-icon] svg *) { stroke-dashoffset: 0 !important; animation: none !important; transition: none !important; }
+  html[data-motion="v2"] :is(.tm-swap, .tm-pop, .tm-unlocked, .tm-merged, .tm-benefit, .tm-panel-in, .tm-welcome-ring, .tm-welcome-next > *) { animation: none !important; }
+  html[data-motion="v2"] :is([data-tm-line] > span, [data-tm-photo] > img, [data-tm-photo] > video, [data-tm-photo] > picture > img, [data-tm-rows] > [data-tm-row], [data-tm-fill] > span) { transform: none !important; clip-path: none !important; opacity: 1 !important; transition: none !important; }
+  html[data-motion="v2"] [data-tm-line] { clip-path: none !important; }
+  html[data-motion="v2"] :is(.tm-nav-ind, .tm-tab-ind, .checkout-step-line > span) { transition: none !important; }
+  html[data-motion="v2"] [role="dialog"][data-state] { animation-duration: 1ms !important; }
+}
+
+/* Pill tabs: the sliding indicator carries the active background; tabs sit above it. */
+html[data-motion="v2"] #root .tm-tabs-pill > [role="tab"] { position: relative; z-index: 1; transition: color var(--tm-state) var(--tm-ease); }
+html[data-motion="v2"] #root .tm-tabs-pill > [role="tab"]:is([aria-selected="true"], [data-state="active"]) { background: transparent !important; box-shadow: none !important; }
+html[data-motion="v2"] .tm-tabs-pill > .tm-tab-ind { transition: transform var(--tm-component) var(--tm-out), width var(--tm-component) var(--tm-out); }
+
+/* Line wrappers used for editorial reveals render exactly like the original headline in v1 and v2. */
+#root .hv :is(.hv-final, .hv-title, .hv-founding, .hv-std-top) h2 span:is(.tm-l, .tm-in):not(.tm-a) { color: inherit; }
+#root .hv h2 .tm-l { display: inline; }
+/* The benefit row opens with a real height transition (genuine expansion), so nothing below jumps. */
+html[data-motion="v2"] #root .hv .hv-unlock-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--tm-state) var(--tm-out), opacity var(--tm-micro) var(--tm-ease); }
+html[data-motion="v2"] #root .hv .hv-unlock-wrap.is-on { grid-template-rows: 1fr; opacity: 1; }
+html[data-motion="v2"] #root .hv .hv-unlock-wrap > div { min-height: 0; overflow: visible; }
+html[data-motion="v2"] #root .hv .hv-unlock-wrap:not(.is-on) > div { overflow: hidden; }
+html[data-motion="v2"] #root .hv .hv-unlock { padding: 10px 0 2px; margin: 0; font: 700 12.5px/1.3 "Montserrat", system-ui, sans-serif; color: var(--n); }
+html[data-motion="v2"] #root .hv .hv-unlock .tm-benefit { background: var(--y); border-radius: 999px; padding: 7px 12px 7px 10px; }
+html[data-motion="v2"] #root .hv .hv-unlock svg { width: 15px; height: 15px; }
+
+/* Customer Center: the active nav item settles in place; the mobile tab icon pops once when it becomes current. */
+html[data-motion="v2"] .mc .navitem { transition: background-color var(--tm-state) var(--tm-ease), color var(--tm-state) var(--tm-ease); }
+html[data-motion="v2"] .mc .navitem svg { transition: color var(--tm-state) var(--tm-ease); }
+html[data-motion="v2"] .mc-mobilebar a span.ic { transition: background-color var(--tm-state) var(--tm-ease), color var(--tm-state) var(--tm-ease); }
+html[data-motion="v2"] .mc-mobilebar a.current span.ic { animation: tm-pop var(--tm-state) var(--tm-out); }
+html[data-motion="v2"] .mc .mc-fade { animation: tm-fade-in var(--tm-state) var(--tm-ease); }
+@media (prefers-reduced-motion: reduce) { html[data-motion="v2"] :is(.mc .navitem, .mc .navitem svg, .mc-mobilebar a span.ic) { transition: none; } html[data-motion="v2"] :is(.mc-mobilebar a.current span.ic, .mc .mc-fade) { animation: none; } }

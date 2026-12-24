@@ -121,8 +121,9 @@ function clearButtons(node: HTMLElement) {
   return () => { observer.disconnect(); cancelAnimationFrame(frame); added.forEach(b => { b.parentElement?.classList.remove('has-clear'); b.remove(); }); };
 }
 
-export function attachCraft(node: HTMLElement, reduced: boolean) {
+export function attachCraft(node: HTMLElement, reduced: boolean, v2 = false) {
   if (reduced) return () => {};
-  const cleanups = [tilt(node), textSwap(node), clearButtons(node)];
+  // v2 retires the 3D tilt + glare (motion brief: no unnecessary 3D effects).
+  const cleanups = [v2 ? () => {} : tilt(node), textSwap(node), clearButtons(node)];
   return () => cleanups.forEach(fn => fn());
 }

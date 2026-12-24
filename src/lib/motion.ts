@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { motionV2 } from './motion-gate';
 
 /** The only timing and movement contract for customer and Pro presentation. */
 export const MOTION = {
@@ -49,7 +50,8 @@ export function useMotionNumber(target: number, duration = MOTION.reveal, enable
   const [value, setValue] = useState(target);
   const previous = useRef(target);
   useEffect(() => {
-    if (!enabled || reduced) { previous.current = target; setValue(target); return; }
+    // v2: prices never count through invented intermediate values; the element swaps in place (CSS).
+    if (!enabled || reduced || motionV2()) { previous.current = target; setValue(target); return; }
     const from = previous.current; const start = performance.now(); let frame = 0;
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / duration);
@@ -60,5 +62,5 @@ export function useMotionNumber(target: number, duration = MOTION.reveal, enable
     previous.current = target;
     return () => cancelAnimationFrame(frame);
   }, [target, duration, enabled, reduced]);
-  return reduced ? target : value;
+  return reduced || motionV2() ? target : value;
 }

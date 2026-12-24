@@ -137,7 +137,7 @@ export function FvServices({ lang, cards, onToggle, onSoon, count, nudged, hint,
         </button>;
       })}
     </div>
-    <div className={`fv-bundle${count >= 2 ? " is-unlocked" : ""}`} aria-live="polite">
+    <div className={`fv-bundle${count >= 2 ? " is-unlocked" : ""}`} aria-live="polite" data-tm-unlock={count >= 3 ? "on3" : count >= 2 ? "on2" : "off"}>
       <Gift aria-hidden="true" />
       <div>{count >= 2
         ? <><b>{count >= 3 ? L(lang, "Unlocked: two free extras every month.", "Desbloqueado: dos extras gratis cada mes.") : L(lang, "Unlocked: one free extra every month.", "Desbloqueado: un extra gratis cada mes.")}</b><p>{L(lang, "Pick it on your price.", "Elígelo en tu precio.")}</p></>
@@ -162,10 +162,10 @@ export function FvQuote({ lang, founding, totalText, perText, fromLabel, lines, 
       <span className="fv-star" aria-hidden="true">✦</span>
       <p className="fv-eyebrow">{founding ? L(lang, "Your founding membership", "Tu membresía fundadora") : L(lang, "Your membership", "Tu membresía")}</p>
       {fromLabel && <p className="fv-from">{fromLabel}</p>}
-      <p className="fv-total" data-testid="founding-v5-total"><span className="fv-num">{totalText}</span><span>{perText}</span></p>
+      <p className="fv-total" data-testid="founding-v5-total"><span className="fv-num" data-tm-price>{totalText}</span><span>{perText}</span></p>
       {founding && <span className="fv-pill">{L(lang, "Founding rate locked", "Tarifa fundadora asegurada")}</span>}
       <div className="fv-rule" />
-      {lines.map(l => <div key={l.svc} className="fv-lineitem"><span className="fv-li"><img src={FV_ART[l.svc]} alt="" width={45} height={34} /><span><b>{l.name}</b>{l.detail && <small>{l.detail}</small>}</span></span><b>{l.amount}</b></div>)}
+      {lines.map(l => <div key={l.svc} className="fv-lineitem"><span className="fv-li"><img src={FV_ART[l.svc]} alt="" width={45} height={34} /><span><b>{l.name}</b>{l.detail && <small>{l.detail}</small>}</span></span><b data-tm-price>{l.amount}</b></div>)}
       <button type="button" className="fv-edit" onClick={onEdit}>{L(lang, "Edit plan", "Editar plan")}</button>
     </section>
     <section className="fv-today fv-pop">
@@ -206,12 +206,12 @@ export function FvWelcome({ lang, first, plan, total, foundingNumber, zip, found
     try { if (sessionStorage.getItem("tidy.fv5.welcomed")) return; sessionStorage.setItem("tidy.fv5.welcomed", "1"); } catch { /* show once this load */ }
     setBurst(true); const t = window.setTimeout(() => setBurst(false), 1300); return () => window.clearTimeout(t);
   }, []);
-  return <div className="fv-screen fv-welcome" role="status" data-testid="founding-v5-welcome">
+  return <div className="fv-screen fv-welcome tm-welcome" role="status" data-testid="founding-v5-welcome">
     <section className="fv-tile fv-angle fv-celebrate">
       {burst && <div className="fv-confetti" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ ["--x" as string]: `${(i * 37) % 100}%`, ["--c" as string]: CONFETTI[i % CONFETTI.length], ["--d" as string]: `${(i % 6) * 40}ms`, ["--w" as string]: `${6 + (i % 3) * 2}px`, ["--h" as string]: `${9 + (i % 4) * 2}px` }} />)}</div>}
       <span className="fv-star fv-star-yellow" aria-hidden="true">✦</span>
       <img className="fv-welcome-logo" src={logo} alt="TIDY®" width={72} height={72} />
-      <span className="fv-stamp"><Check aria-hidden="true" />{L(lang, "Booking received", "Reserva recibida")}</span>
+      <span className="fv-stamp tm-welcome-ring"><Check aria-hidden="true" />{L(lang, "Booking received", "Reserva recibida")}</span>
       <h1>{L(lang, "You have", "Ya tienes")}<br /><span className="fv-emph fv-sky">Tidy.</span></h1>
       <p>{first ? L(lang, `Welcome home, ${first}. More life. Less chores.`, `Bienvenido a casa, ${first}. Más vida. Menos tareas.`) : L(lang, "Welcome home. More life. Less chores.", "Bienvenido a casa. Más vida. Menos tareas.")}</p>
     </section>
@@ -222,9 +222,9 @@ export function FvWelcome({ lang, first, plan, total, foundingNumber, zip, found
       <img src={house} alt="" width={87} height={65} />
     </section>
     {notes}
-    <section className="fv-nextsteps">
+    <section className="fv-nextsteps tm-welcome-next">
       <h3>{L(lang, "What happens next.", "Qué sigue.")}</h3>
-      {steps.map((s, i) => <div key={i} className="fv-nextline"><span className="fv-n">{i === 0 ? <Check aria-hidden="true" /> : i === 1 ? <UserRound aria-hidden="true" /> : <CalendarDays aria-hidden="true" />}</span><div><b>{s.title}</b><p>{s.body}</p></div></div>)}
+      {steps.map((s, i) => <div key={i} className="fv-nextline" style={{ ["--tm-i" as string]: i + 1 }}><span className="fv-n">{i === 0 ? <Check aria-hidden="true" /> : i === 1 ? <UserRound aria-hidden="true" /> : <CalendarDays aria-hidden="true" />}</span><div><b>{s.title}</b><p>{s.body}</p></div></div>)}
     </section>
     <Link to={ctaTo} className="fv-btn" data-testid="fv-open-center">{L(lang, "Open my Customer Center", "Abrir mi Centro de Clientes")}<ArrowRight aria-hidden="true" /></Link>
     <p className="fv-small fv-center">{L(lang, "No appointment is confirmed yet. $0 charged today.", "Todavía no hay cita confirmada. $0 cobrado hoy.")}</p>

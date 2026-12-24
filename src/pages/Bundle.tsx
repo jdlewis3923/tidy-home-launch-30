@@ -159,17 +159,17 @@ const BundleInner = () => {
           <p className="bn-kick">{ES ? "El equipo propio de tu hogar" : "Your home's own team"}</p>
           <h2 className="bn-h2">{ES ? "Elige tu pareja." : "Pick your pair."}</h2>
           <p className="bn-lead">{ES ? "Elige los servicios elegibles para tu hogar." : "Choose eligible services for your home."}</p>
-          <div className="bn-tiles">
+          <div className="bn-tiles" data-tm-icon>
             <div className="bn-tile home"><span className="bn-check" aria-hidden="true"><Check /></span><p className="bn-tk">{ES ? "Limpieza del hogar" : "Home cleaning"}</p><p className="bn-tn">{ES ? "CASA." : "HOME."}</p><div className="bn-trow"><p className="bn-tp">{ES ? "Desde" : "From"} ${SIZE_PRICES.cleaning[1]}{ES ? "/mes" : "/mo"}</p><img src={tileHome} alt="" /></div><Link to="/house-cleaning" className="bn-tbtn">{ES ? "Explorar" : "Explore"}</Link></div>
             <div className="bn-tile lawn"><span className="bn-check" aria-hidden="true"><Check /></span><p className="bn-tk">{ES ? "Cuidado de la grama" : "Lawn care"}</p><p className="bn-tn">{ES ? "GRAMA." : "LAWN."}</p><div className="bn-trow"><p className="bn-tp">{ES ? "Desde" : "From"} ${SIZE_PRICES.lawn[1]}{ES ? "/mes" : "/mo"}</p><img src={tileLawn} alt="" /></div><Link to="/lawn-care" className="bn-tbtn">{ES ? "Explorar" : "Explore"}</Link></div>
             <div className="bn-tile car"><div><p className="bn-tk">{ES ? "Cuidado del carro" : "Car care"}</p><p className="bn-tn">{ES ? "CARRO." : "CAR."}</p><p className="bn-tp">{ES ? "Desde" : "From"} ${SIZE_PRICES.detailing[1]}{ES ? "/mes" : "/mo"}</p>{carLater ? <span className="bn-soon">{carChip}</span> : <Link to="/car-detailing" className="bn-tbtn sky">{ES ? "Explorar" : "Explore"}</Link>}</div><img src={tileCar} alt="" /></div>
           </div>
         </section>
 
-        <section className="bn-benefit">
+        <section className="bn-benefit" data-tm-merge="home,lawn">
           <span className="bn-star dark" aria-hidden="true">✦</span>
           <p className="bn-eyebrow dark">{ES ? "El beneficio del paquete Tidy" : "The Tidy bundle benefit"}</p>
-          <p className="bn-free">{ES ? "1 GRATIS" : "1 FREE"}</p>
+          <p className="bn-free" data-tm-merge-target>{ES ? "1 GRATIS" : "1 FREE"}</p>
           <p className="bn-free2">{ES ? "Extra premium." : "Premium extra."}<br />{ES ? "Cada mes." : "Every month."}</p>
           <p className="bn-free3">{ES ? "Con 2 o más servicios Tidy elegibles." : "With 2+ eligible Tidy services."}</p>
         </section>
@@ -177,7 +177,7 @@ const BundleInner = () => {
         <section className="bn-yours">
           <h2 className="bn-h2">{ES ? "Hazlo tuyo." : "Make it yours."}</h2>
           <p className="bn-lead">{ES ? "Ejemplos de extras premium." : "Examples of premium add-ons."}</p>
-          <ul className="bn-list">
+          <ul className="bn-list" data-tm-icon>
             {(ES ? [!carLater && "Lavado y detallado de carro", "Limpieza de ventanas", "Lavado a presión"] : [!carLater && "Car wash & detail", "Window cleaning", "Pressure washing"]).filter(Boolean).map((x) => <li key={String(x)}><span className="bn-check" aria-hidden="true"><Check /></span>{x}</li>)}
           </ul>
           <p className="bn-fine">{ES ? "Los extras dependen del servicio y la disponibilidad local." : "Extras depend on service and local availability."}</p>
@@ -185,7 +185,7 @@ const BundleInner = () => {
           <p className="bn-area">{ES ? "Servimos" : "Serving"} 33156 · 33183 · 33186</p>
         </section>
 
-        <section className="bn-trust">
+        <section className="bn-trust" data-tm-rows>
           {[[ES ? "Pros con verificación" : "Background-checked", ES ? "de antecedentes" : "Tidy Pros"], [ES ? "El mismo Pro" : "Same Pro for", ES ? "en cada servicio" : "each service"], [ES ? "Precio mensual" : "Locked monthly", ES ? "asegurado" : "price"], [ES ? "Cuidado seguro" : "Surface-safe", ES ? "de superficies" : "care"]].map(([x, y]) => <div key={x}><span className="bn-tcheck" aria-hidden="true"><Check /></span><p>{x}<br />{y}</p></div>)}
         </section>
 

@@ -63,3 +63,5 @@
 - Motion timing: `MOTION` = `--motion-*` vars — why: one feel.
 - Motion via `withMotion`; admin/Pro utilities in area-utilities.css, member ones in member-utilities.css — why: lean public startup.
 - Test/agent/admin sessions never alert the owner (trigger skip + `sendUrgent` `context.is_test` guard); verify by rolled-back dry run — why: false customer alarms.
+- Motion v2 (Dec 2026 brief) ships dark: index.html sets `<html data-motion="v2">` only on the Lovable preview, localhost or `?motion=v2`; styles live in `styles/tidy-motion-v2.css` (every rule scoped `html[data-motion="v2"]`) and behaviour in `components/motion/signature.ts`, attached by SiteMotion. Publishing = default the index.html gate to v2 — why: owner reviews on the preview before production changes.
+- v2 prices never count through invented values (`useMotionNumber`/`useCountUp` return the target); unlock sparkles only render from the real eligibility rule (`hasFreeAddonEntitlement`/count) — why: no fake figures, no unearned benefits.

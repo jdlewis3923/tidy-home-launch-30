@@ -6,7 +6,8 @@ import { foundingCtaHref, PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import { FAQ_ITEMS } from "@/lib/faq";
 import { formatRating, rankReviews, shortName, useGoogleListing } from "@/lib/googleReviews";
 import { GROUP_SCOPES, txt, useServiceScope } from "@/lib/serviceScope";
-import { BILLED_MONTHLY, CLEANING_BANDS, CLEANING_MONTHLY, SHINE_MONTHLY, type CanonCadence, type CleaningSize } from "@/lib/pricing-canon";
+import { BILLED_MONTHLY, CLEANING_BANDS, CLEANING_MONTHLY, SHINE_MONTHLY, hasFreeAddonEntitlement, type CanonCadence, type CleaningSize } from "@/lib/pricing-canon";
+import { motionV2 } from "@/lib/motion-gate";
 import { useCarBooking } from "@/hooks/useCarBooking";
 import logo from "@/assets/tidy-official-logo-132.webp";
 import house from "@/assets/founding-v5/house.webp";
@@ -36,6 +37,10 @@ function useHrefs() {
 function Title({ a, b, sub, id }: { a: string; b: string; sub?: string; id?: string }) {
   return <header className="hv-title"><h2 id={id}>{a}<br /><span>{b}</span></h2>{sub && <p>{sub}</p>}</header>;
 }
+/** Two-line display headline that can reveal line by line (motion v2); the full text is always in the DOM. */
+function Lines({ a, b }: { a: string; b: string }) {
+  return <><span className="tm-l" data-tm-line><span className="tm-in">{a}</span></span><br /><span className="tm-l" data-tm-line><span className="tm-in tm-a">{b}</span></span></>;
+}
 function Cta({ to, children, dark, className = "", onStart }: { to: string; children: ReactNode; dark?: boolean; className?: string; onStart?: () => void }) {
   if (onStart) return <button type="button" onClick={onStart} className={`hv-btn${dark ? " dark" : ""} ${className}`}>{children}<ArrowRight aria-hidden="true" /></button>;
   return <Link to={to} className={`hv-btn${dark ? " dark" : ""} ${className}`}>{children}<ArrowRight aria-hidden="true" /></Link>;
@@ -49,6 +54,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
   const { base, add } = useHrefs();
   const carOn = useCarBooking();
   const navigate = useNavigate();
+  const v2 = motionV2();
 
   // 1 — service picker
   const [picked, setPicked] = useState<Svc[]>(["cleaning"]);
@@ -124,16 +130,18 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
         })}
       </div>
       <div className="hv-pickbar">
-        <span>{picked.length === 1 ? L("1 service selected", "1 servicio elegido") : L(`${picked.length} services selected`, `${picked.length} servicios elegidos`)}</span>
+        <span data-tm-swap>{picked.length === 1 ? L("1 service selected", "1 servicio elegido") : L(`${picked.length} services selected`, `${picked.length} servicios elegidos`)}</span>
         <Cta onStart={onStart} to={picked.length ? add({ svc: picked.map(x => ({ cleaning: "c", lawn: "l", detailing: "d" })[x]).join(",") }) : base} className="hv-btn-sm">{L("See my price", "Ver mi precio")}</Cta>
       </div>
+      {/* Tidy Unlock (motion v2): shown only when the real bundle rule says this pick earns the free add-on. */}
+      {v2 && <div className={`hv-unlock-wrap${hasFreeAddonEntitlement(picked.length) ? " is-on" : ""}`} aria-live="polite"><div><p className="hv-unlock"><span className="tm-benefit" data-tm-unlock={hasFreeAddonEntitlement(picked.length) ? "on" : "off"} aria-hidden={!hasFreeAddonEntitlement(picked.length)}><Gift aria-hidden="true" />{L("Bundle benefit · 1 free extra every month", "Beneficio del bundle · 1 extra gratis cada mes")}</span></p></div></div>}
       <p className="hv-fine"><Lock aria-hidden="true" />{L("$0 today · No card · Cancel anytime", "$0 hoy · Sin tarjeta · Cancela cuando quieras")}</p>
     </section>}
 
     {/* 2 Bundle benefit */}
     <section className="hv-sec hv-tight">
-      <div className="hv-bundle">
-        <Gift aria-hidden="true" className="hv-gift" />
+      <div className="hv-bundle" data-tm-merge={carOn ? "home,lawn,car" : "home,lawn"}>
+        <Gift aria-hidden="true" className="hv-gift" data-tm-merge-target />
         <p className="hv-eyebrow">{L("The Tidy bundle benefit", "El beneficio del bundle Tidy")}</p>
         <h3>{L("Two services.", "Dos servicios.")}<br />{L("1 free extra.", "1 extra gratis.")}</h3>
         <p>{L("Choose one eligible premium add-on every month with two or more qualifying services.", "Elige un complemento premium elegible cada mes con dos o más servicios.")}</p>
@@ -144,13 +152,13 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
     {/* 3 How it works */}
     <section className="hv-sec" aria-labelledby="hv-how" id="how-it-works">
       <Title id="hv-how" a={L("Set it once.", "Configúralo una vez.")} b={L("We handle the rest.", "Nosotros hacemos el resto.")} sub={L("A simpler way to get the chores you already do off your list.", "Una forma más simple de quitarte de encima las tareas de siempre.")} />
-      <ol className="hv-steps">
+      <ol className="hv-steps" data-tm-rows>
         <li><span className="hv-ic sky"><ListChecks aria-hidden="true" /></span><div><b>{L("Choose.", "Elige.")}</b><p>{L("Pick services and frequency that fit your home.", "Escoge servicios y frecuencia a la medida de tu hogar.")}</p></div></li>
         <li><span className="hv-ic sky2"><DollarSign aria-hidden="true" /></span><div><b>{L("See your price.", "Mira tu precio.")}</b><p>{L("Know the monthly total before you commit.", "Conoce el total mensual antes de decidir.")}</p></div></li>
         <li><span className="hv-ic navy"><Calendar aria-hidden="true" /></span><div><b>{L("Book.", "Reserva.")}</b><p>{L("No card. Customer Care confirms your day.", "Sin tarjeta. Customer Care confirma tu día.")}</p></div></li>
       </ol>
       <Cta onStart={onStart} to={base}>{L("See my price", "Ver mi precio")}</Cta>
-      <figure className="hv-photo">
+      <figure className="hv-photo" data-tm-photo="finish">
         <img src={family900} srcSet={`${family900} 900w, ${family1536} 1536w`} sizes="(min-width: 900px) 520px, 92vw" alt={L("A family relaxing at home", "Una familia descansando en casa")} width={900} height={600} loading="lazy" />
         <figcaption><b>{L("More life.", "Más vida.")}<br /><span>{L("Less chores.", "Menos tareas.")}</span></b><p>{L("Your weekend belongs to you.", "Tu fin de semana es tuyo.")}</p></figcaption>
       </figure>
@@ -165,7 +173,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
             <p>{L("The same Pro for each service. Real accountability, without chasing separate vendors.", "El mismo Pro para cada servicio. Responsabilidad real, sin perseguir a varios proveedores.")}</p></div>
           <img src={proTeam} alt={L("A Tidy Pro in uniform vacuuming", "Un Pro de Tidy en uniforme aspirando")} width={190} height={388} loading="lazy" />
         </div>
-        <div className="hv-std-grid">
+        <div className="hv-std-grid" data-tm-icon>
           <div><ShieldCheck aria-hidden="true" /><b>{L("Background-checked", "Antecedentes verificados")}</b><small>{L("Trained, uniformed Pros", "Pros entrenados y uniformados")}</small></div>
           <div><UserRound aria-hidden="true" /><b>{L("Same Pro", "El mismo Pro")}</b><small>{L("For each service, every visit", "Para cada servicio, cada visita")}</small></div>
           <div><Camera aria-hidden="true" /><b>{L("Photo reports", "Reportes con fotos")}</b><small>{L("After every completed visit", "Después de cada visita")}</small></div>
@@ -182,7 +190,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
     {/* 5 Comparison + reviews */}
     <section className="hv-sec" aria-labelledby="hv-cmp">
       <Title id="hv-cmp" a={L("Already have help?", "¿Ya tienes ayuda?")} b={L("Meet a better way.", "Conoce una mejor forma.")} sub={L("Keep your current providers until your first Tidy visit. No need to cancel today.", "Mantén a tus proveedores actuales hasta tu primera visita de Tidy. No tienes que cancelar hoy.")} />
-      <div className="hv-card hv-cmp">
+      <div className="hv-card hv-cmp" data-tm-rows>
         <div className="hv-cmp-head"><span>{L("Separate providers", "Proveedores separados")}</span><span>{L("Tidy membership", "Membresía Tidy")}</span></div>
         {[[L("Separate schedules", "Horarios separados"), L("One membership", "Una membresía")], [L("Different providers", "Proveedores distintos"), L("Same Pro per service", "El mismo Pro por servicio")], [L("Separate bills", "Facturas separadas"), L("One monthly bill", "Una factura mensual")], [L("Guarantee varies", "La garantía varía"), L("48-hour written guarantee", "Garantía escrita de 48 horas")], [L("Call each vendor", "Llamar a cada proveedor"), L("One Customer Care team", "Un solo equipo de Customer Care")]].map(([a, b]) =>
           <div key={a} className="hv-cmp-row"><span>{a}</span><span><Check aria-hidden="true" />{b}</span></div>)}
@@ -193,7 +201,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
           <a className="hv-g" href={listing.maps_uri} target="_blank" rel="noopener noreferrer">Google</a></div>
         <p className="hv-fine">{L(`${listing.total_count} Google reviews`, `${listing.total_count} reseñas en Google`)}</p>
         <h3>{L("Your neighbors have Tidy.", "Tus vecinos tienen Tidy.")}</h3>
-        <blockquote>“{review.text.trim().replace(/\s+/g, " ").slice(0, 180)}{review.text.trim().length > 180 ? "…" : ""}”</blockquote>
+        <blockquote key={rv} className="tm-panel-in">“{review.text.trim().replace(/\s+/g, " ").slice(0, 180)}{review.text.trim().length > 180 ? "…" : ""}”</blockquote>
         <div className="hv-rv-foot"><div><b>{shortName(review.author ?? "")}</b><small>{L("Published Google review", "Reseña publicada en Google")}</small></div>
           {reviews.length > 1 && <div className="hv-rv-nav"><button type="button" aria-label={L("Previous review", "Reseña anterior")} onClick={() => setRv(i => (i + reviews.length - 1) % reviews.length)}><ChevronLeft aria-hidden="true" /></button><button type="button" aria-label={L("Next review", "Siguiente reseña")} onClick={() => setRv(i => (i + 1) % reviews.length)}><ChevronRight aria-hidden="true" /></button></div>}
         </div>
@@ -236,7 +244,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
           <small>{L("Monthly totals: once a month · every 2 weeks · weekly.", "Totales mensuales: una vez al mes · cada 2 semanas · semanal.")}</small>
         </div>}
       </div>
-      <div className="hv-deep">
+      <div className="hv-deep" data-tm-photo="finish">
         <img src={kitchen} alt="" width={1000} height={667} loading="lazy" />
         <div className="hv-deep-in"><p className="hv-eyebrow sky">{L("Premium home extra", "Extra premium para el hogar")}</p><h3>{L("Deep Clean.", "Limpieza profunda.")}</h3><p className="hv-deep-from">{L("From", "Desde")}</p><b>$149</b>
           <p>{L("Baseboards, blinds, light fixtures, walls, oven and fridge.", "Zócalos, persianas, lámparas, paredes, horno y nevera.")}</p>
@@ -250,7 +258,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
       <div className="hv-founding">
         <img className="hv-f-logo" src={logo} alt="" width={64} height={64} loading="lazy" />
         <p className="hv-eyebrow">{L("Founding Homes", "Hogares Fundadores")}</p>
-        <h2 id="hv-founding">{L("Your first visit.", "Tu primera visita.")}<br /><span>{L("Your call.", "Tú decides.")}</span></h2>
+        <h2 id="hv-founding" data-tm-lines><Lines a={L("Your first visit.", "Tu primera visita.")} b={L("Your call.", "Tú decides.")} /></h2>
         <div className="hv-due"><strong>$0</strong><div><b>{L("Due today.", "A pagar hoy.")}</b><p>{L("No card to book. Pay after your first visit.", "Sin tarjeta para reservar. Pagas después de tu primera visita.")}</p></div></div>
         <ul>
           {founding && <li><Gift aria-hidden="true" />{L("$50 off your first month", "$50 de descuento en tu primer mes")}</li>}
@@ -269,7 +277,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
           <input inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder={L("Your ZIP", "Tu ZIP")} aria-label={L("Your ZIP code", "Tu código postal")} value={zip} onChange={e => { setZip(e.target.value.replace(/\D/g, "").slice(0, 5)); setZipMsg(""); }} />
           <button type="submit">{L("Check", "Revisar")}<ArrowRight aria-hidden="true" /></button>
         </form>
-        {zipMsg && <p className="hv-zipmsg" role="status">{zipMsg}</p>}
+        {zipMsg && <p key={zipMsg} className="hv-zipmsg tm-panel-in" role="status">{zipMsg}</p>}
         <div className="hv-chips">{ZIPS.map(([z, n]) => onZip ? <button key={z} type="button" onClick={() => onZip(z)}><b>{z}</b>{n}</button> : <Link key={z} to={add({ zip: z })}><b>{z}</b>{n}</Link>)}</div>
       </div>}
     </section>
@@ -289,7 +297,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
       <div className="hv-final">
         <span className="hv-star" aria-hidden="true">✦</span>
         <img src={logo} alt="" width={56} height={56} loading="lazy" />
-        <h2>{L("Your home.", "Tu hogar.")}<br /><span>{L("Handled.", "En buenas manos.")}</span></h2>
+        <h2 data-tm-lines><Lines a={L("Your home.", "Tu hogar.")} b={L("Handled.", "En buenas manos.")} /></h2>
         <p>{L("One membership. The chores you already get done. More time for everything else.", "Una membresía. Las tareas de siempre, resueltas. Más tiempo para todo lo demás.")}</p>
         <Cta onStart={onStart} to={base}>{L("See my price", "Ver mi precio")}</Cta>
         <p className="hv-fine sky">{L("$0 today · No card · Cancel anytime", "$0 hoy · Sin tarjeta · Cancela cuando quieras")}</p>
