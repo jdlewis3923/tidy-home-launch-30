@@ -321,7 +321,7 @@ const Neighbor = () => {
               {[
                 t("Locked founding rate"),
                 t("One free premium add-on"),
-                t("Not right? We come back within 48 hours. Free."),
+                t("Not right? Tell us within 48 hours and we'll come back and fix it, free."),
                 t("The same Tidy Pro for each service, every visit"),
               ].map(item => (
                 <li key={item} className="text-[13px] font-bold uppercase tracking-wide text-white/80 md:text-[15px]">

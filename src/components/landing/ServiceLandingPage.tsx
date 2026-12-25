@@ -468,7 +468,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <BadgeCheck className="w-4 h-4 text-gold" />
-              {t("Not right? We come back within 48 hours. Free.")}
+              {t("Not right? Tell us within 48 hours and we'll come back and fix it, free.")}
             </span>
           </div>
 

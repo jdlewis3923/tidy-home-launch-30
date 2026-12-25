@@ -26,7 +26,7 @@ const steps = [
   {
     num: 3,
     title: "That's it",
-    desc: "Photo-verified every visit. Not right? We come back within 48 hours, free.",
+    desc: "Photo-verified every visit. Not right? Tell us within 48 hours and we'll come back and fix it, free.",
     icon: ShieldCheck,
     highlight: true,
   },

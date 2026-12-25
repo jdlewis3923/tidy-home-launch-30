@@ -12,7 +12,7 @@ const translations: Record<string, string> = {
   "Surface-safe on stone and hardwood": "Seguro para piedra y madera",
   "Tidy is built for ongoing upkeep. Weekly cleaning plans include a deeper clean every 13th week. Extra detail work, like inside the oven or fridge, interior windows and baseboards, can be added to any visit. One-time deep cleans, move-in or move-out, and post-construction cleaning aren't offered.": "Tidy está pensado para el mantenimiento continuo. Los planes semanales de limpieza incluyen una limpieza más profunda cada 13 semanas. Puedes añadir detalles como el interior del horno o refrigerador, ventanas interiores y zócalos a cualquier visita. No ofrecemos limpiezas profundas únicas, de mudanza ni después de obras.",
   "Yes. Extras like inside the oven or fridge, bed edge reset and interior conditioning can be added through your dashboard.": "Sí. Puedes añadir el interior del horno o refrigerador, redefinición de bordes de grama y acondicionamiento interior desde tu panel.",
-  "Tap 'Something wasn't right' in your dashboard and we come back within 48 hours. Free.": "Toca 'Algo no quedó bien' en tu panel y volvemos en 48 horas. Gratis.",
+  "Tap 'Something wasn't right' in your dashboard within 48 hours and we'll come back and fix it, free.": "Toca 'Algo no quedó bien' en tu panel dentro de 48 horas y regresamos a corregirlo, gratis.",
   "House cleaning in Pinecrest and Kendall (33156, 33183, 33186). One flat price per visit from $139. The same Tidy Pro for each service, every visit. No contracts. Surface-safe on stone and hardwood. Book in about 2 minutes.": "Limpieza del hogar en Pinecrest y Kendall (33156, 33183, 33186). Precio por visita desde $139. El mismo Pro de Tidy por servicio. Sin contratos. Seguro para piedra y madera. Reserva en unos 2 minutos.",
 
   "Cleaning uses interior square footage: up to 1,400, 2,200, 3,200, 4,800 or 7,000 sq ft, with bathroom limits. Above 7,000 needs a walkthrough. Lawn uses grass only: up to 3,000, 7,000 or 12,000 sq ft. Car Care uses your vehicle size.": "Limpieza usa los pies cuadrados interiores: hasta 1,400, 2,200, 3,200, 4,800 o 7,000, con límites de baños. Más de 7,000 requiere una visita para cotizar. Grama cuenta solo la grama: hasta 3,000, 7,000 o 12,000 pies². Cuidado del carro usa el tamaño del vehículo.",
@@ -122,7 +122,7 @@ const translations: Record<string, string> = {
   "Google reviewer": "Cliente de Google",
   "and your first premium add-on is free every month.": "y tu primer servicio adicional premium es gratis cada mes.",
   "and get two free premium add-ons every month.": "y recibe dos servicios adicionales premium gratis cada mes.",
-  "Not right? We come back within 48 hours, free.": "¿Algo no quedó bien? Regresamos en 48 horas, gratis.",
+  "Not right? Tell us within 48 hours and we'll come back and fix it, free.": "¿No quedó bien? Avísanos dentro de 48 horas y regresamos a corregirlo, gratis.",
   "2 washes a month": "2 lavados al mes",
   "Custom quote": "Cotización personalizada",
   "You've unlocked one free premium add-on every month": "Desbloqueaste un servicio adicional premium gratis cada mes",
@@ -171,7 +171,7 @@ const translations: Record<string, string> = {
   "Any weekday or Saturday, mornings or afternoons.": "Cualquier día entre semana o sábado, por la mañana o por la tarde.",
   "The same background-checked Tidy Pro for each service, every visit.": "El mismo Pro de Tidy con verificación de antecedentes para cada servicio, en cada visita.",
   "Licensed & Insured": "Con licencia y seguro",
-  "48-hour fix guarantee": "Garantía de corrección en 48 horas",
+  "48-hour service guarantee": "Garantía de servicio de 48 horas",
   "Cancel anytime. No contracts.": "Cancela cuando quieras. Sin contratos.",
   "Serving Pinecrest, Kendall and Kendall West": "Servimos Pinecrest, Kendall y Kendall West",
   "How often": "Con qué frecuencia",
@@ -281,7 +281,6 @@ const translations: Record<string, string> = {
   "Background-Checked Tidy Pros": "Pros de Tidy con verificación de antecedentes",
   "Same Tidy Pro Every Time": "El Mismo Pro de Tidy Cada Visita",
   // 48-hour guarantee (2026-10)
-  "Not right? We come back within 48 hours. Free.": "¿Algo no quedó bien? Volvemos dentro de 48 horas. Gratis.",
   "The 48-hour guarantee": "La garantía de 48 horas",
   "48-hour guarantee": "Garantía de 48 horas",
   "If anything about your visit isn't right, tell us within 48 hours and we'll send your Pro back to fix it at no charge. No forms, no argument.": "Si algo de tu visita no quedó bien, avísanos dentro de 48 horas y enviamos a tu Pro de vuelta a arreglarlo sin costo. Sin formularios y sin discusiones.",
@@ -368,7 +367,7 @@ const translations: Record<string, string> = {
   "We confirm your day and your Pro": "Confirmamos tu día y tu Pro",
   "Same person every visit. Background-checked and insured.": "La misma persona en cada visita. Antecedentes verificados y con seguro.",
   "That's it": "Eso es todo",
-  "Photo-verified every visit. Not right? We come back within 48 hours, free.": "Foto verificada en cada visita. ¿No quedó bien? Volvemos dentro de 48 horas, gratis.",
+  "Photo-verified every visit. Not right? Tell us within 48 hours and we'll come back and fix it, free.": "Foto verificada en cada visita. ¿No quedó bien? Avísanos dentro de 48 horas y regresamos a corregirlo, gratis.",
   "Our 48-hour guarantee": "Nuestra garantía de 48 horas",
   "Design Your Plan →": "Diseña Tu Plan →",
 

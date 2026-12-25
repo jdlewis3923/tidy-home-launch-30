@@ -5,7 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
  * The 48-hour guarantee as one bordered line with a check icon.
  * Used beneath the quote price and directly above the pay button.
  */
-export const GUARANTEE_LINE = "Not right? We come back within 48 hours. Free.";
+export const GUARANTEE_LINE = "Not right? Tell us within 48 hours and we'll come back and fix it, free.";
 
 export default function GuaranteeLine({ className = "" }: { className?: string }) {
   const { t } = useLanguage();

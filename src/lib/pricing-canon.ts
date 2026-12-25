@@ -396,7 +396,7 @@ export const FOUNDING_OFFER = {
   promises: [
     'Your founding rate is locked — your price never rises',
     'One free premium add-on on your first visit — you choose it',
-    'Not right? We come back within 48 hours. Free.',
+    "Not right? Tell us within 48 hours and we'll come back and fix it, free.",
     'Capped at 25 founding homes per ZIP',
   ],
   homesPerZip: 25,

@@ -1176,8 +1176,8 @@ export default function Founding() {
                   firstMonth={fvCredit && !yearlyOne && total * 100 > fvCredit.cents ? money(total - fvCredit.cents / 100) : null}
                   onBook={() => { track("price_cta_click", { source: "v5_quote" }); go("reserve"); }}
                   guarantee={!foundingFull
-                    ? <><b>{esL ? "Te encanta tu primera visita o es gratis." : "Love your first visit or it's free."}</b><p>{t("Not right? We come back within 48 hours, free.")}</p></>
-                    : <><b>{esL ? "Garantía de 48 horas." : "48-hour service guarantee."}</b><p>{t("Not right? We come back within 48 hours, free.")}</p></>} />}
+                    ? <><b>{esL ? "Te encanta tu primera visita o es gratis." : "Love your first visit or it's free."}</b><p>{t("Not right? Tell us within 48 hours and we'll come back and fix it, free.")}</p></>
+                    : <><b>{esL ? "Garantía de 48 horas." : "48-hour service guarantee."}</b><p>{t("Not right? Tell us within 48 hours and we'll come back and fix it, free.")}</p></>} />}
                 {v5 && priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
                 {!v5 && <div className="tm-inline"><MembershipCard d={cardData} face="back" /></div>}
                 {!v5 && <div className="founding-summary-panel">
@@ -1193,7 +1193,7 @@ export default function Founding() {
 
                 {priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
                 {partner && <p className="founding-partner-credit" data-testid="founding-partner-credit"><Gift aria-hidden="true" />{partnerCreditLine}</p>}
-                <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? We come back within 48 hours, free.")}</p>
+                <p className="founding-guarantee"><ShieldCheck aria-hidden="true" />{t("Not right? Tell us within 48 hours and we'll come back and fix it, free.")}</p>
                 {/* P3-a (Dec 22): how and when they pay, next to the price, in the site's existing wording. */}
                 <p className="founding-billing-line" data-testid="founding-billing-line"><CalendarDays aria-hidden="true" />{esL ? "$0 hoy. No se cobra nada hasta después de tu primera visita, y luego en la misma fecha cada mes." : "$0 today. Nothing is charged until after your first visit, then on the same date each month."} {t("Cancel anytime. No contracts.")}</p>
                 </div>}

@@ -7,7 +7,7 @@ export type FaqItem = { id: string; q: [string, string]; a?: [string, string]; s
 /** "Who comes to my home?" (owner wording, Dec 12 2026): the one answer shared by the FAQ, the price step and the policy page. */
 export const WHO_COMES = {
   q: { en: 'Who comes to my home?', es: '¿Quién va a mi casa?' },
-  a: { en: "A Tidy Pro, the same one every visit. Every Pro is background-checked, trained to Tidy's standard and wears the Tidy uniform. Tidy is licensed and insured, and we stand behind every visit: not right, we come back within 48 hours, free.", es: "Un Pro de Tidy, el mismo en cada visita. Cada Pro tiene verificación de antecedentes, está entrenado con el estándar de Tidy y usa el uniforme de Tidy. Tidy tiene licencia y seguro, y respondemos por cada visita: si algo no queda bien, volvemos en 48 horas, gratis." },
+  a: { en: "A Tidy Pro, the same one every visit. Every Pro is background-checked, trained to Tidy's standard and wears the Tidy uniform. Tidy is licensed and insured, and we stand behind every visit: not right? Tell us within 48 hours and we'll come back and fix it, free.", es: "Un Pro de Tidy, el mismo en cada visita. Cada Pro tiene verificación de antecedentes, está entrenado con el estándar de Tidy y usa el uniforme de Tidy. Tidy tiene licencia y seguro, y respondemos por cada visita: si algo no queda bien, avísanos dentro de 48 horas y regresamos a corregirlo, gratis." },
 } as const;
 
 export const FAQ_ITEMS: FaqItem[] = [

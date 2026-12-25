@@ -129,14 +129,14 @@ export const MEMBER_GUIDE = [
     "en": {
       "heading": "OUR GUARANTEE",
       "items": [
-        "Not right? Tap \"Something wasn't right\" and we come back within 48 hours. Free.",
+        "Not right? Tap \"Something wasn't right\" within 48 hours and we'll come back and fix it, free.",
         "Founding members: your first visit is perfect, or it's free."
       ]
     },
     "es": {
       "heading": "NUESTRA GARANTÍA",
       "items": [
-        "¿Algo no quedó bien? Toca \"Algo no quedó bien\" y regresamos dentro de 48 horas. Gratis.",
+        "¿Algo no quedó bien? Toca \"Algo no quedó bien\" dentro de 48 horas y regresamos a corregirlo, gratis.",
         "Miembros fundadores: tu primera visita es perfecta, o es gratis."
       ]
     }
@@ -206,7 +206,7 @@ export const MEMBER_GUIDE = [
         "Every visit follows the standard list for your service: Kitchen, Bathrooms, Every room, Finish, and what's not included. That list is in your account under your plan.",
         "Before you book, you check a box for each service to confirm what's included and not included. We keep that record with the date.",
         "Deep Clean add-on: everything in the visit plus deep baseboards, blinds, fans and fixtures, walls and doors, inside the oven and inside the fridge. Priced by your home's size. Weekly cleaning memberships include a quarterly deep-clean upgrade to the regular cleaning, at no additional charge.",
-        "Something wasn't right? Tap \"Something wasn't right\" and we come back within 48 hours, free."
+        "Something wasn't right? Tap \"Something wasn't right\" within 48 hours and we'll come back and fix it, free."
       ]
     },
     "es": {
@@ -215,7 +215,7 @@ export const MEMBER_GUIDE = [
         "Cada visita sigue la lista estándar de tu servicio: Cocina, Baños, Cada habitación, Toque final y lo que no incluye. Esa lista está en tu cuenta, en tu plan.",
         "Antes de reservar, marcas una casilla por cada servicio para confirmar lo que incluye y lo que no. Guardamos ese registro con la fecha.",
         "Limpieza profunda adicional: todo lo de la visita más zócalos a fondo, persianas, ventiladores y lámparas, paredes y puertas, dentro del horno y dentro del refrigerador. El precio depende del tamaño de tu casa. Las membresías semanales de limpieza incluyen una mejora trimestral a limpieza profunda en la visita regular, sin costo adicional.",
-        "¿Algo no quedó bien? Toca \"Algo no quedó bien\" y volvemos en 48 horas, gratis."
+        "¿Algo no quedó bien? Toca \"Algo no quedó bien\" dentro de 48 horas y regresamos a corregirlo, gratis."
       ]
     }
   },

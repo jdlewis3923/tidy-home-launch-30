@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Calendar, Camera, Check, ChevronLeft, ChevronRight, DollarSign, Gift, ListChecks, Lock, Plus, ShieldCheck, Star, UserRound, BadgeCheck, Clock3 } from "lucide-react";
+import { ArrowRight, Calendar, Camera, Check, ChevronLeft, ChevronRight, Gift, ListChecks, Lock, Plus, ShieldCheck, Star, UserRound, BadgeCheck, Clock3, Headphones } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { foundingCtaHref, PHONE_DISPLAY, PHONE_TEL } from "@/lib/landing";
 import { FAQ_ITEMS } from "@/lib/faq";
@@ -151,11 +151,11 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
 
     {/* 3 How it works */}
     <section className="hv-sec" aria-labelledby="hv-how" id="how-it-works">
-      <Title id="hv-how" a={L("Set it once.", "Configúralo una vez.")} b={L("We handle the rest.", "Nosotros hacemos el resto.")} sub={L("A simpler way to get the chores you already do off your list.", "Una forma más simple de quitarte de encima las tareas de siempre.")} />
+      <Title id="hv-how" a={L("Tell us once. Leave it to us.", "Dínoslo una vez. Déjalo en nuestras manos.")} b={L("Enjoy your life.", "Disfruta tu vida.")} sub={L("Your preferences. Your schedule. Your home's own team.", "Tus preferencias. Tu horario. El equipo propio de tu hogar.")} />
       <ol className="hv-steps" data-tm-rows>
-        <li><span className="hv-ic sky"><ListChecks aria-hidden="true" /></span><div><b>{L("Choose.", "Elige.")}</b><p>{L("Pick services and frequency that fit your home.", "Escoge servicios y frecuencia a la medida de tu hogar.")}</p></div></li>
-        <li><span className="hv-ic sky2"><DollarSign aria-hidden="true" /></span><div><b>{L("See your price.", "Mira tu precio.")}</b><p>{L("Know the monthly total before you commit.", "Conoce el total mensual antes de decidir.")}</p></div></li>
-        <li><span className="hv-ic navy"><Calendar aria-hidden="true" /></span><div><b>{L("Book.", "Reserva.")}</b><p>{L("No card. Customer Care confirms your day.", "Sin tarjeta. Customer Care confirma tu día.")}</p></div></li>
+        <li><span className="hv-ic sky"><ListChecks aria-hidden="true" /></span><div><b>{L("Your home, remembered.", "Tu hogar, recordado.")}</b><p>{L("Pets, access, products and priorities are saved once, so your Pro arrives already knowing.", "Mascotas, acceso, productos y prioridades se guardan una sola vez, y tu Pro llega sabiéndolo.")}</p></div></li>
+        <li><span className="hv-ic sky2"><Calendar aria-hidden="true" /></span><div><b>{L("Care on a set schedule.", "Cuidado con horario fijo.")}</b><p>{L("Your services repeat on schedule. Nothing to book again, nobody to chase.", "Tus servicios se repiten según tu horario. Nada que volver a agendar, nadie a quien perseguir.")}</p></div></li>
+        <li><span className="hv-ic navy"><Headphones aria-hidden="true" /></span><div><b>{L("One team for everything.", "Un solo equipo para todo.")}</b><p>{L("One Customer Care team for every question, change or extra.", "Un solo equipo de Customer Care para cada pregunta, cambio o extra.")}</p></div></li>
       </ol>
       <Cta onStart={onStart} to={base}>{L("See my price", "Ver mi precio")}</Cta>
       <figure className="hv-photo" data-tm-photo="finish">

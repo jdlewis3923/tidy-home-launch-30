@@ -283,8 +283,8 @@ export const META_POSTS: CampaignPost[] = [
     post_number: 9,
     title: "Perfect or free",
     zip: "33186",
-    en: `Not right? We come back within 48 hours. Free.\n\nSay the word and your pro comes back.`,
-    es: `¿Algo no quedó bien? Volvemos dentro de 48 horas. Gratis.\n\nSolo dilo y tu Pro vuelve.`,
+    en: `Not right? Tell us within 48 hours and we'll come back and fix it, free.\n\nSay the word and your pro comes back.`,
+    es: `¿No quedó bien? Avísanos dentro de 48 horas y regresamos a corregirlo, gratis.\n\nSolo dilo y tu Pro vuelve.`,
   },
   {
     post_number: 10,

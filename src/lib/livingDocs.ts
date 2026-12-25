@@ -143,7 +143,7 @@ function contactSection(l: Lang): DocSection {
 function redoSection(l: Lang): DocSection {
   const t = T(l);
   return sec(t("Redo rule", "Regla de regreso"), list([
-    t("The member taps \"Something wasn't right\" and we return within 48 hours, free.", "El miembro toca \"Algo no quedó bien\" y volvemos en 48 horas, gratis."),
+    t("The member taps \"Something wasn't right\" within 48 hours and we come back and fix it, free.", "El miembro toca \"Algo no quedó bien\" dentro de 48 horas y regresamos a corregirlo, gratis."),
     t(`The Pro is paid 50% of the visit rate for ONE redo per member every ${REDO_PAY_DAYS} days.`, `El Pro cobra el 50% de la tarifa por UN regreso por miembro cada ${REDO_PAY_DAYS} días.`),
     t(`Further redos for that member inside the ${REDO_PAY_DAYS} days pay $0, are still required, and alert Justin.`, `Los siguientes regresos dentro de esos ${REDO_PAY_DAYS} días pagan $0, siguen siendo obligatorios y avisan a Justin.`),
     t("A redo is always the fix. It is never replaced with an account credit.", "El regreso siempre es la solución. Nunca se reemplaza con saldo a favor."),

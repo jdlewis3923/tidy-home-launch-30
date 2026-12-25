@@ -83,7 +83,7 @@ describe('guides and templates', () => {
   it('Member Guide (EN/ES)', () => {
     const text = MEMBER_GUIDE.flatMap((s) => [...s.en.items, ...s.es.items]).join('\n');
     expect(hits('member guide', text)).toEqual([]);
-    expect(text).toContain('we come back within 48 hours, free');
+    expect(text).toContain("within 48 hours and we'll come back and fix it, free");
   });
   it('orientation copy (EN/ES)', () => {
     const text = Object.values(ORIENTATION_COPY).flat().flatMap((b) => [b.title, b.body, b.es]).join('\n');
