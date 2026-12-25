@@ -15,7 +15,7 @@ import lawnArt from "@/assets/founding-v5/lawn.webp";
 import carArt from "@/assets/founding-v5/car.webp";
 import family900 from "@/assets/home-v5/family-900.webp";
 import family1536 from "@/assets/home-v5/family-1536.webp";
-import proTeam from "@/assets/home-v5/pro-team.webp";
+import proTeam from "@/assets/home-v5/pro-standard.webp";
 import kitchen from "@/assets/member-center/mc-kitchen.webp";
 import "@/styles/home-v5.css";
 
@@ -171,7 +171,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
           <div><p className="hv-eyebrow sky">{L("The Tidy standard", "El estándar Tidy")}</p>
             <h2 id="hv-std">{L("Your own team.", "Tu propio equipo.")}<br /><span>{L("Every visit.", "Cada visita.")}</span></h2>
             <p>{L("The same Pro for each service. Real accountability, without chasing separate vendors.", "El mismo Pro para cada servicio. Responsabilidad real, sin perseguir a varios proveedores.")}</p></div>
-          <img src={proTeam} alt={L("A Tidy Pro in uniform vacuuming", "Un Pro de Tidy en uniforme aspirando")} width={190} height={388} loading="lazy" />
+          <img src={proTeam} alt={L("A uniformed Tidy Pro cleaning a living room", "Un Pro de Tidy en uniforme limpiando una sala")} width={580} height={941} loading="lazy" />
         </div>
         <div className="hv-std-grid" data-tm-icon>
           <div><ShieldCheck aria-hidden="true" /><b>{L("Background-checked", "Antecedentes verificados")}</b><small>{L("Trained, uniformed Pros", "Pros entrenados y uniformados")}</small></div>
