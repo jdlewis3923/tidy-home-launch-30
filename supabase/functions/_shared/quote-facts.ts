@@ -13,7 +13,7 @@ export async function extractFacts(apiKey: string, conversation: string): Promis
     const r = await vendorFetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "google/gemini-2.5-flash-lite", response_format: { type: "json_object" }, messages: [{ role: "system", content: PROMPT }, { role: "user", content: conversation.slice(-12000) }] }),
+      body: JSON.stringify({ model: "google/gemini-3.1-flash-lite", response_format: { type: "json_object" }, messages: [{ role: "system", content: PROMPT }, { role: "user", content: conversation.slice(-12000) }] }),
     });
     if (!r.ok) return null;
     const raw = (await r.json())?.choices?.[0]?.message?.content ?? "";

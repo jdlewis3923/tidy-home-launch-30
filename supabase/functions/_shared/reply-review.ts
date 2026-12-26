@@ -75,8 +75,9 @@ export async function reviewReply(opts: {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        // Texts run in the background, so they get the stronger reviewer; live web chat needs a fast one.
-        model: channel === "sms" ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash",
+        // Current model (2.5-pro now maps to 3.8-flash anyway). Texts keep full thinking; live web chat skips it for speed.
+        model: "google/gemini-3.8-flash",
+        ...(channel === "sms" ? {} : { reasoning_effort: "none" }),
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: `${RUBRIC}\n\nCANON PRICES:\n${canon}` },

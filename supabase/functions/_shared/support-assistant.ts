@@ -157,7 +157,9 @@ ${JSON.stringify(MEMBER_GUIDE)}`;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        // Current fast model with light thinking (the old 2.5 ids are retired and were being swapped for slower ones).
+        model: "google/gemini-3.8-flash",
+        ...(channel === "web" ? { reasoning_effort: "low" } : {}),
         messages: [{ role: "system", content: systemPrompt }, ...history],
         response_format: { type: "json_object" },
       }),
