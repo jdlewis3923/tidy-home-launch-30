@@ -121,45 +121,52 @@ Deno.serve(async (req) => {
       ai_confidence: result.confidence,
     });
 
-    if (result.review) {
-      await supabase.from("integration_logs").insert({
-        source: "internal", event: "reply_review",
-        status: result.review.blocked ? "error" : result.review.revised ? "warning" : "success",
-        detail: { channel: "web", conversation_id: convId, outcome: result.review.blocked ? "blocked" : result.review.revised ? "revised" : "passed", objection: result.review.objection, issues: result.review.issues, sent: replyToSend.slice(0, 700) },
-      }).then(() => {}, () => {});
-    }
-
-    // Sales desk analysis runs after the response (never slows the chat).
+    // Everything after the reply runs in the background so the visitor gets the answer immediately.
+    const after = (async () => {
+      if (result.review) {
+        await supabase.from("integration_logs").insert({
+          source: "internal", event: "reply_review",
+          status: result.review.blocked ? "error" : result.review.revised ? "warning" : "success",
+          detail: { channel: "web", conversation_id: convId, outcome: result.review.blocked ? "blocked" : result.review.revised ? "revised" : "passed", objection: result.review.objection, issues: result.review.issues, sent: replyToSend.slice(0, 700) },
+        }).then(() => {}, () => {});
+      }
+  
+      // Sales desk analysis runs after the response (never slows the chat).
+      {
+        const bg = analyzeConversation(supabase, Deno.env.get("LOVABLE_API_KEY") ?? "", convId!).catch((e) => console.error("[chat-message] sales analysis", e));
+        const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+        if (rt?.waitUntil) rt.waitUntil(bg);
+      }
+  
+      const updates: Record<string, unknown> = {};
+      if (shouldAutoSend) {
+        const { data: conv } = await supabase
+          .from("support_conversations")
+          .select("ai_handled_count")
+          .eq("id", convId!)
+          .single();
+        updates.ai_handled_count = (conv?.ai_handled_count ?? 0) + 1;
+      } else {
+        updates.status = "escalated";
+      }
+      await supabase.from("support_conversations").update(updates).eq("id", convId!);
+  
+      // Email admin only on escalation OR if no human ever replied yet (kept simple: email every escalation)
+      if (!shouldAutoSend || paymentIssue) {
+        await notifyAdminEmail({
+          channel: "web",
+          customerLabel: name ? `${name} (${email || visitorId})` : (email || visitorId),
+          inboundBody: context ? `${message}\n\n[Context: ${context}]` : message,
+          aiDraft: result.reply,
+          conversationId: convId!,
+          escalated: true,
+          confidence: result.confidence,
+        });
+      }
+    })().catch((e) => console.error("[chat-message] after-reply", e));
     {
-      const bg = analyzeConversation(supabase, Deno.env.get("LOVABLE_API_KEY") ?? "", convId!).catch((e) => console.error("[chat-message] sales analysis", e));
       const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
-      if (rt?.waitUntil) rt.waitUntil(bg);
-    }
-
-    const updates: Record<string, unknown> = {};
-    if (shouldAutoSend) {
-      const { data: conv } = await supabase
-        .from("support_conversations")
-        .select("ai_handled_count")
-        .eq("id", convId!)
-        .single();
-      updates.ai_handled_count = (conv?.ai_handled_count ?? 0) + 1;
-    } else {
-      updates.status = "escalated";
-    }
-    await supabase.from("support_conversations").update(updates).eq("id", convId!);
-
-    // Email admin only on escalation OR if no human ever replied yet (kept simple: email every escalation)
-    if (!shouldAutoSend || paymentIssue) {
-      await notifyAdminEmail({
-        channel: "web",
-        customerLabel: name ? `${name} (${email || visitorId})` : (email || visitorId),
-        inboundBody: context ? `${message}\n\n[Context: ${context}]` : message,
-        aiDraft: result.reply,
-        conversationId: convId!,
-        escalated: true,
-        confidence: result.confidence,
-      });
+      if (rt?.waitUntil) rt.waitUntil(after); else await after;
     }
 
     return new Response(

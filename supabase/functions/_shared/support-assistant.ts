@@ -51,14 +51,13 @@ export async function runSupportAssistant(
   if (!backendUrl || !backendKey) return {reply:STATIC_ACK,confidence:0,escalate:true,knowledge_used:false};
   const supabase = createClient(backendUrl, backendKey);
 
-  const { data: kbRow } = await supabase
-    .from("chatbot_knowledge")
-    .select("content")
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const scopeKnowledge = await loadServiceScopeKnowledge(supabase);
+  // Knowledge, scope and the pricing engine load in parallel (speed: one wait instead of three).
+  const convoText = `${customerContext ? `CONTEXT:\n${customerContext}\n\n` : ""}${history.map((m) => `${m.role === "user" ? "CUSTOMER" : "TIDY"}: ${m.content}`).join("\n")}`;
+  const [{ data: kbRow }, scopeKnowledge, priced] = await Promise.all([
+    supabase.from("chatbot_knowledge").select("content").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+    loadServiceScopeKnowledge(supabase),
+    quoteConversation(LOVABLE_API_KEY, convoText),
+  ]);
   const knowledge = kbRow?.content?.trim() || FALLBACK_KNOWLEDGE;
   const knowledge_used = !!kbRow?.content?.trim();
 
@@ -72,9 +71,7 @@ export async function runSupportAssistant(
       ? "Reply in the same language the customer writes in. If unclear, reply in Latin-American Spanish. In Spanish always address the customer as tú, never usted."
       : "Reply in the same language the customer writes in. If unclear, reply in English.";
 
-  // Pricing engine first: the assistant may quote only what the engine verified for this customer.
-  const convoText = `${customerContext ? `CONTEXT:\n${customerContext}\n\n` : ""}${history.map((m) => `${m.role === "user" ? "CUSTOMER" : "TIDY"}: ${m.content}`).join("\n")}`;
-  const priced = await quoteConversation(LOVABLE_API_KEY, convoText);
+  // Pricing engine: the assistant may quote only what the engine verified for this customer.
   const engineBrief = priced.quote ? quoteBrief(priced.quote) : "PRICING ENGINE: unavailable — do not quote a specific price; ask for their home size, bathrooms and ZIP, or escalate.";
 
   const systemPrompt = `You are Tidy's support assistant for ${channel.toUpperCase()} customers.
