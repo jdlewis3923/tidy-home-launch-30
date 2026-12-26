@@ -202,6 +202,15 @@ ${JSON.stringify(MEMBER_GUIDE)}`;
     const allowedAmounts = priced.quote ? [...priced.quote.allowed_amounts, ...approvedAmounts] : undefined;
     const review = await reviewReply({ apiKey: LOVABLE_API_KEY, history, draft: reply, channel, canon: `${engineBrief}${approved ? `\n${approved}` : ""}\n\n${canon}`, allowedAmounts });
     if (review.blocked) {
+      // Out-of-area ZIP (owner rule, Dec 23 2026): say so plainly and offer the interest list; never ask for more quote details.
+      if (priced.quote?.in_area === false) {
+        const es = /[¿¡ñáéíóú]|\b(hola|casa|cuánto|precio|baños|grama|carro)\b/i.test(history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "") || lang === "es";
+        const zip = [...history.filter((m) => m.role === "user").map((m) => m.content).join(" ").matchAll(/\b(3\d{4})\b/g)].pop()?.[1] ?? "";
+        const oa = es
+          ? `¡Gracias por escribirnos! Por ahora Tidy no da servicio${zip ? ` en el ${zip}` : " en esa zona"}; hoy atendemos 33156, 33183 y 33186. ¿Quieres que te agreguemos a nuestra lista de interés${zip ? ` para el ${zip}` : ""}? Si es así, envíanos tu correo y te avisamos cuando Tidy esté disponible allí.`
+          : `Thanks for reaching out! Tidy doesn't serve ${zip || "that ZIP"} yet; today we serve 33156, 33183 and 33186. Would you like us to add you to our interest list${zip ? ` for ${zip}` : ""}? If so, send your email and we'll let you know when Tidy is available there.`;
+        return { reply: oa, confidence: 0.9, escalate: false, notify: false, knowledge_used, review: { ...review, reply: oa } };
+      }
       // Missing facts for a verified price: ask for them instead of estimating or handing off.
       const ask = priced.quote?.needs.length && !priced.quote.escalate.length
         ? askForNeeds(priced.quote.needs, /[¿¡ñáéíóú]|\b(hola|casa|cuánto|precio|baños)\b/i.test(history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "") ? "es" : lang)

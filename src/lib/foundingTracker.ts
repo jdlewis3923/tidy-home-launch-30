@@ -167,11 +167,11 @@ export function installFoundingTracker(root: HTMLElement, validity: () => Record
   };
 }
 
-/** Price lookup with one retry; records outcome, source, reason and latency. */
+/** Price lookup with two retries; records outcome, source, reason and latency. */
 export async function fetchFoundingPrices(invoke: () => Promise<{ data: { prices?: Record<string, number>; source?: string } | null; error: unknown }>) {
   const t0 = performance.now();
   let reason = "";
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const { data, error } = await invoke();
       if (!error && data?.prices && Object.keys(data.prices).length) {
@@ -180,9 +180,9 @@ export async function fetchFoundingPrices(invoke: () => Promise<{ data: { prices
       }
       reason = error ? String((error as Error)?.message ?? error).slice(0, 120) : "empty price list";
     } catch (e) { reason = String((e as Error)?.message ?? e).slice(0, 120); }
-    if (attempt === 1) await new Promise((r) => setTimeout(r, 600));
+    if (attempt < 3) await new Promise((r) => setTimeout(r, attempt === 1 ? 600 : 1500));
   }
-  track("price_fetch", { outcome: "fallback", reason, attempt: 2 }, performance.now() - t0);
+  track("price_fetch", { outcome: "fallback", reason, attempt: 3 }, performance.now() - t0);
   track("price_fallback", { reason }, performance.now() - t0);
   return {};
 }

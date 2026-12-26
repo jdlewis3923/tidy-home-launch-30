@@ -275,7 +275,13 @@ function logEvent(event: string, s: Partial<State>, lang: string, step?: string)
 function usePrices() {
   const [prices, setPrices] = useState<Record<string, number> | null>(null);
   useEffect(() => {
-    void fetchFoundingPrices(() => supabase.functions.invoke("founding-prices")).then(setPrices);
+    // Direct public call: skips the auth session lock that can abort supabase.functions.invoke on a busy page.
+    const direct = async () => {
+      const r = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/founding-prices`, { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` } });
+      if (!r.ok) return { data: null, error: new Error(`HTTP ${r.status}`) };
+      return { data: await r.json(), error: null };
+    };
+    void fetchFoundingPrices(direct).then(setPrices);
   }, []);
   return prices;
 }
