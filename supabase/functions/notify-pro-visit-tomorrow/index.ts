@@ -50,10 +50,13 @@ Deno.serve(async (req) => {
   const byPro = new Map<string, DigestVisit[]>();
   const { data: teams } = await admin.from('cleaning_teams').select('id,partner_pro_id').eq('kind','paired_pros').eq('active',true);
   const partners = new Map((teams ?? []).map(t=>[t.id,t.partner_pro_id]));
+  // A Pro who marked this date off is not sent a visit digest for it; Customer Care handles those visits.
+  const { data: offRows } = await admin.from('pro_date_exceptions').select('pro_user_id').eq('off_date', day);
+  const offPros = new Set((offRows ?? []).map((r: { pro_user_id: string }) => r.pro_user_id));
   for (const v of visits ?? []) {
     if (v.is_sample) continue;
     for (const pro of new Set([v.assigned_pro_id,v.backup_pro_id ?? partners.get(v.cleaning_team_id ?? '')])) {
-      if (!pro) continue;
+      if (!pro || offPros.has(pro)) continue;
       const list = byPro.get(pro) ?? [];
       list.push(v as unknown as DigestVisit);
       byPro.set(pro,list);
