@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Star } from "lucide-react";
-import TidyLogo from "@/components/TidyLogo";
+import SitePage from "@/components/site/SitePage";
 import RedoButton from "@/components/dashboard/RedoButton";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -123,11 +123,8 @@ const Rate = () => {
   );
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-[480px] text-center">
-        <div className="inline-block mb-6">
-          <TidyLogo size="lg" withBackground />
-        </div>
+    <SitePage seo={{ title: "Rate your visit | Tidy", description: "Rate your Tidy visit.", noindex: true }} hero={{ eyebrow: "TIDY® / " + t("Your visit").toUpperCase(), a: t("Your visit."), b: t("Your say.") }}>
+      <div className="sp-card text-center" style={{ maxWidth: 520, margin: "0 auto" }}>
 
         {!done && link.stars > 0 && !error ? (
           <p className="text-sm text-text-mid" role="status">{t("Saving your rating...")}</p>
@@ -211,7 +208,7 @@ const Rate = () => {
           </div>
         )}
       </div>
-    </div>
+    </SitePage>
   );
 };
 

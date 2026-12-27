@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HelmetProvider } from "react-helmet-async";
 import { ratingEmail, rateStarUrl, RATING_LINE } from "../../supabase/functions/_shared/rating-email";
 import { GOOGLE_REVIEW_URL as SERVER_GOOGLE } from "../../supabase/functions/_shared/review-request";
 import { GOOGLE_REVIEW_URL, ratingLink, thanksView } from "@/lib/rating";
@@ -59,7 +61,7 @@ describe("/rate thank-you page", () => {
       ? { data: { ok: true, matched: false, stars, rating_id: "11111111-1111-4111-8111-111111111111", followup_token: "ft", ...reply }, error: null }
       : { data: { ok: true, window_open: true, included_items: [] }, error: null });
     const { default: Rate } = await import("@/pages/Rate");
-    render(<MemoryRouter initialEntries={[`/rate?v=${TOKEN}&s=${stars}`]}><Rate /></MemoryRouter>);
+    render(<HelmetProvider><QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[`/rate?v=${TOKEN}&s=${stars}`]}><Rate /></MemoryRouter></QueryClientProvider></HelmetProvider>);
     await waitFor(() => expect(screen.getByTestId("rate-thanks")).toBeTruthy());
   };
   it("records the tapped star straight away, once, with the visit token", async () => {

@@ -1,0 +1,108 @@
+/* Shared page shell in the v5 design language (Dec 27 2026): pale ground, navy ink, Montserrat 800 headlines,
+   yellow pill buttons, white rounded cards, sky eyebrows, the ✦ spark. Scoped to .sp and .hv-footer. */
+#root .sp, #root .hv-footer { --n:#0b1f3a; --d:#112e51; --b:#1268bf; --s:#83d1f5; --i:#c6ebfa; --p:#edf5fa; --y:#ffca0a; --m:#405e76; --l:#cadce8;
+  font-family: "Montserrat", system-ui, sans-serif; color: var(--n); }
+#root .sp { background: var(--p); min-height: 60vh; }
+#root .sp *, #root .hv-footer * { box-sizing: border-box; }
+#root .sp h1, #root .sp h2, #root .sp h3 { font-family: "Montserrat", system-ui, sans-serif; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; margin: 0; }
+#root .sp h2::after, #root .sp h3::after { content: none !important; }
+#root .sp p { margin: 0; }
+#root .sp a:focus-visible, #root .sp button:focus-visible, #root .sp input:focus-visible { outline: 3px solid #1678cf; outline-offset: 3px; }
+
+/* Hero band */
+#root .sp-hero { position: relative; overflow: hidden; background: var(--n); color: #fff; padding: 34px max(18px, env(safe-area-inset-left, 0px)) 44px; }
+#root .sp-hero::before { content: ""; position: absolute; right: -80px; top: -120px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(18, 104, 191, .55), transparent 65%); pointer-events: none; }
+#root .sp-hero-in { position: relative; max-width: 1120px; margin: 0 auto; }
+#root .sp-eyebrow { font: 700 10.5px/1.4 "Montserrat", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #2a6289; margin-bottom: 8px; }
+#root .sp-hero .sp-eyebrow { color: var(--s); }
+#root .sp-hero h1 { font-size: clamp(38px, 10.5vw, 72px); letter-spacing: -.05em; line-height: .98; text-transform: uppercase; }
+#root .sp-hero h1 span { display: block; color: var(--y); }
+#root .sp-hero .sp-sub { font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #d6e8f6; max-width: 600px; margin-top: 14px; }
+#root .sp-hero .sp-meta { display: inline-flex; gap: 8px; align-items: center; margin-top: 16px; font: 700 11.5px/1 Inter, system-ui, sans-serif; color: var(--n); background: var(--s); padding: 8px 12px; border-radius: 99px; }
+#root .sp-spark { position: absolute; right: 4px; top: 0; color: var(--y); font-size: 34px; line-height: 1; animation: sp-spin 6s linear infinite; }
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #root .sp-spark { animation: none; } }
+
+/* Body */
+#root .sp-wrap { max-width: 1120px; margin: 0 auto; padding: 22px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+#root .sp-card { background: #fff; border-radius: 22px; padding: 20px; margin-top: 14px; }
+#root .sp-card.navy { background: var(--n); color: #fff; }
+#root .sp-card.sky { background: var(--i); }
+#root .sp-card.yellow { background: var(--y); }
+#root .sp-card h2 { font-size: clamp(24px, 6vw, 32px); }
+#root .sp-card h3 { font-size: 19px; letter-spacing: -.03em; }
+#root .sp-text, #root .sp-card p, #root .sp-card li { font: 400 15px/1.6 Inter, system-ui, sans-serif; color: #24425c; }
+#root .sp-card.navy p, #root .sp-card.navy li { color: #d6e8f6; }
+#root .sp-card p + p { margin-top: 10px; }
+#root .sp-card ul { margin: 10px 0 0; padding-left: 0; list-style: none; }
+#root .sp-card ul li { position: relative; padding-left: 22px; margin-top: 7px; }
+#root .sp-card ul li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 9px; height: 9px; border-radius: 3px; background: var(--b); transform: rotate(45deg); }
+#root .sp-card.navy ul li::before { background: var(--y); }
+#root .sp-card a { color: var(--b); font-weight: 600; }
+#root .sp-card.navy a { color: var(--s); }
+#root .sp-grid { display: grid; gap: 12px; }
+@media (min-width: 760px) { #root .sp-grid.c2 { grid-template-columns: 1fr 1fr; } #root .sp-grid.c3 { grid-template-columns: repeat(3, 1fr); } }
+#root .sp-grid > .sp-card { margin-top: 0; }
+#root .sp-btn { border: 0; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 14px 24px; border-radius: 100px; background: var(--y); color: var(--n) !important; font-weight: 800; font-size: 15px; text-decoration: none; box-shadow: 0 10px 22px -14px rgba(11, 31, 58, .55); transition: transform .15s; }
+#root .sp-btn:hover { transform: translateY(-2px) scale(1.02); }
+#root .sp-btn:active { transform: scale(.98); }
+#root .sp-btn svg { width: 18px; height: 18px; }
+#root .sp-btn.dark { background: var(--n); color: #fff !important; }
+#root .sp-btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--n); }
+#root .sp-btn.block { display: flex; width: 100%; }
+#root .sp-fine { font: 400 12px/1.5 Inter, system-ui, sans-serif; color: var(--m); margin-top: 10px; }
+#root .sp-pill { display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 Inter, system-ui, sans-serif; padding: 7px 11px; border-radius: 99px; background: var(--i); color: var(--n); }
+#root .sp-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--i); color: var(--n); margin-bottom: 12px; transition: transform .2s; }
+#root .sp-card:hover .sp-icon { transform: rotate(-8deg) scale(1.08); }
+#root .sp-card.navy .sp-icon { background: rgba(131, 209, 245, .16); color: var(--y); }
+#root .sp-icon svg { width: 24px; height: 24px; }
+#root .sp-center { text-align: center; }
+#root .sp-center .sp-btn { margin-top: 16px; }
+
+/* Legal document: sticky contents on desktop, chip row on phone */
+#root .sp-doc { display: grid; gap: 16px; }
+@media (min-width: 980px) { #root .sp-doc { grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: start; } }
+#root .sp-toc { background: #fff; border-radius: 20px; padding: 14px; }
+@media (min-width: 980px) { #root .sp-toc { position: sticky; top: 92px; max-height: calc(100vh - 110px); overflow: auto; } }
+#root .sp-toc p { font: 700 10px/1.4 "Montserrat", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #2a6289; margin-bottom: 6px; }
+#root .sp-toc ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+@media (min-width: 980px) { #root .sp-toc ol { display: block; } }
+#root .sp-toc a { display: block; white-space: nowrap; font: 600 12.5px/1.3 Inter, system-ui, sans-serif; color: var(--n); text-decoration: none; padding: 8px 10px; border-radius: 10px; background: var(--p); }
+@media (min-width: 980px) { #root .sp-toc a { white-space: normal; background: none; margin-top: 2px; } #root .sp-toc a:hover { background: var(--p); } }
+#root .sp-sec { scroll-margin-top: 96px; }
+#root .sp-sec h2 { display: flex; gap: 10px; align-items: baseline; font-size: clamp(20px, 5vw, 24px); }
+#root .sp-sec h2 i { font-style: normal; font: 800 12px/1 "Montserrat", sans-serif; color: var(--b); background: var(--i); border-radius: 8px; padding: 5px 7px; flex: none; transform: translateY(-3px); }
+#root .sp-sec h3 { font-size: 16px; margin-top: 16px; }
+#root .sp-callout { background: var(--i); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+#root .sp-callout b { display: block; font: 800 13px/1.3 "Montserrat", sans-serif; margin-bottom: 4px; }
+
+/* Footer (shared with the home page) */
+#root .hv-footer { background: var(--n); color: #fff; padding: 28px max(20px, env(safe-area-inset-left, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)); }
+#root .hv-footer > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
+#root .hv-footer b { font-family: "Montserrat", system-ui, sans-serif; font-weight: 800; letter-spacing: -.05em; line-height: 1.03; margin: 0; }
+#root .hv-footer .hv-foot-brand { display: flex; gap: 12px; align-items: center; }
+#root .hv-footer .hv-foot-brand img { width: 64px; height: 64px; object-fit: contain; }
+#root .hv-footer .hv-foot-brand b { font-size: 26px; }
+#root .hv-footer .hv-foot-brand b span { color: var(--s); }
+#root .hv-footer > p { font: 400 12.5px/1.7 Inter, system-ui, sans-serif; color: #dbeaf6; margin-top: 14px; }
+#root .hv-footer a { color: #fff; text-decoration: none; }
+#root .hv-footer .hv-foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; margin-top: 20px; }
+@media (min-width: 760px) { #root .hv-footer .hv-foot-cols { grid-template-columns: repeat(3, 1fr); } }
+#root .hv-footer .hv-eyebrow { font: 700 10px/1.4 "Montserrat", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--s); margin: 0 0 6px; }
+#root .hv-footer ul { list-style: none; padding: 0; margin: 0; }
+#root .hv-footer li a { display: inline-block; padding: 4px 0; font: 400 13px/1.4 Inter, system-ui, sans-serif; }
+#root .hv-footer li a:hover { color: var(--y); }
+#root .hv-footer .hv-foot-legal { border-top: 1px solid rgba(255, 255, 255, .16); padding-top: 14px; margin-top: 20px; font-size: 11px; color: #b9d3e8; }
+
+/* Forms on the pale ground (apply flow) */
+#root .sp-field { display: block; width: 100%; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--l); background: #fff; padding: 12px 14px; font: 500 16px/1.3 Inter, system-ui, sans-serif; color: var(--n); }
+#root .sp-field:focus { border-color: var(--b); outline: none; box-shadow: 0 0 0 3px rgba(18, 104, 191, .18); }
+#root .sp-chip { min-height: 48px; border-radius: 14px; border: 1.5px solid var(--l); background: #fff; color: var(--n); padding: 0 16px; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; transition: transform .12s; }
+#root .sp-chip:active { transform: scale(.97); }
+#root .sp-chip[aria-pressed="true"] { background: var(--n); border-color: var(--n); color: #fff; }
+#root .sp-label { display: block; font: 700 14.5px/1.35 "Montserrat", sans-serif; letter-spacing: -.01em; margin-bottom: 6px; }
+#root .sp-hint { font: 400 13px/1.45 Inter, system-ui, sans-serif; color: var(--m); margin-bottom: 6px; }
+#root .sp-err { font: 600 13px/1.4 Inter, system-ui, sans-serif; color: #b42318; margin-top: 5px; }
+#root .sp-steps { display: flex; gap: 4px; margin-top: 14px; }
+#root .sp-steps span { height: 6px; flex: 1; border-radius: 99px; background: rgba(255, 255, 255, .22); transition: background .3s; }
+#root .sp-steps span.on { background: var(--y); }

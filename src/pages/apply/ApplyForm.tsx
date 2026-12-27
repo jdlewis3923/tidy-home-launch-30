@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, Camera, Loader2, ArrowLeft, ArrowRight } from 'lucide-react';
-import TidyLogo from '@/components/TidyLogo';
-import SeoHead from '@/components/landing/SeoHead';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import SitePage from '@/components/site/SitePage';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { askedFields, fieldError, SECTION_LABEL, SECTION_ORDER, SERVICE_LABEL, serviceFrom, type Field, type Service } from '@/lib/proApplication';
 
@@ -18,7 +16,9 @@ export default function ApplyForm({ finish = false }: { finish?: boolean }) {
   const routeService = serviceFrom(raw);
   const storeKey = `tidy-apply-${routeService}`;
   const token = params.get('t') ?? (finish ? null : localStorage.getItem(storeKey));
-  const [lang, setLang] = useState<'en' | 'es'>(() => (navigator.language.startsWith('es') ? 'es' : 'en'));
+  const { language, setLanguage } = useLanguage();
+  const lang: 'en' | 'es' = language === 'es' ? 'es' : 'en';
+  const setLang = (l: 'en' | 'es') => setLanguage(l);
   const t = (en: string, es: string) => (lang === 'es' ? es : en);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
@@ -61,7 +61,7 @@ export default function ApplyForm({ finish = false }: { finish?: boolean }) {
   }, [service, answers, draft]);
 
   if (!service && !finish) return <Navigate to={`/apply${window.location.search}`} replace />;
-  if (!service) return <div className="min-h-screen bg-navy text-primary-foreground">{loading ? <Loader2 className="mx-auto pt-20 h-8 w-8 animate-spin" /> : <p className="pt-20 text-center">{problem ?? t('This link is not valid. Call (786) 829-1141.', 'Este enlace no es válido. Llama al (786) 829-1141.')}</p>}</div>;
+  if (!service) return <SitePage hero={{ eyebrow: 'TIDY® / PRO', a: t('Your Tidy profile', 'Tu perfil de Tidy') }}>{loading ? <Loader2 className="mx-auto mt-10 h-8 w-8 animate-spin" /> : <p className="sp-card sp-center">{problem ?? t('This link is not valid. Call (786) 829-1141.', 'Este enlace no es válido. Llama al (786) 829-1141.')}</p>}</SitePage>;
   const files = draft?.files ?? {};
   const value = (f: Field) => (f.type === 'file' ? files[f.key] : answers[f.key]);
   const current = sections[Math.min(step, sections.length - 1)];
@@ -90,60 +90,61 @@ export default function ApplyForm({ finish = false }: { finish?: boolean }) {
 
   const label = SERVICE_LABEL[service];
   const first = String(answers.first_name ?? draft?.prefill?.first_name ?? '');
+  const finishing = draft?.kind === 'finish_profile';
+  const title = done ? (finishing ? t('Profile complete.', 'Perfil completo.') : t('Application received.', 'Solicitud recibida.'))
+    : finishing ? t(`Finish your profile${first ? `, ${first}` : ''}.`, `Termina tu perfil${first ? `, ${first}` : ''}.`) : t('Apply in one pass.', 'Aplica en un solo paso.');
+  const showForm = !loading && !done && !(problem && finish && !draft);
   return (
-    <div className="min-h-screen bg-navy text-primary-foreground">
-      <SeoHead title={`Apply: ${label.en} | Tidy`} description="Apply to be a Tidy Pro in Pinecrest & Kendall. Paid every Friday." canonical={`https://jointidy.co/apply/${service}`} />
-      <header className="mx-auto flex max-w-xl items-center justify-between px-5 py-4">
-        <Link to={`/apply${params.get('src') ? `?src=${encodeURIComponent(params.get('src')!)}` : ''}`} aria-label="Tidy"><TidyLogo size="sm" /></Link>
-        <Button variant="ghost" type="button" onClick={() => setLang(lang === 'en' ? 'es' : 'en')} className="rounded-full border border-primary-foreground/40 px-4 py-1.5 text-sm">{lang === 'en' ? 'Español' : 'English'}</Button>
-      </header>
-      <main className="mx-auto max-w-xl px-5 pb-24">
-        {loading ? <Loader2 className="mx-auto mt-20 h-8 w-8 animate-spin" /> : done ? (
-          <section className="mt-10 rounded-2xl bg-navy-deep p-8 text-center">
-            <Check className="mx-auto h-12 w-12 text-gold" aria-hidden />
-            <h1 className="mt-4 text-2xl font-bold">{draft?.kind === 'finish_profile' ? t('Your profile is complete', 'Tu perfil está completo') : t('Application received', 'Solicitud recibida')}</h1>
-            <p className="mt-3 text-primary-foreground/80">{draft?.kind === 'finish_profile' ? t("Thank you. We'll order your kit. Finish any open documents in the Tidy app.", 'Gracias. Pediremos tu kit. Termina tus documentos pendientes en la app de Tidy.') : t("Thank you. We'll call you within 2 business days.", 'Gracias. Te llamaremos en 2 días hábiles.')}</p>
+    <SitePage
+      seo={{ title: `Apply: ${label.en} | Tidy`, description: 'Apply to be a Tidy Pro in Pinecrest & Kendall. Paid every Friday.', canonical: `https://jointidy.co/apply/${service}` }}
+      nav={{ label: t('All roles', 'Todos los puestos'), onClick: () => { window.location.href = `/apply${params.get('src') ? `?src=${encodeURIComponent(params.get('src')!)}` : ''}`; } }}
+      hero={{ eyebrow: `TIDY® / ${t(label.en, label.es).toUpperCase()}`, a: title, sub: showForm ? `${t(`Step ${step + 1} of ${sections.length}`, `Paso ${step + 1} de ${sections.length}`)}${saving === 'saving' ? ` · ${t('Saving…', 'Guardando…')}` : saving === 'saved' ? ` · ${t('Saved — you can come back to this link', 'Guardado — puedes volver a este enlace')}` : ''}` : undefined,
+        meta: showForm ? <span className="sp-steps" style={{ width: 'min(520px, 80vw)', margin: 0 }} aria-hidden>{sections.map((x, i) => <span key={x.s} style={{ background: i <= step ? '#0b1f3a' : 'rgba(11,31,58,.2)' }} />)}</span> : undefined }}>
+      <div style={{ maxWidth: 640, margin: '0 auto' }}>
+        {loading ? <Loader2 className="mx-auto mt-10 h-8 w-8 animate-spin" /> : done ? (
+          <section className="sp-card navy sp-center" style={{ marginTop: 0 }}>
+            <div className="sp-icon" style={{ margin: '0 auto 12px' }}><Check aria-hidden /></div>
+            <h2>{finishing ? t('Thank you.', 'Gracias.') : t("You're in the queue.", 'Ya estás en la lista.')}</h2>
+            <p style={{ marginTop: 10 }}>{finishing ? t("We'll order your kit. Finish any open documents in the Tidy app.", 'Pediremos tu kit. Termina tus documentos pendientes en la app de Tidy.') : t("Thank you. We'll call you within 2 business days.", 'Gracias. Te llamaremos en 2 días hábiles.')}</p>
           </section>
-        ) : problem && finish && !draft ? <p className="mt-16 text-center">{problem}</p> : (
+        ) : problem && finish && !draft ? <p className="sp-card sp-center" style={{ marginTop: 0 }}>{problem}</p> : (
           <>
-            <p className="text-sm uppercase tracking-wide text-gold">{t(label.en, label.es)}</p>
-            <h1 className="mt-1 text-2xl font-bold">{draft?.kind === 'finish_profile' ? t(`Finish your Tidy profile${first ? `, ${first}` : ''}`, `Termina tu perfil de Tidy${first ? `, ${first}` : ''}`) : t('Apply in one pass', 'Aplica en un solo paso')}</h1>
-            <div className="mt-4 flex gap-1" aria-hidden>{sections.map((x, i) => <span key={x.s} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-gold' : 'bg-primary-foreground/20'}`} />)}</div>
-            <p className="mt-2 text-xs text-primary-foreground/60">{t(`Step ${step + 1} of ${sections.length}`, `Paso ${step + 1} de ${sections.length}`)} · {saving === 'saving' ? t('Saving…', 'Guardando…') : saving === 'saved' ? t('Saved — you can come back to this link', 'Guardado — puedes volver a este enlace') : ''}</p>
-            {current && <section className="mt-6 space-y-5">
-              <h2 className="text-xl font-semibold">{t(SECTION_LABEL[current.s].en, SECTION_LABEL[current.s].es)}</h2>
+            {current && <section className="sp-card" style={{ marginTop: 0 }}>
+              <h2 style={{ fontSize: 24 }}>{t(SECTION_LABEL[current.s].en, SECTION_LABEL[current.s].es)}</h2>
+              <div style={{ display: 'grid', gap: 18, marginTop: 16 }}>
               {current.fields.map((f) => { const err = showErrors ? fieldError(f, value(f)) : null; return (
                 <div key={f.key}>
-                  <label className="mb-1.5 block font-medium" htmlFor={f.key}>{t(f.en, f.es)}</label>
-                  {f.hint && <p className="mb-1.5 text-sm text-primary-foreground/60">{t(f.hint.en, f.hint.es)}</p>}
+                  <label className="sp-label" htmlFor={f.key}>{t(f.en, f.es)}</label>
+                  {f.hint && <p className="sp-hint">{t(f.hint.en, f.hint.es)}</p>}
                   <FieldInput f={f} v={value(f)} lang={lang} onChange={(v) => set(f.key, v)} onFile={(file) => upload(f, file)} busy={uploading === f.key} />
-                  {err && <p className="mt-1 text-sm text-destructive" role="alert">{t(...ERR[err])}</p>}
+                  {err && <p className="sp-err" role="alert">{t(...ERR[err])}</p>}
                 </div>); })}
+              </div>
             </section>}
-            {problem && <p className="mt-5 text-sm text-destructive" role="alert">{problem}</p>}
-            <div className="mt-8 flex gap-3">
-              {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep(step - 1)} className="min-h-[52px] rounded-full border border-primary-foreground/30 px-5"><ArrowLeft className="h-5 w-5" /> {t('Back', 'Atrás')}</Button>}
-              <Button type="button" onClick={next} disabled={!!uploading} className="min-h-[52px] flex-1 rounded-full bg-gold text-base font-semibold text-gold-foreground hover:bg-gold hover:brightness-105">
-                {step < sections.length - 1 ? <>{t('Continue', 'Continuar')} <ArrowRight className="h-5 w-5" /></> : draft?.kind === 'finish_profile' ? t('Finish my profile', 'Terminar mi perfil') : t('Submit application', 'Enviar solicitud')}
-              </Button>
+            {problem && <p className="sp-err" role="alert" style={{ marginTop: 12 }}>{problem}</p>}
+            <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+              {step > 0 && <button type="button" className="sp-btn ghost" onClick={() => setStep(step - 1)}><ArrowLeft aria-hidden /> {t('Back', 'Atrás')}</button>}
+              <button type="button" className="sp-btn" style={{ flex: 1 }} onClick={next} disabled={!!uploading}>
+                {step < sections.length - 1 ? <>{t('Continue', 'Continuar')} <ArrowRight aria-hidden /></> : finishing ? t('Finish my profile', 'Terminar mi perfil') : t('Submit application', 'Enviar solicitud')}
+              </button>
             </div>
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </SitePage>
   );
 }
 
 function FieldInput({ f, v, lang, onChange, onFile, busy }: { f: Field; v: unknown; lang: 'en' | 'es'; onChange: (v: unknown) => void; onFile: (f: File) => void; busy: boolean }) {
   const t = (en: string, es: string) => (lang === 'es' ? es : en);
-  const chip = (on: boolean) => `min-h-[48px] rounded-xl border px-4 text-base font-medium ${on ? 'border-gold bg-gold text-gold-foreground' : 'border-primary-foreground/25 bg-navy-deep text-primary-foreground'}`;
+  const chip = (_on: boolean) => 'sp-chip';
   if (f.type === 'yesno') return <div className="grid grid-cols-2 gap-3">{[['yes', t('Yes', 'Sí')], ['no', 'No']].map(([k, l]) => <button key={k} type="button" aria-pressed={v === k} className={chip(v === k)} onClick={() => onChange(k)}>{l}</button>)}</div>;
   if (f.type === 'multi' || f.type === 'select') { const arr = Array.isArray(v) ? (v as string[]) : []; return <div className="flex flex-wrap gap-2">{f.options!.map((o) => { const on = f.type === 'multi' ? arr.includes(o.v) : v === o.v; return <button key={o.v} type="button" aria-pressed={on} className={chip(on)} onClick={() => onChange(f.type === 'multi' ? (on ? arr.filter((x) => x !== o.v) : [...arr, o.v]) : o.v)}>{t(o.en, o.es)}</button>; })}</div>; }
   if (f.type === 'file') { const file = v as { name: string } | undefined; return (
-    <label className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 ${file ? 'border-gold' : 'border-primary-foreground/30'} bg-navy-deep`}>
-      {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : file ? <Check className="h-5 w-5 text-gold" /> : <Camera className="h-5 w-5" />}
+    <label className="sp-field" style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', borderStyle: 'dashed', borderColor: file ? '#1268bf' : undefined }}>
+      {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : file ? <Check className="h-5 w-5" style={{ color: '#1268bf' }} /> : <Camera className="h-5 w-5" />}
       <span className="truncate">{busy ? t('Uploading…', 'Subiendo…') : file ? `${file.name} · ${t('tap to replace', 'toca para cambiar')}` : t('Take or choose a photo', 'Toma o elige una foto')}</span>
       <input id={f.key} type="file" className="sr-only" accept={f.key === 'resume' ? '.pdf,.doc,.docx,image/*' : 'image/*'} onChange={(e) => { const x = e.target.files?.[0]; if (x) onFile(x); e.target.value = ''; }} />
     </label>); }
-  return <Input id={f.key} type={f.type === 'tel' ? 'tel' : f.type} inputMode={f.type === 'tel' || f.type === 'number' || /zip/.test(f.key) ? 'numeric' : undefined} autoComplete={({ first_name: 'given-name', last_name: 'family-name', phone: 'tel', email: 'email', street: 'street-address', city: 'address-level2', zip: 'postal-code', dob: 'bday' } as Record<string, string>)[f.key]} value={String(v ?? '')} onChange={(e) => onChange(e.target.value)} className="min-h-[52px] border-primary-foreground/25 bg-navy-deep text-base text-primary-foreground" />;
+  return <input className="sp-field" id={f.key} type={f.type === 'tel' ? 'tel' : f.type} inputMode={f.type === 'tel' || f.type === 'number' || /zip/.test(f.key) ? 'numeric' : undefined} autoComplete={({ first_name: 'given-name', last_name: 'family-name', phone: 'tel', email: 'email', street: 'street-address', city: 'address-level2', zip: 'postal-code', dob: 'bday' } as Record<string, string>)[f.key]} value={String(v ?? '')} onChange={(e) => onChange(e.target.value)} />;
 }

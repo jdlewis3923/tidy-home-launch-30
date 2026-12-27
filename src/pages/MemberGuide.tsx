@@ -1,21 +1,26 @@
-import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { CalendarDays, KeyRound, Lock, RefreshCw, CloudRain, ShieldCheck, Receipt, CreditCard, XCircle, ListChecks, Home, Droplets } from 'lucide-react';
+import SitePage from '@/components/site/SitePage';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { MEMBER_GUIDE, MEMBER_GUIDE_INTRO } from '@/lib/memberGuide';
-import TidyLogo from '@/components/TidyLogo';
+
+const ICON: Record<string, typeof Home> = { 'water-electricity': Droplets, schedule: CalendarDays, access: KeyRound, lockout: Lock, rescheduling: RefreshCw, weather: CloudRain, guarantee: ShieldCheck, charges: Receipt, billing: CreditCard, cancelling: XCircle, included: ListChecks, care: Home };
 
 export default function MemberGuide() {
-  return <main className="min-h-screen bg-background text-foreground">
-    <Helmet><title>Tidy Member Guide | Guía para miembros</title><meta name="description" content="Your Tidy membership schedule, access, rescheduling, weather and billing policies in English and Spanish." /></Helmet>
-    <div className="mx-auto max-w-3xl px-5 py-12">
-      <Link to="/dashboard"><TidyLogo size="md" /></Link>
-      {(['en', 'es'] as const).map(lang => <article lang={lang} key={lang} className="mt-10 space-y-8 border-t border-border pt-8">
-        <h1 className="text-3xl font-bold">{lang === 'en' ? 'TIDY MEMBER GUIDE' : 'GUÍA PARA MIEMBROS DE TIDY'}</h1>
-        <p className="text-muted-foreground">{MEMBER_GUIDE_INTRO[lang].replace(lang === 'en' ? 'TIDY MEMBER GUIDE ' : 'GUÍA PARA MIEMBROS DE TIDY ', '')}</p>
-        {MEMBER_GUIDE.map(section => <section key={section.id} id={`${section.id}${lang === 'es' ? '-es' : ''}`} className="scroll-mt-8">
-          <h2 className="mb-3 text-lg font-bold">{section[lang].heading}</h2>
-          <ul className="list-disc space-y-2 pl-5 leading-relaxed">{section[lang].items.map(item => <li key={item}>{item}</li>)}</ul>
-        </section>)}
-      </article>)}
+  const { language } = useLanguage();
+  const lang = language === 'es' ? 'es' : 'en';
+  const intro = MEMBER_GUIDE_INTRO[lang].replace(lang === 'en' ? 'TIDY MEMBER GUIDE ' : 'GUÍA PARA MIEMBROS DE TIDY ', '');
+  return <SitePage
+    seo={{ title: lang === 'es' ? 'Guía para miembros | Tidy' : 'Tidy Member Guide', description: 'Your Tidy membership schedule, access, rescheduling, weather and billing policies in English and Spanish.', canonical: 'https://jointidy.co/member-guide' }}
+    hero={{ eyebrow: 'TIDY® / ' + (lang === 'es' ? 'GUÍA DEL MIEMBRO' : 'MEMBER GUIDE'), a: lang === 'es' ? 'Todo sobre' : 'Everything about', b: lang === 'es' ? 'tu membresía.' : 'your membership.', sub: intro }}>
+    <nav className="sp-toc" aria-label={lang === 'es' ? 'Secciones' : 'Sections'} style={{ marginBottom: 14 }}>
+      <ol>{MEMBER_GUIDE.map(s => <li key={s.id}><a href={`#${s.id}`}>{s[lang].heading.charAt(0) + s[lang].heading.slice(1).toLowerCase()}</a></li>)}</ol>
+    </nav>
+    <div className="sp-grid c2" lang={lang}>
+      {MEMBER_GUIDE.map((s, i) => { const Icon = ICON[s.id] ?? ListChecks; return <section key={s.id} id={s.id} className={`sp-card sp-sec${i % 5 === 1 ? ' navy' : ''}`}>
+        <div className="sp-icon"><Icon aria-hidden /></div>
+        <h3 style={{ textTransform: 'none' }}>{s[lang].heading.charAt(0) + s[lang].heading.slice(1).toLowerCase()}</h3>
+        <ul>{s[lang].items.map(item => <li key={item}>{item}</li>)}</ul>
+      </section>; })}
     </div>
-  </main>;
+  </SitePage>;
 }

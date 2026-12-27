@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import TidyLogo from "@/components/TidyLogo";
+import SitePage from "@/components/site/SitePage";
 import RedoButton from "@/components/dashboard/RedoButton";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -19,11 +19,8 @@ export default function Redo() {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-[440px] text-center">
-        <div className="inline-block mb-6"><TidyLogo size="lg" withBackground /></div>
-        <h1 className="text-2xl font-bold text-foreground mb-2">{t("Something wasn't right?")}</h1>
-        <p className="text-sm text-text-mid mb-6">{t("Tell us within 48 hours and we'll send your Pro back to fix it at no charge.")}</p>
+    <SitePage seo={{ title: "Something wasn't right? | Tidy", description: "Tell Tidy within 48 hours and your Pro comes back to fix it.", noindex: true }} hero={{ eyebrow: "TIDY® / " + t("48-hour guarantee").toUpperCase(), a: t("Something"), b: t("wasn't right?"), sub: t("Tell us within 48 hours and we'll send your Pro back to fix it at no charge.") }}>
+      <div className="sp-card text-center" style={{ maxWidth: 480, margin: "0 auto" }}>
         {!info && <p className="text-sm text-text-light">{t("Loading...")}</p>}
         {info && !info.ok && <p className="text-sm text-text-mid">{t("This link isn't valid. Email hello@jointidy.co and we'll help.")}</p>}
         {info?.ok && (info.existing
@@ -33,6 +30,6 @@ export default function Redo() {
             : <p className="text-sm text-text-mid">{t("The 48-hour window for this visit has closed. Email hello@jointidy.co and we'll help.")}</p>)}
         <Link to="/" className="mt-8 inline-block text-sm text-primary font-medium">← {t("Back to the site")}</Link>
       </div>
-    </div>
+    </SitePage>
   );
 }
