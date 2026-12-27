@@ -10,7 +10,8 @@
 #root .sp a:focus-visible, #root .sp button:focus-visible, #root .sp input:focus-visible { outline: 3px solid #1678cf; outline-offset: 3px; }
 
 /* Hero band */
-#root .sp-hero { position: relative; overflow: hidden; background: var(--n); color: #fff; padding: 34px max(18px, env(safe-area-inset-left, 0px)) 44px; }
+#root .sp-hero { position: relative; overflow: hidden; background: var(--n); color: #fff; padding: calc(96px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-left, 0px)) 44px; }
+@media (min-width: 1024px) { #root .sp-hero { padding-top: 120px; padding-bottom: 56px; } }
 #root .sp-hero::before { content: ""; position: absolute; right: -80px; top: -120px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(18, 104, 191, .55), transparent 65%); pointer-events: none; }
 #root .sp-hero-in { position: relative; max-width: 1120px; margin: 0 auto; }
 #root .sp-eyebrow { font: 700 10.5px/1.4 "Montserrat", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #2a6289; margin-bottom: 8px; }
@@ -61,6 +62,8 @@
 
 /* Legal document: sticky contents on desktop, chip row on phone */
 #root .sp-doc { display: grid; gap: 16px; }
+#root .sp-doc > *, #root .sp-grid > * { min-width: 0; }
+#root .sp-card { overflow-wrap: anywhere; }
 @media (min-width: 980px) { #root .sp-doc { grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: start; } }
 #root .sp-toc { background: #fff; border-radius: 20px; padding: 14px; }
 @media (min-width: 980px) { #root .sp-toc { position: sticky; top: 92px; max-height: calc(100vh - 110px); overflow: auto; } }
