@@ -3,7 +3,7 @@
 // the first renewal. read: compares month-one and month-two invoices to the expected amounts, then removes everything.
 // deno-lint-ignore-file no-explicit-any
 import type Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
-import { APPRECIATION_PERCENT, appreciationAfterPaid, ensureAppreciationCoupon } from '../_shared/appreciation.ts';
+import { APPRECIATION_PERCENT, appreciationAfterPaid, appreciationSweep, ensureAppreciationCoupon } from '../_shared/appreciation.ts';
 
 const CLOCK = 'Tidy appreciation audit';
 const pct = (c: number) => c - Math.round(c * APPRECIATION_PERCENT / 100);
@@ -46,7 +46,7 @@ export async function start(stripe: Stripe, db: any) {
     if (sc.trial) params.trial_end = now + 2 * 3600;
     const sub = await stripe.subscriptions.create(params);
     // The webhook step after month one is paid (no local plan exists for audit customers, so it is called directly).
-    if (sc.intro) await appreciationAfterPaid(stripe, db, await stripe.subscriptions.retrieve(sub.id), '00000000-0000-0000-0000-000000000000');
+    if (sc.intro) await appreciationAfterPaid(stripe, db, await stripe.subscriptions.retrieve(sub.id), '00000000-0000-0000-0000-000000000000', 'subscription_create');
     out.push({ scenario: sc.id, label: sc.label, clock: clock.id, customer: customer.id, subscription: sub.id, recurring_cents: recurring });
     // Advance past the first renewal (and past the trial for E).
     await stripe.testHelpers.testClocks.advance(clock.id, { frozen_time: (sub.current_period_end ?? now) + 3 * 86400 + (sc.trial ? 31 * 86400 : 0) });
@@ -102,4 +102,75 @@ export async function onePerMember(db: any) {
     const { data: left } = await db.from('member_appreciation').select('category').eq('user_id', uid);
     return { first_ok: !first.error, second_refused: !!second.error, records: left?.length ?? 0, kept: left?.[0]?.category ?? null };
   } finally { await db.auth.admin.deleteUser(uid); }
+}
+
+/**
+ * Full member workflow (Stripe TEST): an isolated agent-test member's plan carries the same metadata checkout writes
+ * (user_id, services_json, appreciation month_2). Stripe's own invoice.paid event goes to the real stripe-webhook,
+ * which seeds the member's plan and attaches the 10%. W1 = $45 lawn with the $50 credit ($0 month one, real webhook).
+ * W2 = missed event: no user_id in metadata, so the webhook cannot place it; the daily sweep must attach it.
+ */
+export async function webhookStart(stripe: Stripe, db: any) {
+  const { data: row } = await db.from('stripe_catalog').select('price_cents,stripe_price_id_test').eq('canon_key', 'lawn_1_monthly').eq('active', true).maybeSingle();
+  if (!row?.stripe_price_id_test) throw new Error('test_catalog_missing:lawn_1_monthly');
+  const intro = await introCoupon(stripe);
+  const now = Math.floor(Date.now() / 1000);
+  const out: any[] = [];
+  for (const id of ['W1', 'W2']) {
+    const email = `agent-test+appr-${id.toLowerCase()}-${crypto.randomUUID().slice(0, 8)}@example.com`;
+    const made = await db.auth.admin.createUser({ email, password: `Tidy-${crypto.randomUUID()}-aA1`, email_confirm: true });
+    if (made.error) throw new Error(made.error.message);
+    const uid = made.data.user!.id;
+    await db.from('member_appreciation').insert({ user_id: uid, category: 'veteran', starts: 'month_2' });
+    const clock = await stripe.testHelpers.testClocks.create({ frozen_time: now, name: CLOCK });
+    const visa = await stripe.paymentMethods.create({ type: 'card', card: { token: 'tok_visa' } });
+    const customer = await stripe.customers.create({ email, test_clock: clock.id, payment_method: visa.id, invoice_settings: { default_payment_method: visa.id }, metadata: { tidy_audit: 'appreciation', scenario: id } });
+    const meta: Record<string, string> = { appreciation: 'month_2', tidy_audit: 'appreciation_wh', scenario: id, services_json: JSON.stringify([{ service: 'lawn', frequency: 'monthly', size: 1 }]) };
+    if (id === 'W1') meta.user_id = uid;
+    const sub = await stripe.subscriptions.create({ customer: customer.id, items: [{ price: row.stripe_price_id_test, quantity: 1 }], default_payment_method: visa.id, discounts: [{ coupon: intro }], metadata: meta });
+    if (id === 'W2') {
+      // The plan exists locally (as after a normal checkout), but its invoice.paid event was missed.
+      await db.from('subscriptions').insert({ user_id: uid, services: ['lawn'], frequency: 'monthly', monthly_total_cents: 4500, status: 'active', stripe_status: 'active', stripe_subscription_id: sub.id, stripe_customer_id: customer.id, is_test: true });
+    }
+    out.push({ scenario: id, user_id: uid, email, clock: clock.id, subscription: sub.id });
+  }
+  return { scenarios: out, next: 'wait ~30s for the webhook, then appreciation_wh_step' };
+}
+
+/** After month one: run the sweep (W2), replay W1's handling twice (duplicate events), then advance both clocks two months. */
+export async function webhookStep(stripe: Stripe, db: any) {
+  const clocks = (await stripe.testHelpers.testClocks.list({ limit: 100 })).data.filter((c: any) => c.name === CLOCK);
+  const out: any[] = [];
+  const swept = await appreciationSweep(stripe, db);
+  for (const c of clocks) {
+    const cust = (await stripe.customers.list({ test_clock: c.id, limit: 1 } as any)).data[0];
+    if (!cust || cust.livemode || !String(cust.metadata?.scenario ?? '').startsWith('W')) continue;
+    const sub = (await stripe.subscriptions.list({ customer: cust.id, limit: 1 })).data[0];
+    const before = { state: sub.metadata?.appreciation, discounts: ((sub as any).discounts ?? []).length };
+    let replays = 0;
+    if (cust.metadata.scenario === 'W1') {
+      // Duplicate / retried events: the same handling runs again and must change nothing.
+      for (let i = 0; i < 2; i++) if (await appreciationAfterPaid(stripe, db, await stripe.subscriptions.retrieve(sub.id), '00000000-0000-0000-0000-000000000000', 'subscription_create')) replays++;
+    }
+    const after = await stripe.subscriptions.retrieve(sub.id);
+    out.push({ scenario: cust.metadata.scenario, before, after: { state: after.metadata?.appreciation, discounts: ((after as any).discounts ?? []).map((d: any) => typeof d === 'string' ? d : d?.coupon?.id ?? d?.id) }, replays_that_changed_anything: replays });
+    await stripe.testHelpers.testClocks.advance(c.id, { frozen_time: (sub.current_period_end ?? 0) + 33 * 86400 });
+  }
+  const { data: local } = await db.from('subscriptions').select('user_id,stripe_subscription_id,is_test').in('stripe_subscription_id', out.length ? (await Promise.all(clocks.map(async (c: any) => (await stripe.subscriptions.list({ customer: (await stripe.customers.list({ test_clock: c.id, limit: 1 } as any)).data[0]?.id, limit: 1 })).data[0]?.id))).filter(Boolean) : ['none']);
+  return { swept, scenarios: out, local_plans: local ?? [] };
+}
+
+export async function webhookRead(stripe: Stripe) {
+  const clocks = (await stripe.testHelpers.testClocks.list({ limit: 100 })).data.filter((c: any) => c.name === CLOCK);
+  const out: any[] = [];
+  for (const c of clocks) {
+    const cust = (await stripe.customers.list({ test_clock: c.id, limit: 1 } as any)).data[0];
+    if (!cust || !String(cust.metadata?.scenario ?? '').startsWith('W')) continue;
+    const inv = (await stripe.invoices.list({ customer: cust.id, limit: 10 })).data.sort((a: any, b: any) => a.created - b.created);
+    const totals = inv.map((i: any) => i.total);
+    const want = [0, 4050, 4050];
+    out.push({ scenario: cust.metadata.scenario, clock_status: c.status, invoices: inv.map((i: any) => ({ reason: i.billing_reason, total: i.total, status: i.status, discounts: (i.total_discount_amounts ?? []).map((d: any) => d.amount) })),
+      pass: c.status === 'ready' && totals.length >= 3 && want.every((w, k) => totals[k] === w) && inv.slice(0, 3).every((i: any) => i.status === 'paid') && inv.slice(1, 3).every((i: any) => (i.total_discount_amounts ?? []).length === 1) });
+  }
+  return { results: out };
 }

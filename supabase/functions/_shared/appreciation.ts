@@ -67,8 +67,12 @@ export async function markApplied(db: any, userId: string, starts: AppreciationS
  */
 // A $0 first invoice (the $50 credit covering a $45 plan) still counts as month one; the deferred trial's $0 sign-up
 // invoice never reaches this (the webhook skips it before), so the 10% starts on the first real month two.
-export async function appreciationAfterPaid(stripe: Stripe, db: any, sub: Stripe.Subscription, userId: string): Promise<boolean> {
+// Only plan invoices move it (a one-time Deep Clean or add-on invoice never does). Safe on duplicate or retried events:
+// the subscription's discounts are replaced (never appended) with the one fixed coupon, and the state moves to 'on'.
+export const PLAN_INVOICE_REASONS = ['subscription_create', 'subscription_cycle', 'subscription_update'];
+export async function appreciationAfterPaid(stripe: Stripe, db: any, sub: Stripe.Subscription, userId: string, billingReason?: string | null): Promise<boolean> {
   if ((sub.metadata as any)?.appreciation !== 'month_2') return false;
+  if (billingReason && !PLAN_INVOICE_REASONS.includes(billingReason)) return false;
   const coupon = await ensureAppreciationCoupon(stripe);
   await stripe.subscriptions.update(sub.id, { discounts: [{ coupon }], metadata: { appreciation: 'on' } }, { idempotencyKey: `appreciation-month2:${sub.id}` });
   await markApplied(db, userId, 'month_2', true);
@@ -100,4 +104,26 @@ export async function applyToExistingPlan(stripe: Stripe, db: any, userId: strin
   await stripe.subscriptions.update(sub.id, { discounts: [{ coupon }], metadata: { appreciation: 'on' } }, { idempotencyKey: `appreciation-existing:${sub.id}` });
   await markApplied(db, userId, 'month_1', true);
   return 'month_1';
+}
+
+/**
+ * Daily catch-up for a missed or failed webhook: any plan still waiting for month two whose first plan invoice is
+ * already paid gets the 10% now — normally weeks before the next renewal invoice is drafted.
+ */
+export async function appreciationSweep(stripe: Stripe, db: any): Promise<{ checked: number; attached: number }> {
+  const { data: rows } = await db.from('member_appreciation').select('user_id').eq('starts', 'month_2').is('stripe_applied_at', null).in('status', ['attested', 'verified']).limit(200);
+  let attached = 0;
+  for (const r of rows ?? []) {
+    const { data: s } = await db.from('subscriptions').select('stripe_subscription_id,is_test').eq('user_id', r.user_id)
+      .not('stripe_subscription_id', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (!s?.stripe_subscription_id) continue;
+    try {
+      const sub = await stripe.subscriptions.retrieve(s.stripe_subscription_id);
+      if (sub.livemode === false && !s.is_test) continue;
+      const paid = await stripe.invoices.list({ subscription: sub.id, status: 'paid', limit: 5 });
+      if (!paid.data.some((i: any) => PLAN_INVOICE_REASONS.includes(i.billing_reason))) continue;
+      if (await appreciationAfterPaid(stripe, db, sub, r.user_id)) attached++;
+    } catch (_) { /* next run retries */ }
+  }
+  return { checked: rows?.length ?? 0, attached };
 }

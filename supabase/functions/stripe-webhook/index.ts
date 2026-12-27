@@ -757,7 +757,7 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
   if (stripeSubId) {
     try {
       const apprSub = await stripe.subscriptions.retrieve(stripeSubId);
-      await appreciationAfterPaid(stripe, supabase, apprSub, userId);
+      await appreciationAfterPaid(stripe, supabase, apprSub, userId, invoice.billing_reason);
     } catch (err) {
       console.error('[stripe-webhook] appreciation month-two step failed', err);
       await writeAlert(supabase, { level: 'action', category: 'money', tier: 'dashboard', title: 'Appreciation 10% not attached',

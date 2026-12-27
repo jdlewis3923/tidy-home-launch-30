@@ -16,6 +16,7 @@ import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import { applyMemberCredit } from '../_shared/member-credits.ts';
+import { appreciationSweep } from '../_shared/appreciation.ts';
 import { RENEWAL_NOTICE_DAYS, yearlyPriceCents } from '../_shared/prepaid-year.ts';
 import { stripeSecretKey } from '../_shared/stripe-mode.ts';
 import { runGrowthTick } from '../_shared/growth-asks.ts';
@@ -96,6 +97,7 @@ Deno.serve(withCronCompletion(async (req) => {
 
     // Retry pending member credits (e.g. Stripe was unreachable at skip time).
     let creditsApplied = 0;
+    let appreciation: unknown = null;
     const stripeKey = stripeSecretKey();
     if (stripeKey) {
       const stripe = new Stripe(stripeKey, {
@@ -110,6 +112,8 @@ Deno.serve(withCronCompletion(async (req) => {
         const r = await applyMemberCredit(stripe, admin, c);
         if (r.applied) creditsApplied++;
       }
+      // Tidy Appreciation: catch any plan whose month-two 10% was not attached by the webhook.
+      try { appreciation = await appreciationSweep(stripe, admin); } catch (e) { appreciation = { error: (e as Error).message }; }
     }
 
     const { data: pending } = await admin.from('member_notifications')
@@ -169,7 +173,7 @@ Deno.serve(withCronCompletion(async (req) => {
     if (failed > 0) {
       await admin.from('integration_logs').insert({ source: 'internal', event: 'member_ops_tick.notification_email_failed', status: 'error', error_message: `${failed} member emails failed` }).then(() => {}, () => {});
     }
-    return jsonResponse({ ok: true, tick, payment_tick: paymentTick, sent, failed, credits_applied: creditsApplied, referral_credits: referralCredits, growth });
+    return jsonResponse({ ok: true, tick, payment_tick: paymentTick, sent, failed, credits_applied: creditsApplied, appreciation, referral_credits: referralCredits, growth });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error('[member-ops-tick]', msg);
