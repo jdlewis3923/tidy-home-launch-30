@@ -20,6 +20,7 @@ import AppInstallHead from "@/components/AppInstallHead";
 const AdminServiceHandoff=lazy(()=>import('@/components/admin/AdminServiceHandoff'));
 const ProOrientationPreview=lazy(()=>import('@/pages/pro/ProOrientationPreview'));
 const AdminToday=lazy(()=>import('@/pages/AdminToday'));
+const AdminMore=lazy(()=>import('@/pages/AdminMore'));
 const AdminFunnel=lazy(()=>import('@/pages/AdminFunnel'));
 const AdminPaperwork=lazy(()=>import('@/pages/AdminPaperwork'));
 const AdminHiringTriggers=lazy(()=>import('@/pages/AdminHiringTriggers'));
@@ -450,6 +451,7 @@ const App = () => (
                   {/* Command center — default admin landing view. */}
                   <Route path="/admin" element={<Navigate to="/admin/command" replace />} />
                   <Route path="/admin/command" element={<AdminToday />} />
+                  <Route path="/admin/more" element={<AdminMore />} />
                   <Route path="/admin/funnel" element={<AdminFunnel />} />
                   <Route path="/admin/paperwork" element={<AdminPaperwork />} />
                   <Route path="/admin/hiring-triggers" element={<AdminHiringTriggers />} />
