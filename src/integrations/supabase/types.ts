@@ -6596,6 +6596,49 @@ export type Database = {
           },
         ]
       }
+      member_appreciation: {
+        Row: {
+          attested_at: string
+          category: string
+          created_at: string
+          revoked_reason: string | null
+          starts: string | null
+          status: string
+          stripe_applied_at: string | null
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attested_at?: string
+          category: string
+          created_at?: string
+          revoked_reason?: string | null
+          starts?: string | null
+          status?: string
+          stripe_applied_at?: string | null
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          attested_at?: string
+          category?: string
+          created_at?: string
+          revoked_reason?: string | null
+          starts?: string | null
+          status?: string
+          stripe_applied_at?: string | null
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       member_asks: {
         Row: {
           acted_at: string | null
@@ -10043,6 +10086,7 @@ export type Database = {
         Row: {
           absence_preference: string | null
           alternate_days: string[]
+          appreciation_category: string | null
           assigned_day: string | null
           assigned_pro_first_name: string | null
           assigned_window: string | null
@@ -10137,6 +10181,7 @@ export type Database = {
         Insert: {
           absence_preference?: string | null
           alternate_days?: string[]
+          appreciation_category?: string | null
           assigned_day?: string | null
           assigned_pro_first_name?: string | null
           assigned_window?: string | null
@@ -10228,6 +10273,7 @@ export type Database = {
         Update: {
           absence_preference?: string | null
           alternate_days?: string[]
+          appreciation_category?: string | null
           assigned_day?: string | null
           assigned_pro_first_name?: string | null
           assigned_window?: string | null
@@ -13982,6 +14028,10 @@ export type Database = {
         Args: { _night_ok?: boolean; _rule: string; _tier: string }
         Returns: undefined
       }
+      admin_set_appreciation: {
+        Args: { _reason?: string; _status: string; _user: string }
+        Returns: undefined
+      }
       admin_set_booking_backup: {
         Args: { _booking: string; _pro: string }
         Returns: Json
@@ -14331,6 +14381,10 @@ export type Database = {
       current_user_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       customer_assign_lawn_day: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      customer_attest_appreciation: {
+        Args: { _category: string }
         Returns: Json
       }
       customer_book_day: {
