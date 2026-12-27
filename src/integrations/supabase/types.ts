@@ -15830,6 +15830,10 @@ export type Database = {
         Args: { _uid: string }
         Returns: Database["public"]["Enums"]["service_type"][]
       }
+      sched_pro_unavailable: {
+        Args: { _reason: string; _visit: string }
+        Returns: string
+      }
       sched_pro_went_inactive: { Args: { _claim: string }; Returns: undefined }
       sched_prompt_unbooked: { Args: { _sub?: string }; Returns: number }
       sched_relocate_visit: {
