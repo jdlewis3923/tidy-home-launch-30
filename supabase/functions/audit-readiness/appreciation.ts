@@ -163,7 +163,8 @@ export async function webhookStep(stripe: Stripe, db: any) {
     }
     const after = await stripe.subscriptions.retrieve(sub.id);
     out.push({ scenario: cust.metadata.scenario, before, after: { state: after.metadata?.appreciation, discounts: ((after as any).discounts ?? []).map((d: any) => typeof d === 'string' ? d : d?.coupon?.id ?? d?.id) }, replays_that_changed_anything: replays });
-    await stripe.testHelpers.testClocks.advance(c.id, { frozen_time: (sub.current_period_end ?? 0) + 33 * 86400 });
+    // Stripe moves a clock at most two billing intervals at a time: month two now, month three with appreciation_wh_advance.
+    await stripe.testHelpers.testClocks.advance(c.id, { frozen_time: c.frozen_time + 45 * 86400 });
   }
   const { data: local } = await db.from('subscriptions').select('user_id,stripe_subscription_id,is_test').in('stripe_subscription_id', out.length ? (await Promise.all(clocks.map(async (c: any) => (await stripe.subscriptions.list({ customer: (await stripe.customers.list({ test_clock: c.id, limit: 1 } as any)).data[0]?.id, limit: 1 })).data[0]?.id))).filter(Boolean) : ['none']);
   return { swept, scenarios: out, local_plans: local ?? [] };
@@ -182,4 +183,16 @@ export async function webhookRead(stripe: Stripe) {
       pass: c.status === 'ready' && totals.length >= 3 && want.every((w, k) => totals[k] === w) && inv.slice(0, 3).every((i: any) => i.status === 'paid') && inv.slice(1, 3).every((i: any) => (i.total_discount_amounts ?? []).length === 1) });
   }
   return { results: out };
+}
+
+export async function webhookAdvance(stripe: Stripe) {
+  const clocks = (await stripe.testHelpers.testClocks.list({ limit: 100 })).data.filter((c: any) => c.name === CLOCK);
+  const moved: string[] = [];
+  for (const c of clocks) {
+    const cust = (await stripe.customers.list({ test_clock: c.id, limit: 1 } as any)).data[0];
+    if (!cust || !String(cust.metadata?.scenario ?? '').startsWith('W') || c.status !== 'ready') continue;
+    await stripe.testHelpers.testClocks.advance(c.id, { frozen_time: c.frozen_time + 35 * 86400 });
+    moved.push(cust.metadata.scenario);
+  }
+  return { moved };
 }

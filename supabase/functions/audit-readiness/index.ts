@@ -12,7 +12,7 @@ const url = Deno.env.get('SUPABASE_URL') ?? '';
 const anon = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const db = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false, autoRefreshToken: false } });
 const client = () => createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
-const Input = z.object({ action: z.enum(['auth','money_start','money_advance','money_read','cleanup','cleanup_accounts','browser_fixture','browser_link','browser_inbox','booknow_prepare','booknow_visit_step','booknow_confirm_card','booknow_read','booknow_complete_visit','booknow_charge_run','booknow_cleanup','booknow_correction_probe','appreciation_start','appreciation_read','appreciation_cleanup','appreciation_db','appreciation_wh_start','appreciation_wh_step','appreciation_wh_read']), clock_id: z.string().regex(/^clock_/).optional(), customer_id: z.string().regex(/^cus_/).optional(), subscription_id: z.string().regex(/^sub_/).optional(), user_id:z.string().uuid().optional(), link_type:z.enum(['recovery']).optional(), reservation_id:z.string().uuid().optional(), hours:z.number().min(0).max(100).optional(), rating:z.number().int().min(1).max(5).optional(), redo:z.boolean().optional() }).strict();
+const Input = z.object({ action: z.enum(['auth','money_start','money_advance','money_read','cleanup','cleanup_accounts','browser_fixture','browser_link','browser_inbox','booknow_prepare','booknow_visit_step','booknow_confirm_card','booknow_read','booknow_complete_visit','booknow_charge_run','booknow_cleanup','booknow_correction_probe','appreciation_start','appreciation_read','appreciation_cleanup','appreciation_db','appreciation_wh_start','appreciation_wh_step','appreciation_wh_read','appreciation_wh_advance']), clock_id: z.string().regex(/^clock_/).optional(), customer_id: z.string().regex(/^cus_/).optional(), subscription_id: z.string().regex(/^sub_/).optional(), user_id:z.string().uuid().optional(), link_type:z.enum(['recovery']).optional(), reservation_id:z.string().uuid().optional(), hours:z.number().min(0).max(100).optional(), rating:z.number().int().min(1).max(5).optional(), redo:z.boolean().optional() }).strict();
 function check(error: any) { if (error) throw new Error(error.message ?? String(error)); }
 async function authAudit() {
   const email = `agent-test+auth-${crypto.randomUUID()}@example.com`;
@@ -204,6 +204,7 @@ Deno.serve(async req => {
     if(b.action==='appreciation_cleanup')return jsonResponse({ok:true,...await appreciation.cleanup(stripe)});
     if(b.action==='appreciation_wh_start')return jsonResponse({ok:true,...await appreciation.webhookStart(stripe,db)});
     if(b.action==='appreciation_wh_step')return jsonResponse({ok:true,...await appreciation.webhookStep(stripe,db)});
+    if(b.action==='appreciation_wh_advance')return jsonResponse({ok:true,...await appreciation.webhookAdvance(stripe)});
     if(b.action==='appreciation_wh_read')return jsonResponse({ok:true,...await appreciation.webhookRead(stripe)});
     if(b.action==='appreciation_db')return jsonResponse({ok:true,...await appreciation.onePerMember(db)});
     if(b.action==='booknow_correction_probe')return jsonResponse({ok:true,...await bookNow.correctionProbe(stripe,db)});
