@@ -18,3 +18,9 @@ Deno.test('Meta intake rejects malformed fields without writes',async()=>{
  assertEquals((await handleMetaLead(request({full_name:'Maria',phone:'abcde123',lead_id:'lead'}),key,save)).status,400);
  assertEquals((await handleMetaLead(request({full_name:'Maria',phone:'7865550100',lead_id:'lead',lang:'xx'}),key,save)).status,400);
 });
+Deno.test('Meta intake keeps the contact choice and text consent in details',async()=>{
+ let args:Record<string,unknown>={};
+ const r=await handleMetaLead(request({full_name:'Ana Diaz',phone:'7865550101',lead_id:'choice-lead',contact_choice:'call',text_consent:false}),key,async a=>{args=a;return {data:{ok:true},error:null};});
+ assertEquals(r.status,200);const d=args._details as Record<string,unknown>;assertEquals(d.contact_choice,'call');assertEquals(d.text_consent,false);
+ assertEquals((await handleMetaLead(request({full_name:'Ana',phone:'7865550101',lead_id:'x',contact_choice:'fax'}),key,async()=>{throw new Error('no');})).status,400);
+});
