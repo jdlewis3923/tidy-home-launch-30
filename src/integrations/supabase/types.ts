@@ -1422,6 +1422,43 @@ export type Database = {
           },
         ]
       }
+      appreciation_audit: {
+        Row: {
+          action: string
+          actor: string | null
+          created_at: string
+          from_status: string | null
+          id: number
+          method: string | null
+          reason: string | null
+          to_status: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: number
+          method?: string | null
+          reason?: string | null
+          to_status?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: number
+          method?: string | null
+          reason?: string | null
+          to_status?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       assisted_reservations: {
         Row: {
           confirmed_at: string | null
@@ -6600,11 +6637,18 @@ export type Database = {
         Row: {
           attested_at: string
           category: string
+          claim_channel: string | null
+          claim_lang: string | null
           created_at: string
+          policy_version: string | null
+          review_method: string | null
+          review_reason: string | null
+          reviewed_at: string | null
           revoked_reason: string | null
           starts: string | null
           status: string
           stripe_applied_at: string | null
+          threshold_met: boolean | null
           updated_at: string
           user_id: string
           verified_at: string | null
@@ -6614,11 +6658,18 @@ export type Database = {
         Insert: {
           attested_at?: string
           category: string
+          claim_channel?: string | null
+          claim_lang?: string | null
           created_at?: string
+          policy_version?: string | null
+          review_method?: string | null
+          review_reason?: string | null
+          reviewed_at?: string | null
           revoked_reason?: string | null
           starts?: string | null
           status?: string
           stripe_applied_at?: string | null
+          threshold_met?: boolean | null
           updated_at?: string
           user_id: string
           verified_at?: string | null
@@ -6627,11 +6678,18 @@ export type Database = {
         Update: {
           attested_at?: string
           category?: string
+          claim_channel?: string | null
+          claim_lang?: string | null
           created_at?: string
+          policy_version?: string | null
+          review_method?: string | null
+          review_reason?: string | null
+          reviewed_at?: string | null
           revoked_reason?: string | null
           starts?: string | null
           status?: string
           stripe_applied_at?: string | null
+          threshold_met?: boolean | null
           updated_at?: string
           user_id?: string
           verified_at?: string | null
@@ -13761,6 +13819,22 @@ export type Database = {
         Returns: undefined
       }
       admin_application_report: { Args: { _id: string }; Returns: Json }
+      admin_appreciation_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          attested_at: string
+          category: string
+          claim_channel: string
+          email: string
+          review_method: string
+          review_reason: string
+          reviewed_at: string
+          starts: string
+          status: string
+          stripe_applied_at: string
+          user_id: string
+        }[]
+      }
       admin_approve_car_launch: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -14029,7 +14103,12 @@ export type Database = {
         Returns: undefined
       }
       admin_set_appreciation: {
-        Args: { _reason?: string; _status: string; _user: string }
+        Args: {
+          _method?: string
+          _reason?: string
+          _status: string
+          _user: string
+        }
         Returns: undefined
       }
       admin_set_booking_backup: {
@@ -14384,7 +14463,7 @@ export type Database = {
         Returns: Json
       }
       customer_attest_appreciation: {
-        Args: { _category: string }
+        Args: { _category: string; _channel?: string; _lang?: string }
         Returns: Json
       }
       customer_book_day: {
