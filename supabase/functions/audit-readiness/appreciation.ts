@@ -44,7 +44,7 @@ export async function start(stripe: Stripe, db: any) {
     if (sc.intro) { params.discounts = [{ coupon: intro }]; params.metadata.appreciation = 'month_2'; }
     else { params.discounts = [{ coupon: appr }]; params.metadata.appreciation = 'on'; }
     if (sc.trial) params.trial_end = now + 2 * 3600;
-    const sub = await stripe.subscriptions.create(params, { expand: ['latest_invoice'] } as any);
+    const sub = await stripe.subscriptions.create(params);
     // The webhook step after month one is paid (no local plan exists for audit customers, so it is called directly).
     if (sc.intro) await appreciationAfterPaid(stripe, db, await stripe.subscriptions.retrieve(sub.id), '00000000-0000-0000-0000-000000000000');
     out.push({ scenario: sc.id, label: sc.label, clock: clock.id, customer: customer.id, subscription: sub.id, recurring_cents: recurring });
