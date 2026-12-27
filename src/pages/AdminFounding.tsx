@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { FOUNDING_ZIPS, FOUNDING_CAP } from "@/lib/launch";
+import AppreciationReview from "@/components/admin/AppreciationReview";
 
 type Row = {
   grant_id: string; founding_zip: string; founding_number: number; name: string | null; address: string | null; email: string | null;
@@ -75,6 +76,7 @@ export default function AdminFounding() {
             </section>
           );
         })}
+        <AppreciationReview />
       </div>
     </main>
   );

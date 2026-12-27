@@ -33,10 +33,11 @@ export async function appreciationLive(db: any, email: string | null | undefined
   return !error && data === true;
 }
 
-/** Eligible = an attested or verified record. A booking's attestation is copied to the member on first checkout. */
+/** Eligible = attested, verified or review_required (an open review never changes a price until it is resolved).
+ * not_eligible / revoked end it going forward. A booking's attestation is copied to the member on first checkout. */
 export async function appreciationEligible(db: any, userId: string, email?: string | null): Promise<boolean> {
   const { data } = await db.from('member_appreciation').select('status').eq('user_id', userId).maybeSingle();
-  if (data) return data.status === 'attested' || data.status === 'verified';
+  if (data) return ['attested', 'verified', 'review_required'].includes(data.status);
   if (!email) return false;
   const { data: res } = await db.from('reservations').select('appreciation_category')
     .eq('email', String(email).toLowerCase()).not('appreciation_category', 'is', null)
@@ -112,7 +113,7 @@ export async function applyToExistingPlan(stripe: Stripe, db: any, userId: strin
  * already paid gets the 10% now — normally weeks before the next renewal invoice is drafted.
  */
 export async function appreciationSweep(stripe: Stripe, db: any): Promise<{ checked: number; attached: number }> {
-  const { data: rows } = await db.from('member_appreciation').select('user_id').eq('starts', 'month_2').is('stripe_applied_at', null).in('status', ['attested', 'verified']).limit(200);
+  const { data: rows } = await db.from('member_appreciation').select('user_id').eq('starts', 'month_2').is('stripe_applied_at', null).in('status', ['attested', 'verified', 'review_required']).limit(200);
   let attached = 0;
   for (const r of rows ?? []) {
     const { data: s } = await db.from('subscriptions').select('stripe_subscription_id,is_test').eq('user_id', r.user_id)

@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
-import { APPR, APPRECIATION_SWITCH, appreciationOff, appreciationPreview, type AppreciationCategory, type Lang } from "@/lib/appreciation";
+import { APPR, APPR_V2, APPRECIATION_SWITCH, SENIOR_V2_SWITCH, appreciationOff, appreciationPreview, seniorV2Preview, type AppreciationCategory, type Lang } from "@/lib/appreciation";
+import { openTidyChat } from "@/lib/chatLauncher";
 // Stand-in photo until the owner approves the appreciation photograph (swap this one import).
 import photo1536 from "@/assets/home-v5/family-1536.webp";
 import photo900 from "@/assets/home-v5/family-900.webp";
@@ -15,6 +16,19 @@ export function useAppreciationLive(): boolean {
 }
 
 const T = (v: Record<Lang, string>, lang: Lang) => v[lang];
+
+/** Revised senior wording, dark until the owner flips appreciation_senior_v2 (owner devices: ?senior_v2=1). */
+export function useSeniorV2(): boolean {
+  const on = useFeatureSwitch(SENIOR_V2_SWITCH);
+  return on || seniorV2Preview();
+}
+/** Choice label and confirmation line for the picked category. Military wording is unchanged. */
+function choiceLabel(k: AppreciationCategory, lang: Lang, v2: boolean): string {
+  return v2 && k === "senior_55" ? T(APPR_V2.senior, lang) : APPR.choices[k][lang];
+}
+function confirmLine(pick: AppreciationCategory | null, lang: Lang, v2: boolean): string {
+  return v2 && pick === "senior_55" ? T(APPR_V2.confirmSenior, lang) : T(APPR.attest, lang);
+}
 
 /** Homepage: full-bleed photo with an angled navy band. No cards, no list — one line and one button. */
 export function AppreciationBand({ lang, to, onStart }: { lang: Lang; to: string; onStart?: () => void }) {
@@ -53,6 +67,8 @@ export function AppreciationAsk({ lang, value, onChange, monthly, introCredit, s
   const [open, setOpen] = useState(startOpen);
   const [pick, setPick] = useState<AppreciationCategory | null>(value);
   const [ok, setOk] = useState(false);
+  const v2 = useSeniorV2();
+  const ask = v2 ? T(APPR_V2.ask, lang) : T(APPR.ask, lang);
   const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (value) {
     const off = appreciationOff(monthly);
@@ -67,14 +83,15 @@ export function AppreciationAsk({ lang, value, onChange, monthly, introCredit, s
   }
   return (
     <div className="ap-ask">
-      <button type="button" className="ap-link" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="appreciation-ask">{T(APPR.ask, lang)}</button>
+      <button type="button" className="ap-link" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="appreciation-ask">{ask}</button>
       {open && (
         <fieldset className="ap-panel-sm">
-          <legend className="sr-only">{T(APPR.ask, lang)}</legend>
+          <legend className="sr-only">{ask}</legend>
           {(Object.keys(APPR.choices) as AppreciationCategory[]).map((k) => (
-            <label key={k}><input type="radio" name="ap-cat" checked={pick === k} onChange={() => setPick(k)} />{APPR.choices[k][lang]}</label>
+            <label key={k}><input type="radio" name="ap-cat" checked={pick === k} onChange={() => { setPick(k); setOk(false); }} />{choiceLabel(k, lang, v2)}</label>
           ))}
-          <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{T(APPR.attest, lang)}</label>
+          {v2 && pick === "senior_55" && <p className="ap-rule" data-testid="appreciation-helper">{T(APPR_V2.helper, lang)}</p>}
+          <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{confirmLine(pick, lang, v2)}</label>
           <p className="ap-rule">{T(APPR.startRule, lang)} {T(APPR.prepaid, lang)}</p>
           <button type="button" className="ap-apply" disabled={!pick || !ok} onClick={() => { if (pick && ok) { onChange(pick); setOpen(false); } }}>{T(APPR.apply, lang)}</button>
         </fieldset>
@@ -97,6 +114,8 @@ export function AppreciationBillingCard({ lang, monthlyCents, userId }: { lang: 
   const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const v2 = useSeniorV2();
+  const ask = v2 ? T(APPR_V2.ask, lang) : T(APPR.ask, lang);
   useEffect(() => {
     let live = true;
     void (async () => {
@@ -109,14 +128,21 @@ export function AppreciationBillingCard({ lang, monthlyCents, userId }: { lang: 
   }, [userId]);
   if (row === undefined) return null;
   const saving = `$${(Math.round(monthlyCents * 0.1) / 100).toFixed(2)}`;
-  if (row && row.status === "revoked") return <div className="ap-card"><b>{T(APPR.card, lang)}</b><p>{T(APPR.cardCare, lang)}</p></div>;
+  const help = v2 ? <button type="button" className="ap-link" onClick={() => openTidyChat({ kind: "appreciation_help" })}>{T(APPR_V2.help, lang)}</button> : null;
+  if (row && (row.status === "revoked" || row.status === "not_eligible")) return <div className="ap-card"><b>{T(APPR.card, lang)}</b><p>{T(APPR.cardCare, lang)}</p>{help}</div>;
+  if (row && row.status === "review_required" && v2) {
+    return <div className="ap-card" data-testid="appreciation-card"><p className="ap-card-h"><BadgeCheck aria-hidden="true" /><b>{T(APPR.card, lang)}</b></p><p className="ap-rule" role="status">{T(APPR_V2.review, lang)}</p>{help}</div>;
+  }
   if (row) {
     return (
       <div className="ap-card" data-testid="appreciation-card">
         <p className="ap-card-h"><BadgeCheck aria-hidden="true" /><b>{T(APPR.card, lang)}</b></p>
         <p className="ap-card-sub">{T(APPR.cardSub, lang)}</p>
         <p className="ap-card-row"><span>{T(APPR.cardSaving, lang)}</span><b>{saving}</b></p>
-        {!row.stripe_applied_at && <p className="ap-rule">{row.starts === "month_2" ? T(APPR.cardMonthTwo, lang) : T(APPR.cardPending, lang)}</p>}
+        {v2
+          ? <p className="ap-rule">{row.stripe_applied_at ? T(APPR_V2.applied, lang) : row.starts === "month_2" ? T(APPR_V2.scheduled, lang) : T(APPR.cardPending, lang)}</p>
+          : !row.stripe_applied_at && <p className="ap-rule">{row.starts === "month_2" ? T(APPR.cardMonthTwo, lang) : T(APPR.cardPending, lang)}</p>}
+        {help}
       </div>
     );
   }
@@ -124,24 +150,26 @@ export function AppreciationBillingCard({ lang, monthlyCents, userId }: { lang: 
     if (!pick || !ok) return;
     setBusy(true); setMsg("");
     const { supabase } = await import("@/integrations/supabase/client");
-    const { data, error } = await supabase.functions.invoke("appreciation-attest", { body: { category: pick, confirm: true } });
+    const { data, error } = await supabase.functions.invoke("appreciation-attest", { body: { category: pick, confirm: true, lang } });
     setBusy(false);
     if (error || !data?.ok) { setMsg(T(APPR.cardCare, lang)); return; }
     setRow({ status: data.status ?? "attested", starts: data.starts ?? null, stripe_applied_at: data.starts === "month_1" ? new Date().toISOString() : null });
   };
   return (
     <div className="ap-card ap-ask">
-      <button type="button" className="ap-link" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{T(APPR.ask, lang)}</button>
+      <button type="button" className="ap-link" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{ask}</button>
       {open && (
         <fieldset className="ap-panel-sm">
-          <legend className="sr-only">{T(APPR.ask, lang)}</legend>
+          <legend className="sr-only">{ask}</legend>
           <p className="ap-rule">{T(APPR.stripLine, lang)}</p>
           {(Object.keys(APPR.choices) as AppreciationCategory[]).map((k) => (
-            <label key={k}><input type="radio" name="ap-bill" checked={pick === k} onChange={() => setPick(k)} />{APPR.choices[k][lang]}</label>
+            <label key={k}><input type="radio" name="ap-bill" checked={pick === k} onChange={() => { setPick(k); setOk(false); }} />{choiceLabel(k, lang, v2)}</label>
           ))}
-          <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{T(APPR.attest, lang)}</label>
+          {v2 && pick === "senior_55" && <p className="ap-rule">{T(APPR_V2.helper, lang)}</p>}
+          <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{confirmLine(pick, lang, v2)}</label>
           <button type="button" className="ap-apply" disabled={!pick || !ok || busy} onClick={submit}>{T(APPR.apply, lang)}</button>
           {msg && <p className="ap-rule" role="status">{msg}</p>}
+          {help}
         </fieldset>
       )}
     </div>

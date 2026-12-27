@@ -4,6 +4,8 @@ import { isInternalDevice } from "@/lib/internalDevice";
 
 export const APPRECIATION_PERCENT = 10;
 export const APPRECIATION_SWITCH = "appreciation_benefits";
+/** Revised senior 55+ eligibility wording (owner spec Dec 27 2026). Off until the owner approves; owner devices preview with ?senior_v2=1. */
+export const SENIOR_V2_SWITCH = "appreciation_senior_v2";
 export type AppreciationCategory = "senior_55" | "veteran" | "active_duty";
 export type Lang = "en" | "es";
 
@@ -20,6 +22,33 @@ export function appreciationPreview(): boolean {
   if (typeof window === "undefined") return false;
   return isInternalDevice() && new URLSearchParams(window.location.search).get("appreciation_preview") === "1";
 }
+
+export function seniorV2Preview(): boolean {
+  if (typeof window === "undefined") return false;
+  return isInternalDevice() && new URLSearchParams(window.location.search).get("senior_v2") === "1";
+}
+
+/** Senior 55+ wording from the owner-approved spec. Military wording and every rule stay as they are. */
+export const APPR_V2 = {
+  ask: { en: "Senior or military savings?", es: "¿Descuento para mayores o militares?" },
+  senior: { en: "I am 55 or older", es: "Tengo 55 años o más" },
+  helper: { en: "Confirm once. Normally, no documents are needed.", es: "Confírmalo una vez. Normalmente no necesitas documentos." },
+  confirmSenior: {
+    en: "I confirm that I am 55 or older and eligible for the senior benefit.",
+    es: "Confirmo que tengo 55 años o más y que cumplo los requisitos del beneficio para mayores.",
+  },
+  applied: { en: "Appreciation benefit applied: 10% off eligible monthly services.", es: "Beneficio Appreciation aplicado: 10% de descuento en los servicios mensuales elegibles." },
+  scheduled: { en: "Your 10% savings begin in month two after your introductory credit.", es: "Tu 10% de descuento comienza en el segundo mes, después de tu crédito inicial." },
+  review: {
+    en: "We need to confirm your eligibility. Customer Care can help you privately. Your booking can still continue.",
+    es: "Necesitamos confirmar que cumples los requisitos. Atención al Cliente puede ayudarte en privado. Puedes continuar con tu reserva.",
+  },
+  help: { en: "Where can I get help?", es: "¿Dónde puedo recibir ayuda?" },
+  householdRule: {
+    en: "The 55+ member lives at the home we serve. A family member or caregiver may manage and pay for the membership. One benefit per membership.",
+    es: "La persona de 55 años o más vive en el hogar que atendemos. Un familiar o cuidador puede manejar y pagar la membresía. Un beneficio por membresía.",
+  },
+};
 
 export const APPR = {
   label: { en: "TIDY® / Appreciation Benefits", es: "TIDY® / Beneficios de Agradecimiento" },

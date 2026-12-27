@@ -12,7 +12,7 @@ import { appreciationLive, applyToExistingPlan } from "../_shared/appreciation.t
 const URL_ = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const Input = z.object({ category: z.enum(["senior_55", "veteran", "active_duty"]), confirm: z.literal(true) }).strict();
+const Input = z.object({ category: z.enum(["senior_55", "veteran", "active_duty"]), confirm: z.literal(true), lang: z.enum(["en", "es"]).optional() }).strict();
 
 Deno.serve(async (req) => {
   const pre = handleCors(req);
@@ -27,10 +27,10 @@ Deno.serve(async (req) => {
   const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
   if (!(await appreciationLive(admin, u.user.email))) return jsonResponse({ ok: false, error: "not_available" }, 409);
 
-  const { data: rec, error } = await userDb.rpc("customer_attest_appreciation", { _category: parsed.data.category });
+  const { data: rec, error } = await userDb.rpc("customer_attest_appreciation", { _category: parsed.data.category, _channel: "web", _lang: parsed.data.lang ?? "en" });
   if (error) return jsonResponse({ ok: false, error: error.message }, 400);
   const status = (rec as { status?: string } | null)?.status;
-  if (status === "revoked") return jsonResponse({ ok: false, error: "contact_customer_care" }, 409);
+  if (status === "revoked" || status === "not_eligible") return jsonResponse({ ok: false, error: "contact_customer_care" }, 409);
 
   const key = stripeSecretKeyFor(stripeModeFor(u.user.email));
   if (!key) return jsonResponse({ ok: true, status, starts: null });
