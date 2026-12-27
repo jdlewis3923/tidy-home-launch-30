@@ -3442,7 +3442,9 @@ export type Database = {
       }
       customer_bookings: {
         Row: {
+          absence_preference: string
           access_enc: string | null
+          backup_pro_user_id: string | null
           budget_hours: number
           cadence: string
           claim_id: string
@@ -3464,7 +3466,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          absence_preference?: string
           access_enc?: string | null
+          backup_pro_user_id?: string | null
           budget_hours: number
           cadence: string
           claim_id: string
@@ -3485,7 +3489,9 @@ export type Database = {
           zip: string
         }
         Update: {
+          absence_preference?: string
           access_enc?: string | null
+          backup_pro_user_id?: string | null
           budget_hours?: number
           cadence?: string
           claim_id?: string
@@ -7811,6 +7817,55 @@ export type Database = {
         }
         Relationships: []
       }
+      pro_availability: {
+        Row: {
+          active: boolean
+          confirmed_at: string | null
+          created_at: string
+          end_time: string
+          id: string
+          kind: string
+          note: string | null
+          pro_user_id: string
+          service: Database["public"]["Enums"]["service_type"]
+          start_time: string
+          updated_at: string
+          weekday: number
+          zips: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          confirmed_at?: string | null
+          created_at?: string
+          end_time: string
+          id?: string
+          kind: string
+          note?: string | null
+          pro_user_id: string
+          service: Database["public"]["Enums"]["service_type"]
+          start_time: string
+          updated_at?: string
+          weekday: number
+          zips?: string[]
+        }
+        Update: {
+          active?: boolean
+          confirmed_at?: string | null
+          created_at?: string
+          end_time?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          pro_user_id?: string
+          service?: Database["public"]["Enums"]["service_type"]
+          start_time?: string
+          updated_at?: string
+          weekday?: number
+          zips?: string[]
+        }
+        Relationships: []
+      }
       pro_bonuses: {
         Row: {
           amount_cents: number
@@ -9986,6 +10041,8 @@ export type Database = {
       }
       reservations: {
         Row: {
+          absence_preference: string | null
+          alternate_days: string[]
           assigned_day: string | null
           assigned_pro_first_name: string | null
           assigned_window: string | null
@@ -10056,6 +10113,7 @@ export type Database = {
           referred_by_code: string | null
           referred_by_reservation_id: string | null
           referred_by_user_id: string | null
+          schedule_flexibility: string | null
           scope_acceptance_ref: string | null
           services: string[]
           session_id: string | null
@@ -10077,6 +10135,8 @@ export type Database = {
         }
         ComputedFields: "cleaning_conversion_block" | "lawn_conversion_block"
         Insert: {
+          absence_preference?: string | null
+          alternate_days?: string[]
           assigned_day?: string | null
           assigned_pro_first_name?: string | null
           assigned_window?: string | null
@@ -10147,6 +10207,7 @@ export type Database = {
           referred_by_code?: string | null
           referred_by_reservation_id?: string | null
           referred_by_user_id?: string | null
+          schedule_flexibility?: string | null
           scope_acceptance_ref?: string | null
           services: string[]
           session_id?: string | null
@@ -10165,6 +10226,8 @@ export type Database = {
           zip: string
         }
         Update: {
+          absence_preference?: string | null
+          alternate_days?: string[]
           assigned_day?: string | null
           assigned_pro_first_name?: string | null
           assigned_window?: string | null
@@ -10235,6 +10298,7 @@ export type Database = {
           referred_by_code?: string | null
           referred_by_reservation_id?: string | null
           referred_by_user_id?: string | null
+          schedule_flexibility?: string | null
           scope_acceptance_ref?: string | null
           services?: string[]
           session_id?: string | null
@@ -13918,6 +13982,10 @@ export type Database = {
         Args: { _night_ok?: boolean; _rule: string; _tier: string }
         Returns: undefined
       }
+      admin_set_booking_backup: {
+        Args: { _booking: string; _pro: string }
+        Returns: Json
+      }
       admin_set_car_threshold: { Args: { _n: number }; Returns: undefined }
       admin_set_jobber_refresh_token: {
         Args: { _token: string }
@@ -14291,6 +14359,13 @@ export type Database = {
       }
       customer_move_visit: {
         Args: { _date: string; _visit: string }
+        Returns: Json
+      }
+      customer_set_absence_preference: {
+        Args: {
+          _pref: string
+          _service: Database["public"]["Enums"]["service_type"]
+        }
         Returns: Json
       }
       customer_waitlist_join: {
