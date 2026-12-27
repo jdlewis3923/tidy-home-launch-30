@@ -6640,6 +6640,7 @@ export type Database = {
           claim_channel: string | null
           claim_lang: string | null
           created_at: string
+          end_due_at: string | null
           policy_version: string | null
           review_method: string | null
           review_reason: string | null
@@ -6648,6 +6649,7 @@ export type Database = {
           starts: string | null
           status: string
           stripe_applied_at: string | null
+          stripe_removed_at: string | null
           threshold_met: boolean | null
           updated_at: string
           user_id: string
@@ -6661,6 +6663,7 @@ export type Database = {
           claim_channel?: string | null
           claim_lang?: string | null
           created_at?: string
+          end_due_at?: string | null
           policy_version?: string | null
           review_method?: string | null
           review_reason?: string | null
@@ -6669,6 +6672,7 @@ export type Database = {
           starts?: string | null
           status?: string
           stripe_applied_at?: string | null
+          stripe_removed_at?: string | null
           threshold_met?: boolean | null
           updated_at?: string
           user_id: string
@@ -6681,6 +6685,7 @@ export type Database = {
           claim_channel?: string | null
           claim_lang?: string | null
           created_at?: string
+          end_due_at?: string | null
           policy_version?: string | null
           review_method?: string | null
           review_reason?: string | null
@@ -6689,6 +6694,7 @@ export type Database = {
           starts?: string | null
           status?: string
           stripe_applied_at?: string | null
+          stripe_removed_at?: string | null
           threshold_met?: boolean | null
           updated_at?: string
           user_id?: string
@@ -13826,12 +13832,14 @@ export type Database = {
           category: string
           claim_channel: string
           email: string
+          end_due_at: string
           review_method: string
           review_reason: string
           reviewed_at: string
           starts: string
           status: string
           stripe_applied_at: string
+          stripe_removed_at: string
           user_id: string
         }[]
       }
@@ -14109,7 +14117,7 @@ export type Database = {
           _status: string
           _user: string
         }
-        Returns: undefined
+        Returns: Json
       }
       admin_set_booking_backup: {
         Args: { _booking: string; _pro: string }
