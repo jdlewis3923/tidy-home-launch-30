@@ -46,10 +46,11 @@ export function AppreciationStrip({ lang }: { lang: Lang }) {
 }
 
 /** Quote: a quiet optional link. Never required to get a quote or book. */
-export function AppreciationAsk({ lang, value, onChange, monthly, introCredit }: {
-  lang: Lang; value: AppreciationCategory | null; onChange: (v: AppreciationCategory | null) => void; monthly: number; introCredit: boolean;
+export function AppreciationAsk({ lang, value, onChange, monthly, introCredit, startOpen = false }: {
+  lang: Lang; value: AppreciationCategory | null; onChange: (v: AppreciationCategory | null) => void; monthly: number; introCredit: boolean; startOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  // A personal link with ?appr=1 opens the choices; the customer still picks and confirms eligibility themselves.
+  const [open, setOpen] = useState(startOpen);
   const [pick, setPick] = useState<AppreciationCategory | null>(value);
   const [ok, setOk] = useState(false);
   const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

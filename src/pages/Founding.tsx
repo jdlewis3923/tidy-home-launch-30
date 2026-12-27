@@ -1193,7 +1193,7 @@ export default function Founding() {
                   guarantee={!foundingFull
                     ? <><b>{esL ? "Te encanta tu primera visita o es gratis." : "Love your first visit or it's free."}</b><p>{t("Not right? Tell us within 48 hours and we'll come back and fix it, free.")}</p></>
                     : <><b>{esL ? "Garantía de 48 horas." : "48-hour service guarantee."}</b><p>{t("Not right? Tell us within 48 hours and we'll come back and fix it, free.")}</p></>} />}
-                {apprLive && !anyQuote && !yearlyOne && total > 0 && <AppreciationAsk lang={esL ? "es" : "en"} value={s.appreciation ?? null} onChange={(v) => set({ appreciation: v })} monthly={total} introCredit={!!fvCredit} />}
+                {apprLive && !anyQuote && !yearlyOne && total > 0 && <AppreciationAsk lang={esL ? "es" : "en"} value={s.appreciation ?? null} onChange={(v) => set({ appreciation: v })} monthly={total} introCredit={!!fvCredit} startOpen={params.get("appr") === "1"} />}
                 {v5 && priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
                 {!v5 && <div className="tm-inline"><MembershipCard d={cardData} face="back" /></div>}
                 {!v5 && <div className="founding-summary-panel">
