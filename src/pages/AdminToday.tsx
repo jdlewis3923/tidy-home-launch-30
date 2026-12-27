@@ -107,8 +107,8 @@ export default function AdminToday() {
         </header>
 
         <section className="tc-hello">
-          <div><h1 className="tc-h">Today, {first || "Justin"}.</h1><p>{date} · Launch operations</p></div>
-          <Link to="/admin/quote" className="tc-btn tc-btn-y">+ Create quote</Link>
+          <div className="tc-hello-row"><h1 className="tc-h">Today, {first || "Justin"}.</h1><Link to="/admin/quote" className="tc-btn tc-btn-y">+ Create quote</Link></div>
+          <p>{date} · Launch operations</p>
         </section>
         {err && <p className="tc-err" role="alert">{err}</p>}
 
