@@ -1,4 +1,5 @@
 import { REFERRAL_CODE_PATTERN } from '../_shared/referral-share.ts';
+import { appreciationLive } from '../_shared/appreciation.ts';
 import { renderV3 } from '../_shared/email-v3-kinds.ts';
 // Public: create (or update) a founding reservation. No card, no account, no Stripe.
 // WRITE FIRST, NOTIFY SECOND: the row is saved and success returned before any
@@ -45,6 +46,7 @@ const Body = z.object({
   zip: z.string().trim().regex(/^\d{5}$/),
   preferred_day: z.union([z.enum(DAYS), z.literal('No preference')]).default('No preference'), preferred_time: z.enum(['morning', 'afternoon']),
   // Stage 2: alternate days the member can also do, how flexible they are, and what to do if their regular Pro is unavailable.
+  appreciation_category: z.enum(['senior_55', 'veteran', 'active_duty']).optional(),
   alternate_days: z.array(z.enum(DAYS)).max(6).default([]), schedule_flexibility: z.enum(['exact', 'flexible', 'any']).optional(),
   absence_preference: z.enum(['ask', 'alternate', 'reschedule']).optional(),
   heard_from: z.enum(['door_hanger', 'google', 'nextdoor', 'facebook_instagram', 'referral', 'partner_location', 'other']).optional(), heard_other: z.string().trim().max(200).optional(),
@@ -204,10 +206,13 @@ Deno.serve(async (req) => {
   // Partner credit and attribution are derived from the link, never trusted from the browser.
   const partner = partnerFor(b.src);
   const heardFrom = b.heard_from ?? heardFromSrc(b.src) ?? (b.referred_by_code ? 'referral' : 'not_answered');
+  // Appreciation is stored only while the owner's switch is live (test accounts always).
+  const apprCategory = b.appreciation_category && await appreciationLive(admin, email) ? b.appreciation_category : null;
   const record = {
     first_name: b.first_name, last_name: b.last_name, email, phone: b.phone, sms_consent: b.sms_consent,
     services, waitlist_services: [] as string[], quote: b.quote, lines, monthly_cents: monthlyCents,
     street: b.street, city: b.city, zip: b.zip, preferred_day: b.preferred_day, preferred_time: b.preferred_time,
+    appreciation_category: apprCategory,
     alternate_days: b.alternate_days, schedule_flexibility: b.schedule_flexibility ?? (noDayChosen(b.preferred_day) ? 'any' : b.alternate_days.length ? 'flexible' : 'exact'),
     absence_preference: b.absence_preference ?? 'ask',
     heard_from: heardFrom, heard_other: heardFrom === 'other' ? (b.heard_other || null) : partner ? partner.name : null,

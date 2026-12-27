@@ -20,6 +20,7 @@
 // Dunning thresholds keyed off invoice.attempt_count (1-indexed).
 
 import { renderV3 } from '../_shared/email-v3-kinds.ts';
+import { appreciationAfterPaid } from '../_shared/appreciation.ts';
 import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { resolveStripeSubscriptionId } from '../_shared/resolve-stripe-subscription-id.ts';
@@ -750,6 +751,19 @@ async function handleInvoicePaid(stripe: Stripe, supabase: any, event: Stripe.Ev
 
   if (!userId) {
     throw new Error(`invoice.paid: no local subscription found for ${stripeSubId ?? 'missing subscription'}`);
+  }
+
+  // Tidy Appreciation: a plan waiting for month two gets the 10% from the next invoice, once the first real one is paid.
+  if (stripeSubId) {
+    try {
+      const apprSub = await stripe.subscriptions.retrieve(stripeSubId);
+      await appreciationAfterPaid(stripe, supabase, apprSub, userId);
+    } catch (err) {
+      console.error('[stripe-webhook] appreciation month-two step failed', err);
+      await writeAlert(supabase, { level: 'action', category: 'money', tier: 'dashboard', title: 'Appreciation 10% not attached',
+        body: `The month-two appreciation discount could not be attached to ${stripeSubId}. The member should be paying 10% less from this month.`,
+        dedupe_key: `appreciation_month2_fail:${stripeSubId}`, context: { subscription: stripeSubId, user_id: userId } }).catch(() => {});
+    }
   }
 
   await persistPaidInvoice(() => supabase

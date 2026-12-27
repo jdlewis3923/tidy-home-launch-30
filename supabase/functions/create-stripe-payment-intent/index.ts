@@ -18,6 +18,7 @@ import Stripe from "https://esm.sh/stripe@17.5.0?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { handleCors, jsonResponse } from "../_shared/cors.ts";
+import { appreciationEligible, appreciationLive, appreciationStart, ensureAppreciationCoupon, markApplied } from "../_shared/appreciation.ts";
 import { withLogging } from "../_shared/withLogging.ts";
 import { recordReferralAttribution } from "../_shared/referral-attribution.ts";
 import {
@@ -508,10 +509,29 @@ Deno.serve(async (req) => {
           where: "subscription.embedded",
         });
 
+        // ---------- Tidy Appreciation (10%) — month one, or month two after an introductory credit ----------
+        let appreciationCoupon: string | null = null;
+        const apprStart = appreciationStart({
+          live: await appreciationLive(supabase, user.email),
+          // Prepaid Year already carries its own 10% and is not a recurring monthly charge.
+          eligible: input.billing_period !== 'yearly' && await appreciationEligible(supabase, user.id, user.email),
+          introCredit: !!subParams.discounts?.length,
+        });
+        if (apprStart === 'month_1') {
+          appreciationCoupon = await ensureAppreciationCoupon(stripe);
+          subParams.discounts = [{ coupon: appreciationCoupon }];
+          subParams.metadata = { ...(subParams.metadata ?? {}), appreciation: 'on' };
+        } else if (apprStart === 'month_2') {
+          subParams.metadata = { ...(subParams.metadata ?? {}), appreciation: 'month_2' };
+        }
+        if (apprStart) await markApplied(supabase, user.id, apprStart, apprStart === 'month_1');
+
         if (defer && trialEnd) {
           // Nothing is invoiced now: first-visit extras and the first-month credit move to the first real invoice.
-          const coupon = subParams.discounts?.[0]?.coupon ?? null;
+          const coupon = appreciationCoupon ? null : (subParams.discounts?.[0]?.coupon ?? null);
           delete subParams.discounts;
+          // The 10% stays on the subscription through the trial, so it is on the first real invoice.
+          if (appreciationCoupon) subParams.discounts = [{ coupon: appreciationCoupon }];
           delete subParams.add_invoice_items;
           subParams.trial_end = trialEnd;
           // A checkout abandoned before the card is saved cancels itself; it never becomes an unpaid invoice.

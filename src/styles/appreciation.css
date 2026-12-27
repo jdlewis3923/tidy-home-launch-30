@@ -1,0 +1,63 @@
+/* Tidy Appreciation Benefits — shown only when the appreciation_benefits switch is live. */
+.ap-band, .ap-band *, .ap-strip, .ap-strip *, .ap-ask *, .ap-card * { box-sizing: border-box; }
+.ap-band { max-width: 100vw; }
+.ap-band { --n:#0b1f3a; --s:#83d1f5; --y:#ffca0a; position: relative; overflow: hidden; margin: 28px 0 0; display: block; color: #fff; font-family: "Montserrat", system-ui, sans-serif; }
+.ap-band .ap-photo { display: block; width: 100%; height: min(62vh, 420px); object-fit: cover; object-position: center 30%; }
+.ap-band .ap-panel { position: relative; z-index: 1; width: 100%; margin-top: -36px; background: var(--n); padding: 64px max(16px, env(safe-area-inset-right, 0px)) 34px max(20px, env(safe-area-inset-left, 0px)); clip-path: polygon(0 34px, 100% 0, 100% 100%, 0 100%); border-top: 4px solid var(--s); }
+.ap-band .ap-panel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 38px; background: linear-gradient(176deg, var(--s) 0 2px, transparent 3px); opacity: .9; }
+.ap-band .ap-spark { position: absolute; right: 22px; top: 40px; color: var(--y); font-size: 34px; animation: ap-spin 2.4s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes ap-spin { 0%, 70% { transform: rotate(0) scale(1); } 85% { transform: rotate(180deg) scale(1.25); } 100% { transform: rotate(360deg) scale(1); } }
+.ap-band .ap-label { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--s); margin: 0 0 10px; }
+.ap-band .ap-label b { color: #fff; }
+.ap-band h2 { margin: 0; font-weight: 900; font-size: clamp(40px, 11vw, 82px); line-height: .95; letter-spacing: -.05em; text-transform: uppercase; }
+.ap-band h2 span { display: block; animation: ap-up .6s cubic-bezier(.2,.8,.2,1) both; }
+.ap-band h2 .ap-y { color: var(--y); animation-delay: .12s; }
+@keyframes ap-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.ap-band .ap-offer { margin: 18px 0 0; padding-left: 12px; border-left: 4px solid var(--s); font-size: clamp(26px, 7.4vw, 54px); font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--y); text-transform: uppercase; }
+.ap-band .ap-who { margin: 12px 0 0; font-size: 17px; font-weight: 600; color: #fff; }
+.ap-band .ap-line { margin: 6px 0 0; font-size: 15px; color: var(--s); font-weight: 600; }
+.ap-band .ap-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; background: var(--y); color: var(--n); font-weight: 800; font-size: 17px; border-radius: 999px; padding: 15px 26px; text-decoration: none; border: 0; cursor: pointer; transition: transform .18s ease; }
+.ap-band .ap-btn:hover { transform: scale(1.06); }
+.ap-band .ap-btn svg { width: 18px; height: 18px; }
+@media (min-width: 900px) {
+  .ap-band { min-height: 700px; display: flex; align-items: stretch; }
+  .ap-band .ap-photo { position: absolute; inset: 0; height: 100%; object-position: 30% 35%; }
+  .ap-band .ap-panel { width: 44%; margin: 0 0 0 auto; padding: 70px 48px 48px 96px; clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); border-top: 0; background: rgba(11, 31, 58, .96); display: flex; flex-direction: column; justify-content: center; }
+  .ap-band h2 { font-size: clamp(44px, 4.6vw, 72px); }
+  .ap-band .ap-offer { font-size: clamp(30px, 3vw, 46px); }
+  .ap-band .ap-panel::before { content: none; }
+  .ap-band .ap-spark { top: 46px; right: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .ap-band .ap-spark, .ap-band h2 span { animation: none; } }
+
+.ap-strip { --n:#0b1f3a; --y:#ffca0a; --s:#83d1f5; display: grid; grid-template-columns: 34% 1fr; overflow: hidden; border-radius: 18px; background: var(--n); color: #fff; margin: 18px auto; max-width: 1120px; font-family: "Montserrat", system-ui, sans-serif; }
+.ap-strip img { width: 100%; height: 100%; object-fit: cover; min-height: 120px; }
+.ap-strip div { padding: 16px 18px; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%); margin-left: -16px; background: var(--n); padding-left: 30px; }
+.ap-strip b { display: block; color: var(--y); font-weight: 900; font-size: 20px; letter-spacing: -.03em; }
+.ap-strip p { margin: 4px 0 0; font-size: 14px; line-height: 1.35; color: #fff; }
+
+.ap-ask { margin: 10px 0 0; font-family: "Montserrat", system-ui, sans-serif; }
+.ap-ask .ap-link { background: none; border: 0; padding: 0; color: #1268bf; font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.ap-ask .ap-panel-sm { border: 1px solid #cadce8; border-radius: 12px; padding: 12px 14px; margin: 8px 0 0; display: grid; gap: 8px; background: #fff; }
+.ap-ask .ap-panel-sm label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: #0b1f3a; }
+.ap-ask .ap-confirm { font-weight: 600; }
+.ap-ask .ap-rule { font-size: 12.5px; color: #405e76; margin: 2px 0 0; line-height: 1.4; }
+.ap-ask .ap-apply { justify-self: start; background: #0b1f3a; color: #fff; border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 800; cursor: pointer; }
+.ap-ask .ap-apply:disabled { opacity: .45; cursor: not-allowed; }
+.ap-ask.ap-on .ap-item b { white-space: nowrap; }
+.ap-ask.ap-on .ap-item { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: #0b1f3a; margin: 0; padding: 4px 0; }
+.ap-ask.ap-on .ap-item span { display: inline-flex; gap: 6px; align-items: center; }
+.ap-ask.ap-on .ap-item svg { width: 16px; height: 16px; color: #1268bf; }
+.ap-ask.ap-on .ap-total { font-weight: 800; border-top: 1px solid #cadce8; }
+
+.ap-svc { font-family: "Montserrat", system-ui, sans-serif; font-size: 14px; line-height: 1.4; margin: 10px 0 0; display: flex; gap: 8px; align-items: flex-start; }
+.ap-svc svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.ap-svc-line { color: #405e76; }
+.ap-svc-aqua { background: #c6ebfa; color: #0b1f3a; font-weight: 700; padding: 10px 14px; border-radius: 10px; }
+.ap-svc-navy { background: #0b1f3a; color: #fff; font-weight: 700; padding: 10px 14px; border-radius: 10px; display: inline-flex; }
+.ap-svc-navy svg { color: #ffca0a; }
+.ap-card { font-family: "Montserrat", system-ui, sans-serif; border: 1px solid #cadce8; border-radius: 14px; background: #fff; padding: 14px 16px; margin-top: 16px; color: #0b1f3a; }
+.ap-card .ap-card-h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; }
+.ap-card .ap-card-h svg { width: 18px; height: 18px; color: #1268bf; }
+.ap-card .ap-card-sub { margin: 2px 0 8px; font-size: 13px; color: #405e76; }
+.ap-card .ap-card-row { display: flex; justify-content: space-between; margin: 0; font-size: 15px; }

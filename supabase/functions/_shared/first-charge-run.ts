@@ -100,6 +100,8 @@ export async function runFirstCharges(admin: any, now = new Date(), dryRun = fal
             }
             const coupon = await stripe.coupons.create({ amount_off: verdict.amount_off_cents, currency: 'usd', duration: 'once', max_redemptions: 1, name: 'Approved pricing correction', metadata: { correction_id: pc.id, subscription: sub.id } }, { idempotencyKey: `price-correction:${pc.id}:${sub.id}` });
             params.discounts = [{ coupon: coupon.id }];
+            // An approved first-month price is exact: the appreciation 10% waits for month two.
+            if ((sub.metadata as Record<string, string>)?.appreciation === 'on') params.metadata = { appreciation: 'month_2' };
             usedCorrection = { all: corrections, id: pc.id };
           }
         }

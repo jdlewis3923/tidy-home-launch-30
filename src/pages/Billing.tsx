@@ -34,6 +34,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import DashboardTopNav from "@/components/dashboard/DashboardTopNav";
 import { McPaidWrap, McBillingPending } from "@/components/member-center/McMemberPages";
+import { AppreciationBillingCard, useAppreciationLive } from "@/components/appreciation/Appreciation";
 import CheckoutShell from "@/components/dashboard/CheckoutShell";
 import RouteFallback from "@/components/RouteFallback";
 import {
@@ -75,6 +76,7 @@ export default function Billing() {
   const navigate = useNavigate();
   const data = useDashboardData();
   const { t, language } = useLanguage();
+  const apprLive = useAppreciationLive();
   const [portalState, setPortalState] = useState<"idle" | "loading" | "error">("idle");
   const [subOverride, setSubOverride] = useState<Tables<"subscriptions"> | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -193,6 +195,8 @@ export default function Billing() {
   return (
     <McPaidWrap view="billing" titleEn="Your billing." titleEs="Tu facturación." subtitle={billingTiming(sub, language)}>
       <section>
+
+        {apprLive && sub.billing_period !== "yearly" && <AppreciationBillingCard lang={language === "es" ? "es" : "en"} monthlyCents={sub.monthly_total_cents ?? 0} userId={sub.user_id} />}
 
         {/* Top summary */}
         <div className="mt-10 grid gap-4 md:grid-cols-3">

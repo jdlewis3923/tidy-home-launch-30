@@ -138,7 +138,11 @@ describe('5. no referral code at all', () => {
   it('the discount is only ever set behind the apply flag', () => {
     for (const p of [CHECKOUT, EMBEDDED]) {
       const src = read(p);
-      const lines = src.split('\n').filter((l) => l.includes('.discounts ='));
+      const all = src.split('\n').filter((l) => l.includes('.discounts ='));
+      // The appreciation 10% (Dec 27 2026) is set only when no introductory credit was set (month one), never beside it.
+      const appreciation = all.filter((l) => l.includes('appreciationCoupon'));
+      if (appreciation.length) expect(src).toContain("if (apprStart === 'month_1') {");
+      const lines = all.filter((l) => !l.includes('appreciationCoupon'));
       // One referral line plus one founding line (Dec 18 2026), each behind its own apply flag; never both.
       expect(lines).toHaveLength(2);
       expect(src).toContain('if (referralDiscount.apply && referralDiscount.coupon) {');

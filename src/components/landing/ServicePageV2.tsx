@@ -14,6 +14,7 @@ import Navbar from "@/components/Navbar";
 import SeoHead from "@/components/landing/SeoHead";
 import StickyBookBar from "@/components/landing/StickyBookBar";
 import { usePrimaryCta } from "@/hooks/usePrimaryCta";
+import { AppreciationServiceLine, useAppreciationLive } from "@/components/appreciation/Appreciation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCarBooking } from "@/hooks/useCarBooking";
 import { pushEvent, useViewPricingObserver } from "@/lib/tracking";
@@ -117,6 +118,7 @@ function ScopeList({ rows, lang, mark }: { rows: ScopeRow[]; lang: Lang; mark: "
 
 export default function ServicePageV2({ config, onPriorityList }: { config: ServiceLandingConfig; onPriorityList?: () => void }) {
   const { getCtaProps, openPopup, popupMode } = usePrimaryCta();
+  const apprLive = useAppreciationLive();
   const { t, language } = useLanguage();
   const lang: Lang = language === "es" ? "es" : "en";
   const L = (en: string, es: string) => lang === "es" ? es : en;
@@ -232,6 +234,7 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
       </button>)}
     </div>}
     <Cta where={`plan_${svc === "detailing" ? "vehicle" : cad}`} extra={planExtra} className="sv-wide" />
+    {apprLive && !carLater && <AppreciationServiceLine lang={lang === "es" ? "es" : "en"} variant={svc === "cleaning" ? "line" : svc === "lawn" ? "aqua" : "navy"} />}
     {svc === "detailing" && <p className="sv-fine">{L("Oversized vehicles are quoted individually.", "Los vehículos de mayor tamaño se cotizan aparte.")}</p>}
   </section>;
 

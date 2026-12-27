@@ -13,6 +13,8 @@ import { NextdoorShareWhenOn } from "@/components/founding/NextdoorShareBlock";
 import { clearFoundingShell, staticAdOtherTapped, staticAdShownMs, takeStaticAdPick } from "@/lib/adFirstShell";
 import { BAR_TRUST, CONTACT, afterHoursLine, HIGHEST_VALUE, HOLD, highestValueKey, META_LINE, RESERVE_CTA, RESERVE_FORM, ZERO_TODAY, BOOKING_STEP, keepCoveredDay, isMetaSrc, nextSteps, perVisitLine, GIVEAWAY, RATE_LOCK, entersGiveaway, priceScarcityLine, SCARCITY_SWITCH } from "@/lib/foundingReserve";
 import { useFeatureSwitch } from "@/hooks/useFeatureSwitch";
+import { AppreciationAsk, useAppreciationLive } from "@/components/appreciation/Appreciation";
+import type { AppreciationCategory } from "@/lib/appreciation";
 import { splitFullName } from "@/lib/fullName";
 import { DEFAULT_CADENCE, DEFAULT_SIZE, FLOW, bathNote, canSkipSizes, QUOTE_FROM_SIZE, reselectCounter } from "@/lib/foundingFlow";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -163,6 +165,7 @@ type State = {
   first: string; last: string; name?: string; email: string; phone: string; street: string; sms: boolean; emailOpt?: boolean;
   day: string; time: "morning" | "afternoon";
   altDays?: string[]; absence?: "ask" | "alternate" | "reschedule";
+  appreciation?: AppreciationCategory | null;
 };
 const KEY = "tidy.founding.v1";
 const SID = "tidy.founding.sid";
@@ -446,6 +449,7 @@ export default function Founding() {
   const homes = s.zip && counts.data ? counts.data.byZip[s.zip] ?? 0 : null;
   const left = homes === null ? null : Math.max(0, FOUNDING_CAP - homes);
   const foundingFull = isZip(s.zip) && left === 0;
+  const apprLive = useAppreciationLive();
   const scarcityOn = useFeatureSwitch(SCARCITY_SWITCH); // "Founding spots open" line: off until the owner turns the switch on.
   const prices = usePrices();
   const listing = useGoogleListing();
@@ -689,6 +693,7 @@ export default function Founding() {
       alternate_days: s.day ? (s.altDays ?? []).filter((d) => d !== s.day && booking.days.includes(d)) : [],
       schedule_flexibility: !s.day ? "any" : (s.altDays ?? []).some((d) => d !== s.day) ? "flexible" : "exact",
       absence_preference: s.absence ?? "ask",
+      appreciation_category: apprLive && s.appreciation && !s.yearly ? s.appreciation : undefined,
       heard_from: s.heardFrom || undefined,
        lang: language, src: s.src || undefined, session_id: sessionId(),
       gift_addons: s.gifts.slice(0, giftCount), website: honeypot.current?.value || "",
@@ -1188,6 +1193,7 @@ export default function Founding() {
                   guarantee={!foundingFull
                     ? <><b>{esL ? "Te encanta tu primera visita o es gratis." : "Love your first visit or it's free."}</b><p>{t("Not right? Tell us within 48 hours and we'll come back and fix it, free.")}</p></>
                     : <><b>{esL ? "Garantía de 48 horas." : "48-hour service guarantee."}</b><p>{t("Not right? Tell us within 48 hours and we'll come back and fix it, free.")}</p></>} />}
+                {apprLive && !anyQuote && !yearlyOne && total > 0 && <AppreciationAsk lang={esL ? "es" : "en"} value={s.appreciation ?? null} onChange={(v) => set({ appreciation: v })} monthly={total} introCredit={!!fvCredit} />}
                 {v5 && priceStartLine && <p className="founding-launch-note"><CalendarDays aria-hidden="true" />{priceStartLine}.</p>}
                 {!v5 && <div className="tm-inline"><MembershipCard d={cardData} face="back" /></div>}
                 {!v5 && <div className="founding-summary-panel">

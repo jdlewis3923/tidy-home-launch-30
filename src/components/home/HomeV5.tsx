@@ -18,6 +18,8 @@ import family1536 from "@/assets/home-v5/family-1536.webp";
 import proTeam from "@/assets/home-v5/pro-standard.webp";
 import kitchen from "@/assets/member-center/mc-kitchen.webp";
 import "@/styles/home-v5.css";
+import { AppreciationBand, AppreciationStrip, useAppreciationLive } from "@/components/appreciation/Appreciation";
+import { APPR } from "@/lib/appreciation";
 
 /**
  * Home page below the hero, v5 (owner's design, Dec 23 2026). The hero above it is untouched.
@@ -55,6 +57,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
   const carOn = useCarBooking();
   const navigate = useNavigate();
   const v2 = motionV2();
+  const apprLive = useAppreciationLive();
 
   // 1 — service picker
   const [picked, setPicked] = useState<Svc[]>(["cleaning"]);
@@ -107,7 +110,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
   };
 
   const [faq, setFaq] = useState<string | null>(null);
-  const faqs = FAQ_ITEMS.filter(f => f.a);
+  const faqs = [...FAQ_ITEMS.filter(f => f.a), ...(apprLive ? [{ id: "appreciation", q: [APPR.faqQ.en, APPR.faqQ.es] as [string, string], a: [APPR.faqA.en, APPR.faqA.es] as [string, string] }] : [])];
   const q = lang === "es" ? "?lang=es" : "";
 
   return <div className="hv" data-testid="home-v5">
@@ -222,6 +225,9 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
         <Cta to={[`/house-cleaning`, `/lawn-care`, `/car-detailing`][["cleaning", "lawn", "detailing"].indexOf(incTab)] + q} dark>{L("Full service details", "Detalles del servicio")}</Cta>
       </div>
     </section>
+
+    {/* 6b Tidy Appreciation (hidden until the owner launches it) */}
+    {apprLive && (founding ? <AppreciationStrip lang={lang} /> : <AppreciationBand lang={lang} onStart={onStart} to={base} />)}
 
     {/* 7 Pricing */}
     <section className="hv-sec" aria-labelledby="hv-price">
