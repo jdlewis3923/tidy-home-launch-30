@@ -168,7 +168,7 @@ export const MEMBER_GUIDE = [
         "Confirm and add your card. Nothing is charged until after your first visit. After that, your plan is charged on the same date each month. Prepaid yearly plans save 10%.",
         "If a payment fails, we text you right away. Visits pause after 7 days until it's updated.",
         "Your founding rate is locked for as long as you stay.",
-        "Tidy Appreciation: seniors 55+, veterans and active-duty military get 10% off every month on recurring memberships. With a $50 introductory credit it starts in month two; otherwise in month one. One per membership. Not on one-time jobs, and not combined with yearly billing, which already saves 10%. Add it in Billing."
+        "Tidy Appreciation: seniors 55+, veterans and active-duty military get 10% off every month on recurring memberships. With a $50 introductory credit it starts in month two; otherwise in month one. One per membership. Not on one-time jobs, and not combined with yearly billing, which already saves 10%. You confirm once; normally no documents are needed. For the senior benefit, the 55+ member lives at the home Tidy serves, and a family member or caregiver can confirm and manage it for them. Tidy never asks for an ID or birthdate by text, email or chat. Add it in Billing."
       ]
     },
     "es": {
@@ -177,7 +177,7 @@ export const MEMBER_GUIDE = [
         "Confirma y añade tu tarjeta. No se cobra nada hasta después de tu primera visita. Después, tu plan se cobra en la misma fecha cada mes. Los planes anuales prepagados ahorran 10%.",
         "Si un pago falla, te avisamos por texto de inmediato. Las visitas se pausan después de 7 días hasta que se actualice.",
         "Tu tarifa de fundador queda fija mientras sigas con nosotros.",
-        "Tidy Appreciation: las personas de 55 años o más, los veteranos y los militares en servicio activo reciben un 10% de descuento cada mes en las membresías recurrentes. Con un crédito de bienvenida de $50 empieza en el segundo mes; si no, en el primero. Uno por membresía. No aplica a trabajos de una sola vez y no se combina con el pago anual, que ya ahorra un 10%. Agrégalo en Cobros."
+        "Tidy Appreciation: las personas de 55 años o más, los veteranos y los militares en servicio activo reciben un 10% de descuento cada mes en las membresías recurrentes. Con un crédito de bienvenida de $50 empieza en el segundo mes; si no, en el primero. Uno por membresía. No aplica a trabajos de una sola vez y no se combina con el pago anual, que ya ahorra un 10%. Lo confirmas una vez; normalmente no necesitas documentos. Para el beneficio para mayores, la persona de 55 años o más vive en el hogar que Tidy atiende, y un familiar o cuidador puede confirmarlo y manejarlo por ella. Tidy nunca pide una identificación ni fecha de nacimiento por texto, correo o chat. Agrégalo en Cobros."
       ]
     }
   },

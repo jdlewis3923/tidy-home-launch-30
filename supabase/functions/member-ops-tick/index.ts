@@ -16,7 +16,7 @@ import { sendBrevoEmail } from '../_shared/brevo-send.ts';
 import { tidyEmailShell } from '../_shared/email-brand.ts';
 import Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
 import { applyMemberCredit } from '../_shared/member-credits.ts';
-import { appreciationSweep } from '../_shared/appreciation.ts';
+import { appreciationStatusSweep, appreciationSweep } from '../_shared/appreciation.ts';
 import { RENEWAL_NOTICE_DAYS, yearlyPriceCents } from '../_shared/prepaid-year.ts';
 import { stripeSecretKey } from '../_shared/stripe-mode.ts';
 import { runGrowthTick } from '../_shared/growth-asks.ts';
@@ -97,7 +97,7 @@ Deno.serve(withCronCompletion(async (req) => {
 
     // Retry pending member credits (e.g. Stripe was unreachable at skip time).
     let creditsApplied = 0;
-    let appreciation: unknown = null;
+    let appreciation: Record<string, unknown> | null = null;
     const stripeKey = stripeSecretKey();
     if (stripeKey) {
       const stripe = new Stripe(stripeKey, {
@@ -114,6 +114,8 @@ Deno.serve(withCronCompletion(async (req) => {
       }
       // Tidy Appreciation: catch any plan whose month-two 10% was not attached by the webhook.
       try { appreciation = await appreciationSweep(stripe, admin); } catch (e) { appreciation = { error: (e as Error).message }; }
+      // Eligibility decisions: end the 10% after the 7-day notice; re-apply a benefit an admin restored.
+      try { appreciation = { ...(appreciation ?? {}), status: await appreciationStatusSweep(stripe, admin) }; } catch (e) { appreciation = { ...(appreciation ?? {}), status_error: (e as Error).message }; }
     }
 
     const { data: pending } = await admin.from('member_notifications')

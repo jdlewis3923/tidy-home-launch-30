@@ -86,26 +86,91 @@ export async function appreciationAfterPaid(stripe: Stripe, db: any, sub: Stripe
  * introductory credit has not been used yet. Returns where it starts, or null if not applied.
  */
 export async function applyToExistingPlan(stripe: Stripe, db: any, userId: string): Promise<AppreciationStart | null> {
+  const subId = await memberSubscriptionId(db, userId);
+  if (!subId) return null;
+  const sub = await stripe.subscriptions.retrieve(subId);
+  const state = (sub.metadata as any)?.appreciation;
+  if (state === 'on' || state === 'month_2') return state === 'on' ? 'month_1' : 'month_2';
+  const start = await applyToSubscription(stripe, sub);
+  await markApplied(db, userId, start, start === 'month_1');
+  return start;
+}
+
+async function memberSubscriptionId(db: any, userId: string): Promise<string | null> {
   const { data: subRow } = await db.from('subscriptions').select('stripe_subscription_id').eq('user_id', userId)
     .in('status', ['active', 'past_due', 'trialing', 'paused']).not('stripe_subscription_id', 'is', null)
     .order('created_at', { ascending: false }).limit(1).maybeSingle();
-  if (!subRow?.stripe_subscription_id) return null;
-  const sub = await stripe.subscriptions.retrieve(subRow.stripe_subscription_id);
-  const state = (sub.metadata as any)?.appreciation;
-  if (state === 'on' || state === 'month_2') return state === 'on' ? 'month_1' : 'month_2';
+  return subRow?.stripe_subscription_id ?? null;
+}
+
+/** Puts the 10% on one subscription (also used to restore a benefit): the next invoice, or month two if the intro credit is unused. */
+export async function applyToSubscription(stripe: Stripe, sub: Stripe.Subscription): Promise<AppreciationStart> {
   const paid = await stripe.invoices.list({ subscription: sub.id, status: 'paid', limit: 10 });
   const hasPaid = paid.data.some((i: any) => (i.amount_paid ?? 0) > 0);
   const md = (sub.metadata ?? {}) as Record<string, string>;
   const introPending = !hasPaid && (((sub as any).discounts ?? []).length > 0 || md.first_charge_coupon || md.founding_credit);
   if (introPending) {
     await stripe.subscriptions.update(sub.id, { metadata: { appreciation: 'month_2' } });
-    await markApplied(db, userId, 'month_2', false);
     return 'month_2';
   }
   const coupon = await ensureAppreciationCoupon(stripe);
   await stripe.subscriptions.update(sub.id, { discounts: [{ coupon }], metadata: { appreciation: 'on' } });
-  await markApplied(db, userId, 'month_1', true);
   return 'month_1';
+}
+
+/**
+ * Ends the 10% on one subscription from its next invoice (never retroactive). Keeps every other discount;
+ * a plan still waiting for month two simply stops waiting. Safe to repeat.
+ */
+export async function endOnSubscription(stripe: Stripe, subId: string): Promise<'removed' | 'cancelled_month_2' | 'none'> {
+  const sub: any = await stripe.subscriptions.retrieve(subId, { expand: ['discounts'] });
+  const state = sub.metadata?.appreciation;
+  const all: any[] = sub.discounts ?? [];
+  const keep = all.filter((d: any) => typeof d === 'string' || d?.coupon?.id !== APPRECIATION_COUPON_ID);
+  const had = keep.length !== all.length;
+  if (!had && state !== 'on' && state !== 'month_2') return 'none';
+  await stripe.subscriptions.update(subId, {
+    ...(had ? { discounts: keep.length ? keep.map((d: any) => ({ discount: typeof d === 'string' ? d : d.id })) : '' as any } : {}),
+    metadata: { appreciation: 'off' },
+  });
+  return had || state === 'on' ? 'removed' : 'cancelled_month_2';
+}
+
+/**
+ * What billing should do for a member's appreciation record right now. Pure.
+ * An open review never changes billing. A not-eligible / removed decision ends the 10% only after its notice date.
+ * A benefit restored after removal is re-applied.
+ */
+export function appreciationBillingAction(row: { status: string; end_due_at?: string | null; stripe_removed_at?: string | null }, now = new Date()): 'keep' | 'wait' | 'end' | 'restore' {
+  if (['attested', 'verified', 'review_required'].includes(row.status)) return row.stripe_removed_at ? 'restore' : 'keep';
+  if (row.stripe_removed_at) return 'keep';
+  if (!row.end_due_at || new Date(row.end_due_at) > now) return 'wait';
+  return 'end';
+}
+
+/** Daily: end benefits whose notice period has passed; re-apply benefits restored after removal. */
+export async function appreciationStatusSweep(stripe: Stripe, db: any): Promise<{ ended: number; restored: number }> {
+  const { data: rows } = await db.from('member_appreciation').select('user_id,status,end_due_at,stripe_removed_at')
+    .or('stripe_removed_at.not.is.null,end_due_at.not.is.null').limit(200);
+  let ended = 0, restored = 0;
+  for (const r of rows ?? []) {
+    const action = appreciationBillingAction(r);
+    if (action !== 'end' && action !== 'restore') continue;
+    try {
+      const subId = await memberSubscriptionId(db, r.user_id);
+      if (action === 'end') {
+        if (subId) await endOnSubscription(stripe, subId);
+        await db.from('member_appreciation').update({ stripe_removed_at: new Date().toISOString(), stripe_applied_at: null, updated_at: new Date().toISOString() }).eq('user_id', r.user_id);
+        ended++;
+      } else {
+        let start: AppreciationStart | null = null;
+        if (subId) start = await applyToSubscription(stripe, await stripe.subscriptions.retrieve(subId));
+        await db.from('member_appreciation').update({ stripe_removed_at: null, end_due_at: null, ...(start ? { starts: start, stripe_applied_at: start === 'month_1' ? new Date().toISOString() : null } : {}), updated_at: new Date().toISOString() }).eq('user_id', r.user_id);
+        restored++;
+      }
+    } catch (_) { /* next run retries */ }
+  }
+  return { ended, restored };
 }
 
 /**

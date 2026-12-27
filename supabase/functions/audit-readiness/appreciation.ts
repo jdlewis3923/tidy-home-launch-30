@@ -3,7 +3,7 @@
 // the first renewal. read: compares month-one and month-two invoices to the expected amounts, then removes everything.
 // deno-lint-ignore-file no-explicit-any
 import type Stripe from 'https://esm.sh/stripe@17.5.0?target=deno';
-import { APPRECIATION_PERCENT, appreciationAfterPaid, appreciationSweep, ensureAppreciationCoupon } from '../_shared/appreciation.ts';
+import { APPRECIATION_PERCENT, appreciationAfterPaid, appreciationBillingAction, appreciationSweep, applyToSubscription, endOnSubscription, ensureAppreciationCoupon } from '../_shared/appreciation.ts';
 
 const CLOCK = 'Tidy appreciation audit';
 const pct = (c: number) => c - Math.round(c * APPRECIATION_PERCENT / 100);
@@ -197,4 +197,77 @@ export async function webhookAdvance(stripe: Stripe) {
     moved.push(cust.metadata.scenario);
   }
   return { moved };
+}
+
+// ── Eligibility lifecycle on real Stripe TEST invoices (owner safeguard, Dec 27 2026) ─────────────────────────────
+// Home S1 monthly with the 10% from month one. Month 2: review open → billing must not change. Month 3: not eligible
+// after the notice date → full price, no charge-back of earlier months. Month 4: an admin restores it → 10% again.
+// Every step runs the production helpers (appreciationBillingAction, endOnSubscription, applyToSubscription).
+const LC_CLOCK = 'Tidy appreciation lifecycle audit';
+async function lcFind(stripe: Stripe) {
+  const clocks = (await stripe.testHelpers.testClocks.list({ limit: 100 })).data.filter((c: any) => c.name === LC_CLOCK);
+  const clock: any = clocks[0];
+  if (!clock) throw new Error('lifecycle_not_started');
+  const cust = (await stripe.customers.list({ test_clock: clock.id, limit: 1 } as any)).data[0];
+  if (!cust || cust.livemode || cust.metadata?.tidy_audit !== 'appreciation_lifecycle') throw new Error('lifecycle_customer_missing');
+  const sub = (await stripe.subscriptions.list({ customer: cust.id, limit: 1 })).data[0];
+  return { clock, cust, sub };
+}
+async function lcAdvance(stripe: Stripe, clockId: string, sub: any) {
+  await stripe.testHelpers.testClocks.advance(clockId, { frozen_time: (sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end) + 2 * 86400 });
+}
+export async function lifecycleStart(stripe: Stripe, db: any) {
+  await lifecycleCleanup(stripe);
+  const { data: row, error } = await db.from('stripe_catalog').select('price_cents,stripe_price_id_test').eq('canon_key', 'clean_1_monthly').eq('active', true).maybeSingle();
+  if (error || !row?.stripe_price_id_test) throw new Error('test_catalog_missing:clean_1_monthly');
+  const coupon = await ensureAppreciationCoupon(stripe);
+  const now = Math.floor(Date.now() / 1000);
+  const clock = await stripe.testHelpers.testClocks.create({ frozen_time: now, name: LC_CLOCK });
+  const visa = await stripe.paymentMethods.create({ type: 'card', card: { token: 'tok_visa' } });
+  const customer = await stripe.customers.create({ email: `agent-test+appr-lc-${crypto.randomUUID().slice(0, 8)}@example.com`, test_clock: clock.id, payment_method: visa.id, invoice_settings: { default_payment_method: visa.id }, metadata: { tidy_audit: 'appreciation_lifecycle' } });
+  const sub = await stripe.subscriptions.create({ customer: customer.id, items: [{ price: row.stripe_price_id_test, quantity: 1 }], default_payment_method: visa.id, discounts: [{ coupon }], metadata: { tidy_audit: 'appreciation_lifecycle', appreciation: 'on' } });
+  // Month 2: a review opens. The production rule must say "keep" — nothing is sent to Stripe.
+  const reviewAction = appreciationBillingAction({ status: 'review_required', end_due_at: null, stripe_removed_at: null });
+  await lcAdvance(stripe, clock.id, sub);
+  return { step: 'review_open', review_action: reviewAction, review_pass: reviewAction === 'keep', subscription: sub.id, plan_cents: row.price_cents, note: 'Clock advancing past month 2; call appreciation_lc_end in a minute.' };
+}
+export async function lifecycleEnd(stripe: Stripe) {
+  const { clock, sub } = await lcFind(stripe);
+  if (clock.status !== 'ready') return { step: 'waiting', clock_status: clock.status };
+  // Inside the 7-day notice: billing waits.
+  const waiting = appreciationBillingAction({ status: 'not_eligible', end_due_at: new Date(Date.now() + 6 * 86400e3).toISOString(), stripe_removed_at: null });
+  // Notice passed: billing ends from the next invoice.
+  const action = appreciationBillingAction({ status: 'not_eligible', end_due_at: new Date(Date.now() - 1000).toISOString(), stripe_removed_at: null });
+  const result = action === 'end' ? await endOnSubscription(stripe, sub.id) : 'skipped';
+  const again = action === 'end' ? await endOnSubscription(stripe, sub.id) : 'skipped'; // repeat-safe
+  const after: any = await stripe.subscriptions.retrieve(sub.id);
+  await lcAdvance(stripe, clock.id, after);
+  return { step: 'not_eligible', notice_action: waiting, due_action: action, result, repeat: again, discounts_after: (after.discounts ?? []).length, state_after: after.metadata?.appreciation,
+    pass: waiting === 'wait' && action === 'end' && result === 'removed' && again === 'none' && (after.discounts ?? []).length === 0 };
+}
+export async function lifecycleRestore(stripe: Stripe) {
+  const { clock, sub } = await lcFind(stripe);
+  if (clock.status !== 'ready') return { step: 'waiting', clock_status: clock.status };
+  const action = appreciationBillingAction({ status: 'attested', end_due_at: null, stripe_removed_at: new Date().toISOString() });
+  const start = action === 'restore' ? await applyToSubscription(stripe, await stripe.subscriptions.retrieve(sub.id)) : null;
+  const after: any = await stripe.subscriptions.retrieve(sub.id);
+  await lcAdvance(stripe, clock.id, after);
+  return { step: 'restored', action, start, state_after: after.metadata?.appreciation, pass: action === 'restore' && start === 'month_1' && after.metadata?.appreciation === 'on' };
+}
+export async function lifecycleRead(stripe: Stripe) {
+  const { clock, cust } = await lcFind(stripe);
+  if (clock.status !== 'ready') return { step: 'waiting', clock_status: clock.status };
+  const inv = (await stripe.invoices.list({ customer: cust.id, limit: 10 })).data.sort((a: any, b: any) => a.created - b.created);
+  const sub = inv[0]?.subtotal ?? 0;
+  const ten = pct(sub);
+  const want = [ten, ten, sub, ten];
+  const labels = ['Month 1 · eligible', 'Month 2 · review open (no change)', 'Month 3 · not eligible after notice', 'Month 4 · restored by admin'];
+  const rows = want.map((w, k) => ({ month: labels[k], got: inv[k]?.total ?? null, want: w, status: inv[k]?.status ?? null, pass: inv[k]?.total === w && inv[k]?.status === 'paid' }));
+  const noChargeBack = inv.every((i: any) => i.total >= 0) && !inv.some((i: any) => (i.lines?.data ?? []).some((l: any) => /appreciation|charge.?back/i.test(l.description ?? '') && l.amount > sub));
+  return { plan_cents: sub, invoices: rows, no_charge_back: noChargeBack, pass: rows.every((r) => r.pass) && noChargeBack };
+}
+export async function lifecycleCleanup(stripe: Stripe) {
+  const clocks = (await stripe.testHelpers.testClocks.list({ limit: 100 })).data.filter((c: any) => c.name === LC_CLOCK);
+  for (const c of clocks) await stripe.testHelpers.testClocks.del(c.id);
+  return { clocks_removed: clocks.length };
 }

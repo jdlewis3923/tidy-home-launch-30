@@ -37,6 +37,11 @@ export const APPR_V2 = {
     en: "I confirm that I am 55 or older and eligible for the senior benefit.",
     es: "Confirmo que tengo 55 años o más y que cumplo los requisitos del beneficio para mayores.",
   },
+  family: { en: "I manage this membership for a family member who is 55 or older", es: "Manejo esta membresía para un familiar de 55 años o más" },
+  confirmFamily: {
+    en: "I confirm that the member at this home is 55 or older and eligible for the senior benefit, and I manage this membership for them.",
+    es: "Confirmo que la persona en este hogar tiene 55 años o más y cumple los requisitos del beneficio para mayores, y que manejo esta membresía por ella.",
+  },
   applied: { en: "Appreciation benefit applied: 10% off eligible monthly services.", es: "Beneficio Appreciation aplicado: 10% de descuento en los servicios mensuales elegibles." },
   scheduled: { en: "Your 10% savings begin in month two after your introductory credit.", es: "Tu 10% de descuento comienza en el segundo mes, después de tu crédito inicial." },
   review: {
@@ -90,7 +95,7 @@ export const APPR = {
   cardCare: { en: "Please contact Customer Care about this benefit.", es: "Por favor contacta a Customer Care sobre este beneficio." },
   faqQ: { en: "Do you offer senior or military savings?", es: "¿Tienen descuento para mayores o militares?" },
   faqA: {
-    en: "Yes. Tidy offers 10% off recurring memberships for seniors 55 and older, veterans and active-duty military. It covers every recurring service on your membership. With a $50 introductory credit, the 10% starts in month two; without one, it starts on your first month. One per membership, and not combined with yearly billing, which already saves 10%. Bundles still earn their free premium add-ons.",
-    es: "Sí. Tidy ofrece un 10% de descuento en las membresías recurrentes para personas de 55 años o más, veteranos y militares en servicio activo. Cubre todos los servicios recurrentes de tu membresía. Si recibes el crédito de bienvenida de $50, el 10% empieza el segundo mes; si no, desde tu primer mes. Uno por membresía, y no se combina con el pago anual, que ya ahorra un 10%. Los paquetes siguen ganando sus complementos premium gratis.",
+    en: "Yes. Tidy offers 10% off recurring memberships for seniors 55 and older, veterans and active-duty military. It covers every recurring service on your membership. With a $50 introductory credit, the 10% starts in month two; without one, it starts on your first month. One per membership, and not combined with yearly billing, which already saves 10%. Bundles still earn their free premium add-ons. You confirm once; normally no documents are needed. For the senior benefit, the 55+ member lives at the home Tidy serves, and a family member or caregiver can confirm and manage it for them. Tidy never asks for an ID or birthdate by text, email or chat.",
+    es: "Sí. Tidy ofrece un 10% de descuento en las membresías recurrentes para personas de 55 años o más, veteranos y militares en servicio activo. Cubre todos los servicios recurrentes de tu membresía. Si recibes el crédito de bienvenida de $50, el 10% empieza el segundo mes; si no, desde tu primer mes. Uno por membresía, y no se combina con el pago anual, que ya ahorra un 10%. Los paquetes siguen ganando sus complementos premium gratis. Lo confirmas una vez; normalmente no necesitas documentos. Para el beneficio para mayores, la persona de 55 años o más vive en el hogar que Tidy atiende, y un familiar o cuidador puede confirmarlo y manejarlo por ella. Tidy nunca pide una identificación ni fecha de nacimiento por texto, correo o chat.",
   },
 };

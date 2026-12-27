@@ -26,8 +26,13 @@ export function useSeniorV2(): boolean {
 function choiceLabel(k: AppreciationCategory, lang: Lang, v2: boolean): string {
   return v2 && k === "senior_55" ? T(APPR_V2.senior, lang) : APPR.choices[k][lang];
 }
-function confirmLine(pick: AppreciationCategory | null, lang: Lang, v2: boolean): string {
-  return v2 && pick === "senior_55" ? T(APPR_V2.confirmSenior, lang) : T(APPR.attest, lang);
+function confirmLine(pick: AppreciationCategory | null, lang: Lang, v2: boolean, family = false): string {
+  if (v2 && pick === "senior_55") return family ? T(APPR_V2.confirmFamily, lang) : T(APPR_V2.confirmSenior, lang);
+  return T(APPR.attest, lang);
+}
+/** A family member or caregiver confirms for the 55+ member who lives at the home (owner rule Dec 27 2026). */
+function FamilyToggle({ lang, on, set }: { lang: Lang; on: boolean; set: (v: boolean) => void }) {
+  return <label className="ap-confirm" data-testid="appreciation-family"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />{T(APPR_V2.family, lang)}</label>;
 }
 
 /** Homepage: full-bleed photo with an angled navy band. No cards, no list — one line and one button. */
@@ -68,6 +73,7 @@ export function AppreciationAsk({ lang, value, onChange, monthly, introCredit, s
   const [pick, setPick] = useState<AppreciationCategory | null>(value);
   const [ok, setOk] = useState(false);
   const v2 = useSeniorV2();
+  const [family, setFamily] = useState(false);
   const ask = v2 ? T(APPR_V2.ask, lang) : T(APPR.ask, lang);
   const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (value) {
@@ -91,7 +97,8 @@ export function AppreciationAsk({ lang, value, onChange, monthly, introCredit, s
             <label key={k}><input type="radio" name="ap-cat" checked={pick === k} onChange={() => { setPick(k); setOk(false); }} />{choiceLabel(k, lang, v2)}</label>
           ))}
           {v2 && pick === "senior_55" && <p className="ap-rule" data-testid="appreciation-helper">{T(APPR_V2.helper, lang)}</p>}
-          <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{confirmLine(pick, lang, v2)}</label>
+          {v2 && pick === "senior_55" && <FamilyToggle lang={lang} on={family} set={(v) => { setFamily(v); setOk(false); }} />}
+          <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{confirmLine(pick, lang, v2, family)}</label>
           <p className="ap-rule">{T(APPR.startRule, lang)} {T(APPR.prepaid, lang)}</p>
           <button type="button" className="ap-apply" disabled={!pick || !ok} onClick={() => { if (pick && ok) { onChange(pick); setOpen(false); } }}>{T(APPR.apply, lang)}</button>
         </fieldset>
@@ -115,6 +122,7 @@ export function AppreciationBillingCard({ lang, monthlyCents, userId }: { lang: 
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const v2 = useSeniorV2();
+  const [family, setFamily] = useState(false);
   const ask = v2 ? T(APPR_V2.ask, lang) : T(APPR.ask, lang);
   useEffect(() => {
     let live = true;
@@ -150,7 +158,7 @@ export function AppreciationBillingCard({ lang, monthlyCents, userId }: { lang: 
     if (!pick || !ok) return;
     setBusy(true); setMsg("");
     const { supabase } = await import("@/integrations/supabase/client");
-    const { data, error } = await supabase.functions.invoke("appreciation-attest", { body: { category: pick, confirm: true, lang } });
+    const { data, error } = await supabase.functions.invoke("appreciation-attest", { body: { category: pick, confirm: true, lang, family: v2 && pick === "senior_55" && family } });
     setBusy(false);
     if (error || !data?.ok) { setMsg(T(APPR.cardCare, lang)); return; }
     setRow({ status: data.status ?? "attested", starts: data.starts ?? null, stripe_applied_at: data.starts === "month_1" ? new Date().toISOString() : null });
@@ -166,7 +174,8 @@ export function AppreciationBillingCard({ lang, monthlyCents, userId }: { lang: 
             <label key={k}><input type="radio" name="ap-bill" checked={pick === k} onChange={() => { setPick(k); setOk(false); }} />{choiceLabel(k, lang, v2)}</label>
           ))}
           {v2 && pick === "senior_55" && <p className="ap-rule">{T(APPR_V2.helper, lang)}</p>}
-          <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{confirmLine(pick, lang, v2)}</label>
+          {v2 && pick === "senior_55" && <FamilyToggle lang={lang} on={family} set={(v) => { setFamily(v); setOk(false); }} />}
+          <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{confirmLine(pick, lang, v2, family)}</label>
           <button type="button" className="ap-apply" disabled={!pick || !ok || busy} onClick={submit}>{T(APPR.apply, lang)}</button>
           {msg && <p className="ap-rule" role="status">{msg}</p>}
           {help}
