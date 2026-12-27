@@ -332,7 +332,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
 
         <div className="sh-trust">
           <div><ShieldCheck /><strong>{lang === "es" ? "Pros con verificación de antecedentes" : "Background-checked Tidy Pros"}</strong></div>
-          <div><UserRound /><strong>{lang === "es" ? "El mismo Tidy Pro en cada visita" : "Same Tidy Pro every visit"}</strong></div>
+          <div><UserRound /><strong>{lang === "es" ? "Tu Pro habitual de Tidy" : "Your regular Tidy Pro"}</strong></div>
           <div><Clock3 /><strong>{lang === "es" ? "Garantía de 48 horas" : "48-hour guarantee"}</strong></div>
         </div>
       </section>
@@ -356,7 +356,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           <figure className="sf-pro-photo" data-tm-photo={({ "house-cleaning": "finish", "lawn-care": "edge", "car-detailing": "reflection" } as Record<string, string>)[config.serviceSlug] ?? "finish"}><img src={TEAM_PHOTO[config.serviceSlug]} alt={lang === "es" ? "Un Tidy Pro con uniforme" : "A uniformed Tidy Pro"} width={720} height={900} loading="lazy" decoding="async" /></figure>
           <div className="sf-pro-copy">
             <p className="sf-kick">{lang === "es" ? "TU TIDY PRO" : "YOUR TIDY PRO"}</p>
-            <h2 className="sf-pro-h">{lang === "es" ? <>El mismo Pro.<br /><span>En cada visita.</span></> : <>Same Pro.<br /><span>Every visit.</span></>}</h2>
+            <h2 className="sf-pro-h">{lang === "es" ? <>Tu Pro habitual.<br /><span>Visita tras visita.</span></> : <>Your regular Pro.<br /><span>Visit after visit.</span></>}</h2>
             <ul className="sf-pro-points" data-tm-icon>
               <li><span><ShieldCheck /></span>{lang === "es" ? "Uniformado, asegurado y con verificación de antecedentes." : "Uniformed, insured and background-checked."}</li>
               <li><span><Star /></span>{lang === "es" ? "Conoce tu hogar y cómo te gusta." : "Knows your home and how you like it."}</li>
@@ -392,7 +392,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
               {t("Pick your plan.")}
             </h2>
             <p className="mt-3 text-sm md:text-base text-text-mid max-w-xl mx-auto">
-              {t("Set it once. We handle the rest — scheduling, reminders, the same Tidy Pro for each service, every visit.")}
+              {t("Set it once. We handle the rest — scheduling, reminders, a regular Tidy Pro for each service, visit after visit.")}
             </p>
             <p className="mt-2 text-xs text-text-light">{t("No contracts · Cancel, pause, or reschedule anytime")}</p>
           </Reveal>
@@ -588,7 +588,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
       {/* FINAL CTA — rich navy with bouncing logo + sparkles */}
       <LpFinalCta
         headline={carLater ? (lang === "es" ? "Car Care: próximamente." : "Car Care is coming soon.") : t(`Ready to lock in your ${config.eyebrow.toLowerCase()}?`)}
-        subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. The same Tidy Pro for each service, every visit. Locked price.")}
+        subhead={carLater ? (lang === "es" ? "Únete a la lista prioritaria y te avisamos primero." : "Join the priority list and you hear first.") : t("A quick form to sign up. A regular Tidy Pro for each service, visit after visit. Locked price.")}
          ctaLabel={t(config.ctaPrimaryLabel ?? "Book my Tidy")}
         trackingId={`lp_${config.serviceSlug}_final`}
         service={config.signupServiceParam}

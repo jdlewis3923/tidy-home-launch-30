@@ -27,7 +27,7 @@
   "drop_if_bumped": false,
   "A": "2026-10-16",
   "B": "2026-10-16",
-  "template_copy": "What a founding home gets:\n- Your rate is locked. It never goes up.\n- A free premium add-on on your first visit.\n- Your first visit is perfect, or it's free.\n- The same Pro for each service.\n25 homes per ZIP. Reserve at jointidy.co/founding, no card needed.",
+  "template_copy": "What a founding home gets:\n- Your rate is locked. It never goes up.\n- A free premium add-on on your first visit.\n- Your first visit is perfect, or it's free.\n- A regular Pro for each service.\n25 homes per ZIP. Reserve at jointidy.co/founding, no card needed.",
   "is_spare": false,
   "post_number": 2
  },
@@ -75,7 +75,7 @@
   "drop_if_bumped": false,
   "A": "2026-10-22",
   "B": "2026-10-22",
-  "template_copy": "Hi neighbors, I'm Justin, founder of Tidy. Cleaning, lawn and car care: one monthly bill and the same Pro for each service. Founding rates are capped at 25 homes per ZIP. We'll confirm your Pro, day and first visit before anything is charged. Reserve now with no card.\n\n— — —\n\nHola vecinos, soy Justin, fundador de Tidy. Limpieza, grama y cuidado del carro: una factura mensual y el mismo Pro para cada servicio. Las tarifas fundadoras están limitadas a 25 hogares por código postal. Confirmaremos tu Pro, el día y tu primera visita antes de cualquier cobro. Reserva sin tarjeta.\n\njointidy.co/founding",
+  "template_copy": "Hi neighbors, I'm Justin, founder of Tidy. Cleaning, lawn and car care: one monthly bill and a regular Pro for each service. Founding rates are capped at 25 homes per ZIP. We'll confirm your Pro, day and first visit before anything is charged. Reserve now with no card.\n\n— — —\n\nHola vecinos, soy Justin, fundador de Tidy. Limpieza, grama y cuidado del carro: una factura mensual y un Pro habitual para cada servicio. Las tarifas fundadoras están limitadas a 25 hogares por código postal. Confirmaremos tu Pro, el día y tu primera visita antes de cualquier cobro. Reserva sin tarjeta.\n\njointidy.co/founding",
   "is_spare": false,
   "post_number": 5
  },
@@ -627,8 +627,8 @@
   "n": "S1",
   "channel": "meta_combined",
   "image_kind": "card",
-  "image_subject": "Same Pro. Every time.",
-  "template_copy": "Same Pro for each service, every visit. Your specialist learns the details that matter. Reserve a founding spot, no card needed.\n\n— — —\n\nEl mismo Pro para cada servicio, en cada visita. Tu especialista conoce los detalles importantes. Reserva un lugar fundador sin tarjeta.\n\njointidy.co/founding",
+  "image_subject": "Your regular Pro. Visit after visit.",
+  "template_copy": "Your regular Pro for each service, visit after visit. Your specialist learns the details that matter. Reserve a founding spot, no card needed.\n\n— — —\n\nUn Pro habitual para cada servicio, visita tras visita. Tu especialista conoce los detalles importantes. Reserva un lugar fundador sin tarjeta.\n\njointidy.co/founding",
   "is_spare": true,
   "post_number": 101,
   "anchor_type": null,

@@ -53,7 +53,7 @@ const SERVICE_CARDS: {
     service: "cleaning",
     jpg: cleaningJpg,
     webp: cleaningWebp,
-    includes: "Kitchen, baths, floors and dusting, with the same Tidy Pro for each service, every visit.",
+    includes: "Kitchen, baths, floors and dusting, with a regular Tidy Pro for each service, visit after visit.",
   },
   {
     service: "lawn",
@@ -322,7 +322,7 @@ const Neighbor = () => {
                 t("Locked founding rate"),
                 t("One free premium add-on"),
                 t("Not right? Tell us within 48 hours and we'll come back and fix it, free."),
-                t("The same Tidy Pro for each service, every visit"),
+                t("A regular Tidy Pro for each service, visit after visit"),
               ].map(item => (
                 <li key={item} className="text-[13px] font-bold uppercase tracking-wide text-white/80 md:text-[15px]">
                   {item}

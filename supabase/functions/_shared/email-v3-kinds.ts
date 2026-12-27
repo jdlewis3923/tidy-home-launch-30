@@ -127,7 +127,7 @@ export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
     case '06':
       heroHtml = heroFor('06', lang, L('Meet your Pro.', 'Conoce a tu Pro.'));
       body = sub(L('Your home’s own team.', 'El equipo de tu hogar.')) +
-        text(L('Your dedicated Tidy Pro is ready to take care of your home. Get to know your Pro before the first visit.', 'Tu Tidy Pro está listo para cuidar tu hogar. Conócelo antes de tu primera visita.')) +
+        text(L('Your regular Tidy Pro is ready to take care of your home. Get to know your Pro before the first visit.', 'Tu Tidy Pro está listo para cuidar tu hogar. Conócelo antes de tu primera visita.')) +
         P([{ label: L('Assigned Pro', 'Pro asignado'), value: v('pro_name') }, { label: L('Service', 'Servicio'), value: svc() }]) +
         strip([['shield-check', L('Background-checked', 'Antecedentes verificados')], ['user', L('Your Tidy Pro', 'Tu Tidy Pro')], ['camera', L('Photo reports', 'Informes de fotos')]]) +
         btn('View Pro profile', 'Ver perfil de mi Pro');

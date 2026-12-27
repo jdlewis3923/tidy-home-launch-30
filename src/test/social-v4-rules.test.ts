@@ -4,7 +4,7 @@ import content from "../../scripts/social-v4/content.json";
 
 const url = (n: number) => `https://jointidy.co/__l5e/assets-v1/0f0f0f0f-0000-0000-0000-00000000000${n % 10}/s${n}.jpg`;
 const slides = (n: number) => Array.from({ length: n }, (_, i) => ({ url: url(i), alt: "A bright living room" }));
-const CAP = "A clean home on a set schedule.\nThe same Pro every visit.\nA photo report after each one.\nSee your price: link on our page.\n\n#Pinecrest #Kendall #KendallWest";
+const CAP = "A clean home on a set schedule.\nThe a regular Pro, visit after visit.\nA photo report after each one.\nSee your price: link on our page.\n\n#Pinecrest #Kendall #KendallWest";
 const ig = (id: string, date: string, time: string, format: string, extra: Partial<V4Post> = {}): V4Post =>
   ({ id, channel: "meta_combined", date, time, format, caption: CAP, slides: slides(format === "carousel" ? 5 : 1), ...extra });
 const li = (id: string, date: string, time: string, pillar: string, extra: Partial<V4Post> = {}): V4Post =>

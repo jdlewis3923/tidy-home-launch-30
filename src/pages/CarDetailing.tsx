@@ -13,7 +13,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
   eyebrow: "Car Care",
   h1: "Car Care in Pinecrest, Kendall & Kendall West",
   subhead: "Shine Wash — 2 maintenance hand washes a month, inside and out.",
-  intentConfirm: "The same Tidy Pro for each service, every visit. Locked monthly price. Cancel anytime.",
+  intentConfirm: "A regular Tidy Pro for each service, visit after visit. Locked monthly price. Cancel anytime.",
   systemBridge: "Tidy isn't just car care — it's a system for your entire home.",
   ctaPrimaryLabel: "Book my Tidy",
   ctaPlanLabel: "Book my Tidy",
@@ -77,8 +77,8 @@ export const carDetailingConfig: ServiceLandingConfig = {
 
   trustCards: [
     {
-      title: "Same Tidy Pro",
-      body: "The same Tidy Pro for each service, every visit.",
+      title: "Your regular Tidy Pro",
+      body: "A regular Tidy Pro for each service, visit after visit.",
     },
     {
       title: "Photo-Verified",
@@ -113,7 +113,7 @@ export const carDetailingConfig: ServiceLandingConfig = {
     },
     {
       q: "Who washes my car?",
-      a: "Background-checked Tidy Pros. The same Pro for each service, every visit.",
+      a: "Background-checked Tidy Pros. A regular Pro for each service, visit after visit.",
     },
     {
       q: "What about oversized or commercial vehicles?",

@@ -195,7 +195,7 @@ export default function FoundingHeroV3(p: Props) {
       <section className="ff-team" data-reveal aria-labelledby="ff-team-title">
         <div className="ff-team-head">
           <p className="fh4-kick">{es ? "EL EQUIPO PROPIO DE TU HOGAR" : "YOUR HOME'S OWN TEAM"}</p>
-          <h2 id="ff-team-title" className="fh4-h">{es ? <>El mismo Pro.<br /><span>En cada visita.</span></> : <>Same Pro.<br /><span>Every visit.</span></>}</h2>
+          <h2 id="ff-team-title" className="fh4-h">{es ? <>Tu Pro habitual.<br /><span>Visita tras visita.</span></> : <>Your regular Pro.<br /><span>Visit after visit.</span></>}</h2>
         </div>
         <div className="ff-team-strip">
           {([[teamHouse, es ? "CASA" : "HOUSE", es ? "Pro de Tidy limpiando una casa" : "Tidy Pro cleaning a home"], [teamLawn, es ? "GRAMA" : "LAWN", es ? "Pro de Tidy cuidando la grama" : "Tidy Pro caring for a lawn"], [teamCar, es ? "CARRO" : "CAR", es ? "Pro de Tidy lavando un carro" : "Tidy Pro washing a car"]] as const).map(([src, label, alt], i) => (

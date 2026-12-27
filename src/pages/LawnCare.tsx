@@ -20,7 +20,7 @@ const config: ServiceLandingConfig = {
   subhead:
     "Reliable lawn care, done right every time. Mow, edge, blow.",
   intentConfirm:
-    "The same Tidy Pro for each service, every visit. Locked monthly price. Cancel anytime.",
+    "A regular Tidy Pro for each service, visit after visit. Locked monthly price. Cancel anytime.",
   systemBridge:
     "Tidy isn't just lawn — it's a system for your entire home.",
   ctaPrimaryLabel: "Book my Tidy",
@@ -28,7 +28,7 @@ const config: ServiceLandingConfig = {
   priceAnchor: "From $45 a month",
   stickyLabel: "Lawn Care · from $45 a month",
   savingsCallout:
-    "Most Pinecrest lawn pros charge **$40–$60 per visit** and re-quote you later. Tidy is **from $45 a month** flat, with the same Tidy Pro for each service, every visit, and no surprise invoices.",
+    "Most Pinecrest lawn pros charge **$40–$60 per visit** and re-quote you later. Tidy is **from $45 a month** flat, with a regular Tidy Pro for each service, visit after visit, and no surprise invoices.",
   heroImage: heroDesktopAsset.url,
   heroImageWebp: heroDesktopWebp.url,
   heroImageMobile: heroMobileAsset.url,
@@ -88,8 +88,8 @@ const config: ServiceLandingConfig = {
 
   trustCards: [
     {
-      title: "Same Tidy Pro",
-      body: "The same Tidy Pro for each service, every visit.",
+      title: "Your regular Tidy Pro",
+      body: "A regular Tidy Pro for each service, visit after visit.",
     },
     {
       title: "Photo-Verified",
@@ -120,7 +120,7 @@ const config: ServiceLandingConfig = {
     },
     {
       q: "Who does the work?",
-      a: "Background-checked Tidy Pros. The same Pro for each service, every visit.",
+      a: "Background-checked Tidy Pros. A regular Pro for each service, visit after visit.",
     },
     {
       q: "What if it rains?",
@@ -139,7 +139,7 @@ const config: ServiceLandingConfig = {
   seo: {
     title: "Lawn Care in Pinecrest, Kendall & Kendall West | Tidy Home Concierge",
     description:
-      "Lawn care in Pinecrest and Kendall (33156, 33183, 33186). Mow, edge, blow. Plans from $45 a month. The same Tidy Pro for each service, every visit. No contracts. Book in about 2 minutes.",
+      "Lawn care in Pinecrest and Kendall (33156, 33183, 33186). Mow, edge, blow. Plans from $45 a month. A regular Tidy Pro for each service, visit after visit. No contracts. Book in about 2 minutes.",
     canonical: "https://jointidy.co/lawn-care",
     priceRange: "$45–$324",
     service: {

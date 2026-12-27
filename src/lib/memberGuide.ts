@@ -26,7 +26,7 @@ export const MEMBER_GUIDE = [
     "en": {
       "heading": "YOUR SCHEDULE",
       "items": [
-        "Same day, same arrival window, same Pro every visit.",
+        "Same day, same arrival window, your regular Pro.",
         "Cleaning windows: 8–10 AM, 11 AM–1 PM or 2–4 PM. Estate homes take the morning and midday windows.",
         "The night before, you get a text with your Pro's photo and name. On the day, you get an \"on the way\" text."
       ]
@@ -34,7 +34,7 @@ export const MEMBER_GUIDE = [
     "es": {
       "heading": "TU HORARIO",
       "items": [
-        "El mismo día, la misma ventana de llegada y el mismo Pro en cada visita.",
+        "El mismo día, la misma ventana de llegada y tu Pro habitual, visita tras visita.",
         "Ventanas de limpieza: 8–10 AM, 11 AM–1 PM o 2–4 PM. Las casas Estate usan las ventanas de la mañana y del mediodía.",
         "La noche anterior recibes un texto con la foto y el nombre de tu Pro. Ese día recibes un texto de \"en camino\"."
       ]

@@ -11,7 +11,7 @@ describe("Tidy Pro naming in stored member emails", () => {
     expect(out).toContain("<p>Your Pro arrives in uniform.</p>");
   });
   it("uses Pro de Tidy in Spanish", () => {
-    expect(memberNaming(page("<p>Confirmaremos tu Pro y tu día. El mismo Pro en cada visita.</p>", "es"))).toContain("tu Pro de Tidy y tu día. El mismo Pro en cada visita.");
+    expect(memberNaming(page("<p>Confirmaremos tu Pro y tu día. Tu Pro habitual.</p>", "es"))).toContain("tu Pro de Tidy y tu día. Tu Pro habitual.");
   });
   it("retires vetted, crew and professional, and keeps merge fields", () => {
     const out = memberNaming(page("<h2>Same Crew</h2><p>Every Tidy Pro is background-checked and vetted. {{ params.pro_name }}</p><p>A background-checked professional shows up.</p>"));

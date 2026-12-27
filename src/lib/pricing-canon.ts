@@ -421,7 +421,7 @@ export const TRUST_CLAIMS = [
   'Background-Checked Tidy Pros',
   'Photo Report After Every Visit',
   'Cancel Anytime',
-  'Same Tidy Pro Every Visit',
+  'Your Regular Tidy Pro',
   'Serving Pinecrest, Kendall & Kendall West',
 ] as const;
 

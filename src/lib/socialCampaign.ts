@@ -180,15 +180,15 @@ export const NEXTDOOR_POSTS: CampaignPost[] = [
     post_number: 1,
     title: "Founding neighbors in Pinecrest",
     zip: "33156",
-    en: `Hi ${N["33156"]} — we're Tidy, and we're open here.\n\nCleaning, lawn and mobile car care on one plan. The same Pro for each service, every visit. One flat price per visit. Cancel anytime.\n\nWe're taking 25 founding homes in ${N["33156"]}. Founding neighbors lock their rate for life and get one free premium add-on on the first visit.\n\nQuestions welcome — I read every comment.\n\n— Justin Lewis · Founder`,
-    es: `Hola ${N["33156"]} — somos Tidy y ya estamos abiertos aquí.\n\nLimpieza, grama y cuidado del carro a domicilio en un solo plan. El mismo Pro en cada visita. Un precio fijo por visita. Cancela cuando quieras.\n\nEstamos tomando 25 hogares fundadores en ${N["33156"]}. Los vecinos fundadores fijan su precio de por vida y reciben un servicio premium gratis en la primera visita.\n\nPregunta lo que quieras — leo cada comentario.\n\n— Justin Lewis · Fundador`,
+    en: `Hi ${N["33156"]} — we're Tidy, and we're open here.\n\nCleaning, lawn and mobile car care on one plan. A regular Pro for each service, visit after visit. One flat price per visit. Cancel anytime.\n\nWe're taking 25 founding homes in ${N["33156"]}. Founding neighbors lock their rate for life and get one free premium add-on on the first visit.\n\nQuestions welcome — I read every comment.\n\n— Justin Lewis · Founder`,
+    es: `Hola ${N["33156"]} — somos Tidy y ya estamos abiertos aquí.\n\nLimpieza, grama y cuidado del carro a domicilio en un solo plan. Tu Pro habitual. Un precio fijo por visita. Cancela cuando quieras.\n\nEstamos tomando 25 hogares fundadores en ${N["33156"]}. Los vecinos fundadores fijan su precio de por vida y reciben un servicio premium gratis en la primera visita.\n\nPregunta lo que quieras — leo cada comentario.\n\n— Justin Lewis · Fundador`,
   },
   {
     post_number: 2,
     title: "A consistent pro for each service",
     zip: "33156",
-    en: `The same Pro for each service, every visit.\n\nEvery Tidy Pro is background-checked and covered by insurance, and each specialist learns the details that matter for their service.`,
-    es: `El mismo Pro, en cada visita.\n\nCada Pro de Tidy pasa verificación de antecedentes y está cubierto por seguro, y siempre te toca el mismo — aprende el código del portón, el nombre del perro y cuál cuarto importa más.`,
+    en: `A regular Pro for each service, visit after visit.\n\nEvery Tidy Pro is background-checked and covered by insurance, and each specialist learns the details that matter for their service.`,
+    es: `Tu Pro habitual, visita tras visita.\n\nCada Pro de Tidy pasa verificación de antecedentes y está cubierto por seguro, y siempre te toca el mismo — aprende el código del portón, el nombre del perro y cuál cuarto importa más.`,
   },
   {
     post_number: 3,
@@ -215,7 +215,7 @@ export const NEXTDOOR_POSTS: CampaignPost[] = [
     post_number: 6,
     title: "25 founding homes per ZIP",
     zip: "33156",
-    en: `We cap founding pricing at 25 homes per ZIP, on purpose.\n\nSmall route, same Pros, no scrambling. It's the only way the same Pro keeps showing up at the same houses.\n\nFounding neighbors in ${N["33156"]}: your rate is locked for life.`,
+    en: `We cap founding pricing at 25 homes per ZIP, on purpose.\n\nSmall route, regular Pros, no scrambling. It's the only way your regular Pro keeps showing up at the same houses.\n\nFounding neighbors in ${N["33156"]}: your rate is locked for life.`,
     es: `Limitamos el precio fundador a 25 hogares por código postal, a propósito.\n\nRuta pequeña, los mismos Pros, sin carreras. Es la única forma de que el mismo equipo siga llegando a las mismas casas.\n\nVecinos fundadores en ${N["33156"]}: su precio queda fijo de por vida.`,
   },
 ];
@@ -234,7 +234,7 @@ export const META_POSTS: CampaignPost[] = [
     post_number: 2,
     title: "Cleaning from $139",
     zip: "33183",
-    en: `House cleaning from $139 a month for a size 1 home.\n\nKitchen, baths, floors, dusting. Same Pro every time.`,
+    en: `House cleaning from $139 a month for a size 1 home.\n\nKitchen, baths, floors, dusting. Your regular Pro, visit after visit.`,
     es: `Limpieza de casa desde $139 al mes para un hogar tamaño 1.\n\nCocina, baños, pisos y polvo. El mismo equipo siempre.`,
   },
   {
@@ -255,7 +255,7 @@ export const META_POSTS: CampaignPost[] = [
     post_number: 5,
     title: "One plan, three services",
     zip: "33183",
-    en: `Three services. One plan. One bill. The same Pro for each service, every visit.`,
+    en: `Three services. One plan. One bill. A regular Pro for each service, visit after visit.`,
     es: `Tres servicios. Un plan. Una factura. Un equipo que conoce tu casa.`,
   },
   {
@@ -269,7 +269,7 @@ export const META_POSTS: CampaignPost[] = [
     post_number: 7,
     title: "25 homes per ZIP",
     zip: "33156",
-    en: `Founding pricing is capped at 25 homes in ${N["33156"]}.\n\nSmall route, same Pros, nothing rushed.`,
+    en: `Founding pricing is capped at 25 homes in ${N["33156"]}.\n\nSmall route, regular Pros, nothing rushed.`,
     es: `El precio fundador está limitado a 25 hogares en ${N["33156"]}.\n\nRuta pequeña, los mismos Pros, nada apurado.`,
   },
   {
@@ -304,8 +304,8 @@ export const META_POSTS: CampaignPost[] = [
     post_number: 12,
     title: "Background-checked Pros",
     zip: "33186",
-    en: `Every Tidy Pro is background-checked and covered by insurance — and it's the same Pro every visit.`,
-    es: `Cada Pro de Tidy pasa verificación de antecedentes y está cubierto por seguro — y es el mismo Pro en cada visita.`,
+    en: `Every Tidy Pro is background-checked and covered by insurance — and it's your regular Pro, visit after visit.`,
+    es: `Cada Pro de Tidy pasa verificación de antecedentes y está cubierto por seguro — y es tu Pro habitual, visita tras visita.`,
   },
   {
     post_number: 13,
@@ -344,9 +344,9 @@ export const META_POSTS: CampaignPost[] = [
   },
   {
     post_number: 18,
-    title: "Same Pro",
+    title: "Your regular Pro",
     zip: "33186",
-    en: `You shouldn't have to re-explain your own house every two weeks. Same Pro, every visit.`,
+    en: `You shouldn't have to re-explain your own house every two weeks. Your regular Pro, visit after visit.`,
     es: `No deberías tener que explicar tu casa otra vez cada dos semanas. El mismo equipo, cada visita.`,
   },
   {
@@ -381,7 +381,7 @@ export const META_POSTS: CampaignPost[] = [
     post_number: 23,
     title: "Big lots too",
     zip: "33183",
-    en: `Bigger lot: $65 or $99 a month at the monthly plan, depending on mowable turf. Same Pro, same day of the week.`,
+    en: `Bigger lot: $65 or $99 a month at the monthly plan, depending on mowable turf. Your regular Pro, same day of the week.`,
     es: `Terreno más grande: $65 o $99 al mes en el plan mensual, según la grama a cortar. El mismo equipo, el mismo día de la semana.`,
   },
   {
@@ -436,9 +436,9 @@ export const META_POSTS: CampaignPost[] = [
   // ── Moved off Nextdoor (its cadence is one post every two weeks) ───────────
   {
     post_number: 31,
-    title: "House cleaning, same Pro",
+    title: "House cleaning, your regular Pro",
     zip: "33183",
-    en: `House cleaning in ${N["33183"]}, from $139 a month for a size 1 home.\n\nKitchen, baths, floors and dusting. Same Pro every visit, so nobody has to be shown where anything goes twice.\n\n48-hour guarantee.`,
+    en: `House cleaning in ${N["33183"]}, from $139 a month for a size 1 home.\n\nKitchen, baths, floors and dusting. Your regular Pro, so nobody has to be shown where anything goes twice.\n\n48-hour guarantee.`,
     es: `Limpieza de casa en ${N["33183"]}, desde $139 al mes para un hogar tamaño 1.\n\nCocina, baños, pisos y polvo. El mismo equipo en cada visita, así nadie tiene que explicar dos veces dónde va cada cosa.\n\nGarantía de 48 horas.`,
   },
   {

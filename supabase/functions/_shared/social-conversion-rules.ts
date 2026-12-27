@@ -32,8 +32,8 @@ const tags = (c: string) => c.match(/#[\p{L}\d_]+/gu) ?? [];
 /** "Tidy Pro" (ES "Pro de Tidy") on first mention; a bare "Pro" may only follow it. */
 export function proNamedFirst(text: string): boolean {
   const first = /\bPros?\b/.exec(text); if (!first) return true;
-  const before = text.slice(Math.max(0, first.index - 5), first.index), after = text.slice(first.index + first[0].length, first.index + first[0].length + 8);
-  return /Tidy $/.test(before) || /^ de Tidy/.test(after);
+  const before = text.slice(Math.max(0, first.index - 5), first.index), after = text.slice(first.index + first[0].length, first.index + first[0].length + 17);
+  return /Tidy $/.test(before) || /^ (habitual )?de Tidy/.test(after);
 }
 
 /**

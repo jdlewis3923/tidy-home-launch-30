@@ -23,7 +23,7 @@ const foundingCards = [
   {
     Icon: Camera,
     title: "Built on Accountability",
-    desc: "The same Tidy Pro for each service, every visit — with photo verification submitted after the service.",
+    desc: "A regular Tidy Pro for each service, visit after visit — with photo verification submitted after the service.",
   },
   {
     Icon: ShieldCheck,

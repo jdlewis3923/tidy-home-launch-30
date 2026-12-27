@@ -7,7 +7,7 @@ export const DEFAULT_TRUST_ITEMS: TrustItem[] = [
   ["Background-checked Tidy Pros", "Pros de Tidy con verificación de antecedentes"],
   ["Tidy is licensed and insured", "Tidy tiene licencia y seguro"],
   ["48-hour service guarantee, in writing", "Garantía de servicio de 48 horas, por escrito"],
-  ["Same Tidy Pro every visit", "El mismo Pro de Tidy en cada visita"],
+  ["Your regular Tidy Pro", "Tu Pro habitual de Tidy"],
   ["Book free, no card", "Reserva gratis, sin tarjeta"],
 ].map(([label_en, label_es], i) => ({ id: `default-${i}`, label_en, label_es, sort_order: (i + 1) * 10, is_active: true }));
 

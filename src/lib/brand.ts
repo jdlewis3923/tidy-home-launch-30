@@ -68,7 +68,7 @@ export const POLICY_PAGE = {
       p: [
         WHO_COMES.a,
         { en: "Your Pro arrives in a Tidy uniform vest with a Tidy ID badge, follows the Tidy checklist for your service, and files a photo-verified Visit Report with before and after photos.", es: "Tu Pro llega con el chaleco de uniforme Tidy y su credencial Tidy, sigue la lista de verificación Tidy de tu servicio y entrega un Reporte de Visita con fotos del antes y el después." },
-        { en: "You get the same Pro for each service, every visit. If your Pro is ever out, we tell you who is covering before the visit.", es: "Tienes el mismo Pro para cada servicio, en cada visita. Si tu Pro no puede ir, te avisamos quién lo cubre antes de la visita." },
+        { en: "We assign a regular Pro to each service and prioritize the same person on future visits, so they get to know your home, lawn or car. If your regular Pro is unavailable, Customer Care will work with you to arrange a qualified alternate or another date. Your saved preferences travel with the service.", es: "Asignamos un Pro habitual a cada servicio y damos prioridad a la misma persona en tus próximas visitas, para que conozca tu casa, grama o carro. Si tu Pro habitual no está disponible, Customer Care coordinará contigo otro Pro calificado u otra fecha. Tus preferencias guardadas se conservan." },
       ],
     },
   ] as { id: string; h: Copy; p: Copy[] }[],

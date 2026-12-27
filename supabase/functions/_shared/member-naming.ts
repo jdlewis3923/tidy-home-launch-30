@@ -11,9 +11,9 @@ export function memberNaming(html: string): string {
   let inBody = false, skip = false, named = false;
   const words = (text: string) => text
     .replace(/background-checked and vetted/gi, 'background-checked')
-    .replace(/same vetted person each time, in uniform/gi, 'same Tidy Pro every visit, in uniform')
+    .replace(/same vetted person each time, in uniform/gi, 'a regular Tidy Pro, in uniform')
     .replace(/\b([Aa]) background-checked professional\b/g, '$1 background-checked Tidy Pro')
-    .replace(/\bSame [Cc]rew\b/g, 'Same Tidy Pro')
+    .replace(/\bSame [Cc]rew\b/g, 'Your regular Tidy Pro')
     .replace(/\b([Yy])our same pro\b/g, '$1our same Pro')
     .replace(/\b([Tt])u profesional\b/g, '$1u Pro')
     .replace(/\b([Cc])ada Tidy Pro\b/g, '$1ada Pro de Tidy');

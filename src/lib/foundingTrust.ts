@@ -138,7 +138,7 @@ export const SERVICE_CARD = {
   bullets: {
     cleaning: [
       { en: "Kitchen, baths, floors, dusting, baseboards and blinds", es: "Cocina, baños, pisos, polvo, zócalos y persianas" },
-      { en: "Same Tidy Pro, same written checklist", es: "El mismo Pro de Tidy, la misma lista escrita" },
+      { en: "Your regular Tidy Pro, same written checklist", es: "Tu Pro habitual de Tidy, la misma lista escrita" },
       { en: "Photo report after every visit", es: "Reporte con fotos después de cada visita" },
     ],
     lawn: [

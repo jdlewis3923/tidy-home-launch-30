@@ -45,8 +45,8 @@ describe("curated twice-daily post rules", () => {
     expect(validateConversion([fb({ caption: `Book your car care today.\n\n${convLink("facebook", "pm")}` })]).join()).toContain("car care");
   });
   it("Tidy Pro on first mention, your Pro afterwards", () => {
-    expect(proNamedFirst("The same Tidy Pro every visit. Your Pro learns your home.")).toBe(true);
-    expect(proNamedFirst("El mismo Pro de Tidy. Tu Pro conoce tu casa.")).toBe(true);
+    expect(proNamedFirst("Your regular Tidy Pro. Your Pro learns your home.")).toBe(true);
+    expect(proNamedFirst("Tu Pro habitual de Tidy. Tu Pro conoce tu casa.")).toBe(true);
     expect(proNamedFirst("Your Pro arrives on time.")).toBe(false);
   });
   it("no two posts in a row on a channel share a layout, including the post already on the calendar", () => {

@@ -63,7 +63,7 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
       <span><ShieldCheck aria-hidden="true" />{L("Background-checked Pros", "Pros con antecedentes verificados")}</span>
       <span><Check aria-hidden="true" />{L("Licensed & insured", "Con licencia y asegurados")}</span>
       <span><Clock3 aria-hidden="true" />{L("48-hour written guarantee", "Garantía escrita de 48 horas")}</span>
-      <span><UserRound aria-hidden="true" />{L("Same Pro every visit", "El mismo Pro en cada visita")}</span>
+      <span><UserRound aria-hidden="true" />{L("Your regular Pro", "Tu Pro habitual")}</span>
       <span><Lock aria-hidden="true" />{L("No card to book", "Sin tarjeta para reservar")}</span>
     </div>
 
@@ -136,11 +136,11 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
       <section className="fb-team" aria-labelledby="fb-team">
         <div className="fb-team-copy">
           <p className="fb-eyebrow sky">{L("Your home's own team", "El equipo propio de tu hogar")}</p>
-          <h2 id="fb-team" className="fb-h light">{L("Same Pro.", "El mismo Pro.")}<br /><span>{L("Every visit.", "En cada visita.")}</span></h2>
+          <h2 id="fb-team" className="fb-h light">{L("Your regular Pro.", "Tu Pro habitual.")}<br /><span>{L("Visit after visit.", "Visita tras visita.")}</span></h2>
           <p className="fb-p light">{L("A familiar professional for each service, backed by Tidy Customer Care.", "Un profesional conocido para cada servicio, respaldado por Tidy Customer Care.")}</p>
           <div className="fb-feats">
             <div><ShieldCheck aria-hidden="true" /><b>{L("Background-checked", "Antecedentes verificados")}</b><small>{L("Trained, uniformed Pros", "Pros entrenados y uniformados")}</small></div>
-            <div><UserRound aria-hidden="true" /><b>{L("Same Tidy Pro", "El mismo Pro de Tidy")}</b><small>{L("Per service, each visit", "Por servicio, cada visita")}</small></div>
+            <div><UserRound aria-hidden="true" /><b>{L("Your regular Tidy Pro", "Tu Pro habitual de Tidy")}</b><small>{L("Per service, visit after visit", "Por servicio, visita tras visita")}</small></div>
             <div><Camera aria-hidden="true" /><b>{L("Photo reports", "Reportes con fotos")}</b><small>{L("After completed visits", "Después de cada visita")}</small></div>
             <div><Lock aria-hidden="true" /><b>{L("$1M liability coverage", "Cobertura de $1M")}</b><small>{L("Licensed & insured", "Con licencia y asegurados")}</small></div>
           </div>

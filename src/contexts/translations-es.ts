@@ -13,7 +13,7 @@ const translations: Record<string, string> = {
   "Tidy is built for ongoing upkeep. Weekly cleaning plans include a deeper clean every 13th week. Extra detail work, like inside the oven or fridge, interior windows and baseboards, can be added to any visit. One-time deep cleans, move-in or move-out, and post-construction cleaning aren't offered.": "Tidy está pensado para el mantenimiento continuo. Los planes semanales de limpieza incluyen una limpieza más profunda cada 13 semanas. Puedes añadir detalles como el interior del horno o refrigerador, ventanas interiores y zócalos a cualquier visita. No ofrecemos limpiezas profundas únicas, de mudanza ni después de obras.",
   "Yes. Extras like inside the oven or fridge, bed edge reset and interior conditioning can be added through your dashboard.": "Sí. Puedes añadir el interior del horno o refrigerador, redefinición de bordes de grama y acondicionamiento interior desde tu panel.",
   "Tap 'Something wasn't right' in your dashboard within 48 hours and we'll come back and fix it, free.": "Toca 'Algo no quedó bien' en tu panel dentro de 48 horas y regresamos a corregirlo, gratis.",
-  "House cleaning in Pinecrest and Kendall (33156, 33183, 33186). One flat price per visit from $139. The same Tidy Pro for each service, every visit. No contracts. Surface-safe on stone and hardwood. Book in about 2 minutes.": "Limpieza del hogar en Pinecrest y Kendall (33156, 33183, 33186). Precio por visita desde $139. El mismo Pro de Tidy por servicio. Sin contratos. Seguro para piedra y madera. Reserva en unos 2 minutos.",
+  "House cleaning in Pinecrest and Kendall (33156, 33183, 33186). One flat price per visit from $139. A regular Tidy Pro for each service, visit after visit. No contracts. Surface-safe on stone and hardwood. Book in about 2 minutes.": "Limpieza del hogar en Pinecrest y Kendall (33156, 33183, 33186). Precio por visita desde $139. Tu Pro habitual de Tidy por servicio. Sin contratos. Seguro para piedra y madera. Reserva en unos 2 minutos.",
 
   "Cleaning uses interior square footage: up to 1,400, 2,200, 3,200, 4,800 or 7,000 sq ft, with bathroom limits. Above 7,000 needs a walkthrough. Lawn uses grass only: up to 3,000, 7,000 or 12,000 sq ft. Car Care uses your vehicle size.": "Limpieza usa los pies cuadrados interiores: hasta 1,400, 2,200, 3,200, 4,800 o 7,000, con límites de baños. Más de 7,000 requiere una visita para cotizar. Grama cuenta solo la grama: hasta 3,000, 7,000 o 12,000 pies². Cuidado del carro usa el tamaño del vehículo.",
   "We verify cleaning and lawn size before conversion. A larger size needs your approval before paying. A smaller size lowers the price; we tell you. Your founding rate card stays locked.": "Verificamos el tamaño de limpieza y grama antes de activar el pago. Un tamaño mayor necesita tu aprobación antes de pagar. Si es menor, bajamos el precio y te avisamos. Tu tarifa de fundador sigue fija.",
@@ -29,7 +29,7 @@ const translations: Record<string, string> = {
   "max 3.5 baths": "máximo 3.5 baños",
   "Size 1 up to 1,400 sq ft; Size 2 up to 2,200; Size 3 up to 3,200; Estate up to 4,800; Estate Plus up to 7,000. Above 7,000: walkthrough quote.": "Tamaño 1 hasta 1,400 pies²; Tamaño 2 hasta 2,200; Tamaño 3 hasta 3,200; Residencia hasta 4,800; Residencia Plus hasta 7,000. Más de 7,000: visita para cotizar.",
   "Square footage sets your cleaning size: Size 1 $139, Size 2 $189, Size 3 $279, Estate $425, Estate Plus $595 on the monthly plan. Every 2 weeks and weekly plans are one flat monthly price that covers every visit, all year. Prepay a year and save 10%. More bathrooms than your band's limit moves the home up one size. Above 7,000 sq ft needs a walkthrough quote.": "Los pies cuadrados determinan el tamaño: Tamaño 1 $139, Tamaño 2 $189, Tamaño 3 $279, Residencia $425, Residencia Plus $595 en el plan mensual. Los planes cada 2 semanas y semanales tienen un precio mensual fijo que cubre todas las visitas del año. Prepaga un año y ahorra 10%. Si tienes más baños de los permitidos, sube un tamaño. Más de 7,000 pies² requiere una visita para cotizar.",
-  "Same Tidy Pro, rescheduled within 48 hours.": "Mismo Pro, reprogramado dentro de 48 horas.",
+  "Your Tidy Pro, rescheduled within 48 hours.": "Tu Pro de Tidy, reprogramado dentro de 48 horas.",
   "Your free add-ons": "Tus extras gratis",
   "You have 1 free add-on this month. Pick one.": "Tienes 1 extra gratis este mes. Elige uno.",
   "You have 2 free add-ons this month. Pick them.": "Tienes 2 extras gratis este mes. Elígelos.",
@@ -163,13 +163,13 @@ const translations: Record<string, string> = {
   "A confirmation email is on its way.": "Te enviamos un correo de confirmación.",
   "Founding member benefits": "Beneficios de miembro fundador",
   "Your price never rises": "Tu precio nunca sube",
-  "The same Pro for each service, every visit": "El mismo Pro para cada servicio, en cada visita",
+  "A regular Pro for each service, visit after visit": "Un Pro habitual para cada servicio, visita tras visita",
   "Free premium add-on on visit one": "Servicio adicional premium gratis en la primera visita",
   "Plans from $45 a month.": "Planes desde $45 al mes.",
   "a month": "al mes",
   "Scan": "Escanea",
   "Any weekday or Saturday, mornings or afternoons.": "Cualquier día entre semana o sábado, por la mañana o por la tarde.",
-  "The same background-checked Tidy Pro for each service, every visit.": "El mismo Pro de Tidy con verificación de antecedentes para cada servicio, en cada visita.",
+  "A regular background-checked Tidy Pro for each service, visit after visit.": "Un Pro habitual de Tidy con verificación de antecedentes para cada servicio, visita tras visita.",
   "Licensed & Insured": "Con licencia y seguro",
   "48-hour service guarantee": "Garantía de servicio de 48 horas",
   "Cancel anytime. No contracts.": "Cancela cuando quieras. Sin contratos.",
@@ -279,7 +279,7 @@ const translations: Record<string, string> = {
   // Announcement ticker
   "Background-Checked": "Antecedentes Verificados",
   "Background-Checked Tidy Pros": "Pros de Tidy con verificación de antecedentes",
-  "Same Tidy Pro Every Time": "El Mismo Pro de Tidy Cada Visita",
+  "Your Regular Tidy Pro": "Tu Pro Habitual de Tidy",
   // 48-hour guarantee (2026-10)
   "The 48-hour guarantee": "La garantía de 48 horas",
   "48-hour guarantee": "Garantía de 48 horas",
@@ -365,7 +365,7 @@ const translations: Record<string, string> = {
   "Your house, your lawn and your car on one membership. One flat monthly price.": "Tu casa, tu grama y tu carro en una sola membresía. Un precio mensual fijo.",
   "Priority list": "Lista prioritaria",
   "We confirm your day and your Pro": "Confirmamos tu día y tu Pro",
-  "Same person every visit. Background-checked and insured.": "La misma persona en cada visita. Antecedentes verificados y con seguro.",
+  "Your regular Pro, visit after visit. Background-checked and insured.": "Tu Pro habitual, visita tras visita. Antecedentes verificados y con seguro.",
   "That's it": "Eso es todo",
   "Photo-verified every visit. Not right? Tell us within 48 hours and we'll come back and fix it, free.": "Foto verificada en cada visita. ¿No quedó bien? Avísanos dentro de 48 horas y regresamos a corregirlo, gratis.",
   "Our 48-hour guarantee": "Nuestra garantía de 48 horas",
@@ -610,12 +610,12 @@ const translations: Record<string, string> = {
   "Pick your plan": "Elige tu plan",
   "Pick your plan and size. Lock your price.": "Elige tu plan y tamaño. Asegura tu precio.",
   "We show up": "Llegamos",
-  "Same Tidy Pro every visit. ETA reminder 30 min before.": "El mismo Pro de Tidy cada visita. Aviso de llegada 30 min antes.",
+  "Your regular Tidy Pro. ETA reminder 30 min before.": "Tu Pro habitual de Tidy. Aviso de llegada 30 min antes.",
   "Set it and forget it": "Configúralo y olvídate",
   "Pause, skip, or cancel anytime from your dashboard.": "Pausa, omite o cancela cuando quieras desde tu panel.",
-  "Same Tidy Pro": "El Mismo Pro de Tidy",
-  "Your same Tidy Pro every visit, not a rotating marketplace roster.":
-    "Tu mismo Pro en cada visita, no profesionales rotativos de la app.",
+  "Your regular Tidy Pro": "Tu Pro habitual de Tidy",
+  "Your regular Tidy Pro, not a rotating marketplace roster.":
+    "Tu Pro habitual de Tidy, no profesionales rotativos de una app.",
   "Photo-Verified": "Verificado con Fotos",
   "Before-and-after photos from every visit, sent to your phone.":
     "Fotos antes y después de cada visita, enviadas a tu teléfono.",
@@ -625,7 +625,7 @@ const translations: Record<string, string> = {
     "Cada Pro de Tidy tiene sus antecedentes revisados a través de Checkr antes de su primera visita.",
 
   "Questions, answered.": "Respuestas a tus preguntas.",
-  "About 2 minutes to sign up. Same Tidy Pro. Locked price.": "Inscripción en unos 2 minutos. El mismo Pro de Tidy. Precio fijo.",
+  "About 2 minutes to sign up. Same Tidy Pro. Locked price.": "Inscripción en unos 2 minutos. Tu Pro habitual de Tidy. Precio fijo.",
   "About 2 minutes to sign up. Locked price. Cancel anytime.": "Inscripción en unos 2 minutos. Precio fijo. Cancela cuando quieras.",
   "No contracts. Cancel anytime.": "Sin contratos. Cancela cuando quieras.",
   "Free monthly add-on": "Servicio adicional gratis al mes",
@@ -637,7 +637,6 @@ const translations: Record<string, string> = {
   "Serving 3 ZIPs": "3 Códigos Postales",
 
   // Landing ticker
-  "Same Tidy Pro Every Visit": "El Mismo Pro de Tidy Cada Visita",
   "Locked Monthly Price": "Precio Mensual Fijo",
   "Photo Verified Visits": "Fotos Tras Cada Visita",
   "Serving 33156 · 33183 · 33186": "Sirviendo 33156 · 33183 · 33186",
@@ -683,7 +682,7 @@ const translations: Record<string, string> = {
   "You confirm your plan and add your card 48 hours before that visit. Nothing is charged until after your first visit.": "Confirmas tu plan y agregas tu tarjeta 48 horas antes de esa visita. No se cobra nada hasta después de tu primera visita.",
   "Booking a Founding Home is free and takes no card. Tidy Customer Care confirms your first visit day, and you confirm your plan and add your card 48 hours before that visit. Nothing is charged until after your first visit is completed. Founding Homes receive $50 off their first month; this discount does not combine with the referral discount in section 14, and only one $50 first-month discount applies per home. Founding rates are available until January 10, 2027, or until 25 homes in your ZIP code have booked, whichever comes first. If you don't love your first visit, tell us within 48 hours and that visit is free: it is not charged, or it is refunded in full to your original payment method.": "Reservar un Hogar Fundador es gratis y no requiere tarjeta. Tidy Customer Care confirma el día de tu primera visita, y tú confirmas tu plan y agregas tu tarjeta 48 horas antes de esa visita. No se cobra nada hasta después de completar tu primera visita. Los Hogares Fundadores reciben $50 de descuento en su primer mes; este descuento no se combina con el descuento por referido de la sección 14, y solo aplica un descuento de $50 en el primer mes por hogar. Las tarifas fundadoras están disponibles hasta el 10 de enero de 2027, o hasta que 25 hogares en tu código postal hayan reservado, lo que ocurra primero. Si no te encanta tu primera visita, avísanos dentro de 48 horas y esa visita es gratis: no se cobra, o se reembolsa por completo a tu método de pago original.",
   "A quick form to sign up. Same Tidy Pro. Locked price.":
-    "Un formulario rápido para inscribirte. El mismo Pro de Tidy. Precio fijo.",
+    "Un formulario rápido para inscribirte. Tu Pro habitual de Tidy. Precio fijo.",
   "Book in a couple of minutes": "Reserva en un par de minutos",
   "We serve Pinecrest (33156), Kendall (33183) and Kendall West (33186).": "Servimos Pinecrest (33156), Kendall (33183) y Kendall West (33186).",
   // Sticky bar labels
@@ -694,12 +693,12 @@ const translations: Record<string, string> = {
   // House Cleaning LP
   "House Cleaning in Pinecrest, Kendall & Kendall West": "Limpieza del hogar en Pinecrest, Kendall y Kendall West",
   "Same Tidy Pro. Locked rate. No contracts. Handle your home on autopilot.":
-    "El mismo Pro de Tidy. Tarifa fija. Sin contratos. Tu casa en piloto automático.",
+    "Tu Pro habitual de Tidy. Tarifa fija. Sin contratos. Tu casa en piloto automático.",
   "From $139 a month": "Desde $139 al mes",
-  "One-off cleanings in Pinecrest average **$180–$260**. Our plans start at **$139 a month** — with the same Tidy Pro every time.":
-    "Las limpiezas sueltas en Pinecrest cuestan en promedio **$180–$260**. Nuestros planes empiezan en **$139 al mes** — con el mismo Pro de Tidy cada vez.",
+  "One-off cleanings in Pinecrest average **$180–$260**. Our plans start at **$139 a month** — with a regular Tidy Pro, visit after visit.":
+    "Las limpiezas sueltas en Pinecrest cuestan en promedio **$180–$260**. Nuestros planes empiezan en **$139 al mes** — con tu Pro habitual de Tidy, visita tras visita.",
   // House Cleaning plans
-  "One visit per month, same Tidy Pro every time.": "Una visita al mes, el mismo Pro de Tidy siempre.",
+  "One visit per month, same Tidy Pro every time.": "Una visita al mes, tu Pro habitual de Tidy, visita tras visita.",
   "Two visits per month, priority scheduling.": "Dos visitas al mes, con prioridad en agendado.",
   "Weekly visits, dedicated Pro, quarterly deep-clean.":
     "Visitas semanales, Pro de Tidy dedicado, limpieza profunda trimestral.",
@@ -708,11 +707,10 @@ const translations: Record<string, string> = {
   "Vacuum + mop all floors": "Aspirar + trapear todos los pisos",
   "Interior windows": "Ventanas interiores",
   "Trash out": "Sacar la basura",
-  "Same Tidy Pro every visit": "El mismo Pro de Tidy cada visita",
 
   // House Cleaning testimonials
   "Kitchen and bathrooms look reset every time. Same Tidy Pro, same standard — feels effortless.":
-    "La cocina y los baños quedan como nuevos cada vez. El mismo Pro de Tidy, el mismo estándar — se siente sin esfuerzo.",
+    "La cocina y los baños quedan como nuevos cada vez. Tu Pro habitual de Tidy, el mismo estándar — se siente sin esfuerzo.",
   "I haven't touched a mop in months. Locked monthly price, no surprise bills.":
     "No toco un trapeador hace meses. Precio mensual fijo, sin facturas sorpresa.",
   "Booked in under a minute. Your Pro is on time, polite, and thorough.":
@@ -738,10 +736,10 @@ const translations: Record<string, string> = {
   // Lawn Care LP
   "Lawn Care in Pinecrest, Kendall & Kendall West": "Cuidado de la grama en Pinecrest, Kendall y Kendall West",
   "Mow, edge, blow. Same Tidy Pro. Locked price. Never surprise-billed.":
-    "Cortar, bordear, soplar. El mismo Pro de Tidy. Precio fijo. Sin facturas sorpresa.",
+    "Cortar, bordear, soplar. Tu Pro habitual de Tidy. Precio fijo. Sin facturas sorpresa.",
   "From $45 a month": "Desde $45 al mes",
   "Most Pinecrest lawn pros charge **$40–$60 per visit** and re-quote you later. Tidy is **from $45 a month** flat, same Tidy Pro, no surprise invoices.":
-    "La mayoría de los servicios de grama en Pinecrest cobran **$40–$60 por visita** y te re-cotizan después. Tidy es **desde $45 al mes**, precio fijo, el mismo Pro de Tidy, sin facturas sorpresa.",
+    "La mayoría de los servicios de grama en Pinecrest cobran **$40–$60 por visita** y te re-cotizan después. Tidy es **desde $45 al mes**, precio fijo, tu Pro habitual de Tidy, sin facturas sorpresa.",
   // Lawn Care plans
   "One visit per month.": "Una visita al mes.",
   "Two visits per month.": "Dos visitas al mes.",
@@ -863,8 +861,8 @@ const translations: Record<string, string> = {
     "Dos o más servicios — eliges 1 servicio adicional premium gratis cada mes",
   "Your choice from the add-on list, applied automatically at checkout":
     "Tú eliges de la lista de servicios adicionales, se aplica automáticamente al pagar",
-  "One subscription, one bill — the same Tidy Pro for each service, every visit":
-    "Una suscripción, una factura — el mismo Pro de Tidy para cada servicio, en cada visita",
+  "One subscription, one bill — a regular Tidy Pro for each service, visit after visit":
+    "Una suscripción, una factura — un Pro habitual de Tidy para cada servicio, visita tras visita",
   "Same locked price every month": "El mismo precio fijo cada mes",
   "Cancel or adjust anytime": "Cancela o ajusta cuando quieras",
   "Serving 33156 · 33183 · 33186 only": "Sirviendo solo 33156 · 33183 · 33186",
@@ -1130,8 +1128,8 @@ const translations: Record<string, string> = {
   "Built on Accountability": "Construido sobre la Responsabilidad",
   "Every visit gets photo verification after the service, and a named point of contact on every job.":
     "Cada visita recibe verificación con fotos después del servicio y un contacto asignado en cada trabajo.",
-  "The same Tidy Pro for each service, every visit — with photo verification submitted after the service.":
-    "El mismo Pro de Tidy para cada servicio, en cada visita — con verificación fotográfica enviada después del servicio.",
+  "A regular Tidy Pro for each service, visit after visit — with photo verification submitted after the service.":
+    "Un Pro habitual de Tidy para cada servicio, visita tras visita — con verificación fotográfica enviada después del servicio.",
   "Not happy? We make it right within 24 hours — re-service or credit, no questions asked.":
     "¿No quedaste satisfecho? Lo resolvemos dentro de 24 horas — repetimos el servicio o te damos un crédito, sin preguntas.",
   "FOUNDING MEMBERS": "MIEMBROS FUNDADORES",
@@ -1155,7 +1153,7 @@ const translations: Record<string, string> = {
   "Pick your day": "Elige tu día",
   "Choose the day and time that suits you.": "Elige el día y la hora que te convenga.",
   "Meet your Pro": "Conoce a tu Pro",
-  "The same background-checked Tidy Pro, every visit.": "El mismo Pro de Tidy con verificación de antecedentes, en cada visita.",
+  "Your regular background-checked Tidy Pro, visit after visit.": "Tu Pro habitual de Tidy con verificación de antecedentes, visita tras visita.",
   "First visit perfect or it's free": "Si no te encanta tu primera visita, es gratis",
   "Only 25 founding homes per ZIP": "Solo 25 casas fundadoras por código postal",
 
@@ -1224,14 +1222,14 @@ const translations: Record<string, string> = {
   // Service landing pages + bundle
   "Reliable lawn care, done right every time. Mow, edge, blow.":
     "Cuidado de la grama confiable, bien hecho siempre. Cortamos, bordeamos y soplamos.",
-  "Same Tidy Pro every visit. Locked monthly price. Cancel anytime.":
-    "El mismo Pro de Tidy en cada visita. Precio mensual fijo. Cancela cuando quieras.",
+  "Your regular Tidy Pro. Locked monthly price. Cancel anytime.":
+    "Tu Pro habitual de Tidy. Precio mensual fijo. Cancela cuando quieras.",
   "Tidy isn't just lawn — it's a system for your entire home.":
     "Tidy no es solo grama — es un sistema para todo tu hogar.",
   "Start lawn care": "Empezar cuidado de la grama",
   "Start your plan": "Empieza tu plan",
   "Lawn care in Pinecrest and Kendall (33156, 33183, 33186). Mow, edge, blow. Plans from $45 a month. Same Tidy Pro, no contracts. Book in about 2 minutes.":
-    "Cuidado de la grama en Pinecrest y Kendall (33156, 33183, 33186). Cortamos, bordeamos y soplamos. Planes desde $45 al mes. El mismo Pro de Tidy, sin contratos. Reserva en unos 2 minutos.",
+    "Cuidado de la grama en Pinecrest y Kendall (33156, 33183, 33186). Cortamos, bordeamos y soplamos. Planes desde $45 al mes. Tu Pro habitual de Tidy, sin contratos. Reserva en unos 2 minutos.",
   "Professional house cleaning, handled for you. Weekly, biweekly, or monthly.":
     "Limpieza profesional del hogar, resuelta por nosotros. Semanal, quincenal o mensual.",
   "Tidy isn't just cleaning — it's a system for your entire home.":
@@ -1249,8 +1247,8 @@ const translations: Record<string, string> = {
   "About 2 minutes · No contracts": "Unos 2 minutos · Sin contratos",
   "Locked price · No contracts · Cancel anytime · Pause or reschedule anytime":
     "Precio fijo · Sin contratos · Cancela cuando quieras · Pausa o reagenda cuando quieras",
-  "Set it once. We handle the rest — scheduling, reminders, the same Tidy Pro every visit.":
-    "Configúralo una vez. Nosotros nos encargamos del resto — programación, recordatorios y el mismo Pro de Tidy en cada visita.",
+  "Set it once. We handle the rest — scheduling, reminders, a regular Tidy Pro, visit after visit.":
+    "Configúralo una vez. Nosotros nos encargamos del resto — programación, recordatorios y tu Pro habitual de Tidy, visita tras visita.",
   "No contracts · Cancel, pause, or reschedule anytime": "Sin contratos · Cancela, pausa o reagenda cuando quieras",
   "Background-checked Tidy Pros": "Pros de Tidy con verificación de antecedentes",
   "Serving ": "Sirviendo ",
@@ -1281,15 +1279,15 @@ const translations: Record<string, string> = {
   "8. Satisfaction": "8. Satisfacción",
   "Notify us within 48 hours of any service issue.":
     "Notifícanos dentro de 48 horas sobre cualquier problema con el servicio.",
-  "The same Tidy Pro for each service, every visit.": "El mismo Pro de Tidy para cada servicio, en cada visita.",
-  "The same Tidy Pro for each service, every visit": "El mismo Pro de Tidy para cada servicio, en cada visita",
-  "The Same Tidy Pro for Each Service, Every Visit": "El Mismo Pro de Tidy para Cada Servicio, en Cada Visita",
-  "Choose a Tidy Pro for this service whenever possible. The same Pro for each service, every visit.":
-    "Elige un Pro de Tidy para este servicio cuando sea posible. El mismo Pro para cada servicio, en cada visita.",
-  "Set it once. We handle the rest — scheduling, reminders, the same Tidy Pro for each service, every visit.":
-    "Configúralo una vez. Nosotros nos encargamos del resto — programación, recordatorios y el mismo Pro de Tidy para cada servicio, en cada visita.",
-  "A quick form to sign up. The same Tidy Pro for each service, every visit. Locked price.":
-    "Un formulario rápido para inscribirte. El mismo Pro de Tidy para cada servicio, en cada visita. Precio fijo.",
+  "A regular Tidy Pro for each service, visit after visit.": "Un Pro habitual de Tidy para cada servicio, visita tras visita.",
+  "A regular Tidy Pro for each service, visit after visit": "Un Pro habitual de Tidy para cada servicio, visita tras visita",
+  "A Regular Tidy Pro for Each Service, Visit After Visit": "Un Pro Habitual de Tidy para Cada Servicio, Visita tras Visita",
+  "Choose a Tidy Pro for this service whenever possible. A regular Pro for each service, visit after visit.":
+    "Elige un Pro de Tidy para este servicio cuando sea posible. Un Pro habitual para cada servicio, visita tras visita.",
+  "Set it once. We handle the rest — scheduling, reminders, a regular Tidy Pro for each service, visit after visit.":
+    "Configúralo una vez. Nosotros nos encargamos del resto — programación, recordatorios y un Pro habitual de Tidy para cada servicio, visita tras visita.",
+  "A quick form to sign up. A regular Tidy Pro for each service, visit after visit. Locked price.":
+    "Un formulario rápido para inscribirte. Un Pro habitual de Tidy para cada servicio, visita tras visita. Precio fijo.",
   "9. SMS Communications": "9. Comunicaciones por SMS",
   "By checking the SMS consent box and providing your phone number, you expressly consent to receive recurring automated promotional and informational text messages from Tidy Home Concierge LLC, including service updates, appointment reminders, and exclusive offers, at the phone number provided. Message frequency varies.":
     "Al marcar la casilla de consentimiento de SMS y proporcionar tu número de teléfono, aceptas expresamente recibir mensajes de texto automatizados recurrentes, promocionales e informativos, de Tidy Home Concierge LLC, incluidos avisos de servicio, recordatorios de citas y ofertas exclusivas, al número proporcionado. La frecuencia de los mensajes varía.",
@@ -1479,8 +1477,8 @@ const translations: Record<string, string> = {
   "Locked founding rate": "Tarifa de fundador fija",
   "One free premium add-on": "Un servicio adicional premium gratis",
   "Three services. One plan.": "Tres servicios. Un solo plan.",
-  "Kitchen, baths, floors and dusting, same Tidy Pro every visit.":
-    "Cocina, baños, pisos y polvo, con el mismo Pro de Tidy en cada visita.",
+  "Kitchen, baths, floors and dusting, a regular Tidy Pro.":
+    "Cocina, baños, pisos y polvo, con tu Pro habitual de Tidy, visita tras visita.",
   "Mow, edge, line-trim and blow hard surfaces clear — clippings mulched back into the lawn.":
     "Cortamos, bordeamos, recortamos con hilo y despejamos las superficies duras — la grama cortada se tritura y queda en la grama.",
   "Hand wash, wheels, glass and interior wipe-down in your driveway.":
@@ -1568,9 +1566,9 @@ const translations: Record<string, string> = {
     "Camionetas elevadas, vans comerciales y vehículos de gran tamaño se cotizan individualmente.",
   "Locked price — never surprise-priced": "Precio fijo — nunca precios sorpresa",
   "Background-checked Tidy Pros. Same Pro every visit so your lawn stays consistent.":
-    "Pros de Tidy con verificación de antecedentes. El mismo Pro de Tidy en cada visita para que tu grama se mantenga igual.",
-  "Background-checked Tidy Pros. The same Pro every visit so they learn your vehicle.":
-    "Pros de Tidy con verificación de antecedentes. El mismo Pro en cada visita para que conozca tu carro.",
+    "Pros de Tidy con verificación de antecedentes. Tu Pro habitual de Tidy para que tu grama se mantenga igual.",
+  "Background-checked Tidy Pros. The a regular Pro, visit after visit so they learn your vehicle.":
+    "Pros de Tidy con verificación de antecedentes. Tu Pro habitual para que conozca tu carro.",
   "We couldn't save your details. Please try again, or call us at (786) 829-1141.":
     "No pudimos guardar tus datos. Inténtalo de nuevo o llámanos al (786) 829-1141.",
 
@@ -1690,7 +1688,7 @@ const translations: Record<string, string> = {
   "grass only, not the house or driveway. 4,001–7,500 sq ft adds $30 a visit. above 7,500 we quote by hand.":
     "solo la grama, no la casa ni la entrada. 4,001–7,500 pies² agrega $30 por visita. arriba de 7,500 lo cotizamos a mano.",
   "turf over 7,500 sq ft is quoted by hand": "más de 7,500 pies² de grama se cotiza a mano",
-  "Consistent interior care on a set schedule, by the same Tidy Pro every visit.": "Cuidado interior constante, con horario fijo y el mismo Pro de Tidy en cada visita.",
+  "Consistent interior care on a set schedule, by a regular Tidy Pro, visit after visit.": "Cuidado interior constante, con horario fijo y tu Pro habitual de Tidy, visita tras visita.",
   "Join the priority list": "Únete a la lista prioritaria",
   "Car Care · Priority list · coming soon": "Car Care · Lista prioritaria · próximamente",
   "Larger home or oversized lawn? We price it individually and send a written quote.": "¿Casa más grande o grama extensa? La cotizamos de forma individual y te enviamos una cotización por escrito.",

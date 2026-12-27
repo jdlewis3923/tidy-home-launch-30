@@ -186,7 +186,7 @@ const BundleInner = () => {
         </section>
 
         <section className="bn-trust" data-tm-rows>
-          {[[ES ? "Pros con verificación" : "Background-checked", ES ? "de antecedentes" : "Tidy Pros"], [ES ? "El mismo Pro" : "Same Pro for", ES ? "en cada servicio" : "each service"], [ES ? "Precio mensual" : "Locked monthly", ES ? "asegurado" : "price"], [ES ? "Cuidado seguro" : "Surface-safe", ES ? "de superficies" : "care"]].map(([x, y]) => <div key={x}><span className="bn-tcheck" aria-hidden="true"><Check /></span><p>{x}<br />{y}</p></div>)}
+          {[[ES ? "Pros con verificación" : "Background-checked", ES ? "de antecedentes" : "Tidy Pros"], [ES ? "Pro habitual" : "Regular Pro for", ES ? "en cada servicio" : "each service"], [ES ? "Precio mensual" : "Locked monthly", ES ? "asegurado" : "price"], [ES ? "Cuidado seguro" : "Surface-safe", ES ? "de superficies" : "care"]].map(([x, y]) => <div key={x}><span className="bn-tcheck" aria-hidden="true"><Check /></span><p>{x}<br />{y}</p></div>)}
         </section>
 
         <footer className="bn-foot">

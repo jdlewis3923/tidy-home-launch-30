@@ -229,7 +229,7 @@ function jobDescription(svc: Svc): DocDef {
     build: (src, l) => {
       const t = T(l);
       return [
-        sec(t("The role", "El puesto"), p(t(`Independent ${perService(svc).en.toLowerCase()} Pro serving Tidy members in Pinecrest 33156, Kendall 33183 and Kendall West 33186. The same Pro for each service, every visit.`, `Pro independiente de ${perService(svc).es.toLowerCase()} para miembros de Tidy en Pinecrest 33156, Kendall 33183 y Kendall West 33186. El mismo Pro para cada servicio, en cada visita.`))),
+        sec(t("The role", "El puesto"), p(t(`Independent ${perService(svc).en.toLowerCase()} Pro serving Tidy members in Pinecrest 33156, Kendall 33183 and Kendall West 33186. A regular Pro for each service, visit after visit.`, `Pro independiente de ${perService(svc).es.toLowerCase()} para miembros de Tidy en Pinecrest 33156, Kendall 33183 y Kendall West 33186. Un Pro habitual para cada servicio, visita tras visita.`))),
         sec(t("Pay", "Pago"), payTableFor(svc, l), payExtras(l, svc)),
         ...scopeSections(src, svc, l),
         kitSection(l, svc),
@@ -348,7 +348,7 @@ export const LIVING_DOCS: DocDef[] = [
   {
     slug: "kit-brand", category: "Brand", title: ["Kit checklist and brand standards", "Lista del kit y estándares de marca"],
     build: (_s, l) => { const t = T(l); return [kitSection(l), sec(t("Kit items per service", "Artículos por servicio"), table([t("Service", "Servicio"), t("Item", "Artículo"), t("Qty", "Cant.")], (Object.keys(KIT_BY_SERVICE) as KitServiceKey[]).flatMap((k) => KIT_BY_SERVICE[k].map((i) => [k, l === "en" ? i.en : i.es, i.qty])))),
-      sec(t("Brand", "Marca"), list([t("Navy, blue and gold. The circular Tidy logo is never altered.", "Azul marino, azul y dorado. El logo circular de Tidy nunca se altera."), t("Say \"the same Pro for each service, every visit\". Never \"easy\" or \"convenient\". Never \"eco-safe\" or claims we can't prove.", "Decimos \"el mismo Pro para cada servicio, en cada visita\". Nunca \"fácil\" ni \"conveniente\". Nunca afirmaciones que no podamos probar."), t("Never show the business street address to customers.", "Nunca mostrar la dirección del negocio a los clientes.")]))]; },
+      sec(t("Brand", "Marca"), list([t("Navy, blue and gold. The circular Tidy logo is never altered.", "Azul marino, azul y dorado. El logo circular de Tidy nunca se altera."), t("Say \"a regular Pro for each service, visit after visit\". Never \"easy\" or \"convenient\". Never \"eco-safe\" or claims we can't prove.", "Decimos \"un Pro habitual para cada servicio, visita tras visita\". Nunca \"fácil\" ni \"conveniente\". Nunca afirmaciones que no podamos probar."), t("Never show the business street address to customers.", "Nunca mostrar la dirección del negocio a los clientes.")]))]; },
   },
   {
     slug: "route-sop", category: "Operations", title: ["Route ownership SOP", "Procedimiento de propiedad de ruta"],

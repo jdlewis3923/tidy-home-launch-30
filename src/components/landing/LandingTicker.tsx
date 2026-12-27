@@ -9,7 +9,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 // service-area section and the footer.
 const ITEMS = [
   "Background-Checked Tidy Pros",
-  "The Same Tidy Pro for Each Service, Every Visit",
+  "A Regular Tidy Pro for Each Service, Visit After Visit",
   "Locked Monthly Price",
   "Cancel Anytime",
   "Photo Verified Visits",

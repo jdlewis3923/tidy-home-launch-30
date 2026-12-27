@@ -169,13 +169,13 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
       <div className="hv-std">
         <div className="hv-std-top">
           <div><p className="hv-eyebrow sky">{L("The Tidy standard", "El estándar Tidy")}</p>
-            <h2 id="hv-std">{L("Your own team.", "Tu propio equipo.")}<br /><span>{L("Every visit.", "Cada visita.")}</span></h2>
-            <p>{L("The same Pro for each service. Real accountability, without chasing separate vendors.", "El mismo Pro para cada servicio. Responsabilidad real, sin perseguir a varios proveedores.")}</p></div>
+            <h2 id="hv-std">{L("Your own team.", "Tu propio equipo.")}<br /><span>{L("Visit after visit.", "Visita tras visita.")}</span></h2>
+            <p>{L("A regular Pro for each service. Real accountability, without chasing separate vendors.", "Un Pro habitual para cada servicio. Responsabilidad real, sin perseguir a varios proveedores.")}</p></div>
           <img src={proTeam} alt={L("A uniformed Tidy Pro cleaning a living room", "Un Pro de Tidy en uniforme limpiando una sala")} width={580} height={941} loading="lazy" />
         </div>
         <div className="hv-std-grid" data-tm-icon>
           <div><ShieldCheck aria-hidden="true" /><b>{L("Background-checked", "Antecedentes verificados")}</b><small>{L("Trained, uniformed Pros", "Pros entrenados y uniformados")}</small></div>
-          <div><UserRound aria-hidden="true" /><b>{L("Same Pro", "El mismo Pro")}</b><small>{L("For each service, every visit", "Para cada servicio, cada visita")}</small></div>
+          <div><UserRound aria-hidden="true" /><b>{L("Regular Pro", "Pro habitual")}</b><small>{L("For each service, visit after visit", "Para cada servicio, visita tras visita")}</small></div>
           <div><Camera aria-hidden="true" /><b>{L("Photo reports", "Reportes con fotos")}</b><small>{L("After every completed visit", "Después de cada visita")}</small></div>
           <div><Lock aria-hidden="true" /><b>{L("$1M liability coverage", "Cobertura de $1M")}</b><small>{L("Licensed & insured", "Con licencia y asegurados")}</small></div>
         </div>
@@ -192,7 +192,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
       <Title id="hv-cmp" a={L("Already have help?", "¿Ya tienes ayuda?")} b={L("Meet a better way.", "Conoce una mejor forma.")} sub={L("Keep your current providers until your first Tidy visit. No need to cancel today.", "Mantén a tus proveedores actuales hasta tu primera visita de Tidy. No tienes que cancelar hoy.")} />
       <div className="hv-card hv-cmp" data-tm-rows>
         <div className="hv-cmp-head"><span>{L("Separate providers", "Proveedores separados")}</span><span>{L("Tidy membership", "Membresía Tidy")}</span></div>
-        {[[L("Separate schedules", "Horarios separados"), L("One membership", "Una membresía")], [L("Different providers", "Proveedores distintos"), L("Same Pro per service", "El mismo Pro por servicio")], [L("Separate bills", "Facturas separadas"), L("One monthly bill", "Una factura mensual")], [L("Guarantee varies", "La garantía varía"), L("48-hour written guarantee", "Garantía escrita de 48 horas")], [L("Call each vendor", "Llamar a cada proveedor"), L("One Customer Care team", "Un solo equipo de Customer Care")]].map(([a, b]) =>
+        {[[L("Separate schedules", "Horarios separados"), L("One membership", "Una membresía")], [L("Different providers", "Proveedores distintos"), L("Regular Pro per service", "Pro habitual por servicio")], [L("Separate bills", "Facturas separadas"), L("One monthly bill", "Una factura mensual")], [L("Guarantee varies", "La garantía varía"), L("48-hour written guarantee", "Garantía escrita de 48 horas")], [L("Call each vendor", "Llamar a cada proveedor"), L("One Customer Care team", "Un solo equipo de Customer Care")]].map(([a, b]) =>
           <div key={a} className="hv-cmp-row"><span>{a}</span><span><Check aria-hidden="true" />{b}</span></div>)}
         <p className="hv-fine">{L("Illustrative comparison. Individual provider terms vary.", "Comparación ilustrativa. Los términos de cada proveedor varían.")}</p>
       </div>
