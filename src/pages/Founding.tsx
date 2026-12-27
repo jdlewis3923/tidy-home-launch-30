@@ -162,6 +162,7 @@ type State = {
   cadence: Record<"cleaning" | "lawn", CanonCadence>; gifts: string[];
   first: string; last: string; name?: string; email: string; phone: string; street: string; sms: boolean; emailOpt?: boolean;
   day: string; time: "morning" | "afternoon";
+  altDays?: string[]; absence?: "ask" | "alternate" | "reschedule";
 };
 const KEY = "tidy.founding.v1";
 const SID = "tidy.founding.sid";
@@ -685,6 +686,9 @@ export default function Founding() {
     const body = {
       page: "founding", full_name: fullName, first_name: splitFullName(fullName).first, last_name: splitFullName(fullName).last, email: s.email, phone: s.phone, sms_consent: s.sms,
       services: services, street: s.street, city: "Miami", zip: s.zip, preferred_day: s.day || "No preference", preferred_time: s.time,
+      alternate_days: s.day ? (s.altDays ?? []).filter((d) => d !== s.day && booking.days.includes(d)) : [],
+      schedule_flexibility: !s.day ? "any" : (s.altDays ?? []).some((d) => d !== s.day) ? "flexible" : "exact",
+      absence_preference: s.absence ?? "ask",
       heard_from: s.heardFrom || undefined,
        lang: language, src: s.src || undefined, session_id: sessionId(),
       gift_addons: s.gifts.slice(0, giftCount), website: honeypot.current?.value || "",
@@ -1284,11 +1288,25 @@ export default function Founding() {
                   <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="f-time-label">
                     {(["morning", "afternoon"] as const).map((v) => <Button variant="ghost" key={v} type="button" role="radio" aria-checked={s.time === v} className={`${chip} ${s.time === v ? on : off}`} onClick={() => set({ time: v })}>{v === "morning" ? t("Mornings") : t("Afternoons")}</Button>)}
                   </div>
+                  {s.day && booking.days.filter((d) => d !== s.day).length > 0 && (
+                    <div data-testid="founding-alt-days">
+                      <p id="f-alt-label" className="text-xs font-semibold">{esL ? "Otros días que te sirven (opcional)" : "Other days that work (optional)"}</p>
+                      <div className="mt-1 grid grid-cols-3 gap-2" role="group" aria-labelledby="f-alt-label">
+                        {booking.days.filter((d) => d !== s.day).map((d) => { const picked = (s.altDays ?? []).includes(d); return <Button variant="ghost" key={d} type="button" aria-pressed={picked} className={`${chip} ${picked ? on : off}`} onClick={() => set({ altDays: picked ? (s.altDays ?? []).filter((x) => x !== d) : [...(s.altDays ?? []), d] })}>{t(d)}</Button>; })}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <details className="fc-prefs" data-testid="founding-prefs">
                   <summary>{RESERVE_FORM.prefs[lang]}</summary>
                   <div className="space-y-3">
                     <p className="text-xs text-ink-faint">{t("Mon–Sat, 8:00 AM – 6:00 PM ET.")}</p>
+                    <div data-testid="founding-absence">
+                      <p id="f-abs-label" className="text-xs font-semibold">{esL ? "Si tu Pro habitual no está disponible" : "If your regular Pro is ever unavailable"}</p>
+                      <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-labelledby="f-abs-label">
+                        {([["ask", esL ? "Pregúntame primero" : "Ask me first"], ["alternate", esL ? "Otro Pro calificado" : "A qualified alternate"], ["reschedule", esL ? "Otro día con mi Pro" : "Another day with my Pro"]] as const).map(([k, label]) => { const picked = (s.absence ?? "ask") === k; return <Button variant="ghost" key={k} type="button" role="radio" aria-checked={picked} className={`${chip} ${picked ? on : off}`} onClick={() => set({ absence: k })}>{label}</Button>; })}
+                      </div>
+                    </div>
                     {!srcHeard && <HeardFromField optional value={s.heardFrom ?? ''} onChange={heardFrom => set({ heardFrom })} />}
                     <ConsentCheckbox required={false} checked={!!s.emailOpt} onCheckedChange={v => set({ emailOpt: v })}>
                       {esL ? "Envíame mi precio guardado por correo." : "Email me my saved price."}

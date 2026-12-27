@@ -14,6 +14,7 @@ import { writeAlert } from '../_shared/alerts.ts';
 import {
   WF_SERVICES, type WfService, type WfConfig, DEFAULT_WF_CONFIG, normCadence, memberWeeklyMinutes, evaluateService,
   readinessGates, isReady, channelSignal, road80TargetOn, type ProSupply, type ServiceResult, type AdBand,
+  coverageReport, DAY_NUM, type CovRequest,
 } from '../_shared/workforce.ts';
 // Tolerant list reader: services fields are arrays, comma strings, or {service: true} objects depending on source.
 const asList = (v: unknown): string[] => Array.isArray(v) ? v.map((x) => typeof x === 'string' ? x : String((x as Row)?.service ?? (x as Row)?.key ?? '')) : typeof v === 'string' ? v.split(/[,\s]+/) : v && typeof v === 'object' ? Object.entries(v as Row).filter(([, on]) => on).map(([k]) => k) : [];
@@ -54,6 +55,49 @@ async function loadConfig(): Promise<WfConfig> {
   const { data } = await db.from('app_settings').select('value').eq('key', 'workforce_config').maybeSingle();
   const v = (data?.value ?? {}) as Partial<WfConfig>;
   return { ...DEFAULT_WF_CONFIG, ...v, fallback_minutes_per_pro_week: { ...DEFAULT_WF_CONFIG.fallback_minutes_per_pro_week, ...(v.fallback_minutes_per_pro_week ?? {}) }, default_member_minutes_week: { ...DEFAULT_WF_CONFIG.default_member_minutes_week, ...(v.default_member_minutes_week ?? {}) }, road80_mix: { ...DEFAULT_WF_CONFIG.road80_mix, ...(v.road80_mix ?? {}) }, pipeline_conversion: { ...DEFAULT_WF_CONFIG.pipeline_conversion, ...(v.pipeline_conversion ?? {}) } };
+}
+
+// Stage 2: day coverage, continuity (regular + backup Pro per member-service) and demand gaps.
+async function loadScheduling(today: string) {
+  const since = new Date(Date.parse(today) - 20 * DAY).toISOString();
+  const [sd, cl, av, bk, wl, rs, ri, ap] = await Promise.all([
+    db.from('service_days').select('service, zip, weekday, active, close_effective'),
+    db.from('pro_day_claims').select('id, pro_user_id, service, zip, weekday, status').neq('status', 'ended'),
+    db.from('pro_availability').select('pro_user_id, service, kind, weekday, zips, confirmed_at').eq('active', true),
+    db.from('customer_bookings').select('id, user_id, service, zip, weekday, claim_id, backup_pro_user_id, absence_preference').eq('status', 'active'),
+    db.from('sched_waitlist').select('user_id, service, zip, weekday, kind, status, created_at').eq('kind', 'day').in('status', ['waiting', 'offered']),
+    db.from('reservations').select('id, services, zip, preferred_day, alternate_days, status, is_test_row, created_at').gte('created_at', since).neq('status', 'canceled'),
+    db.from('reschedule_items').select('booking_id, kind').eq('status', 'open'),
+    db.from('applicants').select('contractor_id, first_name, last_name').not('contractor_id', 'is', null),
+  ]);
+  const names: Record<string, string> = {};
+  for (const a of (ap.data ?? []) as Row[]) names[a.contractor_id] = `${a.first_name ?? ''} ${String(a.last_name ?? '').slice(0, 1)}`.trim();
+  const claims = (cl.data ?? []) as Row[];
+  const claimPro = new Map(claims.map((c) => [c.id, c.pro_user_id]));
+  const requests: CovRequest[] = [];
+  for (const w of (wl.data ?? []) as Row[]) if (w.weekday) requests.push({ who: `u:${w.user_id}`, service: String(w.service), zip: w.zip, weekday: w.weekday, at: w.created_at, source: 'day_request' });
+  for (const r of (rs.data ?? []) as Row[]) {
+    if (r.is_test_row || !AREA.includes(String(r.zip))) continue;
+    const pref = DAY_NUM[String(r.preferred_day ?? '').toLowerCase()];
+    for (const svc of (r.services ?? []) as string[]) {
+      if (pref) requests.push({ who: `r:${r.id}`, service: svc, zip: r.zip, weekday: pref, at: r.created_at, source: 'booking_preference' });
+      for (const d of (r.alternate_days ?? []) as string[]) { const n = DAY_NUM[d.toLowerCase()]; if (n) requests.push({ who: `r:${r.id}`, service: svc, zip: r.zip, weekday: n, at: r.created_at, source: 'booking_alternate' }); }
+    }
+  }
+  const openItemsByBooking: Record<string, string> = {};
+  for (const it of (ri.data ?? []) as Row[]) if (it.booking_id) openItemsByBooking[it.booking_id] = it.kind;
+  const report = coverageReport({
+    today, names, requests, openItemsByBooking,
+    serviceDays: ((sd.data ?? []) as Row[]).map((d) => ({ service: String(d.service), zip: d.zip, weekday: d.weekday, active: !!d.active && !d.close_effective })),
+    claims: claims.map((c) => ({ pro_user_id: c.pro_user_id, service: String(c.service), zip: c.zip, weekday: c.weekday, status: c.status })),
+    availability: ((av.data ?? []) as Row[]).map((a) => ({ pro_user_id: a.pro_user_id, service: String(a.service), kind: a.kind, weekday: a.weekday, zips: a.zips ?? [], confirmed: !!a.confirmed_at })),
+    bookings: ((bk.data ?? []) as Row[]).map((b) => ({ id: b.id, user_id: b.user_id, service: String(b.service), zip: b.zip, weekday: b.weekday, claim_id: b.claim_id, regular_pro_user_id: claimPro.get(b.claim_id) ?? null, backup_pro_user_id: b.backup_pro_user_id, absence_preference: b.absence_preference })),
+  });
+  // Qualified backup candidates per service (active roster with a login), for the owner's backup picker.
+  const backups: Record<string, { id: string; name: string }[]> = {};
+  for (const c of claims) { const list = backups[String(c.service)] ?? (backups[String(c.service)] = []); if (!list.some((x) => x.id === c.pro_user_id)) list.push({ id: c.pro_user_id, name: names[c.pro_user_id] ?? 'Pro' }); }
+  for (const a of (av.data ?? []) as Row[]) { const list = backups[String(a.service)] ?? (backups[String(a.service)] = []); if (!list.some((x) => x.id === a.pro_user_id)) list.push({ id: a.pro_user_id, name: names[a.pro_user_id] ?? 'Pro' }); }
+  return { ...report, backup_candidates: backups };
 }
 
 async function build() {
@@ -256,11 +300,17 @@ async function build() {
       what: `${ratings.length} rating(s) (30 d)${ratings.length ? ` · avg ${(ratings.reduce((a: number, b: number) => a + b, 0) / ratings.length).toFixed(1)}` : ''} · ${redos} redo request(s)`, why: ratings.length || redos ? (redos ? 'Redo requests open' : 'Ratings in') : 'No completed visits yet (first visits begin Jan 11)',
       action: redos ? 'Review redo requests' : 'No action' },
   ];
+  const scheduling = await loadScheduling(today);
+  executive.push({ system: 'Coverage & Continuity', question: 'Can members get the days they want, with a backup Pro?',
+    status: scheduling.totals.gaps_for_review ? 'RECRUIT' : scheduling.totals.members === 0 ? 'UNVERIFIED' : scheduling.totals.without_backup || scheduling.totals.open_items ? 'WATCH' : 'GREEN',
+    what: `${scheduling.totals.request_only_days} of ${scheduling.totals.served_days} served days have no Pro · ${scheduling.totals.members} member-service(s), ${scheduling.totals.without_backup} without a backup · ${scheduling.totals.open_items} open Customer Care item(s)`,
+    why: scheduling.totals.gaps_for_review ? `${scheduling.totals.gaps_for_review} day(s) with 3+ prospects in 14 days and no Pro` : scheduling.totals.members === 0 ? 'No scheduled members yet' : scheduling.totals.without_backup ? 'Members without a backup Pro' : 'Covered',
+    action: scheduling.totals.gaps_for_review ? 'Review targeted recruiting for the day(s) in Demand gaps' : scheduling.totals.without_backup ? 'Assign backup Pros in Continuity' : 'No action' });
   const roster_out = roster.map((r) => ({ id: r.id, applicant_id: r.applicant_id, name: r.name, service: r.service, ready: r.ready, source: r.source, minutes_week: r.minutes_week, minutes_assumed: r.minutes_assumed, start_date: r.start_date, gates: r.gates }));
   return {
     generated_at: new Date().toISOString(), today, config: cfg, shadow: !cfg.alerts_enabled,
     road80: { bookings_now: bookingsNow, target_today: weeks.length ? Math.round(road80TargetOn(today, weeks) * 10) / 10 : null, goal: 80 },
-    executive, services, roster: roster_out, requisitions: reqQ.data ?? [],
+    executive, services, roster: roster_out, requisitions: reqQ.data ?? [], scheduling,
     finance: { channels, total_spend_cents: totalSpend, revenue_cents: revenue, pro_pay_cents: proPay, processing_cents_est: processing, referral_issued_cents: refIssued, referral_outstanding_cents: refOutstanding, founding_outstanding_cents: foundingOutstanding, contribution_cents: contribution, paying_members: payingTotal, cost_per_paying_member_cents: cppm, monthly_contribution_per_member_cents: monthlyContributionPerMember, payback_months: cppm && monthlyContributionPerMember && monthlyContributionPerMember > 0 ? Math.round((cppm / monthlyContributionPerMember) * 10) / 10 : null },
     data_flags: [
       ...WF_SERVICES.filter((s) => demand[s].estimated).map((s) => `${s}: ${demand[s].estimated} plan line(s) with estimated size or frequency`),
@@ -290,6 +340,25 @@ async function snapshotAndReconcile() {
     }
     if (!r.shadow && changes.some((c) => c.startsWith(`${s.service}:`))) {
       await writeAlert(db, { level: s.status === 'CRITICAL' ? 'critical' : 'action', category: 'hiring', tier: s.status === 'CRITICAL' ? 'urgent' : 'digest', title: `${s.label} · ${s.status}`, body: `${s.reason}. Need ${Math.round(s.gap_minutes_week / 60)} more usable hours/week${s.need_by ? ` by ${s.need_by}` : ''}${s.recruit_by ? `; recruit by ${s.recruit_by}` : ''}.`, action_label: 'Open Workforce & Capacity', action_url: '/admin/capacity', dedupe_key: `workforce:${s.service}:${s.status}:${r.today}`, context: { service: s.service, status: s.status } });
+    }
+  }
+  // Stage 2: 3+ distinct prospects in 14 days on a served day with no Pro → targeted recruitment review (not an automatic hire).
+  const SVC_WF: Record<string, WfService> = { cleaning: 'cleaning', lawn: 'lawn', detailing: 'car' };
+  const DAYN = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  for (const g of r.scheduling.demand_gaps.filter((x) => x.review)) {
+    const svc = SVC_WF[g.service]; if (!svc) continue;
+    const note = `demand gap: ${DAYN[g.weekday]} ${g.zip} (${g.prospects} prospects/14 d)`;
+    const cur = open.get(svc);
+    if (cur) {
+      const audit = ((cur.audit as Row[]) ?? []);
+      if (!audit.some((a) => String(a.event ?? '') === note)) {
+        await db.from('workforce_requisitions').update({ audit: [...audit, { at: new Date().toISOString(), by: 'system', event: note }].slice(-40), updated_at: new Date().toISOString() }).eq('id', cur.id);
+        changes.push(`${svc}:${note}`);
+      }
+    } else {
+      const { data: ins } = await db.from('workforce_requisitions').insert({ service: svc, status: 'review_needed', shadow: r.shadow, trigger_status: 'DEMAND_GAP', cause: note, next_action: 'Owner: review a targeted recruit for this day (not an automatic hire)', next_action_due: r.today, audit: [{ at: new Date().toISOString(), by: 'system', event: note }] }).select('*').maybeSingle();
+      if (ins) open.set(svc, ins as Row);
+      changes.push(`${svc}:open ${note}`);
     }
   }
   return { ok: true, shadow: r.shadow, changes, statuses: r.services.map((s) => `${s.service}:${s.status}`) };

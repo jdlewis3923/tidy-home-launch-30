@@ -110,3 +110,40 @@ describe("workforce capacity engine", () => {
     expect(DEFAULT_WF_CONFIG.default_member_minutes_week.cleaning).toBe(83);
   });
 });
+
+import { coverageReport } from "../../supabase/functions/_shared/workforce";
+describe("Stage 2 coverage report", () => {
+  const today = "2027-01-15";
+  const base = {
+    today, names: { p1: "Ana", p2: "Luis" },
+    serviceDays: [{ service: "cleaning", zip: "33156", weekday: 2, active: true }, { service: "cleaning", zip: "33156", weekday: 4, active: true }],
+    claims: [{ pro_user_id: "p1", service: "cleaning", zip: "33156", weekday: 4, status: "active" }],
+    availability: [{ pro_user_id: "p2", service: "cleaning", kind: "flexible", weekday: 2, zips: ["33156"], confirmed: false }],
+    bookings: [{ id: "b1", user_id: "u1", service: "cleaning", zip: "33156", weekday: 4, claim_id: "c1", regular_pro_user_id: "p1", backup_pro_user_id: null, absence_preference: "ask" }],
+    openItemsByBooking: {},
+  };
+  it("marks a served day with no Pro as request-only and counts potential extra supply", () => {
+    const r = coverageReport({ ...base, requests: [] });
+    const tue = r.coverage.find((c) => c.weekday === 2)!;
+    expect(tue.state).toBe("request_only");
+    expect(tue.potential_extra).toBe(1);
+    expect(r.coverage.find((c) => c.weekday === 4)!.regular_pros).toEqual(["Ana"]);
+  });
+  it("flags a recruitment review at 3 distinct prospects in 14 days, not on duplicates or old requests", () => {
+    const req = (who: string, at: string) => ({ who, service: "cleaning", zip: "33156", weekday: 2, at, source: "day_request" as const });
+    const two = coverageReport({ ...base, requests: [req("a", "2027-01-10"), req("a", "2027-01-11"), req("b", "2027-01-12"), req("c", "2026-12-01")] });
+    expect(two.demand_gaps[0].prospects).toBe(2);
+    expect(two.demand_gaps[0].review).toBe(false);
+    const three = coverageReport({ ...base, requests: [req("a", "2027-01-10"), req("b", "2027-01-12"), req("d", "2027-01-14")] });
+    expect(three.demand_gaps[0].review).toBe(true);
+  });
+  it("never counts demand on a covered day as a gap", () => {
+    const r = coverageReport({ ...base, requests: ["a", "b", "c"].map((who) => ({ who, service: "cleaning", zip: "33156", weekday: 4, at: "2027-01-14", source: "booking_preference" as const })) });
+    expect(r.demand_gaps).toHaveLength(0);
+  });
+  it("shows members without a backup Pro as a continuity risk", () => {
+    const r = coverageReport({ ...base, requests: [] });
+    expect(r.continuity[0]).toMatchObject({ regular: "Ana", backup: null, risk: true });
+    expect(r.totals.without_backup).toBe(1);
+  });
+});

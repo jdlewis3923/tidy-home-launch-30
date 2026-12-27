@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import WorkforceCoverage from "@/components/admin/WorkforceCoverage";
 import { AlertOctagon, AlertTriangle, CheckCircle2, Eye, HelpCircle, Hourglass, RefreshCw, UserSearch, XCircle } from "lucide-react";
 
 // deno-style loose shapes: the function's JSON is the contract.
@@ -114,11 +115,16 @@ export default function WorkforceCenter() {
       <Tabs defaultValue="services">
         <TabsList className="flex flex-wrap">
           <TabsTrigger value="services">Services</TabsTrigger>
+          <TabsTrigger value="coverage">Coverage &amp; continuity</TabsTrigger>
           <TabsTrigger value="timeline">6-week forecast</TabsTrigger>
           <TabsTrigger value="recruiting">Recruiting</TabsTrigger>
           <TabsTrigger value="readiness">Readiness</TabsTrigger>
           <TabsTrigger value="finance">Finance</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="coverage">
+          <WorkforceCoverage s={d.scheduling} onChanged={() => void load()} />
+        </TabsContent>
 
         <TabsContent value="services">
           <div className="grid gap-3 md:grid-cols-3">

@@ -256,3 +256,61 @@ export function channelSignal(c: ChannelFin, paid: boolean): { signal: FinSignal
   if (c.capacity_band !== 'eligible') whys.push(`capacity ${c.capacity_band.replace('_', ' ')}`);
   return { signal: 'HOLD', why: whys.join(' · ') || 'Holding', cpb, cppm };
 }
+
+// ---------- Stage 2 (Dec 26 2026): day coverage, continuity and demand gaps ----------
+// Pure: inputs are plain rows the edge function loads. Nothing here changes data.
+export const DAY_NUM: Record<string, number> = { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
+export interface CovServiceDay { service: string; zip: string; weekday: number; active: boolean }
+export interface CovClaim { pro_user_id: string; service: string; zip: string; weekday: number; status: string }
+export interface CovAvail { pro_user_id: string; service: string; kind: string; weekday: number; zips: string[]; confirmed: boolean }
+export interface CovBooking { id: string; user_id: string; service: string; zip: string; weekday: number; claim_id: string | null; regular_pro_user_id: string | null; backup_pro_user_id: string | null; absence_preference: string | null }
+export interface CovRequest { who: string; service: string; zip: string; weekday: number; at: string; source: 'day_request' | 'booking_preference' | 'booking_alternate' }
+export interface CoverageInput { today: string; serviceDays: CovServiceDay[]; claims: CovClaim[]; availability: CovAvail[]; bookings: CovBooking[]; requests: CovRequest[]; openItemsByBooking: Record<string, string>; names: Record<string, string>; reviewThreshold?: number; windowDays?: number }
+export interface CoverageCell { service: string; zip: string; weekday: number; state: 'covered' | 'request_only'; regular_pros: string[]; confirmed_extra: number; potential_extra: number; members: number; requests_14d: number }
+export interface DemandGap { service: string; zip: string; weekday: number; prospects: number; sources: string[]; review: boolean }
+export interface ContinuityRow { booking_id: string; service: string; zip: string; weekday: number; regular: string | null; backup: string | null; absence_preference: string; open_item: string | null; risk: boolean }
+
+export function coverageReport(i: CoverageInput) {
+  const windowDays = i.windowDays ?? 14, threshold = i.reviewThreshold ?? 3;
+  const since = new Date(Date.parse(i.today) - windowDays * 86_400_000).toISOString().slice(0, 10);
+  const key = (s: string, z: string, w: number) => `${s}|${z}|${w}`;
+  const activeClaims = i.claims.filter((c) => c.status === 'active');
+  const covered = new Set(activeClaims.map((c) => key(c.service, c.zip, c.weekday)));
+  const name = (id: string | null | undefined) => (id ? i.names[id] ?? 'Pro' : null);
+  const recent = i.requests.filter((r) => r.at.slice(0, 10) >= since);
+  const served = new Map<string, CovServiceDay>();
+  for (const d of i.serviceDays) if (d.active) served.set(key(d.service, d.zip, d.weekday), d);
+  const coverage: CoverageCell[] = [...served.values()].sort((a, b) => a.service.localeCompare(b.service) || a.zip.localeCompare(b.zip) || a.weekday - b.weekday).map((d) => {
+    const k = key(d.service, d.zip, d.weekday);
+    const ex = i.availability.filter((a) => a.service === d.service && a.weekday === d.weekday && (a.zips.length === 0 || a.zips.includes(d.zip)));
+    return {
+      service: d.service, zip: d.zip, weekday: d.weekday, state: covered.has(k) ? 'covered' : 'request_only',
+      regular_pros: activeClaims.filter((c) => key(c.service, c.zip, c.weekday) === k).map((c) => name(c.pro_user_id) as string),
+      confirmed_extra: ex.filter((a) => a.confirmed).length, potential_extra: ex.filter((a) => !a.confirmed).length,
+      members: i.bookings.filter((b) => key(b.service, b.zip, b.weekday) === k).length,
+      requests_14d: new Set(recent.filter((r) => key(r.service, r.zip, r.weekday) === k).map((r) => r.who)).size,
+    };
+  });
+  // A gap = distinct in-area prospects asking for a served day that no active Pro covers, in the window.
+  const gapMap = new Map<string, { who: Set<string>; src: Set<string>; s: string; z: string; w: number }>();
+  for (const r of recent) {
+    const k = key(r.service, r.zip, r.weekday);
+    if (covered.has(k) || !served.has(k)) continue;
+    const g = gapMap.get(k) ?? { who: new Set<string>(), src: new Set<string>(), s: r.service, z: r.zip, w: r.weekday };
+    g.who.add(r.who); g.src.add(r.source); gapMap.set(k, g);
+  }
+  const demand_gaps: DemandGap[] = [...gapMap.values()].map((g) => ({ service: g.s, zip: g.z, weekday: g.w, prospects: g.who.size, sources: [...g.src].sort(), review: g.who.size >= threshold }))
+    .sort((a, b) => b.prospects - a.prospects);
+  const continuity: ContinuityRow[] = i.bookings.map((b) => {
+    const open = i.openItemsByBooking[b.id] ?? null;
+    return { booking_id: b.id, service: b.service, zip: b.zip, weekday: b.weekday, regular: name(b.regular_pro_user_id), backup: name(b.backup_pro_user_id), absence_preference: b.absence_preference ?? 'ask', open_item: open, risk: !b.backup_pro_user_id || !!open };
+  });
+  return {
+    coverage, demand_gaps, continuity,
+    totals: {
+      served_days: coverage.length, request_only_days: coverage.filter((c) => c.state === 'request_only').length,
+      members: continuity.length, without_backup: continuity.filter((c) => !c.backup).length, open_items: continuity.filter((c) => c.open_item).length,
+      gaps_for_review: demand_gaps.filter((g) => g.review).length,
+    },
+  };
+}

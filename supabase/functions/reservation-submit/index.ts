@@ -44,6 +44,9 @@ const Body = z.object({
   street: z.string().trim().min(3).max(200), city: z.string().trim().max(80).default(''),
   zip: z.string().trim().regex(/^\d{5}$/),
   preferred_day: z.union([z.enum(DAYS), z.literal('No preference')]).default('No preference'), preferred_time: z.enum(['morning', 'afternoon']),
+  // Stage 2: alternate days the member can also do, how flexible they are, and what to do if their regular Pro is unavailable.
+  alternate_days: z.array(z.enum(DAYS)).max(6).default([]), schedule_flexibility: z.enum(['exact', 'flexible', 'any']).optional(),
+  absence_preference: z.enum(['ask', 'alternate', 'reschedule']).optional(),
   heard_from: z.enum(['door_hanger', 'google', 'nextdoor', 'facebook_instagram', 'referral', 'partner_location', 'other']).optional(), heard_other: z.string().trim().max(200).optional(),
   lang: z.enum(['en', 'es']).default('en'), is_test: z.boolean().optional(), internal: z.boolean().optional(),
   // /founding extras
@@ -173,6 +176,10 @@ Deno.serve(async (req) => {
     const { data: offered, error: daysErr } = await admin.rpc('booking_days', { _zip: b.zip, _services: services });
     if (daysErr) { console.error('[reservation-submit] booking_days', daysErr.message); return jsonResponse({ ok: false, error: 'day_check_failed' }, 500); }
     if (!dayOffered(b.preferred_day, offered as number[] | null)) return jsonResponse({ ok: false, error: 'day_not_offered', offered: offered ?? [] }, 409);
+    // Alternate days are requests too: keep only days a Pro covers here; never fail the booking over them.
+    b.alternate_days = b.alternate_days.filter((d) => d !== b.preferred_day && dayOffered(d, offered as number[] | null));
+  } else {
+    b.alternate_days = [];
   }
   const customQuote = lines.some((l) => l.size === 'quote');
   const monthlyCents = Math.round(lines.filter((l) => l.size !== 'quote').reduce((n, l) => n + l.monthly, 0) * 100);
@@ -201,6 +208,8 @@ Deno.serve(async (req) => {
     first_name: b.first_name, last_name: b.last_name, email, phone: b.phone, sms_consent: b.sms_consent,
     services, waitlist_services: [] as string[], quote: b.quote, lines, monthly_cents: monthlyCents,
     street: b.street, city: b.city, zip: b.zip, preferred_day: b.preferred_day, preferred_time: b.preferred_time,
+    alternate_days: b.alternate_days, schedule_flexibility: b.schedule_flexibility ?? (noDayChosen(b.preferred_day) ? 'any' : b.alternate_days.length ? 'flexible' : 'exact'),
+    absence_preference: b.absence_preference ?? 'ask',
     heard_from: heardFrom, heard_other: heardFrom === 'other' ? (b.heard_other || null) : partner ? partner.name : null,
     partner_key: partner?.key ?? null, partner_name: partner?.name ?? null, partner_credit_cents: partner?.creditCents ?? null,
     ...(b.referred_by_code ? { referred_by_code: b.referred_by_code.toUpperCase() } : {}),

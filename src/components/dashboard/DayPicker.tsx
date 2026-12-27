@@ -14,7 +14,11 @@ type Options = {
   error?: string; zip: string; cadence: string; options: Opt[];
   booking: null | { weekday: number; window: string; first_visit_date: string; pro_first_name: string; losing_day: string | null };
   waitlist: { kind: string; weekday: number | null; status: string; offer_weekday: number | null; hold_until: string | null; founding_hold_until?: string | null }[];
+  // Served weekdays with no Pro yet: request only, Customer Care confirms (never shown as bookable).
+  request_weekdays?: number[];
+  absence_preference?: "ask" | "alternate" | "reschedule" | null;
 };
+type Absence = "ask" | "alternate" | "reschedule";
 
 const T = {
   en: {
@@ -25,7 +29,9 @@ const T = {
     vehicle: "Vehicle (color, make, model)", parking: "Where is it parked?", interior: "Interior access", confirm: "Confirm",
     summary: (s: string, d: string, w: string, c: string, f: string) => `${s} · every ${d} · ${w} · ${c} · first visit ${f}`, pro: (n: string) => `Your Pro is ${n}.`,
     booked: (d: string, w: string, f: string, n: string) => `${d}${w ? `, ${w}` : ""}. First visit ${f}. Your Pro is ${n}.`,
-    losing: (d: string) => `Your day changes from ${d}. Choose another day below.`, offer: (d: string) => `${d} opened for you — held 48 hours.`,
+    losing: (d: string) => `Your day changes from ${d}. Tidy Customer Care will contact you with options, or you can choose another day below.`,
+    requestDay: (d: string) => `${d} — request only. Customer Care confirms.`, requested: (d: string) => `${d} requested. Customer Care confirms before anything is scheduled.`,
+    absenceTitle: "If your regular Pro is ever unavailable", absence: { ask: "Ask me first", alternate: "Send a qualified alternate", reschedule: "Move my visit to another day with my Pro" } as Record<Absence, string>, offer: (d: string) => `${d} opened for you — held 48 hours.`,
     notice: "Changing your day needs 48 hours' notice.", cancel: "Cancel",
     lawnAssigned: (d: string) => `Your lawn day is ${d} — done by 6 PM, no need to be home.`, requestOther: "Request a different day",
     assigning: "Finding your street's lawn day…", hold: (d: string) => `Your founding number and rate are held until ${d}.`,
@@ -38,7 +44,9 @@ const T = {
     vehicle: "Vehículo (color, marca, modelo)", parking: "¿Dónde está estacionado?", interior: "Acceso al interior", confirm: "Confirmar",
     summary: (s: string, d: string, w: string, c: string, f: string) => `${s} · cada ${d} · ${w} · ${c} · primera visita ${f}`, pro: (n: string) => `Tu Pro es ${n}.`,
     booked: (d: string, w: string, f: string, n: string) => `${d}${w ? `, ${w}` : ""}. Primera visita ${f}. Tu Pro es ${n}.`,
-    losing: (d: string) => `Tu día cambia a partir del ${d}. Elige otro día abajo.`, offer: (d: string) => `Se abrió el ${d} para ti — reservado 48 horas.`,
+    losing: (d: string) => `Tu día cambia a partir del ${d}. Tidy Customer Care te contactará con opciones, o puedes elegir otro día abajo.`,
+    requestDay: (d: string) => `${d} — solo por solicitud. Customer Care confirma.`, requested: (d: string) => `${d} solicitado. Customer Care confirma antes de programar.`,
+    absenceTitle: "Si tu Pro habitual no está disponible", absence: { ask: "Pregúntame primero", alternate: "Envíen otro Pro calificado", reschedule: "Mover mi visita a otro día con mi Pro" } as Record<Absence, string>, offer: (d: string) => `Se abrió el ${d} para ti — reservado 48 horas.`,
     notice: "Cambiar tu día requiere 48 horas de aviso.", cancel: "Cancelar",
     lawnAssigned: (d: string) => `Tu día de grama es el ${d.toLowerCase()} — listo antes de las 6 PM, no necesitas estar en casa.`, requestOther: "Pedir otro día",
     assigning: "Buscando el día de grama de tu calle…", hold: (d: string) => `Tu número fundador y tu tarifa están reservados hasta el ${d}.`,
@@ -79,6 +87,10 @@ export default function DayPicker({ service }: { service: SchedService }) {
   const pickDay = (opt: Opt) => { setDay(opt); setWin(service === "lawn" ? opt.windows[0] : null); setErr(null); };
   const join = async (weekday: number | null) => {
     const { error } = await supabase.rpc("customer_waitlist_join", { _service: service, _weekday: weekday ?? undefined, _window: win?.key && service !== "lawn" ? win.key : undefined });
+    if (error) setErr(schedError(error)); else void load();
+  };
+  const setAbsence = async (pref: Absence) => {
+    const { error } = await supabase.rpc("customer_set_absence_preference" as never, { _service: service, _pref: pref } as never);
     if (error) setErr(schedError(error)); else void load();
   };
   const book = async () => {
@@ -147,6 +159,20 @@ export default function DayPicker({ service }: { service: SchedService }) {
             </div>
           )}
 
+          {(o.request_weekdays ?? []).filter((w) => !o.options.some((x) => x.weekday === w)).length > 0 && (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-testid="request-days">
+              {(o.request_weekdays ?? []).filter((w) => !o.options.some((x) => x.weekday === w)).map((w) => {
+                const listed = o.waitlist.some((x) => x.weekday === w);
+                return (
+                  <button key={`req-${w}`} type="button" disabled={listed} onClick={() => void join(w)}
+                    className="rounded-2xl border border-dashed border-[hsl(var(--hairline))] bg-white p-3 text-left text-sm text-ink-soft">
+                    {listed ? L.requested(dayName(w)) : L.requestDay(dayName(w))}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {day && service !== "lawn" && (
             <div>
               <p className="text-sm font-semibold text-ink">{L.window}</p>
@@ -189,6 +215,22 @@ export default function DayPicker({ service }: { service: SchedService }) {
               </div>
             </div>
           )}
+        </div>
+      )}
+      {o.booking && (
+        <div className="mt-4" data-testid="absence-preference">
+          <p className="text-sm font-semibold text-ink">{L.absenceTitle}</p>
+          <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={L.absenceTitle}>
+            {(["ask", "alternate", "reschedule"] as Absence[]).map((k) => {
+              const on = (o.absence_preference ?? "ask") === k;
+              return (
+                <button key={k} type="button" role="radio" aria-checked={on} onClick={() => void setAbsence(k)}
+                  className={`rounded-xl border px-3 py-2 text-sm ${on ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-primary-foreground" : "border-[hsl(var(--hairline))] text-ink"}`}>
+                  {L.absence[k]}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
       {err && <p className="mt-3 text-sm font-semibold text-destructive">{err}</p>}

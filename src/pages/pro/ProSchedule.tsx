@@ -16,6 +16,7 @@ import ProLaunchLine from "@/components/pro/ProLaunchLine";
 import { ErrorState, ScheduleSkeleton, WarningBanner, ProButton } from "@/components/pro/portal/kit";
 import WeeklyRoute from "@/components/pro/schedule/WeeklyRoute";
 import MyDates from "@/components/pro/schedule/MyDates";
+import ExtraAvailability from "@/components/pro/schedule/ExtraAvailability";
 import GpsTestCard from "@/components/pro/schedule/GpsTestCard";
 import { useProSession } from "@/hooks/useProSession";
 import { fetchNotifications, timeWindow, type ProVisit } from "@/lib/pro-portal";
@@ -185,6 +186,10 @@ function ProSchedule() {
         <section ref={datesRef} className="mx-2.5 mt-2.5 scroll-mt-20 overflow-hidden rounded-[16px] bg-white">
           <h3 className="px-3.5 pt-3.5 text-[16px] font-semibold text-[hsl(var(--pro-ink))]">{es ? "Mi disponibilidad" : "My availability"}</h3>
           <MyDates />
+        </section>
+        <section className="mx-2.5 mt-2.5 overflow-hidden rounded-[16px] bg-white">
+          <h3 className="px-3.5 pt-3.5 text-[16px] font-semibold text-[hsl(var(--pro-ink))]">{es ? "Más disponibilidad (opcional)" : "More availability (optional)"}</h3>
+          <ExtraAvailability es={es} />
         </section>
       </div>
       <InstallPrompt />
