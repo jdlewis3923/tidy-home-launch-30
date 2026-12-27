@@ -146,9 +146,11 @@ export async function webhookStep(stripe: Stripe, db: any) {
     const cust = (await stripe.customers.list({ test_clock: c.id, limit: 1 } as any)).data[0];
     if (cust?.metadata?.scenario !== 'W2' || cust.livemode) continue;
     const sub = (await stripe.subscriptions.list({ customer: cust.id, limit: 1 })).data[0];
-    await stripe.subscriptions.update(sub.id, { discounts: [], metadata: { appreciation: 'month_2' } });
+    await stripe.subscriptions.update(sub.id, { discounts: '' as any, metadata: { appreciation: 'month_2' } });
     const { data: loc } = await db.from('subscriptions').select('user_id').eq('stripe_subscription_id', sub.id).maybeSingle();
     if (loc?.user_id) await db.from('member_appreciation').update({ stripe_applied_at: null }).eq('user_id', loc.user_id);
+    const undone = await stripe.subscriptions.retrieve(sub.id);
+    out.push({ scenario: 'W2-undo', state: undone.metadata?.appreciation, discounts: ((undone as any).discounts ?? []).length });
   }
   const swept = await appreciationSweep(stripe, db);
   for (const c of clocks) {

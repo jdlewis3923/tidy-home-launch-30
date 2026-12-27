@@ -74,7 +74,8 @@ export async function appreciationAfterPaid(stripe: Stripe, db: any, sub: Stripe
   if ((sub.metadata as any)?.appreciation !== 'month_2') return false;
   if (billingReason && !PLAN_INVOICE_REASONS.includes(billingReason)) return false;
   const coupon = await ensureAppreciationCoupon(stripe);
-  await stripe.subscriptions.update(sub.id, { discounts: [{ coupon }], metadata: { appreciation: 'on' } }, { idempotencyKey: `appreciation-month2:${sub.id}` });
+  // No idempotency key: the update always sets the same end state, so a retry (or the sweep after a failure) can safely re-apply it.
+  await stripe.subscriptions.update(sub.id, { discounts: [{ coupon }], metadata: { appreciation: 'on' } });
   await markApplied(db, userId, 'month_2', true);
   return true;
 }
@@ -101,7 +102,7 @@ export async function applyToExistingPlan(stripe: Stripe, db: any, userId: strin
     return 'month_2';
   }
   const coupon = await ensureAppreciationCoupon(stripe);
-  await stripe.subscriptions.update(sub.id, { discounts: [{ coupon }], metadata: { appreciation: 'on' } }, { idempotencyKey: `appreciation-existing:${sub.id}` });
+  await stripe.subscriptions.update(sub.id, { discounts: [{ coupon }], metadata: { appreciation: 'on' } });
   await markApplied(db, userId, 'month_1', true);
   return 'month_1';
 }
