@@ -59,7 +59,7 @@ export function AppreciationAsk({ lang, value, onChange, monthly, introCredit }:
       <div className="ap-ask ap-on" data-testid="appreciation-line">
         <p className="ap-item"><span><BadgeCheck aria-hidden="true" />{T(APPR.lineItem, lang)}{introCredit ? ` · ${T(APPR.monthTwo, lang)}` : ""}</span><b>−{money(off)}</b></p>
         <p className="ap-item ap-total"><span>{lang === "es" ? "Total mensual" : "Monthly total"}{introCredit ? ` · ${T(APPR.monthTwo, lang).toLowerCase()}` : ""}</span><b>{money(monthly - off)}</b></p>
-        <p className="ap-rule">{T(APPR.startRule, lang)}</p>
+        <p className="ap-rule">{T(APPR.startRule, lang)} {T(APPR.prepaid, lang)}</p>
         <button type="button" className="ap-link" onClick={() => { onChange(null); setOk(false); }}>{T(APPR.remove, lang)}</button>
       </div>
     );
@@ -74,7 +74,7 @@ export function AppreciationAsk({ lang, value, onChange, monthly, introCredit }:
             <label key={k}><input type="radio" name="ap-cat" checked={pick === k} onChange={() => setPick(k)} />{APPR.choices[k][lang]}</label>
           ))}
           <label className="ap-confirm"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{T(APPR.attest, lang)}</label>
-          <p className="ap-rule">{T(APPR.startRule, lang)}</p>
+          <p className="ap-rule">{T(APPR.startRule, lang)} {T(APPR.prepaid, lang)}</p>
           <button type="button" className="ap-apply" disabled={!pick || !ok} onClick={() => { if (pick && ok) { onChange(pick); setOpen(false); } }}>{T(APPR.apply, lang)}</button>
         </fieldset>
       )}
