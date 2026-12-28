@@ -13802,6 +13802,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      addon_overlap_conflict: {
+        Args: {
+          _exclude?: string
+          _key: string
+          _user?: string
+          _visit?: string
+        }
+        Returns: string
+      }
+      addon_overlap_rule: {
+        Args: { _key: string; _keys: string[]; _quarterly?: boolean }
+        Returns: string
+      }
       admin_add_blackout: {
         Args: {
           _date: string
