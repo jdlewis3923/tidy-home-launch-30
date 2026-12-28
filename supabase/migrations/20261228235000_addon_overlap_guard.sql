@@ -74,10 +74,10 @@ BEGIN
   IF vid IS NULL THEN RAISE NOTICE 'addon_overlap live selftest skipped: no visit'; RETURN; END IF;
   BEGIN
     DELETE FROM public.addon_attaches WHERE visit_id = vid;
-    INSERT INTO public.addon_attaches (user_id, visit_id, addon_key, addon_name, addon_price_cents, service_type, status, is_free)
-      VALUES (uid, vid, 'inside_fridge_clean', 'Inside Fridge', 3500, 'cleaning', 'pending_visit', false);
-    BEGIN INSERT INTO public.addon_attaches (user_id, visit_id, addon_key, addon_name, addon_price_cents, service_type, status, is_free)
-      VALUES (uid, vid, 'inside_fridge_clean', 'Inside Fridge', 0, 'cleaning', 'pending_visit', true); r := 'FAIL';
+    INSERT INTO public.addon_attaches (user_id, visit_id, addon_key, addon_name, addon_price_cents, service_type, status, is_free, stripe_addon_price_id)
+      VALUES (uid, vid, 'inside_fridge_clean', 'Inside Fridge', 3500, 'cleaning', 'pending_visit', false, 'selftest');
+    BEGIN INSERT INTO public.addon_attaches (user_id, visit_id, addon_key, addon_name, addon_price_cents, service_type, status, is_free, stripe_addon_price_id)
+      VALUES (uid, vid, 'inside_fridge_clean', 'Inside Fridge', 0, 'cleaning', 'pending_visit', true, 'selftest'); r := 'FAIL';
     EXCEPTION WHEN check_violation THEN r := 'ok'; END;
     IF public.addon_overlap_conflict('deep_clean', vid) IS DISTINCT FROM 'deep_clean_covers_selected_addon' THEN r := 'FAIL'; END IF;
     RAISE EXCEPTION 'selftest_rollback:%', r;
