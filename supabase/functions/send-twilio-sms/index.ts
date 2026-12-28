@@ -296,6 +296,29 @@ Deno.serve(async (req) => {
       if(contacts?.some(c=>c.sms_stopped)||action?.state==='canceled')return jsonResponse({ok:true,sent:false,skipped:'map_suppressed'});
     }
 
+    // ---- No canned customer texts (Justin, 28 Dec 2026): a customer never gets
+    // a pre-written marketing/price/recovery text. Every customer reply must
+    // read what they asked and answer it precisely. These automated senders
+    // are refused here, at the one door every text passes through, unless the
+    // owner turns app_settings.canned_customer_texts_enabled on.
+    {
+      const CANNED_TEMPLATES = new Set([
+        'founding_price_text', 'founding_price_text_followup', 'founding_recovery_1h', 'founding_recovery_24h',
+        'referral_nudge', 'missed_call_textback',
+      ]);
+      const CANNED_TRIGGERS = new Set(['founding_text_my_price', 'founding_recovery', 'price-text-send', 'referral-nudge']);
+      if (CANNED_TEMPLATES.has(tplName) || CANNED_TRIGGERS.has(triggered_by ?? '')) {
+        const { data: cannedSw } = await admin.from('app_settings').select('value').eq('key', 'canned_customer_texts_enabled').maybeSingle();
+        const cannedOn = cannedSw?.value === 'on' || cannedSw?.value === '"on"' || cannedSw?.value === true;
+        if (!cannedOn) {
+          await admin.from('sms_outbox').update({ status: 'canceled', last_error: 'canned_customer_texts_disabled', updated_at: new Date().toISOString() })
+            .eq('idempotency_key', idempotency_key).eq('status', 'queued');
+          await finish('success', 'skipped: canned_customer_texts_disabled');
+          return jsonResponse({ ok: true, sent: false, skipped: 'canned_customer_texts_disabled' }, 200);
+        }
+      }
+    }
+
     // ---- Global candidate/Pro SMS switch (Justin, 4 Nov 2026): default OFF.
     // Any recipient who is an applicant/candidate/Pro is skipped here — the one
     // door every text (direct or outbox release) passes through. Not a failure.
