@@ -1,17 +1,35 @@
 // Tidy — MAP text-back (owner, 28 Dec 2026).
-// When a MAP agent's message carries "TEXT BACK: YES", the caller asked Tidy to
-// text them. This reads the caller's own question, writes a personal answer with
-// the support assistant (quote engine + pre-send reply review), sends it through
-// send-twilio-sms, threads it into the caller's text conversation, and logs the
-// call + text for the owner. Never a template: if the assistant is not confident
-// or the review blocks it, nothing is sent and the owner gets the draft instead.
+// MAP is Tidy's inbound reception and intake. When a MAP note carries
+// "TEXT BACK: YES" (caller gave permission and confirmed a mobile number),
+// Tidy's own Customer Care answers the caller's exact question by text:
+//   support assistant (quote engine + pre-send reply review) -> send-twilio-sms
+//   -> threaded into the caller's support conversation (the Sales Desk owns it next).
+// Never a template. Anything that cannot be answered safely becomes an actionable
+// Customer Care exception (admin_alerts), never a silent drop: no number, landline,
+// opt-out, duplicate note, missing question, an answer the assistant isn't sure of,
+// a review block, or a failed send. Delivery failures after sending are raised by the
+// existing twilio-status-callback / sms-status-backfill alerts.
+// Switch: app_settings.map_textback_mode = {mode:'off'|'test'|'on', since} (default off).
+// 'test' and is_test notes compose and log the reply but never send. Historical notes
+// are never answered: only notes received after `since`, and within 6 hours.
 import { runSupportAssistant, type SupportMsg } from './support-assistant.ts';
 import { vendorFetch } from './http.ts';
 import type { MapDB, MapMessage } from './map-worker.ts';
 
-export const wantsTextBack = (raw: string) => /TEXT\s*BACK\s*[:\-]?\s*(YES|SI|SÍ)\b/i.test(raw);
+const YES = /TEXT\s*BACK\s*[:\-]?\s*(YES|SI|SÍ)\b/i;
+const NO_MOBILE = /\b(LANDLINE|NOT\s+A\s+MOBILE|NO\s+MOBILE|FIJO|NO\s+TEXTS?|CAN'?T\s+TEXT)\b/i;
+export const wantsTextBack = (raw: string) => YES.test(raw);
 
-function callerRequest(m: MapMessage): string {
+type Mode = 'off' | 'test' | 'on';
+export async function textBackMode(db: MapDB): Promise<{ mode: Mode; since: string | null }> {
+  const { data } = await db.from('app_settings').select('value').eq('key', 'map_textback_mode').maybeSingle();
+  const v = (data as { value?: unknown } | null)?.value as { mode?: string; since?: string } | string | null | undefined;
+  const raw = typeof v === 'string' ? v : v?.mode;
+  const mode: Mode = raw === 'on' || raw === 'test' ? raw : 'off';
+  return { mode, since: v && typeof v === 'object' ? v.since ?? null : null };
+}
+
+export function callerRequest(m: Pick<MapMessage, 'parsed'>): string {
   const p = m.parsed, es = p.language === 'es';
   const facts = [
     p.caller && `${es ? 'Nombre' : 'Name'}: ${p.caller}`,
@@ -23,28 +41,77 @@ function callerRequest(m: MapMessage): string {
     p.plan?.cadence && `${es ? 'Frecuencia' : 'How often'}: ${p.plan.cadence}`,
   ].filter(Boolean).join(' · ');
   const ask = (p.message || p.reason || '').replace(/TEXT\s*BACK\s*[:\-]?\s*(YES|SI|SÍ)\b/ig, '').trim();
+  if (!ask) return '';
   return `${ask}${facts ? `\n(${facts})` : ''}`.trim();
 }
 
-export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promise<{ sent: boolean; reason: string }> {
-  if (m.is_test || !wantsTextBack(raw)) return { sent: false, reason: 'not_requested' };
+/** Twilio Lookup line type ('mobile', 'landline', 'fixedVoip', ...); null when unknown. */
+async function lineType(phone: string): Promise<string | null> {
+  const sid = Deno.env.get('TWILIO_ACCOUNT_SID'), token = Deno.env.get('TWILIO_AUTH_TOKEN');
+  if (!sid || !token) return null;
+  try {
+    const r = await vendorFetch(`https://lookups.twilio.com/v2/PhoneNumbers/${encodeURIComponent(phone)}?Fields=line_type_intelligence`, {
+      headers: { Authorization: `Basic ${btoa(`${sid}:${token}`)}` },
+    });
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null) as { line_type_intelligence?: { type?: string } } | null;
+    return j?.line_type_intelligence?.type ?? null;
+  } catch { return null; }
+}
+
+async function exception(db: MapDB, m: MapMessage, reason: string, detail: string, draft = ''): Promise<{ sent: false; reason: string; draft?: string }> {
+  const p = m.parsed;
+  await db.from('admin_alerts').upsert({
+    alert_type: 'map_call', level: 'action', category: 'operations', tier: m.is_test ? 'digest' : 'urgent', night_ok: false,
+    title: `${m.is_test ? '[TEST] ' : ''}Customer Care: MAP text-back not sent (${reason}) — ${p.caller || p.phone || 'caller'}`.slice(0, 200),
+    body: `${detail}\n\nCaller asked (via MAP): ${callerRequest(m) || '(not recorded)'}${draft ? `\n\nDraft (not sent): ${draft}` : ''}`.slice(0, 5000),
+    context: { map_message_id: m.id, phone: p.phone, reason },
+    action_label: 'Open MAP call', action_url: `/admin/map-inbox?message=${m.id}`, dedupe_key: `map:${m.id}:textback`,
+  }, { onConflict: 'dedupe_key', ignoreDuplicates: true });
+  await db.from('integration_logs').insert({ source: 'internal', event: 'map-textback', status: 'warning', error_message: reason, detail: { map_message_id: m.id, test: m.is_test, draft: draft || null } }).then(() => {}, () => {});
+  return { sent: false, reason, draft: draft || undefined };
+}
+
+export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promise<{ sent: boolean; reason: string; draft?: string }> {
+  if (!wantsTextBack(raw)) return { sent: false, reason: 'not_requested' };
+  const { mode, since } = await textBackMode(db);
+  const preview = m.is_test || mode === 'test';
+  if (mode === 'off' && !m.is_test) return { sent: false, reason: 'mode_off' };
+  const received = new Date(m.received_at).getTime();
+  if (!m.is_test && ((since && received < new Date(since).getTime()) || Date.now() - received > 6 * 3600_000)) return { sent: false, reason: 'historical' };
+
   const p = m.parsed, phone = p.phone;
-  if (!phone) return { sent: false, reason: 'no_phone' };
+  if (!phone) return exception(db, m, 'no_phone', 'The MAP note has no callback number. Call MAP or check the portal for the number.');
+  if (NO_MOBILE.test(raw)) return exception(db, m, 'not_mobile', 'MAP noted this number cannot receive texts. Call the customer instead.');
   const { data: stopped } = await db.from('contacts').select('id').eq('phone', phone).eq('sms_stopped', true).limit(1);
-  if (stopped?.length) return { sent: false, reason: 'stopped' };
+  if (stopped?.length) return exception(db, m, 'opted_out', 'This number replied STOP to Tidy texts. Do not text; call instead.');
   const { data: done } = await db.from('sms_outbox').select('id').eq('idempotency_key', `map-textback:${m.id}`).limit(1);
   if (done?.length) return { sent: false, reason: 'already_sent' };
+  const { data: recent } = await db.from('sms_outbox').select('id').eq('to_phone_e164', phone).eq('template_name', 'map-textback')
+    .gte('created_at', new Date(Date.now() - 6 * 3600_000).toISOString()).limit(1);
+  if (recent?.length) return exception(db, m, 'duplicate_note', 'Tidy already texted this caller in the last 6 hours. Check the conversation before sending anything else.');
+  const request = callerRequest(m);
+  if (!request) return exception(db, m, 'missing_question', 'The MAP note does not say what the caller asked. Reply to the customer yourself.');
+  if (!preview) {
+    const type = await lineType(phone);
+    if (type && !['mobile', 'nonFixedVoip'].includes(type)) return exception(db, m, 'landline', `This number is a ${type} line and cannot receive texts. Call the customer instead.`);
+  }
 
   const lang = p.language === 'es' ? 'es' : 'en';
-  const request = callerRequest(m);
-  const history: SupportMsg[] = [{ role: 'user', content: request || (lang === 'es' ? 'Quiero información de Tidy.' : 'I would like information about Tidy.') }];
+  const history: SupportMsg[] = [{ role: 'user', content: request }];
   const context = `This person just CALLED Tidy (the phone answering service took the call) and asked Tidy to text them. ` +
     `The message above is what they asked on the call, written down by the answering-service agent. ` +
-    `Open by thanking them for calling Tidy, answer exactly what they asked, ask only for the details still needed for an exact price. Do not add a sign-off; Tidy adds it when sending.`;
+    `Reply in ${lang === 'es' ? 'Spanish (Miami Latin Spanish, tú)' : 'English'}. Open by thanking them for calling Tidy, answer exactly what they asked, ` +
+    `ask only for the details still needed for an exact price. Never promise a start date or availability. Do not add a sign-off; Tidy adds it when sending.`;
   const result = await runSupportAssistant(history, 'sms', lang, context);
   const confident = !result.escalate && result.confidence >= 0.7 && !!result.reply;
+  if (!confident) return exception(db, m, result.review ? 'review_blocked' : 'needs_person', 'Tidy could not answer this safely on its own (unclear question, or a price the engine could not verify). Reply to the customer yourself.', result.reply);
 
-  // Thread into the caller's text conversation so their reply continues it.
+  if (preview) {
+    await db.from('integration_logs').insert({ source: 'internal', event: 'map-textback', status: 'success', error_message: null, detail: { map_message_id: m.id, test: true, mode, lang, draft: result.reply } }).then(() => {}, () => {});
+    return { sent: false, reason: 'preview', draft: result.reply };
+  }
+
   let convId: string | null = null;
   const { data: conv } = await db.from('support_conversations').select('id').eq('customer_phone_e164', phone).eq('channel', 'sms').order('created_at', { ascending: false }).limit(1).maybeSingle();
   if ((conv as { id?: string } | null)?.id) convId = (conv as { id: string }).id;
@@ -54,27 +121,22 @@ export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promis
   }
   if (convId) await db.from('support_messages').insert({ conversation_id: convId, direction: 'inbound', sender_type: 'customer', body: `[Phone call via MAP] ${request}`.slice(0, 4000) });
 
-  let sent = false, status = 'held_for_owner';
-  if (confident) {
-    const res = await vendorFetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/send-twilio-sms`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to_phone_e164: phone, body: result.reply, idempotency_key: `map-textback:${m.id}`, template_name: 'map-textback', triggered_by: 'map-textback', message_purpose: 'customer_transactional' }),
-    });
-    const out = await res.json().catch(() => ({}));
-    sent = res.ok && (out?.sent === true || out?.queued === true);
-    status = out?.queued ? 'queued_for_window' : sent ? 'sent' : `send_failed:${String(out?.error ?? res.status).slice(0, 80)}`;
-    if (sent && convId) await db.from('support_messages').insert({ conversation_id: convId, direction: 'outbound', sender_type: 'assistant', body: result.reply });
-  }
-
-  // One log for the owner: the call and the text (or the held draft).
-  const title = `MAP text-back ${sent ? 'sent' : 'held'}: ${p.caller || phone}`.slice(0, 200);
-  const body = `Caller asked (via MAP): ${request}\n\n${sent ? 'Tidy texted:' : 'NOT SENT (needs you). Draft:'} ${result.reply || '(no draft)'}\n\nStatus: ${status}`;
+  const res = await vendorFetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/send-twilio-sms`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ to_phone_e164: phone, body: result.reply, idempotency_key: `map-textback:${m.id}`, template_name: 'map-textback', triggered_by: 'map-textback', message_purpose: 'customer_transactional' }),
+  });
+  const out = await res.json().catch(() => ({})) as { sent?: boolean; queued?: boolean; error?: string; skipped?: string };
+  const sent = res.ok && (out.sent === true || out.queued === true);
+  const status = out.queued ? 'queued_for_texting_window' : sent ? 'sent' : `send_failed:${String(out.error ?? out.skipped ?? res.status).slice(0, 80)}`;
+  if (!sent) return exception(db, m, 'send_failed', `The text could not be sent (${status}).`, result.reply);
+  if (convId) await db.from('support_messages').insert({ conversation_id: convId, direction: 'outbound', sender_type: 'assistant', body: result.reply });
   await db.from('admin_alerts').upsert({
-    alert_type: 'map_call', level: sent ? 'info' : 'action', category: 'operations', tier: sent ? 'digest' : 'urgent', night_ok: false,
-    title, body: body.slice(0, 5000), context: { map_message_id: m.id, phone, status },
-    action_label: 'Open MAP call', action_url: `/admin/map-inbox?message=${m.id}`, dedupe_key: `map:${m.id}:textback`,
+    alert_type: 'map_call', level: 'info', category: 'operations', tier: 'digest', night_ok: false,
+    title: `MAP text-back sent: ${p.caller || phone}`.slice(0, 200),
+    body: `Caller asked (via MAP): ${request}\n\nTidy texted: ${result.reply}\n\nStatus: ${status}. Delivery is tracked; a failed delivery raises its own alert.`.slice(0, 5000),
+    context: { map_message_id: m.id, phone, status }, action_label: 'Open MAP call', action_url: `/admin/map-inbox?message=${m.id}`, dedupe_key: `map:${m.id}:textback`,
   }, { onConflict: 'dedupe_key', ignoreDuplicates: true });
-  await db.from('integration_logs').insert({ source: 'internal', event: 'map-textback', status: sent ? 'success' : 'warning', error_message: sent ? null : status, detail: { map_message_id: m.id, status } }).then(() => {}, () => {});
-  return { sent, reason: status };
+  await db.from('integration_logs').insert({ source: 'internal', event: 'map-textback', status: 'success', error_message: null, detail: { map_message_id: m.id, status } }).then(() => {}, () => {});
+  return { sent: true, reason: status };
 }
