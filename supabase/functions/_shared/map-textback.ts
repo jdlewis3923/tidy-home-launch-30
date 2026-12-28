@@ -18,7 +18,8 @@ import type { MapDB, MapMessage } from './map-worker.ts';
 
 const YES = /TEXT\s*BACK\s*[:\-]?\s*(YES|SI|SÍ)\b/i;
 const NO_MOBILE = /\b(LANDLINE|NOT\s+A\s+MOBILE|NO\s+MOBILE|FIJO|NO\s+TEXTS?|CAN'?T\s+TEXT)\b/i;
-export const wantsTextBack = (raw: string) => YES.test(raw);
+const NO_MOBILE_NOTE = /TEXT\s*BACK\s*[:\-]?\s*NO\s*MOBILE/i;
+export const wantsTextBack = (raw: string) => YES.test(raw) || NO_MOBILE_NOTE.test(raw);
 
 type Mode = 'off' | 'test' | 'on';
 export async function textBackMode(db: MapDB): Promise<{ mode: Mode; since: string | null }> {
@@ -81,6 +82,7 @@ export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promis
   if (!m.is_test && ((since && received < new Date(since).getTime()) || Date.now() - received > 6 * 3600_000)) return { sent: false, reason: 'historical' };
 
   const p = m.parsed, phone = p.phone;
+  if (NO_MOBILE_NOTE.test(raw) && !YES.test(raw)) return exception(db, m, 'no_mobile', 'The caller has no mobile number for texts. Call them back at the number in the note.');
   if (!phone) return exception(db, m, 'no_phone', 'The MAP note has no callback number. Call MAP or check the portal for the number.');
   if (NO_MOBILE.test(raw)) return exception(db, m, 'not_mobile', 'MAP noted this number cannot receive texts. Call the customer instead.');
   const { data: stopped } = await db.from('contacts').select('id').eq('phone', phone).eq('sms_stopped', true).limit(1);
