@@ -188,6 +188,14 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: 'addon_has_no_price' }, 409);
   }
 
+  // One task, one charge: re-checked at approval, before the card is charged.
+  {
+    const visitRef = /^[0-9a-f-]{36}$/i.test(String(reqRow.job_id ?? '')) ? reqRow.job_id : null;
+    const {data:conflict,error:conflictErr}=await admin.rpc('addon_overlap_conflict',{_key:reqRow.addon_key,_visit:visitRef,_user:reqRow.customer_id});
+    if(conflictErr)return jsonResponse({ok:false,error:'overlap_check_failed'},500);
+    if(conflict)return jsonResponse({ok:false,error:conflict},409);
+  }
+
   const { data: sub } = await admin
     .from('subscriptions')
     .select('stripe_customer_id')

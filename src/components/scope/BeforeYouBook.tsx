@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAddonCatalog } from '@/hooks/useAddonCatalog';
 import { addonQuote } from '@/lib/deep-clean';
+import { DEEP_CLEAN_INCLUDES, toggleAddonSelection } from '@/lib/addon-overlap';
 import { checkboxText, GROUP_NAME, GROUP_SCOPES, SCOPE_TITLE, txt, useServiceScope, type ScopeGroup } from '@/lib/serviceScope';
 
 export interface ReviewProps {
@@ -34,7 +35,8 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
     .map(a => ({ a, q: addonQuote(a, cleaningSize ?? null) })).filter(x => x.q);
   const deep = addons.find(x => x.a.addon_key === 'deep_clean');
   const deepRows = (scope.data ?? []).filter(r => r.addon_key === 'deep_clean' && r.active);
-  const toggle = (key: string) => onAddonsChange?.(selectedAddons.includes(key) ? selectedAddons.filter(k => k !== key) : [...selectedAddons, key]);
+  const toggle = (key: string) => onAddonsChange?.(toggleAddonSelection(selectedAddons, key));
+  const coveredByDeep = (key: string) => selectedAddons.includes('deep_clean') && (DEEP_CLEAN_INCLUDES as readonly string[]).includes(key);
   return <article className="rounded-lg border border-border bg-card p-4">
     <h3 className="mb-3 text-lg font-bold text-foreground">{name}</h3>
     {!scope.isError && rows.length > 0 && <ul className="space-y-1.5">{rows.filter(r => r.section === 'included').slice(0, 3).map(r => <li key={r.id} className="flex gap-2 text-sm text-foreground"><Check className="mt-1 h-4 w-4 shrink-0 text-success" />{txt(r, language).split(', ')[0]}</li>)}</ul>}
@@ -51,18 +53,19 @@ function ReviewCard({ group, checked, onCheck, cleaningSize, selectedAddons = []
           </li>)}</ul></div>)}
         </section>)}
         {group === 'cleaning' && <aside className="space-y-3 border-l-4 border-primary bg-primary/5 p-3 text-sm text-foreground">
-          <p>{es ? 'Tu plan es una limpieza de mantenimiento que mantiene tu hogar limpio, visita tras visita. No es una limpieza profunda.' : 'Your plan is a maintenance clean that keeps your home consistently clean, visit after visit. It is not a deep clean.'}</p>
-          <p>{deep?.q ? es ? `¿Quieres una? Añade una Limpieza profunda ($${deep.q.cents / 100} para tu hogar) a cualquier visita:` : `Want one? Add a Deep Clean ($${deep.q.cents / 100} for your home) to any visit:` : es ? 'La Limpieza profunda se cotiza según el tamaño verificado de tu hogar.' : 'Deep Clean is quoted for your verified home size.'} {deepRows.map(r => txt(r, language)).join(' · ')}.</p>
-          <p>{es ? 'Las membresías semanales incluyen una mejora trimestral a limpieza profunda en tu visita regular, sin costo adicional.' : 'Weekly memberships include a quarterly deep-clean upgrade to your regular cleaning, at no additional charge.'}</p>
+          <p>{es ? 'Tu plan es una limpieza de todo el hogar que lo mantiene limpio, visita tras visita. La limpieza profunda añade más tiempo para la acumulación y los detalles intensivos.' : 'Your plan is a whole-home cleaning that keeps your home clean, visit after visit. Deep cleaning adds extra time for buildup and intensive details.'}</p>
+          <p>{deep?.q ? es ? `¿Quieres una? Añade una Limpieza profunda completa ($${deep.q.cents / 100} para tu hogar, incluye el interior del horno y del refrigerador) a cualquier visita:` : `Want one? Add a Full Deep Clean ($${deep.q.cents / 100} for your home, including inside the oven and fridge) to any visit:` : es ? 'La Limpieza profunda se cotiza según el tamaño verificado de tu hogar.' : 'Deep Clean is quoted for your verified home size.'} {deepRows.map(r => txt(r, language)).join(' · ')}.</p>
+          <p>{es ? 'Las membresías semanales incluyen la Mejora trimestral a limpieza profunda: una visita regular cada trimestre se convierte en una limpieza más profunda, sin costo adicional. El interior del horno y del refrigerador siguen siendo adicionales.' : 'Weekly memberships include the Quarterly Deep-Clean Upgrade: one regular visit each quarter becomes a deeper clean, at no additional charge. Inside the oven and fridge stay add-ons.'}</p>
           {deep?.q && onAddonsChange && <label className="flex items-center justify-between gap-3">
-            <span>{es ? `Empezar con una Limpieza profunda en mi primera visita (+$${deep.q.cents / 100})` : `Start with a Deep Clean on my first visit (+$${deep.q.cents / 100})`}</span>
+            <span>{es ? `Empezar con una Limpieza profunda completa en mi primera visita (+$${deep.q.cents / 100})` : `Start with a Full Deep Clean on my first visit (+$${deep.q.cents / 100})`}</span>
             <Switch checked={selectedAddons.includes('deep_clean')} onCheckedChange={() => toggle('deep_clean')} />
           </label>}
         </aside>}
         {onAddonsChange && <section className="space-y-2"><h4 className="font-semibold">{es ? 'Servicios adicionales' : 'Add-ons'}</h4>
           {addons.map(({ a, q }) => <div key={a.addon_key} className="flex items-center justify-between gap-3 border-b border-border py-2 text-sm">
             <span>{es ? a.display_name_es ?? t(a.display_name) : a.display_name} · ${((q?.cents ?? 0) / 100).toFixed(2)}</span>
-            <Button size="sm" variant={selectedAddons.includes(a.addon_key) ? 'secondary' : 'outline'} onClick={() => toggle(a.addon_key)}><Plus className="mr-1 h-3 w-3" />{selectedAddons.includes(a.addon_key) ? es ? 'Añadido' : 'Added' : es ? 'Añadir' : 'Add'}</Button>
+            {coveredByDeep(a.addon_key) ? <span className="text-xs font-semibold text-muted-foreground">{es ? 'Incluido en tu Limpieza profunda completa' : 'Included in your Full Deep Clean'}</span>
+              : <Button size="sm" variant={selectedAddons.includes(a.addon_key) ? 'secondary' : 'outline'} onClick={() => toggle(a.addon_key)}><Plus className="mr-1 h-3 w-3" />{selectedAddons.includes(a.addon_key) ? es ? 'Añadido' : 'Added' : es ? 'Añadir' : 'Add'}</Button>}
           </div>)}
         </section>}
       </>}

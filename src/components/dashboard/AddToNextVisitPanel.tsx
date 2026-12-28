@@ -12,6 +12,7 @@ import { addonIcon } from '@/lib/addonIcons';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { addonOverlapConflict, OVERLAP_MESSAGE, type OverlapConflict } from '@/lib/addon-overlap';
 import type { AddonService } from '@/lib/addon-catalog';
 import { SERVICE_LABELS } from '@/lib/addon-catalog';
 import { formatLongDate } from '@/lib/dashboard-data';
@@ -55,7 +56,8 @@ function daysUntil(iso: string): number {
 
 export default function AddToNextVisitPanel({ userId, services, nextVisit, nextNextVisit }: Props) {
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const es = language === 'es';
   const [attaches, setAttaches] = useState<AttachRow[]>([]);
   const [catalog, setCatalog] = useState<CatalogRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -110,6 +112,10 @@ export default function AddToNextVisitPanel({ userId, services, nextVisit, nextN
   const pendingForVisit = attaches.filter(a => a.status === 'pending_visit');
   const pendingCount = pendingForVisit.length;
   const isAlreadyAdded = (key: string) => pendingForVisit.some(a => a.addon_key === key);
+  // One task, one charge: an add-on the visit's Full Deep Clean already covers can't be bought again.
+  const pendingKeys = pendingForVisit.map(a => a.addon_key);
+  const overlapFor = (key: string) => { const c = addonOverlapConflict(key, pendingKeys); return c === 'addon_duplicate' ? null : c; };
+  const overlapText = (c: Exclude<OverlapConflict, null>) => OVERLAP_MESSAGE[c][es ? 1 : 0];
 
   const confirm = async () => {
     if (!pendingAddon) return;
@@ -121,6 +127,7 @@ export default function AddToNextVisitPanel({ userId, services, nextVisit, nextN
     const { data, error } = await supabase.functions.invoke('attach-addon-to-visit', {
       body: {
         addon_key: pendingAddon.addon_key,
+        visit_id: targetVisit.id,
         jobber_visit_id: targetVisit.jobber_visit_id ?? undefined,
         visit_date: targetVisit.visit_date,
       },
@@ -130,9 +137,12 @@ export default function AddToNextVisitPanel({ userId, services, nextVisit, nextN
     setPendingAddon(null);
 
     if (error || !data?.ok) {
+      let code: string | undefined = data?.error;
+      if (!code && error) { try { code = (await (error as { context?: Response }).context?.json())?.error; } catch { /* keep generic */ } }
+      const known = code && code in OVERLAP_MESSAGE ? OVERLAP_MESSAGE[code as Exclude<OverlapConflict, null>][es ? 1 : 0] : null;
       toast({
         title: 'Could not add',
-        description: data?.stripe_error ?? data?.error ?? error?.message ?? 'Try again in a moment.',
+        description: known ?? data?.stripe_error ?? code ?? error?.message ?? 'Try again in a moment.',
         variant: 'destructive',
       });
       return;
@@ -229,6 +239,8 @@ export default function AddToNextVisitPanel({ userId, services, nextVisit, nextN
                             {working === addon.addon_key ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3 w-3" />}
                             Remove
                           </button>
+                        ) : overlapFor(addon.addon_key) ? (
+                          <span className="max-w-[9rem] text-right text-[11px] font-semibold leading-tight text-ink-soft">{overlapText(overlapFor(addon.addon_key)!)}</span>
                         ) : (
                           <button
                             type="button"

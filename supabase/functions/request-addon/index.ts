@@ -218,6 +218,13 @@ Deno.serve(async (req) => {
     if(addon_key==='deep_clean') {const {error:fit}=await admin.rpc('deep_clean_capacity_check',{_visit:visit.id,_minutes:addedMinutes});if(fit)return jsonResponse({ok:false,error:fit.message},409);}
   }
 
+  // One task, one charge: never ask the member to buy what this visit already includes.
+  if (UUID_RE.test(String(visit.id))) {
+    const {data:conflict,error:conflictErr}=await admin.rpc('addon_overlap_conflict',{_key:addon_key,_visit:visit.id});
+    if(conflictErr)return jsonResponse({ok:false,error:'overlap_check_failed'},500);
+    if(conflict)return jsonResponse({ok:false,error:conflict},409);
+  }
+
   // ---- who is the customer? ---------------------------------------------
   // Resolved from the visit row already fetched above (by primary key), never
   // from jobber_visit_id — that column is never populated any more, so this

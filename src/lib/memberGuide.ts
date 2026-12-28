@@ -207,7 +207,8 @@ export const MEMBER_GUIDE = [
       "items": [
         "Every visit follows the standard list for your service: Kitchen, Bathrooms, Every room, Finish, and what's not included. That list is in your account under your plan.",
         "Before you book, you check a box for each service to confirm what's included and not included. We keep that record with the date.",
-        "Deep Clean add-on: everything in the visit plus deep baseboards, blinds, fans and fixtures, walls and doors, inside the oven and inside the fridge. Priced by your home's size. Weekly cleaning memberships include a quarterly deep-clean upgrade to the regular cleaning, at no additional charge.",
+        "Full Deep Clean add-on: everything in the visit plus hand-scrubbed baseboards, slat-by-slat blinds, light fixtures inside and out, walls and doors, inside the oven and inside the fridge. Priced by your home's size. Booking it covers those tasks, so they are never charged again as separate add-ons on the same visit.",
+        "Quarterly Deep-Clean Upgrade (weekly memberships, free): one regular weekly visit each quarter becomes a deeper clean: baseboards hand-wiped, doors and frames wiped, vents and returns dusted, and behind and under furniture you can safely reach. Inside the oven and fridge stay add-ons.",
         "Something wasn't right? Tap \"Something wasn't right\" within 48 hours and we'll come back and fix it, free."
       ]
     },
@@ -216,7 +217,8 @@ export const MEMBER_GUIDE = [
       "items": [
         "Cada visita sigue la lista estándar de tu servicio: Cocina, Baños, Cada habitación, Toque final y lo que no incluye. Esa lista está en tu cuenta, en tu plan.",
         "Antes de reservar, marcas una casilla por cada servicio para confirmar lo que incluye y lo que no. Guardamos ese registro con la fecha.",
-        "Limpieza profunda adicional: todo lo de la visita más zócalos a fondo, persianas, ventiladores y lámparas, paredes y puertas, dentro del horno y dentro del refrigerador. El precio depende del tamaño de tu casa. Las membresías semanales de limpieza incluyen una mejora trimestral a limpieza profunda en la visita regular, sin costo adicional.",
+        "Limpieza profunda completa (adicional): todo lo de la visita más zócalos restregados a mano, persianas lámina por lámina, lámparas por dentro y por fuera, paredes y puertas, dentro del horno y dentro del refrigerador. El precio depende del tamaño de tu casa. Al contratarla, esas tareas quedan cubiertas y nunca se cobran otra vez como adicionales separados en la misma visita.",
+        "Mejora trimestral a limpieza profunda (membresías semanales, gratis): una visita semanal regular cada trimestre se convierte en una limpieza más profunda: zócalos limpiados a mano, puertas y marcos limpios, rejillas de ventilación sin polvo, y detrás y debajo de los muebles a los que se llega con seguridad. El interior del horno y del refrigerador siguen siendo adicionales.",
         "¿Algo no quedó bien? Toca \"Algo no quedó bien\" dentro de 48 horas y regresamos a corregirlo, gratis."
       ]
     }

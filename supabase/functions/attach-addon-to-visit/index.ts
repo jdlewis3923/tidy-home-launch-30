@@ -99,6 +99,16 @@ Deno.serve(async (req) => {
       if(fitError) return jsonResponse({ok:false,error:fitError.message},409);
     }
   }
+  // One task, one charge: checked before any Stripe item is created (the DB trigger is the backstop).
+  if (visit_id && !resolvedVisitId) {
+    const {data:own} = await admin.from('visits').select('id,user_id,status').eq('id',visit_id).maybeSingle();
+    if (!own || own.user_id !== userId || !['scheduled','on_the_way'].includes(own.status)) return jsonResponse({ok:false,error:'not_your_upcoming_visit'},403);
+  }
+  {
+    const {data:conflict,error:conflictErr} = await admin.rpc('addon_overlap_conflict',{_key:addon_key,_visit:resolvedVisitId ?? visit_id ?? null,_user:userId});
+    if (conflictErr) return jsonResponse({ok:false,error:'overlap_check_failed',detail:conflictErr.message},500);
+    if (conflict) return jsonResponse({ok:false,error:conflict},409);
+  }
   const addonService = (addon.services?.[0] as string | undefined) ?? null;
 
   // Look up subscription for stripe_customer_id + the monthly gift allowance.

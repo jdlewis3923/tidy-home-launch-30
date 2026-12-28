@@ -117,6 +117,18 @@ const config: ServiceLandingConfig = {
       a: "", // Filled from active service_scope in the shared page.
     },
     {
+      q: "Does Tidy clean my entire home?",
+      a: "Yes. Your regular visit covers every included room and accessible area of your home: kitchen, bathrooms, bedrooms, living areas, floors, dusting and the finishing details. Intensive cleaning and specialty work, like inside the oven or fridge, are a Full Deep Clean or an add-on.",
+    },
+    {
+      q: "Is my first cleaning a deep cleaning?",
+      a: "Your first visit is a complete whole-home cleaning within your plan. If your home needs more intensive attention, add a Full Deep Clean to your first visit at checkout, or Tidy Customer Care can help you arrange it before your appointment.",
+    },
+    {
+      q: "What's the difference between regular cleaning and deep cleaning?",
+      a: "Both leave your home clean and cared for. Your regular cleaning handles everyday dirt, dust and finishing details on every visit. Weekly members get a free Quarterly Deep-Clean Upgrade each quarter: baseboards hand-wiped, doors and frames wiped, vents and returns dusted, and behind and under furniture you can safely reach. The Full Deep Clean, booked as an add-on, includes hand-scrubbed baseboards, slat-by-slat blinds, light fixtures inside and out, a full wall and door wipe, and inside the oven and fridge.",
+    },
+    {
       q: "Who does the cleaning?",
       a: "Background-checked Tidy Pros. A regular Pro for each service, visit after visit.",
     },

@@ -56,6 +56,7 @@ import { FLORIDA_TAX, cartTriggersFloridaTax, getFloridaTaxRateId } from "../_sh
 import { resolveDeepCleanLines } from '../_shared/deep-clean-checkout.ts';
 import { checkoutFailure } from '../_shared/checkout-failure.ts';
 import { firstVisitAddonLines } from '../_shared/checkout-addons.ts';
+import { cartOverlapConflict } from '../_shared/addon-overlap.ts';
 import { CARD_TIMING, deferredMetadata, deferredTrialEnd } from '../_shared/deferred-charge.ts';
 
 
@@ -190,6 +191,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: "validation_failed", details: parsed.error.flatten() }, 400);
   }
   const input = parsed.data;
+  { const overlap = cartOverlapConflict(input.addons); if (overlap) return jsonResponse({ ok: false, error: overlap }, 409); }
   // Prepaid Year: cleaning plans only. One Stripe subscription cannot mix
   // monthly and annual prices, so lawn, car care, add-ons and add-to-plan
   // stay monthly.
