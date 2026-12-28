@@ -107,12 +107,13 @@ export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promis
   const history: SupportMsg[] = [{ role: 'user', content: request }];
   const context = `This person just CALLED Tidy (the phone answering service took the call) and asked Tidy to text them. ` +
     `The message above is what they asked on the call, written down by the answering-service agent. ` +
-    `Reply in ${lang === 'es' ? 'Spanish (Miami Latin Spanish, tú)' : 'English'}. Open by thanking them for calling Tidy, answer exactly what they asked, ` +
+    `Reply in ${lang === 'es' ? 'Spanish (Miami Latin Spanish, tú; the lawn is always "grama", never "jardín" or "césped")' : 'English'}. Open by thanking them for calling Tidy, answer exactly what they asked, ` +
     `use every detail already in the note (home size, bathrooms, yard size, vehicle, frequency) and never ask for one that is already there; ask only for what is still missing for an exact price. Describe what a service includes only from Tidy's knowledge. Never promise a start date or availability. Do not add a sign-off; Tidy adds it when sending.`;
   const result = await runSupportAssistant(history, 'sms', lang, context);
   const confident = !result.escalate && result.confidence >= 0.7 && !!result.reply;
   if (!confident) return exception(db, m, result.review ? 'review_blocked' : 'needs_person', 'Tidy could not answer this safely on its own (unclear question, or a price the engine could not verify). Reply to the customer yourself.', result.reply);
 
+  if (lang === 'es') result.reply = result.reply.replace(/\bjard[ií]n\b/gi, 'grama').replace(/\bc[eé]sped\b/gi, 'grama');
   if (preview) {
     await db.from('integration_logs').insert({ source: 'internal', event: 'map-textback', status: 'success', error_message: null, detail: { map_message_id: m.id, test: true, mode, lang, draft: result.reply } }).then(() => {}, () => {});
     return { sent: false, reason: 'preview', draft: result.reply };
