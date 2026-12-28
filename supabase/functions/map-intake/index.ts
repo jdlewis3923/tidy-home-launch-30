@@ -2,7 +2,8 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { extractMap } from '../_shared/map-extract.ts';
 import { mapActionPlan, parseMapLabels } from '../_shared/map-policy.ts';
-import { mapDb, processMapMessage } from '../_shared/map-worker.ts';
+import { mapDb, processMapMessage, type MapMessage } from '../_shared/map-worker.ts';
+import { mapTextBack, wantsTextBack } from '../_shared/map-textback.ts';
 
 const Body=z.object({from:z.string().max(254),subject:z.string().max(500).default(''),body_text:z.string().min(1).max(12000),received_at:z.string().datetime(),message_id:z.string().min(1).max(250),channel:z.enum(['email','sms']).default('email')});
 const headers={...corsHeaders,'Access-Control-Allow-Headers':`${corsHeaders['Access-Control-Allow-Headers']}, x-map-secret`};
@@ -32,6 +33,8 @@ Deno.serve(async req=>{
    const actions=mapActionPlan(parsed,!!(contact?.sms_marketing||contact?.email_marketing));
    const {data:prepared,error:prepareError}=await db.rpc('map_prepare_message',{_id:data.id,_parsed:parsed,_actions:actions});if(prepareError||prepared!==true)throw new Error('MAP extraction persistence failed');
    await processMapMessage(db,data.id);
+   // Caller asked for a text back: a personal reply to their own question (owner rule, Dec 28 2026).
+   if(wantsTextBack(`${b.subject}\n${b.body_text}`)){const {data:msg}=await db.from('map_messages').select('*').eq('id',data.id).maybeSingle();if(msg)await mapTextBack(db,msg as MapMessage,`${b.subject}\n${b.body_text}`);}
   })().catch(async()=>{await db.from('map_messages').update({status:'failed',error_message:'Extraction or action processing failed; raw call retained'}).eq('id',data.id);console.error('[map-intake] action processing failed; retained for review');});
   if(rt?.waitUntil)rt.waitUntil(work);else await work;
   return json({ok:true,id:data.id,duplicate:data.duplicate},202);
