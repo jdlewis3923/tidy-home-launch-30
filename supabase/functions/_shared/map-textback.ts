@@ -92,7 +92,11 @@ export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promis
   const { data: recent } = await db.from('sms_outbox').select('id').eq('to_phone_e164', phone).eq('template_name', 'map-textback')
     .gte('created_at', new Date(Date.now() - 6 * 3600_000).toISOString()).limit(1);
   if (recent?.length) return exception(db, m, 'duplicate_note', 'Tidy already texted this caller in the last 6 hours. Check the conversation before sending anything else.');
-  const request = callerRequest(m);
+  // The agent's full note carries every detail the caller gave (home, yard, vehicle, frequency);
+  // the parsed question is required, then the whole note is what the assistant reads.
+  const asked = callerRequest(m);
+  const note = raw.split('\n').filter((l) => !/^\s*(phone|tel|tel[eé]fono)\s*:/i.test(l) && !/TEXT\s*BACK/i.test(l)).join('\n').trim();
+  const request = asked ? (note || asked) : '';
   if (!request) return exception(db, m, 'missing_question', 'The MAP note does not say what the caller asked. Reply to the customer yourself.');
   if (!preview) {
     const type = await lineType(phone);
@@ -104,7 +108,7 @@ export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promis
   const context = `This person just CALLED Tidy (the phone answering service took the call) and asked Tidy to text them. ` +
     `The message above is what they asked on the call, written down by the answering-service agent. ` +
     `Reply in ${lang === 'es' ? 'Spanish (Miami Latin Spanish, tú)' : 'English'}. Open by thanking them for calling Tidy, answer exactly what they asked, ` +
-    `ask only for the details still needed for an exact price. Never promise a start date or availability. Do not add a sign-off; Tidy adds it when sending.`;
+    `use every detail already in the note (home size, bathrooms, yard size, vehicle, frequency) and never ask for one that is already there; ask only for what is still missing for an exact price. Describe what a service includes only from Tidy's knowledge. Never promise a start date or availability. Do not add a sign-off; Tidy adds it when sending.`;
   const result = await runSupportAssistant(history, 'sms', lang, context);
   const confident = !result.escalate && result.confidence >= 0.7 && !!result.reply;
   if (!confident) return exception(db, m, result.review ? 'review_blocked' : 'needs_person', 'Tidy could not answer this safely on its own (unclear question, or a price the engine could not verify). Reply to the customer yourself.', result.reply);
