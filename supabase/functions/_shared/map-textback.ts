@@ -47,10 +47,10 @@ export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promis
   // Thread into the caller's text conversation so their reply continues it.
   let convId: string | null = null;
   const { data: conv } = await db.from('support_conversations').select('id').eq('customer_phone_e164', phone).eq('channel', 'sms').order('created_at', { ascending: false }).limit(1).maybeSingle();
-  if (conv?.id) convId = conv.id;
+  if ((conv as { id?: string } | null)?.id) convId = (conv as { id: string }).id;
   else {
     const { data: created } = await db.from('support_conversations').insert({ channel: 'sms', customer_phone_e164: phone, status: 'open' }).select('id').single();
-    convId = created?.id ?? null;
+    convId = (created as { id?: string } | null)?.id ?? null;
   }
   if (convId) await db.from('support_messages').insert({ conversation_id: convId, direction: 'inbound', sender_type: 'customer', body: `[Phone call via MAP] ${request}`.slice(0, 4000) });
 

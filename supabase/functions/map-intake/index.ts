@@ -22,7 +22,7 @@ Deno.serve(async req=>{
   // Persist raw intake before inference, so provider deadlines can never lose
   // a call. The unique key also prevents duplicate extraction on retries.
   const labels=parseMapLabels(`${b.subject}\n${b.body_text}`);
-  const {data,error}=await db.rpc('map_ingest',{_key:key,_hash:hash,_channel:b.channel,_received:b.received_at,_raw:b,_parsed:labels,_actions:[],_test:false});if(error||!data)return json({error:'Message could not be saved'},503);
+  const {data:ingested,error}=await db.rpc('map_ingest',{_key:key,_hash:hash,_channel:b.channel,_received:b.received_at,_raw:b,_parsed:labels,_actions:[],_test:false});if(error||!ingested)return json({error:'Message could not be saved'},503);const data=ingested as {id:string;duplicate:boolean};
   if(data.duplicate)return json({ok:true,id:data.id,duplicate:true});
   const {error:pendingError}=await db.from('map_messages').update({status:'new',handled_at:null}).eq('id',data.id);if(pendingError)return json({error:'Intake status unavailable'},503);
   const rt=(globalThis as {EdgeRuntime?:{waitUntil(p:Promise<unknown>):void}}).EdgeRuntime;
