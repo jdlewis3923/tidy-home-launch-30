@@ -10,7 +10,7 @@ import './http.ts'; // bounds every outbound call in this invocation (timeouts)
  *
  * Copy rules enforced here: Pros are 1099 independent contractors, never
  * "employees"; the kit is provided, never required; pay is per job, sized by the
- * home, every Friday — no percentage model, no floors, no stipend; the only bonus is the $25 review bonus (one per member).
+ * home, every Friday — no percentage model, no floors, no stipend; Pro Rewards are three $25 bonuses: five-star review naming the Pro (one per member), referring a new paying member, and helping a member add another recurring service (both paid after that customer's second monthly payment).
  */
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { REVIEW_BONUS_LINE, REVIEW_BONUS_LINE_ES } from './review-bonus.ts';

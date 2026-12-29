@@ -14,7 +14,7 @@ import tidyLogo from "@/assets/tidy-official-logo.png";
 
 const CALLOUTS = [
   { icon: CalendarDays, title: "Today's work", body: "Every visit, time window and address in one list." },
-  { icon: DollarSign, title: "Your pay", body: "A flat amount per completed visit, and the Friday it lands. Review bonus — $25. Every five-star Google review from a member you've served that names you pays $25, added to that Friday's deposit. One per member." },
+  { icon: DollarSign, title: "Your pay", body: "A flat amount per completed visit, and the Friday it lands. Review bonus — $25. Every five-star Google review from a member you've served that names you pays $25, added to that Friday's deposit. One per member. Referral bonus — $25 when a member you referred makes their second monthly payment. Added-service bonus — $25 when you help a member add another recurring service and they make their second monthly payment on it." },
   { icon: Trophy, title: "Your standing", body: "Visits, rating and days active — your path to Tier 2." },
 ];
 

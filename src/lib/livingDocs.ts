@@ -93,6 +93,8 @@ function payExtras(l: Lang, svc: Svc): DocBlock {
     ...(svc === "cleaning" ? [t(`Deep Clean pays ${DEEP_CLEAN_PRO_PAY_PCT}%: ${Object.values(DEEP_CLEAN_PRICE).map((v) => $(v * DEEP_CLEAN_PRO_PAY_PCT / 100)).join(" / ")}.`, `Limpieza profunda paga ${DEEP_CLEAN_PRO_PAY_PCT}%: ${Object.values(DEEP_CLEAN_PRICE).map((v) => $(v * DEEP_CLEAN_PRO_PAY_PCT / 100)).join(" / ")}.`)] : []),
     t(`Tier 2: +${Math.round((TIER_2_UPLIFT - 1) * 100)}% at ${TIER2.visits}+ visits, a ${TIER2.rating}+ rating and ${TIER2.days}+ days.`, `Nivel 2: +${Math.round((TIER_2_UPLIFT - 1) * 100)}% con ${TIER2.visits}+ visitas, calificación ${TIER2.rating}+ y ${TIER2.days}+ días.`),
     t(`${$(REVIEW_BONUS_CENTS / 100)} per five-star Google review that names you (one per member).`, `${$(REVIEW_BONUS_CENTS / 100)} por cada reseña de Google de cinco estrellas que te nombre (una por miembro).`),
+    t("$25 when a member you referred makes their second monthly payment (one per new member, not on top of a member referral reward).", "$25 cuando un miembro que referiste hace su segundo pago mensual (uno por miembro nuevo, no se suma a una recompensa de referido de miembro)."),
+    t("$25 when you help a member add another recurring service and they make their second monthly payment on it.", "$25 cuando ayudas a un miembro a agregar otro servicio recurrente y hace su segundo pago mensual de ese servicio."),
     t(`${$(INSURANCE_HELP.monthly)} a month back on insurance for your first ${INSURANCE_HELP.months} months.`, `${$(INSURANCE_HELP.monthly)} al mes de reembolso del seguro durante tus primeros ${INSURANCE_HELP.months} meses.`),
     t(`${LOCKOUT_PCT}% of the visit rate on a verified lockout or a member cancel under 24 hours.`, `${LOCKOUT_PCT}% de la tarifa de la visita por un bloqueo verificado o una cancelación con menos de 24 horas.`),
     t(`Redo: one redo per member every ${REDO_PAY_DAYS} days pays 50% of the visit rate. Further redos for that member inside the ${REDO_PAY_DAYS} days pay $0 and alert Justin.`, `Regreso: un regreso por miembro cada ${REDO_PAY_DAYS} días paga el 50% de la tarifa. Los siguientes dentro de esos ${REDO_PAY_DAYS} días pagan $0 y avisan a Justin.`),
@@ -266,7 +268,7 @@ function handbook(svc: Svc): DocDef {
         ...(svc === "cleaning" ? [deepCleanSection(src, l)] : []),
         sec(t("Add-ons and pay", "Adicionales y pago"), addonTable(svc, l)),
         redoSection(l), lockoutSection(l), accessSection(l, svc), fiveAroundSection(l), profileSection(l), kitSection(l, svc), insuranceSection(l),
-        sec(t("Friday pay, Tier 2, review bonus", "Pago del viernes, Nivel 2, bono por reseña"), payTableFor(svc, l), payExtras(l, svc)),
+        sec(t("Friday pay, Tier 2, Pro Rewards", "Pago del viernes, Nivel 2, Recompensas Pro"), payTableFor(svc, l), payExtras(l, svc)),
         contactSection(l),
       ];
     },
