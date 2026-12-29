@@ -99,6 +99,7 @@ const AdminHealth = lazy(() => import("./pages/AdminHealth.tsx"));
 const AdminChatbotKnowledge = lazy(() => import("./pages/AdminChatbotKnowledge.tsx"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox.tsx"));
 const AdminMapInbox = lazy(() => import("./pages/AdminMapInbox.tsx"));
+const AdminSalesAssist = lazy(() => import("./pages/AdminSalesAssist.tsx"));
 const AdminMapPreviews = lazy(() => import("./pages/AdminMapPreviews.tsx"));
 const AdminKpis = lazy(() => import("./pages/AdminKpis.tsx"));
 const AdminReservations = lazy(() => import("./pages/AdminReservations.tsx"));
@@ -421,6 +422,7 @@ const App = () => (
                   {/* Unified support inbox (SMS + web), admins only. */}
                   <Route path="/admin/inbox" element={<AdminInbox />} />
                   <Route path="/admin/map-inbox" element={<AdminMapInbox />} />
+                  <Route path="/admin/sales-assist" element={<AdminSalesAssist />} />
                   <Route path="/admin/map-previews" element={<AdminMapPreviews />} />
                   <Route path="/admin/photos" element={<AdminServiceHandoff />} />
                   <Route path="/admin/calendar" element={<AdminServiceHandoff />} />
