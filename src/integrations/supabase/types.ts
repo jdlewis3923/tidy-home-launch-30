@@ -10712,6 +10712,34 @@ export type Database = {
           },
         ]
       }
+      sales_assist_events: {
+        Row: {
+          call_sid: string
+          created_at: string
+          id: number
+          sequence_id: number | null
+          text: string
+          track: string
+        }
+        ComputedFields: never
+        Insert: {
+          call_sid: string
+          created_at?: string
+          id?: never
+          sequence_id?: number | null
+          text: string
+          track: string
+        }
+        Update: {
+          call_sid?: string
+          created_at?: string
+          id?: never
+          sequence_id?: number | null
+          text?: string
+          track?: string
+        }
+        Relationships: []
+      }
       sales_conversations: {
         Row: {
           alerted_at: string | null
