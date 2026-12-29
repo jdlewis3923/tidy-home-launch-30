@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "run_id": "01a2c2fe-96c1-7ba4-b270-5bb8632d6425",
+  "refreshed_at": "2026-12-29T18:14:16.592275266Z",
+  "nudged_at": "2026-12-29T17:45:24.44Z",
+  "title": "Next steps to weekly member visits",
+  "period": "Dec 22 – Dec 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 449
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "keep-card-confirmation-in-sync",
+      "lane": "polish",
+      "title": "Keep card confirmation and Founding benefits in sync",
+      "status": "open",
+      "problem": "Members could get stuck confirming their card before the first visit",
+      "cause": "The Member Guide agreement and Founding benefits are each kept in several places, so one change can block card confirmation or drop the free add-on.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Member visits completed each week",
+        "window_days": 21
+      },
+      "cta": "Keep confirmation in sync",
+      "change": "Make card confirmation use one shared Member Guide and plan details, so every member can confirm.",
+      "message": "Before first visits begin, make card confirmation use one shared Member Guide agreement and one shared set of plan details and Founding benefits, so members can always confirm their card and keep their free first-visit add-on. This is step keep-card-confirmation-in-sync in .lovable/north-star/next-steps.json.",
+      "context": "Two recorded fragile-code findings on the path members take from a free reservation to their first visit (nothing is charged until after it). FZ26FJWHMTDURDPJ: files drizzle/migrations/0427_member_guide_gate_accepts_both_revisions.sql, src/test/member-guide-parity.test.ts, supabase/functions/record-consent/index.ts; fix: share the approved guide and acknowledgment between browser and edge and generate forward SQL gates from the approved version list without rewriting prior acceptances. GIZJHOUCMHWWO5SU: files supabase/functions/create-stripe-payment-intent/index.ts, supabase/functions/stripe-create-checkout/index.ts, supabase/functions/stripe-webhook/index.ts; fix: share the common subscription data builder and field definitions across both endpoints and the webhook, leaving route-only fields with their callers. Both are large and the owner's decision: plan with the user first and keep both December guide revisions accepted. First visits begin Monday, January 11, so this is a prevention step; no member has hit it in the visit data."
+    },
+    {
+      "id": "run-deep-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security check on member accounts",
+      "status": "open",
+      "problem": "Members' homes and accounts haven't had a deep security check yet",
+      "cause": "Members sign in and save their address, services and schedule, and no deep check has ever looked at whether one visitor can see another's.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a security check",
+      "change": "Run a deep security scan of sign-in and member pages, so members know their details stay private.",
+      "message": "Run a deep security scan of the app before first member visits begin, and show me what it finds so I can pick what to fix. This is step run-deep-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Last deep security scan: never. The app signs in members, Pros and admins and keeps reservations, addresses and visit photos. Run the deep security scan and list its results for the user; fix nothing without their choice."
+    },
+    {
+      "id": "join-chambersouth-for-partners",
+      "lane": "reach",
+      "title": "Join ChamberSOUTH to meet local partners (paid membership)",
+      "status": "open",
+      "why": "449 visits came in the last 7 days, down from 612 the week before.",
+      "problem": "Fewer homeowners in Pinecrest and Kendall are finding the offer",
+      "cause": "Most visits come from direct links and Facebook, and no local business group sends homeowners to the founding offer yet.",
+      "kind": "change",
+      "source": "growth",
+      "target": {
+        "metric": "Member visits completed each week",
+        "window_days": 45
+      },
+      "cta": "Plan the ChamberSOUTH intro",
+      "change": "Join ChamberSOUTH and bring the partner one-pager, so local businesses send homeowners to Tidy.",
+      "message": "Help me join ChamberSOUTH and use the partner one-pager to meet local businesses that can send Pinecrest and Kendall homeowners to the founding offer; visits fell from 612 to 449 week over week. Ask me what I can spend on dues. This is step join-chambersouth-for-partners in .lovable/north-star/next-steps.json.",
+      "journey_step": "Visits to the site",
+      "context": "Visits Dec 22–29: 449 (612 the 7 days before); sources: direct 274, jointidy.co 93, Facebook about 75. The marketing research of Dec 10 lists ChamberSOUTH, covering South Miami, Pinecrest, Kendall, Palmetto Bay and Cutler Bay, with networking, listings and member promotions; dues and eligibility not verified. The newest commit added a partner program one-pager. Use the marketing skill to plan the approach and confirm dues with the user."
+    }
+  ]
+}
