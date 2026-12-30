@@ -273,7 +273,7 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
           <li><Gift aria-hidden="true" />{L("One free premium add-on on your first visit", "Un complemento premium gratis en tu primera visita")}</li>
           <li><Clock3 aria-hidden="true" />{L("Month to month. Cancel anytime.", "Mes a mes. Cancela cuando quieras.")}</li>
         </ul>
-        <Cta onStart={onStart} to={base}>{L("Book my Tidy", "Reserva mi Tidy")}</Cta>
+        <Cta onStart={onStart} to={base}>{L("Book my Tidy", "Contratar mi plan")}</Cta>
         <p className="hv-fine">{founding ? L("Only 25 Founding Homes per ZIP. Founding rates end January 10.", "Solo 25 Hogares Fundadores por ZIP. Las tarifas fundadoras terminan el 10 de enero.") : L("25 founding homes per ZIP. Subject to availability and current offer terms.", "25 hogares fundadores por ZIP. Sujeto a disponibilidad y a los términos vigentes.")}</p>
       </div>
       {!founding && <div className="hv-card hv-zip">

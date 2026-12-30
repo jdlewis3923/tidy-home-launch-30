@@ -13,12 +13,12 @@ const translations: Record<string, string> = {
   "Tidy is built for ongoing upkeep. Weekly cleaning plans include a deeper clean every 13th week. Extra detail work, like inside the oven or fridge, interior windows and baseboards, can be added to any visit. One-time deep cleans, move-in or move-out, and post-construction cleaning aren't offered.": "Tidy está pensado para el mantenimiento continuo. Los planes semanales de limpieza incluyen una limpieza más profunda cada 13 semanas. Puedes añadir detalles como el interior del horno o refrigerador, ventanas interiores y zócalos a cualquier visita. No ofrecemos limpiezas profundas únicas, de mudanza ni después de obras.",
   "Yes. Extras like inside the oven or fridge, bed edge reset and interior conditioning can be added through your dashboard.": "Sí. Puedes añadir el interior del horno o refrigerador, redefinición de bordes de grama y acondicionamiento interior desde tu panel.",
   "Tap 'Something wasn't right' in your dashboard within 48 hours and we'll come back and fix it, free.": "Toca 'Algo no quedó bien' en tu panel dentro de 48 horas y regresamos a corregirlo, gratis.",
-  "House cleaning in Pinecrest and Kendall (33156, 33183, 33186). One flat price per visit from $139. A regular Tidy Pro for each service, visit after visit. No contracts. Surface-safe on stone and hardwood. Book in about 2 minutes.": "Limpieza del hogar en Pinecrest y Kendall (33156, 33183, 33186). Precio por visita desde $139. Tu Pro habitual de Tidy por servicio. Sin contratos. Seguro para piedra y madera. Reserva en unos 2 minutos.",
+  "House cleaning in Pinecrest and Kendall (33156, 33183, 33186). One flat price per visit from $139. A regular Tidy Pro for each service, visit after visit. No contracts. Surface-safe on stone and hardwood. Book in about 2 minutes.": "Limpieza del hogar en Pinecrest y Kendall (33156, 33183, 33186). Precio por visita desde $139. Tu Pro habitual de Tidy por servicio. Sin contratos. Seguro para piedra y madera. Contrata en unos 2 minutos.",
 
   "Cleaning uses interior square footage: up to 1,400, 2,200, 3,200, 4,800 or 7,000 sq ft, with bathroom limits. Above 7,000 needs a walkthrough. Lawn uses grass only: up to 3,000, 7,000 or 12,000 sq ft. Car Care uses your vehicle size.": "Limpieza usa los pies cuadrados interiores: hasta 1,400, 2,200, 3,200, 4,800 o 7,000, con límites de baños. Más de 7,000 requiere una visita para cotizar. Grama cuenta solo la grama: hasta 3,000, 7,000 o 12,000 pies². Cuidado del carro usa el tamaño del vehículo.",
   "We verify cleaning and lawn size before conversion. A larger size needs your approval before paying. A smaller size lowers the price; we tell you. Your founding rate card stays locked.": "Verificamos el tamaño de limpieza y grama antes de activar el pago. Un tamaño mayor necesita tu aprobación antes de pagar. Si es menor, bajamos el precio y te avisamos. Tu tarifa de fundador sigue fija.",
   "What if my home is over 7,000 sq ft or lawn is over 12,000 sq ft?": "¿Y si mi casa tiene más de 7,000 pies² o mi grama más de 12,000?",
-  "Book a walkthrough for a home above 7,000 sq ft. Lawn above 12,000 sq ft needs a custom quote. Nothing is charged before you approve your price.": "Reserva una visita para cotizar casas de más de 7,000 pies². Grama de más de 12,000 requiere cotización personalizada. No se cobra nada antes de que apruebes el precio.",
+  "Book a walkthrough for a home above 7,000 sq ft. Lawn above 12,000 sq ft needs a custom quote. Nothing is charged before you approve your price.": "Agenda una visita para cotizar casas de más de 7,000 pies². Grama de más de 12,000 requiere cotización personalizada. No se cobra nada antes de que apruebes el precio.",
   "Your Pro requests extra time; you approve an add-on or size change before any extra work or charge.": "Tu Pro solicita tiempo extra; tú apruebas un servicio adicional o un cambio de tamaño antes de cualquier trabajo o cobro extra.",
   "Size sets the price per visit. Every 2 weeks saves 8% per visit; weekly saves 18%. Cleaning starts at $139 a month. Prepay a year and save 10%.": "El tamaño determina el precio por visita. Cada 2 semanas ahorras 8% por visita; semanal, 18%. Limpieza desde $139 al mes. Prepaga un año y ahorra 10%.",
   "Homes over 7,000 sq ft need a walkthrough quote. Lawns over 12,000 sq ft need a custom quote.": "Las casas de más de 7,000 pies² necesitan una visita para cotizar. La grama de más de 12,000 pies² necesita una cotización personalizada.",
@@ -129,10 +129,10 @@ const translations: Record<string, string> = {
   "You've unlocked two free premium add-ons every month": "Desbloqueaste dos servicios adicionales premium gratis cada mes",
   "value": "de valor",
   "Read them on Google": "Léelas en Google",
-  "Reserve my spot": "Reservar mi lugar",
-  "Reserve — no card, no account, no password.": "Reserva — sin tarjeta, sin cuenta, sin contraseña.",
+  "Reserve my spot": "Contratar mi plan",
+  "Reserve — no card, no account, no password.": "Contrata — sin tarjeta, sin cuenta, sin contraseña.",
   "Claim your first visit — no card, no account, no password.": "Aparta tu primera visita — sin tarjeta, sin cuenta, sin contraseña.",
-  "Book your Tidy — no card, no account, no password.": "Reserva tu Tidy — sin tarjeta, sin cuenta, sin contraseña.",
+  "Book your Tidy — no card, no account, no password.": "Contrata tu Tidy — sin tarjeta, sin cuenta, sin contraseña.",
   "Enter a valid email.": "Escribe un correo válido.",
   "Mobile": "Celular",
   "Enter a 10-digit US mobile number.": "Escribe un celular de EE. UU. de 10 dígitos.",
@@ -152,7 +152,7 @@ const translations: Record<string, string> = {
   "Mon–Sat, 8:00 AM – 6:00 PM ET.": "Lun–Sáb, 8:00 AM – 6:00 PM (hora del Este).",
   "Text me about my reservation. Msg & data rates may apply. Reply STOP to opt out.": "Envíenme mensajes de texto sobre mi reserva. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar.",
   "Saving…": "Guardando…",
-  "Reserve my spot — no charge": "Reservar mi lugar — sin cargo",
+  "Reserve my spot — no charge": "Contratar mi plan — sin cargo",
   "By reserving you agree to our": "Al reservar aceptas nuestros",
   "Back to my price": "Volver a mi precio",
   "You're reserved. No charge today.": "Estás reservado. Sin cargo hoy.",
@@ -574,7 +574,7 @@ const translations: Record<string, string> = {
   "Phone Number": "Número de Teléfono",
   "ZIP Code": "Código Postal",
   "Submitting...": "Enviando...",
-  "Claim My Founding Spot →": "Reservar Mi Lugar de Fundador →",
+  "Claim My Founding Spot →": "Contratar Mi Plan de Fundador →",
   "No commitment": "Sin compromiso",
   "Cancel anytime": "Cancela cuando quieras",
   "Secure & private": "Seguro y privado",
@@ -589,7 +589,7 @@ const translations: Record<string, string> = {
   "By creating an account you agree to our": "Al crear una cuenta, aceptas nuestros",
   "and": "y",
   "Terms of Service": "Términos de Servicio",
-  "Book a Service": "Reserva un servicio",
+  "Book a Service": "Contrata un servicio",
   "Select one or more services. You can customize everything next.": "Elige uno o más servicios. Luego puedes ajustar todo.",
   "Privacy Policy": "Política de Privacidad",
   "Contact Us": "Contáctanos",
@@ -606,7 +606,7 @@ const translations: Record<string, string> = {
   // ============================================================
 
   // Shared LP UI
-  "Book in about 2 minutes": "Reserva en unos 2 minutos",
+  "Book in about 2 minutes": "Contrata en unos 2 minutos",
   "Locked price · No contracts · Cancel anytime": "Precio fijo · Sin contratos · Cancela cuando quieras",
   Plans: "Planes",
   "Pick your plan.": "Elige tu plan.",
@@ -660,7 +660,7 @@ const translations: Record<string, string> = {
     "Sirviendo Kendall y Pinecrest con suscripciones recurrentes de limpieza del hogar, cuidado de la grama y Cuidado del carro.",
   "A quick form · No contracts": "Un formulario rápido · Sin contratos",
   "No card, no account": "Sin tarjeta ni cuenta",
-  "Reserve your spot": "Reserva tu lugar",
+  "Reserve your spot": "Contrata tu plan",
   // Book now (Dec 21 2026)
   "you're booked. No card, nothing to pay.": "ya estás reservado. Sin tarjeta, nada que pagar.",
   "48 hours before": "48 horas antes",
@@ -678,18 +678,18 @@ const translations: Record<string, string> = {
   "Claim my $50 — book, no card": "Reclamar mis $50 — reserva sin tarjeta",
   "Now booking in": "Ya estamos reservando en",
   "Subscription house cleaning, lawn care and Car Care in Kendall and Pinecrest. Now booking.": "Limpieza, grama y cuidado del carro por suscripción en Kendall y Pinecrest. Ya estamos reservando.",
-  "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). Shine Wash: 2 hand washes a month, inside and out, from $89/mo. Book in about 2 minutes.": "Cuidado del carro en tu casa en Pinecrest y Kendall (33156, 33183, 33186). Lavado Shine: 2 lavados a mano al mes, por dentro y por fuera, desde $89/mes. Reserva en unos 2 minutos.",
+  "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). Shine Wash: 2 hand washes a month, inside and out, from $89/mo. Book in about 2 minutes.": "Cuidado del carro en tu casa en Pinecrest y Kendall (33156, 33183, 33186). Lavado Shine: 2 lavados a mano al mes, por dentro y por fuera, desde $89/mes. Contrata en unos 2 minutos.",
   "Cancel my booking": "Cancelar mi reservación",
   "Declining cancels the lawn booking — we never shrink the visit to fit a smaller price.": "Si no aceptas, se cancela la reservación — nunca recortamos la visita para un precio menor.",
   "Your booking is cancelled. Nothing was charged.": "Tu reservación está cancelada. No se cobró nada.",
-  "Book my Tidy": "Reserva mi Tidy",
-  "Booking…": "Reservando…",
+  "Book my Tidy": "Contratar mi plan",
+  "Booking…": "Procesando…",
   "Tidy Customer Care will text you to confirm your first visit day.": "Tidy Customer Care te escribirá para confirmar el día de tu primera visita.",
   "You confirm your plan and add your card 48 hours before that visit. Nothing is charged until after your first visit.": "Confirmas tu plan y agregas tu tarjeta 48 horas antes de esa visita. No se cobra nada hasta después de tu primera visita.",
   "Booking a Founding Home is free and takes no card. Tidy Customer Care confirms your first visit day, and you confirm your plan and add your card 48 hours before that visit. Nothing is charged until after your first visit is completed. Founding Homes receive $50 off their first month; this discount does not combine with the referral discount in section 14, and only one $50 first-month discount applies per home. Founding rates are available until January 10, 2027, or until 25 homes in your ZIP code have booked, whichever comes first. If you don't love your first visit, tell us within 48 hours and that visit is free: it is not charged, or it is refunded in full to your original payment method.": "Reservar un Hogar Fundador es gratis y no requiere tarjeta. Tidy Customer Care confirma el día de tu primera visita, y tú confirmas tu plan y agregas tu tarjeta 48 horas antes de esa visita. No se cobra nada hasta después de completar tu primera visita. Los Hogares Fundadores reciben $50 de descuento en su primer mes; este descuento no se combina con el descuento por referido de la sección 14, y solo aplica un descuento de $50 en el primer mes por hogar. Las tarifas fundadoras están disponibles hasta el 10 de enero de 2027, o hasta que 25 hogares en tu código postal hayan reservado, lo que ocurra primero. Si no te encanta tu primera visita, avísanos dentro de 48 horas y esa visita es gratis: no se cobra, o se reembolsa por completo a tu método de pago original.",
   "A quick form to sign up. Same Tidy Pro. Locked price.":
     "Un formulario rápido para inscribirte. Tu Pro habitual de Tidy. Precio fijo.",
-  "Book in a couple of minutes": "Reserva en un par de minutos",
+  "Book in a couple of minutes": "Contrata en un par de minutos",
   "We serve Pinecrest (33156), Kendall (33183) and Kendall West (33186).": "Servimos Pinecrest (33156), Kendall (33183) y Kendall West (33186).",
   // Sticky bar labels
   "House Cleaning · from $139 a month": "Limpieza del Hogar · desde $139 al mes",
@@ -1235,19 +1235,19 @@ const translations: Record<string, string> = {
   "Start lawn care": "Empezar cuidado de la grama",
   "Start your plan": "Empieza tu plan",
   "Lawn care in Pinecrest and Kendall (33156, 33183, 33186). Mow, edge, blow. Plans from $45 a month. Same Tidy Pro, no contracts. Book in about 2 minutes.":
-    "Cuidado de la grama en Pinecrest y Kendall (33156, 33183, 33186). Cortamos, bordeamos y soplamos. Planes desde $45 al mes. Tu Pro habitual de Tidy, sin contratos. Reserva en unos 2 minutos.",
+    "Cuidado de la grama en Pinecrest y Kendall (33156, 33183, 33186). Cortamos, bordeamos y soplamos. Planes desde $45 al mes. Tu Pro habitual de Tidy, sin contratos. Contrata en unos 2 minutos.",
   "Professional house cleaning, handled for you. Weekly, biweekly, or monthly.":
     "Limpieza profesional del hogar, resuelta por nosotros. Semanal, quincenal o mensual.",
   "Tidy isn't just cleaning — it's a system for your entire home.":
     "Tidy no es solo limpieza — es un sistema para todo tu hogar.",
-  "Book your cleaning": "Reserva tu limpieza",
+  "Book your cleaning": "Contrata tu limpieza",
   "Professional Car Care at your home. Ceramic-safe, monthly.":
     "Detallado profesional de carros en tu casa. Seguro para cerámica, mensual.",
   "Tidy isn't just detailing — it's a system for your entire home.":
     "Tidy no es solo detallado — es un sistema para todo tu hogar.",
-  "Book detailing": "Reservar detallado",
+  "Book detailing": "Contratar detallado",
   "Car care at your home in Pinecrest and Kendall (33156, 33183, 33186). Shine Wash: 2 hand washes a month, inside and out, from $89/mo. Reserve in about 2 minutes.":
-    "Cuidado del carro en tu casa en Pinecrest y Kendall (33156, 33183, 33186). Lavado Shine: 2 lavados a mano al mes, por dentro y por fuera, desde $89/mes. Reserva en unos 2 minutos.",
+    "Cuidado del carro en tu casa en Pinecrest y Kendall (33156, 33183, 33186). Lavado Shine: 2 lavados a mano al mes, por dentro y por fuera, desde $89/mes. Contrata en unos 2 minutos.",
   "One flat price set by the size of your home, lawn or vehicle. Hold two or more services and you pick one free premium add-on every month — Pinecrest, Kendall and Kendall West (33156, 33183, 33186).":
     "Un precio fijo según el tamaño de tu casa, grama o vehículo. Si tienes dos o más servicios, eliges un servicio adicional premium gratis cada mes — Pinecrest, Kendall y Kendall West (33156, 33183, 33186).",
   "About 2 minutes · No contracts": "Unos 2 minutos · Sin contratos",
@@ -1461,7 +1461,7 @@ const translations: Record<string, string> = {
     "Sé uno de los primeros 25 hogares de tu calle",
   "One plan for cleaning, lawn care and car care — one flat price per visit, set by the size of your property.":
     "Un solo plan para limpieza, cuidado de la grama y cuidado del carro — un precio fijo por visita, según el tamaño de tu propiedad.",
-  "Claim your founding spot (retired)": "Reserva tu lugar de fundador",
+  "Claim your founding spot (retired)": "Contrata tu plan de fundador",
   "Be one of the first 25 homes in": "Sé uno de los primeros 25 hogares en",
   "Cleaning, lawn and car care on one plan. One flat monthly price.":
     "Limpieza, grama y cuidado del carro en un solo plan. Un precio fijo mensual.",
@@ -1489,8 +1489,8 @@ const translations: Record<string, string> = {
     "Cortamos, bordeamos, recortamos con hilo y despejamos las superficies duras — la grama cortada se tritura y queda en la grama.",
   "Hand wash, wheels, glass and interior wipe-down in your driveway.":
     "Lavado a mano, ruedas, cristales e interior limpiado en tu entrada.",
-  "Claim your spot in": "Reserva tu lugar en",
-  "Book your Tidy in": "Reserva tu Tidy en",
+  "Claim your spot in": "Contrata tu plan en",
+  "Book your Tidy in": "Contrata tu Tidy en",
   "What a founding neighbor gets": "Lo que recibe un vecino fundador",
   "Where plans start": "Desde dónde empiezan los planes",
   "per visit, size 1": "por visita, tamaño 1",
@@ -1701,7 +1701,7 @@ const translations: Record<string, string> = {
   "House Cleaning + Lawn Care": "Limpieza del Hogar + Cuidado de la Grama",
   "One Membership, one monthly bill, and one free premium add-on every month.": "Una membresía, una factura mensual y un extra premium gratis cada mes.",
   "Build my bundle": "Armar mi combo",
-  "Reserve online in about a minute. No card required.": "Reserva en línea en aproximadamente un minuto. Sin tarjeta.",
+  "Reserve online in about a minute. No card required.": "Contrata en línea en aproximadamente un minuto. Sin tarjeta.",
   "Car Care in Pinecrest, Kendall & Kendall West": "Cuidado del carro en Pinecrest, Kendall y Kendall West",
 };
 export default translations;

@@ -234,7 +234,7 @@ export default function FoundingHeroV3(p: Props) {
         <h2 id="fh3-why-title" className="fh4-h">{es ? "Algunas casas en tu calle tendrán Tidy. La mayoría no." : "Some homes on your street will have Tidy. Most won't."}</h2>
         <p className="fh4-card-p">{es ? `Solo ${p.cap} Founding Homes por ZIP. Ya estamos reservando: $0 hoy, sin tarjeta. Si no te encanta tu primera visita, es gratis.` : `Only ${p.cap} Founding Homes per ZIP. Now booking: $0 today, no card. Love your first visit or it's free.`}</p>
         {p.showOffer && <ul className="fh4-offer">{offer.map((item, i) => <li key={i}><Check aria-hidden="true" />{item}</li>)}</ul>}
-        <button type="button" className="fh4-cta" onClick={focusZip}>{es ? "Reserva mi Tidy" : "Book my Tidy"}<ArrowRight aria-hidden="true" /></button>
+        <button type="button" className="fh4-cta" onClick={focusZip}>{es ? "Contratar mi plan" : "Book my Tidy"}<ArrowRight aria-hidden="true" /></button>
         <p className="fh4-card-fine">{p.firstVisits}</p>
       </section>
       </div>

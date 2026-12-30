@@ -9,7 +9,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 describe("Reservation conversion (owner brief, Dec 9 2026)", () => {
   it("uses the approved primary button and $0 line in both languages", () => {
-    expect(RESERVE_CTA).toEqual({ en: "Book my Tidy", es: "Reserva mi Tidy" });
+    expect(RESERVE_CTA).toEqual({ en: "Book my Tidy", es: "Contratar mi plan" });
     expect(ZERO_TODAY.en).toBe("Now booking in Pinecrest, Kendall and Kendall West. $0 today, no card.");
     expect(ZERO_TODAY.es).toBe("Ya estamos reservando en Pinecrest, Kendall y Kendall West. $0 hoy, sin tarjeta.");
     expect(BAR_TRUST.en).toBe("No card · Cancel anytime · 48-hr redo guarantee");

@@ -52,7 +52,7 @@ export const UPGRADE = {
 };
 /** /founding close under the comparison: removes the risk of switching. */
 export const UPGRADE_CLOSE = {
-  reserve: { en: "Free to book. No card.", es: "Reservar es gratis. Sin tarjeta." } as Copy,
+  reserve: { en: "Free to book. No card.", es: "Contratar es gratis. Sin tarjeta." } as Copy,
   heading: { en: "Nothing to cancel today.", es: "No tienes que cancelar nada hoy." } as Copy,
   body: { en: "Keep your current help until your first Tidy visit.", es: "Conserva tu ayuda actual hasta tu primera visita de Tidy." } as Copy,
   founding: { en: "If that visit is not perfect, it is free.", es: "Si esa visita no es perfecta, es gratis." } as Copy,
@@ -66,7 +66,7 @@ export const AFTER_RESERVE = {
   eyebrow: { en: "Three steps", es: "Tres pasos" } as Copy,
   heading: { en: "What happens after you book", es: "Qué pasa después de reservar" } as Copy,
   steps: [
-    { h: { en: "Book my Tidy", es: "Reserva mi Tidy" }, d: { en: "Free. No card.", es: "Gratis. Sin tarjeta." } },
+    { h: { en: "Book my Tidy", es: "Contratar mi plan" }, d: { en: "Free. No card.", es: "Gratis. Sin tarjeta." } },
     { h: { en: "You approve your final price", es: "Tú apruebas tu precio final" }, d: { en: "Nothing is charged until after your first visit.", es: "No se cobra nada hasta después de tu primera visita." } },
     { h: { en: "Tidy Customer Care confirms your first visit day", es: "Tidy Customer Care confirma el día de tu primera visita" }, d: { en: "Perfect, or it's free.", es: "Perfecta, o es gratis." } },
   ] as { h: Copy; d: Copy }[],

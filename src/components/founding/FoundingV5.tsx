@@ -30,7 +30,7 @@ export function FvHeader({ lang, onQuestions, onLang }: { lang: Lang; onQuestion
 }
 
 export function FvProgress({ lang, current, furthest, onSelect }: { lang: Lang; current: number; furthest: number; onSelect: (i: number) => void }) {
-  const labels = lang === "es" ? ["ZIP", "Servicios", "Tamaño", "Precio", "Reservar"] : ["ZIP", "Services", "Size", "Price", "Book"];
+  const labels = lang === "es" ? ["ZIP", "Servicios", "Tamaño", "Precio", "Contratar"] : ["ZIP", "Services", "Size", "Price", "Book"];
   return <nav className="fv-progress" aria-label={L(lang, "Steps", "Pasos")}>
     {labels.map((label, i) => <button key={label} type="button" className={i < current ? "done" : i === current ? "current" : ""} aria-current={i === current ? "step" : undefined} disabled={i > furthest || i === current} onClick={() => onSelect(i)}>
       <i aria-hidden="true" /><span>{label}</span>
@@ -211,7 +211,7 @@ export function FvWelcome({ lang, first, plan, total, foundingNumber, zip, found
       {burst && <div className="fv-confetti" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ ["--x" as string]: `${(i * 37) % 100}%`, ["--c" as string]: CONFETTI[i % CONFETTI.length], ["--d" as string]: `${(i % 6) * 40}ms`, ["--w" as string]: `${6 + (i % 3) * 2}px`, ["--h" as string]: `${9 + (i % 4) * 2}px` }} />)}</div>}
       <span className="fv-star fv-star-yellow" aria-hidden="true">✦</span>
       <img className="fv-welcome-logo" src={logo} alt="TIDY®" width={72} height={72} />
-      <span className="fv-stamp tm-welcome-ring"><Check aria-hidden="true" />{L(lang, "Booking received", "Reserva recibida")}</span>
+      <span className="fv-stamp tm-welcome-ring"><Check aria-hidden="true" />{L(lang, "Booking received", "Solicitud recibida")}</span>
       <h1>{L(lang, "You have", "Ya tienes")}<br /><span className="fv-emph fv-sky">Tidy.</span></h1>
       <p>{first ? L(lang, `Welcome home, ${first}. More life. Less chores.`, `Bienvenido a casa, ${first}. Más vida. Menos tareas.`) : L(lang, "Welcome home. More life. Less chores.", "Bienvenido a casa. Más vida. Menos tareas.")}</p>
     </section>

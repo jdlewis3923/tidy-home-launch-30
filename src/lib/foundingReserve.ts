@@ -11,7 +11,7 @@ type Lang = "en" | "es";
 type Copy = Record<Lang, string>;
 
 /** The one primary button on the price step, the plan bar and the reserve form. */
-export const RESERVE_CTA: Copy = { en: "Book my Tidy", es: "Reserva mi Tidy" };
+export const RESERVE_CTA: Copy = { en: "Book my Tidy", es: "Contratar mi plan" };
 export const ZERO_TODAY: Copy = {
   en: "Now booking in Pinecrest, Kendall and Kendall West. $0 today, no card.",
   es: "Ya estamos reservando en Pinecrest, Kendall y Kendall West. $0 hoy, sin tarjeta.",

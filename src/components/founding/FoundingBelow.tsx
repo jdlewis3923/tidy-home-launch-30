@@ -74,7 +74,7 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
           <span className="fb-star" aria-hidden="true">✦</span>
           <p className="fb-eyebrow sky">{L("Become a Founding Home", "Hazte Hogar Fundador")}</p>
           <h2 id="fb-offer"><span className="fb-50">$50</span><br />{L("Off your", "De descuento en tu")}<br />{L("first month.", "primer mes.")}</h2>
-          <p className="fb-offer-sub">{L("Book today and get the founding benefits you're eligible for.", "Reserva hoy y obtén los beneficios fundadores que te correspondan.")}</p>
+          <p className="fb-offer-sub">{L("Book today and get the founding benefits you're eligible for.", "Contrata hoy y obtén los beneficios fundadores que te correspondan.")}</p>
           <Btn onClick={onStart}>{L("See my price", "Ver mi precio")}</Btn>
         </div>
         <div className="fb-offer-yellow">

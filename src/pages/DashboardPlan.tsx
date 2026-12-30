@@ -406,6 +406,6 @@ export default function DashboardPlan() {
         }}
       />
 
-      {step !== 7 && (reserving || step < 6) && <StickyPriceBar state={state} currentStep={step} reservationOnly={reserving} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="checkout-primary">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Reserva mi Tidy' : 'Book my Tidy' : language === 'es' ? step === 5 && reserving ? 'Revisar' : 'Continuar' : !reserving ? 'Continue' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
+      {step !== 7 && (reserving || step < 6) && <StickyPriceBar state={state} currentStep={step} reservationOnly={reserving} action={step > 0 && step < 7 ? <Button type="button" onClick={next} disabled={!canAdvance()} className="checkout-primary">{customQuote && step === 6 ? language === 'es' ? 'Solicitar plan' : 'Get my plan' : reserving && step === 6 ? language === 'es' ? 'Contratar mi plan' : 'Book my Tidy' : language === 'es' ? step === 5 && reserving ? 'Revisar' : 'Continuar' : !reserving ? 'Continue' : stepInfo.cta.charAt(0).toUpperCase() + stepInfo.cta.slice(1)}<ArrowRight className="ml-2 h-4 w-4" /></Button> : undefined} />}
     </>);
 }

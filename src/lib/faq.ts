@@ -34,5 +34,5 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Avísanos dentro de las 48 horas de tu visita y volvemos a corregirlo, gratis. Es nuestra garantía de 48 horas.'] },
   { id: 'contract', q: ['Is there a contract, and do I need a card?', '¿Hay contrato y necesito tarjeta?'],
     a: ['No contract. Tidy is month to month. Booking takes no card, and nothing is charged until after your first visit.',
-      'Sin contrato. Tidy es mes a mes. Reservar no requiere tarjeta, y no se cobra nada hasta después de tu primera visita.'] },
+      'Sin contrato. Tidy es mes a mes. Contratar no requiere tarjeta, y no se cobra nada hasta después de tu primera visita.'] },
 ];
