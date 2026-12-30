@@ -9,7 +9,7 @@ import "@/styles/area-utilities.css";
  * Admin-only (RLS + role check) and behind app_settings.sales_assist.enabled.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Headphones, Loader2, PhoneCall, Mic, MicOff, Send, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useHasRoleState } from "@/hooks/useHasRole";
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type Lead = { id: string; first_name: string | null; last_name: string | null; phone: string | null; zip: string | null; lang: string | null; source: string | null; created_at: string; details: Record<string, unknown> | null };
-type Answer = { question_es: string; question_en: string; answer_es: string; answer_en: string; follow_ups_es: string[]; follow_ups_en: string[]; confidence: number; needs_owner: boolean; note: string; timing_ms: { total: number } };
+type Answer = { question_es: string; question_en: string; answer_es: string; answer_en: string; next_es: string; next_en: string; facts: string[]; ready_to_enroll: boolean; confidence: number; needs_owner: boolean; note: string; timing_ms: { total: number; knowledge: number; model: number } };
 type Card = Answer & { id: number; asked: string; source: "live" | "typed"; at: number; client_ms: number };
 type Turn = { who: "customer" | "owner"; text: string };
 
@@ -159,15 +159,19 @@ export default function AdminSalesAssist() {
           )}
           <div className="space-y-3">
             {cards.map((c) => (
-              <article key={c.id} className={`rounded border p-4 ${c.needs_owner ? "border-amber-500" : "border-border"}`}>
-                <div className="text-xs text-muted-foreground">{c.source === "live" ? "Heard" : "Typed"} · {Math.round(c.client_ms / 100) / 10}s{c.needs_owner ? " · check before answering" : ""}</div>
-                <p className="mt-1 text-sm"><b>ES:</b> {c.question_es}</p>
+              <article key={c.id} className={`rounded border p-4 ${c.needs_owner ? "border-amber-500" : c.ready_to_enroll ? "border-green-600" : "border-border"}`}>
+                <div className="text-xs text-muted-foreground">{c.source === "live" ? "Heard" : "Typed"} · {Math.round(c.client_ms / 100) / 10}s{c.needs_owner ? " · check before answering" : ""}{c.ready_to_enroll ? " · ready to enroll" : ""}</div>
+                <p className="mt-1 text-sm"><b>Customer (ES):</b> {c.question_es}</p>
                 <p className="text-sm text-muted-foreground"><b>EN:</b> {c.question_en}</p>
-                <p className="mt-3 text-xl font-semibold leading-snug">{c.answer_es}</p>
+                <p className="mt-3 whitespace-pre-line text-xl font-semibold leading-relaxed">{c.answer_es}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{c.answer_en}</p>
-                {c.note && <p className="mt-1 text-xs text-muted-foreground">Note: {c.note}</p>}
-                {c.follow_ups_es.length > 0 && (
-                  <ul className="mt-2 list-disc pl-5 text-sm">{c.follow_ups_es.map((f, i) => <li key={i}>{f} <span className="text-muted-foreground">({c.follow_ups_en[i] ?? ""})</span></li>)}</ul>
+                {c.next_es && <p className="mt-3 rounded bg-primary/10 p-2 text-base"><b>Next:</b> {c.next_es} <span className="text-sm text-muted-foreground">({c.next_en})</span></p>}
+                {c.note && <p className="mt-2 text-xs text-amber-700">Note: {c.note}</p>}
+                {c.ready_to_enroll && lead && (
+                  <Button asChild size="sm" className="mt-2 min-h-[44px]"><Link to={`/admin/quote?first=${encodeURIComponent(lead.first_name ?? "")}&phone=${encodeURIComponent(lead.phone ?? "")}&zip=${encodeURIComponent(lead.zip ?? "")}`}>Enroll now (Quote)</Link></Button>
+                )}
+                {c.facts.length > 0 && (
+                  <details className="mt-2 text-xs text-muted-foreground"><summary className="cursor-pointer">Supporting info</summary><ul className="mt-1 list-disc pl-5">{c.facts.map((f, i) => <li key={i}>{f}</li>)}</ul></details>
                 )}
               </article>
             ))}

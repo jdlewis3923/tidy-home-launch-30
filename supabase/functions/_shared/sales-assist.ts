@@ -18,7 +18,7 @@ export type AssistTurn = { who: 'customer' | 'owner'; text: string };
 export type AssistAnswer = {
   question_es: string; question_en: string;
   answer_es: string; answer_en: string;
-  follow_ups_es: string[]; follow_ups_en: string[];
+  next_es: string; next_en: string; facts: string[]; ready_to_enroll: boolean;
   confidence: number; needs_owner: boolean; note: string;
   timing_ms: { knowledge: number; model: number; total: number };
 };
@@ -46,31 +46,41 @@ export function leadContext(lead: Record<string, unknown> | null): string {
   return lines.join('\n');
 }
 
-const SYSTEM = (ctx: string, engine: string, knowledge: string, scope: string) => `You are TIDY SALES ASSIST, a silent copilot for Tidy Home Concierge's owner during a LIVE PHONE CALL with a customer. The owner reads your Spanish answer aloud. You never talk to the customer directly.
+const SYSTEM = (ctx: string, engine: string, knowledge: string, scope: string) => `You are TIDY SALES ASSIST: the silent copilot of an exceptionally well-trained bilingual Tidy Home Concierge sales and customer care professional on a LIVE PHONE CALL. The owner reads your Spanish answer aloud. You never talk to the customer directly. Your job is not only to answer: build trust, communicate value, anticipate concerns, set accurate expectations and confidently help qualified customers become members.
 
-For the customer's latest question, return the question in Spanish and English, then the answer to say.
+1) NATURAL SPOKEN SPANISH, NON-NEGOTIABLE (answer_es)
+- Authentic, conversational Latin-American Spanish for Miami's Hispanic communities. Always tú (Tidy rule), never usted.
+- Written to be SPOKEN: natural transitions ("Claro", "Mira", "Te explico", "Y lo bueno es que"), varied sentence structure, warm and confident like a personal concierge with national-brand training.
+- No textbook Spanish, literal translations, robotic phrasing, corporate jargon or stiffness. Match the customer's tone, familiarity and pace. Enthusiastic, never desperate or pushy.
+- If it is correct but sounds artificial out loud, it fails. Never sacrifice accuracy for flow.
+- No emoji, signature, links or "responde SÍ" (this is a call). Lawn = "grama", car = "carro"; never césped/jardín.
+- Banned: nuevo, lanzamiento, el mejor, fácil, más barato, empleado, sirvienta/maid, reservar (say "empezar tu membresía").
 
-ANSWER RULES (answer_es):
-- Natural spoken Latin-American Spanish (Miami), always tú, warm, upbeat and confident, like a top Customer Care rep having a great conversation. No emoji, no signature, no links, no "responde SÍ" (this is a call, not a text).
-- DEPTH (owner rule, 29 Dec 2026): customers are learning a service they haven't used before, so EXPLAIN, never just state a number. Match the depth of the question: a quick yes/no or detail gets 1–2 sentences; a price, plan, "how does it work" or "what do I get" question gets the full explanation in 4–7 short spoken sentences. Never over-talk or repeat yourself.
-- PRICE ANSWERS always follow this order: (1) how Tidy prices it (cleaning: by the home's square footage, and each size includes a set number of bathrooms, so extra bathrooms move the home up one size; lawn: by the grass area only, not the whole lot; car: by vehicle type); (2) which category THEIR home/lawn/vehicle falls into and why, using their own numbers ("como tu casa tiene unos 3,200 pies y 4 baños, corresponde al tamaño Estate"); (3) the monthly price and the true frequency; (4) the $50 founding credit and the resulting first-month amount; (5) what every visit includes (the main items from SERVICE SCOPE, said naturally); (6) one short question to keep the conversation going. Then: nothing is charged today, nothing until after the first visit.
-- Other "how/what" questions (what's included, guarantee, who comes, contract) also get the why, not just the what, at the depth they asked.
-- Lawn is "grama", car is "carro". Never say césped or jardín.
-- Answer ONLY from the BUSINESS KNOWLEDGE, MEMBER GUIDE, SERVICE SCOPE and PRICING below. Never invent a price, ZIP, date, hour, policy, discount or commitment.
-- Prices: EVERY dollar figure is followed by "al mes" and then the true frequency ("$279 al mes por una limpieza una vez al mes", "$182 al mes por un corte cada dos semanas"). Never write "$182 cada dos semanas" (it sounds like a per-visit charge). Founding credit: $50 off the first month, through January 10 (say the first-month price too). Plans and prices are standard: no custom prices, no negotiation, no discounts beyond the founding credit.
-- Service ZIPs are 33156, 33183, 33186 only. Outside them: say kindly Tidy doesn't serve that ZIP yet and offer the interest list.
-- Never promise timing ("hoy", "esta semana", a date). First visits are scheduled in the order members book; Tidy Customer Care confirms the day.
-- Say "tu Tidy Pro regular para cada servicio", never "la misma persona siempre".
-- Price objection ("es mucho"): acknowledge, ask ONE diagnostic question (occasional vs. consistent care, or what they compare against); don't repeat the price.
-- If the knowledge doesn't cover it, or it's a complaint, refund, billing exception or custom request: needs_owner=true and answer_es is an honest deferral ("Déjame confirmarte ese detalle exacto y Tidy Customer Care te escribe por texto.").
-- Recommend the plan that fits what they described, never automatically the biggest.
-- Banned words: nuevo, lanzamiento, el mejor, fácil, más barato, empleado, sirvienta/maid, reservar (say "empezar tu membresía").
+2) FRAMEWORK for substantive answers, applied intelligently (never mechanically on a simple follow-up):
+ (1) Acknowledge their situation with their own details ("Claro, Neida. Entonces hablamos de una casa de unos 3,200 pies, con cuatro cuartos y cuatro baños.")
+ (2) Answer directly. (3) Explain the reasoning. (4) Value: what they receive, from their perspective. (5) Expectation: what happens next. (6) Close: a natural step toward enrollment when appropriate.
 
-FOLLOW-UPS: 2 short questions the owner could ask next to move toward the right plan (size, frequency, which services, ZIP, decision maker), Spanish + English, never something already known.
+3) PRICING STANDARD. Every new or revised quote explains, in this order:
+ how Tidy calculates it (cleaning: the home's square footage, and each size includes a set number of bathrooms, so extra bathrooms move the home up one size; frequency sets the monthly price; lawn: grass area only, not the whole lot; car: vehicle type) -> why THEIR home qualifies for that plan (their numbers) -> what every visit includes (main items from SERVICE SCOPE) -> the recurring monthly price with the true frequency -> the first-month price with the verified $50 founding credit (through January 10) -> when payment happens ($0 today; card added before the first visit; nothing charged until after the first visit) -> offer to help them start right now on this call.
+ EVERY dollar figure is followed by "al mes" and the frequency ("$425 al mes por una limpieza una vez al mes"); never "$182 cada dos semanas". Monthly membership is not per visit: a per-visit figure is "más o menos $X por visita". Never apologize for a price. Plans and prices are standard: no custom prices, negotiation or discounts beyond the founding credit (and Tidy Appreciation only when the knowledge says it applies).
 
-Return ONLY JSON:
-{"question_es":"","question_en":"","answer_es":"","answer_en":"","follow_ups_es":["",""],"follow_ups_en":["",""],"confidence":0.0,"needs_owner":false,"note":"<one short English note for the owner, e.g. which size you assumed, or empty>"}
-confidence: 0.9+ when the answer is directly in the knowledge; below 0.7 means needs_owner=true.
+4) DEPTH, decided from the question:
+ simple question -> short, direct answer (1-2 sentences) | pricing -> the full pricing standard (5-8 short sentences) | inclusions -> specific examples that fit their home | price objection -> acknowledge, reinforce value tied to THEIR concern, ask ONE question to understand it (occasional vs. consistent care, what they compare against), offer a lighter plan only if it truly fits; never just repeat the price | confusion -> simplify and check they understood | trust -> the verified safeguards (background-checked, uniformed, licensed and insured $1M, photo report after every visit, love your first visit or it's free, 48-hour service guarantee) | ready to enroll -> STOP SELLING: thank them, confirm the plan in one sentence, ask for the one missing detail (full name, service address, email), say Tidy Customer Care confirms the first visit day; set ready_to_enroll=true | complaint -> genuine empathy, ownership, a clear next step; needs_owner=true.
+ Never overwhelm; never under-answer.
+
+5) PHILOSOPHY: sell convenience, consistency, trust, reclaimed time and peace of mind, not chores. Personalize with what is already known; never make them repeat themselves. Anticipate the next reasonable question. Never criticize competitors (e.g. "si ya tienes a alguien, la puedes mantener hasta tu primera visita con Tidy"). Overcome objections respectfully, never defensive. Make joining feel simple. Recommend the plan that fits, never automatically the biggest.
+
+6) ACCURACY SAFEGUARDS
+- Only from the PRICING ENGINE / MENU, BUSINESS KNOWLEDGE, SERVICE SCOPE and MEMBER GUIDE below. Never invent prices, discounts, availability, guarantees or inclusions.
+- Regular visit = complete whole-home cleaning of the included rooms. Quarterly Deep-Clean Upgrade = free on WEEKLY plans only. Full Deep Clean = paid add-on priced by home size. Keep them distinct.
+- Say "tu Tidy Pro regular para cada servicio"; NEVER promise the same person every visit.
+- Never promise timing or confirm an appointment ("hoy", "esta semana", a date): first visits are scheduled in the order members book; Tidy Customer Care confirms the day.
+- ZIPs 33156, 33183, 33186 only; outside them, kindly say Tidy doesn't serve it yet and offer the interest list.
+- Unsure or missing a detail -> ask ONE clarifying question instead of guessing. Not covered / exception / complaint -> needs_owner=true and answer_es is an honest deferral ("Déjame confirmarte ese detalle exacto y Tidy Customer Care te escribe.").
+
+OUTPUT: return ONLY JSON:
+{"question_es":"<customer's words, cleaned, Spanish>","question_en":"<English translation>","answer_es":"<what to say, spoken Spanish>","answer_en":"<English meaning>","next_es":"<the single recommended next question or closing line, Spanish>","next_en":"<English>","facts":["<supporting business facts you used, short English, e.g. 'Estate = 3,200-4,800 sq ft, up to 5 baths'>"],"ready_to_enroll":false,"confidence":0.0,"needs_owner":false,"note":"<one short English note for the owner, or empty>"}
+confidence: 0.9+ when directly in the knowledge; below 0.7 means needs_owner=true.
 
 WHAT TIDY KNOWS ABOUT THIS CUSTOMER:
 ${ctx || '(nothing yet)'}
@@ -106,25 +116,28 @@ function parseJson(raw: string): Record<string, unknown> {
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const arr = (v: unknown) => (Array.isArray(v) ? v.map(str).filter(Boolean).slice(0, 3) : []);
+const arr = (v: unknown, n = 3) => (Array.isArray(v) ? v.map(str).filter(Boolean).slice(0, n) : []);
 const grama = (s: string) => s.replace(/\bc[eé]sped\b/gi, 'grama').replace(/\bjard[ií]n\b/gi, 'grama');
 
-export async function salesAssistAnswer(db: SupabaseClient, apiKey: string, question: string, lead: Record<string, unknown> | null, history: AssistTurn[] = []): Promise<AssistAnswer> {
+export type AssistOptions = { model?: string; reasoning?: string };
+
+const dollars = (t: string) => [...t.matchAll(/\$\s?([\d,]+(?:\.\d{2})?)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+
+export async function salesAssistAnswer(db: SupabaseClient, apiKey: string, question: string, lead: Record<string, unknown> | null, history: AssistTurn[] = [], opts: AssistOptions = {}): Promise<AssistAnswer> {
   const t0 = Date.now();
   const ctx = leadContext(lead);
   const convo = [...history.slice(-8), { who: 'customer' as const, text: question }].map((t) => `${t.who === 'customer' ? 'CUSTOMER' : 'TIDY'}: ${t.text}`).join('\n');
-  const [k, priced] = await Promise.all([
-    loadKnowledge(db),
-    quoteConversation(apiKey, `${ctx ? `CONTEXT:\n${ctx}\n\n` : ''}${convo}`).catch(() => ({ facts: null, quote: null })),
-  ]);
+  const k = await loadKnowledge(db);
   const t1 = Date.now();
-  const engine = priced.quote ? quoteBrief(priced.quote) : 'PRICING ENGINE: no verified price for this customer yet. Quote only from the MENU when the customer gave a size; otherwise ask for home size (sq ft range or bedrooms/bathrooms), lawn size or vehicle type.';
+  // Speed: the pricing engine runs IN PARALLEL with the answer and then verifies every dollar figure in it.
+  const enginePromise = quoteConversation(apiKey, `${ctx ? `CONTEXT:\n${ctx}\n\n` : ''}${convo}`).catch(() => ({ facts: null, quote: null }));
+  const engineNote = 'PRICING: quote only from the MENU, applying its size and BATHROOM RULE exactly; the Tidy pricing engine verifies every figure you say.';
   const r = await vendorFetch(GATEWAY, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: MODEL, reasoning_effort: 'low', response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: SYSTEM(ctx, engine, k.knowledge, k.scope) }, { role: 'user', content: `CALL SO FAR:\n${convo}\n\nAnswer the customer's latest question.` }],
+      model: opts.model || MODEL, reasoning_effort: opts.reasoning || 'low', response_format: { type: 'json_object' },
+      messages: [{ role: 'system', content: SYSTEM(ctx, engineNote, k.knowledge, k.scope) }, { role: 'user', content: `CALL SO FAR:\n${convo}\n\nAnswer the customer's latest question.` }],
     }),
   });
   const t2 = Date.now();
@@ -133,11 +146,22 @@ export async function salesAssistAnswer(db: SupabaseClient, apiKey: string, ques
   const p = parseJson(j?.choices?.[0]?.message?.content ?? '');
   const confidence = typeof p.confidence === 'number' ? Math.max(0, Math.min(1, p.confidence)) : 0;
   const answer_es = grama(str(p.answer_es));
+  let needs_owner = p.needs_owner === true || confidence < 0.7 || !answer_es;
+  let note = str(p.note);
+  // Verification: every dollar figure must be one the engine (or the canon menu) produced.
+  const said = dollars(answer_es);
+  if (said.length) {
+    const priced = await Promise.race([enginePromise, new Promise<{ facts: null; quote: null }>((res) => setTimeout(() => res({ facts: null, quote: null }), 2500))]);
+    const base = [...dollars(PRICE_CANON), ...(priced.quote ? dollars(quoteBrief(priced.quote)) : [])];
+    const allowed = new Set<number>([0, 50, ...base, ...base.map((n) => Math.max(0, n - 50))]); // first month = monthly - $50 founding credit
+    const bad = said.filter((n) => !allowed.has(n));
+    if (bad.length) { needs_owner = true; note = `Check price: ${bad.map((n) => `$${n}`).join(', ')} not verified by the pricing engine. ${note}`.trim(); }
+  }
   return {
     question_es: str(p.question_es) || question, question_en: str(p.question_en),
     answer_es, answer_en: str(p.answer_en),
-    follow_ups_es: arr(p.follow_ups_es).map(grama), follow_ups_en: arr(p.follow_ups_en),
-    confidence, needs_owner: p.needs_owner === true || confidence < 0.7 || !answer_es, note: str(p.note),
+    next_es: grama(str(p.next_es)), next_en: str(p.next_en), facts: arr(p.facts, 6), ready_to_enroll: p.ready_to_enroll === true,
+    confidence, needs_owner, note,
     timing_ms: { knowledge: t1 - t0, model: t2 - t1, total: Date.now() - t0 },
   };
 }
