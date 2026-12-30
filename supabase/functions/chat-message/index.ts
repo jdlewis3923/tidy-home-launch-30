@@ -5,6 +5,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { analyzeConversation } from "../_shared/sales-desk.ts";
 import { runSupportAssistant, notifyAdminEmail, type SupportMsg } from "../_shared/support-assistant.ts";
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
+import { bookOptions, showsPrice, withNextStep, CHAT_SMS_CONSENT } from '../_shared/chat-next-step.ts';
+import { handleNextStep, isTestVisit } from './next-step.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,6 +23,18 @@ Deno.serve(async (req) => {
 
   try {
     const payload = await req.json();
+    const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    // "Help me enroll" / "Text me this quote" under a priced reply.
+    if (payload?.action) {
+      const busy = await enforceRateLimit(req, { bucket: 'chat-next-step', limit: 8, windowSeconds: 300 });
+      if (busy) return busy;
+      const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const r = await handleNextStep(db, payload, req);
+      return json(r.body, r.status);
+    }
+    // Only a page that can show the buttons gets them; older open pages keep the plain reply.
+    const choices = payload?.choices === true;
+    const isTest = isTestVisit({ src: payload?.src, internal: payload?.internal, name: payload?.name });
     const visitorId = (payload?.visitor_id || "").toString().trim();
     const message = (payload?.message || "").toString().trim();
     const email = payload?.email ? String(payload.email).trim() : null;
@@ -70,7 +84,7 @@ Deno.serve(async (req) => {
             channel: "web",
             visitor_id: visitorId,
             customer_email: email,
-            customer_name: name,
+            customer_name: isTest ? "TEST QA" : name, // every later check reads this as a test
             status: "open",
           })
           .select("id")
@@ -102,13 +116,21 @@ Deno.serve(async (req) => {
     }));
     if (context) history.unshift({ role: "user", content: `[Page context — not typed by the visitor: ${context}]` });
 
-    const result = await runSupportAssistant(history, "web", lang);
+    const result = await runSupportAssistant(history, "web", lang, "", { choices });
     const shouldAutoSend = !result.escalate && result.confidence >= 0.7;
     // Payment failures always reach Justin, even when the assistant answers.
     // Reserve-step questions too: someone asking before they reserve is the owner's most valuable message.
     const paymentIssue = /kind=(payment_error|reserve)\b/.test(context);
+    // Every in-area price ends with one next step; an out-of-area ZIP gets the interest list instead.
+    const spanish = /[¿¡ñáéíóú]|\b(hola|gracias|casa|limpieza|grama|precio)\b/i.test(result.reply);
+    const { quote, facts } = result;
+    const priced = choices && shouldAutoSend && !paymentIssue && quote?.in_area === true && !!facts && !quote.escalate.length && showsPrice(result.reply);
+    const options = priced ? bookOptions(quote, facts, spanish, payload?.src === 'claude-test' ? 'claude-test' : 'web_chat') : [];
+    const nextStep = options.length
+      ? { kind: "quote", lang: spanish ? "es" : "en", options, facts, consent_text: CHAT_SMS_CONSENT[spanish ? "es" : "en"] }
+      : choices && shouldAutoSend && quote?.in_area === false && facts?.zip ? { kind: "interest_list", lang: spanish ? "es" : "en", zip: facts.zip } : null;
     const replyToSend = shouldAutoSend
-      ? result.reply
+      ? (options.length ? withNextStep(result.reply, spanish) : result.reply)
       : lang === "es"
         ? "Gracias por tu mensaje. Tidy Customer Care ya lo tiene. Para atención inmediata, llama o escribe al (786) 829-1141."
         : "Thanks for your message. Tidy Customer Care has it. For the fastest help, call or text (786) 829-1141.";
@@ -133,11 +155,18 @@ Deno.serve(async (req) => {
   
       // Sales desk analysis runs after the response (never slows the chat).
       {
-        const bg = analyzeConversation(supabase, Deno.env.get("LOVABLE_API_KEY") ?? "", convId!).catch((e) => console.error("[chat-message] sales analysis", e));
+        const bg = analyzeConversation(supabase, Deno.env.get("LOVABLE_API_KEY") ?? "", convId!, { isTest }).catch((e) => console.error("[chat-message] sales analysis", e));
         const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
         if (rt?.waitUntil) rt.waitUntil(bg);
       }
   
+      // They typed their email after the interest-list offer: actually add them.
+      const typed = quote?.in_area === false && facts?.zip ? message.match(/[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}/i)?.[0]?.toLowerCase().replace(/[.]+$/, '') : null;
+      if (typed && !isTest) {
+        const { data: already } = await supabase.from("waitlist").select("id").eq("email", typed).eq("zip", facts!.zip!).limit(1);
+        if (!already?.length) await supabase.from("waitlist").insert({ email: typed, zip: facts!.zip!, source: "web_chat" });
+      }
+
       const updates: Record<string, unknown> = {};
       if (shouldAutoSend) {
         const { data: conv } = await supabase
@@ -152,7 +181,7 @@ Deno.serve(async (req) => {
       await supabase.from("support_conversations").update(updates).eq("id", convId!);
   
       // Email admin only on escalation OR if no human ever replied yet (kept simple: email every escalation)
-      if (!shouldAutoSend || paymentIssue) {
+      if ((!shouldAutoSend || paymentIssue) && !isTest) {
         await notifyAdminEmail({
           channel: "web",
           customerLabel: name ? `${name} (${email || visitorId})` : (email || visitorId),
@@ -175,6 +204,7 @@ Deno.serve(async (req) => {
         review: result.review ? (result.review.blocked ? "blocked" : result.review.revised ? "revised" : "passed") : "none",
         conversation_id: convId,
         escalated: !shouldAutoSend,
+        next_step: nextStep,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );

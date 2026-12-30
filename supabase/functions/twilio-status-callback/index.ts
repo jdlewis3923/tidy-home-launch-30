@@ -9,6 +9,7 @@ import '../_shared/http.ts'; // bounds every outbound call in this invocation (t
 // Returns 204 on success (Twilio ignores the body), 403 on a bad signature.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { spanishTextFailed } from "../_shared/owner-callback.ts";
 
 const TWILIO_AUTH_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -102,6 +103,13 @@ Deno.serve(async (req) => {
   if (error) {
     console.error("[twilio-status-callback] insert failed", error.message);
     return new Response("insert failed", { status: 500 });
+  }
+
+  // A Spanish lead we cannot reach by text: the owner calls (one alert per lead).
+  if (/^(failed|undelivered)$/.test(params.MessageStatus ?? params.SmsStatus ?? "") && params.To) {
+    const work = spanishTextFailed(supabase, params.To, errorCodeRaw).catch((e) => console.error("[twilio-status-callback] callback", e));
+    const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(work); else await work;
   }
 
   return new Response(null, { status: 204 });

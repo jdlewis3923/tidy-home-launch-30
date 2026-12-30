@@ -6,8 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
+import ChatNextStep from "./ChatNextStep";
+import type { NextStep } from "@/lib/chatNextStep";
+import { isInternalDevice } from "@/lib/internalDevice";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = { role: "user" | "assistant"; content: string; next?: NextStep | null };
 
 const TIDY_PHONE = "(786) 829-1141";
 const TIDY_PHONE_TEL = "+17868291141";
@@ -139,6 +142,9 @@ export default function ChatbotWidget({ openRequest }: { openRequest?: { context
     }
   }, [messages, sending]);
 
+  // Only the latest quote keeps its choices, so there is never more than one next step on screen.
+  const lastNext = messages.reduce((last, m, i) => (m.next ? i : last), -1);
+
   const send = useCallback(async () => {
     const text = input.trim();
     if (!text || sending) return;
@@ -167,6 +173,9 @@ export default function ChatbotWidget({ openRequest }: { openRequest?: { context
           name: storedName,
           lang: language,
           context: chatContextLine(chatContext) || undefined,
+          src: new URLSearchParams(window.location.search).get("src") || undefined,
+          internal: isInternalDevice() || undefined,
+          choices: true,
         }),
       });
 
@@ -182,7 +191,7 @@ export default function ChatbotWidget({ openRequest }: { openRequest?: { context
 
       setMessages((prev) => {
         const copy = [...prev];
-        copy[copy.length - 1] = { role: "assistant", content: data.reply || "" };
+        copy[copy.length - 1] = { role: "assistant", content: data.reply || "", next: data.next_step ?? null };
         return copy;
       });
     } catch (e) {
@@ -239,8 +248,8 @@ export default function ChatbotWidget({ openRequest }: { openRequest?: { context
 
           <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
             {messages.map((m, i) => (
+              <div key={i}>
               <div
-                key={i}
                 className={cn(
                   "flex",
                   m.role === "user" ? "justify-end" : "justify-start",
@@ -261,6 +270,8 @@ export default function ChatbotWidget({ openRequest }: { openRequest?: { context
                       <Loader2 className="h-4 w-4 animate-spin opacity-60" />
                     ))}
                 </div>
+              </div>
+              {m.next && i === lastNext && <ChatNextStep step={m.next} visitorId={visitorIdRef.current} />}
               </div>
             ))}
 

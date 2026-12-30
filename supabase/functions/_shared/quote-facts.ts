@@ -6,6 +6,7 @@ const PROMPT = `Extract ONLY the facts a home-service price depends on from this
 Return JSON: {"zip": "5-digit service ZIP or null", "services": ["cleaning"|"lawn"|"car"], "home_sqft": number|null, "bedrooms": number|null, "bathrooms": number|null (half baths as .5),
 "cleaning_cadence": "monthly"|"biweekly"|"weekly"|null, "lawn_sqft": number|null (grass only), "lawn_size": 1|2|3|null (only if they picked small/standard/large),
 "lawn_cadence": "monthly"|"biweekly"|"weekly"|null, "vehicle": "sedan"|"coupe"|"suv"|"crossover"|"truck"|"suv3row"|"van"|null}
+home_sqft only from square feet the customer gave; if they picked a range use its top number ("under 1,400" = 1400, "1,400-2,200" = 2200). NEVER turn bedrooms into square feet.
 Use the customer's own statements (and context Tidy already has). "Every 2 weeks"/"cada 2 semanas" = biweekly; "once a month" = monthly. null when not stated.`;
 
 export async function extractFacts(apiKey: string, conversation: string): Promise<QuoteFacts | null> {

@@ -9,14 +9,14 @@ import "@/styles/admin-sales-assist.css";
  * Admin-only (RLS + role check) and behind app_settings.sales_assist.enabled.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Home, MessageSquare, CalendarDays, UserRound, TrendingUp, CreditCard, CircleDot, Search, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useHasRoleState } from "@/hooks/useHasRole";
 import tidyLogo from "@/assets/tidy-official-logo.webp";
 import { ADMIN_GROUPS, ADMIN_LAUNCHERS } from "@/lib/admin-navigation";
-import { CLEANING_MONTHLY, BILLED_MONTHLY, SHINE_MONTHLY, CLEANING_BANDS, type CanonCadence, type CleaningSize, type CanonSize } from "@/lib/pricing-canon";
+import { CLEANING_MONTHLY, BILLED_MONTHLY, SHINE_MONTHLY, CLEANING_BANDS, sizeFromHomeSqFt, type CanonCadence, type CleaningSize, type CanonSize } from "@/lib/pricing-canon";
 
 type Lead = { id: string; first_name: string | null; last_name: string | null; phone: string | null; zip: string | null; lang: string | null; source: string | null; sms_consent: boolean | null; created_at: string; details: Record<string, unknown> | null };
 type Answer = { question_es: string; question_en: string; answer_es: string; answer_en: string; next_es: string; next_en: string; facts: string[]; ready_to_enroll: boolean; confidence: number; needs_owner: boolean; note: string; timing_ms: { total: number; knowledge: number; model: number } };
@@ -53,6 +53,7 @@ async function invoke<T>(body: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
+const spokenEs = (t: string) => /[¿¡ñáéíóú]|\b(hola|que|cuanto|precio|tengo|casa|limpieza|grama)\b/i.test(t);
 const fullName = (l: Lead) => [l.first_name, l.last_name].filter(Boolean).join(" ") || "Customer";
 const initials = (l: Lead) => (fullName(l).split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "C").toUpperCase();
 const pipeline = (l: Lead) => ((l.details ?? {}) as { pipeline?: Record<string, unknown> }).pipeline ?? {};
@@ -92,7 +93,9 @@ function cleaningSize(l: Lead): { size: CleaningSize | null; confirmed: boolean 
   if (/estate/.test(b)) return { size: 4, confirmed: true };
   if (cs) return { size: Number(cs[1]) as CleaningSize, confirmed: true };
   const sq = sqftOf(l);
-  if (sq) { const band = CLEANING_BANDS.find((x) => sq <= x.maxSqFt); return { size: (band?.size ?? 5) as CleaningSize, confirmed: false }; }
+  // Same size rule as checkout: extra bathrooms move the home up one size.
+  const baths = Number(b.match(/(\d(?:\.5)?)\s*(?:bath|ba\b|baño)/)?.[1] ?? 0);
+  if (sq) { const s = sizeFromHomeSqFt(sq, baths); return { size: s === "quote" ? null : s, confirmed: false }; }
   return { size: null, confirmed: false };
 }
 function quoteOf(l: Lead) {
@@ -121,6 +124,8 @@ function statusLine(l: Lead): { text: string; amber: boolean } {
 export default function AdminSalesAssist() {
   const { hasRole, isLoading } = useHasRoleState("admin");
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const linkedLead = params.get("lead"); // one-tap link from an owner alert
   const [flags, setFlags] = useState<{ enabled: boolean; live_transcription: boolean } | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [lead, setLead] = useState<Lead | null>(null);
@@ -155,6 +160,12 @@ export default function AdminSalesAssist() {
         setLead((cur) => cur ?? rows.find((l) => !CLOSED.has(String(pipeline(l).status ?? "new"))) ?? rows[0] ?? null);
       });
   }, [hasRole]);
+
+  useEffect(() => {
+    if (!hasRole || !linkedLead || !/^[0-9a-f-]{36}$/i.test(linkedLead)) return;
+    void supabase.from("leads").select("id, first_name, last_name, phone, zip, lang, source, sms_consent, created_at, details").eq("id", linkedLead).maybeSingle()
+      .then(({ data }) => { if (data) setLead(data as Lead); else setErr("That customer was not found."); });
+  }, [hasRole, linkedLead]);
 
   useEffect(() => {
     if (!lead?.zip || !ZIPS[lead.zip]) { setFoundingOpen(false); return; }
@@ -325,12 +336,12 @@ export default function AdminSalesAssist() {
             {busy > 0 && <p className="sa-hint flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Preparing the answer…</p>}
             {card ? <>
               <div className="sa-said">
-                <div className="sa-eyebrow">Customer said · {/[¿¡ñáéíóú]|\b(hola|que|qué|cuánto|precio|tengo)\b/i.test(card.question_es) ? "Spanish" : "English"}</div>
+                <div className="sa-eyebrow">Customer said · {spokenEs(card.asked) ? "Spanish" : "English"}</div>
                 <h4>{card.question_es}</h4>
                 {card.question_en && <p>{card.question_en}</p>}
               </div>
               <div className={`sa-read ${card.needs_owner ? "warn" : ""}`}>
-                <div className="sa-eyebrow">Read aloud · Spanish</div>
+                <div className="sa-eyebrow">Read aloud · {spokenEs(card.answer_es) ? "Spanish" : "English"}</div>
                 <p>{card.answer_es}</p>
                 <small>{card.source === "live" ? "Heard" : "Typed"} · {Math.round(card.client_ms / 100) / 10}s · prices checked against the Tidy pricing engine</small>
               </div>

@@ -63,7 +63,7 @@ async function lineType(phone: string): Promise<string | null> {
 async function exception(db: MapDB, m: MapMessage, reason: string, detail: string, draft = ''): Promise<{ sent: false; reason: string; draft?: string }> {
   const p = m.parsed;
   await db.from('admin_alerts').upsert({
-    alert_type: 'map_call', level: 'action', category: 'operations', tier: m.is_test ? 'digest' : 'urgent', night_ok: false,
+    alert_type: 'map_call', level: 'action', category: 'operations', tier: m.is_test || (p.language === 'es' && ['no_mobile', 'not_mobile', 'landline', 'opted_out'].includes(reason)) ? 'digest' : 'urgent', night_ok: false, // Spanish callers get the owner's callback alert instead
     title: `${m.is_test ? '[TEST] ' : ''}Customer Care: MAP text-back not sent (${reason}) — ${p.caller || p.phone || 'caller'}`.slice(0, 200),
     body: `${detail}\n\nCaller asked (via MAP): ${callerRequest(m) || '(not recorded)'}${draft ? `\n\nDraft (not sent): ${draft}` : ''}`.slice(0, 5000),
     context: { map_message_id: m.id, phone: p.phone, reason },

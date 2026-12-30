@@ -378,7 +378,7 @@ Deno.serve(async (req) => {
           const {data:mapCalls}=await supabase.from('map_messages').select('id').eq('parsed->>phone',from);
           const mapIds=(mapCalls??[]).map((m:{id:string})=>m.id);
           if(mapIds.length)await supabase.from('map_actions').update({state:'canceled',error_message:'STOP',finished_at:new Date().toISOString()}).eq('channel','sms').in('state',['pending','failed','queued']).in('message_id',mapIds);
-          await supabase.from('sms_outbox').update({status:'canceled',queued_reason:'STOP'}).eq('to_phone_e164',from).eq('status','queued').like('idempotency_key','map:%');
+          await supabase.from('sms_outbox').update({status:'canceled',queued_reason:'STOP'}).eq('to_phone_e164',from).eq('status','queued').or('idempotency_key.like.map:%,idempotency_key.like.web-chat-quote:%');
           await supabase.from("message_queue").update({ status: "cancelled", error: "STOP" })
             .eq("channel", "sms").eq("status", "queued")
             .in("contact_id", (await supabase.from("contacts").select("id").eq("phone", from)).data?.map((c: { id: string }) => c.id) ?? [])

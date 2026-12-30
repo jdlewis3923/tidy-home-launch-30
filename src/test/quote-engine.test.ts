@@ -33,8 +33,8 @@ describe("quote engine (checkout canon is the only source)", () => {
     expect(unverifiedAmounts("$189 to $279 a month depending on bathrooms", est)).toEqual([]);
     expect(unverifiedAmounts("$425/month", est)).toEqual([425]);
     const beds = quote({ zip: "33183", services: ["cleaning"], bedrooms: 3, bathrooms: 2, cleaning_cadence: "monthly" });
-    expect(beds.status).toBe("estimated");
-    expect(beds.monthly_total).toBeNull();
+    expect(beds.status).toBe("starting"); // bedrooms are only a hint (owner, Dec 30 2026)
+    expect(beds.lines).toEqual([]);
     const ver = quote({ zip: "33183", services: ["cleaning"], home_sqft: 1800, bathrooms: 2, cleaning_cadence: "monthly" });
     expect(ver.status).toBe("verified");
     expect(ver.monthly_total).toBe(189);

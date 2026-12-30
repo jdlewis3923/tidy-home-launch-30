@@ -10,6 +10,7 @@ import { reviewReply } from "./reply-review.ts";
 import { OWNER_ALERT_PHONE } from "./notification-routing.ts";
 import { extractFacts } from "./quote-facts.ts";
 import { quote as engineQuote, quoteBrief, type Quote, type QuoteFacts } from "./quote-engine.ts";
+import { spanishCallRequest } from "./owner-callback.ts";
 import { bookingLink, callbackPriority, followupDue, membershipValueCents, openObjections, repeatsPrior, type Objection, type Plan, type SalesRow } from "./sales-rules.ts";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
@@ -134,6 +135,16 @@ export async function analyzeConversation(db: DB, apiKey: string, convId: string
   };
   const { error } = await db.from("sales_conversations").upsert(row, { onConflict: "conversation_id" });
   if (error) console.error("[sales-desk] upsert", error.message);
+  // The owner takes Spanish calls himself: alert him the moment someone asks for one.
+  if (lang === "es" && row.callback_requested) {
+    const said = (msgs as Msg[]).filter((m) => m.sender_type === "customer").map((m) => m.body);
+    const typed = said.join(" ").match(/(?:\+?1[\s.-]?)?\(?([2-9]\d{2})\)?[\s.-]?([2-9]\d{2})[\s.-]?(\d{4})\b/);
+    await spanishCallRequest(db, {
+      phone: row.phone ?? (typed ? `+1${typed[1]}${typed[2]}${typed[3]}` : null), name: row.customer_name, zip: row.zip, asked: said[said.length - 1] ?? "", facts, channel: row.channel, conversation_id: convId, test: row.is_test,
+    }).catch((e) => console.error("[sales-desk] callback", e instanceof Error ? e.message : e));
+    // The hourly desk check must not alert him again for the same request.
+    await db.from("sales_conversations").update({ alerted_at: new Date().toISOString() }).eq("conversation_id", convId);
+  }
   return row;
 }
 

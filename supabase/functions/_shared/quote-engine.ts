@@ -4,7 +4,7 @@
 // missing and the assistant asks for it (or escalates). Pure — tested in src/test/quote-engine.test.ts.
 import {
   BILLED_MONTHLY, CLEANING_MONTHLY, DEEP_CLEAN_PRICE, SHINE_MONTHLY, CAR_DETAIL_ONCE_PRICES,
-  cleaningSizeFromRange, sizeFromHomeSqFt, sizeFromTurfSqFt, type CanonCadence, type CanonSize, type CleaningSize,
+  sizeFromHomeSqFt, sizeFromTurfSqFt, type CanonCadence, type CanonSize, type CleaningSize,
 } from './pricing-canon.ts';
 
 export const SERVED_ZIPS = ['33156', '33183', '33186'] as const;
@@ -14,7 +14,6 @@ export const VISITS_PER_YEAR: Record<CanonCadence, number> = { monthly: 12, biwe
 const CLEANING_NAMES: Record<CleaningSize, string> = { 1: 'Size 1', 2: 'Size 2', 3: 'Size 3', 4: 'Estate', 5: 'Estate Plus' };
 const LAWN_NAMES: Record<CanonSize, string> = { 1: 'Small', 2: 'Standard', 3: 'Large' };
 const CAR_NAMES: Record<CanonSize, string> = { 1: 'sedan/coupe', 2: 'SUV/crossover', 3: 'truck/3-row SUV/van' };
-const BEDROOM_SIZE: Record<number, CleaningSize> = { 1: 1, 2: 1, 3: 2, 4: 3 };
 
 export type QuoteFacts = {
   zip?: string | null;
@@ -65,12 +64,11 @@ export function quote(f: QuoteFacts): Quote {
     if (f.home_sqft && f.home_sqft > 0) {
       size = sizeFromHomeSqFt(f.home_sqft, baths ?? 0); basis = `${f.home_sqft.toLocaleString('en-US')} sq ft${baths ? `, ${baths} bathrooms` : ''}`;
       if (baths === null) needs.push('number of bathrooms (a home with more bathrooms than its size includes moves up one size)');
-    } else if (f.bedrooms && f.bedrooms > 0) {
-      const b = BEDROOM_SIZE[Math.min(4, Math.max(1, Math.round(f.bedrooms)))] ?? 3;
-      size = f.bedrooms >= 5 ? 'quote' : cleaningSizeFromRange(b, baths ?? 0); est = true; basis = `${f.bedrooms} bedrooms${baths ? `, ${baths} bathrooms` : ''} (estimate; square footage confirmed before booking)`;
-      if (f.bedrooms >= 5) needs.push('approximate square footage (5+ bedrooms)');
-      else if (baths === null) needs.push('number of bathrooms');
-    } else needs.push('approximate home size in sq ft (or bedrooms) and bathrooms');
+    } else {
+      // Owner rule (Dec 30 2026): bedrooms are only a hint, never a size. A 3-bedroom can be Size 1 or Size 2.
+      needs.push('approximate home size in sq ft');
+      if (baths === null) needs.push('number of bathrooms');
+    }
     if (size === 'quote') { if (f.home_sqft) escalate.push('cleaning over Estate Plus limits: price confirmed at booking'); size = null; }
     if (typeof size === 'number') {
       const c = f.cleaning_cadence ?? null;
@@ -120,7 +118,10 @@ export function quote(f: QuoteFacts): Quote {
   // A service the customer hasn't sized yet may be shown as its full menu (to help them pick a size).
   if (svcs.has('lawn') && !lines.some((l) => l.service === 'lawn')) for (const s of [1, 2, 3] as CanonSize[]) for (const c of CADS) { allowed.add(BILLED_MONTHLY.lawn[s][c]); allowed.add(perVisit(BILLED_MONTHLY.lawn[s][c], c)); }
   if (svcs.has('car') && !lines.some((l) => l.service === 'car')) for (const s of [1, 2, 3] as CanonSize[]) allowed.add(SHINE_MONTHLY[s]);
-  if (svcs.has('cleaning') && !lines.some((l) => l.service === 'cleaning')) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
+  // Bedrooms only: no size menu either (it would read as their price); just the advertised starting price.
+  const bedroomsOnly = !f.home_sqft && !!f.bedrooms;
+  if (svcs.has('cleaning') && bedroomsOnly) allowed.add(CLEANING_MONTHLY[1].monthly);
+  if (svcs.has('cleaning') && !bedroomsOnly && !lines.some((l) => l.service === 'cleaning')) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
   if (!svcs.size) { allowed.add(45); allowed.add(89); allowed.add(139); }               // "from" prices
   const status: PriceStatus = !lines.length ? 'starting' : estimated || needs.length ? 'estimated' : 'verified';
   return { status, ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b) };

@@ -2,11 +2,13 @@
 // Same assistant, quote engine and lint as the instant SMS assistant; anything unsure goes to the owner, never out.
 import { runSupportAssistant, type AssistantResult } from '../_shared/support-assistant.ts';
 import { quoteConversation } from '../_shared/quote-facts.ts';
-import { SERVED_ZIPS, type Quote } from '../_shared/quote-engine.ts';
+import { SERVED_ZIPS, type Quote, type QuoteFacts } from '../_shared/quote-engine.ts';
 import { lintReply } from '../_shared/reply-lint.ts';
 import { signCustomerText } from '../_shared/customer-text-sign.ts';
 import { isOptOutText } from '../_shared/sales-rules.ts';
 import { modelJson } from '../_shared/sales-desk.ts';
+import { metaCallback, verifiedPrices } from '../_shared/callback-rules.ts';
+import { raiseCallback } from '../_shared/owner-callback.ts';
 import {
   alreadyReplied, forThread, grama, langOf, latestText, lsaHold, lsaPhone, mentionsFounding, metaFirstTurn, metaSkipReason, withSizeRanges, zipIn,
   type Details, type LeadRow,
@@ -74,6 +76,9 @@ export async function firstTouch(db: DB, ai: string, send: Send, leadId: string,
   const { data: out, error: e5 } = ids.length ? await db.from('support_messages').select('id').in('conversation_id', ids).in('direction', ['outbound', 'auto_reply']).limit(1) : { data: [], error: null };
   if (e5) throw new Error(`first touch checks: ${e5.message}`);
   const skip = metaSkipReason(lead, { smsStopped: !!stops?.length, alreadyMessaged: !!out?.length, textedRecently: !!(sentLog?.length || parked?.length) });
+  // Spanish leads who can only be phoned, or asked for a call, go to the owner right away.
+  const call = skip && !['no_text_permission', 'is_test'].includes(skip) ? null : metaCallback(lead);
+  if (call && !dry) await raiseCallback(db, { lead, reason: call });
   if (skip && !dry) { await log(db, 'meta-first-touch', true, skip, { lead_id: lead.id, skipped: skip }); return { ok: true, skipped: skip }; }
 
   const es = lead.lang === 'es', zip = lead.zip ?? zipIn(String(lead.details?.zip_answer ?? '')), turn = metaFirstTurn(lead);
@@ -84,7 +89,7 @@ export async function firstTouch(db: DB, ai: string, send: Send, leadId: string,
   const [r, { quote }] = await Promise.all([runSupportAssistant([{ role: 'user', content: turn }], 'sms', es ? 'es' : 'en', context), quoteConversation(ai, turn)]);
   const asksSize = quote?.in_area !== false && !!quote?.needs.some((n) => n.startsWith('approximate home size'));
   const { reply, hold } = check(asksSize ? { ...r, reply: withSizeRanges(r.reply, es) } : r, zip, founding);
-  if (dry) return { ok: true, dry_run: true, would_skip: skip, would_hold: hold, first_turn: turn, draft: signCustomerText(reply) };
+  if (dry) return { ok: true, dry_run: true, would_skip: skip, would_call: call, would_hold: hold, first_turn: turn, draft: signCustomerText(reply) };
   const name = [lead.first_name, lead.last_name].filter(Boolean).join(' ');
   const holdForOwner = async (why: string) => {
     await db.from('admin_alerts').upsert({
@@ -142,7 +147,7 @@ export async function lsaReply(db: DB, ai: string, m: LsaInput, dry: boolean) {
   const replies = (d.lsa_replies ?? {}) as Record<string, string>;
   const zip = zipIn(`${m.subject}\n${text}`) ?? lead?.zip ?? null, es = langOf(text) === 'es';
 
-  let hold: string | null = null, reply = '', name = lead?.first_name ?? null, question: string | null = null, quote: Quote | null = null;
+  let hold: string | null = null, reply = '', name = lead?.first_name ?? null, question: string | null = null, quote: Quote | null = null, facts: QuoteFacts | null = null;
   if (!text) hold = 'empty_message';
   else if (alreadyReplied(m.received_at, [replies[m.thread_id], p.last_contact_at as string])) hold = 'already_replied';
   else {
@@ -152,7 +157,7 @@ export async function lsaReply(db: DB, ai: string, m: LsaInput, dry: boolean) {
       `Reply in ${LANG(es)}. Order: answer their exact question first, then their price if the engine has it (or ask for the one missing detail), then what every visit includes, then the founding line if allowed, then offer to set the membership up for them right here. Up to 700 characters, plain text, no markdown. Plans are standard, no custom work.${FOUNDING(founding)}${known}`;
     // 'web' = the assistant's fast setting: Zapier gives up after about 30 seconds.
     const [read, r, priced] = await Promise.all([readMessage(ai, `Subject: ${m.subject}\n\n${text}`), runSupportAssistant([{ role: 'user', content: text }], 'web', es ? 'es' : 'en', context), quoteConversation(ai, text)]);
-    question = read.question; name = read.name ?? name; quote = priced.quote;
+    question = read.question; name = read.name ?? name; quote = priced.quote; facts = priced.facts;
     const c = check(r, zip, founding);
     // A blocked draft on a complaint or request is a pricing question that would mislead: show none.
     reply = c.hold === 'review_blocked' && read.kind !== 'sales' ? '' : signCustomerText(forThread(c.reply));
@@ -181,8 +186,8 @@ export async function lsaReply(db: DB, ai: string, m: LsaInput, dry: boolean) {
     { thread_id: m.thread_id, gmail_threads: threads, ...(hold ? {} : { lsa_replies: { ...replies, [m.thread_id]: now } }) });
   if (hold) await db.from('admin_alerts').upsert({
     alert_type: 'lsa_reply', level: 'action', category: 'acquisition', tier: 'urgent', title: `Google message needs you: ${name ?? 'customer'} (${hold.replace(/_/g, ' ')})`.slice(0, 200),
-    body: `They wrote: ${(question ?? text).slice(0, 300)}\n\nDraft (not sent): ${reply || 'none'}`.slice(0, 5000),
-    context: { lead_id: lead.id, thread_id: m.thread_id, customer_name: name ?? 'Google customer', reason: hold }, action_url: '/admin/leads', dedupe_key: `lsa-reply:${m.thread_id}:${m.received_at}`,
+    body: `They wrote: ${(question ?? text).slice(0, 300)}${es ? `\n\nSpanish. ZIP ${zip ?? 'not known'}. Verified prices: ${verifiedPrices(facts).join(' ')}` : ''}\n\nDraft (not sent): ${reply || 'none'}`.slice(0, 5000),
+    context: { lead_id: lead.id, thread_id: m.thread_id, customer_name: name ?? 'Google customer', reason: hold }, action_url: es ? `/admin/sales-assist?lead=${lead.id}` : '/admin/leads', dedupe_key: `lsa-reply:${m.thread_id}:${m.received_at}`,
   }, { onConflict: 'dedupe_key', ignoreDuplicates: true });
   await log(db, 'lsa-reply', !hold, hold ?? 'ok', { lead_id: lead.id, thread_id: m.thread_id, reply: reply.slice(0, 700) });
   return result;

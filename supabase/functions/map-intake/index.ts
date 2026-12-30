@@ -3,7 +3,9 @@ import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { extractMap } from '../_shared/map-extract.ts';
 import { mapActionPlan, parseMapLabels } from '../_shared/map-policy.ts';
 import { mapDb, processMapMessage, type MapMessage } from '../_shared/map-worker.ts';
-import { mapTextBack, wantsTextBack } from '../_shared/map-textback.ts';
+import { callerRequest, mapTextBack, wantsTextBack } from '../_shared/map-textback.ts';
+import { spanishCallRequest } from '../_shared/owner-callback.ts';
+import { extractFacts } from '../_shared/quote-facts.ts';
 
 const Body=z.object({from:z.string().max(254),subject:z.string().max(500).default(''),body_text:z.string().min(1).max(12000),received_at:z.string().datetime(),message_id:z.string().min(1).max(250),channel:z.enum(['email','sms']).default('email'),test:z.boolean().default(false)});
 const headers={...corsHeaders,'Access-Control-Allow-Headers':`${corsHeaders['Access-Control-Allow-Headers']}, x-map-secret`};
@@ -36,6 +38,9 @@ Deno.serve(async req=>{
    await processMapMessage(db,data.id);
    // Caller asked for a text back: a personal reply to their own question (owner rule, Dec 28 2026).
    if(wantsTextBack(`${b.subject}\n${b.body_text}`)){const {data:msg}=await db.from('map_messages').select('*').eq('id',data.id).maybeSingle();if(msg)textBack=await mapTextBack(db,msg as MapMessage,`${b.subject}\n${b.body_text}`);}
+   // Spanish sales caller Tidy cannot text (no permission, landline, no mobile): the owner calls back in Spanish.
+   const noText=!textBack||['no_mobile','not_mobile','landline','opted_out'].includes(String((textBack as {reason?:string}).reason));
+   if(parsed.language==='es'&&parsed.phone&&noText&&['SIGNUP','RESERVE'].includes(parsed.category)){const asked=callerRequest({parsed});await spanishCallRequest(db,{phone:parsed.phone,name:parsed.caller||null,zip:parsed.zip||null,asked:asked||'(not recorded)',facts:await extractFacts(Deno.env.get('LOVABLE_API_KEY')??'',`CUSTOMER: ${b.body_text}`),channel:'phone call',conversation_id:`map:${data.id}`,test:b.test});}
   })().catch(async()=>{await db.from('map_messages').update({status:'failed',error_message:'Extraction or action processing failed; raw call retained'}).eq('id',data.id);console.error('[map-intake] action processing failed; retained for review');});
   if(rt?.waitUntil&&!b.test)rt.waitUntil(work);else await work;
   return json({ok:true,id:data.id,duplicate:data.duplicate,...(b.test?{text_back:textBack}:{})},202);

@@ -13135,12 +13135,17 @@ export type Database = {
       }
       user_consents: {
         Row: {
+          context: Json | null
           created_at: string
           email: string | null
           granted: boolean
           id: string
           ip: string | null
+          is_test: boolean
           kind: string
+          lang: string | null
+          phone: string | null
+          source: string | null
           user_agent: string | null
           user_id: string | null
           version: string
@@ -13148,24 +13153,34 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          context?: Json | null
           created_at?: string
           email?: string | null
           granted?: boolean
           id?: string
           ip?: string | null
+          is_test?: boolean
           kind: string
+          lang?: string | null
+          phone?: string | null
+          source?: string | null
           user_agent?: string | null
           user_id?: string | null
           version: string
           wording: string
         }
         Update: {
+          context?: Json | null
           created_at?: string
           email?: string | null
           granted?: boolean
           id?: string
           ip?: string | null
+          is_test?: boolean
           kind?: string
+          lang?: string | null
+          phone?: string | null
+          source?: string | null
           user_agent?: string | null
           user_id?: string | null
           version?: string
@@ -15328,6 +15343,7 @@ export type Database = {
           visit_kind: string
         }[]
       }
+      meta_lead_record_consent: { Args: { _lead: string }; Returns: boolean }
       meta_lead_save: {
         Args: {
           _details: Json

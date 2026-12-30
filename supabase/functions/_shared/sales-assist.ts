@@ -12,7 +12,8 @@ import { PRICE_CANON } from './support-assistant.ts';
 import { loadServiceScopeKnowledge } from './service-scope-knowledge.ts';
 import { MEMBER_GUIDE } from './member-guide.ts';
 import { quoteConversation } from './quote-facts.ts';
-import { quoteBrief } from './quote-engine.ts';
+import { langOf } from './first-reply-rules.ts';
+import { quote as engineQuote, quoteBrief } from './quote-engine.ts';
 
 export type AssistTurn = { who: 'customer' | 'owner'; text: string };
 export type AssistAnswer = {
@@ -101,13 +102,19 @@ ${scope}
 MEMBER GUIDE (authoritative):
 ${JSON.stringify(MEMBER_GUIDE)}`;
 
+/** The language to read aloud: the customer's latest words, or the call so far when those are too short to tell. */
+export function spokenLang(question: string, convo: string): 'en' | 'es' {
+  if (langOf(question) === 'es') return 'es';
+  return /\b(the|is|my|you|do|does|how|what|can|when|are|have|much)\b/i.test(question) ? 'en' : langOf(convo);
+}
+
 let cache: { at: number; knowledge: string; scope: string } | null = null;
 
 async function loadKnowledge(db: SupabaseClient) {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache;
   const [{ data: kb }, scope] = await Promise.all([
     db.from('chatbot_knowledge').select('content').order('updated_at', { ascending: false }).limit(1).maybeSingle(),
-    loadServiceScopeKnowledge(db),
+    loadServiceScopeKnowledge(db as never),
   ]);
   cache = { at: Date.now(), knowledge: (kb as { content?: string } | null)?.content?.trim() || 'Tidy Home Concierge — Miami home membership: house cleaning, lawn care, car care. ZIPs 33156, 33183, 33186.', scope: String(scope ?? '') };
   return cache;
@@ -134,13 +141,13 @@ export async function salesAssistAnswer(db: SupabaseClient, apiKey: string, ques
   const t1 = Date.now();
   // Speed: the pricing engine runs IN PARALLEL with the answer and then verifies every dollar figure in it.
   const enginePromise = quoteConversation(apiKey, `${ctx ? `CONTEXT:\n${ctx}\n\n` : ''}${convo}`).catch(() => ({ facts: null, quote: null }));
-  const engineNote = 'PRICING: quote only from the MENU, applying its size and BATHROOM RULE exactly; the Tidy pricing engine verifies every figure you say.';
+  const engineNote = 'PRICING: quote only from the MENU, applying its size and BATHROOM RULE exactly. Bedrooms never set the size: with bedrooms but no square feet, say cleaning starts at $139 al mes and ask for approximate square feet and bathrooms. The Tidy pricing engine verifies every figure you say.';
   const r = await vendorFetch(GATEWAY, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: opts.model || MODEL, reasoning_effort: opts.reasoning || 'low', response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: SYSTEM(ctx, engineNote, k.knowledge, k.scope) }, { role: 'user', content: `CALL SO FAR:\n${convo}\n\nAnswer the customer's latest question.` }],
+      messages: [{ role: 'system', content: SYSTEM(ctx, engineNote, k.knowledge, k.scope) }, { role: 'user', content: `CALL SO FAR:\n${convo}\n\nAnswer the customer's latest question. ${spokenLang(question, convo) === 'en' ? 'The customer is speaking ENGLISH: write answer_es AND next_es in natural spoken American English (prices as "$348 a month"), not Spanish.' : 'The customer is speaking SPANISH: write answer_es and next_es in Spanish.'} Every 2 weeks is 26 visits a year: never say "two visits a month" / "dos visitas al mes". Say the discounted first month as "your first month is $X" / "tu primer mes queda en $X", never "$X al mes".` }],
     }),
   });
   const t2 = Date.now();
@@ -155,7 +162,10 @@ export async function salesAssistAnswer(db: SupabaseClient, apiKey: string, ques
   const said = dollars(answer_es);
   if (said.length) {
     const priced = await Promise.race([enginePromise, new Promise<{ facts: null; quote: null }>((res) => setTimeout(() => res({ facts: null, quote: null }), 2500))]);
-    const base = [...dollars(PRICE_CANON), ...(priced.quote ? dollars(quoteBrief(priced.quote)) : [])];
+    // Once the engine priced THIS home, only its figures (any frequency) pass; the full menu is accepted only before that.
+    const own = priced.facts && priced.quote?.lines.length
+      ? [...priced.quote.allowed_amounts, ...engineQuote({ ...priced.facts, cleaning_cadence: null, lawn_cadence: null }).allowed_amounts] : null;
+    const base = own ?? [...dollars(PRICE_CANON), ...(priced.quote ? dollars(quoteBrief(priced.quote)) : [])];
     const allowed = new Set<number>([0, 50, ...base, ...base.map((n) => Math.max(0, n - 50))]); // first month = monthly - $50 founding credit
     const bad = said.filter((n) => !allowed.has(n));
     if (bad.length) { needs_owner = true; note = `Check price: ${bad.map((n) => `$${n}`).join(', ')} not verified by the pricing engine. ${note}`.trim(); }

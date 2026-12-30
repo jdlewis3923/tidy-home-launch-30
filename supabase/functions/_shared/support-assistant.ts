@@ -8,7 +8,8 @@ import { loadServiceScopeKnowledge } from './service-scope-knowledge.ts';
 import { MEMBER_GUIDE } from './member-guide.ts';
 import { reviewReply, type ReviewResult } from './reply-review.ts';
 import { quoteConversation } from './quote-facts.ts';
-import { askForNeeds, quoteBrief } from './quote-engine.ts';
+import { askForNeeds, quoteBrief, type Quote, type QuoteFacts } from './quote-engine.ts';
+import { outOfAreaReply, outOfAreaZip, OUT_OF_AREA_SAID } from './chat-next-step.ts';
 
 export type SupportMsg = { role: "user" | "assistant"; content: string };
 
@@ -21,6 +22,9 @@ export type AssistantResult = {
   knowledge_used: boolean;
   /** Pre-send review: objection diagnosis + rubric/canon check; a blocked reply escalates. */
   review?: ReviewResult;
+  /** What the pricing engine knew and priced for this reply. */
+  facts?: QuoteFacts | null;
+  quote?: Quote | null;
 };
 
 export const PRICE_CANON = `PRICES (canon; flat monthly price. Every 2 weeks = 26 visits a year, weekly = 52, once a month = 12; "about $X per visit" = monthly x 12 / visits a year):
@@ -40,6 +44,7 @@ export async function runSupportAssistant(
   channel: "sms" | "web",
   lang: "en" | "es" = "en",
   customerContext = "",
+  opts: { choices?: boolean } = {},
 ): Promise<AssistantResult> {
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   if (!LOVABLE_API_KEY) {
@@ -58,6 +63,14 @@ export async function runSupportAssistant(
     loadServiceScopeKnowledge(supabase),
     quoteConversation(LOVABLE_API_KEY, convoText),
   ]);
+  // Out-of-area ZIP: say so plainly and offer the interest list before asking anything else (once per conversation).
+  const lastCustomer = history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "";
+  const speaksEs = /[¿¡ñáéíóú]|\b(hola|casa|precio|baños|grama|carro|limpieza|quiero|atienden)\b/i.test(lastCustomer) || (lang === "es" && !/\b(the|do|you|my|how|what|is|house|cleaning)\b/i.test(lastCustomer));
+  const engine = { facts: priced.facts, quote: priced.quote };
+  const outZip = outOfAreaZip(priced.quote, priced.facts, lastCustomer);
+  if (outZip && !OUT_OF_AREA_SAID.test(convoText)) {
+    return { reply: outOfAreaReply(outZip, speaksEs), confidence: 0.95, escalate: false, notify: false, knowledge_used: !!kbRow?.content?.trim(), ...engine };
+  }
   const knowledge = kbRow?.content?.trim() || FALLBACK_KNOWLEDGE;
   const knowledge_used = !!kbRow?.content?.trim();
 
@@ -65,6 +78,9 @@ export async function runSupportAssistant(
     channel === "sms"
       ? "This is an SMS conversation. Keep replies under 320 characters and friendly, except a price quote or plan summary, which may run up to 700 characters. No markdown."
       : "This is a website chat. Keep replies under 3 short sentences.";
+  const choicesGuide = opts.choices
+    ? "NEXT STEP: the chat adds buttons under any reply with a price (book this plan, get help enrolling, text me this quote). So do NOT write a closing question about joining, 'Reply YES', a link, or an offer to text anything. End after the answer and price, plus the one question for a missing size or bathroom count if the PRICING ENGINE needs it."
+    : "";
 
   const languageGuide =
     lang === "es"
@@ -77,6 +93,7 @@ export async function runSupportAssistant(
   const systemPrompt = `You are Tidy's support assistant for ${channel.toUpperCase()} customers.
 
 ${channelGuide}
+${choicesGuide}
 ${languageGuide}
 
 ${customerContext ? `CUSTOMER CONTEXT (what Tidy already knows about this person from earlier calls, forms and texts; use it, never ask for something already here, and stay consistent with what Tidy already told them):
@@ -93,7 +110,7 @@ ${customerContext}
 - Plans and prices are standard. Never offer custom work, discounts beyond the founding credit, earned referral credits and Tidy Appreciation, or negotiation. TIDY APPRECIATION (live, owner-approved): seniors 55+, U.S. veterans and active-duty military get 10% off every month on recurring memberships; with a $50 introductory credit it starts in month two, otherwise month one; one per membership; not on one-time jobs, not combined with yearly billing; the customer confirms eligibility themselves ("Senior or military savings?" on the price screen), never ask for ID or documents. Mention it only when they ask about senior/veteran/military pricing or say they qualify; it is NOT an exception request.
 - Set escalate=true ONLY for: a complaint or damage, a cancellation/pause/billing/refund request from an existing member, a request for a price or policy exception, or anything you cannot answer from the knowledge. Then reply only with a brief, sincere acknowledgment (for a complaint: "I'm sorry about this" / "Lamentamos lo ocurrido", name the specific issue) saying Tidy Customer Care has the message and will follow up here by text. NEVER include a price, a link or any sales line in a complaint or hand-off reply.
 - OUT OF AREA (owner rule, Dec 23 2026): if the service address ZIP is not 33156, 33183 or 33186, do not escalate and do not quote a booking. Say kindly, in the first sentence, that Tidy does not serve that ZIP yet, then OFFER to add them to our interest list for that ZIP and ask for their email if they would like that. Only after they say yes or send their email may you say they are on the list ("you're on our interest list for <ZIP>; we'll let you know when Tidy is available there"). Never promise a date, never hold a price, never say "first to hear".
-- HOME SIZE: never make them research. Ask "About how large is your home? An estimate is perfectly fine, and we confirm the right plan with you before anything is charged." and offer ranges they can pick from: under 1,400 sq ft (about 1-2 bedrooms), 1,400-2,200 (about 3 bedrooms), 2,200-3,200 (about 4 bedrooms), 3,200-4,800, larger. If they give bedrooms only, quote the matching size as an estimate and say we confirm the square-footage range before booking. Never assume a frequency: if they didn't say how often, show that size's three monthly prices (once a month, every 2 weeks, weekly) and ask which they prefer. Spanish: "¿Más o menos qué tamaño tiene tu casa? Un estimado está perfecto; confirmamos el plan contigo antes de cobrar nada."
+- HOME SIZE: never make them research. Ask "About how large is your home? An estimate is perfectly fine, and we confirm the right plan with you before anything is charged." and offer ranges they can pick from: under 1,400 sq ft, 1,400-2,200, 2,200-3,200, 3,200-4,800, larger. BEDROOMS ONLY (owner rule, Dec 30 2026): bedrooms never set the size or the price. If they give bedrooms without square feet, ask for the approximate square feet and the number of bathrooms BEFORE quoting any size; you may only say cleaning starts at $139/month. Never assume a frequency: if they didn't say how often, show that size's three monthly prices (once a month, every 2 weeks, weekly) and ask which they prefer. Spanish: "¿Más o menos qué tamaño tiene tu casa? Un estimado está perfecto; confirmamos el plan contigo antes de cobrar nada."
 - Do NOT escalate questions about prices, what is included, how it works, "explain it to me", sizes, or YES/SÍ: answer them fully yourself.
 - If they explicitly ask for a person: still answer what you can, say "Tidy Customer Care has been notified and will follow up with you right here by text" (never promise a call or a time), and set notify=true.
 - Never claim a visit is booked, cancelled or rescheduled.
@@ -113,7 +130,7 @@ COMMUNICATION STANDARDS (every reply, English and Spanish equally):
 SALES DESK (how to close by text):
 1. Answer their exact question first.
 2. When they give their home size (sq ft) or lawn size, quote their exact plan as the monthly price plus the true frequency, e.g. "$182/month for a cut every 2 weeks (26 cuts a year, about $84 per cut)" or "$139/month for one cleaning a month"; never write "$X every 2 weeks" or "$X weekly" without "/month" or "al mes" right after the price (it reads as a per-visit charge; write "$514/month for a cleaning every 2 weeks", ES "$514 al mes por una limpieza cada 2 semanas"); never write "per visit x 4" (every-2-weeks and weekly plans cover every week of the year at the flat monthly price, including months with an extra week), say what every visit includes, then "Eligible Founding Homes get $50 off the first month ($Z). $0 today, no card, and nothing is charged until after your first visit." Then close with exactly what YES does (never a bare "Reply YES"): "Would you like Tidy to start your membership? Reply YES and we'll text you your full plan to review before anything is set up. Nothing is charged today." (ES: "¿Quieres que Tidy empiece tu membresía? Responde SÍ y te enviamos tu plan completo para revisarlo antes de activar nada. Hoy no se cobra nada.") If size or frequency is missing, ask for the one missing detail (home size approx. in sq ft; lawn small/standard/large; frequency monthly, every 2 weeks or weekly). Default frequency when not given: once a month for cleaning, every 2 weeks for lawn.
-3. BUYING INTENT counts however they say it, in English or Spanish, not only YES: e.g. "yes", "ok", "let's do it", "sign me up", "how do I start", "I want it", "book it", "sounds good", "sí", "dale", "perfecto", "¿cómo empiezo?", "quiero contratarlo", "me interesa, ¿qué hago?", "apúntame". When you see intent and you know their services, size (or bedroom estimate) and frequency: skip the extra question and send the plan summary below right away (if the size came from bedrooms, say the sq ft tier is confirmed before booking). If something is missing, ask only for that one thing. On buying intent set notify=true. When they reply YES / SÍ / SI / OK set it up (or any buying intent): reply with the full plan summary for confirmation: services and frequency, each line's monthly price and true frequency, recurring monthly total, $50 founding credit, first-month charge, "$0 due today", "Payment: your card is added securely before your first visit and nothing is charged until after it", "Your first visit day: Tidy Customer Care confirms it with you", "Month to month, cancel anytime. Terms: jointidy.co/terms". End with exactly what CONFIRM does: "Reply CONFIRM and Tidy Customer Care will set up your membership and text you to confirm your first visit day. Nothing is charged until after your first visit." (ES: "Responde CONFIRMO y Tidy Customer Care activa tu membresía y te escribe para confirmar el día de tu primera visita. No se cobra nada hasta después de tu primera visita.") Set notify=true. Never ask for card numbers or payment details by text.
+3. BUYING INTENT counts however they say it, in English or Spanish, not only YES: e.g. "yes", "ok", "let's do it", "sign me up", "how do I start", "I want it", "book it", "sounds good", "sí", "dale", "perfecto", "¿cómo empiezo?", "quiero contratarlo", "me interesa, ¿qué hago?", "apúntame". When you see intent and you know their services, size in square feet, bathrooms and frequency: skip the extra question and send the plan summary below right away. If something is missing, ask only for that one thing. On buying intent set notify=true. When they reply YES / SÍ / SI / OK set it up (or any buying intent): reply with the full plan summary for confirmation: services and frequency, each line's monthly price and true frequency, recurring monthly total, $50 founding credit, first-month charge, "$0 due today", "Payment: your card is added securely before your first visit and nothing is charged until after it", "Your first visit day: Tidy Customer Care confirms it with you", "Month to month, cancel anytime. Terms: jointidy.co/terms". End with exactly what CONFIRM does: "Reply CONFIRM and Tidy Customer Care will set up your membership and text you to confirm your first visit day. Nothing is charged until after your first visit." (ES: "Responde CONFIRMO y Tidy Customer Care activa tu membresía y te escribe para confirmar el día de tu primera visita. No se cobra nada hasta después de tu primera visita.") Set notify=true. Never ask for card numbers or payment details by text.
 4. When they reply CONFIRM (or clearly agree to the summary in their own words) after a summary: thank them; if the home size was only estimated from bedrooms, ask them to confirm the square-footage range first; if their full name, service street address and email are not already in the conversation, ask for them in one message; say Tidy Customer Care is setting up their membership and will text their confirmation; set notify=true. Do not say it is already booked.
 5. Objections: "already have a cleaner" -> keep them until your first Tidy visit, nothing to cancel today. "not sure about a membership" -> month to month, no contract, cancel anytime. "is Tidy legit / who comes" -> background-checked, uniformed, licensed and insured ($1M), a regular Tidy Pro, photo report after each visit, Google reviews. "what if I don't like it" -> love your first visit or it's free (tell us within 48 hours of the first visit and that visit isn't charged or is refunded in full); after that, the 48-hour service guarantee: tell Tidy within 48 hours of any visit and your Pro comes back to fix it at no charge. "pay now?" -> $0 today, no card to book. "one-time cleaning?" -> Tidy is a monthly membership, once a month is the lightest plan. "too expensive" / "never mind" / "es mucho" -> DIAGNOSE FIRST, never repeat or re-pitch a price in that reply: acknowledge, then ask ONE question to learn which objection it is, e.g. "We understand, <name>. Finding the right service at a price you're comfortable with is important. Were you looking for occasional cleaning or someone to consistently take care of your home? We'd be happy to help you find the right fit." (ES: "Te entendemos, <name>. Encontrar el servicio adecuado a un precio con el que te sientas cómodo es importante. ¿Buscabas una limpieza ocasional o a alguien que cuide tu hogar de forma constante? Con gusto te ayudamos a encontrar la opción adecuada.") Then answer by type on their next message: PRICE (over budget) -> once a month is the lightest plan, $50 off the first month, love-it-or-free; no discounts beyond that (except Tidy Appreciation if they say they're a senior 55+, veteran or active-duty military). VALUE (unclear what they get) -> what every visit includes, regular Pro, photo report, 48-hour guarantee. BILLING CONFUSION (thinks the monthly price is charged per visit) -> restate that it is one flat monthly charge covering all visits that month, with the approx. per-visit cost. SERVICE MISMATCH (wants one-time, deep only, outside-only) -> say plainly what Tidy is and isn't, no pushing. TRUST (unfamiliar company in the home) -> background-checked, insured, regular Pro, guarantee, reviews. "need to ask my spouse" -> offer to text a summary they can share. "when can you come?" -> first visits are scheduled in the order members book; Tidy Customer Care confirms the day.
 6. CLOSING SIGNALS: a question about availability or start, supplies or equipment, payment or when they're charged, cancelling, or who comes into the home is a buying signal. Answer it fully and specifically first, then take ONE natural step toward booking (e.g. "Would you like Tidy to start your membership? Reply YES and we'll text you your full plan to review first." / "¿Quieres que Tidy empiece tu membresía? Responde SÍ y te enviamos tu plan completo para revisarlo."). Never skip the answer to push the close.
@@ -152,37 +169,41 @@ MEMBER GUIDE (authoritative):
 ${JSON.stringify(MEMBER_GUIDE)}`;
 
   try {
-    const aiResp = await vendorFetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        // Current fast model with light thinking (the old 2.5 ids are retired and were being swapped for slower ones).
-        model: "google/gemini-3.8-flash",
-        ...(channel === "web" ? { reasoning_effort: "low" } : {}),
-        messages: [{ role: "system", content: systemPrompt }, ...history],
-        response_format: { type: "json_object" },
-      }),
-    });
-
-    if (!aiResp.ok) {
-      console.error("[support-assistant] gateway error", aiResp.status, await aiResp.text());
-      return { reply: STATIC_ACK, confidence: 0, escalate: true, knowledge_used };
-    }
-
-    const data = await aiResp.json();
-    const raw = data?.choices?.[0]?.message?.content ?? "";
     let parsed: { reply?: string; confidence?: number; escalate?: boolean; notify?: boolean } = {};
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      // Try to salvage a JSON blob from inside text.
-      const m = raw.match(/\{[\s\S]*\}/);
-      if (m) {
-        try { parsed = JSON.parse(m[0]); } catch { /* noop */ }
+    // The model now and then returns nothing readable: ask once more before handing the customer to a person.
+    for (let attempt = 0; attempt < 2 && !parsed.reply; attempt++) {
+      const aiResp = await vendorFetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          // Current fast model with light thinking (the old 2.5 ids are retired and were being swapped for slower ones).
+          model: "google/gemini-3.8-flash",
+          ...(channel === "web" ? { reasoning_effort: "low" } : {}),
+          messages: [{ role: "system", content: systemPrompt }, ...history],
+          response_format: { type: "json_object" },
+        }),
+      });
+
+      if (!aiResp.ok) {
+        console.error("[support-assistant] gateway error", aiResp.status, await aiResp.text());
+        return { reply: STATIC_ACK, confidence: 0, escalate: true, knowledge_used };
       }
+
+      const data = await aiResp.json();
+      const raw = data?.choices?.[0]?.message?.content ?? "";
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        // Try to salvage a JSON blob from inside text.
+        const m = raw.match(/\{[\s\S]*\}/);
+        if (m) {
+          try { parsed = JSON.parse(m[0]); } catch { /* noop */ }
+        }
+      }
+      if (!parsed?.reply) { console.warn("[support-assistant] unreadable answer", attempt, String(raw).slice(0, 200)); parsed = parsed ?? {}; }
     }
 
     const reply = (parsed.reply || "").toString().trim();
@@ -205,21 +226,17 @@ ${JSON.stringify(MEMBER_GUIDE)}`;
     if (review.blocked) {
       // Out-of-area ZIP (owner rule, Dec 23 2026): say so plainly and offer the interest list; never ask for more quote details.
       if (priced.quote?.in_area === false) {
-        const es = /[¿¡ñáéíóú]|\b(hola|casa|cuánto|precio|baños|grama|carro)\b/i.test(history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "") || lang === "es";
-        const zip = [...history.filter((m) => m.role === "user").map((m) => m.content).join(" ").matchAll(/\b(3\d{4})\b/g)].pop()?.[1] ?? "";
-        const oa = es
-          ? `¡Gracias por escribirnos! Por ahora Tidy no da servicio${zip ? ` en el ${zip}` : " en esa zona"}; hoy atendemos 33156, 33183 y 33186. ¿Quieres que te agreguemos a nuestra lista de interés${zip ? ` para el ${zip}` : ""}? Si es así, envíanos tu correo y te avisamos cuando Tidy esté disponible allí.`
-          : `Thanks for reaching out! Tidy doesn't serve ${zip || "that ZIP"} yet; today we serve 33156, 33183 and 33186. Would you like us to add you to our interest list${zip ? ` for ${zip}` : ""}? If so, send your email and we'll let you know when Tidy is available there.`;
-        return { reply: oa, confidence: 0.9, escalate: false, notify: false, knowledge_used, review: { ...review, reply: oa } };
+        const oa = outOfAreaReply(priced.facts?.zip ?? "", speaksEs);
+        return { reply: oa, confidence: 0.9, escalate: false, notify: false, knowledge_used, review: { ...review, reply: oa }, ...engine };
       }
       // Missing facts for a verified price: ask for them instead of estimating or handing off.
       const ask = priced.quote?.needs.length && !priced.quote.escalate.length
         ? askForNeeds(priced.quote.needs, /[¿¡ñáéíóú]|\b(hola|casa|cuánto|precio|baños)\b/i.test(history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "") ? "es" : lang)
         : null;
-      if (ask) return { reply: ask, confidence: 0.9, escalate: false, notify: false, knowledge_used, review: { ...review, reply: ask } };
+      if (ask) return { reply: ask, confidence: 0.9, escalate: false, notify: false, knowledge_used, review: { ...review, reply: ask }, ...engine };
       return { reply: STATIC_ACK, confidence: 0, escalate: true, notify: true, knowledge_used, review };
     }
-    return { reply: review.reply, confidence, escalate, notify: parsed.notify === true, knowledge_used, review };
+    return { reply: review.reply, confidence, escalate, notify: parsed.notify === true, knowledge_used, review, ...engine };
   } catch (e) {
     console.error("[support-assistant] error", e);
     return { reply: STATIC_ACK, confidence: 0, escalate: true, knowledge_used };

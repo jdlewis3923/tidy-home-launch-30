@@ -1,4 +1,5 @@
 // Pure Sales desk rules (no Deno, no network) — tested in src/test/sales-rules.test.ts.
+import { cleaningSizeFromRange, type CleaningSize } from './pricing-canon.ts';
 
 export type SalesRow = {
   channel: string;
@@ -124,14 +125,24 @@ export function repeatsPrior(draft: string, priors: string[], threshold = 0.6): 
 export type Plan = { services?: string[]; cleaning_size?: number | null; bathrooms?: number | null; cleaning_cadence?: string | null; lawn_size?: number | null; lawn_cadence?: string | null; car_size?: number | null };
 const CODE: Record<string, string> = { cleaning: "c", lawn: "l", car: "d" };
 const CAD = ["monthly", "biweekly", "weekly"];
+/** Bathroom counts /founding accepts (src/lib/foundingLink.ts); others round up to the next one. */
+const BATHS = [1, 2, 2.5, 3, 3.5, 4, 5, 5.5, 6, 6.5, 7];
+/** /founding reads cs as the square-footage band and applies the bathroom rule itself, so an already moved-up size goes back one. */
+function linkSize(size: number, baths: number | null): number {
+  if (!baths || size < 2 || size > 5) return size;
+  return cleaningSizeFromRange(size as CleaningSize, baths) === size ? size : size - 1;
+}
 /** Prefilled /founding link (same format as src/lib/foundingLink.ts) so they can book without starting over. */
 export function bookingLink(zip: string | null, plan: Plan | null, src = "sales-desk"): string | null {
   if (!zip || !["33156", "33183", "33186"].includes(zip) || !plan?.services?.length) return null;
   const p: string[] = [`zip=${zip}`, `svc=${plan.services.map((x) => CODE[x]).filter(Boolean).join(",")}`];
   const cad = [plan.services.includes("cleaning") && CAD.includes(plan.cleaning_cadence ?? "") ? `c:${plan.cleaning_cadence}` : "", plan.services.includes("lawn") && CAD.includes(plan.lawn_cadence ?? "") ? `l:${plan.lawn_cadence}` : ""].filter(Boolean);
   if (cad.length) p.push(`cad=${cad.join(",")}`);
-  if (plan.services.includes("cleaning") && plan.cleaning_size && plan.cleaning_size >= 1 && plan.cleaning_size <= 5) p.push(`cs=${plan.cleaning_size}`);
-  if (plan.services.includes("cleaning") && plan.bathrooms) p.push(`cb=${plan.bathrooms}`);
+  if (plan.services.includes("cleaning") && plan.cleaning_size && plan.cleaning_size >= 1 && plan.cleaning_size <= 5) {
+    const baths = plan.bathrooms ? BATHS.find((b) => b >= plan.bathrooms!) ?? null : null;
+    p.push(`cs=${linkSize(plan.cleaning_size, baths)}`);
+    if (baths) p.push(`cb=${baths}`);
+  }
   if (plan.services.includes("lawn") && plan.lawn_size && plan.lawn_size >= 1 && plan.lawn_size <= 3) p.push(`ls=${plan.lawn_size}`);
   if (plan.services.includes("car") && plan.car_size && plan.car_size >= 1 && plan.car_size <= 3) p.push(`ds=${plan.car_size}`);
   p.push(`src=${src}`);
