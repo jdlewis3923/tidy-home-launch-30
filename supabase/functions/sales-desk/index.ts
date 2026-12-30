@@ -2,6 +2,7 @@ import '../_shared/http.ts';
 // Tidy Sales desk (owner ask, Dec 24 2026). One scheduled function, three modes:
 //  tick    (hourly): catch up analysis, mark bookings, personalized 24h/72h follow-ups, booking-error recovery.
 //  nightly (8:30 PM ET): score finished conversations for the 9 PM report.
+//  first_touch: first text to a Meta form lead. lsa_reply: answer for a Google LSA message (x-intake-secret).
 //  weekly  (Mon 7 AM ET): booked-vs-not learning -> recommendations for owner approval (never auto-applied).
 // Sends only through send-twilio-sms (window, STOP, idempotency, signature). Follow-up and recovery
 // sends stay previews until app_settings.sales_desk.followups_send / recovery_send are switched on.
@@ -15,6 +16,8 @@ import { followupDue, isHoliday, isOptOutText, recoveryText, type SalesRow } fro
 import { lintReply } from '../_shared/reply-lint.ts';
 import { PRICE_CANON } from '../_shared/support-assistant.ts';
 import { quote as engineQuote } from '../_shared/quote-engine.ts';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { firstTouch, lsaReply } from './first-reply.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL') ?? '';
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -214,8 +217,38 @@ async function nightly(db: DB) {
   return n;
 }
 
+const LsaSchema = z.object({
+  thread_id: z.string().trim().min(1).max(200), from_address: z.string().trim().min(1).max(320), subject: z.string().max(500).default(''),
+  body_text: z.string().min(1).max(50_000), received_at: z.string().optional(), test: z.boolean().optional(),
+});
+
+async function sameSecret(a: string, b: string): Promise<boolean> {
+  const h = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const [x, y] = await Promise.all([h(a), h(b)]);
+  let diff = 0; for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
+/** Google LSA messages, called by Zapier with x-intake-secret (never the service key). */
+async function handleLsa(req: Request, body: unknown) {
+  const db = createClient(URL_, KEY, { auth: { persistSession: false } });
+  const { data } = await db.from('app_settings').select('value').eq('key', 'lsa_intake_secret').maybeSingle();
+  const secret = typeof data?.value === 'string' ? data.value : '';
+  if (secret.length < 32 || !(await sameSecret(req.headers.get('x-intake-secret') ?? '', secret))) return json({ send: false, reply_text: '', reason: 'unauthorized' }, 401);
+  const parsed = LsaSchema.safeParse(body);
+  if (!parsed.success) return json({ send: false, reply_text: '', reason: 'validation_failed', fields: parsed.error.flatten().fieldErrors }, 400);
+  const at = Date.parse(parsed.data.received_at ?? '');
+  try {
+    return json(await lsaReply(db, AI, { ...parsed.data, received_at: new Date(Number.isFinite(at) ? at : Date.now()).toISOString() }, parsed.data.test === true));
+  } catch (e) {
+    console.error('[sales-desk] lsa_reply', e instanceof Error ? e.message : e);
+    return json({ send: false, reply_text: '', reason: 'error' }, 500);
+  }
+}
+
 Deno.serve(withCronCompletion(async (req) => {
   const body = await req.json().catch(() => ({}));
+  if (body?.mode === 'lsa_reply') return handleLsa(req, body);
   if (!(await isCronAuthorized(req))) {
     const auth = await requireServiceOrAdmin(req);
     if (!auth.ok) return json({ ok: false, error: auth.error }, auth.status);
@@ -225,6 +258,19 @@ Deno.serve(withCronCompletion(async (req) => {
   const cfg = await settings(db);
   const dry = body.dry_run === true;
   try {
+    if (mode === 'first_touch') {
+      const id = z.string().uuid().safeParse(body.lead_id);
+      if (!id.success) return json({ ok: false, error: 'lead_id must be a uuid' }, 400);
+      if (dry) return json(await firstTouch(db, AI, sendSms, id.data, true));
+      // The database call gives up after 30 s; the draft can take longer, so finish it off the response path.
+      const work = firstTouch(db, AI, sendSms, id.data, false).catch(async (e) => {
+        const why = e instanceof Error ? e.message : 'unknown';
+        console.error('[sales-desk] first_touch', why);
+        await db.from('admin_alerts').upsert({ alert_type: 'meta_first_touch', level: 'action', category: 'acquisition', tier: 'digest', title: 'Meta lead first text hit an error', body: `Check the lead and conversation before texting. ${why}`, context: { lead_id: id.data }, action_url: '/admin/leads', dedupe_key: `meta-first-touch:${id.data}` }, { onConflict: 'dedupe_key', ignoreDuplicates: true });
+      });
+      (globalThis as unknown as { EdgeRuntime: { waitUntil: (p: Promise<unknown>) => void } }).EdgeRuntime.waitUntil(work);
+      return json({ ok: true, accepted: true }, 202);
+    }
     if (mode === 'tick') {
       const analyzed = await catchUpAnalysis(db);
       const booked = await markBookings(db);

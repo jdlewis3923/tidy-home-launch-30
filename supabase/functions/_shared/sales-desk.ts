@@ -17,7 +17,7 @@ const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 type DB = any;
 type Msg = { sender_type: string; body: string; created_at: string; direction?: string };
 
-async function modelJson(apiKey: string, model: string, system: string, user: string): Promise<Record<string, unknown> | null> {
+export async function modelJson(apiKey: string, model: string, system: string, user: string): Promise<Record<string, unknown> | null> {
   try {
     const r = await vendorFetch(GATEWAY, {
       method: "POST",
