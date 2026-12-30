@@ -80,7 +80,7 @@ export const EXPECTED_CRON_JOBS: ExpectedCronJob[] = [
   // --- added Nov 2026 (scheduled at runtime; see docs/cron-runtime-overrides.json) ---
   { name: 'pro-photos-retry-hourly', schedule: '17 * * * *', kind: 'http', fn: 'pro-application', purpose: 'Retries Pro photo ID/badge photo pushes to Connecteam.' },
   { name: 'ops-agents-tick', schedule: '*/15 * * * *', kind: 'sql', purpose: 'Autonomous operations audit.' },
-  { name: 'sales-desk-tick', schedule: '5 * * * *', kind: 'http', fn: 'sales-desk', purpose: 'Sales desk: conversation analysis backstop, bookings, approved follow-ups, booking-error recovery, owner escalations.' },
+  { name: 'sales-desk-tick', schedule: '*/5 * * * *', kind: 'http', fn: 'sales-desk', purpose: 'Sales desk: conversation analysis backstop, bookings, approved follow-ups, booking-error recovery, owner escalations.' },
   { name: 'sales-desk-nightly', schedule: '30 1 * * *', kind: 'http', fn: 'sales-desk', purpose: 'Sales desk: scores finished conversations for the 9 PM report.' },
   { name: 'sales-desk-weekly', schedule: '0 12 * * 1', kind: 'http', fn: 'sales-desk', purpose: 'Sales desk: weekly booked-vs-not learning, recommendations for owner approval.' },
 
