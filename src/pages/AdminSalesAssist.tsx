@@ -70,7 +70,7 @@ function cadenceOf(l: Lead): CanonCadence {
   const d = (l.details ?? {}) as { plan?: unknown };
   const q = (pipeline(l) as { quote?: unknown }).quote;
   const pick = (t: string): CanonCadence | null => {
-    const hits = [/(^|[^-])\bweekly\b|semanal/.test(t) && !/bi-?weekly/.test(t.replace(/biweekly/g, "")) ? "weekly" : null, /biweekly|every 2 weeks|cada 2 semanas|cada dos semanas/.test(t) ? "biweekly" : null, /once a month|monthly|una vez al mes|mensual/.test(t) ? "monthly" : null].filter(Boolean) as CanonCadence[];
+    const hits = [/(?<!bi-?)weekly|semanal/.test(t) ? "weekly" : null, /biweekly|bi-weekly|every 2 weeks|cada 2 semanas|cada dos semanas/.test(t) ? "biweekly" : null, /once a month|monthly|una vez al mes|mensual/.test(t) ? "monthly" : null].filter(Boolean) as CanonCadence[];
     return hits.length === 1 ? hits[0] : null;
   };
   if (q && typeof q === "object") {
