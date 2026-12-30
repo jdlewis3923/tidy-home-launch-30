@@ -136,3 +136,19 @@ body.admin-hud .sa h1, body.admin-hud .sa h2, body.admin-hud .sa h3, body.admin-
 .sa-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 18px; font-size: 11.5px; color: var(--mute); }
 .sa-foot b { color: var(--ink); }
 .sa-err { margin-top: 12px; color: #B3261E; font-size: 13px; }
+
+/* HUD overrides (the global admin skin recolours spans and inputs) */
+body.admin-hud .sa .sa-banner-av, body.admin-hud .sa .sa-avatar { color: #fff !important; }
+body.admin-hud .sa input[type="text"], body.admin-hud .sa input:not([type]), body.admin-hud .sa .sa-find input, body.admin-hud .sa .sa-search input, body.admin-hud .sa .sa-ask input {
+  background: transparent !important; color: var(--ink) !important; border-radius: 0; box-shadow: none !important; -webkit-text-fill-color: var(--ink); }
+body.admin-hud .sa .sa-ask input { background: #fff !important; border: 1px solid var(--line) !important; border-radius: 10px !important; padding: 0 12px !important; }
+body.admin-hud .sa input::placeholder { color: #6B7A8F !important; -webkit-text-fill-color: #6B7A8F; opacity: 1; }
+body.admin-hud .sa input::selection { background: var(--ice); }
+body.admin-hud .sa .sa-btn.navy, body.admin-hud .sa .sa-mode button.on, body.admin-hud .sa .sa-tabs button.on { color: #fff !important; }
+body.admin-hud .sa .sa-read p, body.admin-hud .sa .sa-read small { color: #fff !important; }
+body.admin-hud .sa .sa-read .sa-eyebrow { color: var(--sky) !important; }
+body.admin-hud .sa .sa-side, body.admin-hud .sa .sa-side a, body.admin-hud .sa .sa-side b, body.admin-hud .sa .sa-side small, body.admin-hud .sa .sa-side p { color: #fff; }
+body.admin-hud .sa .sa-nav a.on { color: var(--navy) !important; }
+body.admin-hud .sa .sa-list em { color: var(--blue); }
+body.admin-hud .sa .sa-list em.amber { color: var(--amber); }
+body.admin-hud .sa .sa-svc { color: var(--blue); }
