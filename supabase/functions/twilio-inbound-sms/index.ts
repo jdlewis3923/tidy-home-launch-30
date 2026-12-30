@@ -402,6 +402,32 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Independent cleaning businesses marked as Pro prospects must never get
+    // an automated support reply or acknowledgment.
+    const { data: proProspect } = await supabase
+      .from("leads")
+      .select("id, first_name, details")
+      .eq("phone", from)
+      .eq("details->>pro_prospect", "true")
+      .limit(1)
+      .maybeSingle();
+    if (proProspect) {
+      await supabase.from("admin_alerts").insert({
+        alert_type: "pro_prospect_reply",
+        title: "Pro prospect replied by text",
+        body: `${proProspect.first_name ?? ""} ${proProspect.details?.business ?? ""} (${from}): ${body.slice(0, 300)}`,
+        tier: "urgent",
+        level: "action",
+        category: "recruiting",
+        night_ok: true,
+        context: { lead_id: proProspect.id, conversation_id: convId },
+      });
+      if (convId) {
+        await supabase.from("support_conversations").update({ status: "escalated" }).eq("id", convId);
+      }
+      return twiml();
+    }
+
     // Hiring pipeline candidates get keyword handling (C/CONFIRM, R, 1, 2, YES)
     // instead of the support assistant. Unknown numbers are logged as unmatched
     // and still flow to the assistant below.
