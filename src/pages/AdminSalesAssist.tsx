@@ -66,9 +66,19 @@ function serviceOf(l: Lead): Svc {
   return "cleaning";
 }
 function cadenceOf(l: Lead): CanonCadence {
-  const b = blob(l);
-  if (/weekly(?!\s*\$?\d)|semanal/.test(b) && !/biweekly|every 2 weeks/.test(b)) return "weekly";
-  if (/biweekly|every 2 weeks|cada 2 semanas|cada dos semanas/.test(b)) return "biweekly";
+  // Only a frequency the customer actually chose; a quote that lists all three options means "not chosen" → monthly.
+  const d = (l.details ?? {}) as { plan?: unknown };
+  const q = (pipeline(l) as { quote?: unknown }).quote;
+  const pick = (t: string): CanonCadence | null => {
+    const hits = [/(^|[^-])\bweekly\b|semanal/.test(t) && !/bi-?weekly/.test(t.replace(/biweekly/g, "")) ? "weekly" : null, /biweekly|every 2 weeks|cada 2 semanas|cada dos semanas/.test(t) ? "biweekly" : null, /once a month|monthly|una vez al mes|mensual/.test(t) ? "monthly" : null].filter(Boolean) as CanonCadence[];
+    return hits.length === 1 ? hits[0] : null;
+  };
+  if (q && typeof q === "object") {
+    const f = String((q as { frequency?: unknown; cadence?: unknown }).frequency ?? (q as { cadence?: unknown }).cadence ?? "").toLowerCase();
+    const c = f && !/not chosen/.test(f) ? pick(f) : null;
+    if (c) return c;
+  }
+  for (const t of [typeof q === "string" ? q : "", typeof d.plan === "string" ? d.plan : ""]) { const c = t ? pick(t.toLowerCase()) : null; if (c) return c; }
   return "monthly";
 }
 function sqftOf(l: Lead): number | null {
