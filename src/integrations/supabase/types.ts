@@ -7563,6 +7563,55 @@ export type Database = {
         }
         Relationships: []
       }
+      partner_signups: {
+        Row: {
+          address: string | null
+          agreed: boolean
+          business_name: string
+          created_at: string
+          dropoff_day: string | null
+          email: string | null
+          id: string
+          mobile: string | null
+          notes: string | null
+          owner_name: string | null
+          signature: string | null
+          src: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          agreed?: boolean
+          business_name: string
+          created_at?: string
+          dropoff_day?: string | null
+          email?: string | null
+          id?: string
+          mobile?: string | null
+          notes?: string | null
+          owner_name?: string | null
+          signature?: string | null
+          src?: string | null
+          status?: string
+        }
+        Update: {
+          address?: string | null
+          agreed?: boolean
+          business_name?: string
+          created_at?: string
+          dropoff_day?: string | null
+          email?: string | null
+          id?: string
+          mobile?: string | null
+          notes?: string | null
+          owner_name?: string | null
+          signature?: string | null
+          src?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       path_targets: {
         Row: {
           month: string
