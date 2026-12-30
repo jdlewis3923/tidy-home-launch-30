@@ -14,6 +14,7 @@
 // are never answered: only notes received after `since`, and within 6 hours.
 import { runSupportAssistant, type SupportMsg } from './support-assistant.ts';
 import { vendorFetch } from './http.ts';
+import { signCustomerText } from './customer-text-sign.ts';
 import type { MapDB, MapMessage } from './map-worker.ts';
 
 const YES = /TEXT\s*BACK\s*[:\-]?\s*(YES|SI|SÍ)\b/i;
@@ -73,6 +74,47 @@ async function exception(db: MapDB, m: MapMessage, reason: string, detail: strin
   return { sent: false, reason, draft: draft || undefined };
 }
 
+/** A write the caller must hear about: a rejected row is logged, never swallowed. */
+async function saved(db: MapDB, m: MapMessage, what: string, error: { message?: string } | null) {
+  if (!error) return;
+  console.error(`[map-textback] ${what} not saved`, error.message);
+  await db.from('integration_logs').insert({ source: 'internal', event: 'map-textback', status: 'warning', error_message: `${what} not saved: ${error.message ?? 'unknown'}`.slice(0, 500), detail: { map_message_id: m.id, test: m.is_test } }).then(() => {}, () => {});
+}
+
+/** The phone's one SMS conversation: the same lookup twilio-inbound-sms uses for the customer's replies. */
+export async function openTextBackConversation(db: MapDB, m: MapMessage, phone: string, request: string): Promise<string | null> {
+  const { data: conv } = await db.from('support_conversations').select('id').eq('customer_phone_e164', phone).eq('channel', 'sms').order('created_at', { ascending: false }).limit(1).maybeSingle();
+  let convId = (conv as { id?: string } | null)?.id ?? null;
+  if (!convId) {
+    const { data: created, error } = await db.from('support_conversations').insert({ channel: 'sms', customer_phone_e164: phone, status: 'open', ...(m.is_test ? { customer_name: 'TEST QA' } : {}) }).select('id').single();
+    await saved(db, m, 'conversation', error);
+    convId = (created as { id?: string } | null)?.id ?? null;
+  }
+  if (convId) {
+    const { error } = await db.from('support_messages').insert({ conversation_id: convId, direction: 'inbound', sender_type: 'customer', body: `[Phone call via MAP] ${request}`.slice(0, 4000) });
+    await saved(db, m, 'caller question', error);
+  }
+  return convId;
+}
+
+/** After the text: the outbound message in that conversation, and the owner's digest note. Test notes are closed on arrival. */
+export async function recordTextBack(db: MapDB, m: MapMessage, t: { convId: string | null; phone: string; request: string; reply: string; status: string; sid?: string | null; confidence?: number }) {
+  if (t.convId) {
+    const prefix = m.is_test ? '[TEST, not sent] ' : t.status === 'queued_for_texting_window' ? '[queued for next send window] ' : '';
+    const { error } = await db.from('support_messages').insert({ conversation_id: t.convId, direction: 'outbound', sender_type: 'ai', body: `${prefix}${signCustomerText(t.reply)}`, twilio_sid: t.sid ?? null, ai_confidence: t.confidence ?? null });
+    await saved(db, m, 'text-back message', error);
+  }
+  const { error } = await db.from('admin_alerts').upsert({
+    alert_type: 'map_call', level: 'action', category: 'operations', tier: 'digest', night_ok: false,
+    title: `${m.is_test ? '[TEST] ' : ''}MAP text-back ${t.status === 'queued_for_texting_window' ? 'queued' : 'sent'}: ${m.parsed.caller || t.phone}`.slice(0, 200),
+    body: `Caller asked (via MAP): ${t.request}\n\nTidy texted: ${t.reply}\n\nStatus: ${t.status}. Delivery is tracked; a failed delivery raises its own alert.`.slice(0, 5000),
+    context: { map_message_id: m.id, phone: t.phone, status: t.status, conversation_id: t.convId, ...(m.is_test ? { is_test: true } : {}) },
+    ...(m.is_test ? { resolved_at: new Date().toISOString() } : {}),
+    action_label: 'Open MAP call', action_url: `/admin/map-inbox?message=${m.id}`, dedupe_key: `map:${m.id}:textback`,
+  }, { onConflict: 'dedupe_key', ignoreDuplicates: true });
+  await saved(db, m, 'digest note', error);
+}
+
 export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promise<{ sent: boolean; reason: string; draft?: string }> {
   if (!wantsTextBack(raw)) return { sent: false, reason: 'not_requested' };
   const { mode, since } = await textBackMode(db);
@@ -115,35 +157,24 @@ export async function mapTextBack(db: MapDB, m: MapMessage, raw: string): Promis
 
   if (lang === 'es') result.reply = result.reply.replace(/\bjard[ií]n\b/gi, 'grama').replace(/\bc[eé]sped\b/gi, 'grama');
   if (preview) {
+    // Test notes exercise the same conversation and digest writes; only the text itself is skipped.
+    if (m.is_test) await recordTextBack(db, m, { convId: await openTextBackConversation(db, m, phone, request), phone, request, reply: result.reply, status: 'test_not_sent', confidence: result.confidence });
     await db.from('integration_logs').insert({ source: 'internal', event: 'map-textback', status: 'success', error_message: null, detail: { map_message_id: m.id, test: true, mode, lang, draft: result.reply } }).then(() => {}, () => {});
     return { sent: false, reason: 'preview', draft: result.reply };
   }
 
-  let convId: string | null = null;
-  const { data: conv } = await db.from('support_conversations').select('id').eq('customer_phone_e164', phone).eq('channel', 'sms').order('created_at', { ascending: false }).limit(1).maybeSingle();
-  if ((conv as { id?: string } | null)?.id) convId = (conv as { id: string }).id;
-  else {
-    const { data: created } = await db.from('support_conversations').insert({ channel: 'sms', customer_phone_e164: phone, status: 'open' }).select('id').single();
-    convId = (created as { id?: string } | null)?.id ?? null;
-  }
-  if (convId) await db.from('support_messages').insert({ conversation_id: convId, direction: 'inbound', sender_type: 'customer', body: `[Phone call via MAP] ${request}`.slice(0, 4000) });
+  const convId = await openTextBackConversation(db, m, phone, request);
 
   const res = await vendorFetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/send-twilio-sms`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ to_phone_e164: phone, body: result.reply, idempotency_key: `map-textback:${m.id}`, template_name: 'map-textback', triggered_by: 'map-textback', message_purpose: 'customer_transactional' }),
   });
-  const out = await res.json().catch(() => ({})) as { sent?: boolean; queued?: boolean; error?: string; skipped?: string };
+  const out = await res.json().catch(() => ({})) as { sent?: boolean; queued?: boolean; error?: string; skipped?: string; message_sid?: string | null };
   const sent = res.ok && (out.sent === true || out.queued === true);
   const status = out.queued ? 'queued_for_texting_window' : sent ? 'sent' : `send_failed:${String(out.error ?? out.skipped ?? res.status).slice(0, 80)}`;
   if (!sent) return exception(db, m, 'send_failed', `The text could not be sent (${status}).`, result.reply);
-  if (convId) await db.from('support_messages').insert({ conversation_id: convId, direction: 'outbound', sender_type: 'assistant', body: result.reply });
-  await db.from('admin_alerts').upsert({
-    alert_type: 'map_call', level: 'info', category: 'operations', tier: 'digest', night_ok: false,
-    title: `MAP text-back sent: ${p.caller || phone}`.slice(0, 200),
-    body: `Caller asked (via MAP): ${request}\n\nTidy texted: ${result.reply}\n\nStatus: ${status}. Delivery is tracked; a failed delivery raises its own alert.`.slice(0, 5000),
-    context: { map_message_id: m.id, phone, status }, action_label: 'Open MAP call', action_url: `/admin/map-inbox?message=${m.id}`, dedupe_key: `map:${m.id}:textback`,
-  }, { onConflict: 'dedupe_key', ignoreDuplicates: true });
+  await recordTextBack(db, m, { convId, phone, request, reply: result.reply, status, sid: out.message_sid, confidence: result.confidence });
   await db.from('integration_logs').insert({ source: 'internal', event: 'map-textback', status: 'success', error_message: null, detail: { map_message_id: m.id, status } }).then(() => {}, () => {});
   return { sent: true, reason: status };
 }
