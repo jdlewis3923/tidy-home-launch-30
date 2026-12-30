@@ -67,7 +67,8 @@ export default function AdminSalesAssist() {
     const t0 = performance.now();
     try {
       const { answer } = await invoke<{ answer: Answer }>({ action: "ask", question: t, lead_id: lead?.id, history });
-      setCards((p) => [{ ...answer, id: Date.now(), asked: t, source, at: Date.now(), client_ms: Math.round(performance.now() - t0) }, ...p]);
+      const safe: Answer = { question_es: t, question_en: "", answer_es: "", answer_en: "", next_es: "", next_en: "", ready_to_enroll: false, confidence: 0, needs_owner: true, note: "", ...answer, facts: Array.isArray(answer?.facts) ? answer.facts : [], timing_ms: answer?.timing_ms ?? { total: 0, knowledge: 0, model: 0 } };
+      setCards((p) => [{ ...safe, id: Date.now(), asked: t, source, at: Date.now(), client_ms: Math.round(performance.now() - t0) }, ...p]);
     } catch (e) { setErr((e as Error).message); }
     finally { setBusy((n) => n - 1); }
   }, [lead?.id]);
