@@ -15,3 +15,8 @@ export function adminDigestHeld(purpose: MessagePurpose, isOwner: boolean, chann
 export function immediateOwnerTransaction(phone: string, purpose: MessagePurpose): boolean {
   return phone === OWNER_ALERT_PHONE && purpose === 'customer_transactional';
 }
+
+/** Owner alerts and digests to Justin's phone. Never blocked because his own customer record is a test record. */
+export function ownerAlertText(phone: string, purpose: MessagePurpose, channel?: string): boolean {
+  return purpose === 'admin_alert' && phone === OWNER_ALERT_PHONE && !!channel;
+}

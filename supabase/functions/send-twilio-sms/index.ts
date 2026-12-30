@@ -40,7 +40,7 @@ import { vendorFetch } from '../_shared/http.ts';
 import { holdForDigest } from '../_shared/brevo-send.ts';
 import { ownerAlertWindowOpen } from '../_shared/owner-alert-window.ts';
 import { ownerSmsHeld } from '../_shared/pro-sms-result.ts';
-import { customerTransactionPurpose, immediateOwnerTransaction, OWNER_ALERT_PHONE } from '../_shared/notification-routing.ts';
+import { customerTransactionPurpose, immediateOwnerTransaction, OWNER_ALERT_PHONE, ownerAlertText } from '../_shared/notification-routing.ts';
 
 const REQUIRED_ENV = [
   'SUPABASE_URL',
@@ -284,7 +284,8 @@ Deno.serve(async (req) => {
     if(body && unfilledTokens(body).length) return jsonResponse({ok:false,sent:false,error:'unfilled_placeholder'},400);
     const {data:testContacts,error:testError}=await admin.from('contacts').select('is_test,email').eq('phone',to_phone_e164);
     if(testError) return jsonResponse({ok:false,sent:false,error:'contact_guard_unavailable'},503);
-    if(testContacts?.some(c=>c.is_test || testAddress(c.email))) return jsonResponse({ok:true,sent:false,skipped:'test_contact'});
+    const ownerChannel = ownerAlertText(to_phone_e164, purpose, admin_channel);
+    if(!ownerChannel && testContacts?.some(c=>c.is_test || testAddress(c.email))) return jsonResponse({ok:true,sent:false,skipped:'test_contact'});
 
     // A queued MAP reply rechecks STOP and reservation cancellation here too;
     // retries cannot bypass the intake worker's send-time checks.
@@ -365,7 +366,6 @@ Deno.serve(async (req) => {
     }
 
     // ---- Send window: queue instead of destroy ----
-    const ownerChannel = purpose === 'admin_alert' && to_phone_e164 === ownerPhone && !!admin_channel;
     if (ownerChannel && !ownerAlertWindowOpen()) {
       await finish('success', 'held_for_owner_hours');
       return jsonResponse({ok:true,sent:false,held_for_owner_hours:true});
