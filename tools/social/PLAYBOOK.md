@@ -33,7 +33,18 @@ in chat → `approved: true`. Nothing posts without his yes.
 - Captions: caption_meta (2–4 sentences, https://jointidy.co, 3–5 local hashtags) and
   caption_nextdoor (neighbourly, no hashtags, includes https://jointidy.co).
 
+## Reels (owner rule Dec 29 2026, from the Jan 1 posts on)
+Some posts must be REELS, not all images: at least 1 reel every day (2 on strong days), never all 3.
+Reels are 1080x1920, 8–14 s, 30 fps, built with `tidy_reel.py` in the same design language
+(colour-field scenes + real library photos with slow zoom, headline words animating in, end card
+with pill + jointidy.co). Fast and energetic, first words on screen within 0.5 s, no audio needed.
+Queue entry for a reel: `"format": "reel"`, `"video": "<id-slug>.mp4"`, `"image": "<id-slug>_cover.jpg"`
+(the cover frame). ChatGPT checks a contact sheet of 6 frames from the reel.
+Posting a reel: Instagram → New → Post, upload the mp4 (Instagram makes it a Reel), cover = the cover
+frame, caption_meta; Facebook Page → Business Suite composer with the video, caption_meta (URL line
+dropped only if the link limit blocks); Nextdoor → Post with the video attached, caption_nextdoor.
+
 ## Build
-`tidy_post.py` holds the helpers; write a day script in `days/` and run it
+`tidy_post.py` (images) and `tidy_reel.py` (reels) hold the helpers; write a day script in `days/` and run it
 (`python3 days/<file>.py /home/claude/daily/<batch>`), copy the jpgs to `public/social/daily/`,
 add queue entries with `"approved": false` and `chatgpt_checked`.
