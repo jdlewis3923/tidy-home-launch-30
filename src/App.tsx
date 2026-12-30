@@ -142,6 +142,7 @@ const AdminReviewsImport = lazy(() => import("./pages/AdminReviewsImport.tsx"));
 const AdminNextdoorVerify = lazy(() => import("./pages/AdminNextdoorVerify.tsx"));
 const Apply = lazy(() => import("./pages/Apply.tsx"));
 const ApplyForm = lazy(() => import("./pages/apply/ApplyForm.tsx"));
+const PartnerJoin = lazy(() => import("./pages/PartnerJoin.tsx"));
 const AdminApplications = lazy(() => import("./pages/AdminApplications.tsx"));
 const AdminApplication = lazy(() => import("./pages/AdminApplication.tsx"));
 const AddonApproval = lazy(() => import("./pages/AddonApproval.tsx"));
@@ -193,7 +194,7 @@ import { getLandingSource } from "@/lib/landing-source";
 import { usePageVisibility, pageAllowed, offPageTarget, MEMBER_OPEN_PREFIXES, memberPathOpen, publicProcessPathOpen } from "@/lib/pageVisibility";
 import { useMemberSession } from "@/hooks/useMemberSession";
 
-const ALWAYS_OPEN_PREFIXES = ["/auth/confirm", "/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/r/", "/rate", "/redo", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/", "/lawn-size/", "/cleaning-size/", "/service-guarantee", "/accessibility"];
+const ALWAYS_OPEN_PREFIXES = ["/auth/confirm", "/admin", "/apply", "/careers", "/login", "/forgot-password", "/reset-password", "/coming-soon", "/pro", "/pro/proof", "/add/", "/addon/", "/q/", "/neighbor", "/refer", "/r/", "/rate", "/redo", "/verify/", "/intake", "/coi", "/contract/", "/photo/", "/badge/", "/reserve/confirm/", "/lawn-size/", "/cleaning-size/", "/service-guarantee", "/accessibility", "/partner"];
 
 // A reservation holder who opened their personal Convert link carries a claim in
 // this tab; the checkout hops open for them like they do for door-hanger visitors.
@@ -503,6 +504,7 @@ const App = () => (
                   {/* Capacity & hiring — fill %, ceiling dates, when to post the job. */}
                   <Route path="/admin/capacity" element={<AdminServiceHandoff />} />
                   <Route path="/onboarding/*" element={<Navigate to={`/apply${window.location.search}`} replace />} />
+                  <Route path="/partner" element={<PartnerJoin />} />
                   <Route path="/apply" element={<Apply />} />
                   <Route path="/apply/finish" element={<ApplyForm finish />} />
                   <Route path="/apply/:service/*" element={<ApplyForm />} />
