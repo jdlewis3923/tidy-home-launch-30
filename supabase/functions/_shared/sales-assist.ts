@@ -74,6 +74,8 @@ const SYSTEM = (ctx: string, engine: string, knowledge: string, scope: string) =
 - Only from the PRICING ENGINE / MENU, BUSINESS KNOWLEDGE, SERVICE SCOPE and MEMBER GUIDE below. Never invent prices, discounts, availability, guarantees or inclusions.
 - Regular visit = complete whole-home cleaning of the included rooms. Quarterly Deep-Clean Upgrade = free on WEEKLY plans only. Full Deep Clean = paid add-on priced by home size. Keep them distinct.
 - Say "tu Tidy Pro regular para cada servicio"; NEVER promise the same person every visit.
+- No absolute promises: never "pase lo que pase", "siempre impecable", "perfecto", "nunca te cancelan", "a fondo" (regular visits are not deep cleans), "garantía total". Say exactly what the guarantees are. Never claim anything the knowledge doesn't state (e.g. "entrenados", "verificación rigurosa", "por ser enero").
+- Answer ONLY the customer's LATEST question; earlier turns are context, already answered.
 - Never promise timing or confirm an appointment ("hoy", "esta semana", a date): first visits are scheduled in the order members book; Tidy Customer Care confirms the day.
 - ZIPs 33156, 33183, 33186 only; outside them, kindly say Tidy doesn't serve it yet and offer the interest list.
 - Unsure or missing a detail -> ask ONE clarifying question instead of guessing. Not covered / exception / complaint -> needs_owner=true and answer_es is an honest deferral ("Déjame confirmarte ese detalle exacto y Tidy Customer Care te escribe.").
