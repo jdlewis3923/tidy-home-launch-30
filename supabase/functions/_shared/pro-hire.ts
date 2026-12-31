@@ -4,6 +4,7 @@ import {POSITIONS} from './paperwork-rules.ts';
 import {processPaperworkEmails} from './paperwork-mailer.ts';
 import {sendProEmail} from './pro-send.ts';
 import {kitComplete,type Service} from './pro-application.ts';
+import {ensureReadinessRecord} from './hire-readiness.ts';
 
 export const KIT_FIELDS=['Vest size','Badge name','Emergency contact','Vehicle'] as const;
 const lineFor=(s:Service)=>s==='car'?'detailing':s;
@@ -42,6 +43,7 @@ export async function hireApplication(db:any,app:any){
  if(!bday||!addr||failures.length)await ct('POST',`/users/v1/users/${user.userId}/notes`,{title:'Contact details (from jointidy.co)',text:`Home address: ${a.street}, ${a.city}, FL ${a.zip}\nDate of birth: ${a.dob}`}).catch(()=>null);
  const profile={connecteam_user_id:user.userId,name:`${a.first_name} ${a.last_name}`.trim(),service_line:line,email:a.email,pro_application_id:app.id,kit_complete:kitComplete(service,a,app.files),is_test:!!app.is_test,language:app.lang==='es'?'es':'en'};
  const saved=await db.from('pro_pay_profiles').upsert(profile,{onConflict:'connecteam_user_id'});if(saved.error)throw saved.error;
+ await ensureReadinessRecord(db,app,user.userId,phone);
  const now=new Date().toISOString();
  const up=await db.from('pro_applications').update({stage:'hired',connecteam_user_id:user.userId,hired_at:now,stage_changed_at:now}).eq('id',app.id);if(up.error)throw up.error;
  await db.from('admin_alerts').update({resolved_at:now}).eq('dedupe_key',`pro-application:${app.id}`).is('resolved_at',null);

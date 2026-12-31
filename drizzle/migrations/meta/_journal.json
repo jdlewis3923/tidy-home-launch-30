@@ -3130,6 +3130,13 @@
       "when": 1798727813120,
       "tag": "0446_member_expansion_phase2_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 447,
+      "version": "7",
+      "when": 1798739000627,
+      "tag": "0447_hire_readiness_assignment_guards",
+      "breakpoints": true
     }
   ]
 }

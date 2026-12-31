@@ -14728,6 +14728,17 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      ensure_hire_readiness: {
+        Args: {
+          _connecteam_user_id: number
+          _email: string
+          _first_name: string
+          _last_name: string
+          _phone: string
+          _service: string
+        }
+        Returns: string
+      }
       ensure_provider_acceptance_worker: {
         Args: Record<PropertyKey, never>
         Returns: undefined
