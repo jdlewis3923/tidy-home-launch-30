@@ -101,5 +101,46 @@
   "approved": true,
   "chatgpt_checked": "2026-12-29 22:30 ET (Plan social posts chat) — approved with fixes applied",
   "approved_by": "Justin 2026-12-29 22:30 ET"
+ },
+ {
+  "date": "2027-01-01",
+  "slot": "09:00",
+  "id": "b2-01",
+  "headline": "The party is over. The mess isn't.",
+  "format": "reel",
+  "video": "b2-01-the-party-is-over.mp4",
+  "image": "b2-01-the-party-is-over_cover.jpg",
+  "founding_offer": false,
+  "caption_meta": "The celebrations are over, but the cleanup doesn't have to become your routine. Start 2027 with recurring house cleaning from Tidy and spend more of your time enjoying your home.\n\nhttps://jointidy.co\n\n#PinecrestFL #KendallMiami #KendallWest #MiamiHomes",
+  "caption_nextdoor": "Anyone else looking around the house after the celebrations? If spending less time cleaning is one of your goals for 2027, Tidy offers recurring house cleaning for our Pinecrest, Kendall and Kendall West neighbors.\n\nLearn more at https://jointidy.co",
+  "approved": false,
+  "chatgpt_checked": "2026-12-31 12:33 ET (Plan social posts chat) APPROVED — 2 fixes applied (blue strike-through, larger fine print)"
+ },
+ {
+  "date": "2027-01-01",
+  "slot": "15:00",
+  "id": "b2-02",
+  "headline": "Tell us once. We take it from there.",
+  "format": "image",
+  "image": "b2-02-tell-us-once.jpg",
+  "founding_offer": false,
+  "caption_meta": "A household routine shouldn't require constant planning. Tell Tidy what matters to you, choose your services and set your recurring schedule. One membership brings your household care together.\n\nhttps://jointidy.co\n\n#PinecrestFL #KendallFL #KendallWest #MiamiLiving",
+  "caption_nextdoor": "If you're looking to simplify your household routine in 2027, that's exactly what Tidy is designed around. Choose the services you need, tell us your preferences and set a recurring schedule that works for your household.\n\nWe're serving Pinecrest, Kendall and Kendall West.\n\nhttps://jointidy.co",
+  "approved": false,
+  "chatgpt_checked": "2026-12-31 12:33 ET (Plan social posts chat) APPROVED — 2 fixes applied (blue strike-through, larger fine print)"
+ },
+ {
+  "date": "2027-01-01",
+  "slot": "19:00",
+  "id": "b2-03",
+  "headline": "9 days left.",
+  "format": "reel",
+  "video": "b2-03-nine-days-left.mp4",
+  "image": "b2-03-nine-days-left_cover.jpg",
+  "founding_offer": true,
+  "caption_meta": "Nine days remain to become a Tidy Founding Home. Get up to $50 off your first month, with $0 to book and no card required. Founding rates end January 10 or earlier if your ZIP fills. Terms apply.\n\nhttps://jointidy.co\n\n#PinecrestFL #KendallMiami #KendallWest #MiamiHomes",
+  "caption_nextdoor": "A quick reminder for our Pinecrest, Kendall and Kendall West neighbors: Tidy's founding offer ends January 10 or earlier if your ZIP fills.\n\nYou can receive up to $50 off your first month, with $0 to book and no card required. Terms apply.\n\nSee your household's price at https://jointidy.co",
+  "approved": false,
+  "chatgpt_checked": "2026-12-31 12:33 ET (Plan social posts chat) APPROVED — 2 fixes applied (blue strike-through, larger fine print)"
  }
 ]
