@@ -25,6 +25,7 @@ type Turn = { who: "customer" | "owner"; text: string };
 type Svc = "cleaning" | "lawn" | "car";
 
 const CONSENT_ES = "Para darte la información exacta, ¿te parece bien si uso un asistente que transcribe esta llamada en vivo? No se graba.";
+const CONSENT_EN = "So I can give you exact information, is it OK if I use an assistant that transcribes this call live? Nothing is recorded.";
 const ZIPS: Record<string, string> = { "33156": "Pinecrest", "33183": "Kendall", "33186": "Kendall West" };
 const SVC_NAME: Record<Svc, string> = { cleaning: "Home cleaning", lawn: "Lawn care", car: "Car care" };
 const SVC_SHORT: Record<Svc, string> = { cleaning: "Cleaning", lawn: "Lawn", car: "Car care" };
@@ -316,12 +317,17 @@ export default function AdminSalesAssist() {
           <section className="sa-card" aria-label="Conversation">
             <div className="sa-conv-head"><h3 className="sa-h">Conversation</h3><span className={`sa-chip ${live ? "live" : ""}`}>{live ? "Live · ES → EN" : mode === "live" ? "Live call · ES → EN" : "Practice · ES → EN"}</span></div>
 
+            <div className="sa-consent" role="note" aria-label="Permission to say before live assist">
+              <div className="sa-eyebrow">Say first · permission</div>
+              <p className="es">“{CONSENT_ES}”</p>
+              <p className="en">“{CONSENT_EN}”</p>
+            </div>
+
             {mode === "live" && (
               <div className="sa-live">
                 {callState === "idle" && <p>Press <b>Call customer</b>. Your phone rings first; the customer sees the Tidy number.</p>}
                 {callState === "error" && <p>The call could not be started. Type their questions below.</p>}
                 {(callState === "ringing" || callState === "starting") && <>
-                  <p><b>Ask first:</b> “{CONSENT_ES}”</p>
                   <label><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> Customer said yes to live transcription</label>
                   <div className="row">
                     {!live ? <button type="button" className="sa-btn navy" disabled={!consent || !flags?.live_transcription || !callSid} onClick={() => void startLive()}>Start live assist</button>
