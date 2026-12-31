@@ -3116,6 +3116,13 @@
       "when": 1798689016777,
       "tag": "0444_member_expansion_phase1",
       "breakpoints": true
+    },
+    {
+      "idx": 445,
+      "version": "7",
+      "when": 1798689311744,
+      "tag": "0445_member_expansion_household_revenue_fix",
+      "breakpoints": true
     }
   ]
 }
