@@ -365,8 +365,10 @@ export function ensureTidyEmailBranding(html:string,subject?:string):string {
  if (isReservationDesigned(html) || html.includes('data-tidy-paperwork="true"')) return refreshEmailAssets(html);
  return brandHostedTemplate(html,subject??'Tidy').html;
 }
+/** The 70 approved member expansion designs (Dec 31 2026): sent exactly as imported, never reframed. */
+export const isExpansionDesigned=(html:string)=>/\{\{\s*params\.asset_base_url\s*\}\}/.test(html)&&/\{\{\s*params\.unsubscribe_url\s*\}\}/.test(html);
 export function isTidyEmailCompliant(html:string):boolean {
- if(html.includes(V3_MARK))return true;
+ if(html.includes(V3_MARK)||isExpansionDesigned(html))return true;
  if(isReservationDesigned(html))return true;
  if(html.includes('data-tidy-paperwork="true"'))return html.includes(TIDY_EMAIL_MARKER)&&html.includes(TIDY_LOGO)&&html.includes(TIDY_EMAIL_VERSION)&&html.includes('hello@jointidy.co');
  return false;
@@ -374,7 +376,7 @@ export function isTidyEmailCompliant(html:string):boolean {
 /** Historical API retained for callers; appearance is never recolored in V2. */
 export function lightenEmailHtml(html:string):string {return html;}
 export function brandHostedTemplate(html:string,heading:string):{html:string;changed:boolean;mode:'updated'|'wrapped'|'unchanged'} {
- if(html.includes(V3_MARK))return {html,changed:false,mode:'unchanged'};
+ if(html.includes(V3_MARK)||isExpansionDesigned(html))return {html,changed:false,mode:'unchanged'};
  if(isReservationDesigned(html)||html.includes('data-tidy-paperwork="true"')){const refreshed=refreshEmailAssets(html);return {html:refreshed,changed:refreshed!==html,mode:refreshed===html?'unchanged':'updated'};}
  const content=extractEmailContent(html);
  const minimal=/password|magic link|reset|sign.in link|contraseña|enlace de acceso/i.test(heading);

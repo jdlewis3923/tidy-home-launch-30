@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Star } from "lucide-react";
 import SitePage from "@/components/site/SitePage";
@@ -13,8 +13,9 @@ import { GOOGLE_REVIEW_URL, ratingLink, thanksView } from "@/lib/rating";
 /**
  * /rate — the post-visit rating page. No login.
  *
- * From the email, each star is a link (/rate?v=<visit token>&s=1..5): the rating
- * is recorded as the page opens, once per visit, and the thank-you screen shows.
+ * From the email, each star is a link (/rate?v=<visit token>&s=1..5): the page opens
+ * with that star chosen, and nothing is saved until the member taps Send. Mail
+ * scanners open links, so opening the page must never record a rating.
  * From the text link (/rate?t=<token>) or a walk-up visit, the member picks a star here.
  *
  * Google is offered after EVERY rating (Google forbids review gating): a large
@@ -25,10 +26,10 @@ const Rate = () => {
   const [params] = useSearchParams();
   const link = useMemo(() => ratingLink(params), [params]);
 
-  const [rating, setRating] = useState(0);
+  const [rating, setRating] = useState(link.stars);
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState("");
-  const [submitting, setSubmitting] = useState(link.stars > 0);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [already, setAlready] = useState(false);
@@ -39,7 +40,6 @@ const Rate = () => {
   const [recommendCode, setRecommendCode] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [noteState, setNoteState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const started = useRef(false);
 
   const record = useCallback(async (stars: number, text: string, source: "email_star" | "page") => {
     setSubmitting(true);
@@ -73,14 +73,6 @@ const Rate = () => {
       setSubmitting(false);
     }
   }, [link, t]);
-
-  // A star tapped in the email: record it straight away, once.
-  useEffect(() => {
-    if (!link.stars || started.current) return;
-    started.current = true;
-    setRating(link.stars);
-    void record(link.stars, "", "email_star");
-  }, [link.stars, record]);
 
   const followup = (body: Record<string, unknown>) =>
     supabase.functions.invoke("submit-visit-rating", { body: { rating_id: ratingId, followup_token: followupToken ?? undefined, ...body } });
@@ -126,9 +118,7 @@ const Rate = () => {
     <SitePage seo={{ title: "Rate your visit | Tidy", description: "Rate your Tidy visit.", noindex: true }} hero={{ eyebrow: "TIDY® / " + t("Your visit").toUpperCase(), a: t("Your visit."), b: t("Your say.") }}>
       <div className="sp-card text-center" style={{ maxWidth: 520, margin: "0 auto" }}>
 
-        {!done && link.stars > 0 && !error ? (
-          <p className="text-sm text-text-mid" role="status">{t("Saving your rating...")}</p>
-        ) : !done ? (
+        {!done ? (
           <>
             <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">{t("How was your visit?")}</h1>
 
@@ -155,7 +145,7 @@ const Rate = () => {
             {error && <p className="text-sm text-destructive mb-4">{error}</p>}
 
             <button
-              type="button" onClick={() => rating && !submitting && void record(rating, comment, "page")} disabled={!rating || submitting}
+              type="button" onClick={() => rating && !submitting && void record(rating, comment, link.stars ? "email_star" : "page")} disabled={!rating || submitting}
               className="w-full rounded-xl bg-primary px-6 py-3.5 font-semibold text-primary-foreground transition-colors hover:bg-primary-deep disabled:opacity-50"
             >
               {submitting ? t("Sending...") : t("Send")}

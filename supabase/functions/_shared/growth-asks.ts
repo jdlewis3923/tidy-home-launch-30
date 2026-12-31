@@ -1,7 +1,7 @@
 // Member growth asks, run once a day from member-ops-tick (7:30 AM ET):
 //   - referral text after visits 1 and 2 (no open redo)
 //   - Google review + Nextdoor ask after visit 2 (text + email, once)
-//   - bundle offer after visit 4 (rating 4–5 or none; never 3-service members)
+//   - bundle offer after visit 4: off unless app_settings growth_asks.bundle_offer_enabled is true
 //   - pre-visit add-on text the evening before a visit (max once a month)
 // Every send passes promoAllowed() (2 texts / 4 emails per 30 days; paused after
 // a redo, low rating or failed payment). Texts are parked in sms_outbox, which
@@ -13,7 +13,7 @@ import { preferenceAllows } from './sms-policy.ts';
 import { sendBrevoEmail } from './brevo-send.ts';
 import { tidyEmailShell, emailButton, TIDY_SITE } from './email-brand.ts';
 import { eveningET, toE164 } from './member-followups.ts';
-import { asksForVisit, promoAllowed, addonTextAllowed, pickAddon, type GrowthAsk, type PromoChannel } from './growth-rules.ts';
+import { asksForVisit, bundleOfferEnabled, promoAllowed, addonTextAllowed, pickAddon, type GrowthAsk, type PromoChannel } from './growth-rules.ts';
 import { journeySpacingHolds } from './member-expansion-run.ts';
 import { tappedGoogle } from './review-request.ts';
 import { BILLED_MONTHLY, SHINE_MONTHLY } from './pricing-canon.ts';
@@ -126,6 +126,10 @@ export async function runGrowthTick(admin: any, now = new Date(), dryRun = false
   const recentIso = new Date(now.getTime() - RECENT_DAYS * DAY).toISOString();
   const evening = eveningET(new Date(now.getTime() - 60_000));
 
+  // The visit-4 bundle offer is retired (owner, Dec 31 2026): member expansion makes this ask. Only a literal true brings it back.
+  const { data: cfg } = await admin.from('app_settings').select('value').eq('key', 'growth_asks').maybeSingle();
+  const bundleOn = bundleOfferEnabled(cfg?.value);
+
   // ---- Post-visit asks ------------------------------------------------------
   const { data: recent } = await admin.from('jobber_visits').select('id, user_id, completed_at')
     .not('completed_at', 'is', null).gte('completed_at', recentIso).eq('is_test', false).is('deleted_at', null).not('user_id', 'is', null);
@@ -143,7 +147,7 @@ export async function runGrowthTick(admin: any, now = new Date(), dryRun = false
     const n = (jc ?? 0) > 0 ? jc ?? 0 : sc ?? 0;
     const ctx = await memberContext(admin, userId, now);
     if (!ctx.sub) continue; // members only
-    const asks = asksForVisit(n, { serviceCount: ctx.services.length, latestRating: ctx.latestRating, openRedo: ctx.openRedo, tappedGoogle: n === 2 ? await tappedGoogle(admin, userId) : false });
+    const asks = asksForVisit(n, { serviceCount: ctx.services.length, latestRating: ctx.latestRating, openRedo: ctx.openRedo, bundleOffer: bundleOn, tappedGoogle: n === 2 ? await tappedGoogle(admin, userId) : false });
     for (const kind of asks) {
       if (kind === 'referral') {
         decisions.push(await send(admin, ctx, { user_id: userId, kind, seq: n, visit_id: last.id, release: evening, link: (id) => `${TIDY_SITE}/go/${id}` }, now, dryRun));

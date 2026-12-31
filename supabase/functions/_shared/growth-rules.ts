@@ -10,12 +10,13 @@ export const SUPPRESS_DAYS = 30;
 const DAY = 86_400_000;
 
 /** Which growth asks a member's Nth completed (non-redo) visit triggers. */
-export function asksForVisit(n: number, ctx: { serviceCount: number; latestRating: number | null; openRedo: boolean; tappedGoogle?: boolean }): GrowthAsk[] {
+export const bundleOfferEnabled = (v: unknown): boolean => (v as { bundle_offer_enabled?: unknown } | null)?.bundle_offer_enabled === true;
+export function asksForVisit(n: number, ctx: { serviceCount: number; latestRating: number | null; openRedo: boolean; bundleOffer?: boolean; tappedGoogle?: boolean }): GrowthAsk[] {
   const out: GrowthAsk[] = [];
   if ((n === 1 || n === 2) && !ctx.openRedo) out.push('referral');
   // Skipped once the member already tapped Google from the rating thank-you page.
   if (n === 2 && !ctx.tappedGoogle) out.push('review');
-  if (n === 4 && ctx.serviceCount >= 1 && ctx.serviceCount < 3 && (ctx.latestRating == null || ctx.latestRating >= 4)) out.push('bundle');
+  if (ctx.bundleOffer && n === 4 && ctx.serviceCount >= 1 && ctx.serviceCount < 3 && (ctx.latestRating == null || ctx.latestRating >= 4)) out.push('bundle');
   return out;
 }
 

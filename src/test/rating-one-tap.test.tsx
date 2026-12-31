@@ -8,7 +8,7 @@ import { GOOGLE_REVIEW_URL as SERVER_GOOGLE } from "../../supabase/functions/_sh
 import { GOOGLE_REVIEW_URL, ratingLink, thanksView } from "@/lib/rating";
 
 const invoke = vi.fn();
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) }, from: () => ({ select: () => ({ eq: () => ({ neq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) }) } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }) }, functions: { invoke: (...a: unknown[]) => invoke(...a) }, from: () => ({ select: () => ({ eq: () => ({ neq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) }) } }));
 vi.mock("@/contexts/LanguageContext", () => ({ useLanguage: () => ({ t: (s: string) => s, language: "en" }) }));
 vi.mock("@/lib/tracking", () => ({ pushEvent: vi.fn() }));
 vi.mock("@/components/TidyLogo", () => ({ default: () => null }));
@@ -62,9 +62,14 @@ describe("/rate thank-you page", () => {
       : { data: { ok: true, window_open: true, included_items: [] }, error: null });
     const { default: Rate } = await import("@/pages/Rate");
     render(<HelmetProvider><QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[`/rate?v=${TOKEN}&s=${stars}`]}><Rate /></MemoryRouter></QueryClientProvider></HelmetProvider>);
+    // Opening the link (as a mail scanner does) saves nothing; the star is only preselected.
+    expect(screen.getByLabelText(`${stars} stars`).getAttribute("aria-pressed")).toBe("true");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(invoke).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await waitFor(() => expect(screen.getByTestId("rate-thanks")).toBeTruthy());
   };
-  it("records the tapped star straight away, once, with the visit token", async () => {
+  it("opening the link records nothing; Send records the chosen star once, with the visit token", async () => {
     await open(5);
     const calls = invoke.mock.calls.filter((c) => c[0] === "submit-visit-rating");
     expect(calls).toHaveLength(1);

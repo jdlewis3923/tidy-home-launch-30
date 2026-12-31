@@ -1,10 +1,10 @@
 // Loads member facts, plans the expansion journey and guards it again at send time. All rules live in member-expansion.ts.
 // Nothing here sends a promotion itself: it queues a lifecycle event, and lifecycle-tick stays the only sender.
 import { sendBrevoEmail } from './brevo-send.ts';
-import { renderLifecycleEmail } from './lifecycle-email.ts';
 import { isReady, readinessGates } from './workforce.ts';
 import type { CanonService } from './pricing-canon.ts';
 import {
+  BREVO_KEY, type BrevoMap, type MailPick, mailParams, pickTemplate,
   EXPANSION_KEY, FIRST_VISIT_TEMPLATE, GIFT_EVENT, type ExpansionFlags, type Gift, type Lang, type MemberFacts, type SizeFacts, type Step,
   decideGift, decideStep, eventFor, converted, expansionFlags, giftTokens, isExpansionTemplate, landingUrl, marketingGap, offerFor, stepTokens, stopReason, visitEmailChoice,
 } from './member-expansion.ts';
@@ -51,7 +51,7 @@ export async function clearedServicesByZip(db: DB, now: Date): Promise<(zip: str
 
 export interface Member {
   facts: MemberFacts; contact: Row | null; lang: Lang; zip: string | null; sizes: SizeFacts; asked: Row; cadence: string | null;
-  currentMonthly: number | null; monthlyCents: number; gifts: Gift[]; log: Row[]; period: string;
+  currentMonthly: number | null; /** Dollars a month per service held. */ current: Partial<Record<CanonService, number>>; monthlyCents: number; gifts: Gift[]; log: Row[]; period: string;
 }
 
 export async function loadMember(db: DB, userId: string, ready: (zip: string | null) => CanonService[], now: Date, skipQueueId?: string): Promise<Member> {
@@ -101,6 +101,7 @@ export async function loadMember(db: DB, userId: string, ready: (zip: string | n
     contact, lang: String(p.data?.language ?? contact?.lang ?? 'en').trim() === 'es' ? 'es' : 'en', zip: p.data?.zip ?? r.zip ?? null, period,
     sizes: { cleaningVerifiedSize: r.cleaning_verified_size, lawnSqft: main?.lawn_measured_sqft ?? (lawnSure ? r.lawn_measured_sqft : null), vehicleClass: q.vehicleClass },
     asked: (q.frequencies ?? {}) as Row, cadence: (lines.find((l) => svc(l.service) !== 'detailing')?.cadence ?? main?.cadence ?? main?.frequency) || null,
+    current: lines.reduce((o, l) => { const s = svc(l.service); return s ? { ...o, [s]: (o[s] ?? 0) + Number(l.monthly_cents ?? 0) / 100 } : o; }, {} as Partial<Record<CanonService, number>>),
     currentMonthly: lineTotal > 0 && lineTotal === monthlyCents ? monthlyCents / 100 : null, monthlyCents,
     gifts: gifts.data as Gift[], log: log.data as Row[],
     facts: {
@@ -117,6 +118,26 @@ export async function loadMember(db: DB, userId: string, ready: (zip: string | n
       stepsSent: steps.map((l) => l.step as Step), interest, readyServices: ready(p.data?.zip ?? r.zip ?? null),
     },
   };
+}
+
+export async function loadBrevoMap(db: DB): Promise<BrevoMap> {
+  const v = (must(await db.from('app_settings').select('value').eq('key', BREVO_KEY).maybeSingle()) as Row | null)?.value ?? {};
+  return { templates: v.templates ?? {}, asset_base_url: String(v.asset_base_url ?? '') };
+}
+
+export const unsubscribeLink = (contactId: string) => `${Deno.env.get('SUPABASE_URL')}/functions/v1/lifecycle-unsubscribe?c=${contactId}`;
+
+/** The designed Brevo email for a queued journey or gift row, from the member's facts right now. An error means the row must fail, never fall back to a plain email. */
+export async function expansionMail(db: DB, row: Row, contact: Row, now = new Date()): Promise<{ templateId: number; params: Row } | { error: string }> {
+  const { data: log } = await db.from('member_expansion_log').select('id, step, offered_service').eq('id', row.tokens?.expansion_id).maybeSingle();
+  if (!log) return { error: 'expansion row without a record' };
+  const [map, m] = await Promise.all([loadBrevoMap(db), loadMember(db, String(row.tokens.expansion_user), () => [], now, row.id)]);
+  const gift = String(log.step).startsWith('gift'), rec = svc(log.offered_service), services = m.facts.services;
+  const pick: MailPick = gift ? { step: 'gift', services, giftCount: Math.min(2, m.gifts.filter((g) => g.status === 'available').length) } : { step: log.step as Step, services, recommended: rec };
+  const t = pickTemplate(map, m.lang, pick);
+  if (!t || !map.asset_base_url) return { error: `no Brevo template for ${log.step}: ${services.join('+')}${rec ? ` to ${rec}` : ''} (${m.lang})` };
+  const offer = !gift && log.step === 'day30' && rec ? offerFor(rec, m.sizes, m.asked[rec], m.cadence) : null;
+  return { templateId: t.id, params: mailParams({ lang: t.key.startsWith('es-') ? 'es' : 'en', assetBaseUrl: map.asset_base_url, actionUrl: goLink(log.id), unsubscribeUrl: unsubscribeLink(contact.id), services, current: m.current, currentTotal: m.currentMonthly, offer }) };
 }
 
 const goLink = (id: string) => `${Deno.env.get('SUPABASE_URL')}/functions/v1/member-expansion?go=${id}`;
@@ -226,7 +247,7 @@ export async function firstVisitThanks(db: DB, v: { user_id: string; id?: string
     if (!(await loadFlags(db)).first_visit_v2_enabled) return null;
     const [t, site, job, con, p, u] = await Promise.all([
       db.from('lifecycle_templates').select('*').eq('key', FIRST_VISIT_TEMPLATE).eq('active', true).maybeSingle(),
-      db.from('visits').select('id, rate_token, is_sample').eq('user_id', v.user_id).eq('status', 'complete').eq('is_redo', false).order('completed_at'),
+      db.from('visits').select('id, rate_token, is_sample, service_type').eq('user_id', v.user_id).eq('status', 'complete').eq('is_redo', false).order('completed_at'),
       db.from('jobber_visits').select('id').eq('user_id', v.user_id).eq('status', 'complete').is('deleted_at', null).limit(1),
       db.from('contacts').select('is_test').eq('user_id', v.user_id).limit(1).maybeSingle(),
       db.from('profiles').select('language, first_name').eq('user_id', v.user_id).maybeSingle(),
@@ -235,10 +256,13 @@ export async function firstVisitThanks(db: DB, v: { user_id: string; id?: string
     const visits = must(site) as Row[], only = visits.length === 1 && !(job.data ?? []).length ? visits[0]! : null, email = u?.data?.user?.email;
     const choice = visitEmailChoice({ enabled: true, templateReady: !!t.data, isTest: con.data?.is_test === true || only?.is_sample === true, firstCompleted: !!only && (!v.id || v.id === only.id), ratingToken: only?.rate_token });
     if (choice === 'rating' || !email) return null;
-    const es = String(p.data?.language ?? '').trim() === 'es', lang: Lang = es ? 'es' : 'en';
-    const { html, subject } = renderLifecycleEmail({ rawBody: es ? t.data.body_es : t.data.body_en, rawSubject: es ? t.data.subject_es : t.data.subject_en, templateKey: FIRST_VISIT_TEMPLATE, lang,
-      tokens: { link: 'https://jointidy.co/account', rating_link: `https://jointidy.co/rate?v=${encodeURIComponent(only!.rate_token)}` } });
-    const r = await sendBrevoEmail({ to: email, marketing: false, subject, htmlContent: html, tags: ['first-visit'], label: 'first-visit-thanks', idempotencyKey: `first-visit-thanks:${v.user_id}` });
+    const lang: Lang = String(p.data?.language ?? '').trim() === 'es' ? 'es' : 'en', service = svc(only!.service_type), map = await loadBrevoMap(db);
+    const mail = service && map.asset_base_url ? pickTemplate(map, lang, { step: 'first_visit', services: [service] }) : null;
+    // No matching design: the usual rating email goes out instead.
+    if (!mail) { console.error('[member-expansion] no first-visit template', only!.service_type, lang); return null; }
+    const cid = must(await db.rpc('lifecycle_contact_for_user', { _user_id: v.user_id })) as string | null;
+    if (!cid) return null;
+    const r = await sendBrevoEmail({ to: email, marketing: false, templateId: mail.id, params: mailParams({ lang: mail.key.startsWith('es-') ? 'es' : 'en', assetBaseUrl: map.asset_base_url, actionUrl: 'https://jointidy.co/account', unsubscribeUrl: unsubscribeLink(cid), rateToken: only!.rate_token }), tags: ['first-visit'], label: 'first-visit-thanks', idempotencyKey: `first-visit-thanks:${v.user_id}` });
     if (r.sent) await db.from('member_expansion_log').upsert({ user_id: v.user_id, step: 'first_visit', channel: 'email' }, { onConflict: 'user_id,step', ignoreDuplicates: true });
     return { sent: r.sent, reason: r.reason };
   } catch (e) {

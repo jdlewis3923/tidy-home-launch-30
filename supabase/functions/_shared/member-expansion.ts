@@ -223,3 +223,67 @@ export const eventFor = (step: Step, channel: 'email' | 'sms') => STEP_EVENT[ste
 export const GIFT_EVENT = 'EXPANSION_GIFT';
 export const FIRST_VISIT_TEMPLATE = 'expansion_first_visit_email';
 export const isExpansionTemplate = (key: string | null | undefined) => String(key ?? '').startsWith('expansion_');
+
+/** The old "Your free add-on this month" email stops the moment the new gift email is on, so nobody gets both. */
+export const OLD_GIFT_TITLE = 'Your free add-on this month';
+export const oldGiftEmailStops = (flags: ExpansionFlags, n: { kind: string; title: string }) => flags.monthly_gift_enabled && n.kind === 'free_addon_available' && n.title === OLD_GIFT_TITLE;
+
+// ---------- Brevo templates (phase 2) ----------
+export const BREVO_KEY = 'member_expansion_brevo';
+export type BrevoMap = { templates: Record<string, number>; asset_base_url: string };
+export type MailStep = 'first_visit' | Step | 'gift';
+const ORDER: CanonService[] = ['cleaning', 'lawn', 'detailing'];
+const SLUG: Record<CanonService, 'home' | 'lawn' | 'car'> = { cleaning: 'home', lawn: 'lawn', detailing: 'car' };
+const STEP_NO: Record<MailStep, string> = { first_visit: '01', day5: '02', day16: '03', day30: '04', gift: '05' };
+const joined = (s: CanonService[]) => ORDER.filter((x) => s.includes(x)).map((x) => SLUG[x]).join('-');
+
+export type MailPick = { step: MailStep; services: CanonService[]; recommended?: CanonService | null; giftCount?: number };
+/** `<step>-<kind>-<services>` without the language, or null when this combination has no email. */
+export function templateName({ step, services, recommended, giftCount }: MailPick): string | null {
+  const now = joined(services), n = now ? now.split('-').length : 0;
+  if (step === 'first_visit') return n === 1 ? `01-first-visit-${now}` : null;
+  if (step === 'gift') return n >= 2 && (giftCount === 1 || giftCount === 2) ? `05-gift-${giftCount}-${now}` : null;
+  if (!recommended || services.includes(recommended) || n < 1 || n > 2) return null;
+  return `${STEP_NO[step]}-${n === 1 ? 'second' : 'third'}-${now}-to-${SLUG[recommended]}`;
+}
+/** English only stands in when the Spanish one is missing. No match = null, and the caller must not send. */
+export function pickTemplate(map: BrevoMap, lang: Lang, pick: MailPick): { key: string; id: number } | null {
+  const name = templateName(pick);
+  if (!name) return null;
+  for (const l of lang === 'es' ? ['es', 'en'] : ['en']) { const id = Number(map.templates?.[`${l}-${name}`]); if (Number.isInteger(id) && id > 0) return { key: `${l}-${name}`, id }; }
+  return null;
+}
+/** Every combination a member can be in, for the no-send check. */
+export function templateMatrix(map: BrevoMap) {
+  const sets: CanonService[][] = [['cleaning'], ['lawn'], ['detailing'], ['cleaning', 'lawn'], ['cleaning', 'detailing'], ['lawn', 'detailing'], ORDER];
+  const picks: MailPick[] = [
+    ...ORDER.map((s) => ({ step: 'first_visit' as const, services: [s] })),
+    ...(['day5', 'day16', 'day30'] as const).flatMap((step) => sets.slice(0, 6).flatMap((services) => ORDER.filter((r) => !services.includes(r)).map((recommended) => ({ step, services, recommended })))),
+    ...sets.slice(3).map((services) => ({ step: 'gift' as const, services, giftCount: 1 })), { step: 'gift', services: ORDER, giftCount: 2 },
+  ];
+  return (['en', 'es'] as const).flatMap((lang) => picks.map((p) => { const t = pickTemplate(map, lang, p); return { lang, ...p, key: t?.key ?? null, id: t?.id ?? null }; }));
+}
+
+export type MailFacts = {
+  lang: Lang; assetBaseUrl: string; actionUrl: string; unsubscribeUrl: string; rateToken?: string | null;
+  /** Day 30 only: what the member pays per service now, and the rate-card offer. */
+  current?: Partial<Record<CanonService, number>>; currentTotal?: number | null; services?: CanonService[]; offer?: Offer | null;
+};
+export function mailParams(f: MailFacts): Record<string, string | boolean> {
+  const show = (n: number) => `${money(n)}${f.lang === 'es' ? '/mes' : '/mo'}`;
+  const p: Record<string, string | boolean> = {
+    asset_base_url: f.assetBaseUrl, membership_url: 'https://jointidy.co/account', recommendation_url: f.actionUrl, gift_url: f.actionUrl, privacy_url: 'https://jointidy.co/privacy',
+    preferences_url: f.unsubscribeUrl, unsubscribe_url: f.unsubscribeUrl, price_verified: false,
+  };
+  if (f.rateToken) for (let n = 1; n <= 5; n++) p[`rating_${n}_url`] = `https://jointidy.co/rate?v=${encodeURIComponent(f.rateToken)}&s=${n}`;
+  const { services = [], current = {}, offer, currentTotal } = f;
+  // Verified only when the rate card priced the new service and every current service has a real amount that adds up to the bill.
+  const each = services.map((s) => Math.round((current[s] ?? 0) * 100));
+  if (offer && offer.monthly !== null && offer.monthly > 0 && currentTotal && each.length && each.every((x) => x > 0) && each.reduce((a, b) => a + b, 0) === Math.round(currentTotal * 100)) {
+    for (const s of services) p[`${SLUG[s]}_monthly_display`] = show(current[s]!);
+    p[`${SLUG[offer.service]}_monthly_display`] = show(offer.monthly);
+    p.combined_monthly_display = show((Math.round(currentTotal * 100) + Math.round(offer.monthly * 100)) / 100);
+    p.price_verified = true;
+  }
+  return p;
+}

@@ -18,8 +18,8 @@ import { CLEANING_BANDS, CLEANING_MONTHLY, cleaningSizeFromRange, type CleaningS
  *  3. Add a service — routes through stripe-create-checkout exactly like the
  *     initial plan builder does.
  */
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { addonIcon } from '@/lib/addonIcons';
 import { ArrowRight, Check, Gift, Loader2, Plus, Sparkles, User, X } from 'lucide-react';
 import DashboardTopNav from '@/components/dashboard/DashboardTopNav';
@@ -128,6 +128,8 @@ function Card({ children, className = '', id }: { children: React.ReactNode; cla
 export default function DashboardServices() {
   const data = useDashboardData();
   const navigate = useNavigate();
+  const location = useLocation();
+  const preselected = useRef(false);
   const { toast } = useToast();
   const { t, language } = useLanguage();
 
@@ -204,8 +206,18 @@ export default function DashboardServices() {
   );
 
   useEffect(() => {
-    if (!data.loading && !data.isAuthed) navigate('/login', { replace: true });
-  }, [data.loading, data.isAuthed, navigate]);
+    if (!data.loading && !data.isAuthed) navigate(`/login${location.search ? `?redirect=${encodeURIComponent(location.pathname + location.search)}` : ''}`, { replace: true });
+  }, [data.loading, data.isAuthed, navigate, location]);
+
+  // Links from member emails (?add=lawn) open with that service already chosen. Runs once, so a later choice sticks.
+  const wanted = new URLSearchParams(location.search).get('add') as CanonService | null;
+  const canPreselect = !data.loading && !!sub && !!wanted && missingServices.includes(wanted);
+  useEffect(() => {
+    if (!canPreselect || !wanted || preselected.current) return;
+    preselected.current = true;
+    resetNewService(wanted);
+    requestAnimationFrame(() => document.getElementById('add-service')?.scrollIntoView({ block: 'start' }));
+  }, [canPreselect, wanted]);
 
   useEffect(() => {
     if (planServices.length && !activeService) setActiveService(planServices[0]);

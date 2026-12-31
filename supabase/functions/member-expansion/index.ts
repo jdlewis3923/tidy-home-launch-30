@@ -2,14 +2,18 @@ import '../_shared/http.ts';
 // Member expansion: tracked links, a send-nothing dry run, and tagging of email replies.
 //   GET ?go=<id>                    → records the click, then opens My services
 //   POST {mode:'dry_run'}           (service or admin) → what would go out; never writes, never sends
+//   POST {mode:'matrix'}            (service or admin) → which Brevo template every service mix, step and language gets
+//   POST {mode:'test_template', key} (service or admin) → one design with sample details, to hello@jointidy.co only
 //   POST {mode:'reply', ...}        (x-intake-secret, same secret as the Google message intake) → tags and routes a member's email reply
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { renderLifecycleEmail } from '../_shared/lifecycle-email.ts';
-import { clearedServicesByZip, loadMember, planMember } from '../_shared/member-expansion-run.ts';
-import { type ExpansionFlags, GIFT_EVENT, eventFor, landingUrl, type Step } from '../_shared/member-expansion.ts';
+import { clearedServicesByZip, loadBrevoMap, loadMember, planMember } from '../_shared/member-expansion-run.ts';
+import { vendorFetch } from '../_shared/http.ts';
+import { sendBrevoEmail } from '../_shared/brevo-send.ts';
+import { type ExpansionFlags, GIFT_EVENT, eventFor, landingUrl, mailParams, type Step, templateMatrix } from '../_shared/member-expansion.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -19,6 +23,8 @@ const same = (a: string, b: string) => { if (a.length !== b.length) return false
 const Body = z.discriminatedUnion('mode', [
   // `scenario` replays the test members as if paid, visited and covered, `day` days after their first visit.
   z.object({ mode: z.literal('dry_run'), tests_only: z.boolean().default(true), scenario: z.object({ day: z.number().int().min(0).max(120), lang: z.enum(['en', 'es']).optional(), gifts: z.number().int().min(0).max(2).default(0), services: z.array(z.enum(['cleaning', 'lawn', 'detailing'])).optional(), lawn_sqft: z.number().positive().optional() }).optional() }),
+  z.object({ mode: z.literal('matrix') }),
+  z.object({ mode: z.literal('test_template'), key: z.string().regex(/^(en|es)-0[1-5]-[a-z0-9-]{4,60}$/), price: z.boolean().default(true) }),
   z.object({ mode: z.literal('reply'), from_address: z.string().min(3).max(320), subject: z.string().max(500).default(''), body_text: z.string().min(1).max(20_000) }),
 ]);
 
@@ -59,6 +65,25 @@ async function dryRun(b: Extract<z.infer<typeof Body>, { mode: 'dry_run' }>) {
   return { ok: true, sent: 0, scenario: s ?? null, members: out };
 }
 
+async function matrix() {
+  const map = await loadBrevoMap(db), rows = templateMatrix(map), ids = new Set(rows.map((r) => r.id).filter(Boolean)), used = new Set(rows.map((r) => r.key));
+  return { ok: true, sent: 0, total: rows.length, distinct: ids.size, missing: rows.filter((r) => !r.id), unused: Object.keys(map.templates).filter((k) => !used.has(k)), rows };
+}
+
+/** Sample details only, and the address is fixed here: this can never reach a customer. */
+async function testTemplate(key: string, price: boolean) {
+  const map = await loadBrevoMap(db), row = templateMatrix(map).find((r) => r.key === key);
+  if (!row?.id) return { ok: false, error: 'unknown template' };
+  const current = { cleaning: 139, lawn: 85, detailing: 89 }, services = row.services;
+  const params = mailParams({ lang: row.lang, assetBaseUrl: map.asset_base_url, actionUrl: landingUrl(row.step, row.recommended ?? null), unsubscribeUrl: 'https://jointidy.co/privacy', rateToken: 'sample', services, current,
+    currentTotal: price ? services.reduce((t, s) => t + current[s], 0) : null, offer: row.recommended ? { service: row.recommended, cadence: 'monthly', size: 1, monthly: current[row.recommended] } : null });
+  // Brevo drops mail from a disabled template, so the one being tested is enabled first. On its own that sends nothing.
+  const on = await vendorFetch(`https://connector-gateway.lovable.dev/brevo/smtp/templates/${row.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('LOVABLE_API_KEY')}`, 'X-Connection-Api-Key': Deno.env.get('BREVO_API_KEY') ?? '' }, body: JSON.stringify({ isActive: true }) });
+  if (!on.ok) return { ok: false, key, template_id: row.id, error: `could not enable the template: ${on.status}` };
+  const r = await sendBrevoEmail({ to: 'hello@jointidy.co', marketing: false, adminChannel: 'test', templateId: row.id, params, tags: ['expansion-test'], label: `expansion-test:${key}` });
+  return { ok: r.sent, key, template_id: row.id, reason: r.reason, status: r.status, message_id: r.messageId, params };
+}
+
 async function reply(b: Extract<z.infer<typeof Body>, { mode: 'reply' }>) {
   const email = (b.from_address.match(/[^\s<>"]+@[^\s<>"]+/)?.[0] ?? '').toLowerCase();
   const { data: contact } = email ? await db.from('contacts').select('user_id, first_name, phone, is_test').eq('email', email).not('user_id', 'is', null).limit(1).maybeSingle() : { data: null };
@@ -97,6 +122,8 @@ Deno.serve(async (req) => {
     }
     const b = Body.safeParse(raw);
     if (!b.success) return json({ ok: false, error: b.error.flatten().fieldErrors }, 400);
+    if (b.data.mode === 'matrix') return json(await matrix());
+    if (b.data.mode === 'test_template') return json(await testTemplate(b.data.key, b.data.price));
     return json(b.data.mode === 'reply' ? await reply(b.data) : await dryRun(b.data));
   } catch (e) {
     console.error('[member-expansion]', (e as Error).message);

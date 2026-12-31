@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { asksForVisit, promoAllowed, addonTextAllowed, pickAddon } from "../../supabase/functions/_shared/growth-rules";
+import { asksForVisit, bundleOfferEnabled, promoAllowed, addonTextAllowed, pickAddon } from "../../supabase/functions/_shared/growth-rules";
 
 const now = new Date("2026-12-10T15:00:00Z");
 const ago = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
-const base = { serviceCount: 1, latestRating: null as number | null, openRedo: false };
+const base = { serviceCount: 1, latestRating: null as number | null, openRedo: false, bundleOffer: true };
 
 describe("growth triggers", () => {
   it("referral after visits 1 and 2 only, not with an open redo", () => {
@@ -19,6 +19,10 @@ describe("growth triggers", () => {
     expect(asksForVisit(2, { ...base, tappedGoogle: true })).toContain("referral");
     expect(asksForVisit(1, base)).not.toContain("review");
     expect(asksForVisit(5, base)).not.toContain("review");
+  });
+  it("bundle offer at visit 4 is off unless the setting is literally true", () => {
+    expect(asksForVisit(4, { ...base, bundleOffer: undefined })).toEqual([]);
+    expect([null, {}, { bundle_offer_enabled: false }, { bundle_offer_enabled: "true" }, { bundle_offer_enabled: true }].map(bundleOfferEnabled)).toEqual([false, false, false, false, true]);
   });
   it("bundle offer at visit 4 with rating 4–5 or none, never 3-service members", () => {
     expect(asksForVisit(4, base)).toEqual(["bundle"]);

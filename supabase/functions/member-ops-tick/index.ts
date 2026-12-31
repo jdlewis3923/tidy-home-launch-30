@@ -19,6 +19,8 @@ import { applyMemberCredit } from '../_shared/member-credits.ts';
 import { appreciationStatusSweep, appreciationSweep } from '../_shared/appreciation.ts';
 import { RENEWAL_NOTICE_DAYS, yearlyPriceCents } from '../_shared/prepaid-year.ts';
 import { stripeSecretKey } from '../_shared/stripe-mode.ts';
+import { oldGiftEmailStops } from '../_shared/member-expansion.ts';
+import { loadFlags } from '../_shared/member-expansion-run.ts';
 import { runGrowthTick } from '../_shared/growth-asks.ts';
 import { messageIdentity } from '../_shared/message-identity.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
@@ -123,8 +125,11 @@ Deno.serve(withCronCompletion(async (req) => {
       .in('email_status', ['pending', 'failed']).lt('email_attempts', 3)
       .order('created_at').limit(200);
 
+    const expansion = await loadFlags(admin);
     let sent = 0, failed = 0;
     for (const n of pending ?? []) {
+      // The new monthly gift email owns this message once it is on; the note stays in the member's account.
+      if (oldGiftEmailStops(expansion, n)) { await admin.from('member_notifications').update({ email_status: 'skipped', email_error: 'new gift email is on' }).eq('id', n.id); continue; }
       let status: 'sent' | 'failed' | 'skipped' = 'failed';
       let err: string | null = null;
       try {

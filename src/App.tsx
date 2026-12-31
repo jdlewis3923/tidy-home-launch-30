@@ -245,6 +245,8 @@ const SiteGate = ({ children }: { children: React.ReactNode }) => {
   // A signed-in member needs no site-wide visibility read before their own screens.
   const memberPath = MEMBER_OPEN_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
   if (memberPath && signedIn && memberPathOpen(location.pathname, signedIn)) return <>{children}</>;
+  // Member emails link straight to My services: someone signed out signs in first, then lands there, never on a closed page.
+  if (signedIn === false && location.pathname === "/dashboard/services" && new URLSearchParams(location.search).get("utm_campaign") === "member_expansion") return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   const onFounding = location.pathname.startsWith("/founding");
   // The founding page renders while the site-live and visibility reads are in flight (P1, Dec 22): its first
   // screen never waits on them. A closed page still falls through to the gate below once they answer, and the

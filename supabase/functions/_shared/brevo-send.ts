@@ -16,7 +16,7 @@ import { testAddress, unfilledTokens } from './customer-message-guard.ts';
 
 import { logIntegrationEvent } from './integration-log.ts';
 import { vendorFetch } from './http.ts';
-import { brandHostedTemplate, ensureTidyEmailBranding, isTidyEmailCompliant, isReservationDesigned } from './email-brand.ts';
+import { brandHostedTemplate, ensureTidyEmailBranding, isExpansionDesigned, isTidyEmailCompliant, isReservationDesigned } from './email-brand.ts';
 import { isOwnerEmail } from './owner-email.ts';
 import { savedCardExpiry } from './card-expiry.ts';
 import { adminDigestHeld, type MessagePurpose } from './notification-routing.ts';
@@ -63,7 +63,7 @@ export interface SendBrevoEmailResult {
   sent: boolean;
   heldForDigest?: boolean;
   alreadySent?: boolean;
-  reason?: 'blacklisted' | 'no_api_key' | 'no_recipient' | 'no_card_expiry' | 'branding_error' | 'http_error' | 'network_error' | 'delivery_tracking_error' | 'delivery_pending' | 'provider_duplicate' | 'test_contact' | 'unfilled_placeholder';
+  reason?: 'blacklisted' | 'no_api_key' | 'no_recipient' | 'no_card_expiry' | 'branding_error' | 'template_inactive' | 'http_error' | 'network_error' | 'delivery_tracking_error' | 'delivery_pending' | 'provider_duplicate' | 'test_contact' | 'unfilled_placeholder';
   status?: number;
   messageId?: string | null;
   blockedRecipients?: string[];
@@ -282,7 +282,9 @@ async function sendBrevoEmailUnclaimed(
         console.error(`[${label}] template branding check failed`, templateResponse.status);
         return { sent: false, reason: 'branding_error', status: templateResponse.status, blockedRecipients: blocked };
       }
-      const template = await templateResponse.json() as { subject?: string; name?: string; htmlContent?: string };
+      const template = await templateResponse.json() as { subject?: string; name?: string; htmlContent?: string; isActive?: boolean };
+      // Brevo answers 201 for a disabled template and then drops the email, so it would look sent.
+      if (template.isActive === false && isExpansionDesigned(template.htmlContent ?? '')) return { sent: false, reason: 'template_inactive', blockedRecipients: blocked };
       const branded = brandHostedTemplate(
         template.htmlContent ?? '',
         template.subject ?? template.name ?? opts.subject ?? 'A Tidy update',

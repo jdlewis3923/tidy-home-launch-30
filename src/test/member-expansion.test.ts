@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   type MemberFacts, decideGift, decideStep, eventFor, expansionFlags, giftTokens, landingUrl, marketingGap, offerFor, pickChannel, recommend, stepTokens, stopReason, visitEmailChoice,
+  type BrevoMap, mailParams, oldGiftEmailStops, OLD_GIFT_TITLE, pickTemplate, templateMatrix,
 } from '../../supabase/functions/_shared/member-expansion';
-import { gateMarketingRow, journeySpacingHolds, runExpansion } from '../../supabase/functions/_shared/member-expansion-run';
+import { expansionMail, gateMarketingRow, journeySpacingHolds, runExpansion } from '../../supabase/functions/_shared/member-expansion-run';
+import { brandHostedTemplate, isTidyEmailCompliant } from '../../supabase/functions/_shared/email-brand';
+import { sendBrevoEmail } from '../../supabase/functions/_shared/brevo-send';
+import { readFileSync, readdirSync } from 'node:fs';
 import { monthlyPrice } from '../../supabase/functions/_shared/pricing-canon';
 
 vi.stubGlobal('Deno', { env: { get: () => undefined } });
@@ -189,3 +193,63 @@ describe('right before sending', () => {
 });
 
 it('stop reasons ignore nothing for a clean member', () => expect(stopReason(facts())).toBeNull());
+
+describe('Brevo designs', () => {
+  const dir = 'public/email/expansion/templates/', files = readdirSync(dir).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5));
+  const map: BrevoMap = { asset_base_url: 'https://assets.test', templates: Object.fromEntries(files.map((k, i) => [k, 72 + i])) };
+  it('every member situation gets its own design, and every design is used', () => {
+    const rows = templateMatrix(map);
+    expect(rows.filter((r) => !r.id)).toEqual([]);
+    expect(rows).toHaveLength(70); expect(new Set(rows.map((r) => r.id)).size).toBe(70); expect(rows.map((r) => r.key).sort()).toEqual([...files].sort());
+  });
+  it('uses English only when the Spanish one is missing, and nothing when neither exists', () => {
+    const pick = { step: 'day5' as const, services: ['detailing', 'cleaning'] as const, recommended: 'lawn' as const };
+    expect(pickTemplate(map, 'es', { ...pick, services: [...pick.services] })!.key).toBe('es-02-third-home-car-to-lawn');
+    const { ['es-02-third-home-car-to-lawn']: _x, ...rest } = map.templates;
+    expect(pickTemplate({ ...map, templates: rest }, 'es', { ...pick, services: [...pick.services] })!.key).toBe('en-02-third-home-car-to-lawn');
+    expect(pickTemplate({ ...map, templates: {} }, 'es', { ...pick, services: [...pick.services] })).toBeNull();
+    expect(pickTemplate(map, 'en', { step: 'gift', services: ['cleaning', 'lawn'], giftCount: 0 })).toBeNull();
+    expect(pickTemplate(map, 'en', { step: 'day5', services: ['cleaning'], recommended: 'cleaning' })).toBeNull();
+  });
+  it('fills every field its design uses, in both languages', () => {
+    for (const r of templateMatrix(map)) {
+      const cur = Object.fromEntries(r.services.map((s) => [s, 100]));
+      const p = mailParams({ lang: r.lang, assetBaseUrl: 'a', actionUrl: 'b', unsubscribeUrl: 'c', rateToken: 't', services: r.services, current: cur, currentTotal: 100 * r.services.length, offer: r.recommended ? offerFor(r.recommended, { cleaningVerifiedSize: 1, lawnSqft: 2000, vehicleClass: 'sedan' }, 'monthly', null) : null });
+      for (const m of readFileSync(`${dir}${r.key}.html`, 'utf8').matchAll(/params\.(\w+)/g)) expect(p, `${r.key} ${m[1]}`).toHaveProperty(m[1]!);
+    }
+  });
+  it('is never reframed by the sender', () => {
+    for (const f of files) { const html = readFileSync(`${dir}${f}.html`, 'utf8'); expect(isTidyEmailCompliant(html)).toBe(true); expect(brandHostedTemplate(html, 'x').changed).toBe(false); }
+  });
+  it('shows prices only when every amount is real, in the reader\'s language', () => {
+    const offer = offerFor('lawn', { lawnSqft: 2000 }, null, 'monthly'), lawn = monthlyPrice('lawn', 1, 'monthly')!;
+    const base = { assetBaseUrl: 'a', actionUrl: 'b', unsubscribeUrl: 'c', services: ['cleaning' as const], current: { cleaning: 139 }, currentTotal: 139, offer };
+    expect(mailParams({ ...base, lang: 'en' })).toMatchObject({ price_verified: true, home_monthly_display: '$139/mo', lawn_monthly_display: `$${lawn}/mo`, combined_monthly_display: `$${139 + lawn}/mo` });
+    expect(mailParams({ ...base, lang: 'es' }).combined_monthly_display).toBe(`$${139 + lawn}/mes`);
+    for (const o of [{ offer: { ...offer, monthly: null } }, { currentTotal: null }, { current: {} }, { currentTotal: 150 }]) { const p = mailParams({ ...base, lang: 'en', ...o }); expect(p.price_verified).toBe(false); expect(p).not.toHaveProperty('combined_monthly_display'); }
+  });
+  it('a queued row gets its design, or an error when none matches', async () => {
+    const db = (templates: Record<string, number>) => fakeDb({ ...world(true), app_settings: [{ key: 'member_expansion_brevo', value: { templates, asset_base_url: 'https://assets.test' } }], member_expansion_log: [{ id: 'log1', step: 'day5', offered_service: 'lawn' }] });
+    const row = { id: 'q1', tokens: { expansion_id: 'log1', expansion_user: 'u1' } };
+    expect(await expansionMail(db(map.templates), row, { id: 'c1' })).toMatchObject({ templateId: map.templates['en-02-second-home-to-lawn'], params: { price_verified: false, unsubscribe_url: expect.stringContaining('lifecycle-unsubscribe?c=c1'), recommendation_url: expect.stringContaining('member-expansion?go=log1') } });
+    expect(await expansionMail(db({}), row, { id: 'c1' })).toHaveProperty('error');
+    expect(landingUrl('day5', 'lawn')).toContain('/dashboard/services?add=lawn&');
+  });
+});
+
+describe('old gift email', () => {
+  it('stops only once the new one is on, and the founding first-visit gift is untouched', () => {
+    const f = (g: boolean) => ({ promo_enabled: true, first_visit_v2_enabled: true, monthly_gift_enabled: g }), n = { kind: 'free_addon_available', title: OLD_GIFT_TITLE };
+    expect(oldGiftEmailStops(f(false), n)).toBe(false); expect(oldGiftEmailStops(f(true), n)).toBe(true);
+    expect(oldGiftEmailStops(f(true), { ...n, title: 'A free add-on for your first visit' })).toBe(false);
+  });
+});
+
+describe('a design that is still disabled in Brevo', () => {
+  it('is reported as not sent, because Brevo accepts it and then drops it', async () => {
+    const html = '{{ params.asset_base_url }} {{ params.unsubscribe_url }}', posts: string[] = [];
+    const fetchImpl = (async (u: string, o?: RequestInit) => { if (o?.method === 'POST') posts.push(u); return new Response(JSON.stringify({ htmlContent: html, isActive: false })); }) as unknown as typeof fetch;
+    expect(await sendBrevoEmail({ to: 'x@member.co', marketing: false, templateId: 75, apiKey: 'k', lovableApiKey: 'l', fetchImpl })).toMatchObject({ sent: false, reason: 'template_inactive' });
+    expect(posts).toEqual([]);
+  });
+});

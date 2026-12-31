@@ -23,7 +23,8 @@ import { fmtLaunchDate } from '../_shared/launch.ts';
 import { savedCardExpiry } from '../_shared/card-expiry.ts';
 import { messageIdentity } from '../_shared/message-identity.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
-import { gateMarketingRow, loadFlags, runExpansion } from '../_shared/member-expansion-run.ts';
+import { isExpansionTemplate } from '../_shared/member-expansion.ts';
+import { expansionMail, gateMarketingRow, loadFlags, runExpansion } from '../_shared/member-expansion-run.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -259,6 +260,18 @@ Deno.serve(withCronCompletion(async (req) => {
       continue;
     }
 
+    // Member expansion emails are designed in Brevo. No matching design = the row fails; a plain email never stands in.
+    let designed: { templateId: number; params: Record<string, unknown> } | null = null;
+    if (row.channel === 'email' && isExpansionTemplate(row.template_key)) {
+      const mail = await expansionMail(admin, row, contact).catch((e: Error) => ({ error: `expansion email: ${e?.message}` }));
+      if ('error' in mail) {
+        await admin.from('message_queue').update({ status: 'failed', error: mail.error.slice(0, 300) }).eq('id', row.id);
+        results.failed++;
+        continue;
+      }
+      designed = mail;
+    }
+
     let sendOk = false;
     let providerId: string | null = null;
     let sendError: string | null = null;
@@ -270,17 +283,16 @@ Deno.serve(withCronCompletion(async (req) => {
       else sendError = r.error ?? 'sms failed';
     } else {
       try {
-        const { html } = renderLifecycleEmail({
+        const html = designed ? '' : renderLifecycleEmail({
           rawBody: useEs ? tpl.body_es : tpl.body_en,
           rawSubject: useEs ? (tpl.subject_es ?? tpl.subject_en ?? '') : (tpl.subject_en ?? ''),
           tokens: { first: contact.first_name ?? '', ...(row.tokens ?? {}) }, templateKey: row.template_key, lang: useEs ? 'es' : 'en',
           footerHtml: row.marketing ? CAN_SPAM_FOOTER.replace('{unsubscribe_link}', `${SUPABASE_URL}/functions/v1/lifecycle-unsubscribe?c=${contact.id}`) : '',
-        });
+        }).html;
         const r = await sendBrevoEmail({
           to: { email: contact.email, name: [contact.first_name, contact.last_name].filter(Boolean).join(' ') || undefined },
           marketing: row.marketing,
-          subject: subject || 'Tidy',
-          htmlContent: html,
+          ...(designed ?? { subject: subject || 'Tidy', htmlContent: html }),
           label: `lifecycle:${row.template_key}`,
           idempotencyKey: messageIdentity('lifecycle', row.id, row.template_key),
         });
