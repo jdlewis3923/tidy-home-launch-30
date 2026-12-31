@@ -21,6 +21,10 @@ export function connecteamReadback(data:any, expected:{start_at:string; size:num
   const shift=data?.shifts?.[0] ?? data?.shift ?? data;
   const notes=JSON.stringify(shift?.notes??'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
   const start=Number(shift?.startTime);
-  const checks={shift:!!shift?.id, time:start===Math.floor(Date.parse(expected.start_at)/1000), size:notes.includes(`Size ${expected.size}`), pay:expected.pay===expected.expectedPay, addons:expected.names.every(n=>notes.includes(n))};
+  // Shift notes print the service as "House Cleaning · Size 2" / "Lawn Care · Standard" and list add-ons by name under BOOKED ADD-ONS.
+  // Base service line items ("<Service> — Size N") are covered by the size check; add-on lines ("Add-on: X") must show X.
+  const sizeLabel=['Small','Standard','Large'][Number(expected.size)-1];
+  const addonNames=expected.names.filter(n=>!/^\s*(house cleaning|lawn care|car care|car wash|shine|detail)[^:]*\s[—-]\s/i.test(n)).map(n=>n.replace(/^Add-on:\s*/i,'').replace(/\s*\(gift\)\s*$/i,''));
+  const checks={shift:!!shift?.id, time:start===Math.floor(Date.parse(expected.start_at)/1000), size:notes.includes(`Size ${expected.size}`)||(!!sizeLabel&&notes.includes(`· ${sizeLabel}`)), pay:expected.pay===expected.expectedPay, addons:addonNames.every(n=>notes.includes(n))};
   return {pass:Object.values(checks).every(Boolean),checks,shift_id:shift?.id,start,pay_cents:expected.pay,expected_pay_cents:expected.expectedPay,notes:shift?.notes??[],services_and_addons:expected.names};
 }

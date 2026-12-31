@@ -207,7 +207,21 @@ async function build() {
 
   // ---------- pipeline (open in-area leads) ----------
   const bookedPhones = new Set((resQ.data ?? []).map((r: Row) => String(r.phone ?? '').replace(/\D/g, '').slice(-10)).filter(Boolean));
-  const leadsLive = (leadsQ.data ?? []).filter((l: Row) => !l.details?.is_test);
+  // Real customer inquiries only: no tests, no Pro/contractor prospects, no QA rows, no internal numbers, one per person (owner rule Dec 31 2026).
+  const seenLead = new Set<string>();
+  const leadsLive = (leadsQ.data ?? [])
+    .slice().sort((a: Row, b: Row) => String(a.created_at).localeCompare(String(b.created_at)))
+    .filter((l: Row) => {
+      const src = String(l.source ?? '').toLowerCase();
+      if (l.details?.is_test || l.details?.pro_prospect === true || l.details?.pro_prospect === 'true') return false;
+      if (src === 'pro_outreach' || src.startsWith('qa') || src.includes('test')) return false;
+      const ph = String(l.phone ?? '').replace(/\D/g, '').slice(-10);
+      if (ph === '8554760952') return false;
+      const key = ph || String(l.details?.email ?? '').toLowerCase() || String(l.id);
+      if (seenLead.has(key)) return false;
+      seenLead.add(key);
+      return true;
+    });
   const pipeline: Record<WfService, number> = { cleaning: 0, lawn: 0, car: 0 };
   for (const l of leadsLive) {
     const st = String(l.details?.pipeline?.status ?? 'new');

@@ -10,6 +10,12 @@ describe('isolated acceptance queue',()=>{
   const data={shifts:[{id:'test-shift',startTime:Date.parse(expected.start_at)/1000,notes:[{html:'House Cleaning — Size 2; Oven &amp; Fridge'}]}]};
   it('verifies time, size, $76 pay and the booked addon',()=>expect(connecteamReadback(data,expected).pass).toBe(true));
   it('refuses missing addon notes',()=>expect(connecteamReadback(data,{...expected,names:['Deep Clean']}).pass).toBe(false));
+  it('matches the live shift-note format (service line items covered by size, lawn size names, add-on names)',()=>{
+    const live={shifts:[{id:'s',startTime:Date.parse(expected.start_at)/1000,notes:[{html:'<p>Lawn Care · Standard · Every month</p><p>BOOKED ADD-ONS<br>• Leaf &amp; Debris Cleanup</p>'}]}]};
+    expect(connecteamReadback(live,{...expected,size:2,names:['Lawn Care — Size 2','Add-on: Leaf & Debris Cleanup']}).pass).toBe(true);
+    expect(connecteamReadback(live,{...expected,size:2,names:['Lawn Care — Size 2','Add-on: Bed Edge Reset']}).pass).toBe(false);
+    expect(connecteamReadback(live,{...expected,size:3,names:['Lawn Care — Size 3']}).pass).toBe(false);
+  });
   it('refuses wrong pay',()=>expect(connecteamReadback(data,{...expected,pay:5600}).pass).toBe(false));
   it('refuses wrong shift time',()=>expect(connecteamReadback(data,{...expected,start_at:'2026-12-22T14:00:00Z'}).pass).toBe(false));
   it('requires verified evidence before state.pass',()=>{
