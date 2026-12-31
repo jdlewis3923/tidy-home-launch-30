@@ -14,6 +14,7 @@ import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { salesAssistAnswer, salesAssistSummary } from '../_shared/sales-assist.ts';
+import { isProLead, salesAssistProAnswer } from '../_shared/sales-assist-pro.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const Turn = z.object({ who: z.enum(['customer', 'owner']), text: z.string().max(2000) });
@@ -34,7 +35,7 @@ async function settings(): Promise<{ enabled: boolean; live_transcription: boole
 
 async function lead(id?: string) {
   if (!id) return null;
-  const { data } = await db.from('leads').select('id, first_name, last_name, zip, lang, phone, details').eq('id', id).maybeSingle();
+  const { data } = await db.from('leads').select('id, first_name, last_name, zip, lang, phone, source, details').eq('id', id).maybeSingle();
   return (data as Record<string, unknown> | null) ?? null;
 }
 
@@ -61,8 +62,10 @@ Deno.serve(async (req) => {
   try {
     if (b.action === 'ask') {
       if (!key) return jsonResponse({ error: 'AI is not configured' }, 500);
-      const answer = await salesAssistAnswer(db, key, b.question, await lead(b.lead_id), b.history, { model: s.model, reasoning: s.reasoning });
-      await db.from('integration_logs').insert({ source: 'internal', event: 'sales-assist', status: 'success', error_message: null, detail: { action: 'ask', lead_id: b.lead_id ?? null, ms: answer.timing_ms, needs_owner: answer.needs_owner } }).then(() => {}, () => {});
+      const l = await lead(b.lead_id);
+      const pro = isProLead(l);
+      const answer = await (pro ? salesAssistProAnswer : salesAssistAnswer)(db, key, b.question, l, b.history, { model: s.model, reasoning: s.reasoning });
+      await db.from('integration_logs').insert({ source: 'internal', event: 'sales-assist', status: 'success', error_message: null, detail: { action: 'ask', mode: pro ? 'pro' : 'customer', lead_id: b.lead_id ?? null, ms: answer.timing_ms, needs_owner: answer.needs_owner } }).then(() => {}, () => {});
       return jsonResponse({ ok: true, answer });
     }
     if (b.action === 'start') {
