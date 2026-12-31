@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { followupDue, objectionTally, callbackPriority, recoveryText, isHoliday, repeatsPrior, bookingLink, openObjections, salesKpis, type SalesRow } from "../../supabase/functions/_shared/sales-rules";
+import { followupDue, objectionTally, callbackPriority, recoveryText, isHoliday, repeatsPrior, bookingLink, openObjections, salesKpis, prospectPhoneSet, isProspectPhone, type SalesRow } from "../../supabase/functions/_shared/sales-rules";
 import { lintReply } from "../../supabase/functions/_shared/reply-lint";
 
 const now = new Date("2026-12-26T15:00:00Z");
@@ -119,5 +119,15 @@ describe("opt-out keywords never count as an unanswered customer", () => {
   it("recognizes STOP-style replies, not normal questions", () => {
     for (const t of ["Stop", "STOP", " stop. ", "Unsubscribe", "baja", "Parar", "cancel"]) expect(isOptOutText(t)).toBe(true);
     for (const t of ["Stop by tomorrow?", "how much to stop the weeds", "Too much", ""]) expect(isOptOutText(t)).toBe(false);
+  });
+});
+
+describe("Pro prospects are not customers", () => {
+  it("matches prospect phones by last 10 digits and ignores customers", () => {
+    const set = prospectPhoneSet([{ phone: "+17865872425" }, { phone: null }, { phone: "123" }]);
+    expect(isProspectPhone("7865872425", set)).toBe(true);
+    expect(isProspectPhone("+1 (786) 587-2425", set)).toBe(true);
+    expect(isProspectPhone("+13055550100", set)).toBe(false);
+    expect(isProspectPhone(null, set)).toBe(false);
   });
 });

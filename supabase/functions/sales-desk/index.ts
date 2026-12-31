@@ -12,7 +12,7 @@ import { isCronAuthorized } from '../_shared/cron-auth.ts';
 import { requireServiceOrAdmin } from '../_shared/admin-auth.ts';
 import { vendorFetch } from '../_shared/http.ts';
 import { analyzeConversation, buildFollowup, scoreConversation, weeklyLearning } from '../_shared/sales-desk.ts';
-import { followupDue, isHoliday, isOptOutText, recoveryText, type SalesRow } from '../_shared/sales-rules.ts';
+import { followupDue, isHoliday, isOptOutText, isProspectPhone, prospectPhoneSet, recoveryText, type SalesRow } from '../_shared/sales-rules.ts';
 import { lintReply } from '../_shared/reply-lint.ts';
 import { PRICE_CANON } from '../_shared/support-assistant.ts';
 import { quote as engineQuote } from '../_shared/quote-engine.ts';
@@ -26,6 +26,12 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const digits = (p: string | null | undefined) => (p ?? '').replace(/\D/g, '').slice(-10);
 // deno-lint-ignore no-explicit-any
 type DB = any;
+
+/** Last-10-digit phones of Pro prospects; their texts get no customer alerts or follow-ups. */
+async function prospectPhones(db: DB): Promise<Set<string>> {
+  const { data } = await db.from('leads').select('phone').eq('details->>pro_prospect', 'true').not('phone', 'is', null).limit(1000);
+  return prospectPhoneSet(data);
+}
 
 async function settings(db: DB) {
   const { data } = await db.from('app_settings').select('value').eq('key', 'sales_desk').maybeSingle();
@@ -84,7 +90,9 @@ async function followups(db: DB, send: boolean, only?: string, force = false) {
   let q = db.from('sales_conversations').select('*').eq('booked', false).eq('channel', 'sms').lt('followups_sent', 2).gte('last_customer_at', new Date(Date.now() - 10 * 86400000).toISOString());
   if (only) q = db.from('sales_conversations').select('*').eq('conversation_id', only);
   const { data: rows } = await q.limit(50);
+  const prospects = await prospectPhones(db);
   for (const row of (rows ?? []) as (SalesRow & { conversation_id: string })[]) {
+    if (isProspectPhone(row.phone, prospects)) { if (only) out.push({ conversation_id: row.conversation_id, skip: 'pro_prospect' }); continue; }
     const [{ data: conv }, { data: contact }, { data: recent }] = await Promise.all([
       db.from('support_conversations').select('status').eq('id', row.conversation_id).maybeSingle(),
       db.from('contacts').select('sms_stopped').eq('phone', row.phone).limit(5),
@@ -181,8 +189,10 @@ async function escalations(db: DB) {
   const phones = (rows ?? []).map((r: { phone: string | null }) => r.phone).filter(Boolean) as string[];
   const { data: stopped } = phones.length ? await db.from('contacts').select('phone').in('phone', phones).eq('sms_stopped', true) : { data: [] };
   const stoppedSet = new Set((stopped ?? []).map((c: { phone: string }) => c.phone));
+  const prospects = await prospectPhones(db);
   let n = 0;
   for (const r of rows ?? []) {
+    if (isProspectPhone(r.phone, prospects)) continue;
     if (r.alerted_at && Date.parse(r.alerted_at) >= Date.parse(r.last_customer_at)) continue;
     if (['opted_out', 'declined'].includes(String(r.stage ?? '')) || stoppedSet.has(r.phone)) continue;
     const { data: lastIn } = await db.from('support_messages').select('body').eq('conversation_id', r.conversation_id).eq('direction', 'inbound').order('created_at', { ascending: false }).limit(1).maybeSingle();

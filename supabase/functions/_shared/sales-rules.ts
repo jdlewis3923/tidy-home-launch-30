@@ -200,3 +200,12 @@ export function isOptOutText(body: unknown): boolean {
   return /^\s*(stop|stopall|stop all|unsubscribe|cancel|end|quit|optout|opt out|revoke|baja|parar|alto)\s*[.!]*\s*$/i.test(String(body ?? ''));
 }
 
+
+/** Pro prospects (independent cleaning businesses Tidy texted) are never customers: match by last 10 digits. */
+export function prospectPhoneSet(leads: { phone: string | null }[] | null | undefined): Set<string> {
+  return new Set((leads ?? []).map((l) => (l.phone ?? "").replace(/\D/g, "").slice(-10)).filter((d) => d.length === 10));
+}
+export function isProspectPhone(phone: string | null | undefined, set: Set<string>): boolean {
+  const d = (phone ?? "").replace(/\D/g, "").slice(-10);
+  return d.length === 10 && set.has(d);
+}
