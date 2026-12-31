@@ -23,6 +23,7 @@ import { fmtLaunchDate } from '../_shared/launch.ts';
 import { savedCardExpiry } from '../_shared/card-expiry.ts';
 import { messageIdentity } from '../_shared/message-identity.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
+import { gateMarketingRow, loadFlags, runExpansion } from '../_shared/member-expansion-run.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -86,6 +87,8 @@ Deno.serve(withCronCompletion(async (req) => {
     const { error: planningError } = await admin.rpc('lifecycle_daily_events');
     if (!planningError) await setSetting(admin, 'lifecycle_last_planned_day', day);
     else console.error('[lifecycle-tick] daily planning failed', planningError.message);
+    // Member expansion: a no-op while app_settings.member_expansion is off.
+    await runExpansion(admin).catch((e: Error) => console.error('[lifecycle-tick] expansion planning', e?.message));
   }
   // One sales department: cancel automated sales follow-ups the Sales desk already owns, and closed founding offers.
   await admin.rpc('sales_outreach_sweep').then(() => {}, (e: Error) => console.error('[lifecycle-tick] outreach sweep', e?.message));
@@ -101,6 +104,7 @@ Deno.serve(withCronCompletion(async (req) => {
     return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: corsHeaders });
   }
 
+  const expansion = await loadFlags(admin);
   const results = { sent: 0, dry_run: 0, failed: 0, retried: 0, skipped_consent: 0, tasks: 0 };
 
   for (const row of due ?? []) {
@@ -172,6 +176,13 @@ Deno.serve(withCronCompletion(async (req) => {
         results.dry_run++;
       }
       continue;
+    }
+
+    // Member expansion: re-check stop rules, promotional-text consent and the 7-day spacing right before sending.
+    if (row.marketing) {
+      const gate = await gateMarketingRow(admin, row, contact, expansion).catch((e: Error) => { console.error('[lifecycle-tick] expansion gate', e?.message); return String(row.template_key).startsWith('expansion_') ? { cancel: 'expansion check failed' } : null; });
+      if (gate && 'cancel' in gate) { await admin.from('message_queue').update({ status: 'cancelled', error: gate.cancel }).eq('id', row.id); continue; }
+      if (gate) { await admin.from('message_queue').update({ status: 'queued', send_at: gate.defer }).eq('id', row.id); continue; }
     }
 
     // Consent gates.

@@ -14,6 +14,7 @@ import { JOURNEY_REFERRAL } from './referral-email-share.ts';
 // Texts are parked in sms_outbox (quiet hours + release worker), never sent inline.
 // deno-lint-ignore-file no-explicit-any
 import { ratingEmail } from './rating-email.ts';
+import { firstVisitThanks } from './member-expansion-run.ts';
 import { queueSms, isWindowOpen, nextOpenWindow } from './sms-window.ts';
 import { preferenceAllows } from './sms-policy.ts';
 import { sendBrevoEmail } from './brevo-send.ts';
@@ -106,7 +107,10 @@ export async function afterVisitComplete(admin: any, visit: Visit, now = new Dat
     } else out.post_visit_sms = 'no_phone_or_opted_out';
 
     // 2. "How was your visit" email: five tappable stars, one tap records the rating.
-    if (email) {
+    // The first completed visit gets the thank-you instead, once its switch is on. Never both.
+    const thanks = email ? await firstVisitThanks(admin, visit) : null;
+    if (thanks) out.post_visit_email = thanks.sent ? 'first_visit_thanks' : thanks.reason;
+    else if (email) {
       const mail = ratingEmail({ first: (profile?.first_name ?? '').trim(), token: visit.rate_token ?? '', lang: String(profile?.language ?? '').trim() === 'es' ? 'es' : 'en', service: visit.service_type, referralCode: profile?.referral_code });
       const r = await sendBrevoEmail({ to: email, marketing: false, subject: mail.subject, htmlContent: mail.html, tags: ['post-visit'], label: 'post-visit', idempotencyKey: `post-visit-email:${visit.id}` });
       out.post_visit_email = r.sent ? 'sent' : r.reason;

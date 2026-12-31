@@ -14,6 +14,7 @@ import { sendBrevoEmail } from './brevo-send.ts';
 import { tidyEmailShell, emailButton, TIDY_SITE } from './email-brand.ts';
 import { eveningET, toE164 } from './member-followups.ts';
 import { asksForVisit, promoAllowed, addonTextAllowed, pickAddon, type GrowthAsk, type PromoChannel } from './growth-rules.ts';
+import { journeySpacingHolds } from './member-expansion-run.ts';
 import { tappedGoogle } from './review-request.ts';
 import { BILLED_MONTHLY, SHINE_MONTHLY } from './pricing-canon.ts';
 
@@ -87,6 +88,7 @@ async function send(admin: any, ctx: any, d: { user_id: string; kind: GrowthAsk 
   const out: Decision = { user_id: d.user_id, kind: d.kind, seq: d.seq };
   if (d.kind === 'referral') return { ...out, skipped: 'retired: third-visit lifecycle referral owns the ask' };
   if (ctx.asks.some((a: any) => a.kind === d.kind && a.seq === d.seq)) return { ...out, skipped: 'already_asked' };
+  if (d.emailToo && await journeySpacingHolds(admin, d.user_id, now)) return { ...out, skipped: 'marketing_spacing' };
   const es = String(ctx.profile?.language ?? '').trim() === 'es';
   const first = (ctx.profile?.first_name ?? '').trim();
   const phone = ctx.profile && !ctx.profile.sms_opt_out && preferenceAllows(ctx.profile.sms_preference, 'addon_attach').allow ? toE164(ctx.profile.phone) : null;

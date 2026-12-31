@@ -21,6 +21,7 @@ import { readEnv, readOptionalEnv, missingEnvError } from '../_shared/handlerEnv
 import { EMAIL, emailKeyForId, missingRequiredParams } from '../_shared/emailTemplates.ts';
 import { vendorFetch } from '../_shared/http.ts';
 import { e164Phone } from '../_shared/customer-confirmation.ts';
+import { firstVisitThanks } from '../_shared/member-expansion-run.ts';
 import { customerTransactionPurpose } from '../_shared/notification-routing.ts';
 import { customerEventEmailKey, deliverEmailOnce, restEmailDeliveryStore } from '../_shared/transactional-email-delivery.ts';
 
@@ -336,6 +337,11 @@ Deno.serve(async (req) => {
       event: event_name,
       payload: { user_id, lang, payload },
       fn: async () => {
+        if (event_name === 'visit_complete' && user_id) {
+          // Off by default: returns null, and template 42 goes out exactly as before.
+          const thanks = await firstVisitThanks(createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } }), { user_id });
+          if (thanks) return { ok: thanks.sent, emailed: thanks.sent, template: 'first_visit_thanks', ...(thanks.reason ? { error: thanks.reason } : {}) };
+        }
         const zapUrl = readOptionalEnv(`ZAP_${event_name.toUpperCase()}_URL`);
         if (!zapUrl) {
           // No Zap for this event. Rather than dying quietly, send the email

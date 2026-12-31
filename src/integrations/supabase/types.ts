@@ -6792,6 +6792,66 @@ export type Database = {
         }
         Relationships: []
       }
+      member_expansion_log: {
+        Row: {
+          channel: string
+          clicked_at: string | null
+          clicks: number
+          converted_at: string | null
+          created_at: string
+          event_id: string | null
+          id: string
+          monthly_before_cents: number | null
+          offered_price_cents: number | null
+          offered_service: string | null
+          replied_at: string | null
+          services_before: string[]
+          step: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          clicked_at?: string | null
+          clicks?: number
+          converted_at?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          monthly_before_cents?: number | null
+          offered_price_cents?: number | null
+          offered_service?: string | null
+          replied_at?: string | null
+          services_before?: string[]
+          step: string
+          user_id: string
+        }
+        Update: {
+          channel?: string
+          clicked_at?: string | null
+          clicks?: number
+          converted_at?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          monthly_before_cents?: number | null
+          offered_price_cents?: number | null
+          offered_service?: string | null
+          replied_at?: string | null
+          services_before?: string[]
+          step?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_expansion_log_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "lifecycle_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       member_guide_acceptances: {
         Row: {
           accepted_at: string
@@ -15306,6 +15366,10 @@ export type Database = {
       }
       match_applicant_by_phone: { Args: { _phone: string }; Returns: string }
       member_checkin_send_time: { Args: { _at: string }; Returns: string }
+      member_expansion_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       member_guide_accepted: { Args: { _user: string }; Returns: boolean }
       member_move_policy: {
         Args: { _start: string; _target: string }
