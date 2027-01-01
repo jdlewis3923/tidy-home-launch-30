@@ -36,7 +36,6 @@ import proClean from "@/assets/founding-below/pro-clean.webp";
 import proLawn from "@/assets/founding-below/pro-lawn.webp";
 import proCar from "@/assets/founding-below/pro-car.webp";
 import kitchen from "@/assets/member-center/mc-kitchen.webp";
-import living from "@/assets/home-cards/card-cleaning-living.webp";
 import miamiHome from "@/assets/hero-miami-home.jpg";
 import carDetail from "@/assets/brand/car-detail-card-800.webp.asset.json";
 import weedImg from "@/assets/founding-addons/weed_removal.jpg";
@@ -141,15 +140,20 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
   const handleNavCta = () => {
     pushEvent("cta_click", { cta_id: `lp_${config.serviceSlug}_nav`, cta_text: config.ctaPrimaryLabel ?? "Book my Tidy", service: svc });
     track("book_cta_click", { service: config.serviceSlug, location: "hero" });
-    if (onPriorityList) onPriorityList(); else if (popupMode) openPopup(); else window.location.href = cta("nav").to;
+    if (onPriorityList) onPriorityList(); else if (!carLater) document.getElementById("sv-plans")?.scrollIntoView({ behavior: "smooth", block: "start" }); else if (popupMode) openPopup(); else window.location.href = cta("nav").to;
   };
   const ctaLabel = carLater ? L("Join the priority list", "Únete a la lista prioritaria") : L("See my price", "Ver mi precio");
-  const Cta = ({ where, extra, className = "" }: { where: string; extra?: Record<string, string>; className?: string }) => { const c = cta(where, extra); return <Link to={c.to} onClick={c.onClick} className={`sv-btn ${className}`}>{ctaLabel}<ArrowRight aria-hidden="true" /></Link>; };
+  const bookLabel = carLater ? ctaLabel : L("Continue to booking", "Continuar a la reserva");
+  const Cta = ({ where, extra, className = "", label: lbl }: { where: string; extra?: Record<string, string>; className?: string; label?: string }) => { const c = cta(where, extra); return <Link to={c.to} onClick={c.onClick} className={`sv-btn ${className}`}>{lbl ?? ctaLabel}<ArrowRight aria-hidden="true" /></Link>; };
 
   // ── Plan state (real canon prices only) ──
-  const [cad, setCad] = useState<CanonCadence>("monthly");
+  const [cad, setCadRaw] = useState<CanonCadence>("monthly");
+  const started = useRef(false);
+  const quoteStart = (what: string) => { if (started.current) return; started.current = true; pushEvent("quote_start", { service: svc, field: what, lang }); };
+  const setCad = (c: CanonCadence) => { quoteStart("frequency"); setCadRaw(c); };
   const [yearly, setYearly] = useState(false);
-  const [size, setSize] = useState(1);
+  const [size, setSizeRaw] = useState(1);
+  const setSize = (v: number) => { quoteStart("size"); setSizeRaw(v); };
   const sizes = svc === "cleaning"
     ? CLEANING_BANDS.map(b => ({ v: b.size, name: lang === "es" ? b.name.replace("Size", "Tamaño").replace("Estate Plus", "Residencia Plus").replace("Estate", "Residencia") : b.name, range: lang === "es" ? b.range.replace("Up to", "Hasta").replace("sq ft", "pies²") : b.range }))
     : svc === "lawn" ? LAWN_BANDS.map((b, i) => ({ v: b.size, name: [L("Small", "Pequeña"), L("Standard", "Estándar"), L("Large", "Grande")][i], range: [L("Up to 3,000 sq ft", "Hasta 3,000 pies²"), L("3,000 – 7,000 sq ft", "3,000 – 7,000 pies²"), L("7,000 – 12,000 sq ft", "7,000 – 12,000 pies²")][i] }))
@@ -189,6 +193,12 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
   const [faq, setFaq] = useState<number | null>(null);
 
   const word = { cleaning: L("HOME.", "CASA."), lawn: L("LAWN.", "GRAMA."), detailing: L("CAR.", "CARRO.") }[svc];
+  // Finalized single-service ads (Jan 1 2027): the hero repeats the ad's headline, price and qualifier.
+  const eyebrowAd = { cleaning: L("House cleaning", "Limpieza de casa"), lawn: L("Lawn care", "Cuidado de la grama"), detailing: L("Mobile car care", "Cuidado de carro a domicilio") }[svc];
+  const headAd: [string, string] = { cleaning: [L("Saturday.", "Sábado."), L("Off.", "Libre.")], lawn: [L("Lawn care.", "Tu grama."), L("On schedule.", "A tiempo.")], detailing: [L("Skip the", "Olvídate del"), L("car wash.", "car wash.")] }[svc] as [string, string];
+  const supportAd = { cleaning: L("Professional recurring house cleaning. Get your weekends back.", "Limpieza profesional y recurrente de tu casa. Recupera tus fines de semana."), lawn: L("Mow. Edge. Trim. Blow. We take care of it.", "Corte. Bordes. Recorte. Soplado. Nosotros nos encargamos."), detailing: L("Two hand washes a month. Inside and out. At home.", "Dos lavados a mano al mes. Por dentro y por fuera. En tu casa.") }[svc];
+  const qualifierAd = { cleaning: L("Monthly cleaning for homes up to 1,400 sq ft. Larger homes have their own price.", "Limpieza mensual para casas de hasta 1,400 pies². Las casas más grandes tienen su propio precio."), lawn: L("Monthly lawn care for lawns up to 3,000 sq ft.", "Cuidado mensual para grama de hasta 3,000 pies²."), detailing: L("Sedan or coupe. Larger vehicles priced separately.", "Sedán o coupé. Los vehículos más grandes tienen su propio precio.") }[svc];
+  const goPrice = (where: string) => (e: React.MouseEvent) => { e.preventDefault(); pushEvent("see_price_click", { service: svc, location: where, lang }); track("book_cta_click", { service: config.serviceSlug, location: where === "hero" ? "hero" : "sticky_bar" }); document.getElementById("sv-plans")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const label = { cleaning: L("Home cleaning", "Limpieza del hogar"), lawn: L("Lawn care", "Cuidado de la grama"), detailing: L("Car care", "Cuidado del carro") }[svc];
   const blurb = { cleaning: L("Professional house cleaning.", "Limpieza profesional del hogar."), lawn: L("Mow, edge, trim and blow.", "Corte, bordes, recorte y soplado."), detailing: L("Shine Wash. 2 maintenance hand washes a month, inside and out.", "Lavado Shine. 2 lavados a mano al mes, por dentro y por fuera.") }[svc];
   const from = svc === "cleaning" ? CLEANING_MONTHLY[1].monthly : svc === "lawn" ? BILLED_MONTHLY.lawn[1].monthly : SHINE_MONTHLY[1];
@@ -197,21 +207,34 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
   const videoLines: [string, string, string?] = svc === "cleaning" ? [L("A clean", "Un hogar"), L("home.", "limpio."), L("A clear mind.", "Una mente clara.")] : svc === "lawn" ? [L("It's all in", "Todo está en"), L("the edge.", "los bordes.")] : [L("That new", "Esa sensación"), L("car feel.", "de carro nuevo.")];
   const thing = { cleaning: L("home", "hogar"), lawn: L("lawn", "grama"), detailing: L("car", "carro") }[svc];
 
-  const trust = <section className="sv-card sv-trust" data-tm-icon aria-label={L("Why Tidy", "Por qué Tidy")}>
-    <div><ShieldCheck aria-hidden="true" /><b>Tidy Pros</b><small>{L("Trained and insured.", "Entrenados y asegurados.")}</small></div>
-    <div><Camera aria-hidden="true" /><b>{L("Photo reports", "Reportes con fotos")}</b><small>{L(`See your ${thing} after each visit.`, `Mira tu ${thing} después de cada visita.`)}</small></div>
-    <div><CheckSquare aria-hidden="true" /><b>{L("Background checked", "Antecedentes verificados")}</b><small>{L("Every Pro, always.", "Cada Pro, siempre.")}</small></div>
+  const [showSticky, setShowSticky] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const seen = new Map<Element, boolean>();
+    const targets = [document.querySelector("[data-sv-cta]"), document.getElementById("sv-plans"), document.querySelector(".sv-final")].filter(Boolean) as Element[];
+    const plansEl = document.getElementById("sv-plans");
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => seen.set(e.target, e.isIntersecting));
+      setShowSticky(window.scrollY > 300 && ![...seen.values()].some(Boolean));
+      // The chat bubble steps aside while the price calculator is on screen, so it never covers an option or the booking button.
+      if (plansEl) { if (seen.get(plansEl)) document.documentElement.setAttribute("data-sv-plans", ""); else document.documentElement.removeAttribute("data-sv-plans"); }
+    }, { threshold: 0 });
+    targets.forEach(t => io.observe(t));
+    const onScroll = () => setShowSticky(window.scrollY > 300 && ![...seen.values()].some(Boolean));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); document.documentElement.removeAttribute("data-sv-plans"); };
+  }, []);
+  const trust = <section className="sv-card sv-trust" data-tm-icon aria-label={L("Booking and guarantee", "Reserva y garantía")}>
+    <div><CheckSquare aria-hidden="true" /><b>{L("$0 today", "$0 hoy")}</b><small>{L("No card to book.", "Sin tarjeta para reservar.")}</small></div>
+    <div><Calendar aria-hidden="true" /><b>{L("Pay after", "Pagas después")}</b><small>{L("Charged only after your first visit.", "Se cobra solo después de tu primera visita.")}</small></div>
+    <div><ShieldCheck aria-hidden="true" /><b>{L("48-hour fix", "Arreglo 48 h")}</b><small>{L("Not right? We come back. Free.", "¿Algo no quedó bien? Volvemos gratis.")}</small></div>
   </section>;
 
-  const plans = <section className="sv-card sv-plans" ref={pricingRef as never} aria-labelledby="sv-plan-h" data-testid="service-plans">
+  const plans = <section className="sv-card sv-plans" id="sv-plans" ref={pricingRef as never} aria-labelledby="sv-plan-h" data-testid="service-plans">
     <h2 id="sv-plan-h">{L("Pick your plan.", "Elige tu plan.")}</h2>
     <p className="sv-sub">{svc === "detailing" ? L("Shine Wash. 2 maintenance hand washes a month.", "Lavado Shine. 2 lavados a mano al mes.") : svc === "cleaning" ? L("Choose how often we clean your home.", "Elige cada cuánto limpiamos tu hogar.") : L("Choose how often we care for your lawn.", "Elige cada cuánto cuidamos tu grama.")}</p>
     {svc !== "detailing" && <div className="sv-cads" role="radiogroup" aria-label={L("Frequency", "Frecuencia")}>
       {cadences.map(c => <button key={c.c} type="button" role="radio" aria-checked={cad === c.c} className={`sv-opt sv-cad${cad === c.c ? " is-selected" : ""}`} onClick={() => setCad(c.c)}><b>{c.name}</b><small>{c.sub}</small>{cad === c.c && <span className="sv-tick" aria-hidden="true"><Check /></span>}</button>)}
-    </div>}
-    {svc === "cleaning" && <div className="sv-term" role="radiogroup" aria-label={L("Billing", "Facturación")}>
-      <button type="button" role="radio" aria-checked={!yearly} className={!yearly ? "on" : ""} onClick={() => setYearly(false)}>{L("Monthly", "Mensual")}</button>
-      <button type="button" role="radio" aria-checked={yearly} className={yearly ? "on" : ""} onClick={() => setYearly(true)}><b>{L("Yearly", "Anual")}</b> {L("(Save 10%)", "(Ahorra 10%)")}</button>
     </div>}
     {svc !== "detailing" ? <>
       <h3 className="sv-h3">{svc === "cleaning" ? L("How big is your home?", "¿Qué tan grande es tu hogar?") : L("How big is your lawn?", "¿Qué tan grande es tu grama?")}</h3>
@@ -225,7 +248,14 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
       </div>
       {svc === "cleaning"
         ? <p className="sv-quote-row">{L("Above 7,000 sq ft?", "¿Más de 7,000 pies²?")} <Link {...cta("plan_walkthrough")} className="sv-link">{L("Walkthrough quote", "Cotización con visita")} <ArrowRight aria-hidden="true" /></Link></p>
-        : <Link {...cta("plan_custom", { service: "lawn", size: "custom" })} className="sv-quote-card"><Sprout aria-hidden="true" /><span><b>{L("Above 12,000 sq ft?", "¿Más de 12,000 pies²?")}</b><small>{L("Get a custom quote for your lawn.", "Pide una cotización para tu grama.")}</small></span><ChevronRight aria-hidden="true" /></Link>}
+        : <><p className="sv-quote-row">{L("Not sure about your lawn size? Pick the closest one. We measure your lawn from aerial imagery before any charge, and a size change needs your OK.", "¿No sabes el tamaño de tu grama? Elige el más cercano. Medimos tu grama con imágenes aéreas antes de cualquier cobro, y un cambio de tamaño necesita tu aprobación.")}</p><Link {...cta("plan_custom", { service: "lawn", size: "custom" })} className="sv-quote-card"><Sprout aria-hidden="true" /><span><b>{L("Above 12,000 sq ft?", "¿Más de 12,000 pies²?")}</b><small>{L("Get a custom quote for your lawn.", "Pide una cotización para tu grama.")}</small></span><ChevronRight aria-hidden="true" /></Link></>}
+      {svc === "cleaning" && <>
+        <p className="sv-term-h">{L("Prefer to prepay the year? Save 10%.", "¿Prefieres pagar el año por adelantado? Ahorra 10%.")}</p>
+        <div className="sv-term" role="radiogroup" aria-label={L("Billing", "Facturación")}>
+          <button type="button" role="radio" aria-checked={!yearly} className={!yearly ? "on" : ""} onClick={() => setYearly(false)}>{L("Monthly", "Mensual")}</button>
+          <button type="button" role="radio" aria-checked={yearly} className={yearly ? "on" : ""} onClick={() => setYearly(true)}><b>{L("Yearly", "Anual")}</b> {L("(Save 10%)", "(Ahorra 10%)")}</button>
+        </div>
+      </>}
       {yearly && <p className="sv-fine">{L("Prepaid Year: one payment for 12 months of cleaning-only plans. You choose it at checkout.", "Año prepagado: un solo pago por 12 meses en planes solo de limpieza. Lo eliges al pagar.")}</p>}
     </> : <div className="sv-cars" role="radiogroup" aria-label={L("Vehicle", "Vehículo")}>
       {sizes.map(o => <button key={o.v} type="button" role="radio" aria-checked={size === o.v} className={`sv-opt sv-carc${size === o.v ? " is-selected" : ""}`} onClick={() => setSize(o.v)}>
@@ -233,7 +263,9 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
         <small>{L("From", "Desde")}</small><span className="sv-carp" data-tm-price>{money(priceFor(o.v))}<em>{L("/mo", "/mes")}</em></span>
       </button>)}
     </div>}
-    <Cta where={`plan_${svc === "detailing" ? "vehicle" : cad}`} extra={planExtra} className="sv-wide" />
+    <p className="sv-chosen" aria-live="polite">{L("Your price", "Tu precio")}: <b>{money(priceFor(size))}{per}</b></p>
+    <Cta where={`plan_${svc === "detailing" ? "vehicle" : cad}`} extra={planExtra} className="sv-wide" label={bookLabel} />
+    {!carLater && <p className="sv-fine">{L("$0 today. No card. Your card is confirmed 48 hours before your first visit and charged only after it.", "$0 hoy. Sin tarjeta. Tu tarjeta se confirma 48 horas antes de tu primera visita y se cobra solo después.")}</p>}
     {apprLive && !carLater && <AppreciationServiceLine lang={lang === "es" ? "es" : "en"} variant={svc === "cleaning" ? "line" : svc === "lawn" ? "aqua" : "navy"} />}
     {svc === "detailing" && <p className="sv-fine">{L("Oversized vehicles are quoted individually.", "Los vehículos de mayor tamaño se cotizan aparte.")}</p>}
   </section>;
@@ -251,16 +283,6 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
     </div>}
   </section>;
 
-  const bundle = <Link to={`/bundle${q}`} className={`sv-bundle sv-bundle-${svc}`} data-testid="service-bundle" onClick={() => pushEvent("cta_click", { cta_id: `lp_${config.serviceSlug}_bundle`, cta_text: "Bundle" })}>
-    {svc === "lawn" ? <House aria-hidden="true" className="sv-bundle-ic" /> : <Gift aria-hidden="true" className="sv-bundle-ic" />}
-    <span>
-      {svc === "cleaning" && <small>{L("Bundle with lawn.", "Combina con grama.")}</small>}
-      <b>{svc === "lawn" ? L("Add Home.", "Agrega Casa.") : svc === "detailing" ? <>{L("Bundle with Home.", "Combina con Casa.")}<br />{L("Two services. One free extra.", "Dos servicios. Un extra gratis.")}</> : <>{L("Two services.", "Dos servicios.")}<br />{L("One free extra.", "Un extra gratis.")}</>}</b>
-      {svc === "cleaning" && <em>{L("One eligible premium add-on each month.", "Un complemento premium elegible cada mes.")}</em>}
-      {svc === "lawn" && <em>{L("Get one free premium extra every month with 2 eligible services.", "Recibe un extra premium gratis cada mes con 2 servicios elegibles.")}</em>}
-    </span>
-    {svc === "cleaning" ? <Star4 /> : svc === "detailing" ? <ArrowRight aria-hidden="true" className="sv-bundle-go" /> : null}
-  </Link>;
 
   const zips = (heading?: string) => <div className="sv-zips">{heading && <p className="sv-zips-h">{heading}</p>}<div>{ZIPS.map(([z, n]) => { const c = cta("zip", { zip: z }); return <Link key={z} to={c.to} onClick={c.onClick} className="sv-zip"><MapPin aria-hidden="true" /><b>{z}</b><small>{n}</small></Link>; })}</div></div>;
 
@@ -281,7 +303,7 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
     <Star4 />
     <h2 id="sv-final-h" data-tm-lines><span className="tm-l" data-tm-line><span className="tm-in">{L(`Your ${thing}.`, `Tu ${thing}.`)}</span></span><br /><span className="tm-l" data-tm-line><span className="tm-in sv-sky">{L("Handled.", "En buenas manos.")}</span></span></h2>
     {svc === "cleaning" && <p>{L("Professional cleaning. A consistently clean home, without the hassle.", "Limpieza profesional. Un hogar siempre limpio, sin complicaciones.")}</p>}
-    <Cta where="final" className="sv-wide" />
+    {carLater ? <Cta where="final" className="sv-wide" /> : <a href="#sv-plans" onClick={goPrice("final")} className="sv-btn sv-wide">{L("See my price", "Ver mi precio")}<ArrowRight aria-hidden="true" /></a>}
     {!carLater && <p className="sv-final-fine">{L("$0 today. No card.", "$0 hoy. Sin tarjeta.")}</p>}
   </section>;
 
@@ -296,24 +318,36 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
   return <div className={`art sv sv-${svc}`} data-testid="service-v2">
     <SeoHead {...config.seo} title={t(config.seo.title)} description={t(config.seo.description)} ogImage={config.ogImage ?? config.heroImage} faqs={faqs} breadcrumb={[{ name: "Home", url: "https://jointidy.co/" }, { name: t(config.eyebrow), url: config.seo.canonical }]} />
     <Navbar onOpenPopup={handleNavCta} ctaLabel={onPriorityList ? config.ctaPrimaryLabel : undefined} />
-    <StickyBookBar label={t(config.stickyLabel)} surface={`lp_${config.serviceSlug}`} service={svc} ctaLabel={config.ctaPrimaryLabel} />
+    {carLater ? <StickyBookBar label={t(config.stickyLabel)} surface={`lp_${config.serviceSlug}`} service={svc} ctaLabel={config.ctaPrimaryLabel} /> : <div className={`sv-sticky${showSticky ? " on" : ""}`} data-bottom-bar={showSticky ? "" : undefined} aria-hidden={!showSticky}><span><b>{eyebrowAd}</b><small>{L("From", "Desde")} {money(from)}{L("/mo", "/mes")}</small></span><a href="#sv-plans" tabIndex={showSticky ? 0 : -1} onClick={goPrice("sticky")} className="sv-btn">{L("See my price", "Ver mi precio")}</a></div>}
     <main className="sv-main">
       {/* 1 Hero card: the CTA and starting price are part of first paint */}
       <section className="sv-hero" data-testid="service-hero">
         <h1 className="sr-only">{t(config.h1)}</h1>
         <div className="sv-hero-copy">
-          <p className="sv-eyebrow">{label}</p>
-          <p className="sv-word" aria-hidden="true">{word}</p>
-          <p className="sv-blurb">{blurb}</p>
+          <p className="sv-eyebrow">{eyebrowAd}</p>
+          <p className="sv-head" aria-hidden="true">{headAd[0]}<br /><span className="sv-sky">{headAd[1]}</span></p>
+          <p className="sv-blurb">{supportAd}</p>
           {carLater ? <p className="sv-price-later">{L(`From $${from}/mo`, `Desde $${from}/mes`)}</p> : <p className="sv-price"><small>{L("From", "Desde")}</small><b>${from}</b><span>{L("/mo", "/mes")}</span></p>}
+          <p className="sv-qual">{qualifierAd}</p>
         </div>
         <img className="sv-cutout" src={art} alt="" width={380} height={260} fetchPriority="high" decoding="async" />
         <Star4 className="sv-hero-star" />
-        <div className="sv-hero-cta"><Cta where="hero" className="sv-wide" />{!carLater && <p>{L("$0 today. No card.", "$0 hoy. Sin tarjeta.")}</p>}</div>
+        <div className="sv-hero-cta" data-sv-cta>{carLater ? <Cta where="hero" className="sv-wide" /> : <a href="#sv-plans" onClick={goPrice("hero")} className="sv-btn sv-wide">{L("See my price", "Ver mi precio")}<ArrowRight aria-hidden="true" /></a>}{!carLater && <p>{L("$0 today. No card.", "$0 hoy. Sin tarjeta.")}</p>}</div>
       </section>
       {trust}
 
-      {/* 2 Video + what every visit covers */}
+      {/* 3 Price calculator: every See my price lands here */}
+      <div className="sv-pair sv-pair-plans">{plans}</div>
+
+      {/* 4 How booking, availability and billing work */}
+      <div className="sv-pair sv-pair-steps">
+        <div className="sv-stack">
+          {steps}
+            {svc === "detailing" && waterNotice && <section className="sv-water" aria-label={L("Water and power", "Agua y electricidad")}><Droplets aria-hidden="true" /><span><b>{L("Water and power.", "Agua y electricidad.")}</b><small>{txt(waterNotice, lang)}</small></span></section>}
+        </div>
+      </div>
+
+      {/* 5 What's included (service footage + live scope) */}
       <div className="sv-pair sv-pair-a">
         <VideoCard svc={svc} lines={videoLines} lang={lang} />
         <section className="sv-card sv-every" aria-labelledby="sv-every-h">
@@ -334,11 +368,15 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
         </section>
       </div>
 
-      {/* 3 Plans + extras */}
-      <div className={`sv-pair sv-pair-b sv-pair-b-${svc}`}>
-        {svc === "cleaning" && <figure className="sv-editorial-photo" data-tm-photo="finish"><img src={living} alt={L("A freshly cleaned living room", "Una sala recién limpia")} width={1080} height={608} loading="lazy" decoding="async" /></figure>}
-        {svc === "lawn" && <section className="sv-lawn-ed" aria-label={L("Lawn care", "Cuidado de la grama")}><p className="sv-eyebrow">{label}</p><p className="sv-ed-h" data-tm-lines><span className="tm-l" data-tm-line><span className="tm-in">{L("A healthier,", "Una grama más")}</span></span><br /><span className="tm-l" data-tm-line><span className="tm-in">{L("cleaner,", "sana, limpia")}</span></span><br /><span className="tm-l" data-tm-line><span className="tm-in">{L("better-looking", "y con mejor")}</span></span><br /><span className="tm-l" data-tm-line><span className="tm-in sv-blue">{L("lawn.", "aspecto.")}</span></span></p><img src={lawnArt} alt="" width={380} height={260} loading="lazy" /></section>}
-        {plans}
+
+      {/* 6 Service-specific benefits (no cross-service bundle on acquisition pages) */}
+      <div className="sv-pair sv-pair-c">{samePro}
+        {svc === "lawn" && <section className="sv-diff-lawn" aria-labelledby="sv-diff-h"><h2 id="sv-diff-h">{L("The Tidy difference.", "La diferencia Tidy.")}</h2>
+          <ul className="sv-diff-navy" data-tm-rows>{[[UserRound, L("Your regular Pro", "Tu Pro habitual")], [Camera, L("Photo reports after each visit", "Reportes con fotos después de cada visita")], [CalendarDays, UPGRADE.rows.find(r => r.key === "flexibility")!.tidy[lang]], [FileText, UPGRADE.rows.find(r => r.key === "billing")!.tidy[lang]]].map(([Icon, text], i) => { const I = Icon as typeof UserRound; return <li key={i}><I aria-hidden="true" /><b>{text as string}</b><span className="sv-ck2" aria-hidden="true"><Check /></span></li>; })}</ul></section>}
+      </div>
+
+      {/* 7 Optional extras + service area */}
+      <div className="sv-pair sv-pair-d">
         <section className="sv-card sv-extras" aria-labelledby="sv-ex-h">
           {svc === "cleaning" ? <>
             <h2 id="sv-ex-h">{L("A little more Tidy.", "Un poco más de Tidy.")} <Star4 /></h2>
@@ -357,24 +395,6 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
           </>}
           <p className="sv-fine">{L("Prices and extras subject to eligibility and availability.", "Precios y extras sujetos a elegibilidad y disponibilidad.")}</p>
         </section>
-      </div>
-
-      {/* 4 Same Pro + bundle benefit */}
-      <div className="sv-pair sv-pair-c">{samePro}{bundle}</div>
-
-      {/* 5 Difference / process + neighborhood */}
-      <div className="sv-pair sv-pair-d">
-        {svc === "cleaning" && <section className="sv-card sv-diff" aria-labelledby="sv-diff-h">
-          <h2 id="sv-diff-h">{L("The Tidy difference.", "La diferencia Tidy.")}</h2><p className="sv-sub">{L("See how Tidy compares to separate providers.", "Mira cómo se compara Tidy con proveedores separados.")}</p>
-          <div className="sv-table" role="table" aria-label={L("Tidy membership compared with separate providers", "Membresía Tidy comparada con proveedores separados")}>
-            <div className="sv-tr sv-th" role="row"><span role="columnheader"><span className="sr-only">{L("Topic", "Tema")}</span></span><span role="columnheader" className="sv-tidycol"><img src={logo} alt="Tidy" width={44} height={44} /></span><span role="columnheader">{UPGRADE.typical[lang]}</span></div>
-            {UPGRADE.rows.filter(r => ["provider", "guarantee", "accountability", "billing"].includes(r.key)).map(r => <div key={r.key} className="sv-tr" role="row" data-tm-row><span role="rowheader"><b>{r.label[lang]}</b></span><span role="cell" className="sv-tidycol"><span className="sv-ck" aria-hidden="true"><Check /></span><span className="sr-only">{r.tidy[lang]}</span></span><span role="cell" className="sv-typ">{r.typical[lang]}</span></div>)}
-          </div>
-          <p className="sv-fine">{L("Illustrative comparison. Individual provider terms vary.", "Comparación ilustrativa. Los términos de cada proveedor varían.")}</p>
-        </section>}
-        {svc === "lawn" && <section className="sv-diff-lawn" aria-labelledby="sv-diff-h"><h2 id="sv-diff-h">{L("The Tidy difference.", "La diferencia Tidy.")}</h2>
-          <ul className="sv-diff-navy" data-tm-rows>{[[UserRound, L("Your regular Pro", "Tu Pro habitual")], [Camera, L("Photo reports after each visit", "Reportes con fotos después de cada visita")], [CalendarDays, UPGRADE.rows.find(r => r.key === "flexibility")!.tidy[lang]], [FileText, UPGRADE.rows.find(r => r.key === "billing")!.tidy[lang]]].map(([Icon, text], i) => { const I = Icon as typeof UserRound; return <li key={i}><I aria-hidden="true" /><b>{text as string}</b><span className="sv-ck2" aria-hidden="true"><Check /></span></li>; })}</ul></section>}
-        {svc === "detailing" && steps}
         <section className={`sv-hood sv-hood-${svc}`} aria-labelledby="sv-hood-h">
           {svc === "cleaning" ? <><figure className="sv-miami" data-tm-photo="finish"><img src={miamiHome} alt={L("A Miami home with palm trees", "Una casa en Miami con palmeras")} width={1602} height={982} loading="lazy" /><figcaption><h2 id="sv-hood-h">{L("Miami.", "Miami.")}<br /><span>{L("We're home.", "Es nuestro hogar.")}</span></h2></figcaption></figure>{zips(L("We proudly serve your neighborhood.", "Servimos con orgullo tu vecindario."))}</>
             : svc === "lawn" ? <div className="sv-hood-sky"><h2 id="sv-hood-h">{L("Miami.", "Miami.")}<br />{L("We're home.", "Es nuestro hogar.")}</h2><svg className="sv-palm" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 118c2-30 4-52 14-78" fill="none" stroke="#4a3b2a" strokeWidth="4" strokeLinecap="round" /><path fill="#2f7d3a" d="M74 40c-14-10-34-10-48 2 16-4 30-2 48-2Zm0 0c-4-16-18-28-36-30 14 8 24 18 36 30Zm0 0c8-14 24-22 42-20-16 4-30 10-42 20Zm0 0c14-2 30 6 38 20-12-10-26-16-38-20Zm0 0c-6 12-20 20-36 22 14-6 26-14 36-22Z" /></svg>{zips()}</div>
@@ -382,14 +402,10 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
         </section>
       </div>
 
-      {/* 6 FAQ + after booking (car: water and power) */}
+      {/* 7b FAQ + 8 final CTA */}
       <div className="sv-pair sv-pair-e">
         {faqCard}
-        <div className="sv-stack">
-          {svc !== "detailing" && steps}
-          {svc === "detailing" && waterNotice && <section className="sv-water" aria-label={L("Water and power", "Agua y electricidad")}><Droplets aria-hidden="true" /><span><b>{L("Water and power.", "Agua y electricidad.")}</b><small>{txt(waterNotice, lang)}</small></span></section>}
-          {final}
-        </div>
+        <div className="sv-stack">{final}</div>
       </div>
       {footer}
     </main>
