@@ -142,5 +142,45 @@
   "caption_nextdoor": "A quick reminder for our Pinecrest, Kendall and Kendall West neighbors: Tidy's founding offer ends January 10 or earlier if your ZIP fills.\n\nYou can receive up to $50 off your first month, with $0 to book and no card required. Terms apply.\n\nSee your household's price at https://jointidy.co",
   "approved": false,
   "chatgpt_checked": "2026-12-31 12:33 ET (Plan social posts chat) APPROVED — 2 fixes applied (blue strike-through, larger fine print)"
+ },
+ {
+  "date": "2027-01-02",
+  "slot": "09:00",
+  "id": "b3-01",
+  "headline": "The grass can wait. You can't.",
+  "format": "image",
+  "image": "b3-01-the-grass-can-wait.jpg",
+  "founding_offer": false,
+  "caption_meta": "Your Saturday doesn't need to revolve around cutting the grass. Tidy handles recurring mowing, edging, trimming and blowing so you can enjoy your weekend.\n\nhttps://jointidy.co\n\n#PinecrestFL #KendallMiami #KendallWest #MiamiLawnCare",
+  "caption_nextdoor": "If cutting the grass keeps taking up part of your weekend, Tidy offers recurring lawn care for homes in Pinecrest, Kendall and Kendall West.\n\nMowing, edging, trimming and blowing are all part of the service.\n\nSee your lawn care options at https://jointidy.co",
+  "approved": false,
+  "chatgpt_checked": "2027-01-01 12:40 ET (Plan social posts chat) APPROVED (red hues in pro_lawn shifted to orange, accepted)"
+ },
+ {
+  "date": "2027-01-02",
+  "slot": "15:00",
+  "id": "b3-02",
+  "headline": "Not just a wash. Car care.",
+  "format": "reel",
+  "video": "b3-02-not-just-a-wash.mp4",
+  "image": "b3-02-not-just-a-wash_cover.jpg",
+  "founding_offer": false,
+  "caption_meta": "A clean car is about more than the outside. Discover Tidy's approach to at-home car detailing, with attention to the little things that make your car feel cared for.\n\nhttps://jointidy.co\n\n#MiamiCarCare #PinecrestFL #KendallMiami #KendallWest",
+  "caption_nextdoor": "For neighbors who would rather enjoy their weekend than spend part of it at a car wash, Tidy brings the car care concept closer to home.\n\nExplore our approach to at-home car detailing at https://jointidy.co",
+  "approved": false,
+  "chatgpt_checked": "2027-01-01 12:40 ET (Plan social posts chat) APPROVED"
+ },
+ {
+  "date": "2027-01-02",
+  "slot": "19:00",
+  "id": "b3-03",
+  "headline": "Right here. In your neighborhood.",
+  "format": "image",
+  "image": "b3-03-right-here.jpg",
+  "founding_offer": false,
+  "caption_meta": "Home care starts close to home. Tidy serves households in Pinecrest, Kendall and Kendall West, with recurring services designed around the needs of your home.\n\nCheck your ZIP at https://jointidy.co\n\n#PinecrestFL #KendallMiami #KendallWest #MiamiDade",
+  "caption_nextdoor": "A little introduction for neighbors who haven't come across Tidy yet. We're a Miami home care company serving households in Pinecrest 33156, Kendall 33183 and Kendall West 33186.\n\nYou can check your ZIP and explore our services at https://jointidy.co",
+  "approved": false,
+  "chatgpt_checked": "2027-01-01 12:40 ET (Plan social posts chat) APPROVED (1 fix: photo swapped fl01 -> fl03)"
  }
 ]
