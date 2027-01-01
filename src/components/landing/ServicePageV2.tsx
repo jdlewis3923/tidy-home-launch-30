@@ -56,6 +56,8 @@ import pCar960 from "@/assets/service-heroes/card-car-960-poster.webp";
 import pCar1600 from "@/assets/service-heroes/card-car-1600-poster.webp";
 import hClean from "@/assets/service-heroes/hero-clean-960.mp4";
 import hCleanPoster from "@/assets/service-heroes/hero-clean-960-poster.webp";
+import hLawn from "@/assets/service-heroes/hero-lawn-720.mp4";
+import hLawnPoster from "@/assets/service-heroes/hero-lawn-720-poster.webp";
 import hCar from "@/assets/service-heroes/hero-car-768.mp4";
 import hCarPoster from "@/assets/service-heroes/hero-car-768-poster.webp";
 import "@/styles/service-v2.css";
@@ -108,7 +110,7 @@ function VideoCard({ svc, lines, lang }: { svc: Svc; lines: [string, string, str
 }
 
 /** Hero service footage (below the CTA): poster paints first, the muted loop loads only once on screen, pausable. */
-const HERO_MEDIA = { cleaning: { v: hClean, p: hCleanPoster }, lawn: { v: vLawn960, p: pLawn960 }, detailing: { v: hCar, p: hCarPoster } } as const;
+const HERO_MEDIA = { cleaning: { v: hClean, p: hCleanPoster }, lawn: { v: hLawn, p: hLawnPoster }, detailing: { v: hCar, p: hCarPoster } } as const;
 function HeroMedia({ svc, lang }: { svc: Svc; lang: Lang }) {
   const m = HERO_MEDIA[svc];
   const ref = useRef<HTMLVideoElement>(null);
