@@ -173,7 +173,7 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
     if (onPriorityList) onPriorityList(); else if (!carLater) document.getElementById("sv-plans")?.scrollIntoView({ behavior: "smooth", block: "start" }); else if (popupMode) openPopup(); else window.location.href = cta("nav").to;
   };
   const ctaLabel = carLater ? L("Join the priority list", "Únete a la lista prioritaria") : L("See my price", "Ver mi precio");
-  const bookLabel = carLater ? ctaLabel : L("Continue to booking", "Continuar a la reserva");
+  const bookLabel = carLater ? ctaLabel : L("Continue to my quote", "Continuar a mi cotización");
   const Cta = ({ where, extra, className = "", label: lbl }: { where: string; extra?: Record<string, string>; className?: string; label?: string }) => { const c = cta(where, extra); return <Link to={c.to} onClick={c.onClick} className={`sv-btn ${className}`}>{lbl ?? ctaLabel}<ArrowRight aria-hidden="true" /></Link>; };
 
   // ── Plan state (real canon prices only) ──
@@ -279,10 +279,11 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
       </div>
       {svc === "cleaning"
         ? <p className="sv-quote-row">{L("Above 7,000 sq ft?", "¿Más de 7,000 pies²?")} <Link {...cta("plan_walkthrough")} className="sv-link">{L("Walkthrough quote", "Cotización con visita")} <ArrowRight aria-hidden="true" /></Link></p>
-        : <><p className="sv-quote-row">{L("Not sure about your lawn size? Pick the closest one. We measure your lawn from aerial imagery before any charge, and a size change needs your OK.", "¿No sabes el tamaño de tu grama? Elige el más cercano. Medimos tu grama con imágenes aéreas antes de cualquier cobro, y un cambio de tamaño necesita tu aprobación.")}</p><Link {...cta("plan_custom", { service: "lawn", size: "custom" })} className="sv-quote-card"><Sprout aria-hidden="true" /><span><b>{L("Above 12,000 sq ft?", "¿Más de 12,000 pies²?")}</b><small>{L("Get a custom quote for your lawn.", "Pide una cotización para tu grama.")}</small></span><ChevronRight aria-hidden="true" /></Link></>}
+        : <><p className="sv-quote-row sv-notsure">{L("Not sure about your lawn size? Pick the closest one. We measure your lawn from aerial imagery before any charge, and a size change needs your OK.", "¿No sabes el tamaño de tu grama? Elige el más cercano. Medimos tu grama con imágenes aéreas antes de cualquier cobro, y un cambio de tamaño necesita tu aprobación.")}</p><Link {...cta("plan_custom", { service: "lawn", size: "custom" })} className="sv-quote-card"><Sprout aria-hidden="true" /><span><b>{L("Above 12,000 sq ft?", "¿Más de 12,000 pies²?")}</b><small>{L("Get a custom quote for your lawn.", "Pide una cotización para tu grama.")}</small></span><ChevronRight aria-hidden="true" /></Link></>}
       {svc === "cleaning" && <>
         <p className="sv-term-h">{L("Prefer to prepay the year? Save 10%.", "¿Prefieres pagar el año por adelantado? Ahorra 10%.")}</p>
         <div className="sv-term" role="radiogroup" aria-label={L("Billing", "Facturación")}>
+          <span className="sv-term-lbl" aria-hidden="true">{L("Billing", "Facturación")}</span>
           <button type="button" role="radio" aria-checked={!yearly} className={!yearly ? "on" : ""} onClick={() => setYearly(false)}>{L("Monthly", "Mensual")}</button>
           <button type="button" role="radio" aria-checked={yearly} className={yearly ? "on" : ""} onClick={() => setYearly(true)}><b>{L("Yearly", "Anual")}</b> {L("(Save 10%)", "(Ahorra 10%)")}</button>
         </div>
@@ -296,7 +297,7 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
     </div>}
     <p className="sv-chosen" aria-live="polite">{L("Your price", "Tu precio")}: <b>{money(priceFor(size))}{per}</b></p>
     <Cta where={`plan_${svc === "detailing" ? "vehicle" : cad}`} extra={planExtra} className="sv-wide" label={bookLabel} />
-    {!carLater && <p className="sv-fine">{L("$0 today. No card. Your card is confirmed 48 hours before your first visit and charged only after it.", "$0 hoy. Sin tarjeta. Tu tarjeta se confirma 48 horas antes de tu primera visita y se cobra solo después.")}</p>}
+    {!carLater && <p className="sv-fine sv-fine-pay">{L("$0 today. No card. Your card is confirmed 48 hours before your first visit and charged only after it.", "$0 hoy. Sin tarjeta. Tu tarjeta se confirma 48 horas antes de tu primera visita y se cobra solo después.")}</p>}
     {apprLive && !carLater && <AppreciationServiceLine lang={lang === "es" ? "es" : "en"} variant={svc === "cleaning" ? "line" : svc === "lawn" ? "aqua" : "navy"} />}
     {svc === "detailing" && <p className="sv-fine">{L("Oversized vehicles are quoted individually.", "Los vehículos de mayor tamaño se cotizan aparte.")}</p>}
   </section>;
@@ -348,7 +349,7 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
 
   return <div className={`art sv sv-${svc}`} data-testid="service-v2">
     <SeoHead {...config.seo} title={t(config.seo.title)} description={t(config.seo.description)} ogImage={config.ogImage ?? config.heroImage} faqs={faqs} breadcrumb={[{ name: "Home", url: "https://jointidy.co/" }, { name: t(config.eyebrow), url: config.seo.canonical }]} />
-    <Navbar onOpenPopup={handleNavCta} ctaLabel={onPriorityList ? config.ctaPrimaryLabel : undefined} hideCta={!carLater} />
+    <Navbar onOpenPopup={handleNavCta} ctaLabel={onPriorityList ? config.ctaPrimaryLabel : undefined} hideCta={!carLater} minimal />
     {carLater ? <StickyBookBar label={t(config.stickyLabel)} surface={`lp_${config.serviceSlug}`} service={svc} ctaLabel={config.ctaPrimaryLabel} /> : <div className={`sv-sticky${showSticky ? " on" : ""}`} data-bottom-bar={showSticky ? "" : undefined} aria-hidden={!showSticky}><span><b>{eyebrowAd}</b><small>{L("From", "Desde")} {money(from)}{L("/mo", "/mes")}</small></span><a href="#sv-plans" tabIndex={showSticky ? 0 : -1} onClick={goPrice("sticky")} className="sv-btn">{L("See my price", "Ver mi precio")}</a></div>}
     <main className="sv-main">
       {/* 1 Hero card: the CTA and starting price are part of first paint */}
@@ -358,13 +359,16 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
           <p className="sv-eyebrow">{eyebrowAd}</p>
           <p className="sv-head" aria-hidden="true">{headAd[0]}<br /><span className="sv-sky">{headAd[1]}</span></p>
           <p className="sv-blurb">{supportAd}</p>
+          <p className="sv-hero-areas">Pinecrest · Kendall · Kendall West</p>
+        </div>
+        <div className="sv-hero-buy">
           <div className="sv-prow">
             <p className="sv-price"><small>{L("From", "Desde")}</small><b>${from}</b><span>{L("/mo", "/mes")}</span></p>
             <p className="sv-pfacts"><span>{factsAd[0]}</span><span>{factsAd[1]}</span></p>
           </div>
+        <div className="sv-hero-cta" data-sv-cta>{carLater ? <Cta where="hero" className="sv-wide" /> : <a href="#sv-plans" onClick={goPrice("hero")} className="sv-btn sv-wide">{L("See my price", "Ver mi precio")}<ArrowRight aria-hidden="true" /></a>}{!carLater && <p>{L("No card needed to get your quote.", "No necesitas tarjeta para ver tu precio.")}</p>}</div>
         </div>
         <Star4 className="sv-hero-star" />
-        <div className="sv-hero-cta" data-sv-cta>{carLater ? <Cta where="hero" className="sv-wide" /> : <a href="#sv-plans" onClick={goPrice("hero")} className="sv-btn sv-wide">{L("See my price", "Ver mi precio")}<ArrowRight aria-hidden="true" /></a>}{!carLater && <p>{L("No card needed to get your quote.", "No necesitas tarjeta para ver tu precio.")}</p>}</div>
         <HeroMedia svc={svc} lang={lang} />
       </section>
       {trust}

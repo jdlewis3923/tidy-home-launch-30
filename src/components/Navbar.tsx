@@ -18,6 +18,8 @@ interface NavbarProps {
   glass?: boolean;
   /** Hide the header button (service pages: the hero's own "See my price" is the one CTA). The menu keeps its button. */
   hideCta?: boolean;
+  /** Service pages (owner desktop boards, Jan 1 2027): logo, language and the menu only, on every screen size. */
+  minimal?: boolean;
 }
 
 type Copy = { en: string; es: string };
@@ -40,7 +42,7 @@ const COPY = {
   tail: { en: "call or text", es: "llama o escribe" },
 };
 
-const Navbar = ({ onOpenPopup, ctaLabel, glass, hideCta }: NavbarProps) => {
+const Navbar = ({ onOpenPopup, ctaLabel, glass, hideCta, minimal }: NavbarProps) => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { language, t } = useLanguage();
@@ -80,7 +82,7 @@ const Navbar = ({ onOpenPopup, ctaLabel, glass, hideCta }: NavbarProps) => {
 
   return (
     <>
-      <nav className={`tidy-site-nav site-nav fixed top-0 left-0 right-0 z-50 ${glass ? "is-glass" : ""} ${scrolled ? "is-scrolled" : ""} ${open ? "is-menu-open" : ""}`} data-testid="site-nav">
+      <nav className={`tidy-site-nav site-nav fixed top-0 left-0 right-0 z-50 ${glass ? "is-glass" : ""} ${scrolled ? "is-scrolled" : ""} ${open ? "is-menu-open" : ""} ${minimal ? "is-minimal" : ""}`} data-testid="site-nav">
         <div className="site-nav-inner">
           <Link to="/" aria-label="Tidy home" className="site-nav-logo"><TidyLogo size="nav" /></Link>
           <div className="site-nav-links">{items.map((item, i) => link(item, "site-nav-link", i))}</div>
