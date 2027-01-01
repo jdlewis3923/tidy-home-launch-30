@@ -54,6 +54,10 @@ import vCar960 from "@/assets/service-heroes/card-car-960.mp4";
 import vCar1600 from "@/assets/service-heroes/card-car-1600.mp4";
 import pCar960 from "@/assets/service-heroes/card-car-960-poster.webp";
 import pCar1600 from "@/assets/service-heroes/card-car-1600-poster.webp";
+import hClean from "@/assets/service-heroes/hero-clean-960.mp4";
+import hCleanPoster from "@/assets/service-heroes/hero-clean-960-poster.webp";
+import hCar from "@/assets/service-heroes/hero-car-768.mp4";
+import hCarPoster from "@/assets/service-heroes/hero-car-768-poster.webp";
 import "@/styles/service-v2.css";
 
 type Svc = "cleaning" | "lawn" | "detailing";
@@ -101,6 +105,30 @@ function VideoCard({ svc, lines, lang }: { svc: Svc; lines: [string, string, str
     </div>
     <figcaption data-tm-lines><Star4 /><span className="tm-l" data-tm-line><span className="tm-in">{lines[0]}</span></span>{lines[1] && <><br /><span className="tm-l" data-tm-line><span className="tm-in">{lines[1]}</span></span></>}{lines[2] && <><br /><span className="tm-l" data-tm-line><span className="tm-in sv-sky">{lines[2]}</span></span></>}</figcaption>
   </figure>;
+}
+
+/** Hero service footage (below the CTA): poster paints first, the muted loop loads only once on screen, pausable. */
+const HERO_MEDIA = { cleaning: { v: hClean, p: hCleanPoster }, lawn: { v: vLawn960, p: pLawn960 }, detailing: { v: hCar, p: hCarPoster } } as const;
+function HeroMedia({ svc, lang }: { svc: Svc; lang: Lang }) {
+  const m = HERO_MEDIA[svc];
+  const ref = useRef<HTMLVideoElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const still = useMemo(() => typeof window !== "undefined" && (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true), []);
+  useEffect(() => {
+    const el = wrap.current; if (!el || still || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => { const v = ref.current; if (e.isIntersecting) { setOn(true); if (v && !userPaused) void v.play().catch(() => {}); } else if (v && !v.paused) v.pause(); }, { threshold: 0.2 });
+    io.observe(el); return () => io.disconnect();
+  }, [still, userPaused]);
+  const toggle = () => { const v = ref.current; if (!v) { setOn(true); setUserPaused(false); return; } if (v.paused) { setUserPaused(false); void v.play().catch(() => {}); } else { setUserPaused(true); v.pause(); } };
+  const L = (en: string, es: string) => lang === "es" ? es : en;
+  return <div className="sv-hmedia" ref={wrap} data-testid="hero-media">
+    <img src={m.p} alt="" width={960} height={560} decoding="async" />
+    {on && <video ref={ref} src={m.v} muted playsInline loop autoPlay={!userPaused} preload="metadata" poster={m.p} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} aria-hidden="true" />}
+    <button type="button" className="sv-hplay" onClick={toggle} aria-label={playing ? L("Pause video", "Pausar video") : L("Play video", "Reproducir video")}>{playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}</button>
+  </div>;
 }
 
 function Accordion({ label, children, open: initial = false, chevron = false }: { label: string; children: ReactNode; open?: boolean; chevron?: boolean }) {
@@ -196,7 +224,8 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
   // Finalized single-service ads (Jan 1 2027): the hero repeats the ad's headline, price and qualifier.
   const eyebrowAd = { cleaning: L("House cleaning", "Limpieza de casa"), lawn: L("Lawn care", "Cuidado de la grama"), detailing: L("Mobile car care", "Cuidado de carro a domicilio") }[svc];
   const headAd: [string, string] = { cleaning: [L("Saturday.", "Sábado."), L("Off.", "Libre.")], lawn: [L("Lawn care.", "Tu grama."), L("On schedule.", "A tiempo.")], detailing: [L("Skip the", "Olvídate del"), L("car wash.", "car wash.")] }[svc] as [string, string];
-  const supportAd = { cleaning: L("Professional recurring house cleaning. Get your weekends back.", "Limpieza profesional y recurrente de tu casa. Recupera tus fines de semana."), lawn: L("Mow. Edge. Trim. Blow. We take care of it.", "Corte. Bordes. Recorte. Soplado. Nosotros nos encargamos."), detailing: L("Two hand washes a month. Inside and out. At home.", "Dos lavados a mano al mes. Por dentro y por fuera. En tu casa.") }[svc];
+  const supportAd = { cleaning: L("Professional recurring house cleaning that gives you your weekend back.", "Limpieza profesional y recurrente que te devuelve tu fin de semana."), lawn: L("Mow, edge, trim and blow. A great-looking lawn without the yard work.", "Corte, bordes, recorte y soplado. Una grama que luce espectacular, sin que tú trabajes."), detailing: L("Two hand washes a month, inside and out. We come to you.", "Dos lavados a mano al mes, por dentro y por fuera. Vamos a ti.") }[svc];
+  const factsAd: [string, string] = { cleaning: [L("1 visit per month", "1 visita al mes"), L("Up to 1,400 sq ft", "Hasta 1,400 pies²")], lawn: [L("1 visit per month", "1 visita al mes"), L("Up to 3,000 sq ft of grass", "Hasta 3,000 pies² de grama")], detailing: [L("Sedan / coupe", "Sedán / coupé"), L("2 visits per month", "2 visitas al mes")] }[svc] as [string, string];
   const qualifierAd = { cleaning: L("Monthly cleaning for homes up to 1,400 sq ft. Larger homes have their own price.", "Limpieza mensual para casas de hasta 1,400 pies². Las casas más grandes tienen su propio precio."), lawn: L("Monthly lawn care for lawns up to 3,000 sq ft.", "Cuidado mensual para grama de hasta 3,000 pies²."), detailing: L("Sedan or coupe. Larger vehicles priced separately.", "Sedán o coupé. Los vehículos más grandes tienen su propio precio.") }[svc];
   const goPrice = (where: string) => (e: React.MouseEvent) => { e.preventDefault(); pushEvent("see_price_click", { service: svc, location: where, lang }); track("book_cta_click", { service: config.serviceSlug, location: where === "hero" ? "hero" : "sticky_bar" }); document.getElementById("sv-plans")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const label = { cleaning: L("Home cleaning", "Limpieza del hogar"), lawn: L("Lawn care", "Cuidado de la grama"), detailing: L("Car care", "Cuidado del carro") }[svc];
@@ -224,11 +253,11 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); document.documentElement.removeAttribute("data-sv-plans"); };
   }, []);
-  const trust = <section className="sv-card sv-trust" data-tm-icon aria-label={L("Booking and guarantee", "Reserva y garantía")}>
-    <div><CheckSquare aria-hidden="true" /><b>{L("$0 today", "$0 hoy")}</b><small>{L("No card to book.", "Sin tarjeta para reservar.")}</small></div>
-    <div><Calendar aria-hidden="true" /><b>{L("Pay after", "Pagas después")}</b><small>{L("Charged only after your first visit.", "Se cobra solo después de tu primera visita.")}</small></div>
-    <div><ShieldCheck aria-hidden="true" /><b>{L("48-hour fix", "Arreglo 48 h")}</b><small>{L("Not right? We come back. Free.", "¿Algo no quedó bien? Volvemos gratis.")}</small></div>
-  </section>;
+  const trust = <><section className="sv-card sv-trust sv-trust2" aria-label={L("Why Tidy", "Por qué Tidy")}>
+    <div><CircleCheck aria-hidden="true" /><b>{L("Background checked", "Antecedentes verificados")}</b></div>
+    <div><CircleCheck aria-hidden="true" /><b>{L("Trained & insured Pros", "Pros entrenados y asegurados")}</b></div>
+    <div><CircleCheck aria-hidden="true" /><b>{L("Photo reports after every visit", "Reporte con fotos después de cada visita")}</b></div>
+  </section><p className="sv-areas">Pinecrest · Kendall · Kendall West</p></>;
 
   const plans = <section className="sv-card sv-plans" id="sv-plans" ref={pricingRef as never} aria-labelledby="sv-plan-h" data-testid="service-plans">
     <h2 id="sv-plan-h">{L("Pick your plan.", "Elige tu plan.")}</h2>
@@ -317,7 +346,7 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
 
   return <div className={`art sv sv-${svc}`} data-testid="service-v2">
     <SeoHead {...config.seo} title={t(config.seo.title)} description={t(config.seo.description)} ogImage={config.ogImage ?? config.heroImage} faqs={faqs} breadcrumb={[{ name: "Home", url: "https://jointidy.co/" }, { name: t(config.eyebrow), url: config.seo.canonical }]} />
-    <Navbar onOpenPopup={handleNavCta} ctaLabel={onPriorityList ? config.ctaPrimaryLabel : undefined} />
+    <Navbar onOpenPopup={handleNavCta} ctaLabel={onPriorityList ? config.ctaPrimaryLabel : undefined} hideCta={!carLater} />
     {carLater ? <StickyBookBar label={t(config.stickyLabel)} surface={`lp_${config.serviceSlug}`} service={svc} ctaLabel={config.ctaPrimaryLabel} /> : <div className={`sv-sticky${showSticky ? " on" : ""}`} data-bottom-bar={showSticky ? "" : undefined} aria-hidden={!showSticky}><span><b>{eyebrowAd}</b><small>{L("From", "Desde")} {money(from)}{L("/mo", "/mes")}</small></span><a href="#sv-plans" tabIndex={showSticky ? 0 : -1} onClick={goPrice("sticky")} className="sv-btn">{L("See my price", "Ver mi precio")}</a></div>}
     <main className="sv-main">
       {/* 1 Hero card: the CTA and starting price are part of first paint */}
@@ -327,12 +356,14 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
           <p className="sv-eyebrow">{eyebrowAd}</p>
           <p className="sv-head" aria-hidden="true">{headAd[0]}<br /><span className="sv-sky">{headAd[1]}</span></p>
           <p className="sv-blurb">{supportAd}</p>
-          {carLater ? <p className="sv-price-later">{L(`From $${from}/mo`, `Desde $${from}/mes`)}</p> : <p className="sv-price"><small>{L("From", "Desde")}</small><b>${from}</b><span>{L("/mo", "/mes")}</span></p>}
-          <p className="sv-qual">{qualifierAd}</p>
+          <div className="sv-prow">
+            <p className="sv-price"><small>{L("From", "Desde")}</small><b>${from}</b><span>{L("/mo", "/mes")}</span></p>
+            <p className="sv-pfacts"><span>{factsAd[0]}</span><span>{factsAd[1]}</span></p>
+          </div>
         </div>
-        <img className="sv-cutout" src={art} alt="" width={380} height={260} fetchPriority="high" decoding="async" />
         <Star4 className="sv-hero-star" />
-        <div className="sv-hero-cta" data-sv-cta>{carLater ? <Cta where="hero" className="sv-wide" /> : <a href="#sv-plans" onClick={goPrice("hero")} className="sv-btn sv-wide">{L("See my price", "Ver mi precio")}<ArrowRight aria-hidden="true" /></a>}{!carLater && <p>{L("$0 today. No card.", "$0 hoy. Sin tarjeta.")}</p>}</div>
+        <div className="sv-hero-cta" data-sv-cta>{carLater ? <Cta where="hero" className="sv-wide" /> : <a href="#sv-plans" onClick={goPrice("hero")} className="sv-btn sv-wide">{L("See my price", "Ver mi precio")}<ArrowRight aria-hidden="true" /></a>}{!carLater && <p>{L("No card needed to get your quote.", "No necesitas tarjeta para ver tu precio.")}</p>}</div>
+        <HeroMedia svc={svc} lang={lang} />
       </section>
       {trust}
 

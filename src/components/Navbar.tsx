@@ -16,6 +16,8 @@ interface NavbarProps {
   ctaLabel?: string;
   /** Floating light glass header (home page, Dec 19 2026). */
   glass?: boolean;
+  /** Hide the header button (service pages: the hero's own "See my price" is the one CTA). The menu keeps its button. */
+  hideCta?: boolean;
 }
 
 type Copy = { en: string; es: string };
@@ -38,7 +40,7 @@ const COPY = {
   tail: { en: "call or text", es: "llama o escribe" },
 };
 
-const Navbar = ({ onOpenPopup, ctaLabel, glass }: NavbarProps) => {
+const Navbar = ({ onOpenPopup, ctaLabel, glass, hideCta }: NavbarProps) => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { language, t } = useLanguage();
@@ -86,7 +88,7 @@ const Navbar = ({ onOpenPopup, ctaLabel, glass }: NavbarProps) => {
             <a href={`tel:${PHONE_TEL}`} className="site-nav-care" data-testid="site-nav-care"><small>{COPY.care[lang]}</small><strong>{PHONE_DISPLAY}</strong></a>
             <LanguageToggle />
             <Link to="/login" className="site-nav-login">{COPY.login[lang]}</Link>
-            <button type="button" id="cta-navbar" data-track="cta_navbar" onClick={cta("navbar")} className="site-nav-cta">{ctaText}</button>
+            {!hideCta && <button type="button" id="cta-navbar" data-track="cta_navbar" onClick={cta("navbar")} className="site-nav-cta">{ctaText}</button>}
             <button type="button" className="site-nav-toggle" aria-expanded={open} aria-controls="site-menu" aria-label={open ? COPY.close[lang] : COPY.open[lang]} onClick={() => setOpen(o => !o)}><span /><span /></button>
           </div>
         </div>
