@@ -481,3 +481,10 @@ html[data-sv-plans] .tidy-chat-bubble, html[data-sv-plans] .tidy-chat-teaser { v
   #root .sv .sv-sticky { display: none; }
 }
 @media (min-width: 900px) { #root .sv .sv-plans { padding-bottom: 36px !important; } #root .sv .sv-plans .sv-quote-card, #root .sv .sv-plans > p.sv-fine:not(.sv-fine-pay) { min-height: 52px; display: flex; align-items: center; } #root .sv .sv-chosen, #root .sv .sv-fine-pay, #root .sv .sv-notsure, #root .sv .sv-term-h { display: none !important; } #root .sv .sv-quote-card > svg:last-child { margin-left: 6px; } }
+
+/* Site menu inside service pages: headline font, white text */
+#root .sv .site-menu { font-family: "Montserrat", system-ui, sans-serif; }
+#root .sv .site-menu .site-menu-link { color: #fff; font-family: "Montserrat", system-ui, sans-serif; font-weight: 900; letter-spacing: -.045em; }
+#root .sv .site-menu .site-menu-care strong { color: #fff; font-weight: 800; }
+#root .sv .site-menu .site-menu-login { color: hsl(0 0% 100% / .75); }
+#root .sv .site-menu .site-menu-cta { color: hsl(var(--art-navy)); }
