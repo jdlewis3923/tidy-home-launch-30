@@ -111,25 +111,20 @@ function VideoCard({ svc, lines, lang }: { svc: Svc; lines: [string, string, str
 
 /** Hero service footage (below the CTA): poster paints first, the muted loop loads only once on screen, pausable. */
 const HERO_MEDIA = { cleaning: { v: hClean, p: hCleanPoster }, lawn: { v: hLawn, p: hLawnPoster }, detailing: { v: hCar, p: hCarPoster } } as const;
-function HeroMedia({ svc, lang }: { svc: Svc; lang: Lang }) {
+function HeroMedia({ svc }: { svc: Svc; lang: Lang }) {
   const m = HERO_MEDIA[svc];
   const ref = useRef<HTMLVideoElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
   const still = useMemo(() => typeof window !== "undefined" && (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true), []);
   useEffect(() => {
     const el = wrap.current; if (!el || still || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => { const v = ref.current; if (e.isIntersecting) { setOn(true); if (v && !userPaused) void v.play().catch(() => {}); } else if (v && !v.paused) v.pause(); }, { threshold: 0.2 });
+    const io = new IntersectionObserver(([e]) => { const v = ref.current; if (e.isIntersecting) { setOn(true); if (v) void v.play().catch(() => {}); } else if (v && !v.paused) v.pause(); }, { threshold: 0.2 });
     io.observe(el); return () => io.disconnect();
-  }, [still, userPaused]);
-  const toggle = () => { const v = ref.current; if (!v) { setOn(true); setUserPaused(false); return; } if (v.paused) { setUserPaused(false); void v.play().catch(() => {}); } else { setUserPaused(true); v.pause(); } };
-  const L = (en: string, es: string) => lang === "es" ? es : en;
+  }, [still]);
   return <div className="sv-hmedia" ref={wrap} data-testid="hero-media">
     <img src={m.p} alt="" width={960} height={560} decoding="async" />
-    {on && <video ref={ref} src={m.v} muted playsInline loop autoPlay={!userPaused} preload="metadata" poster={m.p} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} aria-hidden="true" />}
-    <button type="button" className="sv-hplay" onClick={toggle} aria-label={playing ? L("Pause video", "Pausar video") : L("Play video", "Reproducir video")}>{playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}</button>
+    {on && <video ref={ref} src={m.v} muted playsInline loop autoPlay preload="auto" poster={m.p} aria-hidden="true" disablePictureInPicture disableRemotePlayback />}
   </div>;
 }
 
