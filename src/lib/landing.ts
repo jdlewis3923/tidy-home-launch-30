@@ -56,7 +56,7 @@ export function buildSignupHref(
  * Marketing pages send every button to /founding with a page tag, so founding_events
  * shows which page produced the visit. Paths without a tag keep their own target.
  */
-export const PAGE_SRC: Record<string, string> = { "/": "home", "/house-cleaning": "cleaning-page", "/lawn-care": "lawn-page", "/bundle": "bundle-page" };
+export const PAGE_SRC: Record<string, string> = { "/": "home", "/house-cleaning": "cleaning-page", "/lawn-care": "lawn-page", "/car-detailing": "car-page", "/bundle": "bundle-page" };
 export function pageSrc(pathname: string): string | null {
   return PAGE_SRC[pathname.replace(/\/+$/, "") || "/"] ?? null;
 }

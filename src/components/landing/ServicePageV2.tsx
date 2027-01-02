@@ -179,6 +179,8 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
   const [yearly, setYearly] = useState(false);
   const [size, setSizeRaw] = useState(1);
   const setSize = (v: number) => { quoteStart("size"); setSizeRaw(v); };
+  const [pzip, setPzip] = useState<string>(() => { try { const z = new URLSearchParams(window.location.search).get("zip") ?? ""; return ZIPS.some(([x]) => x === z) ? z : ""; } catch { return ""; } });
+  const [zipAsk, setZipAsk] = useState(false);
   const sizes = svc === "cleaning"
     ? CLEANING_BANDS.map(b => ({ v: b.size, name: lang === "es" ? b.name.replace("Size", "Tamaño").replace("Estate Plus", "Residencia Plus").replace("Estate", "Residencia") : b.name, range: lang === "es" ? b.range.replace("Up to", "Hasta").replace("sq ft", "pies²") : b.range }))
     : svc === "lawn" ? LAWN_BANDS.map((b, i) => ({ v: b.size, name: [L("Small", "Pequeña"), L("Standard", "Estándar"), L("Large", "Grande")][i], range: [L("Up to 3,000 sq ft", "Hasta 3,000 pies²"), L("3,000 – 7,000 sq ft", "3,000 – 7,000 pies²"), L("7,000 – 12,000 sq ft", "7,000 – 12,000 pies²")][i] }))
@@ -291,7 +293,11 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
       </button>)}
     </div>}
     <p className="sv-chosen" aria-live="polite">{L("Your price", "Tu precio")}: <b>{money(priceFor(size))}{per}</b></p>
-    <Cta where={`plan_${svc === "detailing" ? "vehicle" : cad}`} extra={planExtra} className="sv-wide" label={bookLabel} />
+    {!carLater && <div className={`sv-pzip${zipAsk ? " ask" : ""}`} role="radiogroup" aria-label={L("Your ZIP code", "Tu código postal")} id="sv-pzip">
+      <span className="sv-term-lbl">{zipAsk ? L("Choose your ZIP to continue", "Elige tu código postal para continuar") : L("Your ZIP", "Tu código postal")}</span>
+      <div>{ZIPS.map(([z, n]) => <button key={z} type="button" role="radio" aria-checked={pzip === z} className={`sv-opt${pzip === z ? " is-selected" : ""}`} onClick={() => { setPzip(z); setZipAsk(false); quoteStart("zip"); }}><b>{z}</b><small>{n}</small></button>)}</div>
+    </div>}
+    {(() => { const c = cta(`plan_${svc === "detailing" ? "vehicle" : cad}`, pzip ? { ...planExtra, zip: pzip } : planExtra); return <Link to={c.to} onClick={e => { if (!carLater && !pzip) { e.preventDefault(); setZipAsk(true); document.getElementById("sv-pzip")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } c.onClick(e); }} className="sv-btn sv-wide">{bookLabel}<ArrowRight aria-hidden="true" /></Link>; })()}
     {!carLater && <p className="sv-fine sv-fine-pay">{L("$0 today. No card. Your card is confirmed 48 hours before your first visit and charged only after it.", "$0 hoy. Sin tarjeta. Tu tarjeta se confirma 48 horas antes de tu primera visita y se cobra solo después.")}</p>}
     {apprLive && !carLater && <AppreciationServiceLine lang={lang === "es" ? "es" : "en"} variant={svc === "cleaning" ? "line" : svc === "lawn" ? "aqua" : "navy"} />}
     {svc === "detailing" && <p className="sv-fine">{L("Oversized vehicles are quoted individually.", "Los vehículos de mayor tamaño se cotizan aparte.")}</p>}
@@ -311,7 +317,7 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
   </section>;
 
 
-  const zips = (heading?: string) => <div className="sv-zips">{heading && <p className="sv-zips-h">{heading}</p>}<div>{ZIPS.map(([z, n]) => { const c = cta("zip", { zip: z }); return <Link key={z} to={c.to} onClick={c.onClick} className="sv-zip"><MapPin aria-hidden="true" /><b>{z}</b><small>{n}</small></Link>; })}</div></div>;
+  const zips = (heading?: string) => <div className="sv-zips">{heading && <p className="sv-zips-h">{heading}</p>}<div>{ZIPS.map(([z, n]) => { const c = cta("zip", { ...planExtra, zip: z }); return <Link key={z} to={c.to} onClick={c.onClick} className="sv-zip"><MapPin aria-hidden="true" /><b>{z}</b><small>{n}</small></Link>; })}</div></div>;
 
   const faqCard = <section className="sv-card sv-faq" aria-labelledby="sv-faq-h" id="faq">
     <h2 id="sv-faq-h">{L("Questions, answered.", "Preguntas, respondidas.")}</h2>

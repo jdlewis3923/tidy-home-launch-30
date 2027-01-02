@@ -488,3 +488,10 @@ html[data-sv-plans] .tidy-chat-bubble, html[data-sv-plans] .tidy-chat-teaser { v
 #root .sv .site-menu .site-menu-care strong { color: #fff; font-weight: 800; }
 #root .sv .site-menu .site-menu-login { color: hsl(0 0% 100% / .75); }
 #root .sv .site-menu .site-menu-cta { color: hsl(var(--art-navy)); }
+/* Plan card ZIP picker (Jan 1 2027): the price CTA carries the ZIP so checkout opens on the price */
+#root .sv .sv-pzip { margin: 12px 0 10px; }
+#root .sv .sv-pzip > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+#root .sv .sv-pzip .sv-opt { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 4px; text-align: center; }
+#root .sv .sv-pzip .sv-opt b { font: 800 16px/1.1 "Montserrat", sans-serif; }
+#root .sv .sv-pzip .sv-opt small { font: 400 11.5px/1.2 Inter, system-ui, sans-serif; }
+#root .sv .sv-pzip.ask .sv-term-lbl { color: #B91C1C; font-weight: 700; }

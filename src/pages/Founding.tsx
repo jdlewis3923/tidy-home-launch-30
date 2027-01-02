@@ -484,6 +484,18 @@ export default function Founding() {
   };
   const scrollQuoteIntoView = () => (document.querySelector<HTMLElement>('.founding-compact-header') ?? quoteCardRef.current)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const go = (step: Step, patch: Partial<State> = {}) => {
+    // Service-page visitors (Jan 1 2027): the service, size and frequency were already picked on that page.
+    // Once the ZIP is in, skip the services/sizes steps and open the price with those choices.
+    if (step === "services") {
+      const next = { ...s, ...patch };
+      const list = next.services;
+      const sized = list.length > 0 && list.every(x => (next.sizeChoices ?? []).includes(x));
+      if (sized && isZip(next.zip) && /-page$/.test(next.src)) {
+        set({ ...patch, step: "price", completedSizes: list, frequencyChoices: list, priceSeen: true, defaultsLogged: true });
+        setScrollRequest((n) => n + 1);
+        return;
+      }
+    }
     set({ ...patch, step });
     setScrollRequest((n) => n + 1);
   };
