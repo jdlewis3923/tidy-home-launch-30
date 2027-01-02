@@ -125,7 +125,7 @@ export default function Activate() {
   </>);
   else if (info.state === 'expired' || info.state === 'superseded') body = card(<>
     <h2 className="text-xl font-bold tidy-login-text" data-testid="activate-expired">{L('This link has expired.', 'Este enlace venció.')}</h2>
-    <p className="mt-2 text-sm tidy-login-text">{resent ? L(`A new link is on its way to ${resent}. It works for 14 days.`, `Un enlace nuevo va en camino a ${resent}. Funciona por 14 días.`) : L('Your booking is safe. We will email you a fresh activation link.', 'Tu reserva está segura. Te enviamos un enlace de activación nuevo.')}</p>
+    <p className="mt-2 text-sm tidy-login-text">{resent ? L(`A new link is on its way to ${resent}. It works for 14 days.`, `Un enlace nuevo va en camino a ${resent}. Funciona por 14 días.`) : L('Your booking is safe. We will email you a fresh activation link.', 'Tu reserva está segura. Te enviaremos un enlace de activación nuevo.')}</p>
     {!resent && <button type="button" disabled={busy} className={`${cta} mt-4`} onClick={resend} data-testid="activate-resend">{busy && <Loader2 className="h-4 w-4 animate-spin" />}{L('Email me a new link', 'Enviarme un enlace nuevo')}</button>}
     {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
   </>);

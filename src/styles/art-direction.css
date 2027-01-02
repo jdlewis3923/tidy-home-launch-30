@@ -53,8 +53,8 @@
 .site-nav-care small { color: hsl(0 0% 100% / .55); font-size: .62rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .site-nav-care strong { color: hsl(0 0% 100%); font-size: .9rem; font-weight: 600; }
 @media (min-width: 1200px) { .site-nav-care { display: flex; } }
-.site-nav-login { display: none; color: hsl(0 0% 100% / .7); font-size: .82rem; font-weight: 500; white-space: nowrap; }
-.site-nav-login:hover { color: hsl(0 0% 100%); }
+.site-nav-login { display: none; color: hsl(0 0% 100%); font-size: .82rem; font-weight: 700; white-space: nowrap; border: 1.5px solid hsl(0 0% 100% / .55); border-radius: 999px; padding: .42rem .9rem; }
+.site-nav-login:hover { color: hsl(0 0% 100%); border-color: hsl(var(--art-yellow)); }
 @media (min-width: 1024px) { .site-nav-login { display: inline; } }
 .site-nav-actions > button:not([class]) , .site-nav-actions > button[aria-label*="Trad"], .site-nav-actions > button[aria-label*="Trans"] { border-color: hsl(0 0% 100% / .22); color: hsl(0 0% 100% / .82); }
 .site-nav-actions > button[aria-label*="Trad"]:hover, .site-nav-actions > button[aria-label*="Trans"]:hover { background: hsl(0 0% 100% / .1); color: hsl(0 0% 100%); }
@@ -87,7 +87,7 @@
 .site-menu-care strong { color: hsl(0 0% 100%); font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
 .site-menu-cta { display: inline-flex; min-height: 56px; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-pill); background: hsl(var(--art-yellow)); color: hsl(var(--art-navy)); font-size: 1.05rem; font-weight: 700; }
 .site-menu-cta svg { width: 18px; height: 18px; }
-.site-menu-login { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; color: hsl(0 0% 100% / .7); font-size: .9rem; font-weight: 500; }
+.site-menu-login { min-height: 48px; width: 100%; display: inline-flex; align-items: center; justify-content: center; color: hsl(0 0% 100%); font-size: 1rem; font-weight: 700; border: 1.5px solid hsl(0 0% 100% / .6); border-radius: 999px; margin-top: .6rem; }
 .art-ticker { margin-top: var(--nav-h); background: hsl(var(--art-midnight)); }
 
 /* ── Signature pieces ───────────────────────────────────────────────── */

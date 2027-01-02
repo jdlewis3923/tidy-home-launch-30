@@ -49,7 +49,7 @@ export default function AccountActivationCard({ lang, state, reservationId, sess
           ? <p className="fv-welcome-note">{L('Your activation link is in your booking email. Lost it? Use Member login → Activate my account.', 'Tu enlace de activación está en el correo de tu reserva. ¿No lo encuentras? Usa Acceso de miembros → Activar mi cuenta.')} <Link to="/login?activate=1" className="fv-inline">{L('Member login', 'Acceso de miembros')}</Link></p>
         : phase === 'sent'
           ? <div className="fv-account-sent" role="status" data-testid="fv-account-sent">
-              <p className="fv-nextline"><span className="fv-n"><MailCheck aria-hidden="true" /></span><span><b>{L('Check your email.', 'Revisa tu correo.')}</b> {L(`We sent your private link to ${masked}. It works for 14 days.`, `Enviamos tu enlace privado a ${masked}. Funciona por 14 días.`)}</span></p>
+              <div className="fv-nextline"><span className="fv-n"><MailCheck aria-hidden="true" /></span><div><b>{L('Check your email.', 'Revisa tu correo.')}</b><p>{L(`We sent your private link to ${masked}. It works for 14 days. Check spam if you don't see it.`, `Enviamos tu enlace privado a ${masked}. Funciona por 14 días. Revisa spam si no lo ves.`)}</p></div></div>
               <button type="button" className="fv-inline" onClick={send}>{L('Send it again', 'Enviarlo de nuevo')}</button>
             </div>
           : <>

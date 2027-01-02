@@ -88,12 +88,12 @@ begin
     where not r.is_test_row and r.status not in ('canceled', 'converted')
     union all
     select s.id, s.monthly_total_cents, coalesce(array_length(s.services, 1), 0) from public.subscriptions s
-    where not coalesce(s.is_test, false) and s.status in ('active', 'trialing', 'past_due', 'paused'))
+    where not coalesce(s.is_test, false) and s.status in ('active', 'paused'))
   select jsonb_build_object(
     'days', _days,
     'bookings', (select count(*) from res),
     'invitations_sent', (select count(distinct reservation_id) from act where sent_at is not null and send_result = 'sent'),
-    'invitations_failed', (select count(distinct reservation_id) from act where send_result is not null and send_result <> 'sent'),
+    'invitations_failed', (select count(distinct reservation_id) from act where send_result is not null and send_result not in ('sent', 'in_confirmation_email')),
     'accounts_activated', (select count(distinct reservation_id) from act where used_at is not null),
     'first_dashboard_logins', (select count(distinct user_id) from ev where event = 'first_dashboard_login'),
     'additional_service_viewed', (select count(distinct user_id) from ev where event = 'service_viewed'),
