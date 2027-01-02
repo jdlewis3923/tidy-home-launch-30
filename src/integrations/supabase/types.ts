@@ -11521,6 +11521,89 @@ export type Database = {
         }
         Relationships: []
       }
+      service_availability: {
+        Row: {
+          ads_approved: boolean
+          ads_approved_at: string | null
+          booking: string
+          change_reason: string | null
+          dashboard: boolean
+          message_en: string
+          message_es: string
+          promotions: boolean
+          quotes: boolean
+          scheduling: boolean
+          service: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ads_approved?: boolean
+          ads_approved_at?: string | null
+          booking?: string
+          change_reason?: string | null
+          dashboard?: boolean
+          message_en?: string
+          message_es?: string
+          promotions?: boolean
+          quotes?: boolean
+          scheduling?: boolean
+          service: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          ads_approved?: boolean
+          ads_approved_at?: string | null
+          booking?: string
+          change_reason?: string | null
+          dashboard?: boolean
+          message_en?: string
+          message_es?: string
+          promotions?: boolean
+          quotes?: boolean
+          scheduling?: boolean
+          service?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      service_availability_log: {
+        Row: {
+          after: Json | null
+          before: Json | null
+          changed_at: string
+          changed_by: string | null
+          id: number
+          reason: string | null
+          service: string
+        }
+        ComputedFields: never
+        Insert: {
+          after?: Json | null
+          before?: Json | null
+          changed_at?: string
+          changed_by?: string | null
+          id?: number
+          reason?: string | null
+          service: string
+        }
+        Update: {
+          after?: Json | null
+          before?: Json | null
+          changed_at?: string
+          changed_by?: string | null
+          id?: number
+          reason?: string | null
+          service?: string
+        }
+        Relationships: []
+      }
       service_days: {
         Row: {
           active: boolean
@@ -14305,6 +14388,31 @@ export type Database = {
         Args: { _paused: boolean }
         Returns: boolean
       }
+      admin_set_service_availability: {
+        Args: { _patch: Json; _reason: string; _service: string }
+        Returns: {
+          ads_approved: boolean
+          ads_approved_at: string | null
+          booking: string
+          change_reason: string | null
+          dashboard: boolean
+          message_en: string
+          message_es: string
+          promotions: boolean
+          quotes: boolean
+          scheduling: boolean
+          service: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_availability"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_set_service_day: {
         Args: {
           _active: boolean
@@ -14947,6 +15055,24 @@ export type Database = {
           booked_pct: number
           high_demand: boolean
           preferred_by_count: number
+        }[]
+      }
+      get_service_availability: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ads_approved: boolean
+          ads_eligible: boolean
+          booking: string
+          cleared_pros: number
+          dashboard: boolean
+          message_en: string
+          message_es: string
+          promotions: boolean
+          quotes: boolean
+          scheduling: boolean
+          service: string
+          status: string
+          updated_at: string
         }[]
       }
       get_service_gates_public: {
@@ -16309,6 +16435,7 @@ export type Database = {
         Args: { _cap_per_pro_day?: number }
         Returns: number
       }
+      service_cleared_pros: { Args: { _service: string }; Returns: number }
       set_my_gate_code: { Args: { _code: string }; Returns: undefined }
       set_my_language: { Args: { _lang: string }; Returns: string }
       set_payment_schedule_hold: {
