@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button';
 import '@/styles/member-mockups.css';
 const NAV=[['Dashboard','Mi cuenta','/dashboard'],['Services','Servicios','/dashboard/services'],['Billing','Facturación','/billing'],['Notifications','Notificaciones','/dashboard/notifications'],['Account','Cuenta','/account'],['Help','Ayuda','/help']];
 const ADMIN_NAV=[['KPI Center','/admin/kpis',Gauge],['Inbox','/admin/inbox',Inbox],['Schedule','/admin/schedule',Calendar],['Site status','/admin/site-status',Power],['Test events','/admin/test-zapier',FlaskConical]] as const;
-export default function DashboardTopNav({initials=''}:{initials?:string}){
+import MdHeader from '@/components/member-dashboard/MdHeader';
+// Owner mockups (Jan 2 2027): every member page shares the member dashboard header.
+export default function DashboardTopNav({initials=''}:{initials?:string}){return <MdHeader initials={initials}/>;}
+export function LegacyDashboardTopNav({initials=''}:{initials?:string}){
  const location=useLocation();const {language,setLanguage}=useLanguage();const es=language==='es';const [open,setOpen]=useState(false);const [mobile,setMobile]=useState(false);const [hasUnread,setHasUnread]=useState(false);const [compact,setCompact]=useState(false);const sentinel=useRef<HTMLDivElement>(null);const {hasRole:isAdmin}=useHasRoleState('admin');
  useEffect(()=>{setOpen(false);setMobile(false);},[location.pathname]);
  useEffect(()=>{const el=sentinel.current;if(!el)return;const io=new IntersectionObserver(([entry])=>setCompact(!entry.isIntersecting));io.observe(el);return()=>io.disconnect();},[]);

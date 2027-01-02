@@ -100,6 +100,17 @@ function buildModel(data: DashboardData, founding: Founding | null, reservation:
   const cleaningLine = founding?.lines?.find((l) => l.service === 'cleaning') ?? reservationLines.find((l) => l.service === 'cleaning');
   const cleaningSize = cleaningLine?.size ?? cleaningLine?.size_tier ?? null;
   const cadence = (sub?.frequency as string | undefined) ?? cleaningLine?.cadence ?? null;
+  // One line per service on the plan: paid plan_lines, else the founding grant, else the open booking.
+  const planLines = (Array.isArray((sub as { plan_lines?: unknown } | null)?.plan_lines) ? (sub as unknown as { plan_lines: Array<Record<string, unknown>> }).plan_lines : []);
+  const lineOf = (svc: string): { size: number | string | null; cadence: string | null; monthly_cents: number | null } | null => {
+    const p = planLines.find((l) => l.service === svc);
+    if (p) return { size: (p.size_tier ?? p.size ?? null) as number | null, cadence: (p.cadence ?? (sub?.frequency as string | undefined) ?? null) as string | null, monthly_cents: typeof p.monthly_cents === 'number' ? p.monthly_cents : null };
+    const f = founding?.lines?.find((l) => l.service === svc);
+    if (f) return { size: f.size ?? f.size_tier ?? null, cadence: f.cadence ?? null, monthly_cents: f.monthly_cents ?? null };
+    const r = reservationLines.find((l) => l.service === svc) as (FoundingLine & { monthly?: number }) | undefined;
+    if (r) return { size: r.size ?? null, cadence: r.cadence ?? null, monthly_cents: typeof r.monthly_cents === 'number' ? r.monthly_cents : typeof r.monthly === 'number' ? Math.round(r.monthly * 100) : null };
+    return activeServices.has(svc) ? { size: null, cadence: (sub?.frequency as string | undefined) ?? null, monthly_cents: activeServices.size === 1 ? (sub?.monthly_total_cents ?? null) : null } : null;
+  };
   const cadenceOf = (svc: string) => (sub ? (sub.frequency as string | undefined) ?? null : (founding?.lines?.find((l) => l.service === svc)?.cadence ?? reservationLines.find((l) => l.service === svc)?.cadence ?? null));
   const completed = data.visits.filter((v) => v.status === 'complete');
   return {
@@ -119,6 +130,8 @@ function buildModel(data: DashboardData, founding: Founding | null, reservation:
     booking: !sub && reservation ? reservation : null,
     lineCents,
     cadenceOf,
+    lineOf,
+    freeExtrasPerMonth: Number((sub as { free_addons_per_month?: number } | null)?.free_addons_per_month ?? 0),
   };
 }
 

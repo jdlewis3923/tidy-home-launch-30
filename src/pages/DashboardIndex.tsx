@@ -73,6 +73,8 @@ import heroWash from '@/assets/hero-miami-home.jpg';
 import RedoButton from '@/components/dashboard/RedoButton';
 import HomeProfile from '@/components/dashboard/HomeProfile';
 import MemberCenterShell from '@/components/member-center/MemberCenterShell';
+import MdOverview from '@/components/member-dashboard/MdOverview';
+const mdName = (first: string, initials: string) => (first ? `${first}${initials.length > 1 ? ` ${initials.slice(-1)}.` : ''}` : '');
 import { useMemberCenter, useMc, logAccountEvent } from '@/components/member-center/mc-data';
 import { McCalendar, McNextCard } from '@/components/member-center/McSchedule';
 import { McHero, McServiceTiles, McBundle, McLower, McFeaturedExtras, McExtraSheet, McReferral } from '@/components/member-center/McBlocks';
@@ -98,7 +100,7 @@ export default function DashboardIndex() {
   const { t } = useLanguage();
   const mc = useMemberCenter();
   const data = mc.data;
-  const { t: mt } = useMc();
+  const { t: mt, es: mdEs } = useMc();
   const [extra, setExtra] = useState<McExtra | null>(null);
   const [params, setParams] = useSearchParams();
   const [selectedDate, setSelectedDate] = useState(() =>
@@ -268,24 +270,8 @@ export default function DashboardIndex() {
   return (
     <>
       <HomeAppHead /><HomeInstallPrompt />
-      <MemberCenterShell view="overview" crumbEn="Overview" crumbEs="Inicio" initials={data.initials} founding={mc.founding} footer="full">
-        <McHero m={mc} />
-        <div className="mc-title"><h2>{mt('Your schedule.', 'Tu horario.')}</h2><Link className="textbtn" to="/dashboard/calendar">{mt('View calendar', 'Ver calendario')} ↗</Link></div>
-        <div className="mc-schedule">
-          <McCalendar visits={data.visits} selected={selectedDate} onSelect={setSelectedDate} />
-          <McNextCard m={mc} onView={openVisit} onChange={() => setActiveModal('reschedule')} />
-        </div>
-        <div className="mc-title"><h2>{mt('Your services.', 'Tus servicios.')}</h2><Link className="textbtn" to="/dashboard/services">{mt('Manage services', 'Administrar servicios')} ↗</Link></div>
-        <McServiceTiles m={mc} />
-        <McBundle m={mc} />
-        <McLower m={mc} onNote={() => setActiveModal('note')} onAccess={() => setActiveModal('access')} />
-        {!noPlan && data.subscription && <section className="mc-legacy" id="add-to-visit">
-          <FreeAddonPicker />
-          <AddToNextVisitPanel userId={data.subscription.user_id} services={(data.subscription.services as AddonService[]) ?? []} nextVisit={data.nextVisit as any} nextNextVisit={(data.upcoming[1] ?? null) as any} />
-          <AddonsYearStat userId={data.subscription.user_id} />
-        </section>}
-        <McFeaturedExtras m={mc} onPick={setExtra} />
-        <McReferral />
+      <MemberCenterShell view="overview" crumbEn="Overview" crumbEs="Inicio" initials={data.initials} founding={mc.founding} footer="full" name={mdName(data.firstName, data.initials)}>
+        <MdOverview m={mc} es={mdEs} />
       </MemberCenterShell>
       <McExtraSheet m={mc} extra={extra} onClose={() => setExtra(null)} />
 

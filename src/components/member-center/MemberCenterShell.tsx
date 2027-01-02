@@ -7,6 +7,7 @@ import { useHasRoleState } from '@/hooks/useHasRole';
 import { useMc, type Founding } from './mc-data';
 import { McFooter, McLegalFooter } from './McFooters';
 import '@/styles/member-center.css';
+import MdHeader from '@/components/member-dashboard/MdHeader';
 
 export type McView = 'overview' | 'calendar' | 'services' | 'extras' | 'reports' | 'billing' | 'home' | 'care' | 'account';
 
@@ -24,8 +25,8 @@ const NAV2: typeof NAV = [
 ];
 const ADMIN_NAV = [['KPI Center', '/admin/kpis', Gauge], ['Inbox', '/admin/inbox', Inbox], ['Schedule', '/admin/schedule', CalIcon], ['Site status', '/admin/site-status', Power], ['Test events', '/admin/test-zapier', FlaskConical]] as const;
 
-export default function MemberCenterShell({ view, crumbEn, crumbEs, initials, founding, footer = 'short', children }: {
-  view: McView; crumbEn: string; crumbEs: string; initials?: string; founding?: Founding | null; footer?: 'full' | 'short'; children: ReactNode;
+export default function MemberCenterShell({ view, crumbEn, crumbEs, initials, founding, footer = 'short', children, name }: {
+  view: McView; crumbEn: string; crumbEs: string; initials?: string; founding?: Founding | null; footer?: 'full' | 'short'; children: ReactNode; name?: string;
 }) {
   const { es, t, setLanguage } = useMc();
   const [menu, setMenu] = useState(false);
@@ -52,42 +53,15 @@ export default function MemberCenterShell({ view, crumbEn, crumbEs, initials, fo
     { view: ['services', 'extras'], to: '/dashboard/services', en: 'Services', es: 'Servicios', icon: Layers },
     { view: ['account', 'billing', 'home', 'care', 'reports'], to: '/dashboard/account', en: 'Account', es: 'Cuenta', icon: User },
   ];
+  void menu; void menuRef; void item; void mobile; void founding; void isAdmin; void signOut; void crumbEn; void crumbEs; void t; void setLanguage;
+  // Owner mockups (Jan 2 2027): one member chrome — top header + mobile tab bar — over every member page.
   return (
-    <div className="mc" lang={es ? 'es' : 'en'}>
-      <div className="mc-layout">
-        <aside className="mc-side" aria-label={t('Customer Center', 'Centro de clientes')}>
-          <Link className="mc-brand" to="/dashboard"><img src={logo} alt="Tidy" width={60} height={53} /><span>HOME<br />CONCIERGE</span></Link>
-          <div className="mc-navlabel">{t('Your Tidy', 'Tu Tidy')}</div>
-          <nav>{NAV.map(item)}</nav>
-          <div className="mc-navlabel">{t('Membership', 'Membresía')}</div>
-          <nav>{NAV2.map(item)}</nav>
-          {founding && <div className="mc-side-bottom"><div className="mc-member"><p className="eyebrow">{t('Founding Home', 'Hogar fundador')}</p><p className="id">Nº {String(founding.number).padStart(3, '0')}</p><p>{t('Your founding rate is locked.', 'Tu tarifa fundadora está asegurada.')}</p></div></div>}
-        </aside>
-        <main className="mc-main">
-          <header className="mc-top">
-            <div className="mc-crumb"><span>{t('Customer Center', 'Centro de clientes')}</span> / <strong>{es ? crumbEs : crumbEn}</strong></div>
-            <Link className="mc-mbrand" to="/dashboard"><img src={logo} alt="Tidy" width={50} height={45} /><span>HOME CONCIERGE</span></Link>
-            <div className="mc-tools" ref={menuRef}>
-              <button className="mc-topbtn" onClick={() => setLanguage(es ? 'en' : 'es')} aria-label={t('Cambiar a español', 'Switch to English')}><Globe />{es ? 'EN' : 'ES'}</button>
-              <Link className="mc-topbtn" to="/dashboard/care" aria-label={t('Customer Care', 'Atención al cliente')}><MessageSquare /></Link>
-              <button className="mc-topbtn profile" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} aria-label={t('Account menu', 'Menú de cuenta')}>{initials || <User />}</button>
-              {menu && <div className="mc-menu" role="menu">
-                <Link to="/account" role="menuitem">{t('Account', 'Cuenta')}</Link>
-                <Link to="/billing" role="menuitem">{t('Billing', 'Facturación')}</Link>
-                <Link to="/dashboard/notifications" role="menuitem">{t('Notifications', 'Notificaciones')}</Link>
-                <Link to="/refer" role="menuitem">{t('Referral program', 'Programa de referidos')}</Link>
-                {isAdmin && <><strong>{t('Admin tools', 'Herramientas de administración')}</strong>{ADMIN_NAV.map(([label, path]) => <Link key={path} to={path} role="menuitem">{label}</Link>)}</>}
-                <button role="menuitem" onClick={signOut}>{t('Sign out', 'Cerrar sesión')}</button>
-              </div>}
-            </div>
-          </header>
-          <div className="mc-fade">{children}</div>
-          {footer === 'full' ? <McLegalFooter /> : <McFooter />}
-        </main>
-      </div>
-      <nav className="mc-mobilebar" aria-label={t('Customer Center', 'Centro de clientes')}>
-        {mobile.map((m) => { const Icon = m.icon; const cur = m.view.includes(view); return <Link key={m.to} to={m.to} className={cur ? 'current' : ''} aria-current={cur ? 'page' : undefined}><span className="ic"><Icon /></span>{es ? m.es : m.en}</Link>; })}
-      </nav>
+    <div className={`md md-shell${view === 'overview' ? '' : ' mc'}`} lang={es ? 'es' : 'en'} data-view={view}>
+      <MdHeader initials={initials} name={name} />
+      <main className="md-page">
+        {children}
+        {view !== 'overview' && (footer === 'full' ? <McLegalFooter /> : <McFooter />)}
+      </main>
     </div>
   );
 }

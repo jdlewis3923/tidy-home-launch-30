@@ -12,6 +12,9 @@ import { useMemberCenter, useMc, svcName, money, type McModel } from '@/componen
 import { McCalendar, McNextCard, statusName } from '@/components/member-center/McSchedule';
 import { McPageHero, McBundle, McExtraSheet, McServiceTiles } from '@/components/member-center/McBlocks';
 import { extrasFor, type McExtra } from '@/components/member-center/mc-extras';
+import AddToNextVisitPanel from '@/components/dashboard/AddToNextVisitPanel';
+import FreeAddonPicker from '@/components/dashboard/FreeAddonPicker';
+import type { AddonService } from '@/lib/addon-catalog';
 import HomeProfile from '@/components/dashboard/HomeProfile';
 import { arrivalWindowLabel } from '@/lib/arrival-windows';
 import { openTidyChat } from '@/lib/chatLauncher';
@@ -86,6 +89,10 @@ function ExtrasPage({ m }: { m: McModel }) {
       </section>))}
     </div>
     <p className="mc-note">{t('Published starting prices. Sized extras are priced for your home; your final price is confirmed before adding.', 'Precios iniciales publicados. Los extras por tamaño se calculan para tu hogar; el precio final se confirma antes de añadir.')}</p>
+    {m.data.subscription && m.data.subscription.services.length > 0 && <section className="mc-legacy" id="add-to-visit">
+      <FreeAddonPicker />
+      <AddToNextVisitPanel userId={m.data.subscription.user_id} services={(m.data.subscription.services as AddonService[]) ?? []} nextVisit={m.data.nextVisit as any} nextNextVisit={(m.data.upcoming[1] ?? null) as any} />
+    </section>}
     <McExtraSheet m={m} extra={extra} onClose={() => setExtra(null)} />
   </>;
 }
