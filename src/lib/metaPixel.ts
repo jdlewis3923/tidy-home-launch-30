@@ -55,11 +55,11 @@ export function metaTags(src?: string | null, lang?: string | null): { src?: str
  * InitiateCheckout fires once per session on the first step completed;
  * the custom ReserveStep fires once per step per session.
  */
-export function metaFunnelStep(step: string, stepNumber: number, o: { services?: readonly string[]; src?: string | null; lang?: string | null } = {}): void {
+export function metaFunnelStep(step: string, stepNumber: number, o: { services?: readonly string[]; src?: string | null; lang?: string | null; value?: number } = {}): void {
   if (typeof window === 'undefined' || !step) return;
   const tags = metaTags(o.src, o.lang);
   const cat = o.services?.length ? { content_category: [...o.services].sort().join(',') } : {};
-  if (once('initiate-checkout')) send(['track', 'InitiateCheckout', { ...cat, ...tags }]);
+  if (once('initiate-checkout')) send(['track', 'InitiateCheckout', { ...cat, ...(typeof o.value === 'number' ? { value: o.value } : {}), currency: 'USD', ...tags }]);
   if (once(`reserve-step:${step}`)) send(['trackCustom', 'ReserveStep', { step, step_number: stepNumber, ...cat, ...tags }]);
 }
 
@@ -73,6 +73,8 @@ export function metaReady(): void {
 
 /** One id per reservation, shared by the browser event and the server copy. */
 export const leadEventId = (reservationId: string): string => `res-${reservationId}`;
+/** The completed-booking (Schedule) event id, shared with the server copy. */
+export const bookingEventId = (reservationId: string): string => `book-${reservationId}`;
 
 const cookie = (name: string): string | undefined => {
   try {

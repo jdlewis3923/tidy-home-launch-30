@@ -273,6 +273,18 @@ Deno.serve(async (req) => {
       }),
     }).then((r) => r.text()).catch((e) => console.error('[reservation-submit] lead relay', e));
     if (rt?.waitUntil) rt.waitUntil(lead);
+    // Completed-booking copy (Meta Schedule / GA4 booking_complete), deduplicated with the browser by id book-<id>.
+    const booking = fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/track-conversion`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}` },
+      body: JSON.stringify({
+        event: 'booking', event_id: `book-${row.id}`, email: b.email, phone: b.phone,
+        value: Math.round(b.lines.reduce((n, l) => n + l.monthly, 0)), currency: 'USD',
+        fbp: b.meta?.fbp, fbc: b.meta?.fbc, source_url: /^https?:\/\//.test(b.meta?.url ?? '') ? b.meta!.url : undefined,
+        ip: (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || undefined, user_agent: req.headers.get('user-agent') ?? undefined,
+      }),
+    }).then((r) => r.text()).catch((e) => console.error('[reservation-submit] booking relay', e));
+    if (rt?.waitUntil) rt.waitUntil(booking);
   }
 
   const { data: grant } = await admin.from('founding_grants').select('founding_number').eq('reservation_id', row.id).is('cancelled_at', null).maybeSingle();

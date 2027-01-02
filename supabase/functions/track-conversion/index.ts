@@ -65,7 +65,7 @@ async function sha256Hex(input: string): Promise<string> {
 
 // ---------- request schema ----------
 
-const EventSchema = z.enum(['signup', 'lead', 'subscription', 'purchase']);
+const EventSchema = z.enum(['signup', 'lead', 'booking', 'subscription', 'purchase']);
 
 const BodySchema = z.object({
   event: EventSchema,
@@ -116,7 +116,9 @@ async function sendGA4(body: Body): Promise<PlatformResult> {
       ? 'sign_up'
       : body.event === 'subscription'
         ? 'subscribe'
-        : body.event;
+        : body.event === 'booking'
+          ? 'booking_complete'
+          : body.event;
   const params: Record<string, unknown> = {};
   if (typeof body.value === 'number') params.value = body.value;
   if (body.currency) params.currency = body.currency;
@@ -192,7 +194,9 @@ async function sendMetaCAPI(body: Body): Promise<PlatformResult> {
       ? 'CompleteRegistration'
       : body.event === 'lead'
         ? 'Lead'
-        : body.event === 'subscription'
+        : body.event === 'booking'
+          ? 'Schedule'
+          : body.event === 'subscription'
           ? 'Subscribe'
           : 'Purchase';
   const userData: Record<string, unknown> = {};
@@ -289,11 +293,12 @@ Deno.serve(async (req) => {
         sendGoogleAds(body).catch((e) => ({ status: 'failed' as const, error: String(e) })),
         sendMetaCAPI(body).catch((e) => ({ status: 'failed' as const, error: String(e) })),
       ]);
-      return {
-        ok: true,
-        event: body.event,
-        platforms: { ga4, google_ads: ads, meta_capi: meta },
-      };
+      const out = { ok: true, event: body.event, platforms: { ga4, google_ads: ads, meta_capi: meta } };
+      try {
+        const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+        await sb.from('integration_logs').insert({ source: 'meta_capi', event: `track_conversion.${body.event}.result`, status: meta.status === 'failed' ? 'error' : 'success', detail: { ga4: ga4.status, google_ads: ads.status, meta_capi: meta.status, meta_detail: 'detail' in meta ? meta.detail : 'reason' in meta ? meta.reason : meta.error, has_email: !!body.email, has_phone: !!body.phone, has_fbp: !!body.fbp, has_fbc: !!body.fbc } });
+      } catch { /* evidence row is best effort */ }
+      return out;
     },
   });
 

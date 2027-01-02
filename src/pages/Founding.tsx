@@ -2,6 +2,7 @@ import { REFERRAL_COPY } from "@/lib/referralRewards";
 import "@/styles/route-surfaces.css";
 import "@/styles/art-direction.css";
 import { isInternalDevice } from "@/lib/internalDevice";
+import { pushEvent } from "@/lib/tracking";
 import { fetchFoundingPrices, installFoundingTracker, setTrackerContext, setTrackerToken, track } from "@/lib/foundingTracker";
 import { REFERRAL_CODE_PATTERN, FOUNDING_CREDIT } from "@/lib/referralShare";
 import { isAdVisitor, isInAppBrowser, AD_FIRST_ENABLED, AD_FROM, CAR_FROM } from "@/lib/adFirstScreen";
@@ -34,7 +35,7 @@ import { ConsentCheckbox, ConsentContinue } from "@/components/scope/ConsentChec
 import { validateBookingConsents } from "@/lib/booking-consent";
 import { groupsFor, recordScopeAcceptance, warmReserve, type ScopeGroup } from "@/lib/serviceScope";
 import { Link, useSearchParams } from "react-router-dom";
-import { leadEventId, metaBrowserIds, metaFunnelStep, metaTags, metaTrack } from "@/lib/metaPixel";
+import { bookingEventId, leadEventId, metaBrowserIds, metaFunnelStep, metaTags, metaTrack } from "@/lib/metaPixel";
 import { Helmet } from "react-helmet-async";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useFoundingCounts } from "@/hooks/useFoundingCounts";
@@ -741,7 +742,14 @@ export default function Founding() {
     }
     track("booking_persisted", { booking_id: data.id ? String(data.id).slice(0, 40) : null, updated: !!data.updated });
     setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null, carListed: Array.isArray(data.waitlist) && data.waitlist.includes("detailing") });
-    if (data.id && !data.updated) metaTrack('Lead', { value: Math.round(total), currency: 'USD', content_name: 'Founding reservation', content_category: [...services].sort().join(','), ...metaTags(s.src, language) }, leadEventId(String(data.id)));
+    if (data.id && !data.updated) {
+      const bookParams = { value: Math.round(total), currency: 'USD', content_name: 'Tidy booking', content_category: [...services].sort().join(','), ...metaTags(s.src, language) };
+      metaTrack('Lead', bookParams, leadEventId(String(data.id)));
+      // Completed booking (Jan 1 2027): its own standard event, deduplicated with the server copy by id book-<id>.
+      metaTrack('Schedule', bookParams, bookingEventId(String(data.id)));
+      // GTM: one dataLayer event drives the Google Ads and GA4 booking conversions (no personal data).
+      pushEvent('booking_complete', { transaction_id: String(data.id), value: Math.round(total), currency: 'USD', services: [...services].sort().join(','), service_count: services.length, src: s.src || undefined, lang: language });
+    }
     setReservationComplete(true);
     void counts.refetch();
     go("done");
