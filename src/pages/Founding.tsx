@@ -925,7 +925,7 @@ export default function Founding() {
         : (esL ? ["Sedán", "SUV", "Camioneta"] : ["Sedan", "SUV", "Truck"])[(chosen as number) - 1];
       const cadence = svc === "detailing" ? null : s.cadence[svc];
       const parts = priceRevealed && line && !line.quote ? priceLine(line.monthly, cadence, esL).split(" · ") : [];
-      return { service: svc, name: t(SVC_LABEL[svc]), detail: sizeName ? [sizeName, cadence && chosen !== "quote" ? t(CAD_LABEL[cadence]) : ""].filter(Boolean).join(" · ") : undefined,
+      return { service: svc, name: t(SVC_LABEL[svc]), detail: sizeName ? [svc === "detailing" ? (esL ? "Lavado Shine" : "Shine plan") : "", sizeName, svc === "detailing" ? (esL ? "2 lavados al mes" : "2 washes a month") : cadence && chosen !== "quote" ? t(CAD_LABEL[cadence]) : ""].filter(Boolean).join(" · ") : undefined,
         sub: parts.slice(1).join(" · ") || undefined, amount: !priceRevealed ? undefined : line?.quote ? `${FLOW.from[lang]} ${money(quoteFrom(line))}${per}` : line ? `${money(line.monthly)}${per}` : undefined };
     }),
     total: priceRevealed && priced.length ? total : null, per,
