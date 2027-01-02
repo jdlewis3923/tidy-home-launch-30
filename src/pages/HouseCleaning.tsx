@@ -147,7 +147,7 @@ const config: ServiceLandingConfig = {
     targetServices: "cleaning,lawn",
   },
   seo: {
-    title: "House Cleaning + Deep Clean Add-On | Pinecrest, Kendall & Kendall West | Tidy",
+    title: "House Cleaning Plans | Pinecrest, Kendall & Kendall West | Tidy",
     description:
       "Recurring house cleaning in Pinecrest and Kendall with a size-priced deep clean add-on for members. Weekly plans include a quarterly deep clean. No one-time cleans without a plan.",
     canonical: "https://jointidy.co/house-cleaning",
