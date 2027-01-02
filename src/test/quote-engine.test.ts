@@ -96,3 +96,16 @@ describe("live offers and lawn lot size (owner rule Jan 1 2027)", () => {
     expect(quote({ ...base, appreciation_live: true }).appreciation).toEqual({ starts: "month_2", monthly_after: 163.8 });
   });
 });
+
+describe("custom quote and lot wording", () => {
+  it("a custom-quote property carries no price menu", () => {
+    const q = quote({ zip: "33156", services: ["cleaning"], home_sqft: 8500, bathrooms: 7, founding_eligible: true });
+    expect(q.escalate.length).toBe(1);
+    expect(q.allowed_amounts).not.toContain(595);
+  });
+  it("lot-only lawn asks for grass area, not the lot", () => {
+    const q = quote({ zip: "33156", services: ["lawn"], lawn_lot_sqft: 21780 });
+    expect(askForNeeds(q.needs, "en")).toMatch(/grass area only, not the lot/);
+    expect(askForNeeds(q.needs, "es")).toMatch(/no el tamaño del terreno/);
+  });
+});

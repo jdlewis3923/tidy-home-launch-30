@@ -129,12 +129,12 @@ export function quote(f: QuoteFacts): Quote {
   if (!lines.some((l) => l.service === 'cleaning')) allowed.add(DEEP_CLEAN_PRICE[1]);  // "deep clean from $149"
   for (const p of Object.values(CAR_DETAIL_ONCE_PRICES)) allowed.add(p);
   // A service the customer hasn't sized yet may be shown as its full menu (to help them pick a size).
-  if (svcs.has('lawn') && !lines.some((l) => l.service === 'lawn')) for (const s of [1, 2, 3] as CanonSize[]) for (const c of CADS) { allowed.add(BILLED_MONTHLY.lawn[s][c]); allowed.add(perVisit(BILLED_MONTHLY.lawn[s][c], c)); }
+  if (svcs.has('lawn') && !lines.some((l) => l.service === 'lawn') && !escalate.some((e) => e.startsWith('lawn'))) for (const s of [1, 2, 3] as CanonSize[]) for (const c of CADS) { allowed.add(BILLED_MONTHLY.lawn[s][c]); allowed.add(perVisit(BILLED_MONTHLY.lawn[s][c], c)); }
   if (svcs.has('car') && !lines.some((l) => l.service === 'car')) for (const s of [1, 2, 3] as CanonSize[]) allowed.add(SHINE_MONTHLY[s]);
   // Bedrooms only: no size menu either (it would read as their price); just the advertised starting price.
   const bedroomsOnly = !f.home_sqft && !!f.bedrooms;
   if (svcs.has('cleaning') && bedroomsOnly) allowed.add(CLEANING_MONTHLY[1].monthly);
-  if (svcs.has('cleaning') && !bedroomsOnly && !lines.some((l) => l.service === 'cleaning')) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
+  if (svcs.has('cleaning') && !bedroomsOnly && !lines.some((l) => l.service === 'cleaning') && !escalate.some((e) => e.startsWith('cleaning'))) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
   if (!svcs.size) { allowed.add(45); allowed.add(89); allowed.add(139); }               // "from" prices
   const status: PriceStatus = !lines.length ? 'starting' : estimated || needs.length ? 'estimated' : 'verified';
   return { status, ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b), founding_credit: credit, appreciation };
@@ -179,8 +179,8 @@ export function askForNeeds(needs: string[], lang: 'en' | 'es' = 'en'): string |
     'which services (cleaning, lawn, car care)': 'qué servicio te interesa (limpieza, grama o lavado de auto)',
   };
   const items = needs.map((n) => (lang === 'es'
-    ? es[n] ?? (/bathroom/.test(n) ? 'cuántos baños tiene' : /home size|square footage|sq ft/.test(n) ? 'el tamaño aproximado en pies cuadrados (un estimado está bien)' : /lawn/.test(n) ? 'el tamaño de tu grama (pequeña hasta 3,000 pies², estándar hasta 7,000, grande hasta 12,000)' : /vehicle/.test(n) ? 'el tipo de vehículo (sedán, SUV o camioneta)' : n)
-    : /bathroom/.test(n) ? 'how many bathrooms your home has' : n === 'service ZIP' ? 'your ZIP code' : /home size|square footage/.test(n) ? 'the approximate size of your home in sq ft' : /^which services/.test(n) ? 'which service you are interested in (cleaning, lawn or car care)' : /^lawn size/.test(n) ? 'your lawn size (small up to 3,000 sq ft of grass, standard up to 7,000, large up to 12,000)' : /^vehicle/.test(n) ? 'your vehicle type (sedan/coupe, SUV/crossover, or truck/3-row SUV/van)' : n));
+    ? es[n] ?? (/not the lot/.test(n) ? 'el área de grama solamente, no el tamaño del terreno (pequeña hasta 3,000 pies², estándar hasta 7,000, grande hasta 12,000; Tidy la confirma con imágenes aéreas antes de cobrar nada)' : /bathroom/.test(n) ? 'cuántos baños tiene' : /home size|square footage|sq ft/.test(n) ? 'el tamaño aproximado en pies cuadrados (un estimado está bien)' : /lawn/.test(n) ? 'el tamaño de tu grama (pequeña hasta 3,000 pies², estándar hasta 7,000, grande hasta 12,000)' : /vehicle/.test(n) ? 'el tipo de vehículo (sedán, SUV o camioneta)' : n)
+    : /bathroom/.test(n) ? 'how many bathrooms your home has' : n === 'service ZIP' ? 'your ZIP code' : /home size|square footage/.test(n) ? 'the approximate size of your home in sq ft' : /^which services/.test(n) ? 'which service you are interested in (cleaning, lawn or car care)' : /not the lot/.test(n) ? 'the size of the grass area only, not the lot (small up to 3,000 sq ft of grass, standard up to 7,000, large up to 12,000; Tidy confirms it from aerial imagery before anything is charged)' : /^lawn size/.test(n) ? 'your lawn size (small up to 3,000 sq ft of grass, standard up to 7,000, large up to 12,000)' : /^vehicle/.test(n) ? 'your vehicle type (sedan/coupe, SUV/crossover, or truck/3-row SUV/van)' : n));
   const list = items.length > 1 ? `${items.slice(0, -1).join(', ')} ${lang === 'es' ? 'y' : 'and'} ${items[items.length - 1]}` : items[0];
   return lang === 'es'
     ? `¡Con gusto te damos tu precio exacto! Solo necesitamos ${list}. Un estimado está perfecto; confirmamos todo contigo antes de cobrar nada.`
