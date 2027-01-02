@@ -84,8 +84,12 @@ Deno.serve(async (req) => {
   return jsonResponse({
     ok: true,
     status: q.status, in_area: q.in_area,
-    founding_credit_active: q.founding_credit > 0, appreciation_active: live.appreciation,
-    price_lines: lines(q, lang === 'es'),
+    founding_credit_active: q.in_area !== false && q.founding_credit > 0, appreciation_active: live.appreciation,
+    // Outside the served ZIPs nothing is quoted (owner rule: never promise what Tidy doesn't serve).
+    price_lines: q.in_area === false ? [] : lines(q, lang === 'es'),
+    out_of_area_lines: q.in_area === false ? (lang === 'es'
+      ? ['Por ahora Tidy atiende Pinecrest (33156), Kendall (33183) y Kendall West (33186).', 'Podemos avisarte cuando lleguemos a tu zona.']
+      : ['Tidy currently serves Pinecrest (33156), Kendall (33183) and Kendall West (33186).', 'We can let you know when we reach your area.']) : [],
     availability_lines: availabilityLines(avail, services, lang),
     bookable: q.bookable,
     ask_for: askForNeeds(q.needs, lang),
