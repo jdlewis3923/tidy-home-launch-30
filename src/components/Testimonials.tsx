@@ -81,7 +81,7 @@ const Testimonials = ({ onOpenPopup }: TestimonialsProps) => {
         </div>
 
         <p className="founding-showcase-proof">
-          {t("Background-Checked · Photo-Verified Visits · 48-hour guarantee")}
+          {t("Photo-Verified Visits · 48-hour guarantee")}
         </p>
 
         <p className="founding-showcase-proof founding-showcase-proof-secondary">

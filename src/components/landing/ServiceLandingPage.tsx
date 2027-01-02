@@ -331,7 +331,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
         </div>
 
         <div className="sh-trust">
-          <div><ShieldCheck /><strong>{lang === "es" ? "Pros con verificación de antecedentes" : "Background-checked Tidy Pros"}</strong></div>
+          <div><ShieldCheck /><strong>{lang === "es" ? "Pros de Tidy uniformados" : "Uniformed Tidy Pros"}</strong></div>
           <div><UserRound /><strong>{lang === "es" ? "Tu Pro habitual de Tidy" : "Your regular Tidy Pro"}</strong></div>
           <div><Clock3 /><strong>{lang === "es" ? "Garantía de 48 horas" : "48-hour guarantee"}</strong></div>
         </div>
@@ -358,7 +358,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
             <p className="sf-kick">{lang === "es" ? "TU TIDY PRO" : "YOUR TIDY PRO"}</p>
             <h2 className="sf-pro-h">{lang === "es" ? <>Tu Pro habitual.<br /><span>Visita tras visita.</span></> : <>Your regular Pro.<br /><span>Visit after visit.</span></>}</h2>
             <ul className="sf-pro-points" data-tm-icon>
-              <li><span><ShieldCheck /></span>{lang === "es" ? "Uniformado, asegurado y con verificación de antecedentes." : "Uniformed, insured and background-checked."}</li>
+              <li><span><ShieldCheck /></span>{lang === "es" ? "Uniformado y entrenado con el estándar de Tidy." : "Uniformed and trained to Tidy's standard."}</li>
               <li><span><Star /></span>{lang === "es" ? "Conoce tu hogar y cómo te gusta." : "Knows your home and how you like it."}</li>
               <li><span><Camera /></span>{lang === "es" ? "Un reporte con fotos después de cada visita." : "A photo report after every visit."}</li>
             </ul>
@@ -460,7 +460,7 @@ const ServiceLandingPageInner = ({ config, onPriorityList }: Props) => {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-text-mid">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-primary" />
-              {t("Background-Checked Tidy Pros")}
+              {t("Uniformed Tidy Pros")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Camera className="w-4 h-4 text-primary" />

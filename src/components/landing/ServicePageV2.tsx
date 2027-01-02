@@ -253,8 +253,8 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
     return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); document.documentElement.removeAttribute("data-sv-plans"); };
   }, []);
   const trust = <><section className="sv-card sv-trust sv-trust2" aria-label={L("Why Tidy", "Por qué Tidy")}>
-    <div><CircleCheck aria-hidden="true" /><b>{L("Background checked", "Antecedentes verificados")}</b></div>
-    <div><CircleCheck aria-hidden="true" /><b>{L("Trained & insured Pros", "Pros entrenados y asegurados")}</b></div>
+    <div><CircleCheck aria-hidden="true" /><b>{L("Uniformed Tidy Pros", "Pros de Tidy uniformados")}</b></div>
+    <div><CircleCheck aria-hidden="true" /><b>{L("Dedicated Customer Care", "Atención al cliente dedicada")}</b></div>
     <div><CircleCheck aria-hidden="true" /><b>{L("Photo reports after every visit", "Reporte con fotos después de cada visita")}</b></div>
   </section><p className="sv-areas">Pinecrest · Kendall · Kendall West</p></>;
 
@@ -312,7 +312,7 @@ export default function ServicePageV2({ config, onPriorityList }: { config: Serv
     {svc !== "lawn" && <div className="sv-pro-icons" data-tm-icon>
       <div><UserRound aria-hidden="true" /><span>{svc === "cleaning" ? L("Your regular Pro", "Tu Pro habitual") : L("Your regular Tidy Pro", "Tu Pro habitual de Tidy")}</span></div>
       <div>{svc === "cleaning" ? <Camera aria-hidden="true" /> : <CalendarDays aria-hidden="true" />}<span>{svc === "cleaning" ? L("Photo reports after each visit", "Reportes con fotos después de cada visita") : L("Consistent service", "Servicio constante")}</span></div>
-      <div>{svc === "cleaning" ? <CalendarDays aria-hidden="true" /> : <ShieldCheck aria-hidden="true" />}<span>{svc === "cleaning" ? L("A consistent, reliable clean", "Una limpieza constante y confiable") : L("Trained and insured", "Entrenado y asegurado")}</span></div>
+      <div>{svc === "cleaning" ? <CalendarDays aria-hidden="true" /> : <ShieldCheck aria-hidden="true" />}<span>{svc === "cleaning" ? L("A consistent, reliable clean", "Una limpieza constante y confiable") : L("Trained to Tidy's standard", "Entrenado con el estándar Tidy")}</span></div>
     </div>}
   </section>;
 

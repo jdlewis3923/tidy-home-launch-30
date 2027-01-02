@@ -148,7 +148,7 @@ export const SERVICE_CARD = {
     ],
   } as Record<"cleaning" | "lawn", Copy[]>,
   more: { en: "See everything included", es: "Ver todo lo que incluye" } as Copy,
-  trust: { en: "Insured Pro · 48-hr Service Guarantee · Cancel anytime", es: "Pro asegurado · Garantía de Servicio de 48 h · Cancela cuando quieras" } as Copy,
+  trust: { en: "Your regular Pro · 48-hr Service Guarantee · Cancel anytime", es: "Tu Pro habitual · Garantía de Servicio de 48 h · Cancela cuando quieras" } as Copy,
 };
 /** A remaining count is only shown once this many homes are reserved in the ZIP; before that it reads as "nobody joined". */
 export const COUNTER_SHOW_AT = 10;

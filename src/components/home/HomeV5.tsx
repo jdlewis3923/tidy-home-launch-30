@@ -177,10 +177,10 @@ export default function HomeV5({ onStart, onZip, founding = false }: { onStart?:
           <img src={proTeam} alt={L("A uniformed Tidy Pro cleaning a living room", "Un Pro de Tidy en uniforme limpiando una sala")} width={580} height={941} loading="lazy" />
         </div>
         <div className="hv-std-grid" data-tm-icon>
-          <div><ShieldCheck aria-hidden="true" /><b>{L("Background-checked", "Antecedentes verificados")}</b><small>{L("Trained, uniformed Pros", "Pros entrenados y uniformados")}</small></div>
+          <div><ShieldCheck aria-hidden="true" /><b>{L("Uniformed Pros", "Pros uniformados")}</b><small>{L("Trained to Tidy's standard", "Entrenados con el estándar de Tidy")}</small></div>
           <div><UserRound aria-hidden="true" /><b>{L("Regular Pro", "Pro habitual")}</b><small>{L("For each service, visit after visit", "Para cada servicio, visita tras visita")}</small></div>
           <div><Camera aria-hidden="true" /><b>{L("Photo reports", "Reportes con fotos")}</b><small>{L("After every completed visit", "Después de cada visita")}</small></div>
-          <div><Lock aria-hidden="true" /><b>{L("$1M liability coverage", "Cobertura de $1M")}</b><small>{L("Licensed & insured", "Con licencia y asegurados")}</small></div>
+          <div><Lock aria-hidden="true" /><b>{L("Month to month", "Mes a mes")}</b><small>{L("Cancel anytime", "Cancela cuando quieras")}</small></div>
         </div>
       </div>
       <div className="hv-48">

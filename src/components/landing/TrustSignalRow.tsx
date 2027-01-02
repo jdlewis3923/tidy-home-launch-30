@@ -5,8 +5,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 // "Vetted" was retired — the approved claim is "Background-Checked Tidy Pros", and
 // it appears exactly once in this row (no adjacent duplicate slot).
 const SIGNALS = [
-  { Icon: UserCheck, label: "Background-Checked Tidy Pros" },
-  { Icon: BadgeCheck, label: "Licensed & Insured" },
+  { Icon: UserCheck, label: "Uniformed Tidy Pros" },
+  { Icon: BadgeCheck, label: "Dedicated Customer Care" },
   { Icon: ShieldCheck, label: "Photo Report After Every Visit" },
   { Icon: Lock, label: "Locked Price" },
   { Icon: Ban, label: "Cancel Anytime" },

@@ -115,7 +115,7 @@ export default function CustomerLogin() {
     { Icon: CalendarDays, label: es ? 'Un horario' : 'One Schedule' },
     { Icon: CreditCard, label: es ? 'Un pago' : 'One Payment' },
     { Icon: Star, label: es ? 'El equipo de Tidy' : 'The Tidy Team' },
-    { Icon: ShieldCheck, label: es ? 'Pros asegurados' : 'Insured Pros' },
+    { Icon: ShieldCheck, label: es ? 'Tu Pro habitual' : 'Your regular Pro' },
   ];
   return (
     <div className="tidy-login relative min-h-screen overflow-hidden">

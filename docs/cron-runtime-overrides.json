@@ -38,5 +38,9 @@
   "social-launch-publisher": {
     "schedule": "*/15 * * * *",
     "reason": "Slowed to every 15 minutes at runtime on Dec 20 to reduce database disk IO."
+  },
+  "sales-desk-tick": {
+    "schedule": "*/5 * * * *",
+    "note": "Rescheduled live to every 5 min; verified in cron.job 2027-01-02"
   }
 }

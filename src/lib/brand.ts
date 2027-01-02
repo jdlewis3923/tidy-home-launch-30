@@ -22,8 +22,8 @@ export const POSITIONING: Copy = { en: "The home care membership for South Flori
 
 /** The same badges, in the same order, on home, /founding and service pages. */
 export const TRUST_BADGES: { key: "insured" | "vetted" | "photo" | "guarantee" | "cancel"; label: Copy }[] = [
-  { key: "insured", label: { en: "Licensed & Insured", es: "Con licencia y seguro" } },
-  { key: "vetted", label: { en: "Background-Checked Tidy Pros", es: "Pros de Tidy con verificación de antecedentes" } },
+  { key: "insured", label: { en: "Dedicated Customer Care", es: "Atención al cliente dedicada" } },
+  { key: "vetted", label: { en: "Your Regular Tidy Pro", es: "Tu Pro habitual de Tidy" } },
   { key: "photo", label: { en: "Photo Report After Every Visit", es: "Reporte con fotos después de cada visita" } },
   { key: "guarantee", label: { en: "48-Hour Service Guarantee", es: "Garantía de Servicio de 48 horas" } },
   { key: "cancel", label: { en: "Cancel Anytime", es: "Cancela cuando quieras" } },
@@ -31,7 +31,7 @@ export const TRUST_BADGES: { key: "insured" | "vetted" | "photo" | "guarantee" |
 
 export const LEGAL = {
   copyright: { en: "© 2026 Tidy Home Concierge LLC. All rights reserved.", es: "© 2026 Tidy Home Concierge LLC. Todos los derechos reservados." } as Copy,
-  insured: { en: "Licensed & Insured", es: "Con licencia y seguro" } as Copy,
+  insured: { en: "Miami, Florida", es: "Miami, Florida" } as Copy,
   serving: { en: "Serving Pinecrest, Kendall and Kendall West · 33156 · 33183 · 33186", es: "Servimos Pinecrest, Kendall y Kendall West · 33156 · 33183 · 33186" } as Copy,
   links: [
     { to: "/terms", label: { en: "Terms", es: "Términos" } },

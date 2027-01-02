@@ -8,7 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 // The ZIP list is deliberately NOT here: it already appears in the hero, the
 // service-area section and the footer.
 const ITEMS = [
-  "Background-Checked Tidy Pros",
+  "Uniformed Tidy Pros",
   "A Regular Tidy Pro for Each Service, Visit After Visit",
   "Locked Monthly Price",
   "Cancel Anytime",

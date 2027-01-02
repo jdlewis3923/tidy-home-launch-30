@@ -144,7 +144,7 @@ describe("step 2 service cards (Dec 8 conversion pass)", () => {
     expect(`${STEP_BAR.count(1, "en")} · ${STEP_BAR.next.en}`).toBe("1 service selected · Next: your price");
     expect(STEP_BAR.count(2, "en")).toBe("2 services selected");
     expect(STEP_BAR.hint.en).toBe("Choose at least one service");
-    expect(SERVICE_CARD.trust.en).toBe("Insured Pro · 48-hr Service Guarantee · Cancel anytime");
+    expect(SERVICE_CARD.trust.en).toBe("Your regular Pro · 48-hr Service Guarantee · Cancel anytime");
     expect(SERVICE_CARD.bullets.lawn.map(b => b.en)).toEqual(["Mowed, edged and line-trimmed", "Every hard surface blown clean", "Priced by your grass, not your lot"]);
   });
 });
@@ -168,8 +168,8 @@ describe("marketing page buttons hand off to /founding with a page tag", () => {
   it("keeps campaign params and replaces an incoming src", () => {
     expect(foundingCtaHref("/", "?src=doorhanger_en&utm_source=google&lang=es")).toBe("/founding?src=home&utm_source=google&lang=es");
   });
-  it("does not tag Car Care, which has no booking", () => {
-    expect(pageSrc("/car-detailing")).toBeNull();
+  it("tags Car Care, which books on /founding", () => {
+    expect(pageSrc("/car-detailing")).toBe("car-page");
   });
 });
 

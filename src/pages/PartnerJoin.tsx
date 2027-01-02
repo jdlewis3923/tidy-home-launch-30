@@ -55,7 +55,7 @@ export default function PartnerJoin() {
               <div><label className={label} htmlFor="pj-m">Mobile *</label><input id="pj-m" className={input} type="tel" value={f.mobile} onChange={set("mobile")} autoComplete="tel" /></div>
               <div><label className={label} htmlFor="pj-e">Email</label><input id="pj-e" className={input} type="email" value={f.email} onChange={set("email")} autoComplete="email" /></div>
             </div>
-            <div><label className={label} htmlFor="pj-d">Best day for sign drop-off</label><input id="pj-d" className={input} value={f.dropoff_day} onChange={set("dropoff_day")} /></div>
+            <div><label className={label} htmlFor="pj-d">Preferred day for sign drop-off</label><input id="pj-d" className={input} value={f.dropoff_day} onChange={set("dropoff_day")} /></div>
             <div><label className={label} htmlFor="pj-s">Signature (type your full name) *</label><input id="pj-s" className={input} value={f.signature} onChange={set("signature")} /></div>
             <label className="flex items-start gap-3 text-[14px] text-[#334155]">
               <input type="checkbox" className="mt-1 h-5 w-5" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />

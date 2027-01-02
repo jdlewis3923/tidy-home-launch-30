@@ -195,7 +195,7 @@ describe('right before sending', () => {
 it('stop reasons ignore nothing for a clean member', () => expect(stopReason(facts())).toBeNull());
 
 describe('Brevo designs', () => {
-  const dir = 'public/email/expansion/templates/', files = readdirSync(dir).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5));
+  const dir = 'public/email/expansion/templates/', files = readdirSync(dir).filter((f) => f.endsWith('.html') && !f.includes('-swatch')).map((f) => f.slice(0, -5));
   const map: BrevoMap = { asset_base_url: 'https://assets.test', templates: Object.fromEntries(files.map((k, i) => [k, 72 + i])) };
   it('every member situation gets its own design, and every design is used', () => {
     const rows = templateMatrix(map);

@@ -50,7 +50,7 @@ export function FvTitle({ a, b, sub }: { a: string; b: string; sub?: ReactNode }
 }
 
 export function FvTrust({ lang }: { lang: Lang }) {
-  return <p className="fv-trustline"><span><ShieldCheck aria-hidden="true" />{L(lang, "Background-checked Pros", "Pros con antecedentes verificados")}</span><span><Lock aria-hidden="true" />{L(lang, "$0 today. No card.", "$0 hoy. Sin tarjeta.")}</span></p>;
+  return <p className="fv-trustline"><span><ShieldCheck aria-hidden="true" />{L(lang, "Your regular Tidy Pro", "Tu Pro habitual de Tidy")}</span><span><Lock aria-hidden="true" />{L(lang, "$0 today. No card.", "$0 hoy. Sin tarjeta.")}</span></p>;
 }
 
 export function FvFooter({ lang }: { lang: Lang }) {

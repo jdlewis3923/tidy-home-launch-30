@@ -205,7 +205,7 @@ export default function FoundingHeroV3(p: Props) {
             </figure>
           ))}
         </div>
-        <p className="ff-team-note">{es ? "Uniformados, asegurados y con verificación de antecedentes. Un reporte con fotos después de cada visita." : "Uniformed, insured and background-checked. A photo report after every visit."}</p>
+        <p className="ff-team-note">{es ? "Uniformados y entrenados con el estándar de Tidy. Un reporte con fotos después de cada visita." : "Uniformed and trained to Tidy's standard. A photo report after every visit."}</p>
       </section>
 
       <div className="fh4-band"><section id="fh3-services" className="fh4-sec fh4-col" data-reveal>

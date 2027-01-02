@@ -392,16 +392,18 @@ export const FOUNDING_OFFER = {
 export const INSURANCE_VERIFIED = false;
 export const INSURED_CLAIM = 'Insured';
 
-export const VETTED_CLAIM = INSURANCE_VERIFIED
+/** Owner rule (Jan 1 2027): no background-check or insurance credential is shown until both are verified. */
+export const PRO_CLEARANCE_VERIFIED = false;
+export const VETTED_CLAIM = INSURANCE_VERIFIED && PRO_CLEARANCE_VERIFIED
   ? 'Background-Checked & Insured'
-  : 'Background-Checked Tidy Pros';
+  : 'Uniformed Tidy Pros';
 
-export const VETTED_PROS_SENTENCE = INSURANCE_VERIFIED
+export const VETTED_PROS_SENTENCE = INSURANCE_VERIFIED && PRO_CLEARANCE_VERIFIED
   ? 'insured, background-checked'
-  : 'background-checked';
+  : 'uniformed';
 
 export const TRUST_CLAIMS = [
-  'Background-Checked Tidy Pros',
+  VETTED_CLAIM,
   'Photo Report After Every Visit',
   'Cancel Anytime',
   'Your Regular Tidy Pro',

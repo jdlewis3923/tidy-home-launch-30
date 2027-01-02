@@ -19,6 +19,6 @@ export default function SiteFooter() {
       {col(L("Company", "Compañía"), [[L("How it works", "Cómo funciona"), "/#how-it-works"], ["FAQ", "/#faq"], [L("Member Guide", "Guía del Miembro"), "/member-guide"], [L("Customer Center", "Centro de Clientes"), "/dashboard"], [L("Join our team", "Únete al equipo"), "/apply"]])}
       {col(L("Legal", "Legal"), [[L("Terms of Service", "Términos de Servicio"), "/terms"], [L("Privacy Policy", "Política de Privacidad"), "/privacy"], [L("Service Guarantee", "Garantía de Servicio"), "/service-guarantee"], [L("Accessibility", "Accesibilidad"), "/accessibility"]])}
     </div>
-    <p className="hv-foot-legal">© {new Date().getFullYear()} Tidy Home Concierge LLC · {L("Licensed & Insured", "Con licencia y asegurados")}<br />{L("Offers subject to eligibility and availability.", "Ofertas sujetas a elegibilidad y disponibilidad.")}</p>
+    <p className="hv-foot-legal">© {new Date().getFullYear()} Tidy Home Concierge LLC · {L("Miami, Florida", "Miami, Florida")}<br />{L("Offers subject to eligibility and availability.", "Ofertas sujetas a elegibilidad y disponibilidad.")}</p>
   </footer>;
 }

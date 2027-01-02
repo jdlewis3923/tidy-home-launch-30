@@ -57,6 +57,7 @@ function canonFigures(): Set<number> {
   allowed.add(REFERRAL_MONTHLY_CENTS / 100); // referral: $10 for each month the friend stays
 
   // Non-price figures that legitimately appear in the knowledge base.
+  allowed.add(0); // "$0 today" (booking needs no payment; canon policy)
   allowed.add(25); // review bonus per qualifying 5-star review
   allowed.add(100); // review bonus monthly cap
   allowed.add(1_000_000); // GL per occurrence

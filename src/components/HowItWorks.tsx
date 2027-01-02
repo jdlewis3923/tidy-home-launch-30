@@ -20,7 +20,7 @@ const steps = [
   {
     num: 2,
     title: "We confirm your day and your Pro",
-    desc: "Same person every visit. Background-checked and insured.",
+    desc: "Same person every visit, in the Tidy uniform.",
     icon: CalendarCheck,
   },
   {

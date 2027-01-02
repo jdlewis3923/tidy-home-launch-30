@@ -17,7 +17,7 @@ const reasons = [
   {
     Icon: ShieldCheck,
     title: VETTED_CLAIM,
-    desc: "Every Tidy Pro is background-checked, trained to Tidy's standard and in Tidy uniform. Photo report after every visit.",
+    desc: "Every Tidy Pro is trained to Tidy's standard and in Tidy uniform. Photo report after every visit.",
   },
   {
     Icon: CalendarDays,

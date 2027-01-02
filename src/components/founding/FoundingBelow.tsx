@@ -60,8 +60,8 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
   return <div className="fb" data-testid="founding-below">
     {/* trust strip */}
     <div className="fb-strip" aria-label={L("Why Tidy", "Por qué Tidy")}>
-      <span><ShieldCheck aria-hidden="true" />{L("Background-checked Pros", "Pros con antecedentes verificados")}</span>
-      <span><Check aria-hidden="true" />{L("Licensed & insured", "Con licencia y asegurados")}</span>
+      <span><ShieldCheck aria-hidden="true" />{L("Your regular Tidy Pro", "Tu Pro habitual de Tidy")}</span>
+      <span><Check aria-hidden="true" />{L("Cancel anytime", "Cancela cuando quieras")}</span>
       <span><Clock3 aria-hidden="true" />{L("48-hour written guarantee", "Garantía escrita de 48 horas")}</span>
       <span><UserRound aria-hidden="true" />{L("Your regular Pro", "Tu Pro habitual")}</span>
       <span><Lock aria-hidden="true" />{L("No card to book", "Sin tarjeta para reservar")}</span>
@@ -139,10 +139,10 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
           <h2 id="fb-team" className="fb-h light">{L("Your regular Pro.", "Tu Pro habitual.")}<br /><span>{L("Visit after visit.", "Visita tras visita.")}</span></h2>
           <p className="fb-p light">{L("A familiar professional for each service, backed by Tidy Customer Care.", "Un profesional conocido para cada servicio, respaldado por Tidy Customer Care.")}</p>
           <div className="fb-feats">
-            <div><ShieldCheck aria-hidden="true" /><b>{L("Background-checked", "Antecedentes verificados")}</b><small>{L("Trained, uniformed Pros", "Pros entrenados y uniformados")}</small></div>
+            <div><ShieldCheck aria-hidden="true" /><b>{L("Uniformed Pros", "Pros uniformados")}</b><small>{L("Trained to Tidy's standard", "Entrenados con el estándar de Tidy")}</small></div>
             <div><UserRound aria-hidden="true" /><b>{L("Your regular Tidy Pro", "Tu Pro habitual de Tidy")}</b><small>{L("Per service, visit after visit", "Por servicio, visita tras visita")}</small></div>
             <div><Camera aria-hidden="true" /><b>{L("Photo reports", "Reportes con fotos")}</b><small>{L("After completed visits", "Después de cada visita")}</small></div>
-            <div><Lock aria-hidden="true" /><b>{L("$1M liability coverage", "Cobertura de $1M")}</b><small>{L("Licensed & insured", "Con licencia y asegurados")}</small></div>
+            <div><Lock aria-hidden="true" /><b>{L("Month to month", "Mes a mes")}</b><small>{L("Cancel anytime", "Cancela cuando quieras")}</small></div>
           </div>
         </div>
         <figure className="fb-team-photo" data-tm-photo="finish"><img src={proClean} alt={L("A Tidy Pro in uniform mopping a living room", "Una Pro de Tidy en uniforme trapeando la sala")} width={1672} height={941} loading="lazy" />
@@ -206,7 +206,7 @@ export default function FoundingBelow({ onStart }: { onStart: () => void }) {
         <div><p className="fb-eyebrow sky">{L("Tidy services", "Servicios Tidy")}</p><ul><li><Link to={`/house-cleaning${q}`}>{L("House cleaning", "Limpieza de casa")}</Link></li><li><Link to={`/lawn-care${q}`}>{L("Lawn care", "Cuidado de grama")}</Link></li><li><Link to={`/car-detailing${q}`}>{L("Car care", "Cuidado del carro")}</Link></li><li><Link to={`/bundle${q}`}>Bundles</Link></li></ul></div>
         <div><p className="fb-eyebrow sky">{L("Help & policies", "Ayuda y políticas")}</p><ul><li><Link to="/dashboard">{L("Customer Center", "Centro de Clientes")}</Link></li><li><Link to={`/terms${q}`}>{L("Terms", "Términos")}</Link> · <Link to={`/privacy${q}`}>{L("Privacy", "Privacidad")}</Link></li><li><Link to={`/service-guarantee${q}`}>{L("Service Guarantee", "Garantía de Servicio")}</Link></li><li><Link to={`/accessibility${q}`}>{L("Accessibility", "Accesibilidad")}</Link></li></ul></div>
       </div>
-      <p className="fb-foot-legal">© {new Date().getFullYear()} Tidy Home Concierge LLC · {L("Licensed & insured.", "Con licencia y asegurados.")}</p>
+      <p className="fb-foot-legal">© {new Date().getFullYear()} Tidy Home Concierge LLC · {L("Miami, Florida.", "Miami, Florida.")}</p>
     </footer>
   </div>;
 }

@@ -27,7 +27,7 @@ export function McLegalFooter() {
       <div className="mc-legal-top">
         <div className="mc-legal-brand">
           <div className="mc-legal-logo"><img src={logo} alt="Tidy" width={58} height={51} /><p className="heading">{t('More life.', 'Más vida.')}<br /><span>{t('Less chores.', 'Menos tareas.')}</span></p></div>
-          <p className="mc-legal-copy">Tidy Home Concierge LLC · Miami, Florida.<br />{t('Home, lawn and car. One membership.', 'Casa, grama y carro. Una membresía.')}<br />{t('Licensed & insured.', 'Con licencia y seguro.')}</p>
+          <p className="mc-legal-copy">Tidy Home Concierge LLC · Miami, Florida.<br />{t('Home, lawn and car. One membership.', 'Casa, grama y carro. Una membresía.')}</p>
         </div>
         <div className="mc-legal-col"><h4>{t('Services', 'Servicios')}</h4>
           <Link to="/house-cleaning">{t('House cleaning', 'Limpieza del hogar')}</Link>
