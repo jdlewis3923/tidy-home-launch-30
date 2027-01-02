@@ -1,4 +1,5 @@
 import { referralEmailShare } from '../_shared/referral-email-share.ts';
+import { loadAvailability, availKey } from '../_shared/service-availability.ts';
 import { renderV3 } from '../_shared/email-v3-kinds.ts';
 import '../_shared/http.ts';
 import { withCronCompletion } from '../_shared/cron-completion.ts';
@@ -332,7 +333,12 @@ async function syncSubscriptionUnlocked(db: SupabaseClient, subId: string, opts:
       try { await closeJob(db, (v as any).job_id ?? v, opts.skipConnecteam === true); delete jobs[k]; } catch (e) { errors.push(`close ${k}: ${(e as Error).message}`); }
     }
   }
+  // Owner rule (Jan 1 2027): no NEW recurring job for a service whose scheduling is off in service_availability.
+  // Existing jobs are kept and edited as before; nothing already scheduled is removed.
+  const availability = await loadAvailability();
   for (const spec of specs) {
+    const k = availKey(spec.service);
+    if (!jobs[spec.key] && k && !availability[k].scheduling) { errors.push(`held ${spec.key}: scheduling is off for ${k} (service_availability)`); continue; }
     const notes=memberJobNotes(spec.service,ctx.prof,sub,ctx.home,ctx.car,ctx.preferred,win.label);
     if (jobs[spec.key]) {
       try { if (jobs[spec.key].sig !== sig(spec)) { await resizeJob(db, jobs[spec.key].job_id, spec); jobs[spec.key] = { ...jobs[spec.key], sig: sig(spec), size: spec.size }; }  await gql(db, `mutation($j:EncodedId!,$i:JobEditInput!){jobEdit(jobId:$j,input:$i){job{id} userErrors{message path}}}`, { j: jobs[spec.key].job_id, i: { instructions: notes } }); } catch (e) { errors.push(`edit ${spec.key}: ${(e as Error).message}`); }

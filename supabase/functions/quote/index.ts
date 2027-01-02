@@ -9,6 +9,7 @@ import { handleCors, jsonResponse } from '../_shared/cors.ts';
 import { quote, quoteBrief, askForNeeds, type QuoteFacts, type Quote } from '../_shared/quote-engine.ts';
 import { liveOffers } from '../_shared/quote-facts.ts';
 import { bookingLink } from '../_shared/sales-rules.ts';
+import { loadAvailability, availabilityLines } from '../_shared/service-availability.ts';
 
 const CADS = ['monthly', 'biweekly', 'weekly'] as const;
 const VEHICLES = ['sedan', 'coupe', 'suv', 'crossover', 'truck', 'suv3row', 'van'] as const;
@@ -53,21 +54,31 @@ Deno.serve(async (req) => {
   const services = Array.isArray(b.services) ? [...new Set((b.services as unknown[]).map(String).map((s) => s === 'detailing' ? 'car' : s).filter((s) => ['cleaning', 'lawn', 'car'].includes(s)))] : [];
   const lawnSize = [1, 2, 3].includes(Number(b.lawn_size)) ? Number(b.lawn_size) as 1 | 2 | 3 : null;
   const vehicle = (VEHICLES as readonly string[]).includes(String(b.vehicle)) ? String(b.vehicle) as QuoteFacts['vehicle'] : null;
-  const live = await liveOffers(zip);
+  const [live, avail] = await Promise.all([liveOffers(zip), loadAvailability()]);
   const facts: QuoteFacts = {
     zip, services, home_sqft: num(b.home_sqft), bedrooms: num(b.bedrooms), bathrooms: num(b.bathrooms),
     cleaning_cadence: cad(b.cleaning_cadence), lawn_sqft: num(b.lawn_sqft), lawn_size: lawnSize, lawn_cadence: cad(b.lawn_cadence),
     lawn_lot_sqft: num(b.lawn_lot_sqft), vehicle,
     founding_eligible: live.founding, appreciation_requested: b.appreciation_requested === true, appreciation_live: live.appreciation,
+    availability: avail,
   };
   const q = quote(facts);
   // A link only when every requested service is priced and nothing needs a custom quote.
-  const priced = q.in_area === true && !q.escalate.length && services.length > 0 && services.every((s) => q.lines.some((l) => l.service === s));
+  const priced = q.in_area === true && q.bookable && !q.escalate.length && services.length > 0 && services.every((s) => q.lines.some((l) => l.service === s));
   const line = (s: string) => q.lines.find((l) => l.service === s);
   let link = priced ? bookingLink(zip, {
     services, cleaning_size: line('cleaning')?.size ?? null, bathrooms: facts.bathrooms ?? null, cleaning_cadence: line('cleaning')?.cadence ?? null,
     lawn_size: line('lawn')?.size ?? null, lawn_cadence: line('lawn')?.cadence ?? null, car_size: line('car')?.size ?? null,
   }, src) : null;
+  const gifts = Array.isArray(b.gifts) ? (b.gifts as unknown[]).map(String) : [];
+  if (link && gifts.length && services.length > 1) link = link.replace('&src=', `&gifts=${encodeURIComponent(gifts.slice(0, 2).join(',')).replace(/%2C/g, ',')}&src=`);
+  // Custom-quote intake (owner rule Jan 1 2027): an oversized home or lawn gets the site's own custom-quote path
+  // (walkthrough for cleaning, measurement for lawn): $0 today, recorded as a booking with custom_quote, owner alerted.
+  const cleaningQuote = q.escalate.some((e) => e.startsWith('cleaning')), lawnQuote = q.escalate.some((e) => e.startsWith('lawn'));
+  const customQuoteLink = q.in_area === true && q.bookable && (cleaningQuote || lawnQuote) ? bookingLink(zip, {
+    services, cleaning_quote: cleaningQuote, cleaning_size: line('cleaning')?.size ?? null, bathrooms: facts.bathrooms ?? null, cleaning_cadence: line('cleaning')?.cadence ?? null,
+    lawn_quote: lawnQuote, lawn_size: line('lawn')?.size ?? null, lawn_cadence: line('lawn')?.cadence ?? null, car_size: line('car')?.size ?? null,
+  }, src) + (lang === 'es' ? '&lang=es' : '') : null;
   if (link && q.appreciation) link += '&appr=1';
   if (link && lang === 'es') link += '&lang=es';
   return jsonResponse({
@@ -75,8 +86,14 @@ Deno.serve(async (req) => {
     status: q.status, in_area: q.in_area,
     founding_credit_active: q.founding_credit > 0, appreciation_active: live.appreciation,
     price_lines: lines(q, lang === 'es'),
+    availability_lines: availabilityLines(avail, services, lang),
+    bookable: q.bookable,
     ask_for: askForNeeds(q.needs, lang),
     custom_quote: q.escalate,
+    custom_quote_link: customQuoteLink,
+    custom_quote_lines: customQuoteLink ? (lang === 'es'
+      ? [cleaningQuote ? 'Para casas de más de 7,000 pies² programamos una visita breve para confirmar tu precio.' : 'Para más de 12,000 pies² de grama medimos tu terreno para confirmar tu precio.', 'Reserva sin costo hoy; no se cobra nada hasta que confirmes el precio.']
+      : [cleaningQuote ? 'Homes over 7,000 sq ft get a quick walkthrough to confirm the price.' : 'Lawns over 12,000 sq ft of grass are measured to confirm the price.', 'Book with $0 today; nothing is charged until you confirm the price.']) : [],
     booking_link: link,
     allowed_amounts: q.allowed_amounts,
     brief: quoteBrief(q),

@@ -26,6 +26,8 @@ export type QuoteFacts = {
   lawn_lot_sqft?: number | null;       // a LOT size is not a lawn size: never priced from it
   appreciation_requested?: boolean;    // customer asked about / said they qualify for senior 55+, veteran or military pricing
   appreciation_live?: boolean;         // app switch appreciation_benefits is on (caller resolves)
+  /** service_availability rows (caller resolves); missing = treated as today's default (booking open, quotes on). */
+  availability?: Partial<Record<'cleaning' | 'lawn' | 'car', { status: string; booking: string; quotes: boolean; message_en: string; message_es: string }>>;
 };
 
 export type Line = {
@@ -51,6 +53,10 @@ export type Quote = {
   founding_credit: number;             // 50 only while the founding offer is open for this ZIP, else 0
   /** Tidy Appreciation, only when live AND the customer raised it: 10% of the monthly price, from month 1 or month 2. */
   appreciation: { starts: 'month_1' | 'month_2'; monthly_after: number } | null;
+  /** Per requested service that is not fully operational: the owner's availability wording (EN/ES) and what it allows. */
+  availability: { service: 'cleaning' | 'lawn' | 'car'; status: string; booking: string; quotes: boolean; message_en: string; message_es: string }[];
+  /** False when any requested service is not taking bookings (no booking link may be sent). */
+  bookable: boolean;
 };
 
 const perVisit = (monthly: number, c: CanonCadence) => Math.round((monthly * 12) / VISITS_PER_YEAR[c]);
@@ -61,8 +67,11 @@ export function quote(f: QuoteFacts): Quote {
   const zip = (f.zip ?? '').trim();
   const in_area = zip ? (SERVED_ZIPS as readonly string[]).includes(zip) : null;
   if (in_area === null) needs.push('service ZIP');
-  const svcs = new Set((f.services ?? []).filter((s) => ['cleaning', 'lawn', 'car'].includes(s)));
-  if (!svcs.size) needs.push('which services (cleaning, lawn, car care)');
+  const requested = (f.services ?? []).filter((s) => ['cleaning', 'lawn', 'car'].includes(s)) as ('cleaning' | 'lawn' | 'car')[];
+  const avail = requested.map((s) => ({ service: s, ...(f.availability?.[s] ?? { status: 'pre_opening', booking: 'open', quotes: true, message_en: '', message_es: '' }) }));
+  // A service with quotes switched off is never priced; the assistant gives its availability wording instead.
+  const svcs = new Set(requested.filter((s) => avail.find((a) => a.service === s)?.quotes !== false));
+  if (!requested.length) needs.push('which services (cleaning, lawn, car care)');
 
   if (svcs.has('cleaning')) {
     let size: CleaningSize | 'quote' | null = null; let est = false; let basis = '';
@@ -135,9 +144,11 @@ export function quote(f: QuoteFacts): Quote {
   const bedroomsOnly = !f.home_sqft && !!f.bedrooms;
   if (svcs.has('cleaning') && bedroomsOnly) allowed.add(CLEANING_MONTHLY[1].monthly);
   if (svcs.has('cleaning') && !bedroomsOnly && !lines.some((l) => l.service === 'cleaning') && !escalate.some((e) => e.startsWith('cleaning'))) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
-  if (!svcs.size) { allowed.add(45); allowed.add(89); allowed.add(139); }               // "from" prices
+  if (!requested.length) { allowed.add(45); allowed.add(89); allowed.add(139); }               // "from" prices
   const status: PriceStatus = !lines.length ? 'starting' : estimated || needs.length ? 'estimated' : 'verified';
-  return { status, ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b), founding_credit: credit, appreciation };
+  return { status, ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b), founding_credit: credit, appreciation,
+    availability: avail.filter((a) => a.status !== 'operational' || a.booking !== 'open' || a.quotes === false),
+    bookable: avail.every((a) => a.booking === 'open') };
 }
 
 /** Dollar figures in a reply that the engine did not produce for this customer. */
@@ -148,7 +159,7 @@ export function unverifiedAmounts(reply: string, q: Pick<Quote, 'allowed_amounts
 
 /** Plain-English block handed to the assistant: it may quote only these numbers. */
 export function quoteBrief(q: Quote): string {
-  if (!q.lines.length && !q.needs.length && !q.escalate.length) return 'PRICING ENGINE: no plan details yet.';
+  if (!q.lines.length && !q.needs.length && !q.escalate.length && !q.availability.length) return 'PRICING ENGINE: no plan details yet.';
   const parts: string[] = ['PRICING ENGINE (verified; quote ONLY these numbers, never calculate your own):'];
   if (q.in_area === false) parts.push('- ZIP is outside 33156/33183/33186: do not quote; follow OUT OF AREA.');
   parts.push(`- PRICE STATUS: ${q.status.toUpperCase()}${q.status === 'estimated' ? ' — call it an estimate, give the range, and ask only for what is missing; the price is confirmed before booking' : q.status === 'starting' ? ' — give "from" prices only and ask for their details' : ' — this is their price'}.`);
@@ -165,6 +176,9 @@ export function quoteBrief(q: Quote): string {
   if (q.monthly_total !== null) parts.push(q.founding_credit > 0 ? `- Plan total: $${q.monthly_total}/month; first month $${q.first_month}.` : `- Plan total: $${q.monthly_total}/month.`);
   if (q.founding_credit === 0) parts.push('- The founding credit is NOT available for this customer: never mention $50 off, founding rates or a first-month discount.');
   if (q.appreciation) parts.push(`- Tidy Appreciation (they asked): $${q.appreciation.monthly_after.toFixed(2)}/month ${q.appreciation.starts === 'month_2' ? 'from month two (first month uses the founding credit, no 10%)' : 'from month one'}.`);
+  for (const a of q.availability) {
+    parts.push(`- AVAILABILITY ${a.service}: ${a.status.replace('_', '-')}, booking ${a.booking}${a.quotes ? '' : ', no quotes'}. Say it in these words${a.message_en ? `: "${a.message_en}" (ES: "${a.message_es}")` : ''}; never imply the service is running today, a start date, or visits already happening.${a.booking !== 'open' ? ' Send NO booking link: offer to add them to the priority list.' : ''}`);
+  }
   parts.push('- Monthly price = the membership charge. Per-visit figures are only "about", averaged over the year. Quote ONLY the service(s) the customer asked about; never pitch another service before they book.');
   if (q.needs.length) parts.push(`- Missing (ask for these, one message, before giving a final price): ${q.needs.join('; ')}.`);
   if (q.escalate.length) parts.push(`- Do not price: ${q.escalate.join('; ')} (escalate).`);

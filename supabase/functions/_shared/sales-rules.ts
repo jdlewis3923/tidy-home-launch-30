@@ -122,7 +122,9 @@ export function repeatsPrior(draft: string, priors: string[], threshold = 0.6): 
   return priors.some((p) => { const b = words(p); let hit = 0; for (const w of a) if (b.has(w)) hit++; return hit / a.size >= threshold; });
 }
 
-export type Plan = { services?: string[]; cleaning_size?: number | null; bathrooms?: number | null; cleaning_cadence?: string | null; lawn_size?: number | null; lawn_cadence?: string | null; car_size?: number | null };
+export type Plan = { services?: string[]; cleaning_size?: number | null; bathrooms?: number | null; cleaning_cadence?: string | null; lawn_size?: number | null; lawn_cadence?: string | null; car_size?: number | null;
+  /** Custom-quote sizes (over 7,000 sq ft home / over 12,000 sq ft of grass) and bundle gift add-on keys (owner rule Jan 1 2027). */
+  cleaning_quote?: boolean; lawn_quote?: boolean; gifts?: string[] };
 const CODE: Record<string, string> = { cleaning: "c", lawn: "l", car: "d" };
 const CAD = ["monthly", "biweekly", "weekly"];
 /** Bathroom counts /founding accepts (src/lib/foundingLink.ts); others round up to the next one. */
@@ -138,13 +140,17 @@ export function bookingLink(zip: string | null, plan: Plan | null, src = "sales-
   const p: string[] = [`zip=${zip}`, `svc=${plan.services.map((x) => CODE[x]).filter(Boolean).join(",")}`];
   const cad = [plan.services.includes("cleaning") && CAD.includes(plan.cleaning_cadence ?? "") ? `c:${plan.cleaning_cadence}` : "", plan.services.includes("lawn") && CAD.includes(plan.lawn_cadence ?? "") ? `l:${plan.lawn_cadence}` : ""].filter(Boolean);
   if (cad.length) p.push(`cad=${cad.join(",")}`);
-  if (plan.services.includes("cleaning") && plan.cleaning_size && plan.cleaning_size >= 1 && plan.cleaning_size <= 5) {
+  if (plan.services.includes("cleaning") && plan.cleaning_quote) p.push("cs=quote");
+  else if (plan.services.includes("cleaning") && plan.cleaning_size && plan.cleaning_size >= 1 && plan.cleaning_size <= 5) {
     const baths = plan.bathrooms ? BATHS.find((b) => b >= plan.bathrooms!) ?? null : null;
     p.push(`cs=${linkSize(plan.cleaning_size, baths)}`);
     if (baths) p.push(`cb=${baths}`);
   }
-  if (plan.services.includes("lawn") && plan.lawn_size && plan.lawn_size >= 1 && plan.lawn_size <= 3) p.push(`ls=${plan.lawn_size}`);
+  if (plan.services.includes("lawn") && plan.lawn_quote) p.push("ls=quote");
+  else if (plan.services.includes("lawn") && plan.lawn_size && plan.lawn_size >= 1 && plan.lawn_size <= 3) p.push(`ls=${plan.lawn_size}`);
   if (plan.services.includes("car") && plan.car_size && plan.car_size >= 1 && plan.car_size <= 3) p.push(`ds=${plan.car_size}`);
+  const gifts = (plan.gifts ?? []).filter((g) => /^[a-z0-9_]{2,40}$/.test(g)).slice(0, 2);
+  if (gifts.length) p.push(`gifts=${gifts.join(",")}`);
   p.push(`src=${src}`);
   return `https://jointidy.co/founding?${p.join("&")}`;
 }

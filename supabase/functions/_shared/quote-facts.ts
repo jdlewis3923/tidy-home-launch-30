@@ -1,6 +1,7 @@
 // Reads the facts a price depends on from a conversation (no prices, no math), then the quote engine prices them.
 import { vendorFetch } from "./http.ts";
 import { quote, type QuoteFacts, type Quote } from "./quote-engine.ts";
+import { loadAvailability } from "./service-availability.ts";
 
 const PROMPT = `Extract ONLY the facts a home-service price depends on from this conversation. Do not calculate or guess prices.
 Return JSON: {"zip": "5-digit service ZIP or null", "services": ["cleaning"|"lawn"|"car"], "home_sqft": number|null, "bedrooms": number|null, "bathrooms": number|null (half baths as .5),
@@ -65,7 +66,7 @@ export async function liveOffers(zip: string | null | undefined): Promise<{ foun
 export async function quoteConversation(apiKey: string, conversation: string): Promise<{ facts: QuoteFacts | null; quote: Quote | null }> {
   const raw = await extractFacts(apiKey, conversation);
   if (!raw) return { facts: null, quote: null };
-  const live = await liveOffers(raw.zip);
-  const facts: QuoteFacts = { ...raw, founding_eligible: raw.founding_eligible !== false && live.founding, appreciation_live: live.appreciation };
+  const [live, availability] = await Promise.all([liveOffers(raw.zip), loadAvailability()]);
+  const facts: QuoteFacts = { ...raw, founding_eligible: raw.founding_eligible !== false && live.founding, appreciation_live: live.appreciation, availability };
   return { facts, quote: quote(facts) };
 }

@@ -1,4 +1,5 @@
 import { REFERRAL_CODE_PATTERN } from '../_shared/referral-share.ts';
+import { loadAvailability, availKey } from '../_shared/service-availability.ts';
 import { appreciationLive } from '../_shared/appreciation.ts';
 import { renderV3 } from '../_shared/email-v3-kinds.ts';
 // Public: create (or update) a founding reservation. No card, no account, no Stripe.
@@ -198,6 +199,12 @@ Deno.serve(async (req) => {
   ]);
   if (limited) return limited;
   if (car && car.data?.value !== true) return jsonResponse({ ok: false, error: 'car_care_not_open' }, 400);
+  // Owner rule (Jan 1 2027): each service's booking switch in service_availability. Tests always pass (audits).
+  if (!b.is_test) {
+    const availability = await loadAvailability();
+    const notOpen = services.filter((svc) => { const k = availKey(svc); return k && availability[k].booking !== 'open'; });
+    if (notOpen.length) return jsonResponse({ ok: false, error: 'service_not_open', services: notOpen, booking: notOpen.map((svc) => availability[availKey(svc)!].booking) }, 409);
+  }
   if (!scope.ok) return jsonResponse({ ok: false, error: 'scope_acceptance_required', missing: scope.missing }, 409);
   if (services.includes('detailing') && typeof b.spigot_at_parking !== 'boolean') return jsonResponse({ ok: false, error: 'spigot_answer_required' }, 400);
 

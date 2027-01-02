@@ -133,6 +133,8 @@ import { CheckoutStepper, CheckoutBand } from "@/components/dashboard/CheckoutSh
 import { canShowPriceTextPrompt, isBotUserAgent } from "@/lib/foundingConversion";
 import { partnerFor, hoodFor, heardFromSrc, partnerBanner } from "@/lib/partners";
 import { priceLine, totalLine, visitsPerMonth } from "@/lib/priceDisplay";
+import { useServiceAvailability } from "@/hooks/useServiceAvailability";
+import { availabilityLines } from "../../supabase/functions/_shared/service-availability";
 import { parseFoundingLink, linkIsPriced } from "@/lib/foundingLink";
 import { toEstimate, withTurfCheck, ESTIMATE_NOTE, TURF_CHECKS, TURF_CHECK_QUESTION, type AddressEstimate } from "@/lib/addressEstimate";
 import { useCarBooking } from "@/hooks/useCarBooking";
@@ -188,6 +190,8 @@ function fromLink(params: URLSearchParams, src: string): State | null {
     cleaningRange: has("cleaning") ? link.cleaningRange ?? DEFAULT_SIZE.cleaning : undefined, baths: has("cleaning") ? link.baths ?? typicalBaths(typeof link.cleaningRange === "number" ? link.cleaningRange : DEFAULT_SIZE.cleaning) : "",
     lawn: has("lawn") ? link.lawn ?? DEFAULT_SIZE.lawn : null, car: has("detailing") ? link.car ?? 1 : null,
     cadence: { cleaning: link.cadence.cleaning ?? base.cadence.cleaning, lawn: link.cadence.lawn ?? base.cadence.lawn },
+    // Add-ons from the conversation (gift picks) ride along; only keys eligible for the chosen services are kept.
+    gifts: (link.gifts ?? []).filter((k) => GIFT_ELIGIBLE_ADDONS.some((a) => a.key === k && services.includes(a.service as Svc))).slice(0, services.length >= 3 ? 2 : services.length === 2 ? 1 : 0),
     // Unpriced links still open with the pre-filled size and every-2-weeks choice, so the price is one tap away.
     ...(priced ? { sizeChoices: services, frequencyChoices: services, completedSizes: services, priceSeen: true } : { sizeChoices: services.filter(x => x !== "detailing") }),
   };
@@ -441,6 +445,7 @@ export default function Founding() {
   useEffect(() => { if (s.step === "price" && !s.priceSeen) set({ priceSeen: true }); }, [s.step, s.priceSeen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const carEnabled = useCarBooking();
+  const availability = useServiceAvailability();
   const [carListOpen, setCarListOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
   const openFaq = (from: string) => { setFaqOpen(true); track("faq_open", { source: from }); };
@@ -734,6 +739,8 @@ export default function Founding() {
     if (error || !data?.ok) {
       // The server rechecks the chosen day against the days a Tidy Pro covers; a refused day is cleared and the list refreshed.
       const refused = data ?? await (error as { context?: Response } | null)?.context?.clone?.().json?.().catch(() => null);
+      // Owner rule (Jan 1 2027): a service whose booking is paused or on the priority list is refused by the server with its own wording.
+      if (refused?.error === "service_not_open") { track("submit_failed", { reason: "service_not_open" }); const a = availability.of(String(refused.services?.[0] ?? services[0])); setErr(`${language === "es" ? a.message_es : a.message_en} ${language === "es" ? "Escribe o llama a Tidy Customer Care al (786) 829-1141 para unirte a la lista de prioridad." : "Call or text Tidy Customer Care at (786) 829-1141 to join the priority list."}`.trim()); return; }
       if (refused?.error === "day_not_offered") { track("submit_failed", { reason: "day_not_offered" }); set({ day: "" }); void booking.refetch(); setErr(BOOKING_STEP.dayGone[lang]); return; }
       // Keep the server's own reason so a failed booking can be diagnosed without function logs.
       // founding_events keeps only allow-listed detail keys, so the server's code and HTTP status ride in `reason`.
@@ -1256,6 +1263,7 @@ export default function Founding() {
                   })}
                 </div></>}
                 <PriceIncluded services={services} lang={lang} />
+                {(() => { const lines = availabilityLines(availability.map, services, esL ? "es" : "en"); return lines.length ? <p className="founding-quote-path" data-testid="founding-availability"><ShieldCheck aria-hidden="true" /><span>{lines.join(" ")}</span></p> : null; })()}
                 {anyQuote && <p className="founding-quote-path" data-testid="founding-quote-path"><ShieldCheck aria-hidden="true" /><span><strong>{(cleanSize === 'quote' ? FLOW.walkthrough : FLOW.lawnMeasure)[lang]}</strong> {language === 'es' ? '$0 hoy. No se cobra nada hasta que confirmes.' : '$0 today. Nothing is charged until you confirm.'}</span></p>}
                 {cleanSize === 'quote' && <CleaningWalkthroughSlots value={s.walkthroughSlot ?? ''} onChange={walkthroughSlot => set({ walkthroughSlot })} />}
 

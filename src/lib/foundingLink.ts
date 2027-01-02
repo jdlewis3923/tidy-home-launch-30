@@ -8,8 +8,11 @@ export type LinkService = 'cleaning' | 'lawn' | 'detailing';
 export type FoundingLink = {
   zip: string; services: LinkService[];
   cadence: Partial<Record<'cleaning' | 'lawn', CanonCadence>>;
-  cleaningRange?: CleaningSize; baths?: string; lawn?: CanonSize; car?: CanonSize;
+  /** 'quote' = over 7,000 sq ft home / over 12,000 sq ft of grass: lands on the custom-quote path (walkthrough or lawn measurement). */
+  cleaningRange?: CleaningSize | 'quote'; baths?: string; lawn?: CanonSize | 'quote'; car?: CanonSize;
   street?: string;
+  /** Bundle gift add-on keys (owner rule Jan 1 2027: links preserve the add-ons chosen in the conversation). The page keeps only eligible keys. */
+  gifts?: string[];
 };
 
 const CODE: Record<string, LinkService> = { c: 'cleaning', l: 'lawn', d: 'detailing', cleaning: 'cleaning', lawn: 'lawn', detailing: 'detailing' };
@@ -31,12 +34,14 @@ export function parseFoundingLink(params: URLSearchParams, zips: readonly string
   const cs = Number(params.get('cs'));
   const cb = params.get('cb') ?? '';
   const street = (params.get('addr') ?? '').trim().slice(0, 120);
+  const gifts = (params.get('gifts') ?? '').split(',').map((g) => g.trim()).filter((g) => /^[a-z0-9_]{2,40}$/.test(g)).slice(0, 2);
   return {
     zip, services, cadence,
-    cleaningRange: (CLEANING_SIZES as number[]).includes(cs) ? cs as CleaningSize : undefined,
+    cleaningRange: params.get('cs') === 'quote' ? 'quote' : (CLEANING_SIZES as number[]).includes(cs) ? cs as CleaningSize : undefined,
     baths: BATHS.includes(cb) ? cb : undefined,
-    lawn: size3(params.get('ls')), car: size3(params.get('ds')),
+    lawn: params.get('ls') === 'quote' ? 'quote' : size3(params.get('ls')), car: size3(params.get('ds')),
     street: street || undefined,
+    gifts: gifts.length ? gifts : undefined,
   };
 }
 
@@ -55,6 +60,7 @@ export function buildFoundingLink(origin: string, link: FoundingLink, src?: stri
   if (link.services.includes('lawn') && link.lawn) p.set('ls', String(link.lawn));
   if (link.services.includes('detailing') && link.car) p.set('ds', String(link.car));
   if (link.street) p.set('addr', link.street);
+  if (link.gifts?.length) p.set('gifts', link.gifts.join(','));
   if (src) p.set('src', src);
   return `${origin}/founding?${p.toString().replace(/%2C/g, ',').replace(/%3A/g, ':')}`;
 }

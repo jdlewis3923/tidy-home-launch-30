@@ -38,3 +38,15 @@ describe('prefill links', () => {
     expect(back).toMatchObject({ cleaningRange: 3, baths: '2.5', lawn: 2, cadence: { cleaning: 'weekly', lawn: 'monthly' } });
   });
 });
+
+describe('founding links carry custom-quote sizes and gift add-ons (owner rule Jan 1 2027)', () => {
+  it('round-trips cs=quote, ls=quote and gifts', () => {
+    const p = new URLSearchParams('zip=33156&svc=c,l&cs=quote&ls=quote&gifts=fridge_clean,hedge_trim&src=quote');
+    const link = parseFoundingLink(p, ['33156'])!;
+    expect(link.cleaningRange).toBe('quote');
+    expect(link.lawn).toBe('quote');
+    expect(link.gifts).toEqual(['fridge_clean', 'hedge_trim']);
+    expect(linkIsPriced(link)).toBe(true);
+    expect(buildFoundingLink('https://jointidy.co', link, 'quote')).toContain('gifts=fridge_clean,hedge_trim');
+  });
+});

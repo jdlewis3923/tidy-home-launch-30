@@ -109,3 +109,20 @@ describe("custom quote and lot wording", () => {
     expect(askForNeeds(q.needs, "es")).toMatch(/no el tamaño del terreno/);
   });
 });
+
+describe("service availability in quotes (owner rule Jan 1 2027)", () => {
+  const pre = { status: "pre_opening", booking: "open", quotes: true, message_en: "Enrollment is open. Tidy Customer Care confirms your first visit date.", message_es: "La inscripción está abierta." };
+  it("prices a pre-opening service and tells the assistant the availability wording", () => {
+    const q = quote({ zip: "33156", services: ["lawn"], lawn_size: 2, lawn_cadence: "monthly", availability: { lawn: pre } });
+    expect(q.lines).toHaveLength(1);
+    expect(q.bookable).toBe(true);
+    expect(quoteBrief(q)).toContain("Enrollment is open");
+  });
+  it("never prices a service with quotes off and never offers a link when booking is not open", () => {
+    const q = quote({ zip: "33156", services: ["car"], vehicle: "suv", availability: { car: { ...pre, booking: "waitlist", quotes: false } } });
+    expect(q.lines).toHaveLength(0);
+    expect(q.bookable).toBe(false);
+    expect(q.needs).toEqual([]);
+    expect(quoteBrief(q)).toMatch(/NO booking link/);
+  });
+});

@@ -61,6 +61,7 @@ import {
 } from '@/lib/dashboard-pricing';
 
 import { isServiceAvailable } from '@/lib/service-availability';
+import { useServiceAvailability } from '@/hooks/useServiceAvailability';
 
 type CatalogRow = {
   addon_key: string;
@@ -160,6 +161,7 @@ export default function DashboardServices() {
   const [newTurfSqFt, setNewTurfSqFt] = useState<string>('');
   const [newVehicleClass, setNewVehicleClass] = useState<VehicleClass | null>(null);
   const [startingCheckout, setStartingCheckout] = useState(false);
+  const availability = useServiceAvailability();
 
   const newSqFt =
     newService === 'cleaning'
@@ -202,7 +204,7 @@ export default function DashboardServices() {
   const sub = data.subscription;
   const planServices = ((sub?.services ?? []) as CanonService[]).filter(Boolean);
   const missingServices = (['cleaning', 'lawn', 'detailing'] as CanonService[]).filter(
-    (s) => !planServices.includes(s) && isServiceAvailable(s as unknown as ServiceType),
+    (s) => !planServices.includes(s) && isServiceAvailable(s as unknown as ServiceType) && availability.of(s).dashboard,
   );
 
   useEffect(() => {
