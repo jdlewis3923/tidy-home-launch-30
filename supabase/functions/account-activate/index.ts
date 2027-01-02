@@ -52,7 +52,9 @@ async function issueAndSend(r: Res, reason: string) {
   const em = activationEmail({ first: r.first_name, services: r.services ?? [], url: activationUrl(token, lang), lang, existingAccount: existing });
   const T = r.is_test_row ? '[TEST] ' : '';
   const sent = await sendBrevoEmail({ to: { email: r.email, name: r.first_name ?? undefined }, marketing: false, messagePurpose: 'customer_transactional',
-    subject: T + em.subject, htmlContent: em.html, label: 'account-activation', tags: ['account-activation'], idempotencyKey: `account-activation:${row.id}` })
+    subject: T + em.subject, htmlContent: em.html, label: 'account-activation', tags: ['account-activation'], idempotencyKey: `account-activation:${row.id}`,
+    // Test bookings (owner's devices / [TEST] identity) still get the real email so the journey can be proven end to end.
+    ...(r.is_test_row ? { adminChannel: 'test' as const } : {}) })
     .catch((e) => ({ sent: false, reason: (e instanceof Error ? e.message : 'network_error') as string }));
   const result = sent.sent ? 'sent' : String((sent as { reason?: string }).reason ?? 'failed');
   await admin.from('account_activations').update({ sent_at: sent.sent ? new Date().toISOString() : null, send_result: result }).eq('id', row.id);
