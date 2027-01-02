@@ -36,6 +36,30 @@ export function useFounding(enabled: boolean): Founding | null {
   return f;
 }
 
+/** The signed-in person's open booking (linked at activation; my_reservation never matches by email alone). */
+export type MyReservation = { id: string; status: string; services: string[]; waitlist_services?: string[]; lines: FoundingLine[] & { monthly?: number }[]; monthly_cents: number | null; zip: string | null; street: string | null;
+  preferred_day: string | null; preferred_time: string | null; founding: boolean; first_visit_on: string | null; assigned_day: string | null; assigned_window: string | null;
+  custom_quote: boolean | null; gift_addons?: string[]; cleaning_selected_size?: string | null; cleaning_bathrooms?: number | null; is_test?: boolean };
+let reservationCache: MyReservation | null | undefined;
+export function useMyReservation(enabled: boolean): MyReservation | null {
+  const [r, setR] = useState<MyReservation | null>(reservationCache ?? null);
+  useEffect(() => {
+    if (!enabled || reservationCache !== undefined) return;
+    let cancelled = false;
+    void supabase.rpc('my_reservation' as never).then(({ data }) => {
+      const row = (data as unknown as MyReservation) ?? null;
+      reservationCache = row && typeof row.id === 'string' ? row : null;
+      if (!cancelled) setR(reservationCache);
+    });
+    return () => { cancelled = true; };
+  }, [enabled]);
+  return r;
+}
+/** Measurement (owner brief Jan 1 2027): allowlisted customer events, always for the signed-in person. */
+export function logAccountEvent(event: 'first_dashboard_login' | 'dashboard_view' | 'service_viewed' | 'service_add_started' | 'frequency_change_started' | 'schedule_change_requested' | 'customer_care_opened', service?: string | null, meta: Record<string, unknown> = {}) {
+  void supabase.rpc('log_account_event' as never, { _event: event, _service: service ?? null, _meta: meta } as never).then(() => {}, () => {});
+}
+
 export function useMc() {
   const { language, setLanguage } = useLanguage();
   const es = language === 'es';
@@ -48,24 +72,35 @@ export type McModel = ReturnType<typeof useMemberCenter>;
 export function useMemberCenter() {
   const data = useDashboardData();
   const founding = useFounding(data.isAuthed);
-  const model = useMemo(() => buildModel(data, founding), [data, founding]);
-  return { data, founding, ...model };
+  const reservation = useMyReservation(data.isAuthed);
+  const model = useMemo(() => buildModel(data, founding, reservation), [data, founding, reservation]);
+  return { data, founding, reservation, ...model };
 }
 
-function buildModel(data: DashboardData, founding: Founding | null) {
+function buildModel(data: DashboardData, founding: Founding | null, reservation: MyReservation | null = null) {
   const sub = data.subscription;
   const subServices = (sub?.services ?? []) as string[];
   const foundingServices = (founding?.lines ?? []).map((l) => l.service).filter(Boolean) as string[];
-  const activeServices = new Set<string>(subServices.length ? subServices : foundingServices);
-  const monthlyCents = sub?.monthly_total_cents ?? (founding?.lines ?? []).reduce((s, l) => s + (l.monthly_cents ?? 0), 0);
+  // Booked, not yet paid: the open reservation is the plan (founding grant first when it carries lines).
+  const bookedServices = ((reservation?.services ?? []) as string[]).filter(Boolean);
+  const activeServices = new Set<string>(subServices.length ? subServices : foundingServices.length ? foundingServices : bookedServices);
+  const reservationLines = (reservation?.lines ?? []) as FoundingLine[];
+  const lineCents = (svc: string) => {
+    const f = founding?.lines?.find((l) => l.service === svc)?.monthly_cents;
+    if (typeof f === 'number') return f;
+    const r = reservationLines.find((l) => l.service === svc) as (FoundingLine & { monthly?: number }) | undefined;
+    return typeof r?.monthly_cents === 'number' ? r.monthly_cents : typeof r?.monthly === 'number' ? Math.round(r.monthly * 100) : null;
+  };
+  const monthlyCents = sub?.monthly_total_cents ?? (foundingServices.length ? (founding?.lines ?? []).reduce((s, l) => s + (l.monthly_cents ?? 0), 0) : (reservation?.monthly_cents ?? 0));
   const chargedCents = data.invoices
     .filter((i) => (i as { status?: string }).status === 'paid')
     .reduce((s, i) => s + (((i as { amount_cents?: number }).amount_cents) ?? 0), 0);
-  const zip = founding?.zip ?? (data.profile as { zip?: string } | null)?.zip ?? data.nextVisit?.zip ?? null;
+  const zip = founding?.zip ?? reservation?.zip ?? (data.profile as { zip?: string } | null)?.zip ?? data.nextVisit?.zip ?? null;
   const hood = hoodFor(zip);
-  const cleaningLine = founding?.lines?.find((l) => l.service === 'cleaning');
+  const cleaningLine = founding?.lines?.find((l) => l.service === 'cleaning') ?? reservationLines.find((l) => l.service === 'cleaning');
   const cleaningSize = cleaningLine?.size ?? cleaningLine?.size_tier ?? null;
   const cadence = (sub?.frequency as string | undefined) ?? cleaningLine?.cadence ?? null;
+  const cadenceOf = (svc: string) => (sub ? (sub.frequency as string | undefined) ?? null : (founding?.lines?.find((l) => l.service === svc)?.cadence ?? reservationLines.find((l) => l.service === svc)?.cadence ?? null));
   const completed = data.visits.filter((v) => v.status === 'complete');
   return {
     sub,
@@ -80,6 +115,10 @@ function buildModel(data: DashboardData, founding: Founding | null) {
     completed,
     hasPlan: activeServices.size > 0,
     isPaid: !!sub,
+    /** Booked, first visit not yet confirmed/paid. */
+    booking: !sub && reservation ? reservation : null,
+    lineCents,
+    cadenceOf,
   };
 }
 

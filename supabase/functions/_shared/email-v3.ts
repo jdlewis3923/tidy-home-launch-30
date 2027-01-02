@@ -211,7 +211,7 @@ ${o.body}
 <tr><td class="px" bgcolor="${C.mid}" style="background:${C.mid};padding:22px 36px 23px">
 ${img(`${tag}.png`, TAG_W[tag], 30, tagAlt, `width:${TAG_W[tag]}px;height:30px`)}
 <div style="padding-top:6px;${f(600, 12, 16, C.white)}">${team}</div>
-<div style="padding-top:8px;${f(600, 12, 16, C.sky)}">${link('https://jointidy.co', 'jointidy.co')}&nbsp; · &nbsp;${link('https://jointidy.co/help', es ? 'Ayuda' : 'Help')}&nbsp; · &nbsp;${link('https://jointidy.co/privacy', es ? 'Privacidad' : 'Privacy')}</div>
+<div style="padding-top:8px;${f(600, 12, 16, C.sky)}">${link('https://jointidy.co', 'jointidy.co')}&nbsp; · &nbsp;${link('https://jointidy.co/login', es ? 'Acceso de miembros' : 'Member login')}&nbsp; · &nbsp;${link('https://jointidy.co/help', es ? 'Ayuda' : 'Help')}&nbsp; · &nbsp;${link('https://jointidy.co/privacy', es ? 'Privacidad' : 'Privacy')}</div>
 <div style="padding-top:14px;${f(500, 10, 13, C.sky)}">© 2026 Tidy Home Concierge LLC · ${link(o.prefsUrl ?? 'https://jointidy.co/account', es ? 'Preferencias de correo' : 'Email preferences')}</div>
 </td></tr>
 </table>

@@ -4,7 +4,7 @@ import FreeAddonPicker from '@/components/dashboard/FreeAddonPicker';
 import FullDetailOrder from '@/components/dashboard/FullDetailOrder';
 import { addonQuote, type CatalogAddon } from '@/lib/deep-clean';
 import CleaningSizePicker from '@/components/CleaningSizePicker';
-import { CLEANING_BANDS, CLEANING_MONTHLY, cleaningSizeFromRange, type CleaningSize, type SizeSelection } from '@/lib/pricing-canon';
+import { CLEANING_BANDS, CLEANING_MONTHLY, BILLED_MONTHLY, SHINE_MONTHLY, cleaningSizeFromRange, type CleaningSize, type SizeSelection } from '@/lib/pricing-canon';
 /**
  * Tidy — /dashboard/services
  *
@@ -797,6 +797,22 @@ export default function DashboardServices() {
                       ))}
                       {newService === 'detailing' && <SpigotQuestion value={addSpigot} onChange={setAddSpigot} />}
                       <ScopeAcceptChecks groups={addScopeGroups} checked={addScopeChecked} onChange={setAddScopeChecked} cleaningSize={newSize} />
+                      {newSize && !newNeedsQuote && (() => {
+                        // Owner brief (Jan 1 2027): show the new recurring charge, when it starts and the terms before confirming. Canon prices only.
+                        const addMonthly = newService === 'cleaning' ? CLEANING_MONTHLY[newSize][newFrequency] : newService === 'lawn' ? BILLED_MONTHLY.lawn[newSize as CanonSize][newFrequency] : SHINE_MONTHLY[newSize as CanonSize];
+                        const current = Math.round((sub?.monthly_total_cents ?? 0) / 100);
+                        const next = sub?.next_billing_date ?? sub?.current_period_end ?? null;
+                        const when = next ? formatLongDate(String(next).slice(0, 10)) : null;
+                        const es = language === 'es';
+                        return <div className="rounded-xl border border-[hsl(var(--hairline))] bg-white p-3 text-sm text-ink" data-testid="add-service-summary">
+                          <div className="flex justify-between"><span>{es ? 'Este servicio' : 'This service'}</span><b className="tabular-nums">+${addMonthly}{es ? '/mes' : '/mo'}</b></div>
+                          <div className="flex justify-between"><span>{es ? 'Tu plan hoy' : 'Your plan today'}</span><span className="tabular-nums">${current}{es ? '/mes' : '/mo'}</span></div>
+                          <div className="mt-1 flex justify-between border-t border-[hsl(var(--hairline))] pt-1"><b>{es ? 'Nuevo total mensual' : 'New monthly total'}</b><b className="tabular-nums">${current + addMonthly}{es ? '/mes' : '/mo'}</b></div>
+                          <p className="mt-2 text-[11px] text-ink-soft">{newService === 'lawn'
+                            ? (es ? 'La grama se mide antes de facturar: nada se cobra ni se programa hasta que confirmemos el tamaño contigo.' : 'Lawn is measured first: nothing is billed or scheduled until we confirm the size with you.')
+                            : (es ? `Se cobra desde tu próxima factura${when ? ` (${when})` : ''}, sin cargo parcial hoy. Mes a mes, cancela cuando quieras.` : `Billed from your next bill${when ? ` (${when})` : ''}, with no partial charge today. Month to month, cancel anytime.`)}</p>
+                        </div>;
+                      })()}
                       <button
                         type="button"
                         disabled={startingCheckout || !newReady || !addScopeOk}

@@ -27,6 +27,19 @@ export default function CustomerLogin() {
   // otherwise sign-in (top-nav Login link).
   const initialIsSignUp = searchParams.get('mode') === 'signup';
   const [isSignUp, setIsSignUp] = useState(initialIsSignUp);
+  // Booked but never activated (owner brief Jan 1 2027): request the private activation link by email.
+  const [activateMode, setActivateMode] = useState(searchParams.get('activate') === '1');
+  const [activateSent, setActivateSent] = useState(false);
+  const requestActivation = async (e: React.FormEvent) => {
+    e.preventDefault(); setError('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setError(language === 'es' ? 'Escribe el correo con el que reservaste.' : 'Enter the email you booked with.'); return; }
+    setLoading(true);
+    try {
+      const { supabase } = await import('@/integrations/supabase/client');
+      await supabase.functions.invoke('account-activate', { body: { action: 'request', email: email.trim().toLowerCase(), lang: language === 'es' ? 'es' : 'en' } });
+      setActivateSent(true);
+    } catch { setActivateSent(true); } finally { setLoading(false); }
+  };
   // Only allow same-origin internal paths to prevent open-redirect abuse.
   // If a redirect was explicitly requested (e.g. came from a protected route), honor it.
   // Otherwise we'll route admins → /admin/kpis and customers → /dashboard after sign-in.
@@ -145,6 +158,20 @@ export default function CustomerLogin() {
             </Link>
           ))}
         </div>
+        {searchParams.get('linked') === '1' && <p className="tidy-login-card mt-5 rounded-2xl p-4 text-sm tidy-login-text" role="status">{es ? 'Añadimos tu reserva a tu cuenta. Inicia sesión para verla.' : 'Your booking was added to your account. Sign in to see it.'}</p>}
+        {activateMode ? <div className="tidy-login-card mt-5 rounded-2xl p-4" data-testid="login-activate">
+          {activateSent ? <div role="status">
+            <h2 className="text-lg font-bold tidy-login-text">{es ? 'Revisa tu correo.' : 'Check your email.'}</h2>
+            <p className="mt-2 text-sm tidy-login-text">{es ? 'Si hay una reserva Tidy con ese correo, te enviamos tu enlace de activación. Funciona por 14 días.' : "If there's a Tidy booking for that email, we've sent your activation link. It works for 14 days."}</p>
+          </div> : <form onSubmit={requestActivation} className="space-y-4">
+            <div><h2 className="text-lg font-bold tidy-login-text">{es ? 'Activa tu cuenta Tidy' : 'Activate your Tidy account'}</h2>
+              <p className="mt-1 text-sm tidy-login-text">{es ? '¿Ya reservaste? Escribe el correo de tu reserva y te enviamos un enlace privado.' : 'Already booked? Enter the email from your booking and we will send a private link.'}</p></div>
+            <input type="email" name="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" className="w-full tidy-login-input rounded-xl border px-4 py-3 text-base focus:outline-none focus:ring-2" required />
+            {error && <p className="text-xs text-destructive">{error}</p>}
+            <button type="submit" disabled={loading} className="tidy-login-cta w-full inline-flex items-center justify-center gap-2 rounded-full px-6 py-4 text-lg font-bold disabled:opacity-50">{loading && <Loader2 className="h-4 w-4 animate-spin" />}{es ? 'Enviar mi enlace' : 'Send my link'}</button>
+          </form>}
+          <button type="button" onClick={() => { setActivateMode(false); setActivateSent(false); setError(''); }} className="mt-3 text-xs tidy-login-text underline-offset-4 hover:underline">{es ? 'Tengo contraseña: iniciar sesión' : 'I have a password: sign in'}</button>
+        </div> :
         <div className="tidy-login-card mt-5 rounded-2xl p-4">
         <form onSubmit={handleLogin} className="space-y-4" autoComplete="on">
           <div className="space-y-1.5">
@@ -261,9 +288,14 @@ export default function CustomerLogin() {
                 {es ? '¿Olvidaste tu contraseña?' : 'Forgot password?'}
               </Link>
             </div>
+            <div>
+              <button type="button" onClick={() => { setActivateMode(true); setError(''); }} className="text-xs font-semibold tidy-login-text underline underline-offset-4" data-testid="login-activate-link">
+                {es ? '¿Reservaste con Tidy? Activa tu cuenta' : 'Booked with Tidy? Activate your account'}
+              </button>
+            </div>
           </div>
         </form>
-        </div>
+        </div>}
         <ul className="mt-6 grid grid-cols-4 gap-1 text-center tidy-login-text">
           {trust.map(({ Icon, label }) => (
             <li key={label} className="flex flex-col items-center gap-1.5 text-xs"><Icon className="h-6 w-6" />{label}</li>

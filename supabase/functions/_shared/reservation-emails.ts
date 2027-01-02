@@ -142,7 +142,7 @@ export async function logEmail(admin: any, template: string, to: string, subject
 }
 
 // Founding and standard reservation confirmations share Justin's exact approved design.
-export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = [], partner?: { name: string; creditCents: number } | null, referralCode?: string | null, nextdoor = false, carFull = false) {
+export function foundingConfirmEmail(r: ReservationEmailPlan & { account_url?: string | null }, cfg: LaunchConfig, scopeRows: EmailScopeRow[] = [], partner?: { name: string; creditCents: number } | null, referralCode?: string | null, nextdoor = false, carFull = false) {
  const es = r.lang === 'es';
  const line = startsLine(cfg, es ? 'es' : 'en', (r.lines ?? []).map(l=>l.service), 'long', true);
  const pStyle = 'margin:10px 0 0;font:500 15px/1.55 Montserrat,Arial,sans-serif;color:#1F2937';
@@ -160,5 +160,5 @@ export function foundingConfirmEmail(r: ReservationEmailPlan, cfg: LaunchConfig,
  const plan = (r.lines ?? []).map(l => ({ cleaning: es?'Casa':'Home', lawn: es?'grama':'lawn' } as Record<string,string>)[l.service] ?? (es?'carro':'car')).join(' + ');
  const subject = es ? 'Tu Tidy ya está contratado.' : "You're booked with Tidy.";
  return { subject,
- html: renderV3('01', es ? 'es' : 'en', { first: r.first_name, plan: plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : undefined, price: !r.custom_quote && typeof r.monthly_cents === 'number' ? `$${Math.round(r.monthly_cents/100)}` : undefined, url: 'https://jointidy.co/account', note: note || undefined, subject, preview: line || subject }).html };
+ html: renderV3('01', es ? 'es' : 'en', { first: r.first_name, plan: plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : undefined, price: !r.custom_quote && typeof r.monthly_cents === 'number' ? `$${Math.round(r.monthly_cents/100)}` : undefined, url: r.account_url ?? 'https://jointidy.co/dashboard', activate_url: r.account_url ?? undefined, note: note || undefined, subject, preview: line || subject }).html };
 }

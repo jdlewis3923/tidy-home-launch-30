@@ -445,7 +445,7 @@ Deno.serve(async (req) => {
           if(input.addons.some(a=>a.addon_name==='deep_clean'))throw new Error('book_deep_clean_after_service_visit_is_scheduled');
           const { data: localSub, error: localErr } = await supabase
             .from("subscriptions")
-            .select("id, stripe_subscription_id, services, plan_lines, sizes_json")
+            .select("id, user_id, is_test, stripe_subscription_id, services, plan_lines, sizes_json")
             .eq("user_id", user.id)
             .in("status", ["active", "paused"])
             .order("created_at", { ascending: false })
@@ -518,6 +518,9 @@ Deno.serve(async (req) => {
             _horizon_days: 45,
           });
           if (generateErr) throw new Error(`visit_generation_failed:${generateErr.message}`);
+          // Measurement (owner brief Jan 1 2027): a paid member added a service.
+          await supabase.from('account_events').insert({ user_id: user.id, event: 'service_added', service: input.services[0]?.service ?? null,
+            meta: { stage: 'plan', monthly_cents: monthlyTotalCents, services: combinedServices }, is_test: (localSub as { is_test?: boolean }).is_test === true }).then(() => {}, () => {});
 
           return {
             ok: true as const,

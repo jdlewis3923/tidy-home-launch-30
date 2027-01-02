@@ -89,6 +89,11 @@ export function McNextCard({ m, onView, onChange }: { m: McModel; onView: () => 
           <div className="mc-progress" aria-hidden="true">{steps.map((s, i) => <i key={i} className={s[2]} />)}</div>
           <ol className="mc-steps">{steps.map((s, i) => <li key={i} className={s[2]}><b>{s[2] === 'done' ? '✓' : i + 1}</b>{s[0]}</li>)}</ol>
         </div>
+        {m.booking && <div className="mc-next-rows" data-testid="mc-booking-rows">
+          {m.booking.first_visit_on && <div className="mc-next-row"><Clock3 />{t('First visit', 'Primera visita')} · {new Date(`${m.booking.first_visit_on}T12:00:00`).toLocaleDateString(es ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' })}{m.booking.assigned_window ? ` · ${m.booking.assigned_window}` : ''}</div>}
+          {!m.booking.first_visit_on && <div className="mc-next-row"><Clock3 />{t('Your preference', 'Tu preferencia')} · {m.booking.preferred_day && !/no pref/i.test(m.booking.preferred_day) ? (es ? ({ Monday: 'lunes', Tuesday: 'martes', Wednesday: 'miércoles', Thursday: 'jueves', Friday: 'viernes', Saturday: 'sábado' } as Record<string, string>)[m.booking.preferred_day] ?? m.booking.preferred_day : m.booking.preferred_day) : t('Any day', 'Cualquier día')}{m.booking.preferred_time ? ` · ${m.booking.preferred_time === 'afternoon' ? t('afternoons', 'tardes') : t('mornings', 'mañanas')}` : ''}</div>}
+          <div className="mc-next-row"><User />{t('$0 charged. Nothing is charged until after your first visit.', '$0 cobrado. No se cobra nada hasta después de tu primera visita.')}</div>
+        </div>}
         <div className="mc-next-actions"><Link className="btn" to="/dashboard/home">{t('Add home notes', 'Añadir notas del hogar')} <ArrowUpRight /></Link><Link className="btn ghost" to="/dashboard/care">{t('Customer Care', 'Atención al cliente')} <ArrowUpRight /></Link></div>
       </section>
     );

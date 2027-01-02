@@ -196,9 +196,9 @@ export function FvBookSummary({ lang, total, per, detail, fromLabel, credit, fir
 
 const CONFETTI = ["#FFCA0A", "#83D1F5", "#FFFFFF", "#1268BF", "#C6EBFA"];
 /** After the server saved the booking: one celebratory moment, then the real facts. */
-export function FvWelcome({ lang, first, plan, total, foundingNumber, zip, founding, notes, steps, extras, ctaTo }: {
+export function FvWelcome({ lang, first, plan, total, foundingNumber, zip, founding, notes, steps, extras, ctaTo, accountCard }: {
   lang: Lang; first?: string; plan: string; total: string | null; foundingNumber: number | null; zip: string; founding: boolean;
-  notes: ReactNode; steps: { title: string; body: string }[]; extras?: ReactNode; ctaTo: string;
+  notes: ReactNode; steps: { title: string; body: string }[]; extras?: ReactNode; ctaTo: string; accountCard?: ReactNode;
 }) {
   const [burst, setBurst] = useState(false);
   useEffect(() => {
@@ -226,7 +226,7 @@ export function FvWelcome({ lang, first, plan, total, foundingNumber, zip, found
       <h3>{L(lang, "What happens next.", "Qué sigue.")}</h3>
       {steps.map((s, i) => <div key={i} className="fv-nextline" style={{ ["--tm-i" as string]: i + 1 }}><span className="fv-n">{i === 0 ? <Check aria-hidden="true" /> : i === 1 ? <UserRound aria-hidden="true" /> : <CalendarDays aria-hidden="true" />}</span><div><b>{s.title}</b><p>{s.body}</p></div></div>)}
     </section>
-    <Link to={ctaTo} className="fv-btn" data-testid="fv-open-center">{L(lang, "Open my Customer Center", "Abrir mi Centro de Clientes")}<ArrowRight aria-hidden="true" /></Link>
+    {accountCard ?? <Link to={ctaTo} className="fv-btn" data-testid="fv-open-center">{L(lang, "Open my Customer Center", "Abrir mi Centro de Clientes")}<ArrowRight aria-hidden="true" /></Link>}
     <p className="fv-small fv-center">{L(lang, "No appointment is confirmed yet. $0 charged today.", "Todavía no hay cita confirmada. $0 cobrado hoy.")}</p>
     {extras}
   </div>;

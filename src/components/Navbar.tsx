@@ -35,7 +35,7 @@ const COPY = {
   care: { en: "Customer Care", es: "Atención al Cliente" },
   cta: { en: "See my price", es: "Ver mi precio" },
   soon: { en: "Soon", es: "Pronto" },
-  login: { en: "Log in", es: "Iniciar sesión" },
+  login: { en: "Member login", es: "Acceso de miembros" },
   bundle: { en: "Bundle", es: "Paquete" },
   open: { en: "Open menu", es: "Abrir menú" },
   close: { en: "Close menu", es: "Cerrar menú" },

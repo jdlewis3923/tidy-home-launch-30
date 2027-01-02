@@ -23,6 +23,8 @@ import { ScopeFull } from "@/components/scope/ServiceScope";
 import { openTidyChat } from "@/lib/chatLauncher";
 import { CareContact, HoldPrice, PriceFaq, PriceIncluded, PriceReviews, ReserveHeader, GiveawayBanner, AdFirstScreen, PriceScarcity, TrustBand, useCareOpen } from "@/components/founding/ReserveConversion";
 import CheckoutComplete from '@/components/dashboard/CheckoutComplete';
+import AccountActivationCard, { type AccountState } from '@/components/founding/AccountActivationCard';
+import { MEMBER_PREFILL_KEY, MEMBER_ADD_SRC } from '@/lib/memberAdd';
 import HeardFromField from '@/components/HeardFromField';
 import { validHeardFrom } from '@/lib/heard-from';
 /**
@@ -195,6 +197,18 @@ function fromLink(params: URLSearchParams, src: string): State | null {
     // Unpriced links still open with the pre-filled size and every-2-weeks choice, so the price is one tap away.
     ...(priced ? { sizeChoices: services, frequencyChoices: services, completedSizes: services, priceSeen: true } : { sizeChoices: services.filter(x => x !== "detailing") }),
   };
+}
+/** A signed-in member adding a service from the Customer Center: their booking details ride in this tab's
+ * sessionStorage (never the URL), so they are not typed again. Read once, then removed. */
+function withMemberPrefill(st: State, src: string): State {
+  if (src !== MEMBER_ADD_SRC) return st;
+  try {
+    const raw = sessionStorage.getItem(MEMBER_PREFILL_KEY);
+    if (!raw) return st;
+    sessionStorage.removeItem(MEMBER_PREFILL_KEY);
+    const p = JSON.parse(raw) as { name?: string; email?: string; phone?: string; street?: string; sms?: boolean };
+    return { ...st, name: p.name ?? st.name, email: p.email ?? st.email, phone: p.phone ?? st.phone, street: p.street ?? st.street, sms: p.sms ?? st.sms };
+  } catch { return st; }
 }
 /** Home price finder (Dec 23 2026): ?svc=l&ls=3&cad=l:biweekly with no ZIP yet keeps the size and frequency picked there. */
 function presetSizes(params: URLSearchParams): Partial<State> {
@@ -394,7 +408,7 @@ export default function Founding() {
         return { ...base, src: urlSrc || base.src, services: base.services.includes("lawn") ? base.services : [...base.services, "lawn"], lawn: "quote", step: isZip(base.zip) ? "sizes" : "zip" };
       }
       const linked = !saved || isQuoteLink(params) ? fromLink(params, urlSrc) : null;
-      if (linked) return linked;
+      if (linked) return withMemberPrefill(linked, urlSrc);
       // Home page picker (owner, Dec 23 2026): ?svc=c,l carries the services picked there, so they are not asked again.
       const pre = Array.from(new Set((params.get("svc") ?? "").split(",").map(x => ({ c: "cleaning", l: "lawn", d: "detailing" } as Record<string, Svc>)[x.trim()]).filter(Boolean)));
       const sized = pre.length ? presetSizes(params) : {};
@@ -607,7 +621,7 @@ export default function Founding() {
   // ── submit ──
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [result, setResult] = useState<{ updated: boolean; founding: boolean; number?: number | null; referralCode?: string | null; carListed?: boolean } | null>(null);
+  const [result, setResult] = useState<{ updated: boolean; founding: boolean; number?: number | null; referralCode?: string | null; carListed?: boolean; id?: string | null; account?: AccountState } | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const phoneOk = /^\+?1?\D*\d{3}\D*\d{3}\D*\d{4}\D*$/.test(s.phone);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email);
@@ -748,7 +762,7 @@ export default function Founding() {
       setErr(language === "es" ? "No pudimos guardar tu reserva. Inténtalo otra vez, o llama o escribe a Tidy Customer Care al (786) 829-1141 y te reservamos." : "We couldn't save your booking. Try again, or call or text Tidy Customer Care at (786) 829-1141 and we'll book you."); return;
     }
     track("booking_persisted", { booking_id: data.id ? String(data.id).slice(0, 40) : null, updated: !!data.updated });
-    setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null, carListed: Array.isArray(data.waitlist) && data.waitlist.includes("detailing") });
+    setResult({ updated: !!data.updated, founding: data.founding !== false, number: typeof data.founding_number === "number" ? data.founding_number : null, referralCode: typeof data.referral_code === "string" ? data.referral_code : null, carListed: Array.isArray(data.waitlist) && data.waitlist.includes("detailing"), id: typeof data.id === "string" ? data.id : null, account: (["linked", "existing", "new"] as const).find((x) => x === data.account) ?? "new" });
     if (data.id && !data.updated) {
       const bookParams = { value: Math.round(total), currency: 'USD', content_name: 'Tidy booking', content_category: [...services].sort().join(','), ...metaTags(s.src, language) };
       metaTrack('Lead', bookParams, leadEventId(String(data.id)));
@@ -972,7 +986,8 @@ export default function Founding() {
             { title: es ? "Tu primera visita" : "Your first visit", body: es ? "Antes de tu visita te enviamos un enlace para confirmar y agregar tu tarjeta. No se cobra nada hasta después de tu primera visita." : "Before it, we send a link to confirm and add your card. Nothing is charged until after your first visit." },
           ]}
           extras={result?.referralCode ? <div className="fv-welcome-extras"><NextdoorShareWhenOn code={result.referralCode} lang={fvLang} /><ReferralShareCard code={result.referralCode} lang={fvLang} /></div> : undefined}
-          ctaTo="/dashboard" />
+          ctaTo="/dashboard"
+          accountCard={<AccountActivationCard lang={fvLang} state={result?.account ?? "new"} reservationId={result?.id ?? null} sessionId={sessionId()} />} />
       </main>
       <FvFooter lang={fvLang} />
       <FoundingFaqDrawer open={faqOpen} onOpenChange={setFaqOpen} language={language} onQuestion={id => track("faq_question", { label: id })} />

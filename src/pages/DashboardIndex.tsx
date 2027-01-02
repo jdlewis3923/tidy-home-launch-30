@@ -73,7 +73,7 @@ import heroWash from '@/assets/hero-miami-home.jpg';
 import RedoButton from '@/components/dashboard/RedoButton';
 import HomeProfile from '@/components/dashboard/HomeProfile';
 import MemberCenterShell from '@/components/member-center/MemberCenterShell';
-import { useMemberCenter, useMc } from '@/components/member-center/mc-data';
+import { useMemberCenter, useMc, logAccountEvent } from '@/components/member-center/mc-data';
 import { McCalendar, McNextCard } from '@/components/member-center/McSchedule';
 import { McHero, McServiceTiles, McBundle, McLower, McFeaturedExtras, McExtraSheet, McReferral } from '@/components/member-center/McBlocks';
 import type { McExtra } from '@/components/member-center/mc-extras';
@@ -218,6 +218,17 @@ export default function DashboardIndex() {
     if (['note', 'access', 'reschedule', 'help', 'visit'].includes(open)) setActiveModal(open as 'note');
     params.delete('open'); setParams(params, { replace: true });
   }, [params, data.loading, data.isAuthed, setParams]);
+
+  // Measurement: first login once per person (deduped server-side); a fresh activation lands with ?welcome=1.
+  useEffect(() => {
+    if (data.loading || !data.isAuthed) return;
+    logAccountEvent('first_dashboard_login');
+    logAccountEvent('dashboard_view', null, { booked: !!mc.booking, paid: mc.isPaid, services: mc.activeCount });
+    if (params.get('welcome') === '1') {
+      toast.success(mt('Your Tidy account is active. Everything for your home is here.', 'Tu cuenta Tidy está activa. Todo para tu hogar está aquí.'));
+      params.delete('welcome'); setParams(params, { replace: true });
+    }
+  }, [data.loading, data.isAuthed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bounce unauthenticated visitors to login (after the auth state resolves).
   useEffect(() => {

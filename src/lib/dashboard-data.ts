@@ -45,6 +45,8 @@ export type DashboardData = {
   loading: boolean;
   isAuthed: boolean;
   firstName: string;
+  /** The signed-in account email (prefills add-service forms; never shown publicly). */
+  email?: string;
   initials: string;
   profile: Profile | null;
   subscription: Subscription | null;
@@ -203,6 +205,7 @@ async function fetchDashboard(): Promise<DashboardPayload | null> {
       return {
         isAuthed: true,
         firstName,
+        email: user.email ?? undefined,
         initials,
         profile,
         subscription,

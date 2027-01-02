@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       fn: async () => {
         const { data: sub, error: subErr } = await supabase
           .from("subscriptions")
-          .select("id, stripe_subscription_id, status, cancel_at_period_end, pause_collection, billing_period, current_period_start, monthly_total_cents, is_test, payment_schedule_hold")
+          .select("id, stripe_subscription_id, status, cancel_at_period_end, pause_collection, billing_period, current_period_start, monthly_total_cents, is_test, payment_schedule_hold, services")
           .eq("user_id", userId)
           .in('status', ['active', 'paused'])
           .order("created_at", { ascending: false })
@@ -243,6 +243,9 @@ Deno.serve(async (req) => {
           .eq("id", sub.id);
         if (upErr) throw new Error(upErr.message);
 
+        // Measurement (owner brief Jan 1 2027): self-serve plan changes and cancellations.
+        await supabase.from('account_events').insert({ user_id: userId, event: action === 'cancel' ? 'canceled' : action === 'undo_cancel' ? 'cancel_undone' : action === 'pause' ? 'paused' : 'resumed',
+          meta: { stage: 'plan', services: sub.services ?? [], monthly_cents: sub.monthly_total_cents ?? null }, is_test: sub.is_test === true }).then(() => {}, () => {});
         if (action === 'pause' || action === 'resume') await resyncSubscription(sub.id, sub.is_test === true, sub.is_test === true && req.headers.get('x-audit-skip-connecteam') === 'true');
         return {
           ok: true as const,

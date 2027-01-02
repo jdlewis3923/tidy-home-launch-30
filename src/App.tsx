@@ -26,6 +26,7 @@ const AdminPaperwork=lazy(()=>import('@/pages/AdminPaperwork'));
 const AdminHiringTriggers=lazy(()=>import('@/pages/AdminHiringTriggers'));
 const AdminWorkforce=lazy(()=>import('@/pages/AdminWorkforce'));
 const AdminDigest=lazy(()=>import('@/pages/AdminDigest'));
+const AdminAccounts=lazy(()=>import('@/pages/AdminAccounts'));
 const AdminQr=lazy(()=>import('@/pages/AdminQr'));
 const AdminChrome = lazy(() => import("@/components/admin/AdminChrome"));
 import { useSiteLive } from "@/hooks/useSiteLive";
@@ -93,6 +94,7 @@ const Help = lazy(() => import("./pages/Help.tsx"));
 const CheckoutSuccess = lazy(() => import("./pages/CheckoutSuccess.tsx"));
 const CheckoutCanceled = lazy(() => import("./pages/CheckoutCanceled.tsx"));
 const Welcome = lazy(() => import("./pages/Welcome.tsx"));
+const Activate = lazy(() => import("./pages/Activate.tsx"));
 const ProRetired = lazy(() => import("./pages/ProRetired.tsx"));
 const AdminProPay = lazy(() => import("./pages/AdminProPay.tsx"));
 const AdminHealth = lazy(() => import("./pages/AdminHealth.tsx"));
@@ -406,6 +408,7 @@ const App = () => (
                   <Route path="/checkout/success" element={<CheckoutSuccess />} />
                   <Route path="/checkout/canceled" element={<CheckoutCanceled />} />
                   <Route path="/welcome" element={<Welcome />} />
+                  <Route path="/activate" element={<Activate />} />
 
                   {/* Phase 2 one-time admin bootstrap. Remove after use. */}
                   <Route path="/admin/setup-catalog" element={<AdminServiceHandoff />} />
@@ -414,6 +417,7 @@ const App = () => (
                   {/* Phase 8 integration health dashboard. */}
                   <Route path="/admin/members" element={<AdminServiceHandoff />} />
                   <Route path="/admin/digest" element={<AdminDigest />} />
+                  <Route path="/admin/accounts" element={<AdminAccounts />} />
                   <Route path="/admin/quote" element={<AdminQuote />} />
                   <Route path="/admin/qr" element={<AdminQr />} />
                   <Route path="/admin/health" element={<AdminHealth />} />

@@ -26,6 +26,7 @@ import { CLEANING_MONTHLY, cleaningSizeFromRange, cleaningBand, type CleaningSiz
 import { reservationScopeRows, reservationEmailGifts } from '../_shared/reservation-email-v2.ts';
 import { reservationEmailKey } from '../_shared/transactional-email-delivery.ts';
 import { dayOffered, noDayChosen } from '../_shared/booking-day.ts';
+import { newActivationToken, hashToken, activationUrl, ACTIVATION_TTL_DAYS } from '../_shared/account-activation.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Any day'] as const;
@@ -77,10 +78,18 @@ async function serviceCount(svc: string) {
 
 // deno-lint-ignore no-explicit-any
 // Owner-approved live pipeline test: Tidy's own inbox + phone + first name "TEST…" → test row, real sends, [TEST] prefix.
+/** The caller's verified user when the browser sent its own session (never the anon key). */
+async function signedInUser(req: Request): Promise<{ id: string; email: string | null } | null> {
+  const h = req.headers.get('Authorization') ?? '';
+  const jwt = h.replace(/^Bearer\s+/i, '');
+  if (!jwt || jwt === Deno.env.get('SUPABASE_ANON_KEY')) return null;
+  const { data } = await admin.auth.getUser(jwt).catch(() => ({ data: { user: null } }));
+  return data?.user ? { id: data.user.id, email: data.user.email ?? null } : null;
+}
 export function isLiveTestIdentity(email: string, phone: string, first: string) {
   return email.trim().toLowerCase() === 'hello@jointidy.co' && phone.replace(/\D/g, '').replace(/^1/, '') === '3052404465' && /^TEST/.test(first.trim());
 }
-async function notify(row: any, isUpdate: boolean, page: string, liveTest = false) {
+async function notify(row: any, isUpdate: boolean, page: string, liveTest = false, accountUrl: string | null = null) {
   if (row.is_test_row && !liveTest) return;
   const T = liveTest ? '[TEST] ' : '';
   const step = async (name: string, fn: () => Promise<unknown>) => {
@@ -97,7 +106,7 @@ async function notify(row: any, isUpdate: boolean, page: string, liveTest = fals
     const cfg = await loadLaunchConfig(admin);
     const nextdoor = await nextdoorOn(admin).catch(() => false);
     const em = page === 'founding'
-      ? foundingConfirmEmail(await reservationEmailGifts(admin,row), cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null, row.referral_code, nextdoor, (row.waitlist_services ?? []).includes('detailing'))
+      ? foundingConfirmEmail({ ...(await reservationEmailGifts(admin,row)), account_url: accountUrl }, cfg, await reservationScopeRows(admin, row.services ?? []), row.partner_name ? { name: row.partner_name, creditCents: row.partner_credit_cents ?? 5000 } : null, row.referral_code, nextdoor, (row.waitlist_services ?? []).includes('detailing'))
       : reservationConfirmEmail(row, cfg, scopeHtml, row.referral_code, nextdoor);
     const sent = await sendBrevoEmail({ to: { email: row.email, name: row.first_name }, marketing: false, subject: T + em.subject, htmlContent: em.html, label: 'reservation-confirm', tags: ['reservation'], idempotencyKey: reservationEmailKey('confirm', row.id, row.email) });
     if (!sent.alreadySent) await logEmail(admin, page === 'founding' ? 'founding-reservation-confirm' : 'reservation-confirm', row.email, T + em.subject, sent, 'reservation-submit');
@@ -194,7 +203,7 @@ Deno.serve(async (req) => {
     limiting,
     services.includes('detailing') ? admin.from('app_settings').select('value').eq('key', 'car_booking_enabled').maybeSingle() : null,
     verifyScopeAcceptance(admin, { ref: b.scope_acceptance_ref, email, groups: groupsFor(services) }),
-    admin.from('reservations').select('id, founding, update_count, street, zip, email, lawn_selected_size')
+    admin.from('reservations').select('id, founding, update_count, street, zip, email, lawn_selected_size, services, user_id')
       .eq('is_test_row', !!b.is_test).neq('status', 'canceled').or(`email.eq.${email},and(zip.eq.${b.zip},street.ilike.${b.street.replace(/[,()%*]/g, ' ').trim()})`).order('created_at').limit(1),
   ]);
   if (limited) return limited;
@@ -242,6 +251,9 @@ Deno.serve(async (req) => {
     Object.assign(lawnFields, { lawn_measured_sqft: null, lawn_verified_size: null, lawn_verified_at: null, lawn_verified_by: null, lawn_size_variance: null, lawn_size_confirmation: null, lawn_confirm_token: null, lawn_old_monthly_cents: null, lawn_new_monthly_cents: null, lawn_confirmed_at: null });
   }
   Object.assign(record, lawnFields);
+  // A signed-in customer booking with their own (verified) email is linked at once: no second account, no activation needed.
+  const sessionUser = await signedInUser(req);
+  if (sessionUser && sessionUser.email?.toLowerCase() === email && !existing?.user_id) Object.assign(record, { user_id: sessionUser.id });
   const q = existing
     ? admin.from('reservations').update({ ...record, update_count: (existing.update_count ?? 0) + 1, updated_at: new Date().toISOString() }).eq('id', existing.id)
     : admin.from('reservations').insert(record);
@@ -264,8 +276,28 @@ Deno.serve(async (req) => {
   }
   for (const ev of events) after(Promise.resolve(admin.from('founding_events').insert(ev)).then(() => {}, () => {}));
 
+  // Account: linked already, an existing login for this email, or a new person who gets an activation link in the confirmation email.
+  const accountUserId: string | null = row.user_id ?? null;
+  const knownLogin = accountUserId ? null : await admin.rpc('auth_user_id_by_email', { _email: email }).then((x) => (typeof x.data === 'string' ? x.data : null), () => null);
+  let accountUrl: string | null = null;
+  if (!accountUserId) {
+    const token = newActivationToken();
+    const { error: tokErr } = await admin.from('account_activations').insert({ reservation_id: row.id, email, token_hash: await hashToken(token), lang: row.lang === 'es' ? 'es' : 'en', is_test: !!row.is_test_row,
+      expires_at: new Date(Date.now() + ACTIVATION_TTL_DAYS * 864e5).toISOString(), sent_at: null, send_result: 'in_confirmation_email' });
+    if (!tokErr) accountUrl = activationUrl(token, row.lang === 'es' ? 'es' : 'en');
+  }
+  // Measurement: bookings and services added to an existing booking (real customers; test rows are flagged).
+  const before: string[] = (existing?.services as string[] | undefined) ?? [];
+  const added = existing ? services.filter((x) => !before.includes(x)) : [];
+  const acctEvents = [
+    ...(!existing ? [{ event: 'booking_created', reservation_id: row.id, user_id: accountUserId, is_test: !!row.is_test_row, meta: { services, monthly_cents: row.monthly_cents, src: b.src ?? null } }] : []),
+    ...added.map((svc) => ({ event: 'service_added', service: svc, reservation_id: row.id, user_id: accountUserId, is_test: !!row.is_test_row, meta: { via: b.src ?? 'founding', before, monthly_cents: row.monthly_cents } })),
+    ...(existing ? before.filter((x) => !services.includes(x)).map((svc) => ({ event: 'service_removed', service: svc, reservation_id: row.id, user_id: accountUserId, is_test: !!row.is_test_row, meta: { via: b.src ?? 'founding' } })) : []),
+  ];
+  if (acctEvents.length) after(Promise.resolve(admin.from('account_events').insert(acctEvents)).then(() => {}, () => {}));
+
   // Notifications run after the response; they can never fail the reservation.
-  after(notify(row, !!existing, b.page, liveTest).catch((e) => console.error('[reservation-submit] notify crashed', e)));
+  after(notify(row, !!existing, b.page, liveTest, accountUrl).catch((e) => console.error('[reservation-submit] notify crashed', e)));
 
   // Server copy of the browser's Lead event (same event id, so Meta counts it once). New, non-test reservations only.
   if (!existing && !b.is_test) {
@@ -295,5 +327,5 @@ Deno.serve(async (req) => {
   }
 
   const { data: grant } = await admin.from('founding_grants').select('founding_number').eq('reservation_id', row.id).is('cancelled_at', null).maybeSingle();
-  return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, founding_number: grant?.founding_number ?? null, referral_code: row.referral_code ?? null, waitlist: row.waitlist_services ?? [] });
+  return jsonResponse({ ok: true, id: row.id, updated: !!existing, founding: row.founding, founding_number: grant?.founding_number ?? null, referral_code: row.referral_code ?? null, waitlist: row.waitlist_services ?? [], account: accountUserId ? 'linked' : knownLogin ? 'existing' : 'new', added_services: added });
 });

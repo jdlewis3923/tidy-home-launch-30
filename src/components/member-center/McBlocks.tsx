@@ -8,7 +8,8 @@ import imgKitchen from '@/assets/member-center/mc-kitchen.webp';
 import heroImg from '@/assets/member-center/mc-hero.webp';
 import logo from '@/assets/tidy-official-logo-132.webp';
 import type { AddonService } from '@/lib/addon-catalog';
-import { useMc, svcName, cadenceName, money, priceFlowLink, STARTING_PRICE, type McModel, type McService } from './mc-data';
+import { useMc, svcName, cadenceName, money, priceFlowLink, STARTING_PRICE, logAccountEvent, type McModel, type McService } from './mc-data';
+import { addServiceLink, storeMemberPrefill, type BookedLine } from '@/lib/memberAdd';
 import { extrasFor, FEATURED, type McExtra } from './mc-extras';
 
 export function McHero({ m }: { m: McModel }) {
@@ -44,25 +45,44 @@ const TILES: { svc: McService; cls: string; en: string; es: string; img: string;
   { svc: 'detailing', cls: 'car', en: 'CAR.', es: 'CARRO.', img: imgCar, eyebrowEn: 'Car care', eyebrowEs: 'Cuidado del carro' },
 ];
 
+const BENEFIT: Record<McService, [string, string]> = {
+  cleaning: ['Your regular Tidy Pro on a set day and window, with a photo report after every visit.', 'Tu Tidy Pro habitual en un día y horario fijos, con informe de fotos después de cada visita.'],
+  lawn: ['Mow, edge, trim and blow on a set schedule. You don\'t need to be home.', 'Corte, bordes, recorte y soplado en un horario fijo. No necesitas estar en casa.'],
+  detailing: ['Two maintenance washes a month at your home, inside and out.', 'Dos lavados de mantenimiento al mes en tu casa, por dentro y por fuera.'],
+};
+
 export function McServiceTiles({ m }: { m: McModel }) {
   const { es, t } = useMc();
+  const [open, setOpen] = useState<McService | null>(null);
+  // A booked member adds a service through the same price flow, keeping what they already booked; their details ride along.
+  const addHref = (svc: McService) => m.isPaid ? `/dashboard/services?add=${svc}` : m.booking && m.zip ? addServiceLink({ zip: m.zip, services: [...m.activeServices], lines: (m.booking.lines ?? []) as BookedLine[], cleaning_selected_size: m.booking.cleaning_selected_size, cleaning_bathrooms: m.booking.cleaning_bathrooms }, svc) : priceFlowLink(svc, m.zip, m.isPaid);
+  const startAdd = (svc: McService) => {
+    logAccountEvent('service_add_started', svc, { from: 'dashboard_tile', paid: m.isPaid });
+    if (!m.isPaid && m.booking) {
+      const p = m.data.profile as { first_name?: string; last_name?: string; phone?: string; address_line1?: string; sms_opt_in?: boolean } | null;
+      storeMemberPrefill({ name: [p?.first_name, p?.last_name].filter(Boolean).join(' ') || undefined, email: m.data.email || undefined, phone: p?.phone || undefined, street: m.booking.street ?? p?.address_line1 ?? undefined, sms: p?.sms_opt_in ?? undefined });
+    }
+  };
   return (
-    <div className="mc-services">
+    <div className="mc-services" data-testid="mc-services">
       {TILES.map((tile) => {
         const on = m.activeServices.has(tile.svc);
-        const line = m.founding?.lines?.find((l) => l.service === tile.svc);
-        const lineCents = line?.monthly_cents;
-        const sub = tile.svc === 'cleaning' && m.cleaningSize ? `${t('Size', 'Tamaño')} ${m.cleaningSize}${m.cadence ? ` · ${cadenceName(m.cadence, es)}` : ''}` : on ? cadenceName(m.cadence, es) : t(`Add ${tile.eyebrowEn.toLowerCase()}`, `Añade ${tile.eyebrowEs.toLowerCase()}`);
+        const lineCents = on ? m.lineCents(tile.svc) : null;
+        const cad = m.cadenceOf(tile.svc);
+        const sub = tile.svc === 'cleaning' && on && m.cleaningSize ? `${t('Size', 'Tamaño')} ${m.cleaningSize}${cad ? ` · ${cadenceName(cad, es)}` : ''}` : on ? (tile.svc === 'detailing' ? t('2 washes a month', '2 lavados al mes') : cadenceName(cad, es)) : t(BENEFIT[tile.svc][0], BENEFIT[tile.svc][1]);
         return (
-          <article key={tile.svc} className={`mc-svc ${tile.cls}`}>
-            <div className="mc-svc-top"><span>{t(tile.eyebrowEn, tile.eyebrowEs)}</span><span className="pill">{on ? t('On your plan', 'En tu plan') : t('Available', 'Disponible')}</span></div>
-            <div className="mc-svc-mid"><div><h3>{es ? tile.es : tile.en}</h3><p>{sub}</p></div><img src={tile.img} alt="" loading="lazy" /></div>
+          <article key={tile.svc} className={`mc-svc ${tile.cls}`} data-testid={`mc-svc-${tile.svc}`} data-active={on ? 'yes' : 'no'}>
+            <div className="mc-svc-top"><span>{t(tile.eyebrowEn, tile.eyebrowEs)}</span><span className="pill">{on ? (m.isPaid ? t('On your plan', 'En tu plan') : t('Booked', 'Reservado')) : t('Available', 'Disponible')}</span></div>
+            <div className="mc-svc-mid"><div><h3>{es ? tile.es : tile.en}</h3><p>{sub}</p>
+              {!on && m.hasPlan && <button type="button" className="textbtn" aria-expanded={open === tile.svc} onClick={() => { const next = open === tile.svc ? null : tile.svc; setOpen(next); if (next) logAccountEvent('service_viewed', tile.svc, { from: 'dashboard_tile' }); }}>{open === tile.svc ? t('Less', 'Menos') : t('Why add it', 'Por qué añadirlo')}</button>}
+              {!on && open === tile.svc && <p className="mc-svc-why">{m.activeCount >= 1 ? t('Bundle it with your plan and pick 1 free premium extra every month. One account, one schedule, one bill.', 'Combínalo con tu plan y elige 1 extra premium gratis cada mes. Una cuenta, un horario, un pago.') : t('One account, one schedule, one bill.', 'Una cuenta, un horario, un pago.')}</p>}
+            </div><img src={tile.img} alt="" loading="lazy" /></div>
             <div className="mc-svc-bot">
               {on && lineCents ? <span className="amount">{money(lineCents)}<small>{t('/mo', '/mes')}</small></span>
-                : on ? <span className="amount" style={{ fontSize: 15 }}>{t('Active', 'Activo')}</span>
+                : on ? <span className="amount" style={{ fontSize: 15 }}>{m.isPaid ? t('Active', 'Activo') : t('Booked', 'Reservado')}</span>
                 : <span className="amount"><span className="from">{t('From', 'Desde')}</span>${STARTING_PRICE[tile.svc]}<small>{t('/mo', '/mes')}</small></span>}
-              {on ? <Link className="btn dark" to="/dashboard/services">{t('Manage plan', 'Administrar plan')} <ArrowUpRight /></Link>
-                : <Link className="btn dark" to={priceFlowLink(tile.svc, m.zip, m.isPaid)}>{t('See my price', 'Ver mi precio')} <ArrowUpRight /></Link>}
+              {on ? <Link className="btn dark" to="/dashboard/services">{m.isPaid ? t('Manage plan', 'Administrar plan') : t('View booking', 'Ver reserva')} <ArrowUpRight /></Link>
+                : <Link className="btn dark" to={addHref(tile.svc)} onClick={() => startAdd(tile.svc)} data-testid={`mc-add-${tile.svc}`}>{m.hasPlan ? t(`Add ${tile.eyebrowEn.toLowerCase()}`, `Añadir ${tile.eyebrowEs.toLowerCase()}`) : t('See my price', 'Ver mi precio')} <ArrowUpRight /></Link>}
             </div>
           </article>
         );

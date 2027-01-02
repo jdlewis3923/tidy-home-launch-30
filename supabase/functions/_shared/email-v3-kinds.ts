@@ -3,7 +3,7 @@
  * from the owner's V3 reference renderer (render-reference.js). Copy is the mockup copy (email-copy.tsv);
  * live values (name, price, dates) come from `d`. Missing values render a neutral line, never sample data.
  */
-import { amount, button, datePanel, frame, headArt, hero, label, money2, notice, pairs, photoReport, plain, raw, row, scheduleRow, serviceRow, stars, status, steps, strip, sub, text, gap, type InfoRow, type Lang } from './email-v3.ts';
+import { pillButton, amount, button, datePanel, frame, headArt, hero, label, money2, notice, pairs, photoReport, plain, raw, row, scheduleRow, serviceRow, stars, status, steps, strip, sub, text, gap, type InfoRow, type Lang } from './email-v3.ts';
 
 export type V3Kind = '00' | '01' | '02a' | '02b' | '03' | '04' | '05' | '06' | '07' | '08a' | '08b' | '08c' | '09' | '10' | '11a' | '11b' | '12' | '13' | '14' | '15a' | '15b' | '15c' | '15d' | '15e' | '15f' | '16a' | '16b' | '16c' | '17a' | '17b' | '17c' | '17d' | '17e' | '17f' | '18a' | '18b';
 export type V3Data = Partial<Record<string, string>>;
@@ -58,7 +58,7 @@ export interface V3Render { html: string; subject: string }
 export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
   const es = lang === 'es', L = (en: string, sp: string) => (es ? sp : en);
   const v = (k: string, fallback = '') => d[k] ?? fallback;
-  const url = v('url', `${S}/account`);
+  const url = v('url', `${S}/dashboard`);
   const btn = (en: string, sp: string, u = url) => button(u, L(en, sp), lang);
   const svc = (s = v('service')) => s || L('Your visit', 'Tu visita');
   const subject = v('subject') || L(...V3_SUBJECTS[kind]);
@@ -82,7 +82,11 @@ export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
         note +
         sub(L('What happens next?', '¿Qué sigue?')) +
         steps([['circle-check', L('Reservation confirmed', 'Reserva confirmada'), L('Your plan and price are saved.', 'Tu plan y precio están guardados.')], ['calendar-check', L('Next: your first visit', 'Siguiente: tu primera visita'), L('Customer Care will confirm the day.', 'Atención al Cliente confirmará el día.')]]) +
-        btn('View my reservation', 'Ver mi reserva');
+        // Account activation (owner brief Jan 1 2027): the booking email carries the customer's private activation link.
+        (d.activate_url
+          ? notice('user', L('Your Tidy account is ready', 'Tu cuenta Tidy está lista'), L('Activate it to see your booking, visits, photo reports and billing, and to add lawn or car care anytime. Your details are already in it.', 'Actívala para ver tu reserva, visitas, fotos y facturación, y para añadir grama o carro cuando quieras. Tus datos ya están en ella.')) +
+            pillButton(d.activate_url, L('Activate my account', 'Activar mi cuenta'))
+          : btn('View my reservation', 'Ver mi reserva'));
       break;
     case '02a': case '02b': {
       const a = kind === '02a';
@@ -103,7 +107,8 @@ export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
         text(L("You're nearly ready for your first visit. Confirm your arrival window and securely add your payment method. Nothing is charged until after the visit.", 'Ya casi es hora de tu primera visita. Confirma el horario y agrega tu método de pago de forma segura. No se cobrará nada hasta después de la visita.')) +
         notice('lock', L('Secure payment', 'Pago seguro'), L('No charge until after your visit.', 'Sin cobro hasta después de tu visita.')) +
         note +
-        btn('Confirm and add card', 'Confirmar y agregar tarjeta');
+        btn('Confirm and add card', 'Confirmar y agregar tarjeta') +
+        notice('user', L('Your Tidy account', 'Tu cuenta Tidy'), L('Visits, photo reports, plan and billing in one place: jointidy.co/login', 'Visitas, fotos, plan y facturación en un solo lugar: jointidy.co/login'));
       break;
     case '04':
       heroHtml = heroFor('04', lang, L("Let's get it right.", 'Ajustemos tu plan.'));
@@ -129,14 +134,15 @@ export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
       body = sub(L('Your home’s own team.', 'El equipo de tu hogar.')) +
         text(L('Your regular Tidy Pro is ready to take care of your home. Get to know your Pro before the first visit.', 'Tu Tidy Pro está listo para cuidar tu hogar. Conócelo antes de tu primera visita.')) +
         P([{ label: L('Assigned Pro', 'Pro asignado'), value: v('pro_name') }, { label: L('Service', 'Servicio'), value: svc() }]) +
-        strip([['shield-check', L('Background-checked', 'Antecedentes verificados')], ['user', L('Your Tidy Pro', 'Tu Tidy Pro')], ['camera', L('Photo reports', 'Informes de fotos')]]) +
+        strip([['shield-check', L("Trained to Tidy's standard", 'Entrenado con el estándar Tidy')], ['user', L('Your Tidy Pro', 'Tu Tidy Pro')], ['camera', L('Photo reports', 'Informes de fotos')]]) +
         btn('View Pro profile', 'Ver perfil de mi Pro');
       break;
     case '07':
       heroHtml = heroFor('07', lang, L('See you tomorrow!', '¡Nos vemos mañana!'));
       body = datePanel(v('mon'), v('day'), L('Arrival window', 'Horario de llegada'), v('window'), svc()) +
         text(L("We're looking forward to seeing you tomorrow. Please make sure your Pro can access the service area during your arrival window.", 'Nos vemos mañana. Asegúrate de que tu Pro pueda acceder al área de servicio durante el horario de llegada.')) +
-        btn('View visit details', 'Ver detalles de mi visita');
+        btn('View visit details', 'Ver detalles de mi visita') +
+        notice('user', L('Your Tidy account', 'Tu cuenta Tidy'), L('Visits, photo reports, plan and billing in one place: jointidy.co/login', 'Visitas, fotos, plan y facturación en un solo lugar: jointidy.co/login'));
       break;
     case '08a': case '08b': case '08c': {
       const s = kind === '08a' ? 'home' : kind === '08b' ? 'lawn' : 'car';
@@ -148,6 +154,7 @@ export function renderV3(kind: V3Kind, lang: Lang, d: V3Data = {}): V3Render {
           : L('Your car care visit is complete. Review the photos and share your feedback with us.', 'Tu servicio de carro está completo. Revisa las fotos y comparte tus comentarios con nosotros.')) +
         photoReport(d.photo && /^https:\/\//.test(d.photo) ? d.photo : `rep-${s}.jpg`, L('Photo report', 'Informe de fotos'), L('Your results are ready.', 'Tus resultados están listos.')) +
         btn('View photo report & rate', 'Ver fotos y calificar') +
+        notice('user', L('Your Tidy account', 'Tu cuenta Tidy'), L('Visits, photo reports, plan and billing in one place: jointidy.co/login', 'Visitas, fotos, plan y facturación en un solo lugar: jointidy.co/login')) +
         // Subtle referral link (owner rule Dec 24 2026): after the member has experienced Tidy, one quiet line.
         (d.referral_link && /^https:\/\/jointidy\.co\/r\//.test(d.referral_link)
           ? raw(`<tr><td class="px" style="padding:0 36px 28px 36px;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:500;font-size:13px;line-height:19px;color:#5B6B8C;">${L('Know a neighbor who would love Tidy?', '¿Conoces a un vecino a quien le encantaría Tidy?')} <a href="${d.referral_link}" style="color:#1D5FD6;text-decoration:underline">${L('Share your link', 'Comparte tu enlace')}</a> ${L('and you each get $50.', 'y cada uno recibe $50.')}</td></tr>`)

@@ -77,6 +77,8 @@ project_id = "vcdhpsfuilrrrqfhfsjt"
     verify_jwt = false
   [functions.reservation-claim]
     verify_jwt = false
+  [functions.account-activate]
+    verify_jwt = false
   [functions.reservation-submit]
     verify_jwt = false
   [functions.send-twilio-sms]
