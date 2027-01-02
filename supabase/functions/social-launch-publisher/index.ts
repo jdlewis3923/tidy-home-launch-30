@@ -1,6 +1,6 @@
 import { withCronCompletion } from '../_shared/cron-completion.ts';
 import { loadAvailability } from '../_shared/service-availability.ts';
-import { promoHoldReason } from '../_shared/promo-guard.ts';
+import { promoHoldReason, PROMO_GUARDED_CHANNELS } from '../_shared/promo-guard.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
@@ -228,7 +228,7 @@ Deno.serve(withCronCompletion(async req=>{
    for(const p of (posts??[]) as Post[]){
     try{
      if(p.channel==='nextdoor')continue; // manual-only; never auto-posted
-     const hold=promoHoldReason(render(p),availability);
+     const hold=PROMO_GUARDED_CHANNELS.includes(p.channel)?promoHoldReason(render(p),availability):null;
      if(hold){await sb.from('social_launch_posts').update({status:'draft',waiting_reason:hold}).eq('id',p.id).eq('status','posting');results.push({id:p.id,held:hold});continue;}
      const textOnly=p.channel==='linkedin' && p.media_kind==='text';
      const carousel=['meta_combined','facebook','instagram'].includes(p.channel)&&p.format==='carousel'?carouselSlideUrls(p.slides):null;

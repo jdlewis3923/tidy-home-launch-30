@@ -26,8 +26,12 @@ export function servicesMentioned(text: string): AvailService[] {
 }
 
 export function isSalesOriented(text: string): boolean {
-  return SALES.some((r) => r.test(text));
+  const words = text.replace(/\b(?:https?:\/\/)?(?:www\.)?jointidy\.co\/\S*/gi, ' ');   // a link alone is not a sales pitch
+  return SALES.some((r) => r.test(words));
 }
+
+/** Customer-facing automated channels the guard applies to. LinkedIn is the corporate/recruiting feed (brand content). */
+export const PROMO_GUARDED_CHANNELS = ['google_business', 'facebook', 'instagram', 'meta_combined'];
 
 /** Null = may publish. A string = why it is held. A sales post naming no service sells Tidy as a whole:
  *  it waits until at least one service may be promoted. */
