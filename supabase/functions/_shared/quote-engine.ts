@@ -22,7 +22,10 @@ export type QuoteFacts = {
   cleaning_cadence?: CanonCadence | null;
   lawn_sqft?: number | null; lawn_size?: CanonSize | null; lawn_cadence?: CanonCadence | null;
   vehicle?: 'sedan' | 'coupe' | 'suv' | 'crossover' | 'truck' | 'suv3row' | 'van' | null;
-  founding_eligible?: boolean;         // offer open in that ZIP (caller decides; default true through Jan 10)
+  founding_eligible?: boolean;         // offer open in that ZIP (caller resolves founding_offer_open; false = never mention it)
+  lawn_lot_sqft?: number | null;       // a LOT size is not a lawn size: never priced from it
+  appreciation_requested?: boolean;    // customer asked about / said they qualify for senior 55+, veteran or military pricing
+  appreciation_live?: boolean;         // app switch appreciation_benefits is on (caller resolves)
 };
 
 export type Line = {
@@ -45,6 +48,9 @@ export type Quote = {
   needs: string[];                     // what to ask for before quoting
   escalate: string[];                  // cases the engine must not price (custom quote)
   allowed_amounts: number[];           // every dollar figure a reply about THIS customer may contain
+  founding_credit: number;             // 50 only while the founding offer is open for this ZIP, else 0
+  /** Tidy Appreciation, only when live AND the customer raised it: 10% of the monthly price, from month 1 or month 2. */
+  appreciation: { starts: 'month_1' | 'month_2'; monthly_after: number } | null;
 };
 
 const perVisit = (monthly: number, c: CanonCadence) => Math.round((monthly * 12) / VISITS_PER_YEAR[c]);
@@ -88,7 +94,10 @@ export function quote(f: QuoteFacts): Quote {
       if (s === 'quote') escalate.push('lawn over 12,000 sq ft of grass: custom quote');
       else { size = s as CanonSize; basis = `${f.lawn_sqft.toLocaleString('en-US')} sq ft of grass`; }
     }
-    if (!size && !escalate.some((e) => e.startsWith('lawn'))) needs.push('lawn size (small up to 3,000 sq ft of grass, standard up to 7,000, large up to 12,000)');
+    // A lot size (e.g. "half acre") never sizes a lawn: only the grass area does, confirmed from aerial imagery before any charge.
+    if (!size && !escalate.some((e) => e.startsWith('lawn'))) needs.push(f.lawn_lot_sqft
+      ? 'lawn size: the grass area only, not the lot (small up to 3,000 sq ft of grass, standard up to 7,000, large up to 12,000; Tidy confirms it from aerial imagery before anything is charged)'
+      : 'lawn size (small up to 3,000 sq ft of grass, standard up to 7,000, large up to 12,000)');
     if (size) {
       const c = f.lawn_cadence ?? null;
       lines.push({ service: 'lawn', size, size_name: LAWN_NAMES[size], size_estimated: false, basis, cadence: c,
@@ -108,8 +117,12 @@ export function quote(f: QuoteFacts): Quote {
   const monthly_total = allChosen ? lines.reduce((s, l) => s + l.options[0].monthly, 0) : null;
   const credit = f.founding_eligible === false ? 0 : FOUNDING_CREDIT;
   const first_month = monthly_total === null ? null : Math.max(0, monthly_total - credit);
-  const allowed = new Set<number>([0, FOUNDING_CREDIT, 10]);
-  for (const l of lines) for (const o of [...l.options, ...(l.range_high?.options ?? [])]) { allowed.add(o.monthly); allowed.add(o.per_visit_approx); allowed.add(Math.max(0, o.monthly - credit)); }
+  const appreciation = f.appreciation_requested && f.appreciation_live !== false && f.appreciation_live !== undefined && monthly_total !== null
+    ? { starts: (credit > 0 ? 'month_2' : 'month_1') as 'month_1' | 'month_2', monthly_after: Math.round(monthly_total * 90) / 100 }
+    : null;
+  const allowed = new Set<number>([0, 10, ...(credit > 0 ? [FOUNDING_CREDIT] : [])]);
+  if (appreciation) allowed.add(Math.floor(appreciation.monthly_after));
+  for (const l of lines) for (const o of [...l.options, ...(l.range_high?.options ?? [])]) { allowed.add(o.monthly); allowed.add(o.per_visit_approx); if (credit > 0) allowed.add(Math.max(0, o.monthly - credit)); }
   if (monthly_total !== null) { allowed.add(monthly_total); allowed.add(first_month!); }
   // Fixed, size-independent figures the assistant may cite for anyone.
   for (const l of lines) if (l.service === 'cleaning') allowed.add(DEEP_CLEAN_PRICE[l.size as CleaningSize]);
@@ -124,7 +137,7 @@ export function quote(f: QuoteFacts): Quote {
   if (svcs.has('cleaning') && !bedroomsOnly && !lines.some((l) => l.service === 'cleaning')) for (const s of [1, 2, 3, 4, 5] as CleaningSize[]) for (const c of CADS) { allowed.add(CLEANING_MONTHLY[s][c]); allowed.add(perVisit(CLEANING_MONTHLY[s][c], c)); }
   if (!svcs.size) { allowed.add(45); allowed.add(89); allowed.add(139); }               // "from" prices
   const status: PriceStatus = !lines.length ? 'starting' : estimated || needs.length ? 'estimated' : 'verified';
-  return { status, ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b) };
+  return { status, ok: lines.length > 0 && !escalate.length, in_area, lines, monthly_total, first_month, needs, escalate, allowed_amounts: [...allowed].sort((a, b) => a - b), founding_credit: credit, appreciation };
 }
 
 /** Dollar figures in a reply that the engine did not produce for this customer. */
@@ -145,11 +158,14 @@ export function quoteBrief(q: Quote): string {
       const hi = l.range_high?.options[i];
       return hi
         ? `${cad(o.cadence)} $${o.monthly}–$${hi.monthly}/month (about $${o.per_visit_approx}–$${hi.per_visit_approx} per visit)`
-        : `${cad(o.cadence)} $${o.monthly}/month (about $${o.per_visit_approx} per visit; first month $${Math.max(0, o.monthly - FOUNDING_CREDIT)} with the $50 founding credit)`;
+        : `${cad(o.cadence)} $${o.monthly}/month (membership price, billed monthly; about $${o.per_visit_approx} per ${l.service === 'car' ? 'wash' : 'visit'} averaged over the year${q.founding_credit > 0 ? `; first month $${Math.max(0, o.monthly - q.founding_credit)} with the $50 founding credit` : ''})`;
     }).join('; ');
     parts.push(`- ${l.service}: ${l.range_high ? `${l.size_name} or ${l.range_high.size_name}` : l.size_name} from ${l.basis}${l.size_estimated ? ' (ESTIMATE)' : ''}: ${opts}.`);
   }
-  if (q.monthly_total !== null) parts.push(`- Plan total: $${q.monthly_total}/month; first month $${q.first_month}.`);
+  if (q.monthly_total !== null) parts.push(q.founding_credit > 0 ? `- Plan total: $${q.monthly_total}/month; first month $${q.first_month}.` : `- Plan total: $${q.monthly_total}/month.`);
+  if (q.founding_credit === 0) parts.push('- The founding credit is NOT available for this customer: never mention $50 off, founding rates or a first-month discount.');
+  if (q.appreciation) parts.push(`- Tidy Appreciation (they asked): $${q.appreciation.monthly_after.toFixed(2)}/month ${q.appreciation.starts === 'month_2' ? 'from month two (first month uses the founding credit, no 10%)' : 'from month one'}.`);
+  parts.push('- Monthly price = the membership charge. Per-visit figures are only "about", averaged over the year. Quote ONLY the service(s) the customer asked about; never pitch another service before they book.');
   if (q.needs.length) parts.push(`- Missing (ask for these, one message, before giving a final price): ${q.needs.join('; ')}.`);
   if (q.escalate.length) parts.push(`- Do not price: ${q.escalate.join('; ')} (escalate).`);
   return parts.join('\n');

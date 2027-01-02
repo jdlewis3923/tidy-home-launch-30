@@ -76,3 +76,23 @@ describe("asks instead of estimating", () => {
     expect(askForNeeds(q.needs, "es")).toContain("cuántos baños tiene");
   });
 });
+
+describe("live offers and lawn lot size (owner rule Jan 1 2027)", () => {
+  it("never mentions the founding credit when the offer is closed", () => {
+    const q = quote({ zip: "33156", services: ["lawn"], lawn_size: 2, lawn_cadence: "biweekly", founding_eligible: false });
+    expect(q.founding_credit).toBe(0);
+    expect(q.first_month).toBe(120);
+    expect(quoteBrief(q)).not.toContain("with the $50 founding credit");
+    expect(unverifiedAmounts("$120/month, first month $70", q)).toEqual([70]);
+  });
+  it("a lot size never prices a lawn", () => {
+    const q = quote({ zip: "33156", services: ["lawn"], lawn_lot_sqft: 21780, lawn_cadence: "biweekly", founding_eligible: true });
+    expect(q.lines).toHaveLength(0);
+    expect(q.needs.join(" ")).toMatch(/grass area only, not the lot/);
+  });
+  it("appreciation only when live and asked: 10% from month two with the founding credit", () => {
+    const base = { zip: "33156", services: ["lawn"], lawn_size: 3 as const, lawn_cadence: "biweekly" as const, founding_eligible: true, appreciation_requested: true };
+    expect(quote({ ...base, appreciation_live: false }).appreciation).toBeNull();
+    expect(quote({ ...base, appreciation_live: true }).appreciation).toEqual({ starts: "month_2", monthly_after: 163.8 });
+  });
+});

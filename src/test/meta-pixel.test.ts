@@ -59,7 +59,7 @@ describe('Meta pixel events', () => {
     metaFunnelStep('sizes', 3, { services: ['lawn', 'cleaning'], src: 'meta-ad', lang: 'es' });
     metaFunnelStep('services', 2, { src: 'meta-ad', lang: 'es' });
     expect(fbq.mock.calls).toEqual([
-      ['track', 'InitiateCheckout', { src: 'meta-ad', lang: 'es' }],
+      ['track', 'InitiateCheckout', { src: 'meta-ad', lang: 'es', currency: 'USD' }],
       ['trackCustom', 'ReserveStep', { step: 'services', step_number: 2, src: 'meta-ad', lang: 'es' }],
       ['trackCustom', 'ReserveStep', { step: 'sizes', step_number: 3, content_category: 'cleaning,lawn', src: 'meta-ad', lang: 'es' }],
     ]);

@@ -1,6 +1,8 @@
 project_id = "vcdhpsfuilrrrqfhfsjt"
 
 [functions]
+  [functions.quote]
+    verify_jwt = false
   [functions.sales-assist-transcript]
     verify_jwt = false
   [functions.admin-addon-restructure]
