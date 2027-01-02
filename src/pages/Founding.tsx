@@ -963,7 +963,7 @@ export default function Founding() {
           notes={<>
             {result?.updated && <p className="fv-welcome-note">{t("We found your earlier booking and updated it.")}</p>}
             {result?.carListed && <p className="fv-welcome-note">{es ? "El cuidado del carro está completo por ahora: estás en la lista prioritaria y te contactaremos cuando se abra un cupo." : "Car care is full right now: you're on the priority list for it, and we'll contact you when a spot opens."}</p>}
-            {result?.founding === false && <p className="fv-welcome-note">{t("Founding homes are fully reserved in")} {s.zip} — {t("you're booking at standard terms.")}</p>}
+            {result?.founding === false && !isInternalDevice() && <p className="fv-welcome-note">{t("Founding homes are fully reserved in")} {s.zip} — {t("you're booking at standard terms.")}</p>}
             {(partner || giveaway) && <p className="fv-welcome-note">{[partner ? partnerBanner(partner.name, es) : '', giveaway ? GIVEAWAY.entered[lang] : ''].filter(Boolean).join(' ')}</p>}
           </>}
           steps={[

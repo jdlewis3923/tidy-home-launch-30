@@ -4,8 +4,8 @@ export type TrustItem = { id: string; label_en: string; label_es: string; sort_o
 
 /** Shown until the saved list loads, and if it cannot be read. Mirrors the rows the table starts with. */
 export const DEFAULT_TRUST_ITEMS: TrustItem[] = [
-  ["Background-checked Tidy Pros", "Pros de Tidy con verificación de antecedentes"],
-  ["Tidy is licensed and insured", "Tidy tiene licencia y seguro"],
+  ["Uniformed Tidy Pros", "Pros de Tidy uniformados"],
+  ["Dedicated Customer Care", "Tidy Customer Care dedicado"],
   ["48-hour service guarantee, in writing", "Garantía de servicio de 48 horas, por escrito"],
   ["Your regular Tidy Pro", "Tu Pro habitual de Tidy"],
   ["Book free, no card", "Contrata gratis, sin tarjeta"],
