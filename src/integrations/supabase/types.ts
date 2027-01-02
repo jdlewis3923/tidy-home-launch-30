@@ -27,6 +27,97 @@ export type Database = {
         }
         Relationships: []
       }
+      account_activations: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          is_test: boolean
+          lang: string
+          reservation_id: string | null
+          send_result: string | null
+          sent_at: string | null
+          superseded_at: string | null
+          token_hash: string
+          used_at: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          is_test?: boolean
+          lang?: string
+          reservation_id?: string | null
+          send_result?: string | null
+          sent_at?: string | null
+          superseded_at?: string | null
+          token_hash: string
+          used_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          is_test?: boolean
+          lang?: string
+          reservation_id?: string | null
+          send_result?: string | null
+          sent_at?: string | null
+          superseded_at?: string | null
+          token_hash?: string
+          used_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_activations_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      account_events: {
+        Row: {
+          created_at: string
+          event: string
+          id: string
+          is_test: boolean
+          meta: NonNullable<Json>
+          reservation_id: string | null
+          service: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event: string
+          id?: string
+          is_test?: boolean
+          meta?: NonNullable<Json>
+          reservation_id?: string | null
+          service?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: string
+          is_test?: boolean
+          meta?: NonNullable<Json>
+          reservation_id?: string | null
+          service?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       addon_attach_tokens: {
         Row: {
           created_at: string
@@ -14050,6 +14141,7 @@ export type Database = {
         Args: { _key: string; _keys: string[]; _quarterly?: boolean }
         Returns: string
       }
+      admin_account_metrics: { Args: { _days?: number }; Returns: Json }
       admin_add_blackout: {
         Args: {
           _date: string
@@ -14481,6 +14573,7 @@ export type Database = {
         Args: { _override?: number; _visit: string }
         Returns: number
       }
+      auth_user_id_by_email: { Args: { _email: string }; Returns: string }
       badge_photo_load: { Args: { _token: string }; Returns: Json }
       booking_days: {
         Args: { _services: string[]; _zip: string }
@@ -14490,6 +14583,7 @@ export type Database = {
         Args: { _fn: string; _payload: Json }
         Returns: undefined
       }
+      cancel_my_reservation: { Args: { _reason?: string }; Returns: Json }
       candidate_protection_reason: { Args: { _id: string }; Returns: string }
       capture_cron_health: { Args: Record<PropertyKey, never>; Returns: number }
       car_capacity_cap: { Args: Record<PropertyKey, never>; Returns: number }
@@ -15463,6 +15557,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      log_account_event: {
+        Args: { _event: string; _meta?: Json; _service?: string }
+        Returns: undefined
+      }
       map_claim_action: { Args: { _id: string }; Returns: Json }
       map_finish_action: {
         Args: {
@@ -15578,6 +15676,7 @@ export type Database = {
         Returns: Database["public"]["Enums"]["service_type"][]
       }
       my_referrals: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_reservation: { Args: Record<PropertyKey, never>; Returns: Json }
       new_application_reminder_at: {
         Args: { _invited_at: string }
         Returns: string
